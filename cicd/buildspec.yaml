@@ -1,0 +1,28 @@
+version: 0.2
+env:
+  variables:
+    LANG: C.UTF-8
+    PROJECT_NAME: frontend-trucker-assist-efficient-driving-non-prod
+phases:
+  install:
+    runtime-versions:
+      nodejs: 20
+  pre_build:
+    commands:
+      - npm install -f
+  build:
+    commands:
+      - echo Node Version
+      - node -v
+      - echo Building the artifact...
+      - npm run build
+      - export CI=true
+  post_build:
+    commands:
+      - echo Build completed on $(date)
+      - ls
+artifacts:
+  discard-paths: no
+  base-directory: 'out'
+  files:
+    - '**/*'
