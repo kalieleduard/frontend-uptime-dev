@@ -2,7 +2,7 @@ version: 0.2
 env:
   variables:
     LANG: C.UTF-8
-    PROJECT_NAME: frontend-trucker-assist-efficient-driving-non-prod
+    PROJECT_NAME: frontend-uptime
 phases:
   install:
     runtime-versions:
