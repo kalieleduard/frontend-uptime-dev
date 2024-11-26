@@ -1,8 +1,8 @@
 import { useState } from "react";
-import "./styles.scss";
 import Dialog from "@rio-cloud/rio-uikit/Dialog";
 import Checkbox from "@rio-cloud/rio-uikit/Checkbox";
 import Button from "@rio-cloud/rio-uikit/Button";
+import "./styles.scss";
 
 const Calendar = () => {
   const [currentDate, setCurrentDate] = useState(new Date());

@@ -10,7 +10,7 @@ import TableSettingsDialog from "@rio-cloud/rio-uikit/TableSettingsDialog";
 // } from "@rio-cloud/rio-uikit/SortDirection";
 import SortArrows from "@rio-cloud/rio-uikit/SortArrows";
 import { naturalSortByProperty } from "@rio-cloud/rio-uikit/SortUtils";
-// import "./styles.css";
+import "./styles.scss";
 import VehicleAlerts from "../vehicleAlerts";
 import PeriodicReviews from "../periodicReviews";
 import Inspections from "../inspections";

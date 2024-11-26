@@ -1,8 +1,8 @@
-// import './styles.scss';
 import { useState } from "react";
 import Checkbox from "@rio-cloud/rio-uikit/Checkbox";
 import DatePicker from "@rio-cloud/rio-uikit/DatePicker";
 import type { Moment } from "moment";
+import "./styles.scss";
 
 const ChatMessages = () => {
   const [currentView, setCurrentView] = useState<

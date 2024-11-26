@@ -183,9 +183,9 @@
           position: relative;
 
           &::before {
-            content: '';
+            content: "";
             position: absolute;
-            background-image: url(../../../public/assets/images/chat-arrow.png);
+            background-image: url(../../assets/images/chat-arrow.png);
             background-repeat: no-repeat;
             left: -7px;
             top: 0;

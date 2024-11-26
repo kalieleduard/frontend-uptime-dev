@@ -4,7 +4,7 @@ import inspectionsService, {
   IInspection,
 } from "../../services/inspections.service";
 
-import "./index.css";
+import "./styles.scss";
 import InspectionList from "./inspection-list";
 import Inspection from "./inspection";
 
