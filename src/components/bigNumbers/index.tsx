@@ -1,11 +1,11 @@
-'use client';
-import StatsWidgets from '@rio-cloud/rio-uikit/StatsWidgets';
-import StatsWidget from '@rio-cloud/rio-uikit/StatsWidget';
-import StatsWidgetNumber from '@rio-cloud/rio-uikit/StatsWidgetNumber';
-import StatsWidgetSpacer from '@rio-cloud/rio-uikit/StatsWidgetSpacer';
-import './index.css';
+"use client";
+import StatsWidgets from "@rio-cloud/rio-uikit/StatsWidgets";
+import StatsWidget from "@rio-cloud/rio-uikit/StatsWidget";
+import StatsWidgetNumber from "@rio-cloud/rio-uikit/StatsWidgetNumber";
+import StatsWidgetSpacer from "@rio-cloud/rio-uikit/StatsWidgetSpacer";
+import "./index.css";
 
-export default () => (
+const BigNumbers = () => (
   <>
     <StatsWidgets className="big-numbers">
       <StatsWidget className="card">
@@ -80,3 +80,5 @@ export default () => (
     </StatsWidgets>
   </>
 );
+
+export default BigNumbers;

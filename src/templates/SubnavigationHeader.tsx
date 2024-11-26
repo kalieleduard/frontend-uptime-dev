@@ -1,18 +1,15 @@
-import {
-  ApplicationLayout,
-  ApplicationLayoutBodyNavigation,
-} from '@rio-cloud/rio-uikit';
-import SubNavigation from '@rio-cloud/rio-uikit/SubNavigation';
-import { ReactNode } from 'react';
-import { NavLink } from 'react-router-dom';
+import ApplicationLayout from "@rio-cloud/rio-uikit/ApplicationLayout";
+import ApplicationLayoutBodyNavigation from "@rio-cloud/rio-uikit/ApplicationLayoutBodyNavigation";
+import SubNavigation from "@rio-cloud/rio-uikit/SubNavigation";
+import { ReactNode } from "react";
+import { NavLink } from "react-router-dom";
 
 interface ISubnavitationHeaderProps {
   children: ReactNode;
 }
 
-export default ({ children }: ISubnavitationHeaderProps) => {
-  const bodyNavigationClasses = ''; // isMobile ? '' : 'has-offset';
-  const currentLocation = window.location.hash.replace('#', '/');
+const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
+  const bodyNavigationClasses = ""; // isMobile ? '' : 'has-offset';
 
   return (
     <ApplicationLayout.Body
@@ -22,21 +19,21 @@ export default ({ children }: ISubnavitationHeaderProps) => {
           <SubNavigation
             navItems={[
               {
-                key: 'Manutenções preventivas',
+                key: "Manutenções preventivas",
                 route: <NavLink to="/">Manutenções preventivas</NavLink>,
               },
               {
-                key: '2',
+                key: "2",
                 route: <NavLink to="/2">Acompanhamento da manutenção</NavLink>,
               },
               {
-                key: 'Meus agendamentos',
+                key: "Meus agendamentos",
                 route: (
                   <NavLink to="/meus-agendamentos">Meus agendamentos</NavLink>
                 ),
               },
               {
-                key: '4',
+                key: "4",
                 route: <NavLink to="/4">Histórico</NavLink>,
               },
             ]}
@@ -48,3 +45,5 @@ export default ({ children }: ISubnavitationHeaderProps) => {
     </ApplicationLayout.Body>
   );
 };
+
+export default SubNavigationHeader;

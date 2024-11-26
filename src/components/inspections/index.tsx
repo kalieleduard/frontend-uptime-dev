@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 
-import inspectionsService, { IInspection } from "@/services/inspections.service";
+import inspectionsService, {
+  IInspection,
+} from "../../services/inspections.service";
 
-import './index.css';
+import "./index.css";
 import InspectionList from "./inspection-list";
 import Inspection from "./inspection";
 
@@ -11,18 +13,19 @@ interface IInspectionProps {
 }
 
 export default ({ closeSidebar }: IInspectionProps) => {
-
   const [inspections, setInspections] = useState<IInspection[]>([]);
 
-  const [searchTerm, setSearchTerm] = useState('');
-  const [filteredInspections, setFilteredInspections] = useState<IInspection[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filteredInspections, setFilteredInspections] = useState<IInspection[]>(
+    []
+  );
 
   const [inspection, setInspection] = useState<IInspection | null>(null);
 
   useEffect(() => {
     const fetchInspections = async () => {
       try {
-        const inspections = await inspectionsService.getUserInspections('1');
+        const inspections = await inspectionsService.getUserInspections("1");
         setInspections(inspections);
         setFilteredInspections(inspections);
       } catch (error) {
@@ -44,16 +47,18 @@ export default ({ closeSidebar }: IInspectionProps) => {
   const markInspectionAsViewed = async (inspectionId: string) => {
     setInspections(
       inspections.map((inspection) =>
-        inspection.id === inspectionId ? { ...inspection, viewed: true } : inspection
+        inspection.id === inspectionId
+          ? { ...inspection, viewed: true }
+          : inspection
       )
     );
-  }
+  };
 
   const markAllInspectionsAsViewed = async () => {
     setInspections(
       inspections.map((inspection) => ({ ...inspection, viewed: true }))
     );
-  }
+  };
 
   return (
     <div className="right-sidebar">
@@ -61,11 +66,14 @@ export default ({ closeSidebar }: IInspectionProps) => {
         <span className="rioglyph rioglyph-calendar-today"></span>
         Ações de oficina
       </h3>
-      <div className="close-sidebar cursor-pointer" onClick={() => closeSidebar()}>
+      <div
+        className="close-sidebar cursor-pointer"
+        onClick={() => closeSidebar()}
+      >
         <span className="rioglyph rioglyph-remove"></span>
       </div>
-      {
-        !inspection && <InspectionList
+      {!inspection && (
+        <InspectionList
           inspections={filteredInspections}
           searchTerm={searchTerm}
           setSearchTerm={setSearchTerm}
@@ -73,14 +81,14 @@ export default ({ closeSidebar }: IInspectionProps) => {
           markAllInspectionsAsViewed={markAllInspectionsAsViewed}
           chooseInspection={setInspection}
         />
-      }
+      )}
 
-      {
-        inspection && <Inspection
+      {inspection && (
+        <Inspection
           inspection={inspection}
           setInspection={() => setInspection(null)}
         />
-      }
+      )}
     </div>
   );
 };

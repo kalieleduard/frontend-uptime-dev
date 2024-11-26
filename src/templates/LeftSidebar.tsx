@@ -1,30 +1,24 @@
-import { useRouter } from 'next/navigation';
-import {
-  ApplicationLayout,
-  AssetTree,
-  TreeCategory,
-} from '@rio-cloud/rio-uikit';
-import { useState } from 'react';
-import ChatMessages from '../chatMessages';
-import Calendar from '../calendar';
+import { useNavigate } from "react-router-dom";
+import ApplicationLayout from "@rio-cloud/rio-uikit/ApplicationLayout";
+import { useState } from "react";
+import ChatMessages from "../components/chatMessages";
+import Calendar from "../components/calendar";
 
 export default () => {
-  const router = useRouter();
+  const navigate = useNavigate(); // Substituindo useRouter do Next.js por useNavigate do React Router
   const [showChatBar, setShowChatBar] = useState(false);
   const [showCalendar, setShowCalendar] = useState(false);
 
-  const handleChangeCategories = (categoryId: string) => {
-    if (categoryId === 'home') {
-      router.push('/');
-    }
-  };
-
   const handleShowChatBar = () => {
-    setShowChatBar(!showChatBar); // Alterna a visibilidade do chat
+    setShowChatBar(!showChatBar);
   };
 
   const handleCalendar = () => {
     setShowCalendar(!showCalendar);
+  };
+
+  const handleNavigation = () => {
+    navigate("/new-page"); // Exemplo de navegação programática para outra página
   };
 
   return (
@@ -43,7 +37,10 @@ export default () => {
             onClick={handleCalendar}
             className="rioglyph rioglyph-calendar"
           ></span>
-          <span className="rioglyph rioglyph-chevron-right"></span>
+          <span
+            className="rioglyph rioglyph-chevron-right"
+            onClick={handleNavigation}
+          ></span>
         </div>
       </div>
 

@@ -1,4 +1,4 @@
-import { IInspection } from "@/services/inspections.service";
+import { IInspection } from "../../services/inspections.service";
 
 interface IInspectionListProps {
   inspections: IInspection[];
@@ -9,23 +9,20 @@ interface IInspectionListProps {
   chooseInspection: (inspection: IInspection) => void;
 }
 
-export default (
-  {
-    inspections,
-    searchTerm,
-    setSearchTerm,
-    markInspectionAsViewed,
-    markAllInspectionsAsViewed,
-    chooseInspection,
-  }: IInspectionListProps
-) => {
+export default ({
+  inspections,
+  searchTerm,
+  setSearchTerm,
+  markInspectionAsViewed,
+  markAllInspectionsAsViewed,
+  chooseInspection,
+}: IInspectionListProps) => {
   return (
     <div>
       <div className="form-group">
         <div className="input-group">
           <span className="input-group-addon">
-            <span className="rioglyph rioglyph-search">
-            </span>
+            <span className="rioglyph rioglyph-search"></span>
           </span>
           <input
             type="text"
@@ -37,7 +34,11 @@ export default (
         </div>
       </div>
 
-      <button type="button" className="btn btn-secondary" onClick={markAllInspectionsAsViewed}>
+      <button
+        type="button"
+        className="btn btn-secondary"
+        onClick={markAllInspectionsAsViewed}
+      >
         <span className="rioglyph rioglyph-ok" aria-hidden="true"></span>
         <span className="text-capitalize">Marcar todos como lidos</span>
       </button>
@@ -47,17 +48,27 @@ export default (
           <div
             key={inspection.id}
             className="border margin-bottom-15 rounded padding-15 cursor-pointer"
-            onClick={() => (markInspectionAsViewed(inspection.id), chooseInspection(inspection))}
+            onClick={() => (
+              markInspectionAsViewed(inspection.id),
+              chooseInspection(inspection)
+            )}
           >
             <div className="display-flex gap-20">
               <div className="flex-basis-10pct margin-auto">
                 <span className="indicated-icon">
-                  <span className="rioglyph rioglyph-calendar-today" aria-hidden="true"></span>
-                  {!inspection.viewed && <span className="badge badge-indicator badge-indicator-border badge-danger"></span>}
+                  <span
+                    className="rioglyph rioglyph-calendar-today"
+                    aria-hidden="true"
+                  ></span>
+                  {!inspection.viewed && (
+                    <span className="badge badge-indicator badge-indicator-border badge-danger"></span>
+                  )}
                 </span>
               </div>
               <div className="flex-basis-90pct">
-                <div className="text-size-14 text-medium">Ação de oficina - {inspection.model}</div>
+                <div className="text-size-14 text-medium">
+                  Ação de oficina - {inspection.model}
+                </div>
                 <div className="text-color-dark">{inspection.action}</div>
               </div>
             </div>
@@ -66,4 +77,4 @@ export default (
       </div>
     </div>
   );
-}
+};

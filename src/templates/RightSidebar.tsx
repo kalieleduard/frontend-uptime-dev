@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { ApplicationLayout, Sidebar } from '@rio-cloud/rio-uikit';
-
+import ApplicationLayout from '@rio-cloud/rio-uikit/ApplicationLayout';
 export interface IRightSidebarProps {
   showSidebar: boolean;
   handleCloseSidebar: () => void;
@@ -13,7 +12,6 @@ export default () => {
   const handleCloseSidebar = () => setShowSidebar(false);
 
   return (
-    <ApplicationLayout.Sidebar className="right bg-white">
-    </ApplicationLayout.Sidebar>
+    <ApplicationLayout.Sidebar className="right bg-white"></ApplicationLayout.Sidebar>
   );
 };

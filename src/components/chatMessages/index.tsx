@@ -1,37 +1,37 @@
-import './styles.scss';
-import { useState } from 'react';
-import Checkbox from '@rio-cloud/rio-uikit/Checkbox';
-import DatePicker from '@rio-cloud/rio-uikit/DatePicker';
-import type { Moment } from 'moment';
+// import './styles.scss';
+import { useState } from "react";
+import Checkbox from "@rio-cloud/rio-uikit/Checkbox";
+import DatePicker from "@rio-cloud/rio-uikit/DatePicker";
+import type { Moment } from "moment";
 
 const ChatMessages = () => {
   const [currentView, setCurrentView] = useState<
-    'list' | 'chat' | 'newChat' | 'scheduling'
-  >('list');
-  const [currentChat, setCurrentChat] = useState<string | null>(null);
+    "list" | "chat" | "newChat" | "scheduling"
+  >("list");
+  const [, setCurrentChat] = useState<string | null>(null);
   const [newScheduling, setNewScheduling] = useState(false);
 
   const handleOpenMessages = (chatName: string) => {
     setCurrentChat(chatName);
-    setCurrentView('chat');
+    setCurrentView("chat");
   };
 
   const handleBackToList = () => {
     setCurrentChat(null);
-    setCurrentView('list');
+    setCurrentView("list");
   };
 
   const handleNewChat = () => {
-    setCurrentView('newChat');
+    setCurrentView("newChat");
   };
 
   const handleOpenScheduling = () => {
-    setCurrentView('scheduling');
+    setCurrentView("scheduling");
   };
 
   return (
     <div className="chat-sidebar">
-      {currentView === 'list' ? (
+      {currentView === "list" ? (
         <>
           <h3 className="flex justify-between items-center gap-6 chat-sidebar__title">
             Mensagens
@@ -77,7 +77,7 @@ const ChatMessages = () => {
             </div>
 
             <div
-              onClick={() => handleOpenMessages('Lays Silva')}
+              onClick={() => handleOpenMessages("Lays Silva")}
               className="flex items-center justify-between card-info"
             >
               <div className="card-info__photo w-1/6">
@@ -169,7 +169,7 @@ const ChatMessages = () => {
             </div>
           </div>
         </>
-      ) : currentView === 'chat' ? (
+      ) : currentView === "chat" ? (
         <div className="chat-view flex flex-col h-full">
           <div className="chat-header flex justify-between items-center bg-black text-white px-4 py-2">
             <button
@@ -249,7 +249,7 @@ const ChatMessages = () => {
             </div>
           </div>
         </div>
-      ) : currentView === 'newChat' ? (
+      ) : currentView === "newChat" ? (
         <div className="chat-view new-chat flex flex-col h-full">
           <div className="chat-header flex justify-between items-center bg-black text-white px-4 py-2">
             <button
@@ -367,7 +367,7 @@ const ChatMessages = () => {
             </button>
           </div>
         </div>
-      ) : currentView === 'scheduling' ? (
+      ) : currentView === "scheduling" ? (
         <div className="chat-view scheduling-view flex flex-col h-full">
           <div className="chat-header flex justify-between items-center bg-black text-white px-4 py-2">
             <button
@@ -448,7 +448,7 @@ const ChatMessages = () => {
                     </label>
                     <DatePicker
                       id="2"
-                      inputProps={{ placeholder: 'Selecione a data' }}
+                      inputProps={{ placeholder: "Selecione a data" }}
                       dateFormat="DD-MM-YYYY"
                       timeFormat={false}
                       onChange={(result: Moment | string) =>
@@ -460,7 +460,7 @@ const ChatMessages = () => {
                   <div className="col-12">
                     <label htmlFor="4">Horário</label>
                     <DatePicker
-                      inputProps={{ placeholder: 'Escolha o horário', id: '4' }}
+                      inputProps={{ placeholder: "Escolha o horário", id: "4" }}
                       dateFormat={false}
                       alignRight
                       onChange={(result: Moment | string) =>

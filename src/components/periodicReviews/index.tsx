@@ -1,6 +1,6 @@
-import './styles.scss';
-import { FC, useState } from 'react';
-import Select from '@rio-cloud/rio-uikit/Select';
+import "./styles.scss";
+import { FC, useState } from "react";
+import Select from "@rio-cloud/rio-uikit/Select";
 
 type RevisaoCardProps = {
   title: string;
@@ -14,14 +14,14 @@ type RevisaoCardProps = {
 };
 
 const PeriodicReviews: FC = () => {
-  const [activeTab, setActiveTab] = useState<'revisoes' | 'trocaDeOleo'>(
-    'revisoes'
+  const [activeTab, setActiveTab] = useState<"revisoes" | "trocaDeOleo">(
+    "revisoes"
   );
 
   const options5 = [
-    { id: '1', label: 'Por ordem' },
-    { id: '2', label: 'Por ordem' },
-    { id: '3', label: 'Por ordem', selected: true },
+    { id: "1", label: "Por ordem" },
+    { id: "2", label: "Por ordem" },
+    { id: "3", label: "Por ordem", selected: true },
   ];
 
   return (
@@ -34,20 +34,28 @@ const PeriodicReviews: FC = () => {
         <div className="p-0">
           <div className="flex space-x-8 mb-6">
             <button
-              onClick={() => setActiveTab('revisoes')}
-              className={`text-size-16 font-semibold ${activeTab === 'revisoes' ? 'border-b-2 border-black' : 'text-gray-400'}`}
+              onClick={() => setActiveTab("revisoes")}
+              className={`text-size-16 font-semibold ${
+                activeTab === "revisoes"
+                  ? "border-b-2 border-black"
+                  : "text-gray-400"
+              }`}
             >
               Revisões
             </button>
             <button
-              onClick={() => setActiveTab('trocaDeOleo')}
-              className={`text-size-16 font-semibold ${activeTab === 'trocaDeOleo' ? 'border-b-2 border-black' : 'text-gray-400'}`}
+              onClick={() => setActiveTab("trocaDeOleo")}
+              className={`text-size-16 font-semibold ${
+                activeTab === "trocaDeOleo"
+                  ? "border-b-2 border-black"
+                  : "text-gray-400"
+              }`}
             >
               Troca de óleo
             </button>
           </div>
 
-          {activeTab === 'revisoes' && (
+          {activeTab === "revisoes" && (
             <div className="revision-content">
               <div className="flex justify-between items-center actions-row">
                 <button type="button" className="btn btn-default btn-icon-only">
@@ -61,6 +69,7 @@ const PeriodicReviews: FC = () => {
                         id="14"
                         bsSize="lg"
                         options={options5}
+                        onChange={() => {}}
                       />
                     </div>
                   </div>
@@ -172,7 +181,7 @@ const PeriodicReviews: FC = () => {
             </div>
           )}
 
-          {activeTab === 'trocaDeOleo' && (
+          {activeTab === "trocaDeOleo" && (
             <div className="oil-change-content">
               <div className="flex justify-between items-center mb-4">
                 <h3 className="text-normal text-size-16">

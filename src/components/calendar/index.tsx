@@ -1,28 +1,27 @@
-import { useState } from 'react';
-import './styles.scss';
-import Dialog from '@rio-cloud/rio-uikit/Dialog';
-import Checkbox from '@rio-cloud/rio-uikit/Checkbox';
-import Button from '@rio-cloud/rio-uikit/Button';
-import { tr } from '@faker-js/faker';
+import { useState } from "react";
+import "./styles.scss";
+import Dialog from "@rio-cloud/rio-uikit/Dialog";
+import Checkbox from "@rio-cloud/rio-uikit/Checkbox";
+import Button from "@rio-cloud/rio-uikit/Button";
 
 const Calendar = () => {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [showDialog, setShowDialog] = useState(false);
 
-  const daysOfWeek = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
+  const daysOfWeek = ["S", "T", "Q", "Q", "S", "S", "D"];
   const monthNames = [
-    'Jan',
-    'Fev',
-    'Mar',
-    'Abr',
-    'Mai',
-    'Jun',
-    'Jul',
-    'Ago',
-    'Set',
-    'Out',
-    'Nov',
-    'Dez',
+    "Jan",
+    "Fev",
+    "Mar",
+    "Abr",
+    "Mai",
+    "Jun",
+    "Jul",
+    "Ago",
+    "Set",
+    "Out",
+    "Nov",
+    "Dez",
   ];
 
   const changeMonth = (direction: any) => {
@@ -54,7 +53,9 @@ const Calendar = () => {
       days.push(
         <div
           key={date}
-          className={`text-size-14 font-weight-normal text-color-map-marker-asset calendar-day ${isToday ? 'today' : ''}`}
+          className={`text-size-14 font-weight-normal text-color-map-marker-asset calendar-day ${
+            isToday ? "today" : ""
+          }`}
           onClick={() =>
             console.log(`Data selecionada: ${date}/${month + 1}/${year}`)
           }
@@ -138,11 +139,11 @@ const Calendar = () => {
         bsSize="lg"
         className="dialog-agendamento"
       >
-        <Dialog.Title
+        <Dialog
           title="Detalhes do agendamento"
           subtitle="Confira abaixo as informações do agendamento:"
         />
-        <Dialog.Body className="foo">
+        <Dialog className="foo">
           <div className="">
             <h5 className="text-size-20 text-color-black font-bold margin-bottom-20">
               AGD 001574
@@ -337,8 +338,8 @@ const Calendar = () => {
               </p>
             </div>
           </div>
-        </Dialog.Body>
-        <Dialog.Footer className="foobar">
+        </Dialog>
+        <Dialog className="foobar">
           <div className="flex justify-center">
             <Button
               onClick={handleCloseDialog}
@@ -348,7 +349,7 @@ const Calendar = () => {
               Fechar
             </Button>
           </div>
-        </Dialog.Footer>
+        </Dialog>
       </Dialog>
     </>
   );

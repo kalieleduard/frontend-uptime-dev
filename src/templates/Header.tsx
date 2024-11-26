@@ -1,19 +1,19 @@
-import { Link, NavLink } from 'react-router-dom';
-import IframeResizer from 'iframe-resizer-react';
+import { Link, NavLink } from "react-router-dom";
+import IframeResizer from "iframe-resizer-react";
 
-import ApplicationLayout from '@rio-cloud/rio-uikit/ApplicationLayout';
-import ApplicationHeader from '@rio-cloud/rio-uikit/ApplicationHeader';
-import ActionBarItem from '@rio-cloud/rio-uikit/ActionBarItem';
-import Notification from '@rio-cloud/rio-uikit/Notification';
+import ApplicationLayout from "@rio-cloud/rio-uikit/ApplicationLayout";
+import ApplicationHeader from "@rio-cloud/rio-uikit/ApplicationHeader";
+import ActionBarItem from "@rio-cloud/rio-uikit/ActionBarItem";
+import Notification from "@rio-cloud/rio-uikit/Notification";
 
-const currentLocation = window.location.hash.replace('#', '/');
+const currentLocation = window.location.hash.replace("#", "/");
 const navItems = [
   {
-    key: '1',
+    key: "1",
     route: <NavLink to="/1">DASHBOARD</NavLink>,
   },
   {
-    key: '2',
+    key: "2",
     route: (
       <NavLink to="/2" onClick={(event) => event.preventDefault()}>
         RELATÓRIO DE ALERTAS
@@ -21,7 +21,7 @@ const navItems = [
     ),
   },
   {
-    key: '3',
+    key: "3",
     route: (
       <NavLink to="/3" onClick={(event) => event.preventDefault()}>
         NOTIFICAÇÕES
@@ -29,7 +29,7 @@ const navItems = [
     ),
   },
   {
-    key: '4',
+    key: "4",
     route: (
       <NavLink to="/4" onClick={(event) => event.preventDefault()}>
         RECORRÊNCIA
@@ -37,7 +37,7 @@ const navItems = [
     ),
   },
   {
-    key: '5',
+    key: "5",
     route: (
       <NavLink to={currentLocation} onClick={(event) => event.preventDefault()}>
         MANUTENÇÃO
@@ -50,7 +50,7 @@ const ServiceInfo = () => (
   <ActionBarItem.List>
     <ActionBarItem.ListItem
       icon="rioglyph-hand-right"
-      onClick={() => Notification.info('Show Welcome Dialog')}
+      onClick={() => Notification.info("Show Welcome Dialog")}
     >
       <div className="display-flex align-items-center gap-5">
         <span>Welcome</span>
@@ -61,11 +61,11 @@ const ServiceInfo = () => (
       icon="rioglyph-exclamation-sign"
       onClick={() => Notification.info("Show What's New Dialog")}
     >
-      What's new?
+      Whats new?
     </ActionBarItem.ListItem>
     <ActionBarItem.ListItem
       icon="rioglyph-question-sign"
-      onClick={() => Notification.info('Show Features Dialog')}
+      onClick={() => Notification.info("Show Features Dialog")}
     >
       Features
     </ActionBarItem.ListItem>
@@ -131,7 +131,7 @@ const AccountMenuComponent = (
           <button
             type="button"
             className="btn btn-link btn-link-inline text-color-dark"
-            onClick={() => Notification.info('Logout')}
+            onClick={() => Notification.info("Logout")}
           >
             <span className="rioglyph rioglyph-off margin-right-5 text-size-16 text-color-dark" />
             <span>Logout</span>
@@ -147,13 +147,13 @@ export default () => {
     <ApplicationLayout.Header>
       <ApplicationHeader
         label="Monitor de Manutenção"
-        appNavigator={
-          <IframeResizer
-            className="iFrameResizer"
-            src="https://menu.rio.cloud"
-            checkOrigin={false}
-          />
-        }
+        // appNavigator={
+        //   <IframeResizer
+        //     className="iFrameResizer"
+        //     src="https://menu.rio.cloud"
+        //     checkOrigin={false}
+        //   />
+        // }
         navItems={navItems}
         actionBarItems={[
           ServiceInfoComponent,

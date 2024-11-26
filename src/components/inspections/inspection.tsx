@@ -1,4 +1,4 @@
-import { IInspection } from "@/services/inspections.service";
+import { IInspection } from "../../services/inspections.service";
 import { useState } from "react";
 import ScheduleModal from "./schedule-modal";
 
@@ -7,12 +7,7 @@ interface IInspectionProps {
   setInspection: () => void;
 }
 
-export default (
-  {
-    inspection,
-    setInspection,
-  }: IInspectionProps
-) => {
+const Inspection = ({ inspection, setInspection }: IInspectionProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   return (
@@ -34,7 +29,7 @@ export default (
             src={inspection.photoUrl}
             alt="Inspection"
             className="rounded width-100pct height-150"
-            style={{ objectFit: 'cover' }}
+            style={{ objectFit: "cover" }}
           />
 
           <div className="padding-top-15 text-bold">Ação de Campo:</div>
@@ -54,13 +49,24 @@ export default (
             </div>
 
             <div className="padding-top-15 text-center">
-              <button type="button" className="btn btn-default" onClick={() => setIsModalOpen(true)}>Agendar juntamente com a revisão</button>
+              <button
+                type="button"
+                className="btn btn-default"
+                onClick={() => setIsModalOpen(true)}
+              >
+                Agendar juntamente com a revisão
+              </button>
             </div>
           </div>
         </div>
       </div>
 
-      <ScheduleModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+      <ScheduleModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+      />
     </div>
-  )
-}
+  );
+};
+
+export default Inspection;

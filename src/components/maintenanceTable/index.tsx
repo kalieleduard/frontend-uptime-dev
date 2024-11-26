@@ -1,47 +1,41 @@
-import { useState } from 'react';
-import omit from 'lodash/fp/omit';
-import isEmpty from 'lodash/fp/isEmpty';
-import classNames from 'classnames';
-import TableToolbar from '@rio-cloud/rio-uikit/TableToolbar';
-import TableViewToggles, {
-  type TableViewTogglesViewType,
-} from '@rio-cloud/rio-uikit/TableViewToggles';
-import TableSearch from '@rio-cloud/rio-uikit/TableSearch';
-import TableSettingsDialog from '@rio-cloud/rio-uikit/TableSettingsDialog';
-import SortDirection, {
-  type SortDirectionType,
-} from '@rio-cloud/rio-uikit/SortDirection';
-import SortArrows from '@rio-cloud/rio-uikit/SortArrows';
-import NotFoundState from '@rio-cloud/rio-uikit/NotFoundState';
-import { naturalSortByProperty } from '@rio-cloud/rio-uikit/SortUtils';
-import './styles.css';
-import { textAlign } from '@mui/system';
-import RightSidebar from '../templates/RightSidebar';
-import VehicleAlerts from '../vehicleAlerts';
-import PeriodicReviews from '../periodicReviews';
-import Inspections from '../inspections';
-import ScheduleModal from '../scheduleModal';
+import { useState } from "react";
+import omit from "lodash/fp/omit";
+import classNames from "classnames";
+import TableToolbar from "@rio-cloud/rio-uikit/TableToolbar";
+import type TableViewTogglesViewType from "@rio-cloud/rio-uikit/TableViewToggles";
+import TableSearch from "@rio-cloud/rio-uikit/TableSearch";
+import TableSettingsDialog from "@rio-cloud/rio-uikit/TableSettingsDialog";
+// import SortDirection, {
+//   SortDirectionEnum,
+// } from "@rio-cloud/rio-uikit/SortDirection";
+import SortArrows from "@rio-cloud/rio-uikit/SortArrows";
+import { naturalSortByProperty } from "@rio-cloud/rio-uikit/SortUtils";
+// import "./styles.css";
+import VehicleAlerts from "../vehicleAlerts";
+import PeriodicReviews from "../periodicReviews";
+import Inspections from "../inspections";
+import ScheduleModal from "../scheduleModal";
 
 const defaultColumnOrder = [
-  'agendamento',
-  'veiculo',
-  'chassi',
-  'odometro',
-  'horimetro',
+  "agendamento",
+  "veiculo",
+  "chassi",
+  "odometro",
+  "horimetro",
 ];
 
-const disabledColumns = ['vin'];
+const disabledColumns = ["vin"];
 
 type ColumnLabel = {
   [key: string]: string;
 };
 
 const columnLabels: ColumnLabel = {
-  agendamento: 'Agendamento',
-  veiculo: 'Veículo',
-  chassi: 'Chassi',
-  odometro: 'Odômetro',
-  horimetro: 'Horímetro',
+  agendamento: "Agendamento",
+  veiculo: "Veículo",
+  chassi: "Chassi",
+  odometro: "Odômetro",
+  horimetro: "Horímetro",
 };
 
 type ColumnDetails = {
@@ -91,76 +85,76 @@ type Vehicle = {
 const vehicleList: Vehicle[] = [
   {
     agendamento: false,
-    veiculo: 'VW29.530 Meteor',
-    chassi: '9536G8241LR021210',
-    odometro: '5.000 KM',
-    horimetro: '1.357:26:59',
+    veiculo: "VW29.530 Meteor",
+    chassi: "9536G8241LR021210",
+    odometro: "5.000 KM",
+    horimetro: "1.357:26:59",
   },
   {
     agendamento: false,
-    veiculo: 'VW29.530 Meteor',
-    chassi: '9536G8241LR021210',
-    odometro: '5.000 KM',
-    horimetro: '2.034:26:59',
+    veiculo: "VW29.530 Meteor",
+    chassi: "9536G8241LR021210",
+    odometro: "5.000 KM",
+    horimetro: "2.034:26:59",
   },
   {
     agendamento: false,
-    veiculo: 'VW20.480 Constellation',
-    chassi: '9536G8241LR021210',
-    odometro: '14.000 KM',
-    horimetro: '3.508:26:59',
+    veiculo: "VW20.480 Constellation",
+    chassi: "9536G8241LR021210",
+    odometro: "14.000 KM",
+    horimetro: "3.508:26:59",
   },
   {
     agendamento: true,
-    veiculo: 'e-Delivery 11 e-Delivery',
-    chassi: '9536G8241LR021210',
-    odometro: '5.000 KM',
-    horimetro: '456:26:59',
+    veiculo: "e-Delivery 11 e-Delivery",
+    chassi: "9536G8241LR021210",
+    odometro: "5.000 KM",
+    horimetro: "456:26:59",
   },
   {
     agendamento: true,
-    veiculo: 'e-Delivery 11 e-Delivery',
-    chassi: '9536G8241LR021210',
-    odometro: '224.102 KM',
-    horimetro: '2.034:26:59',
+    veiculo: "e-Delivery 11 e-Delivery",
+    chassi: "9536G8241LR021210",
+    odometro: "224.102 KM",
+    horimetro: "2.034:26:59",
   },
   {
     agendamento: true,
-    veiculo: 'VW29.530 Meteor',
-    chassi: '9536G8241LR021210',
-    odometro: '81.580 KM',
-    horimetro: '147:26:59',
+    veiculo: "VW29.530 Meteor",
+    chassi: "9536G8241LR021210",
+    odometro: "81.580 KM",
+    horimetro: "147:26:59",
   },
 ];
 
-const getSortDir = (
-  sortDir: SortDirectionType,
-  sortBy: string,
-  previousSortBy: string
-) => {
-  if (sortBy === previousSortBy) {
-    return sortDir === SortDirection.ASCENDING
-      ? SortDirection.DESCENDING
-      : SortDirection.ASCENDING;
-  }
-  return SortDirection.ASCENDING;
-};
+// const getSortDir = (
+//   sortDir: SortDirectionEnum,
+//   sortBy: string,
+//   previousSortBy: string
+// ) => {
+//   if (sortBy === previousSortBy) {
+//     return sortDir === SortDirection.ASCENDING
+//       ? SortDirection.DESCENDING
+//       : SortDirection.ASCENDING;
+//   }
+//   return SortDirection.ASCENDING;
+// };
 
 export type TableCommonDemoProps = {
   viewType: TableViewTogglesViewType;
 };
 
 const secondTableColumnOrder = [
-  'acoes',
-  'revisoes',
-  'score',
-  'grupoManutencao',
-  'statusGarantia',
-  'rio',
-  'status',
-  'volksTotal',
-  'ultimaRevisao',
-  'proximaRevisao',
+  "acoes",
+  "revisoes",
+  "score",
+  "grupoManutencao",
+  "statusGarantia",
+  "rio",
+  "status",
+  "volksTotal",
+  "ultimaRevisao",
+  "proximaRevisao",
 ];
 
 const secondTableColumnsDetails: ColumnDetailsMap = {
@@ -217,16 +211,16 @@ const secondTableColumnsDetails: ColumnDetailsMap = {
 };
 
 const secondTableColumnLabels: ColumnLabel = {
-  acoes: 'Ações de Oficina',
-  revisoes: 'Revisões Periódicas',
-  score: 'Vehicle score',
-  grupoManutencao: 'Grupo Manutencao',
-  statusGarantia: 'Status Garantia',
-  rio: 'RIO',
-  status: 'Status',
-  volksTotal: 'Volks Total',
-  ultimaRevisao: 'Última Revisão',
-  proximaRevisao: 'Próxima Revisão',
+  acoes: "Ações de Oficina",
+  revisoes: "Revisões Periódicas",
+  score: "Vehicle score",
+  grupoManutencao: "Grupo Manutencao",
+  statusGarantia: "Status Garantia",
+  rio: "RIO",
+  status: "Status",
+  volksTotal: "Volks Total",
+  ultimaRevisao: "Última Revisão",
+  proximaRevisao: "Próxima Revisão",
 };
 
 // Array de dados para a segunda tabela
@@ -245,146 +239,142 @@ type Product = {
 
 const secondTableList: Product[] = [
   {
-    acoes: 'Notebook',
-    revisoes: '5',
+    acoes: "Notebook",
+    revisoes: "5",
     score: 57,
-    grupoManutencao: 'Rodoviário',
-    statusGarantia: 'Em Garantia',
-    rio: 'Premium',
-    status: 'Online',
-    volksTotal: '',
+    grupoManutencao: "Rodoviário",
+    statusGarantia: "Em Garantia",
+    rio: "Premium",
+    status: "Online",
+    volksTotal: "",
     ultimaRevisao: [
       {
-        value: '',
-        status: '',
+        value: "",
+        status: "",
       },
     ],
     proximaRevisao: [
       {
-        value: 'Assentamento',
-        status: 'Disponível para agendar',
+        value: "Assentamento",
+        status: "Disponível para agendar",
       },
     ],
   },
   {
-    acoes: 'Notebook',
-    revisoes: '5',
+    acoes: "Notebook",
+    revisoes: "5",
     score: 74,
-    grupoManutencao: 'Rodoviário',
-    statusGarantia: 'Em Garantia',
-    rio: 'Basic',
-    status: 'Offline',
-    volksTotal: 'Prev',
+    grupoManutencao: "Rodoviário",
+    statusGarantia: "Em Garantia",
+    rio: "Basic",
+    status: "Offline",
+    volksTotal: "Prev",
     ultimaRevisao: [
       {
-        value: 'Intermediária 3',
-        status: 'Realizada',
+        value: "Intermediária 3",
+        status: "Realizada",
       },
     ],
     proximaRevisao: [
       {
-        value: 'MP1',
-        status: 'Disponível para agendar',
+        value: "MP1",
+        status: "Disponível para agendar",
       },
     ],
   },
   {
-    acoes: 'Notebook',
-    revisoes: '5',
+    acoes: "Notebook",
+    revisoes: "5",
     score: 23,
-    grupoManutencao: 'Especial',
-    statusGarantia: 'Em Garantia',
-    rio: '',
-    status: '-',
-    volksTotal: 'Plus',
+    grupoManutencao: "Especial",
+    statusGarantia: "Em Garantia",
+    rio: "",
+    status: "-",
+    volksTotal: "Plus",
     ultimaRevisao: [
       {
-        value: 'Assentamento',
-        status: 'Realizada',
+        value: "Assentamento",
+        status: "Realizada",
       },
     ],
     proximaRevisao: [
       {
-        value: 'Intermediária 1',
-        status: 'Disponível para agendar',
+        value: "Intermediária 1",
+        status: "Disponível para agendar",
       },
     ],
   },
   {
-    acoes: 'Notebook',
-    revisoes: '5',
+    acoes: "Notebook",
+    revisoes: "5",
     score: 12,
-    grupoManutencao: 'Rodoviário',
-    statusGarantia: 'Expirada',
-    rio: 'E-fleet',
-    status: 'Online',
-    volksTotal: 'Max',
+    grupoManutencao: "Rodoviário",
+    statusGarantia: "Expirada",
+    rio: "E-fleet",
+    status: "Online",
+    volksTotal: "Max",
     ultimaRevisao: [
       {
-        value: 'L3',
-        status: 'Realizada',
+        value: "L3",
+        status: "Realizada",
       },
     ],
     proximaRevisao: [
       {
-        value: 'Intermediária 5',
-        status: 'Agendada para 16/10/2024',
+        value: "Intermediária 5",
+        status: "Agendada para 16/10/2024",
       },
     ],
   },
   {
-    acoes: 'Notebook',
-    revisoes: '5',
+    acoes: "Notebook",
+    revisoes: "5",
     score: 98,
-    grupoManutencao: 'Misto',
-    statusGarantia: 'Expirada',
-    rio: 'Premium',
-    status: 'Offline',
-    volksTotal: 'Prev',
+    grupoManutencao: "Misto",
+    statusGarantia: "Expirada",
+    rio: "Premium",
+    status: "Offline",
+    volksTotal: "Prev",
     ultimaRevisao: [
       {
-        value: 'Intermediária 3',
-        status: 'Vencido',
+        value: "Intermediária 3",
+        status: "Vencido",
       },
     ],
     proximaRevisao: [
       {
-        value: 'Intermediária 2',
-        status: '',
+        value: "Intermediária 2",
+        status: "",
       },
     ],
   },
   {
-    acoes: 'Notebook',
-    revisoes: '5',
+    acoes: "Notebook",
+    revisoes: "5",
     score: 44,
-    grupoManutencao: 'Severo',
-    statusGarantia: 'Expirada',
-    rio: '',
-    status: '-',
-    volksTotal: '',
+    grupoManutencao: "Severo",
+    statusGarantia: "Expirada",
+    rio: "",
+    status: "-",
+    volksTotal: "",
     ultimaRevisao: [
       {
-        value: 'Intermediária 3',
-        status: 'Vencido',
+        value: "Intermediária 3",
+        status: "Vencido",
       },
     ],
     proximaRevisao: [
       {
-        value: 'MP1',
-        status: '',
+        value: "MP1",
+        status: "",
       },
     ],
   },
 ];
 
-const TableCommonDemo = (props: TableCommonDemoProps) => {
-  const { viewType: externalViewType } = props;
-  const [searchValue, setSearchValue] = useState('');
-  const [sortBy, setSortBy] = useState('vehicleId');
-  const [sortDir, setSortDir] = useState<SortDirectionType>(
-    SortDirection.ASCENDING
-  );
+const TableCommonDemo = () => {
+  const [searchValue, setSearchValue] = useState("");
+  const [sortBy] = useState<keyof Vehicle>("veiculo");
   const [showTableSettingsDialog, setShowTableSettingsDialog] = useState(false);
   const [columnOrder, setColumnOrder] = useState<string[]>(defaultColumnOrder);
   const [hiddenColumns, setHiddenColumns] = useState<string[]>([]);
@@ -392,9 +382,9 @@ const TableCommonDemo = (props: TableCommonDemoProps) => {
   const [secondTableColumns, setSecondTableColumns] = useState(
     secondTableColumnsDetails
   );
-  const [viewType, setViewType] = useState(
-    externalViewType || TableViewToggles.VIEW_TYPE_TABLE
-  );
+  // const [viewType, setViewType] = useState(
+  //   externalViewType || TableViewToggles.VIEW_TYPE_TABLE
+  // );
   const [isSidebarVisible, setSidebarVisible] = useState(false);
   const [sidebarContent, setSidebarContent] = useState<string | null>(null);
   const [showScheduleModal, setShowScheduleModal] = useState(false);
@@ -412,42 +402,42 @@ const TableCommonDemo = (props: TableCommonDemoProps) => {
   const handleItemClick = (type: string) => {
     if (isSidebarVisible) {
       // Alterna entre os conteúdos com base no tipo
-      if (type === 'warning-vehicle' && sidebarContent !== 'warning-vehicle') {
-        showSidebar('warning-vehicle');
+      if (type === "warning-vehicle" && sidebarContent !== "warning-vehicle") {
+        showSidebar("warning-vehicle");
       } else if (
-        type === 'revisoes-periodicas' &&
-        sidebarContent !== 'revisoes-periodicas'
+        type === "revisoes-periodicas" &&
+        sidebarContent !== "revisoes-periodicas"
       ) {
-        showSidebar('revisoes-periodicas');
+        showSidebar("revisoes-periodicas");
       } else if (
-        type === 'acoes-oficina' &&
-        sidebarContent !== 'acoes-oficina'
+        type === "acoes-oficina" &&
+        sidebarContent !== "acoes-oficina"
       ) {
-        showSidebar('acoes-oficina');
+        showSidebar("acoes-oficina");
       } else {
         hideSidebar(); // Fecha o sidebar se o mesmo conteúdo for clicado
       }
     } else {
       // Se o sidebar não estiver visível, exibe o conteúdo adequado
-      if (type === 'warning-vehicle') {
-        showSidebar('warning-vehicle');
-      } else if (type === 'revisoes-periodicas') {
-        showSidebar('revisoes-periodicas');
-      } else if (type === 'acoes-oficina') {
-        showSidebar('acoes-oficina');
+      if (type === "warning-vehicle") {
+        showSidebar("warning-vehicle");
+      } else if (type === "revisoes-periodicas") {
+        showSidebar("revisoes-periodicas");
+      } else if (type === "acoes-oficina") {
+        showSidebar("acoes-oficina");
       }
     }
   };
 
   // Renderização do conteúdo da sidebar
   const renderSidebarContent = () => {
-    if (sidebarContent === 'warning-vehicle') {
+    if (sidebarContent === "warning-vehicle") {
       return <VehicleAlerts />;
-    } else if (sidebarContent === 'revisoes-periodicas') {
+    } else if (sidebarContent === "revisoes-periodicas") {
       return <PeriodicReviews />;
-    } else if (sidebarContent === 'acoes-oficina') {
+    } else if (sidebarContent === "acoes-oficina") {
       return (
-        <Inspections closeSidebar={() => handleItemClick('acoes-oficina')} />
+        <Inspections closeSidebar={() => handleItemClick("acoes-oficina")} />
       );
     }
     return null;
@@ -455,8 +445,8 @@ const TableCommonDemo = (props: TableCommonDemoProps) => {
 
   const handleToggleTableSettingsDialog = () =>
     setShowTableSettingsDialog(!showTableSettingsDialog);
-  const handleViewTypeChange = (newViewType: TableViewTogglesViewType) =>
-    setViewType(newViewType);
+  // const handleViewTypeChange = (newViewType: TableViewTogglesViewType) =>
+  //   setViewType(newViewType);
   const handleSearchValueChange = (newSearchValue: string) =>
     setSearchValue(newSearchValue);
 
@@ -481,28 +471,15 @@ const TableCommonDemo = (props: TableCommonDemoProps) => {
     setColumnsDetails(updatedColumnsDetails);
   };
 
-  const handleSortChange = (event: React.MouseEvent<HTMLElement>) => {
-    const newSortBy = event.currentTarget.getAttribute('data-sortby');
-    if (newSortBy) {
-      handleCardSortChange(newSortBy, getSortDir(sortDir, newSortBy, sortBy));
-    }
-  };
-
-  const handleCardSortChange = (
-    newSortBy: string,
-    newSortDir: SortDirectionType
-  ) => {
-    setSortBy(newSortBy);
-    setSortDir(newSortDir);
-  };
+  const handleSortChange = (event: React.MouseEvent<HTMLElement>) => {};
 
   const renderTableHead = (
     column: string,
     label: string,
-    sortByColumn: string,
-    sortDirection: SortDirectionType
+    sortByColumn: string
+    // sortDirection: SortDirectionEnum
   ) => {
-    const tableHeadClassNames = classNames('user-select-none', 'sort-column');
+    const tableHeadClassNames = classNames("user-select-none", "sort-column");
 
     return (
       <th
@@ -514,11 +491,7 @@ const TableCommonDemo = (props: TableCommonDemoProps) => {
         title={label}
       >
         <span>
-          {sortByColumn === column ? (
-            <SortArrows direction={sortDirection} />
-          ) : (
-            <SortArrows />
-          )}
+          {sortByColumn === column ? <SortArrows /> : <SortArrows />}
           <span>{label}</span>
         </span>
       </th>
@@ -563,27 +536,16 @@ const TableCommonDemo = (props: TableCommonDemoProps) => {
 
   // Sort rows according to the sortBy and sortDir settings
   const rows = sortBy
-    ? naturalSortByProperty(searchResult, sortBy as keyof Vehicle, sortDir)
+    ? naturalSortByProperty(searchResult, sortBy as keyof Vehicle)
     : searchResult;
 
   const tableClassNames = classNames(
-    'table',
-    'table-layout-fixed',
-    'table-column-overflow-hidden',
-    'table-bordered',
-    'table-head-filled'
+    "table",
+    "table-layout-fixed",
+    "table-column-overflow-hidden",
+    "table-bordered",
+    "table-head-filled"
   );
-
-  const isViewTypeTable = viewType === TableViewToggles.VIEW_TYPE_TABLE;
-
-  const cardSortingSelectOptions = columns.map((column) => {
-    return {
-      id: column,
-      label: columnLabels[column],
-      selected: column === sortBy,
-      disabled: false,
-    };
-  });
 
   return (
     <div id="TableCommonDemo">
@@ -626,12 +588,6 @@ const TableCommonDemo = (props: TableCommonDemoProps) => {
       </TableToolbar>
       <div className="tables-row">
         <div className="tables-row__fixed">
-          {isEmpty(rows) && !isViewTypeTable && (
-            <NotFoundState
-              headline="Nothing found"
-              message="Please refine your search"
-            />
-          )}
           <table className={tableClassNames}>
             <colgroup>
               {columns.map((column) =>
@@ -641,22 +597,11 @@ const TableCommonDemo = (props: TableCommonDemoProps) => {
             <thead>
               <tr>
                 {columns.map((column) =>
-                  renderTableHead(column, columnLabels[column], sortBy, sortDir)
+                  renderTableHead(column, columnLabels[column], sortBy)
                 )}
               </tr>
             </thead>
             <tbody>
-              {isEmpty(rows) && isViewTypeTable && (
-                <tr>
-                  <td colSpan={columns.length + 1}>
-                    <NotFoundState
-                      outerClassName="border-none"
-                      headline="Nothing found"
-                      message="Please refine your search"
-                    />
-                  </td>
-                </tr>
-              )}
               {rows.map((row: Vehicle, rowIndex: number) => (
                 <tr key={rowIndex}>
                   {columns.map((col, colIndex) => (
@@ -664,7 +609,7 @@ const TableCommonDemo = (props: TableCommonDemoProps) => {
                       key={`${col}-${rowIndex}-${colIndex}`}
                       data-field={columnLabels[col]}
                     >
-                      {col === 'agendamento' ? (
+                      {col === "agendamento" ? (
                         row.agendamento ? (
                           <>
                             <button
@@ -677,14 +622,14 @@ const TableCommonDemo = (props: TableCommonDemoProps) => {
                         ) : (
                           <span className="rioglyph rioglyph-calendar" />
                         )
-                      ) : col === 'veiculo' ? (
+                      ) : col === "veiculo" ? (
                         row.veiculo ? (
                           <div className="warning-vehicle">
                             {row.veiculo}
                             <button
                               type="button"
                               className="btn btn-secondary btn-action text-size-h6"
-                              onClick={() => handleItemClick('warning-vehicle')}
+                              onClick={() => handleItemClick("warning-vehicle")}
                             >
                               <span
                                 className="rioglyph rioglyph-warning-sign"
@@ -718,12 +663,6 @@ const TableCommonDemo = (props: TableCommonDemoProps) => {
         </div>
 
         <div className="scrollabe-table">
-          {isEmpty(rows) && !isViewTypeTable && (
-            <NotFoundState
-              headline="Nothing found"
-              message="Please refine your search"
-            />
-          )}
           <table className={tableClassNames}>
             <colgroup>
               {secondTableColumnOrder.map((column) =>
@@ -736,35 +675,23 @@ const TableCommonDemo = (props: TableCommonDemoProps) => {
                   renderTableHead(
                     column,
                     secondTableColumnLabels[column],
-                    sortBy,
-                    sortDir
+                    sortBy
                   )
                 )}
               </tr>
             </thead>
             <tbody>
-              {isEmpty(rows) && isViewTypeTable && (
-                <tr>
-                  <td colSpan={columns.length + 1}>
-                    <NotFoundState
-                      outerClassName="border-none"
-                      headline="Nothing found"
-                      message="Please refine your search"
-                    />
-                  </td>
-                </tr>
-              )}
               {secondTableList.map((item, index) => (
                 <tr key={index}>
                   {secondTableColumnOrder.map((col) => (
                     <td key={col}>
                       {(() => {
-                        if (col === 'acoes') {
+                        if (col === "acoes") {
                           return (
                             item?.acoes && (
                               <div
                                 className="acoes-oficina cursor-pointer"
-                                onClick={() => handleItemClick('acoes-oficina')}
+                                onClick={() => handleItemClick("acoes-oficina")}
                               >
                                 <span className="rioglyph rioglyph-calendar-today" />
                                 <span className="alert-info">3</span>
@@ -772,7 +699,7 @@ const TableCommonDemo = (props: TableCommonDemoProps) => {
                             )
                           );
                         }
-                        if (col === 'revisoes') {
+                        if (col === "revisoes") {
                           return (
                             item.revisoes && (
                               <div className="revisoes-periodicas">
@@ -780,7 +707,7 @@ const TableCommonDemo = (props: TableCommonDemoProps) => {
                                   type="button"
                                   className="btn btn-primary btn-action text-size-22"
                                   onClick={() =>
-                                    handleItemClick('revisoes-periodicas')
+                                    handleItemClick("revisoes-periodicas")
                                   }
                                 >
                                   <span
@@ -793,14 +720,14 @@ const TableCommonDemo = (props: TableCommonDemoProps) => {
                           );
                         }
 
-                        if (col === 'statusGarantia') {
+                        if (col === "statusGarantia") {
                           return (
                             <div className="status-garantia">
                               <span
                                 className={
-                                  item.statusGarantia === 'Em Garantia'
-                                    ? 'text-color-garantia'
-                                    : 'text-color-expirada'
+                                  item.statusGarantia === "Em Garantia"
+                                    ? "text-color-garantia"
+                                    : "text-color-expirada"
                                 }
                               >
                                 {item.statusGarantia}
@@ -809,7 +736,7 @@ const TableCommonDemo = (props: TableCommonDemoProps) => {
                           );
                         }
 
-                        if (col === 'ultimaRevisao') {
+                        if (col === "ultimaRevisao") {
                           return (
                             <div className="ultima-revisao">
                               {item.ultimaRevisao &&
@@ -821,9 +748,9 @@ const TableCommonDemo = (props: TableCommonDemoProps) => {
                                     <span>{rev.value}</span>
                                     <span
                                       className={
-                                        rev.status === 'Realizada'
-                                          ? 'text-color-info'
-                                          : 'text-color-secondary'
+                                        rev.status === "Realizada"
+                                          ? "text-color-info"
+                                          : "text-color-secondary"
                                       }
                                     >
                                       {rev.status}
@@ -833,7 +760,7 @@ const TableCommonDemo = (props: TableCommonDemoProps) => {
                             </div>
                           );
                         }
-                        if (col === 'proximaRevisao') {
+                        if (col === "proximaRevisao") {
                           return (
                             <div className="proxima-revisao">
                               {item.proximaRevisao &&
@@ -845,9 +772,9 @@ const TableCommonDemo = (props: TableCommonDemoProps) => {
                                     <span>{rev.value}</span>
                                     <span
                                       className={
-                                        rev.status === 'Disponível para agendar'
-                                          ? 'text-color-success'
-                                          : 'text-color-black'
+                                        rev.status === "Disponível para agendar"
+                                          ? "text-color-success"
+                                          : "text-color-black"
                                       }
                                     >
                                       {rev.status}
