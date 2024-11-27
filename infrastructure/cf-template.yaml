@@ -54,7 +54,7 @@ Resources:
         Enabled: true
         Aliases:
           - latam-uptime-gateway.rio.cloud
-        # WebACLId: 'arn:aws:wafv2:us-east-1:323618957347:global/webacl/trucker-assist-efficient-driving-cf-acl/8f6c4589-7fcd-4cbb-bad8-455c90386cac'
+        WebACLId: 'arn:aws:wafv2:us-east-1:443370685172:global/webacl/uptime-gateway-latam-cf-acl/b3ee0aa2-9c37-41b2-ada3-87e0c2828ce9'
         CustomErrorResponses:
           - ErrorCode: 403
             ResponsePagePath: "/index.html"
