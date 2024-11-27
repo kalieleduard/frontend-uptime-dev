@@ -12,10 +12,6 @@ Parameters:
   TeamName:
     Type: AWS::SSM::Parameter::Value<String>
     Default: /config/team/name
-  TeamEmail:
-    Type: AWS::SSM::Parameter::Value<String>
-    Description: E-mail address of your team as stored in AWS parameter store during account setup.
-    Default: /config/team/mail
 
 Resources:
   Pipeline:
@@ -294,8 +290,6 @@ Resources:
         EnvironmentVariables:
           - Name: AWS_ACCOUNT_ID
             Value: !Ref AWS::AccountId
-          - Name: TEAMMAIL
-            Value: !Ref TeamEmail
       ServiceRole: !GetAtt CodeDeployRole.Arn
   CodeBuildLogGroup:
     Type: AWS::Logs::LogGroup
