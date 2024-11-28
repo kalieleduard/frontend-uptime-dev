@@ -1,0 +1,12 @@
+version: 0.2
+phases:
+  pre_build:
+    commands:
+      - echo Build started on $(date)
+  build:
+    commands:
+      - echo Invalidating CloudFront Distribution of id E36LXMZ9TCF7VS...
+      - aws cloudfront create-invalidation --distribution-id E36LXMZ9TCF7VS --paths "/*"
+  post_build:
+    commands:
+      - echo CloudFront Distribution successfully invalidated, the cache is now clear.
