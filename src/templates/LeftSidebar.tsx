@@ -52,7 +52,7 @@ export default () => {
 
       {showCalendar && (
         <div className="calendar">
-          <Calendar />
+          <Calendar closeSidebar={() => handleCalendar()} />
         </div>
       )}
     </ApplicationLayout.Sidebar>

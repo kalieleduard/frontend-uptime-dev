@@ -13,7 +13,11 @@ type RevisaoCardProps = {
   status: string;
 };
 
-const PeriodicReviews: FC = () => {
+interface IIPeriodicReviewsProps {
+  closeSidebar: () => void;
+}
+
+const PeriodicReviews = ({ closeSidebar }: IIPeriodicReviewsProps) => {
   const [activeTab, setActiveTab] = useState<"revisoes" | "trocaDeOleo">(
     "revisoes"
   );
@@ -30,6 +34,13 @@ const PeriodicReviews: FC = () => {
         <span className="rioglyph rioglyph-book"></span>
         Revisões Periodicas
       </h3>
+      <div
+        className="close-sidebar cursor-pointer"
+        onClick={() => closeSidebar()}
+      >
+        <span className="rioglyph rioglyph-remove"></span>
+      </div>
+
       <div className="w-full">
         <div className="p-0">
           <div className="flex space-x-8 mb-6">

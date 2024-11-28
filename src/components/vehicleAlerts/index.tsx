@@ -1,7 +1,11 @@
 import "./styles.scss";
 import { SetStateAction, useState } from "react";
 
-const VehicleAlerts = () => {
+interface IIVehicleAlertsProps {
+  closeSidebar: () => void;
+}
+
+const VehicleAlerts = ({ closeSidebar }: IIVehicleAlertsProps) => {
   const [activeTab, setActiveTab] = useState("tab1");
   const [expandedView, setExpandedView] = useState(false);
 
@@ -24,6 +28,12 @@ const VehicleAlerts = () => {
         <span className="rioglyph rioglyph-warning-sign"></span>
         Alertas do veículo
       </h3>
+      <div
+        className="close-sidebar cursor-pointer"
+        onClick={() => closeSidebar()}
+      >
+        <span className="rioglyph rioglyph-remove"></span>
+      </div>
 
       <div className="w-full">
         {/* Abas */}

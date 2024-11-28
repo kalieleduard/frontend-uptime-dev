@@ -432,9 +432,17 @@ const TableCommonDemo = () => {
   // Renderização do conteúdo da sidebar
   const renderSidebarContent = () => {
     if (sidebarContent === "warning-vehicle") {
-      return <VehicleAlerts />;
+      return (
+        <VehicleAlerts
+          closeSidebar={() => handleItemClick("warning-vehicle")}
+        />
+      );
     } else if (sidebarContent === "revisoes-periodicas") {
-      return <PeriodicReviews />;
+      return (
+        <PeriodicReviews
+          closeSidebar={() => handleItemClick("revisoes-periodicas")}
+        />
+      );
     } else if (sidebarContent === "acoes-oficina") {
       return (
         <Inspections closeSidebar={() => handleItemClick("acoes-oficina")} />

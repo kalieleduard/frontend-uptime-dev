@@ -5,7 +5,11 @@ import Button from "@rio-cloud/rio-uikit/Button";
 import "./styles.scss";
 import ScheduleDetails from "../scheduleDetails";
 
-const Calendar = () => {
+interface IICalendarProps {
+  closeSidebar: () => void;
+}
+
+const Calendar = ({ closeSidebar }: IICalendarProps) => {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [showDialog, setShowDialog] = useState(false);
 
@@ -76,10 +80,18 @@ const Calendar = () => {
   return (
     <>
       <div className="calendar-sidebar">
-        <h3 className="flex items-center gap-6 chat-sidebar__title text-color-map-marker-asset">
-          <span className="rioglyph rioglyph-calendar text-color-map-marker-asset"></span>
-          Calendário
-        </h3>
+        <div className="flex justify-between padding-right-20 calendar-sidebar__header">
+          <h3 className="flex items-center gap-6 chat-sidebar__title text-color-map-marker-asset">
+            <span className="rioglyph rioglyph-calendar text-color-map-marker-asset"></span>
+            Calendário
+          </h3>
+          <div
+            className="padding-top-20 close-sidebar cursor-pointer"
+            onClick={() => closeSidebar()}
+          >
+            <span className="rioglyph rioglyph-remove"></span>
+          </div>
+        </div>
 
         <div className="calendar-container">
           <div className="calendar-header">
