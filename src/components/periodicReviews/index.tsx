@@ -26,7 +26,7 @@ const PeriodicReviews: FC = () => {
 
   return (
     <div className="right-sidebar">
-      <h3 className="flex gap-6">
+      <h3 className="flex gap-6 margin-bottom-20">
         <span className="rioglyph rioglyph-book"></span>
         Revisões Periodicas
       </h3>

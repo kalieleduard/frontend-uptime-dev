@@ -1,8 +1,8 @@
-import './styles.scss';
-import { SetStateAction, useState } from 'react';
+import "./styles.scss";
+import { SetStateAction, useState } from "react";
 
 const VehicleAlerts = () => {
-  const [activeTab, setActiveTab] = useState('tab1');
+  const [activeTab, setActiveTab] = useState("tab1");
   const [expandedView, setExpandedView] = useState(false);
 
   const handleTabClick = (tab: SetStateAction<string>) => {
@@ -20,7 +20,7 @@ const VehicleAlerts = () => {
 
   return (
     <div className="right-sidebar">
-      <h3 className="flex gap-6">
+      <h3 className="flex gap-6 margin-bottom-20">
         <span className="rioglyph rioglyph-warning-sign"></span>
         Alertas do veículo
       </h3>
@@ -31,42 +31,42 @@ const VehicleAlerts = () => {
           <div className="flex justify-center border-b border-gray-200 alert-tabs">
             <button
               className={`p-4 w-1/4 ${
-                activeTab === 'tab1'
-                  ? 'border-b-2 border-teal-500 text-teal-500'
-                  : 'text-gray-500'
+                activeTab === "tab1"
+                  ? "border-b-2 border-teal-500 text-teal-500"
+                  : "text-gray-500"
               }`}
-              onClick={() => handleTabClick('tab1')}
+              onClick={() => handleTabClick("tab1")}
             >
               <i className="rioglyph rioglyph-component-custom-recurrent"></i>
             </button>
             <button
               className={`p-4 w-1/4 ${
-                activeTab === 'tab2'
-                  ? 'border-b-2 border-teal-500 text-teal-500'
-                  : 'text-gray-500'
+                activeTab === "tab2"
+                  ? "border-b-2 border-teal-500 text-teal-500"
+                  : "text-gray-500"
               }`}
-              onClick={() => handleTabClick('tab2')}
+              onClick={() => handleTabClick("tab2")}
             >
               <i className="rioglyph rioglyph-brake"></i>
               <span className="tab-alert-warning"></span>
             </button>
             <button
               className={`p-4 w-1/4 ${
-                activeTab === 'tab3'
-                  ? 'border-b-2 border-teal-500 text-teal-500'
-                  : 'text-gray-500'
+                activeTab === "tab3"
+                  ? "border-b-2 border-teal-500 text-teal-500"
+                  : "text-gray-500"
               }`}
-              onClick={() => handleTabClick('tab3')}
+              onClick={() => handleTabClick("tab3")}
             >
               <i className="rioglyph rioglyph-temperature"></i>
             </button>
             <button
               className={`p-4 w-1/4 ${
-                activeTab === 'tab4'
-                  ? 'border-b-2 border-teal-500 text-teal-500'
-                  : 'text-gray-500'
+                activeTab === "tab4"
+                  ? "border-b-2 border-teal-500 text-teal-500"
+                  : "text-gray-500"
               }`}
-              onClick={() => handleTabClick('tab4')}
+              onClick={() => handleTabClick("tab4")}
             >
               <i className="rioglyph rioglyph-battery-level-full"></i>
               <span className="tab-alert-warning"></span>
@@ -81,14 +81,14 @@ const VehicleAlerts = () => {
               onClick={handleExpandClick}
               className="alert-tabs__content cursor-pointer"
             >
-              {activeTab === 'tab1' && (
+              {activeTab === "tab1" && (
                 <>
                   <h2 className="text-lg font-semibold mb-2">Manutenção</h2>
                   <p>Informações sobre manutenção do veículo.</p>
                 </>
               )}
 
-              {activeTab === 'tab2' && (
+              {activeTab === "tab2" && (
                 <>
                   <h2 className="text-lg font-semibold mb-2">Freios</h2>
                   <div className="callout callout-secondary">
@@ -105,14 +105,14 @@ const VehicleAlerts = () => {
                 </>
               )}
 
-              {activeTab === 'tab3' && (
+              {activeTab === "tab3" && (
                 <>
                   <h2 className="text-lg font-semibold mb-2">Temperatura</h2>
                   <p>Informações de temperatura.</p>
                 </>
               )}
 
-              {activeTab === 'tab4' && (
+              {activeTab === "tab4" && (
                 <>
                   <h2 className="text-lg font-semibold mb-2">Bateria</h2>
                   <div className="callout callout-secondary">
@@ -138,7 +138,7 @@ const VehicleAlerts = () => {
                 <p className="text-lg font-semibold m-0">Alerta de freio</p>
               </div>
 
-              {activeTab === 'tab2' && (
+              {activeTab === "tab2" && (
                 <div>
                   <div className="flex flex-col alert-detail">
                     <div className="flex alert-item">
@@ -178,7 +178,7 @@ const VehicleAlerts = () => {
                 </div>
               )}
 
-              {activeTab === 'tab4' && (
+              {activeTab === "tab4" && (
                 <div>
                   <div className="flex flex-col alert-detail">
                     <div className="flex alert-item">

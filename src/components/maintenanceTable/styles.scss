@@ -20,7 +20,7 @@
 
 .tables-row__fixed th:first-child,
 .tables-row__fixed td:first-child {
-  border-image: url(../../assets/images/first-table-border.png) !important;
+  border-image: url(../../../public/assets/images/first-table-border.png) !important;
   border-image-slice: 8 !important;
   border-width: 8px !important;
   border-image-repeat: inherit !important;
@@ -29,7 +29,7 @@
 
 .tables-row__fixed th:last-child,
 .tables-row__fixed td:last-child {
-  border-image: url(../../assets/images/last-table-border.png) !important;
+  border-image: url(../../../public/assets/images/last-table-border.png) !important;
   border-image-slice: 8 !important;
   border-width: 8px !important;
   border-image-repeat: inherit !important;

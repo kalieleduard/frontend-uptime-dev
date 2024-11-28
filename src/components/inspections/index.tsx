@@ -62,7 +62,7 @@ export default ({ closeSidebar }: IInspectionProps) => {
 
   return (
     <div className="right-sidebar">
-      <h3 className="flex gap-6">
+      <h3 className="flex gap-6 margin-bottom-20">
         <span className="rioglyph rioglyph-calendar-today"></span>
         Ações de oficina
       </h3>
