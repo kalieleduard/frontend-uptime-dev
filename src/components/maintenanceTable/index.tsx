@@ -141,7 +141,7 @@ const vehicleList: Vehicle[] = [
 // };
 
 export type TableCommonDemoProps = {
-  viewType: TableViewTogglesViewType;
+  viewType: typeof TableViewTogglesViewType;
 };
 
 const secondTableColumnOrder = [

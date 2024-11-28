@@ -133,17 +133,17 @@ const Calendar = () => {
           </div>
         </div>
       </div>
-      <Dialog
+      {/* <Dialog
         show={showDialog}
         onClose={handleCloseDialog}
         bsSize="lg"
         className="dialog-agendamento"
       >
-        <Dialog
+        <Dialog.Title
           title="Detalhes do agendamento"
           subtitle="Confira abaixo as informações do agendamento:"
         />
-        <Dialog className="foo">
+        <Dialog.Body className="foo">
           <div className="">
             <h5 className="text-size-20 text-color-black font-bold margin-bottom-20">
               AGD 001574
@@ -338,8 +338,8 @@ const Calendar = () => {
               </p>
             </div>
           </div>
-        </Dialog>
-        <Dialog className="foobar">
+        </Dialog.Body>
+        <Dialog.Footer className="foobar">
           <div className="flex justify-center">
             <Button
               onClick={handleCloseDialog}
@@ -349,8 +349,18 @@ const Calendar = () => {
               Fechar
             </Button>
           </div>
-        </Dialog>
-      </Dialog>
+        </Dialog.Footer>
+      </Dialog> */}
+      <Dialog
+        show={showDialog}
+        title="Teste"
+        footer="footer"
+        body="Agendamento"
+        onClose={handleCloseDialog}
+        className="exampleDialog"
+        showCloseButton
+        bsSize="md"
+      />
     </>
   );
 };

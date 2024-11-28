@@ -4,10 +4,10 @@
 }
 
 .tables-row__fixed {
-    width: 45%;
-    position: absolute;
-    z-index: 100;
-    /* box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5); */
+  width: 45%;
+  position: absolute;
+  z-index: 100;
+  /* box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5); */
 }
 
 .tables-row__fixed th,
@@ -99,7 +99,7 @@
   box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.15);
 }
 
-[data-field='agendamento'] {
+[data-field="agendamento"] {
   text-indent: -5000px;
 }
 
@@ -110,7 +110,7 @@ td {
 .warning-vehicle {
   display: flex;
   align-items: center;
-  width: 120px;
+  width: 130px;
 }
 
 .scrollabe-table .acoes-oficina,
@@ -163,7 +163,7 @@ td {
 }
 
 .SidebarTitle::before {
-  content: '';
+  content: "";
   font-family: rioglyph !important;
   position: absolute;
   left: 6px;
