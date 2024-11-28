@@ -2,7 +2,6 @@ import { useState } from "react";
 import Checkbox from "@rio-cloud/rio-uikit/Checkbox";
 import DatePicker from "@rio-cloud/rio-uikit/DatePicker";
 import type { Moment } from "moment";
-// import MicChat from "../../assets/images/file.svg";
 import "./styles.scss";
 
 const ChatMessages = () => {
