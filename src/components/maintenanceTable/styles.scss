@@ -37,8 +37,10 @@
 
 .scrollabe-table {
   width: 100%;
-  overflow-x: auto;
+  overflow-x: scroll;
+  overflow-y: hidden;
   margin-left: 47%;
+  max-height: 492px;
 }
 
 .scrollabe-table th,

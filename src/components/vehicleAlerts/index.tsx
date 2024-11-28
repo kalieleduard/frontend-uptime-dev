@@ -38,12 +38,10 @@ const VehicleAlerts = ({ closeSidebar }: IIVehicleAlertsProps) => {
       <div className="w-full">
         {/* Abas */}
         {!expandedView && (
-          <div className="flex justify-center border-b border-gray-200 alert-tabs">
+          <div className="flex justify-center alert-tabs">
             <button
               className={`p-4 w-1/4 ${
-                activeTab === "tab1"
-                  ? "border-b-2 border-teal-500 text-teal-500"
-                  : "text-gray-500"
+                activeTab === "tab1" ? "active-tab" : "text-gray-500"
               }`}
               onClick={() => handleTabClick("tab1")}
             >
@@ -51,9 +49,7 @@ const VehicleAlerts = ({ closeSidebar }: IIVehicleAlertsProps) => {
             </button>
             <button
               className={`p-4 w-1/4 ${
-                activeTab === "tab2"
-                  ? "border-b-2 border-teal-500 text-teal-500"
-                  : "text-gray-500"
+                activeTab === "tab2" ? "active-tab" : "text-gray-500"
               }`}
               onClick={() => handleTabClick("tab2")}
             >
@@ -62,9 +58,7 @@ const VehicleAlerts = ({ closeSidebar }: IIVehicleAlertsProps) => {
             </button>
             <button
               className={`p-4 w-1/4 ${
-                activeTab === "tab3"
-                  ? "border-b-2 border-teal-500 text-teal-500"
-                  : "text-gray-500"
+                activeTab === "tab3" ? "active-tab" : "text-gray-500"
               }`}
               onClick={() => handleTabClick("tab3")}
             >
@@ -72,9 +66,7 @@ const VehicleAlerts = ({ closeSidebar }: IIVehicleAlertsProps) => {
             </button>
             <button
               className={`p-4 w-1/4 ${
-                activeTab === "tab4"
-                  ? "border-b-2 border-teal-500 text-teal-500"
-                  : "text-gray-500"
+                activeTab === "tab4" ? "active-tab" : "text-gray-500"
               }`}
               onClick={() => handleTabClick("tab4")}
             >
@@ -94,7 +86,17 @@ const VehicleAlerts = ({ closeSidebar }: IIVehicleAlertsProps) => {
               {activeTab === "tab1" && (
                 <>
                   <h2 className="text-lg font-semibold mb-2">Manutenção</h2>
-                  <p>Informações sobre manutenção do veículo.</p>
+                  <div className="callout callout-secondary">
+                    <div className="text-color-black text-medium text-size-14 line-height-125rel margin-bottom-0">
+                      Alerta de Manutenção
+                    </div>
+                    <p className="margin-bottom-0 margin-top-0">
+                      Sensor de Pressão do Óleo Lubrificante
+                    </p>
+                    <p className="margin-bottom-0 margin-top-0">
+                      12/10/2024 14:33
+                    </p>
+                  </div>
                 </>
               )}
 
@@ -117,8 +119,18 @@ const VehicleAlerts = ({ closeSidebar }: IIVehicleAlertsProps) => {
 
               {activeTab === "tab3" && (
                 <>
-                  <h2 className="text-lg font-semibold mb-2">Temperatura</h2>
-                  <p>Informações de temperatura.</p>
+                  <h2 className="text-lg font-semibold mb-2">Fluído</h2>
+                  <div className="callout callout-secondary">
+                    <div className="text-color-black text-medium text-size-14 line-height-125rel margin-bottom-0">
+                      Alerta de fluído
+                    </div>
+                    <p className="margin-bottom-0 margin-top-0">
+                      Sensor de Pressão do Óleo Lubrificante
+                    </p>
+                    <p className="margin-bottom-0 margin-top-0">
+                      12/10/2024 14:33
+                    </p>
+                  </div>
                 </>
               )}
 
@@ -141,15 +153,66 @@ const VehicleAlerts = ({ closeSidebar }: IIVehicleAlertsProps) => {
             </div>
           ) : (
             <div className="expanded-view">
-              <div className="flex items-center gap-4 expanded-view__header">
-                <button onClick={handleBackClick} className="m-0 back-button">
-                  <span className="rioglyph rioglyph-arrow-left"></span>
-                </button>
-                <p className="text-lg font-semibold m-0">Alerta de freio</p>
-              </div>
+              {activeTab === "tab1" && (
+                <div>
+                  <div className="flex items-center gap-4 expanded-view__header">
+                    <button
+                      onClick={handleBackClick}
+                      className="m-0 back-button"
+                    >
+                      <span className="rioglyph rioglyph-arrow-left"></span>
+                    </button>
+                    <p className="text-lg font-semibold m-0">Manutenção</p>
+                  </div>
+                  <div className="flex flex-col alert-detail">
+                    <div className="flex alert-item">
+                      <span>
+                        3087/05 - Sensor de Pressão do Óleo Lubrificante
+                      </span>
+                    </div>
+                    <div className="flex justify-between alert-item">
+                      <span>Data e hora:</span>
+                      <span>09/10/2024 15:53</span>
+                    </div>
+                    <div className="flex justify-between alert-item">
+                      <span>Descrição:</span>
+                      <span>Sensor de Pressão do Óleo Lubrificante</span>
+                    </div>
+                    <div className="flex justify-between alert-item">
+                      <span>SPN:</span>
+                      <span>003087</span>
+                    </div>
+                    <div className="flex justify-between alert-item">
+                      <span>FMI:</span>
+                      <span>05 - baixa nível de fluído</span>
+                    </div>
+                    <div className="flex justify-between alert-item">
+                      <span>Status do alerta:</span>
+                      <span>Alerta crítico</span>
+                    </div>
+                    <div className="flex justify-between alert-item">
+                      <span>Odômetro:</span>
+                      <span>81.580 KM</span>
+                    </div>
+                    <div className="flex justify-between alert-item">
+                      <span>SA:</span>
+                      <span>ECM - Módulo do motor</span>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {activeTab === "tab2" && (
                 <div>
+                  <div className="flex items-center gap-4 expanded-view__header">
+                    <button
+                      onClick={handleBackClick}
+                      className="m-0 back-button"
+                    >
+                      <span className="rioglyph rioglyph-arrow-left"></span>
+                    </button>
+                    <p className="text-lg font-semibold m-0">Alerta de freio</p>
+                  </div>
                   <div className="flex flex-col alert-detail">
                     <div className="flex alert-item">
                       <span>Sensor 2 de pressão de freio</span>
@@ -188,11 +251,24 @@ const VehicleAlerts = ({ closeSidebar }: IIVehicleAlertsProps) => {
                 </div>
               )}
 
-              {activeTab === "tab4" && (
+              {activeTab === "tab3" && (
                 <div>
+                  <div className="flex items-center gap-4 expanded-view__header">
+                    <button
+                      onClick={handleBackClick}
+                      className="m-0 back-button"
+                    >
+                      <span className="rioglyph rioglyph-arrow-left"></span>
+                    </button>
+                    <p className="text-lg font-semibold m-0">
+                      Alerta de fluído
+                    </p>
+                  </div>
                   <div className="flex flex-col alert-detail">
                     <div className="flex alert-item">
-                      <span>Sensor 2 de pressão de freio</span>
+                      <span>
+                        3087/05 - Sensor de Pressão do Óleo Lubrificante
+                      </span>
                     </div>
                     <div className="flex justify-between alert-item">
                       <span>Data e hora:</span>
@@ -200,17 +276,15 @@ const VehicleAlerts = ({ closeSidebar }: IIVehicleAlertsProps) => {
                     </div>
                     <div className="flex justify-between alert-item">
                       <span>Descrição:</span>
-                      <span>
-                        Sensor 2 de pressão do freio acima do limite máximo
-                      </span>
+                      <span>Sensor de Pressão do Óleo Lubrificante</span>
                     </div>
                     <div className="flex justify-between alert-item">
                       <span>SPN:</span>
-                      <span>001851</span>
+                      <span>003087</span>
                     </div>
                     <div className="flex justify-between alert-item">
                       <span>FMI:</span>
-                      <span>Acima do limite máximo</span>
+                      <span>05 - baixa nível de fluído</span>
                     </div>
                     <div className="flex justify-between alert-item">
                       <span>Status do alerta:</span>
@@ -218,11 +292,62 @@ const VehicleAlerts = ({ closeSidebar }: IIVehicleAlertsProps) => {
                     </div>
                     <div className="flex justify-between alert-item">
                       <span>Odômetro:</span>
-                      <span>155.540 KM</span>
+                      <span>81.580 KM</span>
                     </div>
                     <div className="flex justify-between alert-item">
                       <span>SA:</span>
-                      <span>ABS - MÓDULO DO SISTEMA DE FREIO</span>
+                      <span>ECM - Módulo do motor</span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === "tab4" && (
+                <div>
+                  <div className="flex items-center gap-4 expanded-view__header">
+                    <button
+                      onClick={handleBackClick}
+                      className="m-0 back-button"
+                    >
+                      <span className="rioglyph rioglyph-arrow-left"></span>
+                    </button>
+                    <p className="text-lg font-semibold m-0">
+                      Alerta de bateria
+                    </p>
+                  </div>
+                  <div className="flex flex-col alert-detail">
+                    <div className="flex alert-item">
+                      <span>
+                        0168/00 - Tensão da Bateria: Sinal Acima do Limite
+                      </span>
+                    </div>
+                    <div className="flex justify-between alert-item">
+                      <span>Data e hora:</span>
+                      <span>09/10/2024 15:53</span>
+                    </div>
+                    <div className="flex justify-between alert-item">
+                      <span>Descrição:</span>
+                      <span>Tensão da Bateria: Sinal Acima do Limite</span>
+                    </div>
+                    <div className="flex justify-between alert-item">
+                      <span>SPN:</span>
+                      <span>000168</span>
+                    </div>
+                    <div className="flex justify-between alert-item">
+                      <span>FMI:</span>
+                      <span>00</span>
+                    </div>
+                    <div className="flex justify-between alert-item">
+                      <span>Status do alerta:</span>
+                      <span>Alerta crítico</span>
+                    </div>
+                    <div className="flex justify-between alert-item">
+                      <span>Odômetro:</span>
+                      <span>224.120 KM</span>
+                    </div>
+                    <div className="flex justify-between alert-item">
+                      <span>SA:</span>
+                      <span>BSG: Módulo da cabine</span>
                     </div>
                   </div>
                 </div>
