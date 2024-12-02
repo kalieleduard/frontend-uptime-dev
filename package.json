@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "dependencies": {
+    "@faker-js/faker": "^9.2.0",
     "@rio-cloud/rio-uikit": "0.16.3",
     "@testing-library/jest-dom": "^5.17.0",
     "@testing-library/react": "^13.4.0",
@@ -12,6 +13,7 @@
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@types/react-router-dom": "^5.3.3",
+    "date-fns": "^4.1.0",
     "iframe-resizer-react": "^5.1.5",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -47,9 +49,11 @@
   },
   "devDependencies": {
     "@babel/plugin-proposal-private-property-in-object": "^7.21.11",
+    "@types/date-fns": "^2.5.3",
     "@types/lodash": "^4.17.13",
     "autoprefixer": "^10.4.20",
     "postcss": "^8.4.49",
+    "sass-loader": "^16.0.3",
     "tailwindcss": "^3.4.15"
   }
 }

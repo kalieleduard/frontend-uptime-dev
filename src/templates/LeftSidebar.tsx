@@ -3,11 +3,20 @@ import ApplicationLayout from "@rio-cloud/rio-uikit/ApplicationLayout";
 import { useState } from "react";
 import ChatMessages from "../components/chatMessages";
 import Calendar from "../components/calendar";
+import Sidebar from "@rio-cloud/rio-uikit/Sidebar";
+import AssetTreeExample from "../components/assetsTree";
 
-export default () => {
-  const navigate = useNavigate(); // Substituindo useRouter do Next.js por useNavigate do React Router
+export type SidebarDemoKey = "showSidebarLeft";
+
+export type SidebarDemosProps = Partial<Record<SidebarDemoKey, boolean>> & {
+  toggleSidebar?: (id: SidebarDemoKey) => void;
+};
+
+export default (props: SidebarDemosProps) => {
+  const navigate = useNavigate();
   const [showChatBar, setShowChatBar] = useState(false);
   const [showCalendar, setShowCalendar] = useState(false);
+  const [showSidebarLeft, setShowSidebarLeft] = useState(false);
 
   const handleShowChatBar = () => {
     setShowChatBar(!showChatBar);
@@ -17,8 +26,8 @@ export default () => {
     setShowCalendar(!showCalendar);
   };
 
-  const handleNavigation = () => {
-    navigate("/new-page"); // Exemplo de navegação programática para outra página
+  const toggleSidebarLeft = () => {
+    setShowSidebarLeft(!showSidebarLeft);
   };
 
   return (
@@ -39,7 +48,7 @@ export default () => {
           ></span>
           <span
             className="rioglyph rioglyph-chevron-right"
-            onClick={handleNavigation}
+            onClick={toggleSidebarLeft}
           ></span>
         </div>
       </div>
@@ -55,6 +64,17 @@ export default () => {
           <Calendar closeSidebar={() => handleCalendar()} />
         </div>
       )}
+
+      <Sidebar
+        closed={!showSidebarLeft}
+        width={300}
+        fly
+        className="sidebar-left"
+      >
+        <div className="padding-left-20 padding-top-20 padding-right-20">
+          <AssetTreeExample />
+        </div>
+      </Sidebar>
     </ApplicationLayout.Sidebar>
   );
 };

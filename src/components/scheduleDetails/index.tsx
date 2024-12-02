@@ -1,12 +1,9 @@
 import { useState } from "react";
-import Dialog from "@rio-cloud/rio-uikit/Dialog";
 import Checkbox from "@rio-cloud/rio-uikit/Checkbox";
-import Button from "@rio-cloud/rio-uikit/Button";
 import "./styles.scss";
 
 const ScheduleDetails = () => {
-  const [currentDate, setCurrentDate] = useState(new Date());
-  const [showDialog, setShowDialog] = useState(false);
+  const [, setShowDialog] = useState(false);
 
   const handleCloseDialog = () => {
     setShowDialog(false);

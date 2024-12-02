@@ -70,11 +70,10 @@ code {
   right: -5px;
 }
 
-/* .modal-open .modal.show .modal-dialog,
-.modal-open .modal.show .modal-backdrop {
-  opacity: 1 !important;
+.sidebar-left {
+  left: 50px !important;
 }
 
-.modal-open .modal.show .modal-dialog {
-  transform: translateY(3%) translateZ(0px) !important;
-} */
+.sidebar-left .SidebarHeader {
+  display: none;
+}
