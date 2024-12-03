@@ -1,5 +1,6 @@
-import React from 'react';
-import './styles.scss';
+import React from "react";
+import { NavLink, useNavigate } from "react-router-dom";
+import "./styles.scss";
 
 interface ModalProps {
   isOpen: boolean;
@@ -8,6 +9,11 @@ interface ModalProps {
 
 const ScheduleModal: React.FC<ModalProps> = ({ isOpen, onClose }) => {
   if (!isOpen) return null;
+  // const navigate = useNavigate();
+
+  // const handleToSchedule = () => {
+  //   navigate("/meus-agendamentos");
+  // };
 
   return (
     <div className="scheduleModal">
@@ -30,7 +36,7 @@ const ScheduleModal: React.FC<ModalProps> = ({ isOpen, onClose }) => {
               <span className="font-bold text-color-info">Volks</span>
               <span className="text-color-status-resting"> | Total</span>
             </h3>
-            <p className="text-center text-size-16 text-color-black mt-2">
+            <p className="text-center text-size-16 text-color-black mt-2 margin-bottom-20">
               Quero agendar com VolksTotal
             </p>
             <button className="btn btn-primary text-size-16">Continuar</button>
@@ -41,10 +47,12 @@ const ScheduleModal: React.FC<ModalProps> = ({ isOpen, onClose }) => {
             <div className="flex justify-center margin-bottom-10">
               <span className="rioglyph rioglyph-workshop text-size-h1"></span>
             </div>
-            <p className="text-center text-size-16 text-color-black mt-2">
+            <p className="text-center text-size-16 text-color-black mt-2 margin-bottom-20">
               Quero simplesmente agendar
             </p>
-            <button className="btn btn-primary text-size-16">Continuar</button>
+            <button className="btn btn-primary text-size-16">
+              <NavLink to="/meus-agendamentos">Continuar</NavLink>
+            </button>
           </div>
         </div>
       </div>

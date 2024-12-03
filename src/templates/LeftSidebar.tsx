@@ -4,7 +4,7 @@ import { useState } from "react";
 import ChatMessages from "../components/chatMessages";
 import Calendar from "../components/calendar";
 import Sidebar from "@rio-cloud/rio-uikit/Sidebar";
-import AssetTreeExample from "../components/assetsTree";
+import AssetTreeSidebar from "../components/assetsTree";
 
 export type SidebarDemoKey = "showSidebarLeft";
 
@@ -71,8 +71,8 @@ export default (props: SidebarDemosProps) => {
         fly
         className="sidebar-left"
       >
-        <div className="padding-left-20 padding-top-20 padding-right-20">
-          <AssetTreeExample />
+        <div className="w-full">
+          <AssetTreeSidebar />
         </div>
       </Sidebar>
     </ApplicationLayout.Sidebar>
