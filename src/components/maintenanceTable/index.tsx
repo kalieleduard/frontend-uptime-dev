@@ -5,9 +5,6 @@ import TableToolbar from "@rio-cloud/rio-uikit/TableToolbar";
 import type TableViewTogglesViewType from "@rio-cloud/rio-uikit/TableViewToggles";
 import TableSearch from "@rio-cloud/rio-uikit/TableSearch";
 import TableSettingsDialog from "@rio-cloud/rio-uikit/TableSettingsDialog";
-// import SortDirection, {
-//   SortDirectionEnum,
-// } from "@rio-cloud/rio-uikit/SortDirection";
 import SortArrows from "@rio-cloud/rio-uikit/SortArrows";
 import { naturalSortByProperty } from "@rio-cloud/rio-uikit/SortUtils";
 import "./styles.scss";
@@ -15,6 +12,7 @@ import VehicleAlerts from "../vehicleAlerts";
 import PeriodicReviews from "../periodicReviews";
 import Inspections from "../inspections";
 import ScheduleModal from "../scheduleModal";
+import Button from "@rio-cloud/rio-uikit/Button";
 
 const defaultColumnOrder = [
   "agendamento",
@@ -127,19 +125,6 @@ const vehicleList: Vehicle[] = [
   },
 ];
 
-// const getSortDir = (
-//   sortDir: SortDirectionEnum,
-//   sortBy: string,
-//   previousSortBy: string
-// ) => {
-//   if (sortBy === previousSortBy) {
-//     return sortDir === SortDirection.ASCENDING
-//       ? SortDirection.DESCENDING
-//       : SortDirection.ASCENDING;
-//   }
-//   return SortDirection.ASCENDING;
-// };
-
 export type TableCommonDemoProps = {
   viewType: typeof TableViewTogglesViewType;
 };
@@ -223,7 +208,6 @@ const secondTableColumnLabels: ColumnLabel = {
   proximaRevisao: "Próxima Revisão",
 };
 
-// Array de dados para a segunda tabela
 type Product = {
   acoes: string;
   revisoes: string;
@@ -382,26 +366,23 @@ const TableCommonDemo = () => {
   const [secondTableColumns, setSecondTableColumns] = useState(
     secondTableColumnsDetails
   );
-  // const [viewType, setViewType] = useState(
-  //   externalViewType || TableViewToggles.VIEW_TYPE_TABLE
-  // );
   const [isSidebarVisible, setSidebarVisible] = useState(false);
   const [sidebarContent, setSidebarContent] = useState<string | null>(null);
   const [showScheduleModal, setShowScheduleModal] = useState(false);
+  const [showManualModal, setShowManualModal] = useState(false);
 
   const showSidebar = (content: string) => {
-    setSidebarContent(content); // Define o conteúdo da sidebar
+    setSidebarContent(content);
     setSidebarVisible(true);
   };
 
   const hideSidebar = () => {
-    setSidebarVisible(false); // Esconde o sidebar
+    setSidebarVisible(false);
     setSidebarContent(null);
   };
 
   const handleItemClick = (type: string) => {
     if (isSidebarVisible) {
-      // Alterna entre os conteúdos com base no tipo
       if (type === "warning-vehicle" && sidebarContent !== "warning-vehicle") {
         showSidebar("warning-vehicle");
       } else if (
@@ -415,10 +396,9 @@ const TableCommonDemo = () => {
       ) {
         showSidebar("acoes-oficina");
       } else {
-        hideSidebar(); // Fecha o sidebar se o mesmo conteúdo for clicado
+        hideSidebar();
       }
     } else {
-      // Se o sidebar não estiver visível, exibe o conteúdo adequado
       if (type === "warning-vehicle") {
         showSidebar("warning-vehicle");
       } else if (type === "revisoes-periodicas") {
@@ -429,7 +409,6 @@ const TableCommonDemo = () => {
     }
   };
 
-  // Renderização do conteúdo da sidebar
   const renderSidebarContent = () => {
     if (sidebarContent === "warning-vehicle") {
       return (
@@ -453,8 +432,6 @@ const TableCommonDemo = () => {
 
   const handleToggleTableSettingsDialog = () =>
     setShowTableSettingsDialog(!showTableSettingsDialog);
-  // const handleViewTypeChange = (newViewType: TableViewTogglesViewType) =>
-  //   setViewType(newViewType);
   const handleSearchValueChange = (newSearchValue: string) =>
     setSearchValue(newSearchValue);
 
@@ -469,7 +446,6 @@ const TableCommonDemo = () => {
     setSecondTableColumns(newColumnsDetails);
   };
 
-  // For immediate effect
   const handleColumnDetailsChange = (
     column: string,
     newColumnDetails: ColumnDetails
@@ -485,7 +461,6 @@ const TableCommonDemo = () => {
     column: string,
     label: string,
     sortByColumn: string
-    // sortDirection: SortDirectionEnum
   ) => {
     const tableHeadClassNames = classNames("user-select-none", "sort-column");
 
@@ -517,16 +492,13 @@ const TableCommonDemo = () => {
     return <col key={column} style={style} />;
   };
 
-  // filter for hidden columns
   const columns = columnOrder.filter((name) => !hiddenColumns.includes(name));
 
-  // filter data to omit hidden columns
   const withoutHidden = omit(hiddenColumns);
   const filteredRows = vehicleList.map((vehicle) => ({
     ...withoutHidden(vehicle),
   })) as Vehicle[];
 
-  // in case a search value is given, filter the data accordingly
   const searchResult = !searchValue
     ? filteredRows
     : filteredRows.filter((row: Partial<Vehicle>) =>
@@ -542,7 +514,6 @@ const TableCommonDemo = () => {
         })
       );
 
-  // Sort rows according to the sortBy and sortDir settings
   const rows = sortBy
     ? naturalSortByProperty(searchResult, sortBy as keyof Vehicle)
     : searchResult;
@@ -648,8 +619,15 @@ const TableCommonDemo = () => {
                         ) : (
                           <span className="rioglyph rioglyph-calendar" />
                         )
+                      ) : col === "chassi" ? (
+                        <button
+                          type="button"
+                          onClick={() => setShowManualModal(true)}
+                        >
+                          <span className="chassi-info">{row.chassi}</span>
+                        </button>
                       ) : (
-                        row[col as keyof Vehicle] // Renderiza o valor da célula para outras colunas
+                        row[col as keyof Vehicle]
                       )}
                     </td>
                   ))}
@@ -820,6 +798,49 @@ const TableCommonDemo = () => {
         isOpen={showScheduleModal}
         onClose={() => setShowScheduleModal(false)}
       />
+      {showManualModal && (
+        <div className="scheduleModal">
+          <div className="bg-white shadow-lg scheduleModal__wrapper">
+            <div className="flex justify-between items-center scheduleModal__header">
+              <button
+                onClick={() => setShowScheduleModal(false)}
+                className="text-color-black text-size-h2 hover:text-gray-800"
+              >
+                &times;
+              </button>
+            </div>
+
+            {/* Options */}
+            <div className="flex flex-column gap-6 scheduleBody">
+              <h3 className="text-center text-size-20 font-bold">
+                Baixar Manual
+              </h3>
+              <div className="flex items-center justify-center scheduleBody__card1">
+                <img src="assets/images/manual-icon.svg" alt="" />
+              </div>
+              <div className="border flex items-center gap-6 scheduleBody__card2">
+                <span className="rioglyph rioglyph-pdf-file icon"></span>
+                <div className="col-r flex flex-column">
+                  <span className="text-size-14 font-bold">
+                    Manual digital Meteor
+                  </span>
+                  <span className="text-size-14 font-normal">
+                    Documento PDF
+                  </span>
+                </div>
+              </div>
+              <div className="flex items-center gap-6 scheduleBody__buttons">
+                <button className="btn btn-default text-size-16 btn-scheduling">
+                  Abrir
+                </button>
+                <button className="btn btn-primary text-size-16 btn-scheduling">
+                  Salvar como...
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

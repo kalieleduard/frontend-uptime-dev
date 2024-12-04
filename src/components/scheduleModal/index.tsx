@@ -9,12 +9,6 @@ interface ModalProps {
 
 const ScheduleModal: React.FC<ModalProps> = ({ isOpen, onClose }) => {
   if (!isOpen) return null;
-  // const navigate = useNavigate();
-
-  // const handleToSchedule = () => {
-  //   navigate("/meus-agendamentos");
-  // };
-
   return (
     <div className="scheduleModal">
       <div className="bg-white shadow-lg scheduleModal__wrapper">
@@ -50,7 +44,7 @@ const ScheduleModal: React.FC<ModalProps> = ({ isOpen, onClose }) => {
             <p className="text-center text-size-16 text-color-black mt-2 margin-bottom-20">
               Quero simplesmente agendar
             </p>
-            <button className="btn btn-primary text-size-16">
+            <button className="btn btn-primary text-size-16 btn-scheduling">
               <NavLink to="/meus-agendamentos">Continuar</NavLink>
             </button>
           </div>

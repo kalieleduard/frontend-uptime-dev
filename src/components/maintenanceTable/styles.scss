@@ -55,6 +55,11 @@
   overflow: scroll;
 }
 
+.chassi-info {
+  color: #475467;
+  text-decoration: underline;
+}
+
 .scrollabe-table tbody tr {
   height: 72px;
 }
@@ -201,4 +206,38 @@ td {
 
 .Sidebar .DataTabs-horizontal .DataTabs .DataTab .arrow.in {
   display: none;
+}
+
+.scheduleBody {
+  h3 {
+    font-size: 30px !important;
+  }
+  &__card1 {
+    background-color: #a8afbb;
+    height: 106px;
+    width: 322px;
+    margin: 0 auto;
+  }
+
+  &__card2 {
+    width: 322px;
+    height: 70px;
+    margin: 8px auto;
+    border: 1px solid #697a8b;
+    padding: 16px;
+
+    .icon {
+      font-size: 30px;
+    }
+  }
+  &__buttons {
+    display: flex;
+    justify-content: center;
+    margin-top: 16px;
+    margin-bottom: 32px;
+
+    button {
+      width: 140px;
+    }
+  }
 }

@@ -47,7 +47,11 @@ export default (props: SidebarDemosProps) => {
             className="rioglyph rioglyph-calendar"
           ></span>
           <span
-            className="rioglyph rioglyph-chevron-right"
+            className={
+              showSidebarLeft
+                ? "rioglyph rioglyph-chevron-left"
+                : "rioglyph rioglyph-chevron-right"
+            }
             onClick={toggleSidebarLeft}
           ></span>
         </div>
