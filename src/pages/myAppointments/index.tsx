@@ -7,6 +7,8 @@ import Notification from "@rio-cloud/rio-uikit/Notification";
 import Switch from "@rio-cloud/rio-uikit/Switch";
 import Select from "@rio-cloud/rio-uikit/Select";
 import RadioButton from "@rio-cloud/rio-uikit/RadioButton";
+import Tooltip from "@rio-cloud/rio-uikit/Tooltip";
+import OverlayTrigger from "@rio-cloud/rio-uikit/OverlayTrigger";
 import {
   format,
   startOfWeek,
@@ -16,6 +18,13 @@ import {
   addWeeks,
 } from "date-fns";
 import "./styles.scss";
+
+interface Motorista {
+  nome: string;
+  cnh: string;
+  email: string;
+  telefone: string;
+}
 
 export const MyAppointments = () => {
   const [currentStep, setCurrentStep] = useState(1);
@@ -38,6 +47,36 @@ export const MyAppointments = () => {
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
   const [currentWeek, setCurrentWeek] = useState(new Date());
+  const [motorista, setMotorista] = useState<Motorista>({
+    nome: "",
+    cnh: "",
+    email: "",
+    telefone: "",
+  });
+  const [isChecked, setIsChecked] = useState(false);
+
+  const motoristaMock: Motorista = {
+    nome: "Henrique de Sá",
+    cnh: "00123456789",
+    email: "h.sa@volkswagen.com.br",
+    telefone: "(11) 91234-5678",
+  };
+
+  const handleCheckboxChange = () => {
+    setIsChecked(!isChecked);
+
+    if (!isChecked) {
+      setMotorista(motoristaMock);
+    } else {
+      // Reseta os campos ao desmarcar a checkbox
+      setMotorista({
+        nome: "",
+        cnh: "",
+        email: "",
+        telefone: "",
+      });
+    }
+  };
 
   const consultants = [
     { id: "none", name: "Sem preferência" },
@@ -333,7 +372,13 @@ export const MyAppointments = () => {
                       </div>
 
                       <div className="flex flex-column">
-                        <Checkbox>Eu sou o motorista</Checkbox>
+                        <Checkbox
+                          id="checkbox-motorista"
+                          checked={isChecked}
+                          onChange={handleCheckboxChange}
+                        >
+                          Eu sou o motorista
+                        </Checkbox>
                         <div className="flex justify-between w-full gap-6 mt-5">
                           <div className="form-group form-group-lg w-1/2">
                             <label htmlFor="motorista">
@@ -348,6 +393,8 @@ export const MyAppointments = () => {
                                 className="form-control"
                                 type="text"
                                 placeholder="Digite o nome do motorista"
+                                value={motorista.nome}
+                                disabled={isChecked}
                               />
                             </div>
                           </div>
@@ -360,10 +407,13 @@ export const MyAppointments = () => {
                                 className="form-control"
                                 type="text"
                                 placeholder="Digite a CNH do motorista"
+                                value={motorista.cnh}
+                                disabled={isChecked}
                               />
                             </div>
                           </div>
                         </div>
+
                         <div className="flex justify-between w-full gap-6">
                           <div className="form-group form-group-lg w-1/2">
                             <label htmlFor="emailMotorista">
@@ -378,6 +428,8 @@ export const MyAppointments = () => {
                                 className="form-control"
                                 type="text"
                                 placeholder="Digite o e-mail do motorista"
+                                value={motorista.email}
+                                disabled={isChecked}
                               />
                             </div>
                           </div>
@@ -395,6 +447,8 @@ export const MyAppointments = () => {
                                 className="form-control"
                                 type="text"
                                 placeholder="Digite o telefone do motorista"
+                                value={motorista.telefone}
+                                disabled={isChecked}
                               />
                             </div>
                           </div>
@@ -438,7 +492,25 @@ export const MyAppointments = () => {
                                 Seu veículo possui uma ação pendente. Agende o
                                 reparo o quanto antes.
                               </span>
-                              <span className="rioglyph rioglyph-exclamation"></span>
+                              <OverlayTrigger
+                                key={crypto.randomUUID()}
+                                overlay={
+                                  <Tooltip id="tooltip" allowOnTouch>
+                                    <div className="tooltip-card flex flex-column padding-10 gap-6">
+                                      <h3 className="text-size-20 font-bold items-start text-left">
+                                        Ação de oficina
+                                      </h3>
+                                      <ul>
+                                        <li>
+                                          Substituição do cinto de segurança
+                                        </li>
+                                      </ul>
+                                    </div>
+                                  </Tooltip>
+                                }
+                              >
+                                <span className="rioglyph rioglyph-exclamation"></span>
+                              </OverlayTrigger>
                             </div>
                           </Checkbox>
                         </div>
