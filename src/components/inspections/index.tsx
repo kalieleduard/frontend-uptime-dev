@@ -64,7 +64,7 @@ export default ({ closeSidebar }: IInspectionProps) => {
     <div className="right-sidebar">
       <h3 className="flex gap-6 margin-bottom-20">
         <span className="rioglyph rioglyph-calendar-today"></span>
-        Ações de oficina
+        Campanhas de Campo
       </h3>
       <div
         className="close-sidebar cursor-pointer"

@@ -18,7 +18,7 @@ const Inspection = ({ inspection, setInspection }: IInspectionProps) => {
           aria-hidden="true"
           onClick={setInspection}
         ></span>
-        <span className="text-size-16">Ações de oficina</span>
+        <span className="text-size-16">Campanhas de Campo</span>
       </div>
 
       <hr />

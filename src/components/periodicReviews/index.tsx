@@ -86,7 +86,7 @@ const PeriodicReviews = ({ closeSidebar }: IIPeriodicReviewsProps) => {
                   </div>
                 </div>
               </div>
-              <div className="flex justify-between items-center mb-4">
+              <div className="flex justify-between items-center mb-4 margin-top-15">
                 <h3 className="text-normal text-size-16">
                   Revisões realizadas
                 </h3>
@@ -164,7 +164,7 @@ const PeriodicReviews = ({ closeSidebar }: IIPeriodicReviewsProps) => {
                 />
               </div>
 
-              <div className="flex justify-between items-center mb-4">
+              <div className="flex justify-between items-center mb-4 margin-top-20">
                 <h3 className="text-normal text-size-16">Próximas revisões</h3>
               </div>
               <div className="grid grid-cols-2 gap-6 scrollable">
@@ -194,7 +194,25 @@ const PeriodicReviews = ({ closeSidebar }: IIPeriodicReviewsProps) => {
 
           {activeTab === "trocaDeOleo" && (
             <div className="oil-change-content">
-              <div className="flex justify-between items-center mb-4">
+              <div className="flex justify-between items-center actions-row">
+                <button type="button" className="btn btn-default btn-icon-only">
+                  <span className="rioglyph rioglyph-tachograph-download"></span>
+                </button>
+                <div className="form-group">
+                  <div className="display-flex gap-10 align-items-end">
+                    <div className="form-group">
+                      <Select
+                        className="select-form"
+                        id="14"
+                        bsSize="lg"
+                        options={options5}
+                        onChange={() => {}}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div className="flex justify-between items-center mb-4 margin-top-15">
                 <h3 className="text-normal text-size-16">
                   Trocas de óleo realizadas
                 </h3>
@@ -223,7 +241,7 @@ const PeriodicReviews = ({ closeSidebar }: IIPeriodicReviewsProps) => {
                 />
               </div>
 
-              <div className="flex justify-between items-center mb-4">
+              <div className="flex justify-between items-center mb-4 margin-top-20">
                 <h3 className="text-normal text-size-16">Próximas trocas</h3>
               </div>
               <div className="grid grid-cols-2 gap-6 scrollable">
@@ -310,8 +328,8 @@ const RevisaoCard: FC<RevisaoCardProps> = ({
       </div>
 
       <div className="flex justify-between items-center font-semibold text-color-primary text-teal-600 footer-card">
-        <span className="w-3/4 pl-5">{status}</span>
-        <span className="w-1/4 rioglyph rioglyph-ok-circle"></span>
+        <span className="w-3/4 text-size-12">{status}</span>
+        <span className="w-1/4 text-size-20 rioglyph rioglyph-ok-circle"></span>
       </div>
     </div>
   );

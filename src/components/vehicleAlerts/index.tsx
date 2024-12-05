@@ -88,7 +88,7 @@ const VehicleAlerts = ({ closeSidebar }: IIVehicleAlertsProps) => {
                   <h2 className="text-lg font-semibold mb-2">Manutenção</h2>
                   <div className="callout callout-secondary">
                     <div className="text-color-black text-medium text-size-14 line-height-125rel margin-bottom-0">
-                      Alerta de Manutenção
+                      Alerta de Componente
                     </div>
                     <p className="margin-bottom-0 margin-top-0">
                       Sensor de Pressão do Óleo Lubrificante

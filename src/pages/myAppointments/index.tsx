@@ -54,6 +54,7 @@ export const MyAppointments = () => {
     telefone: "",
   });
   const [isChecked, setIsChecked] = useState(false);
+  const [showComments, setShowComments] = useState(false);
 
   const motoristaMock: Motorista = {
     nome: "Henrique de Sá",
@@ -204,7 +205,7 @@ export const MyAppointments = () => {
   const handleChange = (key: string) => {
     const newState = !switchStates[key];
     Notification.info(`Checked: ${newState}`);
-
+    setShowComments(!showComments);
     setSwitchStates({
       ...switchStates,
       [key]: newState,
@@ -520,7 +521,7 @@ export const MyAppointments = () => {
                     <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
                       <div className="flex justify-between">
                         <h6 className="text-bold text-size-16">
-                          Contratação de serviços e peças
+                          Contratação de serviços
                         </h6>
                         <div className="flex items-center padding-left-10 padding-right-10 total-value">
                           <span className="font--bold text-size-14 font-bold total-value__label">
@@ -567,16 +568,18 @@ export const MyAppointments = () => {
                               </span>
                             </Switch>
                           </div>
-                          <div className="text-comments margin-top-50">
-                            <textarea
-                              className="form-control"
-                              placeholder="Comentário..."
-                            ></textarea>
-                          </div>
+                          {showComments && (
+                            <div className="text-comments margin-top-50">
+                              <textarea
+                                className="form-control"
+                                placeholder="Comentário..."
+                              ></textarea>
+                            </div>
+                          )}
                         </div>
                       </div>
 
-                      <div className="info-group">
+                      {/* <div className="info-group">
                         <p className="text-color-status-resting text-size-16 padding-top-10 padding-bottom-5">
                           Cesta de peças
                         </p>
@@ -600,7 +603,7 @@ export const MyAppointments = () => {
                             </span>
                           </div>
                         </div>
-                      </div>
+                      </div> */}
                     </div>
 
                     <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">

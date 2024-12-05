@@ -1,6 +1,5 @@
 import { useState } from "react";
 import Dialog from "@rio-cloud/rio-uikit/Dialog";
-import Checkbox from "@rio-cloud/rio-uikit/Checkbox";
 import Button from "@rio-cloud/rio-uikit/Button";
 import "./styles.scss";
 import ScheduleDetails from "../scheduleDetails";

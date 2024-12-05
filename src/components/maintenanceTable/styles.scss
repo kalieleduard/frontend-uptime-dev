@@ -7,7 +7,7 @@
   width: 45%;
   position: absolute;
   z-index: 100;
-  /* box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5); */
+  box-shadow: 0px 16px 32px rgba(12, 12, 13, 0.4);
 }
 
 .tables-row__fixed th,
@@ -35,11 +35,16 @@
   border-image-repeat: inherit !important;
 }
 
+.tables-row__fixed tr:last-child td {
+  border-bottom: 0px solid #979b9e !important;
+  border-image: none !important;
+}
+
 .scrollabe-table {
   width: 100%;
   overflow-x: scroll;
   overflow-y: hidden;
-  margin-left: 47%;
+  margin-left: 46.7%;
   max-height: 492px;
 }
 
@@ -239,5 +244,13 @@ td {
     button {
       width: 140px;
     }
+  }
+}
+
+.proxima-revisao {
+  .icon-revision {
+    background-color: #a8afbb;
+    border-radius: 100%;
+    padding: 2px;
   }
 }
