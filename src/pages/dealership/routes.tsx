@@ -1,13 +1,16 @@
-import { Route, Routes } from 'react-router-dom';
-import ProtectedRoute from './components/ProtectedRoute';
+import { Navigate, Route, Routes } from 'react-router-dom';
 
-export default () => {
-  return (
-    <Routes>
-      <Route 
-        path="dashboard" 
-        element={<ProtectedRoute><div>Dashboard</div></ProtectedRoute>} 
-      />
-    </Routes>
-  );
-}
+import MaintenanceControlContainer from './pages/maintenanceControl/MaintenanceControlContainer';
+import MaintenanceMonitoringContainer from './pages/maintenanceMonitoring/MaintenanceMonitoringContainer';
+import ScheduleContainer from './pages/schedule/ScheduleContainer';
+
+const DealershipRoutes = () => (
+  <Routes>
+    <Route path="/" element={<Navigate to="/dealership/maintenance-control" />} />
+    <Route path="/maintenance-control" element={<MaintenanceControlContainer />} />
+    <Route path="/maintenance-monitoring" element={<MaintenanceMonitoringContainer />} />
+    <Route path="/schedule" element={<ScheduleContainer />} />
+  </Routes>
+);
+
+export default DealershipRoutes;

@@ -9,7 +9,7 @@ export const Routers = () => {
             <Route path="/" index element={<PreventiveMaintenance />} />
             <Route path="/meus-agendamentos" element={<MyAppointments />} />
 
-            <Route path='dealership/*' element={<DealershipRoutes />} />
+            <Route path='/dealership/*' element={<DealershipRoutes />} />
         </Routes>
     )
 }
