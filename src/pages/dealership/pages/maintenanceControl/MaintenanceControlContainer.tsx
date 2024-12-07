@@ -1,9 +1,10 @@
 import { useState } from "react";
 import Page from "../Page";
 import MonthCalendar from "./components/monthCalendar";
+import Schedule from "./components/schedule";
 
 const MaintenanceControlContainer = () => {
-	const [currentDate, setCurrentDate] = useState(new Date());
+	const [currentDate, ] = useState(new Date());
 	
 	return (
 		<Page>
@@ -11,8 +12,8 @@ const MaintenanceControlContainer = () => {
 			<div className="panel panel-default panel-body shadow-default padding-0">
 				<div className="display-flex gap-10">
 					<div className="flex-basis-250">
-						<MonthCalendar dayChoosed={currentDate} changeDate={setCurrentDate} />
-						<div className="padding-10">Next schedule</div>
+						<MonthCalendar dayChoosed={currentDate} />
+						<Schedule now={currentDate} />
 					</div>
 
 					<div style={{ borderLeftWidth: 1 }} className="padding-10">

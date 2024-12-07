@@ -1,7 +1,7 @@
 import { IMonthCalendarProps } from '.';
-import { getCurrentMonthDays, isDayInMonth } from '../../../utils/dateUtils';
+import { getCurrentMonthDays, isDayInMonth } from '../../../../utils/dateUtils';
 
-const Calendar = ({ dayChoosed, changeDate }: IMonthCalendarProps) => {
+const Calendar = ({ dayChoosed }: IMonthCalendarProps) => {
 	const days = getCurrentMonthDays();
 	const weekdays = ['s', 't', 'q', 'q', 's', 's', 'd'];
 	const now = new Date();
@@ -18,12 +18,11 @@ const Calendar = ({ dayChoosed, changeDate }: IMonthCalendarProps) => {
 							key={index}
 							style={{ lineHeight: '25px' }}
 							className={`
-								height-25 width-25 text-center text-size-10 text-medium cursor-pointer
-								${index < 7 ? 'text-color-dark cursor-text' : ''} 
-								${index >= 7 && !isDayInMonth(day) ? 'text-color-gray cursor-text' : ''}
-								${dayChoosed.getDate() === day ? 'bg-primary text-color-white rounded-circle cursor-text' : ''}
+								height-25 width-25 text-center text-size-10 text-medium
+								${index < 7 ? 'text-color-dark' : ''} 
+								${index >= 7 && !isDayInMonth(day) ? 'text-color-gray' : ''}
+								${dayChoosed.getDate() === day ? 'bg-primary text-color-white rounded-circle' : ''}
 							`}
-							onClick={() => isDayInMonth(day) && changeDate(new Date(now.getFullYear(), now.getMonth(), day as number))}
 						>
 							{day.toString().replace(/[-+]/g, '')}
 						</div>
