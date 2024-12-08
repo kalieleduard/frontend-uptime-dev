@@ -2,6 +2,8 @@ import { useState } from "react";
 import Page from "../Page";
 import MonthCalendar from "./components/monthCalendar";
 import Schedule from "./components/schedule";
+import WeekCalendar from "./components/weekCalendar";
+import { getFirstDayOfWeek, getLastDayOfWeek } from "../../utils/dateUtils";
 
 const MaintenanceControlContainer = () => {
 	const [currentDate, ] = useState(new Date());
@@ -16,8 +18,11 @@ const MaintenanceControlContainer = () => {
 						<Schedule now={currentDate} />
 					</div>
 
-					<div style={{ borderLeftWidth: 1 }} className="padding-10">
-						Week Calendar
+					<div style={{ borderLeftWidth: 1 }} className="width-100pct">
+						<WeekCalendar 
+							firstWeekDay={getFirstDayOfWeek(currentDate)}
+							lastWeekDay={getLastDayOfWeek(currentDate)}
+						/>
 					</div>
 				</div>
 			</div>

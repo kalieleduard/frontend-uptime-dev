@@ -21,7 +21,7 @@ const Calendar = ({ dayChoosed }: IMonthCalendarProps) => {
 								height-25 width-25 text-center text-size-10 text-medium
 								${index < 7 ? 'text-color-dark' : ''} 
 								${index >= 7 && !isDayInMonth(day) ? 'text-color-gray' : ''}
-								${dayChoosed.getDate() === day ? 'bg-primary text-color-white rounded-circle' : ''}
+								${dayChoosed.getDate() === day ? 'bg-highlight-darker text-color-white rounded-circle' : ''}
 							`}
 						>
 							{day.toString().replace(/[-+]/g, '')}

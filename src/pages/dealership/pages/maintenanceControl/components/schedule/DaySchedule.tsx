@@ -16,7 +16,7 @@ const DaySchedule = ({ dayTitle, tasks }: IDayScheduleProps) => {
 				{tasks.map((task, index) => (
 					<div key={index} className="padding-5 text-size-10 display-grid grid-cols-2-1fr-max-content">
 						<div className="text-bold flex">
-							<div className="bg-primary rounded-circle width-10 height-10 margin-3"></div>
+							<div className="bg-highlight-darker rounded-circle width-10 height-10 margin-3"></div>
 							<div className="padding-left-5">
 								{task.asset.name}
 							</div>
