@@ -1,9 +1,11 @@
+import './styles.css';
+
 interface ICalendarTitleProps {
     firstWeekDay: Date;
     lastWeekDay: Date;
 }
 
-const CalendarTitle = ({ firstWeekDay, lastWeekDay }: ICalendarTitleProps) => {
+const Title = ({ firstWeekDay, lastWeekDay }: ICalendarTitleProps) => {
     
     const getFormatedFirstWeekDay = () => {
         if (firstWeekDay.getMonth() !== lastWeekDay.getMonth()) {
@@ -28,7 +30,7 @@ const CalendarTitle = ({ firstWeekDay, lastWeekDay }: ICalendarTitleProps) => {
         >
             <div className="display-flex align-items-center">
                 <span className="rioglyph rioglyph-th-list padding-15 text-size-20" />
-                <span className="padding-15 text-medium text-capitalize" style={{ fontSize: 30 }}>
+                <span className="padding-15 text-medium text-capitalize week-calendar-title">
                     {getFormatedFirstWeekDay()}{renderFirstWeekFullYear()}
                     -{lastWeekDay
                         .toLocaleDateString('pt-BR', { day: '2-digit', month: 'long' })
@@ -50,4 +52,4 @@ const CalendarTitle = ({ firstWeekDay, lastWeekDay }: ICalendarTitleProps) => {
     )
 }
 
-export default CalendarTitle;
+export default Title;

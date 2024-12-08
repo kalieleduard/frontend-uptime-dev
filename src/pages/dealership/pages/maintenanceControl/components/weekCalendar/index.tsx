@@ -1,14 +1,17 @@
-import CalendarTitle from "./CalendarTitle";
+import Schedule from "./Schedule";
+import Title from "./Title";
 
 interface IWeekCalendarProps {
     firstWeekDay: Date;
     lastWeekDay: Date;
+    currentDate: Date;
 }
 
 const WeekCalendar = (props: IWeekCalendarProps) => {
     return (
         <div>
-            <CalendarTitle {...props} />
+            <Title {...props} />
+            <Schedule {...props} />
         </div>
     );
 }

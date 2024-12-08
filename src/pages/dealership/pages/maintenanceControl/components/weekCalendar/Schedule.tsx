@@ -1,0 +1,80 @@
+import { useEffect, useState } from "react";
+import { addDays, getStringWeekDaysStartingFromDate } from "../../../../utils/dateUtils";
+import Card from "./Card";
+import { DaySchedule, WeekSchedule } from "../../../../models/schedule";
+import { getMaintenanceWeekSchedule } from "../../../../services/api/maintenanceService";
+
+interface IScheduleProps {
+    firstWeekDay: Date;
+    currentDate: Date;
+}
+
+const Schedule = ({ firstWeekDay, currentDate }: IScheduleProps) => {
+    const [weekSchedule, setWeekSchedule] = useState<WeekSchedule | undefined>(undefined);
+
+    useEffect(() => {
+        const fetchWeekSchedule = async () => {
+            const weekSchedule = await getMaintenanceWeekSchedule(firstWeekDay);
+            setWeekSchedule(weekSchedule);
+        }
+        fetchWeekSchedule();
+    });
+
+    const getDaySchedule = (date: Date): DaySchedule | undefined => weekSchedule?.days.find((daySchedule) => {
+        const day = new Date(daySchedule.date);
+        return day.getFullYear() === date.getFullYear() &&
+            day.getMonth() === date.getMonth() &&
+            day.getDate() === date.getDate();
+    });
+
+    const getScheduleTask = (date: Date, hour: number): JSX.Element | undefined => {
+        const daySchedule = getDaySchedule(date);
+        if (!daySchedule) return undefined;
+
+        const task = daySchedule.tasks.find((task) => {
+            const taskDate = new Date(task.scheduleTime);
+            return taskDate.getHours() === hour;
+        });
+        return task ? <Card task={task} /> : <div className="cursor-pointer width-100pct height-100pct" />;
+    }
+
+    return (
+        <table className="width-100pct">
+            <thead>
+                <tr className="border">
+                    <th className="border width-60 height-20"></th>
+                    {
+                        getStringWeekDaysStartingFromDate(firstWeekDay)
+                            .map((day, index) => (
+                                <th 
+                                    className={`
+                                        height-20 text-size-12 text-medium
+                                        ${currentDate.getDate() === firstWeekDay.getDate() + index ? 'bg-highlight-lighter border' : ''}
+                                    `} 
+                                    key={index}
+                                >{day}</th>
+                            ))
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                {
+                    Array.from({ length: 24 }).map((_, hour) => (
+                        <tr key={hour}>
+                            <td className="display-flex justify-content-center align-items-center">{`${hour}:00`}</td>
+                            {Array.from({ length: 7 }).map((_, day) => (
+                                <td
+                                    style={{ height: 121 }}
+                                    className={`border ${currentDate.getDate() === firstWeekDay.getDate() + day ? 'bg-highlight-decent' : ''}`}
+                                    key={day}
+                                >{getScheduleTask(addDays(firstWeekDay, day), hour)}</td>
+                            ))}
+                        </tr>
+                    ))
+                }
+            </tbody>
+        </table>
+    );
+}
+
+export default Schedule;

@@ -1,0 +1,10 @@
+.week-calendar-title {
+  font-size: 30px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bg-card-secondary {
+  background-color: #fffcec;
+}

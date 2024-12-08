@@ -22,6 +22,7 @@ const MaintenanceControlContainer = () => {
 						<WeekCalendar 
 							firstWeekDay={getFirstDayOfWeek(currentDate)}
 							lastWeekDay={getLastDayOfWeek(currentDate)}
+							currentDate={currentDate}
 						/>
 					</div>
 				</div>

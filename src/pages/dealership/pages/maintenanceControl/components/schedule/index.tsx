@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import DaySchedule from "./DaySchedule";
 import { Task } from "../../../../models/schedule";
-import { getMaintenanceSchedule } from "../../../../services/api/maintenanceService";
+import { getMaintenanceDaySchedule } from "../../../../services/api/maintenanceService";
 
 interface IScheduleProps {
 	now: Date;
@@ -16,15 +16,15 @@ const Schedule = ({ now }: IScheduleProps) => {
 
 	useEffect(() => {
 		const fetchDateTasks = async () => {
-			const todaySchedule = await getMaintenanceSchedule(now);
-			const tomorrowSchedule = await getMaintenanceSchedule(tomorrow);
+			const todaySchedule = await getMaintenanceDaySchedule(now);
+			const tomorrowSchedule = await getMaintenanceDaySchedule(tomorrow);
 			
 			setTodayTasks(todaySchedule?.tasks || []);
 			setTomorrowTasks(tomorrowSchedule?.tasks || []);
 		}
 		
 		fetchDateTasks();
-	}, []);
+	});
 
 	return (
 		<div>

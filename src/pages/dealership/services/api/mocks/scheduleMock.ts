@@ -1,5 +1,5 @@
-const firstWeekDay = new Date(2024, 11, 2);
-const lastWeekDay = new Date(2024, 11, 8);
+const firstWeekDay = new Date(2024, 11, 9);
+const lastWeekDay = new Date(2024, 11, 15);
 
 export const scheduleMock = {
 	"firstWeekDay": firstWeekDay,
@@ -9,7 +9,7 @@ export const scheduleMock = {
 			"date": firstWeekDay,
 			"tasks": [
 				{
-					"type": "maintenance",
+					"type": "preventiva",
 					"asset": {
 						"id": 1,
 						"name": "Asset 1",
@@ -19,7 +19,7 @@ export const scheduleMock = {
 					"description": "Routine maintenance"
 				},
 				{
-					"type": "inspection",
+					"type": "preventiva",
 					"asset": {
 						"id": 2,
 						"name": "Asset 2",
@@ -34,7 +34,7 @@ export const scheduleMock = {
 			"date": new Date(firstWeekDay.getTime() + 1 * 24 * 60 * 60 * 1000),
 			"tasks": [
 				{
-					"type": "repair",
+					"type": "corretiva",
 					"asset": {
 						"id": 3,
 						"name": "Asset 3",
@@ -44,7 +44,7 @@ export const scheduleMock = {
 					"description": "Minor repair"
 				},
 				{
-					"type": "maintenance",
+					"type": "preventiva",
 					"asset": {
 						"id": 4,
 						"name": "Asset 4",
@@ -59,7 +59,7 @@ export const scheduleMock = {
 			"date": new Date(firstWeekDay.getTime() + 2 * 24 * 60 * 60 * 1000),
 			"tasks": [
 				{
-					"type": "inspection",
+					"type": "preventiva",
 					"asset": {
 						"id": 5,
 						"name": "Asset 5",
@@ -69,7 +69,7 @@ export const scheduleMock = {
 					"description": "Safety inspection"
 				},
 				{
-					"type": "repair",
+					"type": "corretiva",
 					"asset": {
 						"id": 6,
 						"name": "Asset 6",
@@ -84,7 +84,7 @@ export const scheduleMock = {
 			"date": new Date(firstWeekDay.getTime() + 3 * 24 * 60 * 60 * 1000),
 			"tasks": [
 				{
-					"type": "maintenance",
+					"type": "preventiva",
 					"asset": {
 						"id": 7,
 						"name": "Asset 7",
@@ -94,7 +94,7 @@ export const scheduleMock = {
 					"description": "Routine maintenance"
 				},
 				{
-					"type": "inspection",
+					"type": "preventiva",
 					"asset": {
 						"id": 8,
 						"name": "Asset 8",
@@ -109,7 +109,7 @@ export const scheduleMock = {
 			"date": new Date(firstWeekDay.getTime() + 4 * 24 * 60 * 60 * 1000),
 			"tasks": [
 				{
-					"type": "repair",
+					"type": "corretiva",
 					"asset": {
 						"id": 9,
 						"name": "Asset 9",
@@ -119,7 +119,7 @@ export const scheduleMock = {
 					"description": "Minor repair"
 				},
 				{
-					"type": "maintenance",
+					"type": "preventiva",
 					"asset": {
 						"id": 10,
 						"name": "Asset 10",
@@ -134,7 +134,7 @@ export const scheduleMock = {
 			"date": new Date(firstWeekDay.getTime() + 5 * 24 * 60 * 60 * 1000),
 			"tasks": [
 				{
-					"type": "inspection",
+					"type": "preventiva",
 					"asset": {
 						"id": 11,
 						"name": "Asset 11",
@@ -144,7 +144,7 @@ export const scheduleMock = {
 					"description": "Safety inspection"
 				},
 				{
-					"type": "repair",
+					"type": "corretiva",
 					"asset": {
 						"id": 12,
 						"name": "Asset 12",
@@ -159,7 +159,7 @@ export const scheduleMock = {
 			"date": new Date(firstWeekDay.getTime() + 6 * 24 * 60 * 60 * 1000),
 			"tasks": [
 				{
-					"type": "maintenance",
+					"type": "preventiva",
 					"asset": {
 						"id": 13,
 						"name": "Asset 13",
@@ -169,7 +169,7 @@ export const scheduleMock = {
 					"description": "Routine maintenance"
 				},
 				{
-					"type": "inspection",
+					"type": "preventiva",
 					"asset": {
 						"id": 14,
 						"name": "Asset 14",
