@@ -1,15 +1,17 @@
 import { useEffect, useState } from "react";
 import { addDays, getStringWeekDaysStartingFromDate } from "../../../../utils/dateUtils";
-import Card from "./Card";
-import { DaySchedule, WeekSchedule } from "../../../../models/schedule";
+import SchedulingCard from "./SchedulingCard";
+import { DaySchedule, Scheduling, WeekSchedule } from "../../../../models/schedule";
 import { getMaintenanceWeekSchedule } from "../../../../services/api/maintenanceService";
 
 interface IScheduleProps {
     firstWeekDay: Date;
     currentDate: Date;
+    handleCreateSchedulingDialog: () => void;
+    handleScheduling: (scheduling: Scheduling) => void;
 }
 
-const Schedule = ({ firstWeekDay, currentDate }: IScheduleProps) => {
+const Schedule = ({ firstWeekDay, currentDate, handleCreateSchedulingDialog, handleScheduling }: IScheduleProps) => {
     const [weekSchedule, setWeekSchedule] = useState<WeekSchedule | undefined>(undefined);
 
     useEffect(() => {
@@ -18,7 +20,7 @@ const Schedule = ({ firstWeekDay, currentDate }: IScheduleProps) => {
             setWeekSchedule(weekSchedule);
         }
         fetchWeekSchedule();
-    });
+    }, [firstWeekDay]);
 
     const getDaySchedule = (date: Date): DaySchedule | undefined => weekSchedule?.days.find((daySchedule) => {
         const day = new Date(daySchedule.date);
@@ -31,18 +33,20 @@ const Schedule = ({ firstWeekDay, currentDate }: IScheduleProps) => {
         const daySchedule = getDaySchedule(date);
         if (!daySchedule) return undefined;
 
-        const task = daySchedule.tasks.find((task) => {
+        const task = daySchedule.schedulings.find((task) => {
             const taskDate = new Date(task.scheduleTime);
             return taskDate.getHours() === hour;
         });
-        return task ? <Card task={task} /> : <div className="cursor-pointer width-100pct height-100pct" />;
+        return task ? 
+            <SchedulingCard task={task} handleScheduling={handleScheduling} /> : 
+            <div className="cursor-pointer width-100pct height-100pct" onClick={handleCreateSchedulingDialog} />;
     }
 
     return (
         <table className="width-100pct">
             <thead>
-                <tr className="border">
-                    <th className="border width-60 height-20"></th>
+                <tr>
+                    <th className="width-60 height-20"></th>
                     {
                         getStringWeekDaysStartingFromDate(firstWeekDay)
                             .map((day, index) => (

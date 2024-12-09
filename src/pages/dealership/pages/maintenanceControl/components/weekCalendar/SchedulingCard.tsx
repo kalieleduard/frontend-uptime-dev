@@ -1,13 +1,14 @@
 import { TaskType } from "../../../../enums/taskType";
-import { Task } from "../../../../models/schedule"
+import { Scheduling } from "../../../../models/schedule"
 
 import './styles.css'
 
-interface ICardProps {
-    task: Task;
+interface ISchedulingCardProps {
+    task: Scheduling;
+    handleScheduling: (scheduling: Scheduling) => void;
 }
 
-const Card = ({task}: ICardProps) => {
+const SchedulingCard = ({task, handleScheduling}: ISchedulingCardProps) => {
     const primaryColor = (): string => {
         if (task.type === TaskType.PREVENTIVA) return 'highlight-dark'
         if (task.type === TaskType.CORRETIVA) return 'rating-2'
@@ -27,6 +28,7 @@ const Card = ({task}: ICardProps) => {
                     container width-100pct height-100pct rounded border display-flex align-items-center cursor-pointer
                     border-color-${primaryColor()} bg-${getSecondaryColor()}
                 `}
+                onClick={() => handleScheduling(task)}
             >
                 <div className="text-size-10 width-100pct">
                     <div 
@@ -51,4 +53,4 @@ const Card = ({task}: ICardProps) => {
     )
 }
 
-export default Card;
+export default SchedulingCard;

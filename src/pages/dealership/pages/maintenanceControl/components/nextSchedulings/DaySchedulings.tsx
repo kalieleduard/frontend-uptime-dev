@@ -1,11 +1,11 @@
-import { Task } from "../../../../models/schedule";
+import { Scheduling } from "../../../../models/schedule";
 
-interface IDayScheduleProps {
+interface IDaySchedulingsProps {
 	dayTitle: string;
-	tasks: Task[];
+	tasks: Scheduling[];
 }
 
-const DaySchedule = ({ dayTitle, tasks }: IDayScheduleProps) => {
+const DaySchedulings = ({ dayTitle, tasks }: IDaySchedulingsProps) => {
 	return (
 		<div className="padding-10 margin-top-10">
 			<div className="flex text-size-16 text-medium padding-bottom-10" style={{ lineHeight: '34px' }}>
@@ -31,4 +31,4 @@ const DaySchedule = ({ dayTitle, tasks }: IDayScheduleProps) => {
 	);
 }
 
-export default DaySchedule;
+export default DaySchedulings;
