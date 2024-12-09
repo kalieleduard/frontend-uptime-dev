@@ -3,9 +3,11 @@ import './styles.css';
 interface ICalendarTitleProps {
     firstWeekDay: Date;
     lastWeekDay: Date;
+    handleScheduleSidebar: () => void;
+    handleCreateSchedulingDialog: () => void;
 }
 
-const Title = ({ firstWeekDay, lastWeekDay }: ICalendarTitleProps) => {
+const Title = ({ firstWeekDay, lastWeekDay, handleScheduleSidebar, handleCreateSchedulingDialog }: ICalendarTitleProps) => {
     
     const getFormatedFirstWeekDay = () => {
         if (firstWeekDay.getMonth() !== lastWeekDay.getMonth()) {
@@ -29,7 +31,7 @@ const Title = ({ firstWeekDay, lastWeekDay }: ICalendarTitleProps) => {
             style={{ borderBottomWidth: 1 }}
         >
             <div className="display-flex align-items-center">
-                <span className="rioglyph rioglyph-th-list padding-15 text-size-20" />
+                <span className="rioglyph rioglyph-th-list padding-15 text-size-20 cursor-pointer" onClick={handleScheduleSidebar} />
                 <span className="padding-15 text-medium text-capitalize week-calendar-title">
                     {getFormatedFirstWeekDay()}{renderFirstWeekFullYear()}
                     -{lastWeekDay
@@ -43,7 +45,7 @@ const Title = ({ firstWeekDay, lastWeekDay }: ICalendarTitleProps) => {
                 </span>
             </div>
             <div className="display-flex align-items-center padding-20">
-                <button type="button" className="btn bg-highlight-darker padding-7">
+                <button type="button" className="btn bg-highlight-darker padding-7" onClick={handleCreateSchedulingDialog}>
                     <span className="text-capitalize padding-right-5">Criar agendamento</span>
                     <span className="rioglyph rioglyph-plus-sign" aria-hidden="true"/>
                 </button>
