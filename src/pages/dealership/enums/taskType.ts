@@ -1,4 +1,4 @@
-export enum TaskType {
+export enum SchedulingType {
 	PREVENTIVA = 'preventiva',
 	CORRETIVA = 'corretiva',
 	GUINCHO = 'guincho',

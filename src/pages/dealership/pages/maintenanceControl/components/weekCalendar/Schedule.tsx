@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { addDays, getStringWeekDaysStartingFromDate } from "../../../../utils/dateUtils";
 import SchedulingCard from "./SchedulingCard";
 import { DaySchedule, Scheduling, WeekSchedule } from "../../../../models/schedule";
-import { getMaintenanceWeekSchedule } from "../../../../services/api/maintenanceService";
+import { getMaintenanceWeekSchedule } from "../../../../services/consultantScheduleService";
+import { fetchConsultantSchedule } from "../../../../services/api/fetchConsultantSchedule";
 
 interface IScheduleProps {
     firstWeekDay: Date;
@@ -16,7 +17,8 @@ const Schedule = ({ firstWeekDay, currentDate, handleCreateSchedulingDialog, han
 
     useEffect(() => {
         const fetchWeekSchedule = async () => {
-            const weekSchedule = await getMaintenanceWeekSchedule(firstWeekDay);
+            const consultantMonthSchedule = await fetchConsultantSchedule(firstWeekDay.getMonth() + 1, firstWeekDay.getFullYear());
+            const weekSchedule = await getMaintenanceWeekSchedule(firstWeekDay, consultantMonthSchedule);
             setWeekSchedule(weekSchedule);
         }
         fetchWeekSchedule();
@@ -68,7 +70,7 @@ const Schedule = ({ firstWeekDay, currentDate, handleCreateSchedulingDialog, han
                             <td className="display-flex justify-content-center align-items-center">{`${hour}:00`}</td>
                             {Array.from({ length: 7 }).map((_, day) => (
                                 <td
-                                    style={{ height: 121 }}
+                                    style={{ height: 121, width: 100 }}
                                     className={`border ${currentDate.getDate() === firstWeekDay.getDate() + day ? 'bg-highlight-decent' : ''}`}
                                     key={day}
                                 >{getScheduleTask(addDays(firstWeekDay, day), hour)}</td>

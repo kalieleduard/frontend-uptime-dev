@@ -1,10 +1,10 @@
-import { Driver } from "../models/driver";
+import { Driver } from "../../models/driver";
 
 export const driverDto = (data: any): Driver => {
     return {
-        id: data.id,
+        id: data.cnh,
         name: data.name,
-        license: data.license,
+        license: data.cnh,
         email: data.email,
         phone: data.phone
     };

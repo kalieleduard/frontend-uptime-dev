@@ -1,4 +1,4 @@
-import { TaskType } from "../../../../enums/taskType";
+import { SchedulingType } from "../../../../enums/taskType";
 import { Scheduling } from "../../../../models/schedule"
 
 import './styles.css'
@@ -10,14 +10,14 @@ interface ISchedulingCardProps {
 
 const SchedulingCard = ({task, handleScheduling}: ISchedulingCardProps) => {
     const primaryColor = (): string => {
-        if (task.type === TaskType.PREVENTIVA) return 'highlight-dark'
-        if (task.type === TaskType.CORRETIVA) return 'rating-2'
+        if (task.type === SchedulingType.PREVENTIVA) return 'highlight-dark'
+        if (task.type === SchedulingType.CORRETIVA) return 'rating-2'
         return '';
     }
     
     const getSecondaryColor = (): string => {
-        if (task.type === TaskType.PREVENTIVA) return 'highlight-lighter'
-        if (task.type === TaskType.CORRETIVA) return 'card-secondary'
+        if (task.type === SchedulingType.PREVENTIVA) return 'highlight-lighter'
+        if (task.type === SchedulingType.CORRETIVA) return 'card-secondary'
         return '';
     }
 

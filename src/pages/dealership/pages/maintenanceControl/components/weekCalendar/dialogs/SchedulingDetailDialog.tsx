@@ -72,7 +72,7 @@ const SchedulingDetailDialog = ({ show, onClose, scheduling }: ISchedulingDetail
 
                     <div className="flex gap-6 margin-bottom-20">
                         {
-                            scheduling?.asset.tags.map((tag, index) => (
+                            scheduling?.asset.tags?.map((tag, index) => (
                                 <span key={index} className="px-2 py-1 green-tag">{tag}</span>
                             ))
                         }
@@ -96,31 +96,31 @@ const SchedulingDetailDialog = ({ show, onClose, scheduling }: ISchedulingDetail
 
                             <li className="flex justify-between">
                                 <div className="text-color-black">
-                                    Revisão Assentamento (5.000 km ou 6 meses)
+                                    Revisão {scheduling?.description}
                                 </div>
                                 <div className="text-bold">
                                     Grátis
                                 </div>
                             </li>
 
-                            <li className="flex justify-between">
+                            {/* <li className="flex justify-between">
                                 <div className="text-color-black">
                                     Total em peças
                                 </div>
                                 <div className="text-color-black">R$4.200,00</div>
-                            </li>
+                            </li> */}
 
                             <li className="flex justify-between">
                                 <div className="text-color-black">
                                     Total em serviços
                                 </div>
-                                <div className="text-color-black">R$50,00</div>
+                                <div className="text-color-black">{scheduling?.totalPrice}</div>
                             </li>
                             <li className="flex justify-between border-top-only border-width-1">
                                 <div className="text-color-black text-bold">
                                     Total
                                 </div>
-                                <div className="text-color-black text-bold">R$4.250,00</div>
+                                <div className="text-color-black text-bold">{scheduling?.totalPrice}</div>
                             </li>
                         </ul>
                     </div>
@@ -155,10 +155,14 @@ const SchedulingDetailDialog = ({ show, onClose, scheduling }: ISchedulingDetail
                 </h5>
                 <div className="p-4 bg-white border">
                     <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
-                        <li className="flex justify-between">
-                            <span>{scheduling?.description}</span>
-                            <span>Predic</span>
-                        </li>
+                        {
+                            scheduling?.services.map((desc, index) => (
+                                <li key={index} className="flex justify-between">
+                                    <span>{desc}</span>
+                                    {/* <span>Predic</span> */}
+                                </li>
+                            ))
+                        }
                     </ul>
                 </div>
             </div>
