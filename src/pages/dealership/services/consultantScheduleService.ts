@@ -1,3 +1,4 @@
+import { SchedulingType } from '../enums/taskType';
 import { DaySchedule, Scheduling, WeekSchedule } from '../models/schedule';
 import { addDays } from '../utils/dateUtils';
 
@@ -28,3 +29,32 @@ export const getMaintenanceWeekSchedule = async (date: Date, monthSchedulings: S
 	}
 	return weekSchedule;
 }
+
+export const getWeeklyOccupancyRate = (weekSchedule: WeekSchedule): number => {
+	const totalHoursInDay = 12;
+	const totalDaysInWeek = 7;
+	const totalAvailableHours = totalHoursInDay * totalDaysInWeek;
+
+	const occupiedHours =  weekSchedule
+		.days
+		.reduce((prev, daySchedule) => prev += daySchedule.schedulings.length, 0);
+
+	return parseFloat(((occupiedHours / totalAvailableHours) * 100).toFixed(1));
+};
+
+export const getWeeklySchedulingCounts = (weekSchedule: WeekSchedule): number[] => {
+	let preventiveCount = 0;
+	let correctiveCount = 0;
+
+	weekSchedule.days.forEach(daySchedule => {
+		daySchedule.schedulings.forEach(scheduling => {
+			if (scheduling.type === SchedulingType.PREVENTIVA) {
+				preventiveCount++;
+			} else if (scheduling.type === SchedulingType.CORRETIVA) {
+				correctiveCount++;
+			}
+		});
+	});
+
+	return [preventiveCount, correctiveCount];
+};

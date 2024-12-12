@@ -65,15 +65,15 @@ const Schedule = ({ firstWeekDay, currentDate, consultantMonthSchedule, handleCr
             </thead>
             <tbody>
                 {
-                    Array.from({ length: 24 }).map((_, hour) => (
-                        <tr key={hour}>
-                            <td className="display-flex justify-content-center align-items-center">{`${hour}:00`}</td>
+                    Array.from({ length: 12 }).map((_, hour) => (
+                        <tr key={hour + 7}>
+                            <td className="display-flex justify-content-center align-items-center">{`${hour + 7}:00`}</td>
                             {Array.from({ length: 7 }).map((_, day) => (
                                 <td
                                     style={{ height: 121, width: 100 }}
                                     className={`border ${currentDate.getDate() === firstWeekDay.getDate() + day ? 'bg-highlight-decent' : ''}`}
                                     key={day}
-                                >{getScheduleTask(addDays(firstWeekDay, day), hour)}</td>
+                                >{getScheduleTask(addDays(firstWeekDay, day), hour + 7)}</td>
                             ))}
                         </tr>
                     ))

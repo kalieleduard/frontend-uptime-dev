@@ -13,7 +13,7 @@ export const SchedulingDto = (data: any): Scheduling => {
         itens: data.checkup.checkupType.services
             .map((service:any) => service.items).flat(),
         observation: data.vehicleSchedule.generalObservations,
-        consultant: `${data.consultant?.firstName} ${data.consultant?.lastName}`,
+        consultant: `${data.consultant?.firstName ?? ''} ${data.consultant?.lastName ?? ''}`,
         dealership: dealershipDto(data.vehicleSchedule.dealerShip),
         scheduleTime: new Date(data.schedule.scheduledDate),
         services: data.checkup.checkupType.services

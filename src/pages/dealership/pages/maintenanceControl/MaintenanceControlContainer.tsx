@@ -6,6 +6,7 @@ import WeekCalendar from "./components/weekCalendar";
 import { getFirstDayOfWeek, getLastDayOfWeek } from "../../utils/dateUtils";
 import { Scheduling } from "../../models/schedule";
 import { fetchConsultantSchedule } from "../../services/api/fetchConsultantSchedule";
+import BigNumbers from "./components/bigNumbers";
 
 const MaintenanceControlContainer = () => {
 	const [currentDate, ] = useState(new Date());
@@ -26,6 +27,11 @@ const MaintenanceControlContainer = () => {
 	
 	return (
 		<Page>
+			<BigNumbers 
+				consultantMonthSchedule={consultantMonthSchedule} 
+				firstWeekDay={getFirstDayOfWeek(currentDate)} 
+			/>
+
 			<div className="text-size-18 text-bold padding-y-10">Agenda de controle das manuteções</div>
 			<div className="panel panel-default panel-body shadow-default padding-0">
 				<div className="display-flex gap-10">
