@@ -8,16 +8,16 @@ import { fetchConsultantSchedule } from "../../../../services/api/fetchConsultan
 interface IScheduleProps {
     firstWeekDay: Date;
     currentDate: Date;
+    consultantMonthSchedule: Scheduling[];
     handleCreateSchedulingDialog: () => void;
     handleScheduling: (scheduling: Scheduling) => void;
 }
 
-const Schedule = ({ firstWeekDay, currentDate, handleCreateSchedulingDialog, handleScheduling }: IScheduleProps) => {
+const Schedule = ({ firstWeekDay, currentDate, consultantMonthSchedule, handleCreateSchedulingDialog, handleScheduling }: IScheduleProps) => {
     const [weekSchedule, setWeekSchedule] = useState<WeekSchedule | undefined>(undefined);
 
     useEffect(() => {
         const fetchWeekSchedule = async () => {
-            const consultantMonthSchedule = await fetchConsultantSchedule(firstWeekDay.getMonth() + 1, firstWeekDay.getFullYear());
             const weekSchedule = await getMaintenanceWeekSchedule(firstWeekDay, consultantMonthSchedule);
             setWeekSchedule(weekSchedule);
         }

@@ -208,7 +208,7 @@ const SchedulingDetailDialog = ({ show, onClose, scheduling }: ISchedulingDetail
                         Consultor:
                     </h5>
                     <div className="p-4 bg-white border card">
-                        <p className="m-0 text-size-h5">{scheduling?.consultant}</p>
+                        <p className="m-0 text-size-h5 text-capitalize">{scheduling?.consultant}</p>
                     </div>
                 </div>
             </div>

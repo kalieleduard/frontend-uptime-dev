@@ -8,6 +8,7 @@ import { Scheduling } from "../../../../models/schedule";
 interface IWeekCalendarProps {
     firstWeekDay: Date;
     lastWeekDay: Date;
+    consultantMonthSchedule: Scheduling[];
     currentDate: Date;
     handleScheduleSidebar: () => void;
 }

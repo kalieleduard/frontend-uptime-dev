@@ -1,13 +1,28 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Page from "../Page";
 import MonthCalendar from "./components/monthCalendar";
 import NextSchedulings from "./components/nextSchedulings";
 import WeekCalendar from "./components/weekCalendar";
 import { getFirstDayOfWeek, getLastDayOfWeek } from "../../utils/dateUtils";
+import { Scheduling } from "../../models/schedule";
+import { fetchConsultantSchedule } from "../../services/api/fetchConsultantSchedule";
 
 const MaintenanceControlContainer = () => {
 	const [currentDate, ] = useState(new Date());
 	const [scheduleSidebar, setScheduleSidebar] = useState(true);
+	const [consultantMonthSchedule, setConsultantMonthSchedule] = useState<Scheduling[]>([]);
+
+	useEffect(() => {
+		const fetchSchedule = async () => {
+			const consultantMonthSchedule = await fetchConsultantSchedule(
+				currentDate.getMonth() + 1, 
+				currentDate.getFullYear()
+			);
+			setConsultantMonthSchedule(consultantMonthSchedule);
+		}
+		
+		fetchSchedule();
+	}, []);
 	
 	return (
 		<Page>
@@ -16,13 +31,14 @@ const MaintenanceControlContainer = () => {
 				<div className="display-flex gap-10">
 					{scheduleSidebar && <div className="flex-basis-250">
 						<MonthCalendar dayChoosed={currentDate} />
-						<NextSchedulings now={currentDate} />
+						<NextSchedulings now={currentDate} consultantMonthSchedule={consultantMonthSchedule} />
 					</div>}
 
 					<div style={{ borderLeftWidth: 1 }} className="width-100pct">
 						<WeekCalendar 
 							firstWeekDay={getFirstDayOfWeek(currentDate)}
 							lastWeekDay={getLastDayOfWeek(currentDate)}
+							consultantMonthSchedule={consultantMonthSchedule}
 							currentDate={currentDate}
 							handleScheduleSidebar={() => setScheduleSidebar(!scheduleSidebar)}
 						/>

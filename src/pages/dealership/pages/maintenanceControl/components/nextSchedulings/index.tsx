@@ -2,13 +2,13 @@ import { useEffect, useState } from "react";
 import DaySchedulings from "./DaySchedulings";
 import { Scheduling } from "../../../../models/schedule";
 import { getMaintenanceDaySchedule } from "../../../../services/consultantScheduleService";
-import { fetchConsultantSchedule } from "../../../../services/api/fetchConsultantSchedule";
 
 interface INextSchedulingsProps {
 	now: Date;
+	consultantMonthSchedule: Scheduling[];
 }
 
-const NextSchedulings = ({ now }: INextSchedulingsProps) => {
+const NextSchedulings = ({ now, consultantMonthSchedule }: INextSchedulingsProps) => {
 
 	const [tomorrow, ] = useState<Date>(new Date(now.getTime() + 24 * 60 * 60 * 1000));
 
@@ -17,7 +17,6 @@ const NextSchedulings = ({ now }: INextSchedulingsProps) => {
 
 	useEffect(() => {
 		const fetchDateTasks = async () => {
-			const consultantMonthSchedule = await fetchConsultantSchedule(now.getMonth() + 1, now.getFullYear());
 			const todaySchedule = await getMaintenanceDaySchedule(now, consultantMonthSchedule);
 			const tomorrowSchedule = await getMaintenanceDaySchedule(tomorrow, consultantMonthSchedule);
 			
@@ -26,7 +25,7 @@ const NextSchedulings = ({ now }: INextSchedulingsProps) => {
 		}
 		
 		fetchDateTasks();
-	}, [now, tomorrow]);
+	}, [consultantMonthSchedule]);
 
 	return (
 		<div>
