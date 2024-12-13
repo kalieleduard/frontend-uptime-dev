@@ -1,4 +1,4 @@
-import { Asset } from "../../models/asset";
+import { Asset } from "../../models/dealership/asset";
 
 export const assetDto = (data: any): Asset => {
     return {

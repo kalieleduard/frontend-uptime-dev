@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 import inspectionsService, {
   IInspection,
-} from "../../services/inspections.service";
+} from "../../services/fleetManager/inspections";
 
 import "./styles.scss";
 import InspectionList from "./inspection-list";

@@ -1,4 +1,4 @@
-import { Scheduling } from "../../../../models/schedule";
+import { Scheduling } from "../../../../../../models/dealership/schedule";
 
 interface IDaySchedulingsProps {
 	dayTitle: string;

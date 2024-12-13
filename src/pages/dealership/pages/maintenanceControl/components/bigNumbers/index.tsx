@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import StatsWidgets from "@rio-cloud/rio-uikit/StatsWidgets";
-import { Scheduling } from "../../../../models/schedule";
 import OccupancyRate from "./OccupancyRate";
 import SchedulingCounts from "./SchedulingCounts";
-import { getMaintenanceWeekSchedule, getWeeklyOccupancyRate, getWeeklySchedulingCounts } from "../../../../services/consultantScheduleService";
+import { getMaintenanceWeekSchedule, getWeeklyOccupancyRate, getWeeklySchedulingCounts } from "../../../../../../services/dealership/consultantScheduleService";
+import { Scheduling } from "../../../../../../models/dealership/schedule";
 
 interface IBigNumbersProps {
     consultantMonthSchedule: Scheduling[];
@@ -25,7 +25,7 @@ const BigNumbers = ({ consultantMonthSchedule, firstWeekDay }: IBigNumbersProps)
         }
 
         fetchData();
-    }, [consultantMonthSchedule]);
+    }, [firstWeekDay, consultantMonthSchedule]);
 
     return (
         <div className="padding-bottom-50 display-flex justify-content-center">

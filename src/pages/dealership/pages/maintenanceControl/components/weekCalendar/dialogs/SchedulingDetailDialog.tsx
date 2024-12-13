@@ -1,8 +1,8 @@
 import SimpleDialog from '@rio-cloud/rio-uikit/SimpleDialog';
-import { Scheduling } from '../../../../../models/schedule';
 
 import '../styles.css'
 import Checkbox from '@rio-cloud/rio-uikit/Checkbox';
+import { Scheduling } from '../../../../../../../models/dealership/schedule';
 
 interface ISchedulingDetailDialogProps {
     show: boolean;

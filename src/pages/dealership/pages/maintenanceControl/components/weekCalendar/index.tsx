@@ -3,7 +3,7 @@ import Schedule from "./Schedule";
 import Title from "./Title";
 import CreateSchedulingDialog from "./dialogs/CreateSchedulingDialog";
 import SchedulingDetailDialog from "./dialogs/SchedulingDetailDialog";
-import { Scheduling } from "../../../../models/schedule";
+import { Scheduling } from "../../../../../../models/dealership/schedule";
 
 interface IWeekCalendarProps {
     firstWeekDay: Date;

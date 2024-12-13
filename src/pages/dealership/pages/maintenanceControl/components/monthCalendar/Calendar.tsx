@@ -1,5 +1,5 @@
 import { IMonthCalendarProps } from '.';
-import { getCurrentMonthDays, isDayInMonth } from '../../../../utils/dateUtils';
+import { getCurrentMonthDays, isDayInMonth } from '../../../../../../utils/dateUtils';
 
 const Calendar = ({ dayChoosed }: IMonthCalendarProps) => {
 	const days = getCurrentMonthDays();

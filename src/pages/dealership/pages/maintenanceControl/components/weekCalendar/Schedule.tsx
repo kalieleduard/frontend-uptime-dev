@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
-import { addDays, getStringWeekDaysStartingFromDate } from "../../../../utils/dateUtils";
+import { addDays, getStringWeekDaysStartingFromDate } from "../../../../../../utils/dateUtils";
 import SchedulingCard from "./SchedulingCard";
-import { DaySchedule, Scheduling, WeekSchedule } from "../../../../models/schedule";
-import { getMaintenanceWeekSchedule } from "../../../../services/consultantScheduleService";
-import { fetchConsultantSchedule } from "../../../../services/api/fetchConsultantSchedule";
+import { getMaintenanceWeekSchedule } from "../../../../../../services/dealership/consultantScheduleService";
+import { Scheduling, WeekSchedule, DaySchedule } from "../../../../../../models/dealership/schedule";
 
 interface IScheduleProps {
     firstWeekDay: Date;
@@ -22,7 +21,7 @@ const Schedule = ({ firstWeekDay, currentDate, consultantMonthSchedule, handleCr
             setWeekSchedule(weekSchedule);
         }
         fetchWeekSchedule();
-    }, [firstWeekDay]);
+    }, [firstWeekDay, consultantMonthSchedule]);
 
     const getDaySchedule = (date: Date): DaySchedule | undefined => weekSchedule?.days.find((daySchedule) => {
         const day = new Date(daySchedule.date);

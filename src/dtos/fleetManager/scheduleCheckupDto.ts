@@ -1,0 +1,14 @@
+import { ScheduleCheckup } from "../../models/fleetManager/checkup";
+import { CheckupDto } from "./checkupDto";
+
+export const ScheduleCheckupDto = (data: any): ScheduleCheckup => {
+    return {
+        id: data.scheduleMaintenanceInfo.id,
+        checkup: CheckupDto(data.checkup),
+        odometer: data.scheduleMaintenanceInfo.odometer,
+        hourmeter: data.scheduleMaintenanceInfo.hourmeter,
+        os: 'OS',
+        date: new Date(data.scheduleMaintenanceInfo.scheduledDate),
+        isSigned: true,
+    };
+}

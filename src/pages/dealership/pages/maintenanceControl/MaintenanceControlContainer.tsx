@@ -3,9 +3,9 @@ import Page from "../Page";
 import MonthCalendar from "./components/monthCalendar";
 import NextSchedulings from "./components/nextSchedulings";
 import WeekCalendar from "./components/weekCalendar";
-import { getFirstDayOfWeek, getLastDayOfWeek } from "../../utils/dateUtils";
-import { Scheduling } from "../../models/schedule";
-import { fetchConsultantSchedule } from "../../services/api/fetchConsultantSchedule";
+import { getFirstDayOfWeek, getLastDayOfWeek } from "../../../../utils/dateUtils";
+import { Scheduling } from "../../../../models/dealership/schedule";
+import { fetchConsultantSchedule } from "../../../../api/dealership/fetchConsultantSchedule";
 import BigNumbers from "./components/bigNumbers";
 
 const MaintenanceControlContainer = () => {
@@ -23,7 +23,7 @@ const MaintenanceControlContainer = () => {
 		}
 		
 		fetchSchedule();
-	}, []);
+	}, [currentDate]);
 	
 	return (
 		<Page>

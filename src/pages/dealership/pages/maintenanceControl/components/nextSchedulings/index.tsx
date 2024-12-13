@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import DaySchedulings from "./DaySchedulings";
-import { Scheduling } from "../../../../models/schedule";
-import { getMaintenanceDaySchedule } from "../../../../services/consultantScheduleService";
+import { getMaintenanceDaySchedule } from "../../../../../../services/dealership/consultantScheduleService";
+import { Scheduling } from "../../../../../../models/dealership/schedule";
 
 interface INextSchedulingsProps {
 	now: Date;
@@ -25,7 +25,7 @@ const NextSchedulings = ({ now, consultantMonthSchedule }: INextSchedulingsProps
 		}
 		
 		fetchDateTasks();
-	}, [consultantMonthSchedule]);
+	}, [now, tomorrow, consultantMonthSchedule]);
 
 	return (
 		<div>

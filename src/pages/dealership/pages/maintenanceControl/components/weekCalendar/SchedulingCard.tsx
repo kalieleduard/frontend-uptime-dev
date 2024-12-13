@@ -1,5 +1,5 @@
-import { SchedulingType } from "../../../../enums/taskType";
-import { Scheduling } from "../../../../models/schedule"
+import { SchedulingType } from "../../../../../../enums/dealership/taskType";
+import { Scheduling } from "../../../../../../models/dealership/schedule";
 
 import './styles.css'
 

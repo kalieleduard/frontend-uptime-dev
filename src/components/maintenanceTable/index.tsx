@@ -16,6 +16,7 @@ import Tooltip from "@rio-cloud/rio-uikit/Tooltip";
 import OverlayTrigger from "@rio-cloud/rio-uikit/OverlayTrigger";
 import Button from "@rio-cloud/rio-uikit/Button";
 import Dialog from "@rio-cloud/rio-uikit/Dialog";
+import { Asset } from "../../models/fleetManager/asset";
 
 const defaultColumnOrder = [
   "agendamento",
@@ -76,6 +77,7 @@ const demoColumnsDetails: ColumnDetailsMap = {
 };
 
 type Vehicle = {
+  id: string;
   agendamento: boolean;
   veiculo: React.ReactNode;
   chassi: React.ReactNode;
@@ -85,6 +87,7 @@ type Vehicle = {
 
 const vehicleList: Vehicle[] = [
   {
+    id: '09287a08-effa-42bd-b8e0-75f5c09041d2',
     agendamento: false,
     veiculo: "VW29.530 Meteor",
     chassi: "9536G8241LR021210",
@@ -92,6 +95,7 @@ const vehicleList: Vehicle[] = [
     horimetro: "1.357:26:59",
   },
   {
+    id: '14a2cc87-b7ff-4b50-90d5-9e8ba14c1319',
     agendamento: false,
     veiculo: "VW29.530 Meteor",
     chassi: "9536G8241LR021210",
@@ -99,6 +103,7 @@ const vehicleList: Vehicle[] = [
     horimetro: "2.034:26:59",
   },
   {
+    id: '16f9af94-f148-41de-b0c2-d6a9ca5bf8a6',
     agendamento: false,
     veiculo: "VW20.480 Constellation",
     chassi: "9536G8241LR021210",
@@ -106,6 +111,7 @@ const vehicleList: Vehicle[] = [
     horimetro: "3.508:26:59",
   },
   {
+    id: '175cde8b-edb5-4e94-9a9d-e9565456cd2e',
     agendamento: true,
     veiculo: "e-Delivery 11 e-Delivery",
     chassi: "9536G8241LR021210",
@@ -113,6 +119,7 @@ const vehicleList: Vehicle[] = [
     horimetro: "456:26:59",
   },
   {
+    id: '2dd0e878-e931-4c1b-afb4-c05d53b5ccd5',
     agendamento: true,
     veiculo: "e-Delivery 11 e-Delivery",
     chassi: "9536G8241LR021210",
@@ -120,6 +127,7 @@ const vehicleList: Vehicle[] = [
     horimetro: "2.034:26:59",
   },
   {
+    id: '2eb3ba82-7bb1-471f-a282-ee08d401549d',
     agendamento: true,
     veiculo: "VW29.530 Meteor",
     chassi: "9536G8241LR021210",
@@ -212,6 +220,7 @@ const secondTableColumnLabels: ColumnLabel = {
 };
 
 type Product = {
+  id: string;
   acoes: string;
   revisoes: string;
   score: number;
@@ -226,6 +235,7 @@ type Product = {
 
 const secondTableList: Product[] = [
   {
+    id: '09287a08-effa-42bd-b8e0-75f5c09041d2',
     acoes: "Notebook",
     revisoes: "5",
     score: 57,
@@ -248,6 +258,7 @@ const secondTableList: Product[] = [
     ],
   },
   {
+    id: '14a2cc87-b7ff-4b50-90d5-9e8ba14c1319',
     acoes: "Notebook",
     revisoes: "5",
     score: 74,
@@ -270,6 +281,7 @@ const secondTableList: Product[] = [
     ],
   },
   {
+    id: '16f9af94-f148-41de-b0c2-d6a9ca5bf8a6',
     acoes: "Notebook",
     revisoes: "5",
     score: 23,
@@ -292,6 +304,7 @@ const secondTableList: Product[] = [
     ],
   },
   {
+    id: '175cde8b-edb5-4e94-9a9d-e9565456cd2e',
     acoes: "Notebook",
     revisoes: "5",
     score: 12,
@@ -314,6 +327,7 @@ const secondTableList: Product[] = [
     ],
   },
   {
+    id: '2dd0e878-e931-4c1b-afb4-c05d53b5ccd5',
     acoes: "Notebook",
     revisoes: "5",
     score: 98,
@@ -336,6 +350,7 @@ const secondTableList: Product[] = [
     ],
   },
   {
+    id: '2eb3ba82-7bb1-471f-a282-ee08d401549d',
     acoes: "Notebook",
     revisoes: "5",
     score: 44,
@@ -461,7 +476,11 @@ const RevisionPlan: React.FC = () => {
   );
 };
 
-const TableCommonDemo = () => {
+interface ITableCommonDemoProps {
+  assets: Asset[];
+}
+
+const TableCommonDemo = ({ assets }: ITableCommonDemoProps) => {
   const [searchValue, setSearchValue] = useState("");
   const [sortBy] = useState<keyof Vehicle>("veiculo");
   const [showTableSettingsDialog, setShowTableSettingsDialog] = useState(false);
@@ -477,7 +496,14 @@ const TableCommonDemo = () => {
   const [showManualModal, setShowManualModal] = useState(false);
   const [showRevisionModal, setShowRevisionModal] = useState(false);
 
-  const showSidebar = (content: string) => {
+  const [asset, setAsset] = useState<Asset | null>(null);
+  const chooseAsset = (assetId: string) => {
+    setAsset(assets.find((asset) => asset.id === assetId) || null);
+  }
+
+  const showSidebar = (content: string, assetId?: string) => {
+    if(assetId) chooseAsset(assetId);
+
     setSidebarContent(content);
     setSidebarVisible(true);
   };
@@ -487,7 +513,7 @@ const TableCommonDemo = () => {
     setSidebarContent(null);
   };
 
-  const handleItemClick = (type: string) => {
+  const handleItemClick = (type: string, assetId: string) => {
     if (isSidebarVisible) {
       if (type === "warning-vehicle" && sidebarContent !== "warning-vehicle") {
         showSidebar("warning-vehicle");
@@ -495,7 +521,7 @@ const TableCommonDemo = () => {
         type === "revisoes-periodicas" &&
         sidebarContent !== "revisoes-periodicas"
       ) {
-        showSidebar("revisoes-periodicas");
+        showSidebar("revisoes-periodicas", assetId);
       } else if (
         type === "acoes-oficina" &&
         sidebarContent !== "acoes-oficina"
@@ -508,29 +534,30 @@ const TableCommonDemo = () => {
       if (type === "warning-vehicle") {
         showSidebar("warning-vehicle");
       } else if (type === "revisoes-periodicas") {
-        showSidebar("revisoes-periodicas");
+        showSidebar("revisoes-periodicas", assetId);
       } else if (type === "acoes-oficina") {
         showSidebar("acoes-oficina");
       }
     }
   };
 
-  const renderSidebarContent = () => {
+  const renderSidebarContent = (assetId: string) => {
     if (sidebarContent === "warning-vehicle") {
       return (
         <VehicleAlerts
-          closeSidebar={() => handleItemClick("warning-vehicle")}
+          closeSidebar={() => handleItemClick("warning-vehicle", assetId)}
         />
       );
     } else if (sidebarContent === "revisoes-periodicas") {
       return (
         <PeriodicReviews
-          closeSidebar={() => handleItemClick("revisoes-periodicas")}
+          asset={asset}
+          closeSidebar={() => handleItemClick("revisoes-periodicas", assetId)}
         />
       );
     } else if (sidebarContent === "acoes-oficina") {
       return (
-        <Inspections closeSidebar={() => handleItemClick("acoes-oficina")} />
+        <Inspections closeSidebar={() => handleItemClick("acoes-oficina", assetId)} />
       );
     }
     return null;
@@ -714,7 +741,7 @@ const TableCommonDemo = () => {
                             <button
                               type="button"
                               className="btn btn-secondary btn-action text-size-h6"
-                              onClick={() => handleItemClick("warning-vehicle")}
+                              onClick={() => handleItemClick("warning-vehicle", row.id)}
                             >
                               <span
                                 className="rioglyph rioglyph-warning-sign"
@@ -772,7 +799,7 @@ const TableCommonDemo = () => {
                             item?.acoes && (
                               <div
                                 className="acoes-oficina cursor-pointer"
-                                onClick={() => handleItemClick("acoes-oficina")}
+                                onClick={() => handleItemClick("acoes-oficina", item.id)}
                               >
                                 <span className="rioglyph rioglyph-calendar-today" />
                                 <span className="alert-info">3</span>
@@ -788,7 +815,7 @@ const TableCommonDemo = () => {
                                   type="button"
                                   className="btn btn-primary btn-action text-size-22"
                                   onClick={() =>
-                                    handleItemClick("revisoes-periodicas")
+                                    handleItemClick("revisoes-periodicas", item.id)
                                   }
                                 >
                                   <span
@@ -984,7 +1011,7 @@ const TableCommonDemo = () => {
         bsSize="lg"
       />
       {isSidebarVisible && (
-        <div className="sidebar">{renderSidebarContent()}</div>
+        <div className="sidebar">{renderSidebarContent('')}</div>
       )}
       <ScheduleModal
         isOpen={showScheduleModal}

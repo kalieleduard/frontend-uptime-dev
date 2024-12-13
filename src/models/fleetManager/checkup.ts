@@ -1,0 +1,17 @@
+export interface ScheduleCheckup {
+    id: string;
+    checkup: Checkup;
+    odometer: number;
+    hourmeter: number;
+    os: string;
+    date: Date;
+    isSigned: boolean;
+}
+
+export interface Checkup {
+    id: string;
+    name: string;
+    description: string;
+    odometer: number;
+    hourmeter: number | null;
+}

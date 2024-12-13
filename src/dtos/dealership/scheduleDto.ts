@@ -1,4 +1,4 @@
-import { DaySchedule } from "../../models/schedule";
+import { DaySchedule } from "../../models/dealership/schedule";
 import { SchedulingDto } from "./schedulingDto";
 
 export const dayScheduleDto = (data: any): DaySchedule => {
