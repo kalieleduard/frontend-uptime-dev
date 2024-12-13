@@ -10,9 +10,9 @@ export const fetchAssets = async (
     
     try {
         const query: string[] = [
-            `${ids ? `assetIds=${ids.join(',')}` : ''}`,
-            `${groupIds ? `groupIds=${groupIds.join(',')}` : ''}`
-        ].filter((e: string) => e !== '');
+            ids ? `assetIds=${ids.join(',')}` : '',
+            groupIds ? `groupIds=${groupIds.join(',')}` : ''
+        ].filter(Boolean);
         
         const response = await apiService.get<any>(`/maintenance?${query.join('&')}`);
         if (response.status === 200) {

@@ -1,8 +1,6 @@
-import { useEffect, useState } from "react";
-import Select from "@rio-cloud/rio-uikit/Select";
+import { useState } from "react";
 import { Asset } from "../../models/fleetManager/asset";
 import { ScheduleCheckup } from "../../models/fleetManager/checkup";
-import { getNextScheduledCheckups, getPreviousScheduledCheckups } from "../../services/fleetManager/periodicReviewsService";
 import Card from "./card";
 
 interface IOilChangeProps {
@@ -10,21 +8,8 @@ interface IOilChangeProps {
 }
 
 const OilChange = ({ asset }: IOilChangeProps) => {
-    const [filterOption, setFilterOption] = useState<string[]>(['os'])
-    const [filterOptions,] = useState<any[]>([
-        { id: "os", label: "Por ordem", selected: true },
-        { id: "date", label: "Por data" },
-    ]);
-
-    const [previousCheckups, setPreviousCheckups] = useState<ScheduleCheckup[]>([]);
-    const [nextCheckups, setNextCheckups] = useState<ScheduleCheckup[]>([]);
-
-    useEffect(() => {
-        if (asset) {
-            setPreviousCheckups(getPreviousScheduledCheckups(asset.checkups));
-            setNextCheckups(getNextScheduledCheckups(asset.checkups));
-        }
-    }, [asset]);
+    const [order, setOrder] = useState<string>('down')
+    const handleOrderChange = () => setOrder(order === 'down' ? 'up' : 'down');
 
     return (
         <div className="oil-change-content">
@@ -35,36 +20,36 @@ const OilChange = ({ asset }: IOilChangeProps) => {
                 <div className="form-group">
                     <div className="display-flex gap-10 align-items-end">
                         <div className="form-group">
-                            <Select
-                                className="select-form" bsSize="lg"
-                                options={filterOptions}
-                                value={filterOption}
-                                onChange={(e) => setFilterOption([e.id])}
-                            />
+                            <button type="button" className="btn btn-default" onClick={handleOrderChange}>
+                                Por ordem
+                                <span className={`rioglyph rioglyph-chevron-${order} padding-left-10`} aria-hidden="true" />
+                            </button>
                         </div>
                     </div>
                 </div>
             </div>
 
-            {previousCheckups.length > 0 && <div className="flex justify-between items-center mb-4 margin-top-15">
+            {(asset?.madeCheckups.length ?? 0) > 0 && <div className="flex justify-between items-center mb-4 margin-top-15">
                 <h3 className="text-normal text-size-16">
-                    Trocas de óleo realizadas
+                    Revisões realizadas
                 </h3>
             </div>}
             <div className="grid grid-cols-2 gap-6">
                 {
-                    previousCheckups.map((scheduleCheckup: ScheduleCheckup) => (
-                        <Card scheduleCheckup={scheduleCheckup} />
-                    ))
+                    asset?.madeCheckups
+                        .sort((a, b) => order === 'down' ? b.checkup.odometer - a.checkup.odometer : a.checkup.odometer - b.checkup.odometer)
+                        .map((scheduleCheckup: ScheduleCheckup) => (
+                            <Card scheduleCheckup={scheduleCheckup} />
+                        ))
                 }
             </div>
 
-            {nextCheckups.length > 0 && <div className="flex justify-between items-center mb-4 margin-top-20">
-                <h3 className="text-normal text-size-16">Próximas trocas</h3>
+            {(asset?.nextCheckups.length ?? 0) > 0 && <div className="flex justify-between items-center mb-4 margin-top-20">
+                <h3 className="text-normal text-size-16">Próximas revisões</h3>
             </div>}
             <div className="grid grid-cols-2 gap-6 scrollable">
                 {
-                    nextCheckups.map((scheduleCheckup: ScheduleCheckup) => (
+                    asset?.nextCheckups.map((scheduleCheckup: ScheduleCheckup) => (
                         <Card scheduleCheckup={scheduleCheckup} />
                     ))
                 }

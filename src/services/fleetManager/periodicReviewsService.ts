@@ -1,19 +1,7 @@
 import { ScheduleCheckup } from "../../models/fleetManager/checkup";
 
-export const getPreviousScheduledCheckups = (
-    scheduleCheckups: ScheduleCheckup[]
-): ScheduleCheckup[] => {
-    return scheduleCheckups
-        .filter((scheduleCheckup: ScheduleCheckup) => 
-            scheduleCheckup.date < new Date()
-        );
-}
-
-export const getNextScheduledCheckups = (
-    scheduleCheckups: ScheduleCheckup[]
-): ScheduleCheckup[] => {
-    return scheduleCheckups
-        .filter((scheduleCheckup: ScheduleCheckup) => 
-            scheduleCheckup.date > new Date()
-        );
+export const isOverdueCheckup = (scheduleCheckup: ScheduleCheckup): boolean => {
+    const today = new Date();
+    const checkupDate = scheduleCheckup.date;
+    return !scheduleCheckup.done && checkupDate < today;
 }

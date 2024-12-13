@@ -5,7 +5,7 @@ export const CheckupDto = (data: any): Checkup => {
         id: data.id,
         name: data.checkupType.name,
         description: data.desc,
-        odometer: data.range.end,
+        odometer: data.range.start,
         hourmeter: null,
     };
 }

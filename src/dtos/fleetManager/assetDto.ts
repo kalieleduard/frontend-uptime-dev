@@ -5,6 +5,7 @@ export const AssetDto = (data: any): Asset => {
     return {
         id: data.vehicle.assetId,
         model: data.vehicle.vehicleModel,
-        checkups: data.checkups.map(ScheduleCheckupDto),
+        madeCheckups: data.madeCheckups.map(ScheduleCheckupDto),
+        nextCheckups: data.nextCheckups.map(ScheduleCheckupDto),
     };
 }

@@ -1,5 +1,5 @@
-import { FC } from "react";
 import { ScheduleCheckup } from "../../models/fleetManager/checkup";
+import { isOverdueCheckup } from "../../services/fleetManager/periodicReviewsService";
 
 interface ICardProps {
     scheduleCheckup: ScheduleCheckup
@@ -15,45 +15,43 @@ const Card = ({scheduleCheckup}: ICardProps) => {
 
             <div className="flex justify-between mb-2 text-lg p-4 border-b border-color-light">
                 <span className="text-size-14 text-color-dark">{scheduleCheckup.checkup.odometer} Km</span>
-                <span className="text-size-14 text-color-dark">{scheduleCheckup.checkup.hourmeter} H</span>
+                {/* <span className="text-size-14 text-color-dark">{scheduleCheckup.checkup.hourmeter} H</span> */}
             </div>
 
             <div className="form-group flex flex-wrap justify-between p-4 border-b border-color-light field-section">
                 <label className="block w-24 text-size-12 text-color-dark">
                     OS nº:
                     <input
-                        type="text"
+                        type="text" readOnly
                         value={scheduleCheckup.os}
-                        readOnly
                         className="form-control mt-1 p-2 border border-gray-300 rounded-md text-gray-700"
                     />
                 </label>
-                <label className="block w-24 text-size-12 text-color-dark">
-                    Data:
-                    <input
-                        type="text"
-                        value={scheduleCheckup.date.toLocaleDateString('pt-BR')}
-                        readOnly
-                        className="form-control mt-1 p-2 border border-gray-300 rounded-md text-gray-700"
-                    />
-                </label>
+                <div className={`form-group ${isOverdueCheckup(scheduleCheckup) ? 'has-error' : ''}`}>
+                    <label className="block w-24 text-size-12 text-color-dark">
+                        Data:
+                        <input
+                            type="text" readOnly
+                            value={scheduleCheckup.date.toLocaleDateString('pt-BR')}
+                            className="form-control mt-1 p-2 border border-gray-300 rounded-md text-gray-700"
+                        />
+                    </label>
+                </div>
             </div>
             <div className="form-group flex flex-wrap justify-between p-4 border-b border-color-light field-section">
                 <label className="block w-full text-size-12 text-color-dark">
                     Horímetro:
                     <input
-                        type="text"
-                        value={scheduleCheckup.hourmeter}
-                        readOnly
+                        type="text" readOnly
+                        value={scheduleCheckup.done ? scheduleCheckup.hourmeter : '-'}
                         className="form-control mt-1 p-2 border border-gray-300 rounded-md text-gray-700"
                     />
                 </label>
                 <label className="block w-full text-size-12 text-color-dark">
                     Km:
                     <input
-                        type="text"
-                        value={scheduleCheckup.odometer}
-                        readOnly
+                        type="text" readOnly
+                        value={scheduleCheckup.done ? scheduleCheckup.odometer : '-'}
                         className="form-control mt-1 p-2 border border-gray-300 rounded-md text-gray-700"
                     />
                 </label>
@@ -61,8 +59,12 @@ const Card = ({scheduleCheckup}: ICardProps) => {
 
             {scheduleCheckup.isSigned &&
                 <div className="flex justify-between items-center font-semibold text-color-primary text-teal-600 footer-card">
-                    <span className="w-3/4 text-size-12">Carimbo Digital Marcado</span>
-                    <span className="w-1/4 text-size-20 rioglyph rioglyph-ok-circle"></span>
+                    <span 
+                        className={`w-3/4 text-size-12 ${!scheduleCheckup.done ? 'text-color-gray':''}`}
+                    >Carimbo Digital Marcado</span>
+                    <span 
+                        className={`w-1/4 text-size-20 rioglyph rioglyph-ok-circle ${!scheduleCheckup.done ? 'text-color-gray':''}`}
+                    />
                 </div>
             }
         </div>

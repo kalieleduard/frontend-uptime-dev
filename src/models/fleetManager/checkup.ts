@@ -5,6 +5,7 @@ export interface ScheduleCheckup {
     hourmeter: number;
     os: string;
     date: Date;
+    done: boolean;
     isSigned: boolean;
 }
 
