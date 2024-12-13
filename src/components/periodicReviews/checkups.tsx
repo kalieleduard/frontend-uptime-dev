@@ -1,19 +1,30 @@
+import { useEffect, useState } from "react"
 import Select from "@rio-cloud/rio-uikit/Select"
 import Card from "./card"
 import { ScheduleCheckup } from "../../models/fleetManager/checkup"
+import { getNextScheduledCheckups, getPreviousScheduledCheckups } from "../../services/fleetManager/periodicReviewsService"
 import { Asset } from "../../models/fleetManager/asset"
-import { useState } from "react"
 
 interface ICheckupsProps {
     asset: Asset | null,
 }
 
 const Checkups = ({ asset }: ICheckupsProps) => {
-    const [filterOption, setFilterOption] = useState<string[]>(['os'])
-    const [filterOptions, ] = useState<any[]>([
+    const [orderOption, setOrderOption] = useState<string[]>(['os'])
+    const [orderOptions, ] = useState<any[]>([
         { id: "os", label: "Por ordem", selected: true },
         { id: "date", label: "Por data" },
     ]);
+
+    const [previousCheckups, setPreviousCheckups] = useState<ScheduleCheckup[]>([]);
+    const [nextCheckups, setNextCheckups] = useState<ScheduleCheckup[]>([]);
+
+    useEffect(() => {
+        if (asset) {
+            setPreviousCheckups(getPreviousScheduledCheckups(asset.checkups));
+            setNextCheckups(getNextScheduledCheckups(asset.checkups));
+        }
+    }, [asset]);
 
     return (
         <div className="revision-content">
@@ -25,35 +36,38 @@ const Checkups = ({ asset }: ICheckupsProps) => {
                     <div className="display-flex gap-10 align-items-end">
                         <div className="form-group">
                             <Select
-                                className="select-form"
-                                id="14"
-                                bsSize="lg"
-                                options={filterOptions}
-                                value={filterOption}
-                                onChange={(e) => setFilterOption([e.id])}
+                                className="select-form" bsSize="lg"
+                                options={orderOptions}
+                                value={orderOption}
+                                onChange={(e) => setOrderOption([e.id])}
                             />
                         </div>
                     </div>
                 </div>
             </div>
-            <div className="flex justify-between items-center mb-4 margin-top-15">
+
+            {previousCheckups.length > 0 && <div className="flex justify-between items-center mb-4 margin-top-15">
                 <h3 className="text-normal text-size-16">
                     Revisões realizadas
                 </h3>
-            </div>
+            </div>}
             <div className="grid grid-cols-2 gap-6">
                 {
-                    asset?.checkups.map((scheduleCheckup: ScheduleCheckup) => (
+                    previousCheckups.map((scheduleCheckup: ScheduleCheckup) => (
                         <Card scheduleCheckup={scheduleCheckup} />
                     ))
                 }
             </div>
 
-            <div className="flex justify-between items-center mb-4 margin-top-20">
+            {nextCheckups.length > 0 && <div className="flex justify-between items-center mb-4 margin-top-20">
                 <h3 className="text-normal text-size-16">Próximas revisões</h3>
-            </div>
+            </div>}
             <div className="grid grid-cols-2 gap-6 scrollable">
-                {/* TODO: Card com próximas revisões */}
+                {
+                    nextCheckups.map((scheduleCheckup: ScheduleCheckup) => (
+                        <Card scheduleCheckup={scheduleCheckup} />
+                    ))
+                }
             </div>
         </div>
     )
