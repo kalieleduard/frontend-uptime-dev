@@ -1,16 +1,28 @@
-import { ScheduleCheckup } from "../../models/fleetManager/checkup";
+import SimpleTooltip from "@rio-cloud/rio-uikit/SimpleTooltip";
+import { CheckupService, ScheduleCheckup } from "../../models/fleetManager/checkup";
 import { isOverdueCheckup } from "../../services/fleetManager/periodicReviewsService";
 
 interface ICardProps {
     scheduleCheckup: ScheduleCheckup
+    isOilChange?: boolean
 }
 
-const Card = ({scheduleCheckup}: ICardProps) => {
+const Card = ({scheduleCheckup, isOilChange}: ICardProps) => {
     return (
         <div className="border rounded-lg revision-card">
             <div className="flex justify-between items-center mb-2 px-4 border-b border-color-light">
                 <p className="p-0 m-0 revision-card__title">{scheduleCheckup.checkup.description}</p>
-                <span className="rioglyph rioglyph-eye-option"></span>
+                <SimpleTooltip placement='top' textAlignment='left'
+                    content={
+                        scheduleCheckup.checkup.services
+                            .filter((service: CheckupService) => service.isOilChange === isOilChange)
+                            .map((service: CheckupService, serviceIndex: number) => (
+                                <div className="padding-5" key={serviceIndex}>{service.description}</div>
+                            ))
+                    }
+                >
+                    <span className="rioglyph rioglyph-eye-option"></span>
+                </SimpleTooltip>
             </div>
 
             <div className="flex justify-between mb-2 text-lg p-4 border-b border-color-light">

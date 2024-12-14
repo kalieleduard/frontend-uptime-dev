@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Asset } from "../../models/fleetManager/asset";
 import { ScheduleCheckup } from "../../models/fleetManager/checkup";
 import Card from "./card";
+import { checkupServicesHasOilChange, scheduleCheckupsHasOilChange } from "../../services/fleetManager/periodicReviewsService";
 
 interface IOilChangeProps {
     asset: Asset | null,
@@ -29,7 +30,7 @@ const OilChange = ({ asset }: IOilChangeProps) => {
                 </div>
             </div>
 
-            {(asset?.madeCheckups.length ?? 0) > 0 && <div className="flex justify-between items-center mb-4 margin-top-15">
+            {(scheduleCheckupsHasOilChange(asset?.madeCheckups ?? [])) && <div className="flex justify-between items-center mb-4 margin-top-15">
                 <h3 className="text-normal text-size-16">
                     Revisões realizadas
                 </h3>
@@ -37,21 +38,24 @@ const OilChange = ({ asset }: IOilChangeProps) => {
             <div className="grid grid-cols-2 gap-6">
                 {
                     asset?.madeCheckups
+                        .filter((scheduleCheckup: ScheduleCheckup) => checkupServicesHasOilChange(scheduleCheckup.checkup.services))
                         .sort((a, b) => order === 'down' ? b.checkup.odometer - a.checkup.odometer : a.checkup.odometer - b.checkup.odometer)
                         .map((scheduleCheckup: ScheduleCheckup) => (
-                            <Card scheduleCheckup={scheduleCheckup} />
+                            <Card scheduleCheckup={scheduleCheckup} isOilChange={true} />
                         ))
                 }
             </div>
 
-            {(asset?.nextCheckups.length ?? 0) > 0 && <div className="flex justify-between items-center mb-4 margin-top-20">
+            {(scheduleCheckupsHasOilChange(asset?.nextCheckups ?? [])) && <div className="flex justify-between items-center mb-4 margin-top-20">
                 <h3 className="text-normal text-size-16">Próximas revisões</h3>
             </div>}
             <div className="grid grid-cols-2 gap-6 scrollable">
                 {
-                    asset?.nextCheckups.map((scheduleCheckup: ScheduleCheckup) => (
-                        <Card scheduleCheckup={scheduleCheckup} />
-                    ))
+                    asset?.nextCheckups
+                        .filter((scheduleCheckup: ScheduleCheckup) => checkupServicesHasOilChange(scheduleCheckup.checkup.services))
+                        .map((scheduleCheckup: ScheduleCheckup) => (
+                            <Card scheduleCheckup={scheduleCheckup} isOilChange={true} />
+                        ))
                 }
             </div>
         </div>

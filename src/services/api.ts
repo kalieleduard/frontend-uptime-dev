@@ -4,8 +4,8 @@ class ApiService {
     private axiosInstance: AxiosInstance;
 
     constructor() {
-        const baseURL = process.env.REACT_APP_API_BASE_URL ?? 'https://api.latam-uptime-gateway.rio.cloud/v1/'
-        const token = localStorage.getItem('uptime_token');
+        const baseURL = 'https://api.latam-uptime-gateway.rio.cloud/v1'
+        const token = localStorage.getItem('token');
 
         this.axiosInstance = axios.create({
             baseURL,

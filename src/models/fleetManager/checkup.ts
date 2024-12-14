@@ -15,4 +15,10 @@ export interface Checkup {
     description: string;
     odometer: number;
     hourmeter: number | null;
+    services: CheckupService[];
+}
+
+export interface CheckupService {
+    description: string;
+    isOilChange: boolean;
 }
