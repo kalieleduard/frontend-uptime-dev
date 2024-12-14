@@ -12,11 +12,8 @@ import VehicleAlerts from "../vehicleAlerts";
 import PeriodicReviews from "../periodicReviews";
 import Inspections from "../inspections";
 import ScheduleModal from "../scheduleModal";
-import Tooltip from "@rio-cloud/rio-uikit/Tooltip";
-import OverlayTrigger from "@rio-cloud/rio-uikit/OverlayTrigger";
-import Button from "@rio-cloud/rio-uikit/Button";
-import Dialog from "@rio-cloud/rio-uikit/Dialog";
 import { Asset } from "../../models/fleetManager/asset";
+import CheckupInfo from "./components/checkupInfo";
 
 const defaultColumnOrder = [
   "agendamento",
@@ -87,7 +84,7 @@ type Vehicle = {
 
 const vehicleList: Vehicle[] = [
   {
-    id: '09287a08-effa-42bd-b8e0-75f5c09041d2',
+    id: '006a5ee2-1973-4c93-a64b-547f72bb4cc8',
     agendamento: false,
     veiculo: "VW29.530 Meteor",
     chassi: "9536G8241LR021210",
@@ -235,7 +232,7 @@ type Product = {
 
 const secondTableList: Product[] = [
   {
-    id: '09287a08-effa-42bd-b8e0-75f5c09041d2',
+    id: '006a5ee2-1973-4c93-a64b-547f72bb4cc8',
     acoes: "Notebook",
     revisoes: "5",
     score: 57,
@@ -374,108 +371,6 @@ const secondTableList: Product[] = [
   },
 ];
 
-const RevisionPlan: React.FC = () => {
-  return (
-    <div className="w-full mx-auto bg-white rounded-lg p-6">
-      <h1 className="text-size-20 font-bold mb-4">Plano de Revisão</h1>
-
-      <section className="margin-bottom-20">
-        <h2 className="text-size-16 font-semibold mb-2">
-          Revisão de Assentamento entre 1.000 e 5.000 km
-        </h2>
-        <ul className="list-disc list-inside space-y-1">
-          <li>Códigos de falha</li>
-          <li>Óleo do motor (nível e vazamentos)</li>
-          <li>Braçadeiras de exaustão do turbo compressor</li>
-          <li>Grampos e suportes das molas (inclusive 3º eixo)</li>
-          <li>Eixos cames, ajustadores e árvore de transmissão</li>
-          <li>Bateria(s): nível, densidade do eletrólito e tensão</li>
-          <li>
-            Iluminação externa - lanternas, luz alta e baixa dos faróis; luzes
-            de freio; luzes de ré e luzes de emergência
-          </li>
-          <li>
-            Terminais elétricos das baterias, motor de partida, alternador,
-            conexões à massa, sensores e chicotes elétricos
-          </li>
-        </ul>
-      </section>
-
-      <section className="margin-bottom-20">
-        <h2 className="text-size-16 font-semibold mb-2">
-          Revisão Intermediária
-        </h2>
-        <ul className="list-disc list-inside space-y-1">
-          <li>Filtro separador de água do combustível</li>
-          <li>Filtro principal de combustível</li>
-          <li>Ajustador do freio</li>
-          <li>Filtro secador de ar dos freios</li>
-        </ul>
-      </section>
-
-      <section className="margin-bottom-20">
-        <h2 className="text-size-16 font-semibold mb-2">
-          Revisão de Lubrificação
-        </h2>
-        <ul className="list-disc list-inside space-y-1">
-          <li>Códigos de falha</li>
-          <li>
-            Entrada de ar para aquecimento/ventilação/sistema de ar condicionado
-          </li>
-          <li>Funcionamento do ar condicionado</li>
-          <li>
-            Sistema de arrefecimento: troca do líquido conforme tabela de
-            trabalhos complementares
-          </li>
-          <li>Filtro separador de água do combustível</li>
-          <li>
-            Lonas dos freios: desgaste das lonas de freio e funcionamento do
-            ajustador automático
-          </li>
-          <li>
-            Rodas e pneus: porcas das rodas, estado e pressão dos pneus
-            (inclusive estepe)
-          </li>
-          <li>Quinta-roda - sapata, disco de fricção e mesa</li>
-          <li>
-            Iluminação externa - lanternas, luz alta e baixa dos faróis; luzes
-            de freio; luzes de ré e luzes de emergência
-          </li>
-          <li>Bateria(s): nível, densidade do eletrólito e tensão</li>
-          <li>Motor: óleo, filtro e vazamentos</li>
-          <li>Filtro principal de combustível</li>
-          <li>Tubulações de combustível e suas fixações</li>
-          <li>Filtro de Arla 32 do sistema SCR</li>
-          <li>Tubulação entre o filtro de ar e o motor</li>
-          <li>Tela da bomba de escorva</li>
-          <li>Filtro de ar do motor</li>
-          <li>Filtro secundário de ar do motor (quando equipado)</li>
-          <li>Filtro secador de ar dos freios</li>
-          <li>Respiros dos diferenciais</li>
-          <li>Válvulas do motor</li>
-          <li>Buchas dos tirantes longitudinais e tirantes “V”</li>
-          <li>Filtro da ventilação positiva do cárter (“blow-by”)</li>
-          <li>Caixa de mudanças</li>
-          <li>Tomada de força auxiliar (se equipado)</li>
-          <li>
-            Sistema de direção: verificar vazamentos, coifas, articulações
-            esféricas e nível do fluido
-          </li>
-          <li>Eixo traseiro</li>
-          <li>Árvore de transmissão - juntas universais e luvas deslizantes</li>
-          <li>
-            Terminais elétricos das baterias, motor de partida, alternador,
-            conexões à massa, sensores e chicotes elétricos
-          </li>
-          <li>Suspensão pneumática</li>
-          <li>Terceiro eixo (somente veículos 6x2)</li>
-          <li>Eixo traseiro (anterior e posterior - 6x4 / trativo - 6x2)</li>
-        </ul>
-      </section>
-    </div>
-  );
-};
-
 interface ITableCommonDemoProps {
   assets: Asset[];
 }
@@ -499,6 +394,9 @@ const TableCommonDemo = ({ assets }: ITableCommonDemoProps) => {
   const [asset, setAsset] = useState<Asset | null>(null);
   const chooseAsset = (assetId: string) => {
     setAsset(assets.find((asset) => asset.id === assetId) || null);
+  }
+  const getAsset = (assetId: string): Asset | undefined => {
+    return assets.find((asset) => asset.id === assetId);
   }
 
   const showSidebar = (content: string, assetId?: string) => {
@@ -919,48 +817,7 @@ const TableCommonDemo = ({ assets }: ITableCommonDemoProps) => {
                                   >
                                     <div className="flex items-center justify-between">
                                       <span>{rev.value}</span>
-                                      <OverlayTrigger
-                                        key={crypto.randomUUID()}
-                                        trigger="click"
-                                        placement="left"
-                                        overlay={
-                                          <Tooltip id="tooltip" allowOnTouch>
-                                            <div className="tooltip-card flex flex-column padding-10 gap-6">
-                                              <h3 className="flex flex-column text-size-18 font-bold items-start text-left">
-                                                Revisão de assentamento
-                                                <span className="text-size-12 font-normal">
-                                                  Dia 18/10/2024 ou 5.000 KM
-                                                </span>
-                                              </h3>
-                                              <ul className="text-left">
-                                                <li>Códigos de falha</li>
-                                                <li>
-                                                  Óleo do motor (nível e
-                                                  vazamentos)
-                                                </li>
-                                                <li>
-                                                  Braçadeiras de exaustão do
-                                                  turbo compressor
-                                                </li>
-                                                <li>
-                                                  Grampos e suportes das molas
-                                                  (inclusive 3º eixo)
-                                                </li>
-                                              </ul>
-                                              <button
-                                                className="btn btn-primary"
-                                                onClick={() =>
-                                                  setShowRevisionModal(true)
-                                                }
-                                              >
-                                                <span>Ver lista completa</span>
-                                              </button>
-                                            </div>
-                                          </Tooltip>
-                                        }
-                                      >
-                                        <span className="cursor-pointer rioglyph rioglyph-exclamation text-size-12 text-color-white icon-revision"></span>
-                                      </OverlayTrigger>
+                                      <CheckupInfo asset={getAsset(item.id)} />
                                     </div>
                                     <span
                                       className={
@@ -991,25 +848,6 @@ const TableCommonDemo = ({ assets }: ITableCommonDemoProps) => {
           </table>
         </div>
       </div>
-      <Dialog
-        show={showRevisionModal}
-        title="Detalhes da revisão"
-        subtitle="Confira abaixo as informações sobre sua revisão:"
-        footer={
-          <Button
-            onClick={() => setShowRevisionModal(false)}
-            className="btn btn-primary"
-            bsSize="lg"
-          >
-            Fechar
-          </Button>
-        }
-        body={<RevisionPlan />}
-        onClose={() => setShowRevisionModal(false)}
-        className="dialog-agendamento"
-        showCloseButton
-        bsSize="lg"
-      />
       {isSidebarVisible && (
         <div className="sidebar">{renderSidebarContent('')}</div>
       )}
