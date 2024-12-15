@@ -6,6 +6,7 @@ export interface ScheduleCheckup {
     os: string;
     date: Date;
     done: boolean;
+    status?: string;
     isSigned: boolean;
 }
 

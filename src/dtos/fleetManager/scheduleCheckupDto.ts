@@ -9,6 +9,7 @@ export const ScheduleCheckupDto = (data: any): ScheduleCheckup => {
         hourmeter: data.scheduleMaintenanceInfo.hourmeter,
         os: 'OS',
         date: new Date(data.scheduleMaintenanceInfo.scheduledDate),
+        status: data.scheduleMaintenanceInfo.state,
         done: data.scheduleMaintenanceInfo.state === 'Finalizado',
         isSigned: true,
     };
