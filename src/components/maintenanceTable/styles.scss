@@ -6,7 +6,7 @@
 .tables-row__fixed {
   width: 45%;
   position: absolute;
-  z-index: 100;
+  z-index: 20;
   box-shadow: 0px 16px 32px rgba(12, 12, 13, 0.4);
 }
 
@@ -163,7 +163,7 @@ td {
   top: 0;
   right: 0;
   height: 100%;
-  z-index: 99999;
+  z-index: 50;
 }
 
 .SidebarTitle {

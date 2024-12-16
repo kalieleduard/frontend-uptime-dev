@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import { ReactNode, useState } from "react";
 import ApplicationLayout from "@rio-cloud/rio-uikit/ApplicationLayout";
 import ApplicationLayoutBodyNavigation from "@rio-cloud/rio-uikit/ApplicationLayoutBodyNavigation";
 import SubNavigation from "@rio-cloud/rio-uikit/SubNavigation";
@@ -37,10 +37,18 @@ const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
 
 interface IHeaderProps { children: ReactNode }
 const Page = ({ children }: IHeaderProps) => {
+  const [assetIds, setAssetIds] = useState<string[]>([]);
+  const [groupIds, setGroupIds] = useState<string[]>([]);
+
   return (
     <ApplicationLayout className="MyServiceLayout bg-lighter height-500">
       <Header />
-      <LeftSidebar />
+      <LeftSidebar
+        assetIds={assetIds}
+        setAssetIds={setAssetIds}
+        groupIds={groupIds}
+        setGroupIds={setGroupIds}
+      />
       <SubNavigationHeader>{children}</SubNavigationHeader>
     </ApplicationLayout>
   );

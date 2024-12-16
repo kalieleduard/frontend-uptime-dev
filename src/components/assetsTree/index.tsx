@@ -8,6 +8,13 @@ import "./styles.scss";
 const CATEGORY_FILTER = "filter";
 const CATEGORY_TRUCKS = "trucks";
 
+interface IAssetsTreeProps {
+  assetIds: string[];
+  groupIds: string[];
+  setAssetIds: (assetIds: string[]) => void;
+  setGroupIds: (groupIds: string[]) => void;
+};
+
 const getTruckGroups = (): any[] => [
   {
     id: "truck-6ba7c2ec-8bd4-4470-98a4-313c9d33e8d5",
@@ -156,25 +163,20 @@ const defaultExpandedTruckGroups: string[] = [
   "6ba7c2ec-8bd4-4470-98a4-313c9d33e8d5",
 ];
 
-const AssetTreeSidebar = () => {
-  const [trucks, setTrucks] = useState<any[]>(getTrucks());
-  const [truckGroups, setTruckGroups] = useState<any[]>(
-    truckGroupsWithEmptyGroup
-  );
-  const [selectedTruckGroupIds, setSelectedTruckGroupIds] = useState<string[]>(
-    []
-  );
-  const [selectedTruckIds, setSelectedTruckIds] = useState<string[]>([]);
-  const [expandedTruckGroups, setExpandedTruckGroups] = useState(
-    defaultExpandedTruckGroups
-  );
-  const [searchValue, setSearchValue] = useState("");
-  const [showEmptyGroups, setShowEmptyGroups] = useState(false);
-  const [showAssetGroups, setShowAssetGroups] = useState(true);
+const AssetTreeSidebar = (props: IAssetsTreeProps) => {
+  const [trucks, ] = useState<any[]>(getTrucks());
+  const [truckGroups, ] = useState<any[]>(truckGroupsWithEmptyGroup);
+
+  const [expandedTruckGroups, setExpandedTruckGroups] = useState(defaultExpandedTruckGroups);
+  
+  const [, setSearchValue] = useState("");
+  
+  const [showEmptyGroups, ] = useState(false);
+  const [showAssetGroups, ] = useState(true);
 
   const handleSelectTruck = ({ items, groups }: any) => {
-    setSelectedTruckIds(items);
-    setSelectedTruckGroupIds(groups);
+    props.setAssetIds(items);
+    props.setGroupIds(groups);
   };
 
   const handleExpandTruckGroups = (newExpandedTruckGroups: string[]) =>
@@ -200,7 +202,7 @@ const AssetTreeSidebar = () => {
           label="Assets"
           icon="rioglyph-truck"
           hasSelection={
-            !isEmpty(selectedTruckIds) || !isEmpty(selectedTruckGroupIds)
+            !isEmpty(props.assetIds) || !isEmpty(props.groupIds)
           }
         >
           <Tree
@@ -208,8 +210,8 @@ const AssetTreeSidebar = () => {
             items={trucks}
             expandedGroups={expandedTruckGroups}
             onExpandGroupsChange={handleExpandTruckGroups}
-            selectedGroups={selectedTruckGroupIds}
-            selectedItems={selectedTruckIds}
+            selectedGroups={props.groupIds}
+            selectedItems={props.assetIds}
             onSelectionChange={handleSelectTruck}
             searchPlaceholder="Buscar veículo"
             onSearchChange={handleUpdateSearch}

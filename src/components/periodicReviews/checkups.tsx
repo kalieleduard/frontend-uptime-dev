@@ -39,7 +39,7 @@ const Checkups = ({ asset }: ICheckupsProps) => {
                     asset?.madeCheckups
                         .sort((a, b) => order === 'down' ? b.checkup.odometer - a.checkup.odometer : a.checkup.odometer - b.checkup.odometer)
                         .map((scheduleCheckup: ScheduleCheckup) => (
-                            <Card scheduleCheckup={scheduleCheckup} />
+                            <Card scheduleCheckup={scheduleCheckup} isOilChange={false} />
                         ))
                 }
             </div>
@@ -51,7 +51,7 @@ const Checkups = ({ asset }: ICheckupsProps) => {
                 {
                     asset?.nextCheckups
                         .map((scheduleCheckup: ScheduleCheckup) => (
-                            <Card scheduleCheckup={scheduleCheckup} />
+                            <Card scheduleCheckup={scheduleCheckup} isOilChange={false} />
                         ))
                 }
             </div>
