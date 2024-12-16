@@ -1,5 +1,4 @@
 import { Link, NavLink } from "react-router-dom";
-import IframeResizer from "iframe-resizer-react";
 
 import ApplicationLayout from "@rio-cloud/rio-uikit/ApplicationLayout";
 import ApplicationHeader from "@rio-cloud/rio-uikit/ApplicationHeader";
@@ -142,18 +141,11 @@ const AccountMenuComponent = (
   </ActionBarItem>
 );
 
-export default () => {
+const Header = () => {
   return (
     <ApplicationLayout.Header>
       <ApplicationHeader
         label="Monitor de Manutenção"
-        // appNavigator={
-        //   <IframeResizer
-        //     className="iFrameResizer"
-        //     src="https://menu.rio.cloud"
-        //     checkOrigin={false}
-        //   />
-        // }
         navItems={navItems}
         actionBarItems={[
           ServiceInfoComponent,
@@ -164,3 +156,5 @@ export default () => {
     </ApplicationLayout.Header>
   );
 };
+
+export default Header;

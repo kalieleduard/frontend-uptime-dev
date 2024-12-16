@@ -1,4 +1,4 @@
-import { IInspection } from "../../services/inspections.service";
+import { IInspection } from "../../services/fleetManager/inspectionsService";
 
 interface IInspectionListProps {
   inspections: IInspection[];

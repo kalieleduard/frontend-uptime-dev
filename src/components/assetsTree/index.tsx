@@ -9,6 +9,13 @@ import "./styles.scss";
 const CATEGORY_FILTER = "filter";
 const CATEGORY_TRUCKS = "trucks";
 
+interface IAssetsTreeProps {
+  assetIds: string[];
+  groupIds: string[];
+  setAssetIds: (assetIds: string[]) => void;
+  setGroupIds: (groupIds: string[]) => void;
+}
+
 interface TruckGroup {
   id: string;
   name: string;
@@ -83,10 +90,10 @@ const AssetTreeSidebar = () => {
       .catch((error) => setError(error.message));
   }, []);
 
-  const handleSelectTruck = ({ items, groups }: any) => {
-    setSelectedTruckIds(items);
-    setSelectedTruckGroupIds(groups);
-  };
+  // const handleSelectTruck = ({ items, groups }: any) => {
+  //   props.setAssetIds(items);
+  //   props.setGroupIds(groups);
+  // };
 
   const handleExpandTruckGroups = (newExpandedTruckGroups: string[]) =>
     setExpandedTruckGroups(newExpandedTruckGroups);
@@ -116,18 +123,16 @@ const AssetTreeSidebar = () => {
           id={CATEGORY_TRUCKS}
           label="Assets"
           icon="rioglyph-truck"
-          hasSelection={
-            !isEmpty(selectedTruckIds) || !isEmpty(selectedTruckGroupIds)
-          }
+          hasSelection={!isEmpty([]) || !isEmpty([])}
         >
           <Tree
             groups={truckGroups}
             items={trucks}
             expandedGroups={expandedTruckGroups}
             onExpandGroupsChange={handleExpandTruckGroups}
-            selectedGroups={selectedTruckGroupIds}
-            selectedItems={selectedTruckIds}
-            onSelectionChange={handleSelectTruck}
+            selectedGroups={[]}
+            selectedItems={[]}
+            onSelectionChange={() => {}}
             searchPlaceholder="Buscar veículo"
             onSearchChange={handleUpdateSearch}
             showEmptyGroups={showEmptyGroups}

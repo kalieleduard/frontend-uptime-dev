@@ -1,4 +1,4 @@
-import { IInspection } from "../../services/inspections.service";
+import { IInspection } from "../../services/fleetManager/inspectionsService";
 import { useState } from "react";
 import ScheduleModal from "./schedule-modal";
 

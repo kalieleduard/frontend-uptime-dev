@@ -1,0 +1,60 @@
+import { SchedulingType } from '../../enums/dealership/taskType';
+import { Scheduling, DaySchedule, WeekSchedule } from '../../models/dealership/schedule';
+import { addDays } from '../../utils/dateUtils';
+
+export const getMaintenanceDaySchedule = async (date: Date, monthSchedulings: Scheduling[]): Promise<DaySchedule | undefined> => {
+	return {
+		date,
+		schedulings: monthSchedulings
+			.filter((scheduling: Scheduling) => 
+				scheduling.scheduleTime.getDate() === date.getDate()
+			)
+	};
+};
+
+export const getMaintenanceWeekSchedule = async (date: Date, monthSchedulings: Scheduling[]): Promise<WeekSchedule> => {
+	const weekSchedule: WeekSchedule = {
+		firstWeekDay: date,
+		lastWeekDay: addDays(date, 6),
+		days: []
+	};
+	
+	for (let i = 0; i < 7; i++) {
+		const currentDate = new Date(date);
+		currentDate.setDate(date.getDate() + i);
+		const schedule = await getMaintenanceDaySchedule(currentDate, monthSchedulings);
+		if (schedule) {
+			weekSchedule.days.push(schedule);
+		}
+	}
+	return weekSchedule;
+}
+
+export const getWeeklyOccupancyRate = (weekSchedule: WeekSchedule): number => {
+	const totalHoursInDay = 12;
+	const totalDaysInWeek = 7;
+	const totalAvailableHours = totalHoursInDay * totalDaysInWeek;
+
+	const occupiedHours =  weekSchedule
+		.days
+		.reduce((prev, daySchedule) => prev += daySchedule.schedulings.length, 0);
+
+	return parseFloat(((occupiedHours / totalAvailableHours) * 100).toFixed(1));
+};
+
+export const getWeeklySchedulingCounts = (weekSchedule: WeekSchedule): number[] => {
+	let preventiveCount = 0;
+	let correctiveCount = 0;
+
+	weekSchedule.days.forEach(daySchedule => {
+		daySchedule.schedulings.forEach(scheduling => {
+			if (scheduling.type === SchedulingType.PREVENTIVA) {
+				preventiveCount++;
+			} else if (scheduling.type === SchedulingType.CORRETIVA) {
+				correctiveCount++;
+			}
+		});
+	});
+
+	return [preventiveCount, correctiveCount];
+};

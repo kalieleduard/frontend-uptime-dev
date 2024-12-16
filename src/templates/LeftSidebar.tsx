@@ -1,4 +1,3 @@
-import { useNavigate } from "react-router-dom";
 import ApplicationLayout from "@rio-cloud/rio-uikit/ApplicationLayout";
 import { useState } from "react";
 import ChatMessages from "../components/chatMessages";
@@ -10,10 +9,13 @@ export type SidebarDemoKey = "showSidebarLeft";
 
 export type SidebarDemosProps = Partial<Record<SidebarDemoKey, boolean>> & {
   toggleSidebar?: (id: SidebarDemoKey) => void;
+  assetIds: string[];
+  groupIds: string[];
+  setAssetIds: (assetIds: string[]) => void;
+  setGroupIds: (groupIds: string[]) => void;
 };
 
-export default (props: SidebarDemosProps) => {
-  const navigate = useNavigate();
+const LeftSidebar = (props: SidebarDemosProps) => {
   const [showChatBar, setShowChatBar] = useState(false);
   const [showCalendar, setShowCalendar] = useState(false);
   const [showSidebarLeft, setShowSidebarLeft] = useState(false);
@@ -76,9 +78,16 @@ export default (props: SidebarDemosProps) => {
         className="sidebar-left"
       >
         <div className="w-full">
-          <AssetTreeSidebar />
+          <AssetTreeSidebar
+            assetIds={props.assetIds}
+            setAssetIds={props.setAssetIds}
+            groupIds={props.groupIds}
+            setGroupIds={props.setGroupIds}
+          />
         </div>
       </Sidebar>
     </ApplicationLayout.Sidebar>
   );
 };
+
+export default LeftSidebar;
