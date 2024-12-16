@@ -8,7 +8,7 @@ export interface IAssetFilter {
     volksTotalPlan?: string
 }
 
-interface IMaintenanceFilter {
+export interface IMaintenanceFilter {
     toSchedule?: boolean;
     overdue?: boolean;
     scheduled?: boolean;
@@ -72,4 +72,17 @@ export const bigNumberAssetFilter = (filter: IAssetFilter, asset?: Asset): boole
         filterResult = filterResult && volksTotalPlanFilter(asset, filter.volksTotalPlan);
 
     return filterResult;
+}
+
+export const isMaintenanceFilterDisabled = (filter?: IMaintenanceFilter): boolean => {
+    if (!filter) return true;
+    return !Object.values(filter).some(value => value === true);
+}
+
+export const isRioPlanFilterDisabled = (hasRioPlanFilter?: boolean, planId?: string): boolean => {
+    return hasRioPlanFilter === undefined && planId === undefined;
+}
+
+export const isVolksTotalPlanFilterDisabled = (hasVolksTotalPlanFilter?: boolean, volksTotalPlan?: string): boolean => {
+    return hasVolksTotalPlanFilter === undefined && volksTotalPlan === undefined;
 }

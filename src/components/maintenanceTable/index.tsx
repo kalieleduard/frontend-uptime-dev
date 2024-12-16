@@ -14,6 +14,7 @@ import Inspections from "../inspections";
 import ScheduleModal from "../scheduleModal";
 import { Asset } from "../../models/fleetManager/asset";
 import CheckupInfo from "./components/checkupInfo";
+import { bigNumberAssetFilter, IAssetFilter } from "../../services/fleetManager/maintenanceTableService";
 
 const defaultColumnOrder = [
   "agendamento",
@@ -92,7 +93,7 @@ const vehicleList: Vehicle[] = [
     horimetro: "1.357:26:59",
   },
   {
-    id: '14a2cc87-b7ff-4b50-90d5-9e8ba14c1319',
+    id: '00e8e4cd-6599-4bc1-a8d5-aa8407589695',
     agendamento: false,
     veiculo: "VW29.530 Meteor",
     chassi: "9536G8241LR021210",
@@ -100,7 +101,7 @@ const vehicleList: Vehicle[] = [
     horimetro: "2.034:26:59",
   },
   {
-    id: '16f9af94-f148-41de-b0c2-d6a9ca5bf8a6',
+    id: '01d794d1-3b18-4454-a6eb-94b039fe03ff',
     agendamento: false,
     veiculo: "VW20.480 Constellation",
     chassi: "9536G8241LR021210",
@@ -108,7 +109,7 @@ const vehicleList: Vehicle[] = [
     horimetro: "3.508:26:59",
   },
   {
-    id: '175cde8b-edb5-4e94-9a9d-e9565456cd2e',
+    id: '01ec1d20-4bb5-44d5-9545-2f952af57208',
     agendamento: true,
     veiculo: "e-Delivery 11 e-Delivery",
     chassi: "9536G8241LR021210",
@@ -116,7 +117,7 @@ const vehicleList: Vehicle[] = [
     horimetro: "456:26:59",
   },
   {
-    id: '2dd0e878-e931-4c1b-afb4-c05d53b5ccd5',
+    id: '03fd7505-4a6f-4b0c-a397-b36e9517b53a',
     agendamento: true,
     veiculo: "e-Delivery 11 e-Delivery",
     chassi: "9536G8241LR021210",
@@ -124,7 +125,7 @@ const vehicleList: Vehicle[] = [
     horimetro: "2.034:26:59",
   },
   {
-    id: '2eb3ba82-7bb1-471f-a282-ee08d401549d',
+    id: '04ffe435-b5fd-4703-93cc-7f9ba604228e',
     agendamento: true,
     veiculo: "VW29.530 Meteor",
     chassi: "9536G8241LR021210",
@@ -255,7 +256,7 @@ const secondTableList: Product[] = [
     ],
   },
   {
-    id: '14a2cc87-b7ff-4b50-90d5-9e8ba14c1319',
+    id: '00e8e4cd-6599-4bc1-a8d5-aa8407589695',
     acoes: "Notebook",
     revisoes: "5",
     score: 74,
@@ -278,7 +279,7 @@ const secondTableList: Product[] = [
     ],
   },
   {
-    id: '16f9af94-f148-41de-b0c2-d6a9ca5bf8a6',
+    id: '01d794d1-3b18-4454-a6eb-94b039fe03ff',
     acoes: "Notebook",
     revisoes: "5",
     score: 23,
@@ -301,7 +302,7 @@ const secondTableList: Product[] = [
     ],
   },
   {
-    id: '175cde8b-edb5-4e94-9a9d-e9565456cd2e',
+    id: '01ec1d20-4bb5-44d5-9545-2f952af57208',
     acoes: "Notebook",
     revisoes: "5",
     score: 12,
@@ -324,7 +325,7 @@ const secondTableList: Product[] = [
     ],
   },
   {
-    id: '2dd0e878-e931-4c1b-afb4-c05d53b5ccd5',
+    id: '03fd7505-4a6f-4b0c-a397-b36e9517b53a',
     acoes: "Notebook",
     revisoes: "5",
     score: 98,
@@ -347,7 +348,7 @@ const secondTableList: Product[] = [
     ],
   },
   {
-    id: '2eb3ba82-7bb1-471f-a282-ee08d401549d',
+    id: '04ffe435-b5fd-4703-93cc-7f9ba604228e',
     acoes: "Notebook",
     revisoes: "5",
     score: 44,
@@ -373,9 +374,10 @@ const secondTableList: Product[] = [
 
 interface ITableCommonDemoProps {
   assets: Asset[];
+  assetFilter: IAssetFilter;
 }
 
-const TableCommonDemo = ({ assets }: ITableCommonDemoProps) => {
+const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
   const [searchValue, setSearchValue] = useState("");
   const [sortBy] = useState<keyof Vehicle>("veiculo");
   const [showTableSettingsDialog, setShowTableSettingsDialog] = useState(false);
@@ -612,7 +614,7 @@ const TableCommonDemo = ({ assets }: ITableCommonDemoProps) => {
               </tr>
             </thead>
             <tbody>
-              {rows.map((row: Vehicle, rowIndex: number) => (
+              {rows.filter((item) => bigNumberAssetFilter(assetFilter, getAsset(item.id))).map((row: Vehicle, rowIndex: number) => (
                 <tr key={rowIndex}>
                   {columns.map((col, colIndex) => (
                     <td
@@ -687,7 +689,7 @@ const TableCommonDemo = ({ assets }: ITableCommonDemoProps) => {
               </tr>
             </thead>
             <tbody>
-              {secondTableList.map((item, index) => (
+              {secondTableList.filter((item) => bigNumberAssetFilter(assetFilter, getAsset(item.id))).map((item, index) => (
                 <tr key={index}>
                   {secondTableColumnOrder.map((col) => (
                     <td key={col}>
