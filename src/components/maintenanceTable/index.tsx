@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import omit from "lodash/fp/omit";
 import classNames from "classnames";
 import TableToolbar from "@rio-cloud/rio-uikit/TableToolbar";
@@ -7,14 +7,24 @@ import TableSearch from "@rio-cloud/rio-uikit/TableSearch";
 import TableSettingsDialog from "@rio-cloud/rio-uikit/TableSettingsDialog";
 import SortArrows from "@rio-cloud/rio-uikit/SortArrows";
 import { naturalSortByProperty } from "@rio-cloud/rio-uikit/SortUtils";
+import Tooltip from "@rio-cloud/rio-uikit/Tooltip";
+import OverlayTrigger from "@rio-cloud/rio-uikit/OverlayTrigger";
+import Button from "@rio-cloud/rio-uikit/Button";
+import Dialog from "@rio-cloud/rio-uikit/Dialog";
 import "./styles.scss";
 import VehicleAlerts from "../vehicleAlerts";
 import PeriodicReviews from "../periodicReviews";
 import Inspections from "../inspections";
 import ScheduleModal from "../scheduleModal";
+import "./styles.scss";
+import axios from "axios";
+import ENDPOINTS from "../../services/endpoints";
 import { Asset } from "../../models/fleetManager/asset";
 import CheckupInfo from "./components/checkupInfo";
-import { bigNumberAssetFilter, IAssetFilter } from "../../services/fleetManager/maintenanceTableService";
+import {
+  bigNumberAssetFilter,
+  IAssetFilter,
+} from "../../services/fleetManager/maintenanceTableService";
 
 const defaultColumnOrder = [
   "agendamento",
@@ -82,57 +92,6 @@ type Vehicle = {
   odometro: string;
   horimetro: string;
 };
-
-const vehicleList: Vehicle[] = [
-  {
-    id: '006a5ee2-1973-4c93-a64b-547f72bb4cc8',
-    agendamento: false,
-    veiculo: "VW29.530 Meteor",
-    chassi: "9536G8241LR021210",
-    odometro: "5.000 KM",
-    horimetro: "1.357:26:59",
-  },
-  {
-    id: '00e8e4cd-6599-4bc1-a8d5-aa8407589695',
-    agendamento: false,
-    veiculo: "VW29.530 Meteor",
-    chassi: "9536G8241LR021210",
-    odometro: "5.000 KM",
-    horimetro: "2.034:26:59",
-  },
-  {
-    id: '01d794d1-3b18-4454-a6eb-94b039fe03ff',
-    agendamento: false,
-    veiculo: "VW20.480 Constellation",
-    chassi: "9536G8241LR021210",
-    odometro: "14.000 KM",
-    horimetro: "3.508:26:59",
-  },
-  {
-    id: '01ec1d20-4bb5-44d5-9545-2f952af57208',
-    agendamento: true,
-    veiculo: "e-Delivery 11 e-Delivery",
-    chassi: "9536G8241LR021210",
-    odometro: "5.000 KM",
-    horimetro: "456:26:59",
-  },
-  {
-    id: '03fd7505-4a6f-4b0c-a397-b36e9517b53a',
-    agendamento: true,
-    veiculo: "e-Delivery 11 e-Delivery",
-    chassi: "9536G8241LR021210",
-    odometro: "224.102 KM",
-    horimetro: "2.034:26:59",
-  },
-  {
-    id: '04ffe435-b5fd-4703-93cc-7f9ba604228e',
-    agendamento: true,
-    veiculo: "VW29.530 Meteor",
-    chassi: "9536G8241LR021210",
-    odometro: "81.580 KM",
-    horimetro: "147:26:59",
-  },
-];
 
 export type TableCommonDemoProps = {
   viewType: typeof TableViewTogglesViewType;
@@ -228,149 +187,8 @@ type Product = {
   status: string;
   volksTotal: string;
   ultimaRevisao: [{ value: string; status: string }];
-  proximaRevisao: [{ value: string; status: string }];
+  proximaRevisao: string;
 };
-
-const secondTableList: Product[] = [
-  {
-    id: '006a5ee2-1973-4c93-a64b-547f72bb4cc8',
-    acoes: "Notebook",
-    revisoes: "5",
-    score: 57,
-    grupoManutencao: "Rodoviário",
-    statusGarantia: "Em Garantia",
-    rio: "Premium",
-    status: "Online",
-    volksTotal: "",
-    ultimaRevisao: [
-      {
-        value: "",
-        status: "",
-      },
-    ],
-    proximaRevisao: [
-      {
-        value: "Assentamento",
-        status: "Disponível para agendar",
-      },
-    ],
-  },
-  {
-    id: '00e8e4cd-6599-4bc1-a8d5-aa8407589695',
-    acoes: "Notebook",
-    revisoes: "5",
-    score: 74,
-    grupoManutencao: "Rodoviário",
-    statusGarantia: "Em Garantia",
-    rio: "Basic",
-    status: "Offline",
-    volksTotal: "Prev",
-    ultimaRevisao: [
-      {
-        value: "Intermediária 3",
-        status: "Realizada",
-      },
-    ],
-    proximaRevisao: [
-      {
-        value: "MP1",
-        status: "Disponível para agendar",
-      },
-    ],
-  },
-  {
-    id: '01d794d1-3b18-4454-a6eb-94b039fe03ff',
-    acoes: "Notebook",
-    revisoes: "5",
-    score: 23,
-    grupoManutencao: "Especial",
-    statusGarantia: "Em Garantia",
-    rio: "",
-    status: "-",
-    volksTotal: "Plus",
-    ultimaRevisao: [
-      {
-        value: "Assentamento",
-        status: "Realizada",
-      },
-    ],
-    proximaRevisao: [
-      {
-        value: "Intermediária 1",
-        status: "Disponível para agendar",
-      },
-    ],
-  },
-  {
-    id: '01ec1d20-4bb5-44d5-9545-2f952af57208',
-    acoes: "Notebook",
-    revisoes: "5",
-    score: 12,
-    grupoManutencao: "Rodoviário",
-    statusGarantia: "Expirada",
-    rio: "E-fleet",
-    status: "Online",
-    volksTotal: "Max",
-    ultimaRevisao: [
-      {
-        value: "L3",
-        status: "Realizada",
-      },
-    ],
-    proximaRevisao: [
-      {
-        value: "Intermediária 5",
-        status: "Agendada para 16/10/2024",
-      },
-    ],
-  },
-  {
-    id: '03fd7505-4a6f-4b0c-a397-b36e9517b53a',
-    acoes: "Notebook",
-    revisoes: "5",
-    score: 98,
-    grupoManutencao: "Misto",
-    statusGarantia: "Expirada",
-    rio: "Premium",
-    status: "Offline",
-    volksTotal: "Prev",
-    ultimaRevisao: [
-      {
-        value: "Intermediária 3",
-        status: "Vencido",
-      },
-    ],
-    proximaRevisao: [
-      {
-        value: "Intermediária 2",
-        status: "",
-      },
-    ],
-  },
-  {
-    id: '04ffe435-b5fd-4703-93cc-7f9ba604228e',
-    acoes: "Notebook",
-    revisoes: "5",
-    score: 44,
-    grupoManutencao: "Severo",
-    statusGarantia: "Expirada",
-    rio: "",
-    status: "-",
-    volksTotal: "",
-    ultimaRevisao: [
-      {
-        value: "Intermediária 3",
-        status: "Vencido",
-      },
-    ],
-    proximaRevisao: [
-      {
-        value: "MP1",
-        status: "",
-      },
-    ],
-  },
-];
 
 interface ITableCommonDemoProps {
   assets: Asset[];
@@ -392,17 +210,68 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
   const [showScheduleModal, setShowScheduleModal] = useState(false);
   const [showManualModal, setShowManualModal] = useState(false);
   const [showRevisionModal, setShowRevisionModal] = useState(false);
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [secondTableList, setSecondTableList] = useState<Product[]>([]);
+
+  const fetchMaintenance = async (assetIds: string, groupIds: string) => {
+    try {
+      const response = await axios.get(
+        ENDPOINTS.MAINTENANCE.MAINTENANCE(assetIds, groupIds),
+        {
+          headers: {
+            "assets-token":
+              process.env.ASSETS_TOKEN ||
+              "eyJraWQiOiJjMDNmNDMwMy05OTk4LTRkYmItYjgxNC03OGI0MmIwNmE0NDkiLCJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJwcm9kLXJpby11c2VyczpkNjI0MzAwMC1jNWY2LTRmMWEtYjIxOC0yMDk1MjUyZmFmZjEiLCJhenAiOiI5MjRkNDk5ZS01M2E1LTQyYmQtOTBhNy03NDY0YjBlYWQxMWYiLCJzY29wZSI6ImFzc2V0LWFkbWluaXN0cmF0aW9uLnJlYWQgYXNzZXQtaGlzdG9yeS5yZWFkIHVzZXItbWFuYWdlbWVudC5yZWFkIGZlYXR1cmV2b3Rpbmcud3JpdGUgb3BlbmlkIGRyaXZlcnMucmVhZCBwb2lzLnJlYWQgcHJvZmlsZSBtYXAucmVhZCBkcml2aW5nLXRpbWUucmVhZCBmbGVldGFkbWluLnJlYWQgbGl2ZW1vbml0b3IucmVhZCBwaG9uZSBtYXJrZXRwbGFjZS5yZWFkIHRhZ3MucmVhZCBlbWFpbCBnZW9mZW5jZS5yZWFkIiwiaXNzIjoiaHR0cHM6Ly9hdXRoLmlhbS5yaW8uY2xvdWQiLCJleHAiOjE3MzQwMzMyNzQsImlhdCI6MTczNDAyOTY3NCwianRpIjoiMjZhYjFkZDEtMDJiOC00YzA0LTlkOWMtZDlhOTNkOGY5ZWY3IiwiY2xpZW50X2lkIjoiOTI0ZDQ5OWUtNTNhNS00MmJkLTkwYTctNzQ2NGIwZWFkMTFmIiwiYWNjb3VudCI6ImVkY2EwOGFiLTg5NzktNDQxZi04YjE2LTE2NjgyZTE4ODAxOSIsInRlbmFudCI6InJpby1icmF6aWwudGVzdCJ9.VoSziSDg__WYxGMy4bt5sATqkuUNx8_HZ7xsTqhj4OyeX2KBxIOYLqUFct_TOwQ6jtDnatNymBfisWf6zKQ9zk-mnMzmAKBtC35zSqYfagKu875mTg1O8OWg8oVs_T1jAXCdxre4OwA40glBIaDOUPTqRa-dm60GqPHHGg6U8ToS-yCjcbNIVbhLlLEpE_wpzEt2lXFl6gfLaA-Jk76nEIJW9BfVYbz4ftQ18YtgzAHoP72tfGpv86GPlcozjVunaxuGXYyfFR6qDJIsapkv5JDZOUrtsggX81-NVQ3THvmhlMjNQoTGnXsNA_aZ8JLEZRk-9To0ToeFPut2XlCNG05OPWnQqEbkjCC208ZaWp-lP32jOsRGdk-KqVz8oafi5DQL3v9VCZjtoBzKMc_Mx6KLg7Q6MvDeA-hEYbHl4HHLpJ2mJZ91ssTQS88hVKP2F51Q5hrwy5XFWSXTqWcyD35iAQzoX3pjkiXd3tFX8i5SUYZNBK1uCWfCF-P9IMdgcIKeEqbZQpnPTKQA3PGV5VV3VZK8Gq14mBJuoyOjC6hQddR-L6Evyk6vNfW2BvZnNZTiZOQuQnWgLC5rnAz06Mz87O43B5d7vd4oheZklunUxbW-_-mV0K89H4R6wfoXM5UMBR0JIFD-Eollaj6bOtqjNVGZ9s-EUMUespv1skw",
+          },
+        }
+      );
+
+      const vehiclesData = response.data.list.map((item: any) => ({
+        agendamento: item.agendamento || false,
+        veiculo: item.vehicle.vehicleModel || "N/A",
+        chassi: item.vehicle.chassis || "N/A",
+        odometro: item.vehicle.odometer || "N/A",
+        horimetro: item.vehicle.hourMeter || "N/A",
+      }));
+      setVehicles(vehiclesData);
+
+      const vehiclesDataPlus = response.data.list.map((item: any) => ({
+        acoes: item.autoWorkshopActivitiesAmount || "N/A",
+        revisoes: item.checkup || "N/A",
+        score: item.vehicleScore || "N/A",
+        grupoManutencao: item.vehicle.vehicleGroup || "N/A",
+        statusGarantia: item.warrantyStatus || "N/A",
+        rio: item.vehicle.vehiclePlan || "N/A",
+        status: item.status || "N/A",
+        volksTotal: item.volksTotal || "N/A",
+        ultimaRevisao: item.lastVehicleCheckup || [],
+        proximaRevisao: item.nextVehicleCheckup.schedule.state || [],
+      }));
+      setSecondTableColumns(secondTableColumnsDetails);
+      setSecondTableList(vehiclesDataPlus);
+    } catch (error) {
+      console.error("Erro ao buscar os dados de veículos:", error);
+    } finally {
+    }
+  };
+
+  useEffect(() => {
+    fetchMaintenance(
+      "767666dd-8213-4a9a-b940-e3a23529249f%2C386ca884-e09f-42d9-80f7-2079ed0d5887",
+      "4cd6b78d-f7a7-4889-a4f7-75f657382f71"
+    );
+  }, []);
 
   const [asset, setAsset] = useState<Asset | null>(null);
   const chooseAsset = (assetId: string) => {
     setAsset(assets.find((asset) => asset.id === assetId) || null);
-  }
+  };
   const getAsset = (assetId: string): Asset | undefined => {
     return assets.find((asset) => asset.id === assetId);
-  }
+  };
 
   const showSidebar = (content: string, assetId?: string) => {
-    if(assetId) chooseAsset(assetId);
+    if (assetId) chooseAsset(assetId);
 
     setSidebarContent(content);
     setSidebarVisible(true);
@@ -457,7 +326,9 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
       );
     } else if (sidebarContent === "acoes-oficina") {
       return (
-        <Inspections closeSidebar={() => handleItemClick("acoes-oficina", assetId)} />
+        <Inspections
+          closeSidebar={() => handleItemClick("acoes-oficina", assetId)}
+        />
       );
     }
     return null;
@@ -528,7 +399,7 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
   const columns = columnOrder.filter((name) => !hiddenColumns.includes(name));
 
   const withoutHidden = omit(hiddenColumns);
-  const filteredRows = vehicleList.map((vehicle) => ({
+  const filteredRows = vehicles.map((vehicle) => ({
     ...withoutHidden(vehicle),
   })) as Vehicle[];
 
@@ -576,8 +447,8 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
           {showTableSettingsDialog && (
             <TableSettingsDialog
               show={showTableSettingsDialog}
-              title="Table settings"
-              onHide={handleToggleTableSettingsDialog}
+              title="Configurações da tabela"
+              onHide={() => setShowTableSettingsDialog(false)}
               onColumnChange={handleColumnChange}
               defaultColumnOrder={defaultColumnOrder}
               defaultHiddenColumns={[]}
@@ -585,14 +456,13 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
               hiddenColumns={hiddenColumns}
               columnLabels={columnLabels}
               disabledColumns={disabledColumns}
-              closeButtonText="Close"
-              resetButtonText="Reset to default"
-              searchPlaceholder="Search by column name"
-              notFoundMessage="No column found for this search value"
+              closeButtonText="Fechar"
+              resetButtonText="Restaurar padrão"
+              searchPlaceholder="Buscar coluna"
+              notFoundMessage="Coluna não encontrada"
               columnsDetails={columnsDetails}
-              autoLabel="Auto"
+              autoLabel="Automático"
               onColumnDetailsChange={handleColumnDetailsChange}
-              onSearchChange={(val: string) => console.log(val)}
               immediateChange
             />
           )}
@@ -600,7 +470,14 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
       </TableToolbar>
       <div className="tables-row">
         <div className="tables-row__fixed">
-          <table className={tableClassNames}>
+          <table
+            className={classNames(
+              "table",
+              "table-layout-fixed",
+              "table-bordered"
+            )}
+          >
+            {" "}
             <colgroup>
               {columns.map((column) =>
                 renderTableCaption(column, columnsDetails[column])
@@ -609,12 +486,16 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
             <thead>
               <tr>
                 {columns.map((column) =>
-                  renderTableHead(column, columnLabels[column], sortBy)
+                  renderTableHead(
+                    column,
+                    columnLabels[column],
+                    sortBy as string
+                  )
                 )}
               </tr>
             </thead>
             <tbody>
-              {rows.filter((item) => bigNumberAssetFilter(assetFilter, getAsset(item.id))).map((row: Vehicle, rowIndex: number) => (
+              {rows.map((row: Vehicle, rowIndex: number) => (
                 <tr key={rowIndex}>
                   {columns.map((col, colIndex) => (
                     <td
@@ -641,7 +522,9 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                             <button
                               type="button"
                               className="btn btn-secondary btn-action text-size-h6"
-                              onClick={() => handleItemClick("warning-vehicle", row.id)}
+                              onClick={() =>
+                                handleItemClick("warning-vehicle", row.id)
+                              }
                             >
                               <span
                                 className="rioglyph rioglyph-warning-sign"
@@ -689,7 +572,7 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
               </tr>
             </thead>
             <tbody>
-              {secondTableList.filter((item) => bigNumberAssetFilter(assetFilter, getAsset(item.id))).map((item, index) => (
+              {secondTableList.map((item, index) => (
                 <tr key={index}>
                   {secondTableColumnOrder.map((col) => (
                     <td key={col}>
@@ -699,7 +582,9 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                             item?.acoes && (
                               <div
                                 className="acoes-oficina cursor-pointer"
-                                onClick={() => handleItemClick("acoes-oficina", item.id)}
+                                onClick={() =>
+                                  handleItemClick("acoes-oficina", item.id)
+                                }
                               >
                                 <span className="rioglyph rioglyph-calendar-today" />
                                 <span className="alert-info">3</span>
@@ -715,7 +600,10 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                                   type="button"
                                   className="btn btn-primary btn-action text-size-22"
                                   onClick={() =>
-                                    handleItemClick("revisoes-periodicas", item.id)
+                                    handleItemClick(
+                                      "revisoes-periodicas",
+                                      item.id
+                                    )
                                   }
                                 >
                                   <span
@@ -811,32 +699,74 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                         if (col === "proximaRevisao") {
                           return (
                             <div className="proxima-revisao">
-                              {item.proximaRevisao &&
-                                item.proximaRevisao.map((rev, index) => (
-                                  <div
-                                    className="display-flex flex-column"
-                                    key={index}
-                                  >
-                                    <div className="flex items-center justify-between">
-                                      <span>{rev.value}</span>
-                                      <CheckupInfo asset={getAsset(item.id)} />
-                                    </div>
-                                    <span
-                                      className={
-                                        rev.status === "Disponível para agendar"
-                                          ? "text-color-success cursor-pointer"
-                                          : "text-color-black"
-                                      }
-                                      onClick={
-                                        rev.status === "Disponível para agendar"
-                                          ? () => setShowScheduleModal(true)
-                                          : undefined
+                              {item.proximaRevisao && (
+                                <div
+                                  className="display-flex flex-column"
+                                  key={index}
+                                >
+                                  <div className="flex items-center justify-between">
+                                    <span>{item.proximaRevisao}</span>
+                                    <OverlayTrigger
+                                      key={crypto.randomUUID()}
+                                      trigger="click"
+                                      placement="left"
+                                      overlay={
+                                        <Tooltip id="tooltip" allowOnTouch>
+                                          <div className="tooltip-card flex flex-column padding-10 gap-6">
+                                            <h3 className="flex flex-column text-size-18 font-bold items-start text-left">
+                                              Revisão de assentamento
+                                              <span className="text-size-12 font-normal">
+                                                Dia 18/10/2024 ou 5.000 KM
+                                              </span>
+                                            </h3>
+                                            <ul className="text-left">
+                                              <li>Códigos de falha</li>
+                                              <li>
+                                                Óleo do motor (nível e
+                                                vazamentos)
+                                              </li>
+                                              <li>
+                                                Braçadeiras de exaustão do turbo
+                                                compressor
+                                              </li>
+                                              <li>
+                                                Grampos e suportes das molas
+                                                (inclusive 3º eixo)
+                                              </li>
+                                            </ul>
+                                            <button
+                                              className="btn btn-primary"
+                                              onClick={() =>
+                                                setShowRevisionModal(true)
+                                              }
+                                            >
+                                              <span>Ver lista completa</span>
+                                            </button>
+                                          </div>
+                                        </Tooltip>
                                       }
                                     >
-                                      {rev.status}
-                                    </span>
+                                      <span className="cursor-pointer rioglyph rioglyph-exclamation text-size-12 text-color-white icon-revision"></span>
+                                    </OverlayTrigger>
                                   </div>
-                                ))}
+                                  <span
+                                    className={
+                                      item.proximaRevisao ===
+                                      "Disponível para agendar"
+                                        ? "text-color-success cursor-pointer"
+                                        : "text-color-black"
+                                    }
+                                    onClick={
+                                      item.proximaRevisao ===
+                                      "Disponível para agendar"
+                                        ? () => setShowScheduleModal(true)
+                                        : undefined
+                                    }
+                                  >
+                                    {item.proximaRevisao}
+                                  </span>
+                                </div>
+                              )}
                             </div>
                           );
                         }
@@ -851,7 +781,7 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
         </div>
       </div>
       {isSidebarVisible && (
-        <div className="sidebar">{renderSidebarContent('')}</div>
+        <div className="sidebar">{renderSidebarContent("")}</div>
       )}
       <ScheduleModal
         isOpen={showScheduleModal}
