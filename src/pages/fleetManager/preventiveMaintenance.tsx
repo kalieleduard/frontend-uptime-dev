@@ -60,7 +60,7 @@ const PreventiveMaintenanceContent = (props: any) => {
 };
 
 const PreventiveMaintenance = () => {
-  const maintenance =  false; //!!!localStorage.getItem('dev') ? true : false;
+  const maintenance = !!!localStorage.getItem('dev') ? true : false;
 
   return maintenance ?
       <MaintenanceView /> :
