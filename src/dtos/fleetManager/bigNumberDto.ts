@@ -1,27 +1,36 @@
+import { Asset } from "../../models/fleetManager/asset";
 import { BigNumber } from "../../models/fleetManager/bigNumbers";
 
-export const BigNumberDto = (data: any, assetsLength: number): BigNumber => {
-    return {
-        maintenance: {
-            toSchedule: data.maintenance.toSchedule,
-            overdue: data.maintenance.expired,
-            scheduled: data.maintenance.scheduled,
-            underMaintenance: data.maintenance.underMaintenance,
-        },
-        rioPlans: data.vehiclePlans.map((item: any) => {
+export const BigNumberDto = (data: any, assets: Asset[]): BigNumber => {
+    // TODO: integrate with the backend
+    
+    const checkupScheduleInfo = (asset: Asset) => asset.nextCheckups[0];
+
+    const rioPlans = data.vehiclePlans
+        .map((item: any) => {
             return {
-                amount: item.amount,
+                amount: assets.reduce((acc, asset) => acc += asset.plans?.filter(plan => plan.id === item.productId).length ? 1 : 0, 0),
                 productId: item.productId,
                 productName: item.productName,
             };
-        }),
-        withoutRioPlan: assetsLength - data.vehiclePlans.length,
+        })
+        .filter((item: any) => item.amount > 0);
+
+    return {
+        maintenance: {
+            toSchedule: assets.reduce((acc, asset) => acc += (checkupScheduleInfo(asset)?.date == null ? 1 : 0), 0),
+            overdue: assets.reduce((acc, asset) => acc += ((checkupScheduleInfo(asset)?.date != null) && (checkupScheduleInfo(asset)?.date! < new Date()) && checkupScheduleInfo(asset)?.status !== "Em manutenção" ? 1 : 0), 0),
+            scheduled: assets.reduce((acc, asset) => acc += ((checkupScheduleInfo(asset)?.date != null) && checkupScheduleInfo(asset)?.status !== "Em manutenção" ? 1 : 0), 0),
+            underMaintenance: assets.reduce((acc, asset) => acc += (checkupScheduleInfo(asset)?.status === "Em manutenção" ? 1 : 0), 0),
+        },
+        rioPlans,
+        withoutRioPlan: assets.length - rioPlans.length,
         volksTotal: {
-            volksTotal: data.volksTotal.volksTotal,
-            withoutVolksTotal: data.volksTotal.noVolksTotal,
-            prev: data.volksTotal.prev,
-            max: data.volksTotal.max,
-            plus: data.volksTotal.plus,
+            volksTotal: assets.filter(asset => asset.volksTotalPlan !== '').length,
+            withoutVolksTotal: assets.filter(asset => asset.volksTotalPlan === '').length,
+            prev: assets.reduce((acc, asset) => acc += asset.volksTotalPlan === 'prev' ? 1 : 0, 0),
+            max: assets.reduce((acc, asset) => acc += asset.volksTotalPlan === 'max' ? 1 : 0, 0),
+            plus: assets.reduce((acc, asset) => acc += asset.volksTotalPlan === 'plus' ? 1 : 0, 0),
         },
     };
 }

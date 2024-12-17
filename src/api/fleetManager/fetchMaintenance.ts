@@ -12,15 +12,15 @@ export const fetchMaintenance = async (
     
     try {
         const query: string[] = [
-            ids ? `assetIds=${ids.join(',')}` : '',
-            groupIds ? `groupIds=${groupIds.join(',')}` : ''
+            ids?.length ? `assetIds=${ids.join(',')}` : '',
+            groupIds?.length ? `groupIds=${groupIds.join(',')}` : ''
         ].filter(Boolean);
         
         const response = await apiService.get<any>(`/maintenance?${query.join('&')}`);
         if (response.status === 200) {
             return [
                 response.data.list.map(AssetDto),
-                BigNumberDto(response.data.bigNumbers, response.data.list.length)
+                BigNumberDto(response.data.bigNumbers, response.data.list)
             ];
         } else return [[], ];
     } catch (error) {
