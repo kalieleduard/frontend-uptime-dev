@@ -12,14 +12,15 @@ export const AssetDto = (data: any): Asset => {
         plans: data.vehiclePlan.map(AssetPlanDto),
         volksTotalPlan: data.volksTotal,
         madeCheckups: data.madeCheckups.map(ScheduleCheckupDto),
+        madeOilChangeCheckups: data.madeOilCheckups.map(ScheduleCheckupDto),
         lastCheckup: data.lastVehicleCheckup ? ScheduleCheckupDto(data.lastVehicleCheckup) : undefined,
         nextCheckups: data.nextCheckups.map(ScheduleCheckupDto),
+        nextOilChangeCheckups: data.nextOilCheckups.map(ScheduleCheckupDto),
         nextCheckup: data.nextCheckups.length > 0 ? ScheduleCheckupDto(data.nextCheckups[0]) : undefined,
         checkupActions: data.autoWorkshopActivitiesAmount ?? 0,
         score: data.vehicleScore ?? '-',
         groupName: data.vehicle.vehicleGroup,
         warrantyStatus: data.warrantyStatus,
-        rioPlan: data.vehicle.vehiclePlan,
         status: data.status,
     };
 }

@@ -11,7 +11,7 @@ interface ICheckupInfoProps {
 const CheckupInfo = ({ asset }: ICheckupInfoProps) => {
     const [checkupDetailDialog, setCheckupDetailDialog] = useState<boolean>(false);
 
-    if(!asset || (asset?.nextCheckups.length === 0)) return null;
+    if(!asset || (asset?.nextCheckups.length === 0) || asset?.nextCheckups[0].checkup.services.length === 0) return null;
 
     return (
         <div>
@@ -33,9 +33,7 @@ const CheckupInfo = ({ asset }: ICheckupInfoProps) => {
                                     asset.nextCheckups[0].checkup.services
                                         .slice(0, 4)
                                         .map((service, index) => (
-                                            <li key={index}>
-                                                {service.description}
-                                            </li>
+                                            <li key={index}>{service}</li>
                                         ))
                                 }
                             </ul>

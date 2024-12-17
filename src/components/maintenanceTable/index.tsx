@@ -174,6 +174,8 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
   const [showScheduleModal, setShowScheduleModal] = useState(false);
   const [showManualModal, setShowManualModal] = useState(false);
 
+  const preventBreakRow = { whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" };
+
   const [asset, setAsset] = useState<Asset | null>(null);
   const chooseAsset = (assetId: string) => {
     setAsset(assets.find((asset) => asset.id === assetId) || null);
@@ -386,6 +388,7 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                       <td
                         key={`${col}-${assetIndex}-${colIndex}`}
                         data-field={defaultColumnLabels[col]}
+                        style={col !== "veiculo" ? preventBreakRow: {}}
                       >
                         {col === "agendamento" ? (
                         asset.nextCheckups[0]?.date ? (
@@ -536,6 +539,14 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                             );
                           }
 
+                          if (col === "rio") {
+                            return (
+                                <div className="rio" style={preventBreakRow}>
+                                  {asset.plans?.map(plan => plan.name).join(", ")}
+                                </div>
+                            );
+                          }
+
                           if (col === "statusGarantia") {
                             return (
                               <div className="status-garantia">
@@ -548,6 +559,14 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                                 >
                                   {asset.warrantyStatus}
                                 </span>
+                              </div>
+                            );
+                          }
+
+                          if (col === "volksTotal") {
+                            return (
+                              <div className="volks-total">
+                                {asset.volksTotalPlan}
                               </div>
                             );
                           }

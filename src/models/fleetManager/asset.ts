@@ -9,14 +9,15 @@ export interface Asset {
     plans: AssetPlan[];
     volksTotalPlan?: string;
     madeCheckups: ScheduleCheckup[];
+    madeOilChangeCheckups?: ScheduleCheckup[];
     lastCheckup?: ScheduleCheckup;
     nextCheckups: ScheduleCheckup[];
+    nextOilChangeCheckups?: ScheduleCheckup[];
     nextCheckup?: ScheduleCheckup;
     checkupActions?: number;
     score?: number;
     groupName?: string;
     warrantyStatus?: string;
-    rioPlan?: string;
     status?: string;
 }
 

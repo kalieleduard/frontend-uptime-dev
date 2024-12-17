@@ -18,9 +18,10 @@ export const fetchMaintenance = async (
         
         const response = await apiService.get<any>(`/maintenance?${query.join('&')}`);
         if (response.status === 200) {
+            const assets = response.data.list.map(AssetDto);
             return [
-                response.data.list.map(AssetDto),
-                BigNumberDto(response.data.bigNumbers, response.data.list)
+                assets,
+                BigNumberDto(response.data.bigNumbers, assets)
             ];
         } else return [[], ];
     } catch (error) {

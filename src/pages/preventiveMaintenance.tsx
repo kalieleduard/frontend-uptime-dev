@@ -29,6 +29,7 @@ const PreventiveMaintenanceContent = (props: any) => {
 
   useEffect(() => {
     const fetchData = async () => {
+      setLoading(true);
       const [assets, bigNumbers] = await fetchMaintenance(props.assetIds, props.groupIds);
       setAssets(assets);
       setBigNumbers(bigNumbers);

@@ -24,13 +24,13 @@ export const BigNumberDto = (data: any, assets: Asset[]): BigNumber => {
             underMaintenance: assets.reduce((acc, asset) => acc += (checkupScheduleInfo(asset)?.status === "Em manutenção" ? 1 : 0), 0),
         },
         rioPlans,
-        withoutRioPlan: assets.length - rioPlans.length,
+        withoutRioPlan: assets.length - (rioPlans.reduce((acc: number, plan: any) => acc += plan.amount, 0)),
         volksTotal: {
             volksTotal: assets.filter(asset => asset.volksTotalPlan !== '').length,
             withoutVolksTotal: assets.filter(asset => asset.volksTotalPlan === '').length,
-            prev: assets.reduce((acc, asset) => acc += asset.volksTotalPlan === 'prev' ? 1 : 0, 0),
-            max: assets.reduce((acc, asset) => acc += asset.volksTotalPlan === 'max' ? 1 : 0, 0),
-            plus: assets.reduce((acc, asset) => acc += asset.volksTotalPlan === 'plus' ? 1 : 0, 0),
+            prev: assets.reduce((acc, asset) => acc += asset.volksTotalPlan === 'Prev' ? 1 : 0, 0),
+            max: assets.reduce((acc, asset) => acc += asset.volksTotalPlan === 'Max' ? 1 : 0, 0),
+            plus: assets.reduce((acc, asset) => acc += asset.volksTotalPlan === 'Plus' ? 1 : 0, 0),
         },
     };
 }

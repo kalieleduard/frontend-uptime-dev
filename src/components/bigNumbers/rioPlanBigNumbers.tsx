@@ -24,7 +24,7 @@ const RioPlanBigNumbers = ({
                             )} 
                         cursor-pointer
                         `}
-                    value={bigNumberRioPlans?.length}
+                    value={bigNumberRioPlans?.reduce((acc, plan) => acc += plan.amount, 0)}
                     label="Com RIO"
                     onClick={() =>
                         setAssetFilter({
