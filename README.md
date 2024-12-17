@@ -1,46 +1,49 @@
-# Getting Started with Create React App
+# my-fancy-project
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+## Summary
 
-## Available Scripts
+This project was created using the @rio-cloud/create-frontend utility and is using Vite, TypeScript and all the goodies.
 
-In the project directory, you can run:
+Please check these files if the parameters have been interpolated correctly (there should be no more occurrences of
+`CREATE_RIO_FRONTEND_*`):
 
-### `npm start`
+* [index.html](index.html)
+* [package.json](package.json)
+* [.env.production](.env.production)
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+Once that's done, remove this section and write your own README 🦄
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+_Event though it's technically ignored, please make sure to update the list of OAuth scopes in [src/](src/config.ts)._
 
-### `npm test`
+## Directory Structure
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+A short explanation of what each folder is meant for:
 
-### `npm run build`
+- **src**
+    - **assets**: The folder for all kinds of assets, namely images videos etc.
+    - **components**: All service-specific components that are used multiple times across the service. These components
+      are generic and reusable. They do not relate to a certain feature. Imagine a custom input component with
+      validation that is used in various features for example in different forms.
+    - **configuration**: Service configuration like login, token handling, language settings, or general setup files
+      like the redux store.
+    - **data**: All relevant files for data definition to be used for the service; i.e. table configuration; initial
+      service data or configurations, date formatter, currencies, etc.
+    - **features**: The folder for all feature-relevant things. Each feature is meant to be in a dedicated subfolder
+      that co-locates feature-relevant files. Examples are header, sidebars, maps, trees, user lists, tables, forms,
+      etc. Features are rather isolated and don't interact with other features. This way, they are easy to replace,
+      remove, or change. Features are combined on pages.
+    - **hooks**: All custom hooks used across the project.
+    - **layout**: The folder for the overarching layouts as defined in `App.tsx`.
+    - **pages**: The folder for all navigable service pages. Pages are composed of features and components. For the
+      Frontend template, these are the "intro" and "more" pages. It actually represents, what is defined in the header
+      as routes. But this could also be sub-pages in some cases.
+    - **routes**: All route-related files like route definitions, route updater, route hooks etc.
+    - **services**: All service API connections, redux-toolkit-query APIs or thunks, io-ts converter, model types, etc.
+    - **utils**: Common utility files and functions.
+- **test**
+    - **integration**: All integration tests.
+    - **utils**: Utility functions that can be used in integration or unit tests tests.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
-
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
-
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
+Note: There is no dedicated root folder for all the type files on purpose, as we believe that the typings should be
+co-located to the files where they originate from. This means, that component types belong to the respective component
+folder, model types belong to the respective API in the service folder, etc.

@@ -29,7 +29,7 @@ const OilChange = ({ asset }: IOilChangeProps) => {
                 </div>
             </div>
 
-            {asset?.madeOilChangeCheckups && <div className="flex justify-between items-center mb-4 margin-top-15">
+            {(asset?.madeOilChangeCheckups?.length ?? 0) > 0 && <div className="flex justify-between items-center mb-4 margin-top-15">
                 <h3 className="text-normal text-size-16">
                     Revisões realizadas
                 </h3>
@@ -44,7 +44,7 @@ const OilChange = ({ asset }: IOilChangeProps) => {
                 }
             </div>
 
-            {asset?.nextOilChangeCheckups && <div className="flex justify-between items-center mb-4 margin-top-20">
+            {(asset?.nextOilChangeCheckups?.length ?? 0) > 0 && <div className="flex justify-between items-center mb-4 margin-top-20">
                 <h3 className="text-normal text-size-16">Próximas revisões</h3>
             </div>}
             <div className="grid grid-cols-2 gap-6 scrollable">
