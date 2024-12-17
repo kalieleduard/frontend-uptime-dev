@@ -3,8 +3,8 @@ import ApplicationLayout from "@rio-cloud/rio-uikit/ApplicationLayout";
 import ApplicationLayoutBodyNavigation from "@rio-cloud/rio-uikit/ApplicationLayoutBodyNavigation";
 import SubNavigation from "@rio-cloud/rio-uikit/SubNavigation";
 import { NavLink } from "react-router-dom";
-import Header from "../../../templates/Header";
-import LeftSidebar from "../../../templates/LeftSidebar";
+// import Header from "../../../templates/Header";
+// import LeftSidebar from "../../../templates/LeftSidebar";
 
 interface ISubnavitationHeaderProps { children: ReactNode }
 const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
@@ -42,13 +42,13 @@ const Page = ({ children }: IHeaderProps) => {
 
   return (
     <ApplicationLayout className="MyServiceLayout bg-lighter height-500">
-      <Header />
+      {/* <Header />
       <LeftSidebar
         assetIds={assetIds}
         setAssetIds={setAssetIds}
         groupIds={groupIds}
         setGroupIds={setGroupIds}
-      />
+      /> */}
       <SubNavigationHeader>{children}</SubNavigationHeader>
     </ApplicationLayout>
   );

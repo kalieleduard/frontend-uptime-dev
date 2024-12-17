@@ -1,0 +1,2 @@
+const e={"intl-msg:common-message.error.generic.headline":"Какво? Нещо се е объркало.","intl-msg:common-message.error.generic.message":"Не можем да заредим данните ви. Моля, опитайте отново.","intl-msg:common-message.error.generic.retryOrSupport":"Моля, опитайте отново. Ако грешката се появява многократно, моля свържете се с екипа за поддръжка на клиенти на Рио."};export{e as default};
+//# sourceMappingURL=bg-BG-FqQuz4Ge.js.map

@@ -17,7 +17,7 @@ import {
   addWeeks,
 } from "date-fns";
 import "./styles.scss";
-import AppLayout from "../../layout/AppLayout";
+import AppLayout from "../../../layout/AppLayout";
 
 interface Motorista {
   nome: string;

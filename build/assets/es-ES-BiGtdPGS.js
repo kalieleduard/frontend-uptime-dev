@@ -1,0 +1,2 @@
+const e={"intl-msg:common-message.error.generic.headline":"¡Oh, chasquido! Algo salió mal.","intl-msg:common-message.error.generic.message":"No pudimos cargar sus datos. Por favor, inténtelo de nuevo.","intl-msg:common-message.error.generic.retryOrSupport":"Por favor, inténtelo de nuevo. Si el error aparece repetidamente, póngase en contacto con el equipo de atención al cliente de RIO."};export{e as default};
+//# sourceMappingURL=es-ES-BiGtdPGS.js.map
