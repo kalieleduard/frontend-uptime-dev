@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import isEmpty from "lodash/fp/isEmpty";
 import TreeCategory from "@rio-cloud/rio-uikit/TreeCategory";
 import Tree from "@rio-cloud/rio-uikit/Tree";
+import { TreeItem } from "@rio-cloud/rio-uikit/types";
 import { AssetGroup, AssetSummary } from "../../models/fleetManager/asset";
 import { fetchAssets } from "../../api/fleetManager/fetchAssets";
 import { fetchAssetGroups } from "../../api/fleetManager/fetchAssetGroups";
@@ -89,7 +90,7 @@ const AssetTreeSidebar = (props: IAssetsTreeProps) => {
         >
           <Tree
             groups={assetGroups}
-            items={assets}
+            items={assets as TreeItem[]}
             expandedGroups={expandedAssetGroups}
             onExpandGroupsChange={handleExpandAssetGroups}
             selectedGroups={props.groupIds}

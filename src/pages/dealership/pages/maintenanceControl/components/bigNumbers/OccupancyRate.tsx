@@ -7,7 +7,7 @@ interface IOccupancyRateProps {
 
 const OccupancyRate = ({ occupancyRate }: IOccupancyRateProps) => {
     return (
-        <StatsWidget style={{ width: '405px' }}>
+        <StatsWidget>
             <StatsWidget.Header>Taxa de ocupação</StatsWidget.Header>
             <StatsWidget.Body>
                 <StatsWidgetNumber
