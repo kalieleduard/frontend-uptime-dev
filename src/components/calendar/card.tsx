@@ -18,9 +18,9 @@ const Card = ({ setShowDialog, scheduling, chooseScheduling }: ICard) => {
             <div className="display-flex gap-10">
                 <div className="w-full">
                     <div className="alert-header flex justify-between">
-                        <strong className="text-size-16">Revisão {scheduling.description}</strong>
+                        <strong className="text-size-16">Revisão {scheduling.shortDescription}</strong>
                         <strong className="text-size-16">
-                            {new Date(scheduling.scheduleTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            {new Date(scheduling.scheduleTime).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
                         </strong>
                     </div>
                     <div className="margin-y-5 flex flex-column">

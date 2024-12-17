@@ -6,6 +6,7 @@ import { Driver } from "./driver";
 export interface Scheduling {
 	type: SchedulingType;
 	description: string;
+	shortDescription: string;
 	asset: Asset;
 	driver: Driver;
 	scheduleTime: Date;
