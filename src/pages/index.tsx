@@ -1,2 +1,2 @@
 export * from "./preventiveMaintenance";
-export * from "./myAppointments";
+export * from "./myAppointments/index";

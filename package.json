@@ -1,60 +1,84 @@
 {
   "name": "frontend-uptime",
-  "version": "0.1.0",
+  "description": "A frontend based on @rio-cloud/create-frontend",
   "private": true,
-  "dependencies": {
-    "@faker-js/faker": "^9.2.0",
-    "@rio-cloud/rio-uikit": "0.16.3",
-    "@testing-library/jest-dom": "^5.17.0",
-    "@testing-library/react": "^13.4.0",
-    "@testing-library/user-event": "^13.5.0",
-    "@types/jest": "^27.5.2",
-    "@types/node": "^16.18.120",
-    "@types/react": "^18.3.12",
-    "@types/react-dom": "^18.3.1",
-    "@types/react-router-dom": "^5.3.3",
-    "axios": "^1.7.9",
-    "date-fns": "^4.1.0",
-    "iframe-resizer-react": "^5.1.5",
-    "react": "^18.3.1",
-    "react-dom": "^18.3.1",
-    "react-router-dom": "^7.0.1",
-    "react-scripts": "5.0.1",
-    "sass": "^1.81.0",
-    "typescript": "^4.9.5",
-    "web-vitals": "^2.1.4"
-  },
+  "version": "1.0.0",
+  "type": "module",
   "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "start": "vite",
+    "build": "tsc && vite build && rimraf ./build/mockServiceWorker.js",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test-dev": "vitest",
+    "test-all": "tsc && npm run lint && npm run test && npm run test-integration",
+    "test-ci": "vitest run --reporter=junit --outputFile.junit=./results/junit.xml",
+    "coverage": "vitest run --coverage",
+    "lint": "biome check .",
+    "lint-fix": "biome check --write .",
+    "format-code": "biome format --write .",
+    "format-code-on-commit": "npm run format-code && git add",
+    "audit": "npm audit --registry https://registry.npmjs.org --audit-level moderate --parseable --omit=dev",
+    "pull-translations": "phrase pull --access_token $PHRASEAPP_ACCESS_TOKEN && node mergeTranslations.js",
+    "test-integration": "npx playwright test",
+    "test-integration-ci": "npx playwright install --with-deps && npm run test-integration",
+    "test-integration-open": "npx playwright test --ui"
   },
-  "eslintConfig": {
-    "extends": [
-      "react-app",
-      "react-app/jest"
-    ]
-  },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
+  "dependencies": {
+    "@redux-devtools/extension": "3.3.0",
+    "@reduxjs/toolkit": "2.5.0",
+    "@rio-cloud/rio-notifications-component": "0.2.5",
+    "@rio-cloud/rio-session-expired-info": "1.0.8",
+    "@rio-cloud/rio-uikit": "1.6.1",
+    "@rio-cloud/rio-user-menu-component": "3.0.0",
+    "@sentry/browser": "8.43.0",
+    "date-fns": "^4.1.0",
+    "events": "3.3.0",
+    "iframe-resizer-react": "1.1.0",
+    "lodash": "4.17.21",
+    "oidc-client-ts": "3.1.0",
+    "qs": "6.13.1",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-hook-form": "7.54.0",
+    "react-intl": "7.0.4",
+    "react-redux": "9.2.0",
+    "react-router": "7.0.2",
+    "react-router-dom": "7.0.2"
   },
   "devDependencies": {
-    "@babel/plugin-proposal-private-property-in-object": "^7.21.11",
+    "@biomejs/biome": "1.9.4",
+    "@playwright/test": "1.49.1",
+    "@testing-library/jest-dom": "6.6.3",
+    "@testing-library/react": "16.1.0",
+    "@testing-library/user-event": "14.5.2",
     "@types/date-fns": "^2.5.3",
-    "@types/lodash": "^4.17.13",
-    "autoprefixer": "^10.4.20",
-    "postcss": "^8.4.49",
-    "sass-loader": "^16.0.3",
-    "tailwindcss": "^3.4.15"
+    "@types/lodash": "4.17.13",
+    "@types/node": "20.17.10",
+    "@types/qs": "6.9.17",
+    "@types/react": "18.3.16",
+    "@types/react-dom": "18.3.5",
+    "@types/react-redux": "7.1.34",
+    "@vitejs/plugin-react": "4.3.4",
+    "jsdom": "25.0.1",
+    "license-checker": "25.0.1",
+    "msw": "2.6.8",
+    "playwright": "1.49.1",
+    "pre-commit": "1.2.2",
+    "rimraf": "6.0.1",
+    "rollup-plugin-visualizer": "5.12.0",
+    "typescript": "5.7.2",
+    "vite": "6.0.3",
+    "vitest": "2.1.8",
+    "vitest-fetch-mock": "0.4.2"
+  },
+  "pre-commit": [
+    "lint",
+    "format-code-on-commit"
+  ],
+  "msw": {
+    "workerDirectory": "public"
+  },
+  "overrides": {
+    "iframe-resizer": "4.3.11"
   }
 }

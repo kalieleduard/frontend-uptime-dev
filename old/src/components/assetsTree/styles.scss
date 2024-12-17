@@ -1,0 +1,29 @@
+.TreeLabel {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  flex: 1 1 0;
+  font-weight: 400;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  letter-spacing: 0;
+  line-height: 1.25;
+  min-height: 41px;
+  overflow: hidden;
+  padding: 10px 0;
+  position: relative;
+  word-break: break-word;
+  word-wrap: break-word;
+  justify-content: space-between;
+}
+
+.TreeRoot .TreeNodeContainer .TreeNode .TreeLabelName {
+  display: flex;
+  justify-content: space-between;
+  width: 90%;
+  padding-right: 0;
+}
+
+.TreeRoot .TreeNodeContainer.open .TreeNode .TreeLabelExpander {
+  transform: translateY(-15%) rotate(180deg) !important;
+}

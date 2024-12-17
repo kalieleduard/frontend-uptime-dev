@@ -1,6 +1,5 @@
 "use client";
 import React, { useState } from "react";
-import Page from "../../templates/Page";
 import Checkbox from "@rio-cloud/rio-uikit/Checkbox";
 import Multiselect from "@rio-cloud/rio-uikit/Multiselect";
 import Notification from "@rio-cloud/rio-uikit/Notification";
@@ -18,6 +17,7 @@ import {
   addWeeks,
 } from "date-fns";
 import "./styles.scss";
+import AppLayout from "../../layout/AppLayout";
 
 interface Motorista {
   nome: string;
@@ -257,7 +257,7 @@ export const MyAppointments = () => {
 
   return (
     <div className="mySchedule">
-      <Page>
+      <AppLayout>
         <div className="min-h-screen w-full flex justify-center">
           <div className="w-full bg-white">
             {/* Renderização condicional do conteúdo de cada step */}
@@ -1345,7 +1345,7 @@ export const MyAppointments = () => {
             </div>
           </div>
         </div>
-      </Page>
+      </AppLayout>
     </div>
   );
 };

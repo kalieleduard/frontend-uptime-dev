@@ -1,0 +1,134 @@
+.right-sidebar {
+  width: 360px;
+  height: 100%;
+  position: fixed;
+  top: 0px;
+  right: 0;
+  background-color: #ffffff;
+  padding: 16px;
+  z-index: 10;
+
+  h3 {
+    font-size: 20px;
+    color: rgba(42, 55, 64, 1);
+    font-weight: 600;
+    position: relative;
+  }
+
+  .alert-tabs {
+    button {
+      position: relative;
+      border-top: 1px solid;
+      border-bottom: 1px solid;
+      border-left: 0.5px solid;
+      border-right: 0.5px solid;
+      border-color: rgb(51, 180, 192);
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      &:first-of-type {
+        border-left: 1px solid !important;
+        border-color: rgba(51, 180, 192, 1) !important;
+      }
+
+      &:last-of-type {
+        border-right: 1px solid !important;
+        border-color: rgba(51, 180, 192, 1) !important;
+      }
+      i {
+        &::before {
+          font-size: 22px;
+          color: rgba(51, 180, 192, 1);
+        }
+      }
+
+      .tab-alert-warning {
+        position: absolute;
+        width: 10px;
+        top: 3px;
+        height: 10px;
+        left: 44px;
+        border-radius: 100%;
+        border: 1px solid #ffffff;
+        background: rgba(217, 0, 0, 1);
+      }
+
+      &.active-tab {
+        background-color: rgba(51, 180, 192, 1);
+
+        i {
+          &::before {
+            color: #ffffff;
+          }
+        }
+      }
+    }
+
+    &__content {
+      h2 {
+        color: rgba(76, 86, 103, 1);
+        font-size: 16.8px;
+        border-bottom: 1px solid rgba(208, 216, 222, 1);
+        padding-bottom: 16px;
+        margin: 16px 0;
+      }
+    }
+  }
+
+  .expanded-view {
+    border: 1px solid rgba(208, 216, 222, 1);
+    border-radius: 4px;
+    padding: 0;
+
+    &__header {
+      height: 42px;
+      border-bottom: 1px solid rgb(208, 216, 222);
+      padding: 0 16px;
+
+      .back-button {
+        span {
+          font-size: 22px;
+          color: rgba(76, 86, 103, 1);
+        }
+      }
+
+      p {
+        font-size: 14px;
+      }
+    }
+
+    .alert-detail {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+
+      .alert-item {
+        padding: 8px 16px 16px;
+        border-bottom: 1px solid rgba(208, 216, 222, 1);
+
+        &.justify-between {
+          span {
+            &:first-child {
+              width: 45%;
+            }
+
+            &:last-child {
+              width: 45%;
+            }
+          }
+        }
+
+        &:last-child {
+          border-bottom: none;
+        }
+
+        span {
+          font-weight: 500;
+          color: #4a5568;
+        }
+      }
+    }
+  }
+}

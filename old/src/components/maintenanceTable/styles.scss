@@ -1,0 +1,260 @@
+.tables-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.tables-row__fixed {
+  width: 45%;
+  position: absolute;
+  z-index: 20;
+  box-shadow: 0px 16px 32px rgba(12, 12, 13, 0.4);
+}
+
+.tables-row__fixed tbody tr {
+  height: 72px;
+}
+
+.tables-row__fixed th,
+.tables-row__fixed td {
+  border-top: 0 !important;
+  border-bottom: 8px solid transparent !important;
+  border-color: #979b9e !important;
+  border-image-slice: 1 !important;
+}
+
+.tables-row__fixed th:first-child,
+.tables-row__fixed td:first-child {
+  border-image: url(../../../public/assets/images/first-table-border.png) !important;
+  border-image-slice: 8 !important;
+  border-width: 8px !important;
+  border-image-repeat: inherit !important;
+  width: 90px;
+}
+
+.tables-row__fixed th:last-child,
+.tables-row__fixed td:last-child {
+  border-image: url(../../../public/assets/images/last-table-border.png) !important;
+  border-image-slice: 8 !important;
+  border-width: 8px !important;
+  border-image-repeat: inherit !important;
+}
+
+.tables-row__fixed tr:last-child td {
+  border-bottom: 0px solid #979b9e !important;
+  border-image: none !important;
+}
+
+.scrollabe-table {
+  width: 100%;
+  overflow-x: scroll;
+  overflow-y: hidden;
+  margin-left: 46.7%;
+  // max-height: 492px;
+}
+
+.scrollabe-table th,
+.scrollabe-table td {
+  border-bottom: 8px solid #e5ebf0 !important;
+  border-top: 0 !important;
+  width: auto !important;
+}
+
+.scrollabe-table table {
+  min-width: 1650px;
+  overflow: scroll;
+}
+
+.chassi-info {
+  color: #475467;
+  text-decoration: underline;
+}
+
+.scrollabe-table tbody tr {
+  height: 72px;
+}
+
+.scrollabe-table .text-color-garantia {
+  border: 1px solid rgba(171, 239, 198, 1);
+  border-radius: 50px;
+  background-color: rgba(236, 253, 243, 1);
+  color: rgba(6, 118, 71, 1);
+  width: 90px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.scrollabe-table .text-color-expirada {
+  border: 1px solid rgba(254, 223, 137, 1);
+  border-radius: 50px;
+  background-color: rgba(255, 250, 235, 1);
+  color: rgba(181, 71, 8, 1);
+  width: 70px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rioglyph.rioglyph-calendar {
+  font-size: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 41px;
+  height: 34px;
+  text-align: center;
+  border-radius: 4px;
+  color: rgba(167, 175, 187, 1);
+}
+
+.rioglyph.rioglyph-calendar.active {
+  background: var(--color-cyan-42, rgba(50, 157, 166, 1));
+  color: #ffffff;
+  box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+[data-field="agendamento"] {
+  text-indent: -5000px;
+}
+
+td {
+  color: rgba(71, 84, 103, 1);
+}
+
+.warning-vehicle {
+  display: flex;
+  align-items: center;
+  width: 130px;
+}
+
+.scrollabe-table .acoes-oficina,
+.scrollabe-table .revisoes-periodicas {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 40px;
+  margin: 0 auto;
+}
+
+.scrollabe-table .acoes-oficina span:first-child {
+  font-size: 22px;
+}
+
+.scrollabe-table .acoes-oficina span.alert-info {
+  position: absolute;
+  background: rgba(217, 0, 0, 1);
+  width: 19px;
+  height: 19px;
+  border-radius: 100%;
+  right: 0px;
+  top: -6px;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+}
+
+.text-size-22 span {
+  font-size: 22px;
+}
+
+.right-modal {
+  position: fixed;
+  top: 0;
+  right: 0;
+  height: 100%;
+  z-index: 50;
+}
+
+.SidebarTitle {
+  font-size: 20px;
+  color: rgba(42, 55, 64, 1);
+  font-weight: 600;
+  padding-left: 35px;
+  position: relative;
+}
+
+.SidebarTitle::before {
+  content: "";
+  font-family: rioglyph !important;
+  position: absolute;
+  left: 6px;
+}
+
+.Sidebar .DataTabsContainer.DataTab-bordered {
+  border: 0 !important;
+}
+
+.Sidebar .DataTabs .DataTab {
+  flex: 1 0;
+  padding: 6.5px;
+  position: relative;
+  text-align: center;
+  border-top: 1px solid rgba(50, 157, 166, 1);
+  border-bottom: 1px solid rgba(50, 157, 166, 1);
+  border-right: 0.5px solid rgba(50, 157, 166, 1);
+  border-left: 0.5px solid rgba(50, 157, 166, 1);
+}
+
+.Sidebar .DataTabs .DataTab.active {
+  background-color: rgba(50, 157, 166, 1) !important;
+}
+
+.Sidebar .DataTabs .DataTab.active span {
+  color: #ffffff;
+}
+
+.Sidebar .DataTabs .DataTab span {
+  font-size: 20px;
+  color: rgba(50, 157, 166, 1);
+}
+
+.Sidebar .DataTabs-horizontal .DataTabs .DataTab .arrow.in {
+  display: none;
+}
+
+.scheduleBody {
+  h3 {
+    font-size: 30px !important;
+  }
+  &__card1 {
+    background-color: #a8afbb;
+    height: 106px;
+    width: 322px;
+    margin: 0 auto;
+  }
+
+  &__card2 {
+    width: 322px;
+    height: 70px;
+    margin: 8px auto;
+    border: 1px solid #697a8b;
+    padding: 16px;
+
+    .icon {
+      font-size: 30px;
+    }
+  }
+  &__buttons {
+    display: flex;
+    justify-content: center;
+    margin-top: 16px;
+    margin-bottom: 32px;
+
+    button {
+      width: 140px;
+    }
+  }
+}
+
+.proxima-revisao {
+  .icon-revision {
+    background-color: #a8afbb;
+    border-radius: 100%;
+    padding: 2px;
+  }
+}

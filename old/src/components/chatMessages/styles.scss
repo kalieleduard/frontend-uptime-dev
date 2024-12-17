@@ -1,0 +1,280 @@
+.chat-sidebar {
+  width: 360px;
+  height: 100%;
+  position: fixed;
+  top: 0px;
+  right: 0;
+  background-color: #ffffff;
+  z-index: 60;
+
+  &__title {
+    font-size: 20px;
+    color: rgba(42, 55, 64, 1);
+    font-weight: 600;
+    position: relative;
+    padding: 16px;
+
+    button {
+      &.p-0 {
+        padding: 0 !important;
+      }
+      span {
+        font-size: 30px !important;
+      }
+    }
+  }
+
+  .search-field {
+    padding: 0 16px;
+    position: relative;
+
+    input {
+      height: 60px;
+      border-radius: 4px !important;
+      border-color: rgba(105, 122, 139, 1) !important;
+    }
+
+    button {
+      position: absolute;
+      top: 23px;
+      left: 84%;
+    }
+  }
+
+  .chats-list {
+    .travels-scheduling {
+      background-color: rgba(235, 249, 250, 1);
+      border-left: 5px solid rgba(48, 180, 192, 1);
+      height: 80px;
+      padding: 0 16px 0 8px;
+
+      .rioglyph-calendar {
+        font-size: 40px;
+      }
+
+      .rioglyph-chevron-right {
+        font-size: 20px;
+      }
+
+      &__info {
+        width: 90%;
+      }
+    }
+  }
+
+  .card-info {
+    height: 80px;
+    margin: 8px 0;
+    padding: 0 16px 0 16px;
+    position: relative;
+    cursor: pointer;
+
+    &__alert {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background-color: rgb(48, 180, 192);
+      border: 2px solid rgb(255, 255, 255);
+      border-radius: 100%;
+      left: 45px;
+      top: 20px;
+    }
+
+    &__name {
+      line-height: 20px;
+    }
+
+    &__time {
+      color: rgba(105, 122, 139, 1);
+    }
+  }
+
+  .chats-listing {
+    padding: 16px;
+  }
+
+  .chat-view {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+
+    .chat-header {
+      padding: 12px;
+      min-height: 72px;
+
+      button {
+        position: absolute;
+      }
+
+      .insert-title {
+        text-align: center;
+        width: 100%;
+        text-transform: uppercase;
+        padding: 0;
+        margin: 0;
+      }
+
+      .rioglyph-arrow-left {
+        font-size: 29px;
+      }
+    }
+
+    .chat-body {
+      padding: 0 16px 16px;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+  }
+
+  .open-call {
+    border: 1px solid rgba(98, 107, 114, 1);
+    border-radius: 4px;
+    margin: 16px 0;
+    min-height: 60px;
+    gap: 8px;
+    padding-left: 8px;
+
+    &__text {
+      color: rgba(42, 55, 64, 1);
+    }
+  }
+
+  .chat-details {
+    padding: 16px;
+    min-height: 88px;
+    margin-top: -12px;
+  }
+
+  .chat-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .chat-info__photo {
+    border-radius: 50%;
+    width: 48px;
+    height: 48px;
+  }
+
+  .chat-messages {
+    flex-grow: 1;
+    padding: 16px;
+    overflow-y: auto;
+    border-left: 1px solid rgba(208, 216, 222, 1);
+    border-right: 1px solid rgba(208, 216, 222, 1);
+
+    .message {
+      margin-bottom: 0px;
+
+      &.received {
+        .message-text {
+          background-color: rgb(76, 86, 103);
+          color: #fff;
+          padding: 8px 12px 22px;
+          border-top-right-radius: 8px;
+          border-bottom-left-radius: 8px;
+          border-bottom-right-radius: 8px;
+          border-top-left-radius: 0px;
+          display: flex;
+          min-width: 280px;
+          max-width: 280px;
+          position: relative;
+
+          &::before {
+            content: "";
+            position: absolute;
+            background-image: url(../../../public/assets/images/chat-arrow.png);
+            background-repeat: no-repeat;
+            left: -7px;
+            top: 0;
+            z-index: 80;
+            width: 20px;
+            height: 20px;
+          }
+
+          span {
+            position: absolute;
+            right: 10px;
+            bottom: 6px;
+            font-size: 10px;
+            color: rgba(167, 175, 187, 1);
+          }
+        }
+      }
+
+      &.sent {
+        .message-text {
+          background-color: rgba(32, 110, 126, 1);
+          color: #fff;
+          padding: 8px 12px 22px;
+          border-top-left-radius: 8px;
+          border-bottom-left-radius: 8px;
+          border-bottom-right-radius: 8px;
+          border-top-right-radius: 0px;
+          display: flex;
+          min-width: 280px;
+          max-width: 280px;
+          position: relative;
+
+          span {
+            position: absolute;
+            right: 10px;
+            bottom: 6px;
+            font-size: 10px;
+            color: rgba(167, 175, 187, 1);
+          }
+        }
+      }
+    }
+  }
+
+  .chat-input {
+    display: flex;
+    padding: 16px;
+    border: 1px solid rgb(208, 216, 222);
+
+    input {
+      height: 40px;
+    }
+
+    button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+  }
+
+  .new-chat {
+    .search-field {
+      button {
+        position: absolute;
+        top: 39px;
+        left: 84%;
+      }
+    }
+
+    .card-info {
+      border-bottom: 1px solid rgba(208, 216, 222, 1);
+    }
+  }
+
+  .scheduling-content {
+    .consultor-info {
+      width: 150px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 2px;
+    }
+
+    .scheduling-details {
+      border: 1px solid rgb(167, 175, 187);
+      box-shadow: 1px 1px 5px rgba(0, 0, 0, 0.2);
+      padding: 16px;
+      border-radius: 8px;
+    }
+  }
+}
