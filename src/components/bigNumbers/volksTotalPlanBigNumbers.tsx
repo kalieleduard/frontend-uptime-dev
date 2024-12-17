@@ -7,7 +7,8 @@ import StatsWidgetSpacer from "@rio-cloud/rio-uikit/StatsWidgetSpacer";
 const VolksTotalPlanBigNumbers = ({
     assetFilter,
     setAssetFilter,
-    getDisabledColor
+    getDisabledColor,
+    bigNumberVolksTotal
 }: ICardBigNumberProps) => {
     return (
         <StatsWidget className="card">
@@ -21,7 +22,7 @@ const VolksTotalPlanBigNumbers = ({
                         )} 
                         cursor-pointer
                         `}
-                    value="04"
+                    value={bigNumberVolksTotal?.volksTotal}
                     label="Com VolksTotal"
                     onClick={() =>
                         setAssetFilter({
@@ -39,7 +40,7 @@ const VolksTotalPlanBigNumbers = ({
                             )} 
                         cursor-pointer
                         `}
-                    value="05"
+                    value={bigNumberVolksTotal?.withoutVolksTotal}
                     label="Sem VolksTotal"
                     onClick={() =>
                         setAssetFilter({
@@ -59,7 +60,7 @@ const VolksTotalPlanBigNumbers = ({
                             )} 
                         cursor-pointer
                         `}
-                    value="02"
+                    value={bigNumberVolksTotal?.prev}
                     label="Prev"
                     onClick={() =>
                         assetFilter.hasVolksTotalPlanFilter && setAssetFilter({
@@ -77,7 +78,7 @@ const VolksTotalPlanBigNumbers = ({
                             )} 
                         cursor-pointer
                         `}
-                    value="01"
+                    value={bigNumberVolksTotal?.max}
                     label="Max"
                     onClick={() =>
                         assetFilter.hasVolksTotalPlanFilter && setAssetFilter({
@@ -95,7 +96,7 @@ const VolksTotalPlanBigNumbers = ({
                             )} 
                         cursor-pointer
                         `}
-                    value="01"
+                    value={bigNumberVolksTotal?.plus}
                     label="Plus"
                     onClick={() =>
                         assetFilter.hasVolksTotalPlanFilter && setAssetFilter({

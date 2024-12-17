@@ -3,7 +3,7 @@ import Dialog from "@rio-cloud/rio-uikit/Dialog";
 import { Asset } from "../../../models/fleetManager/asset";
 
 interface ICheckupDetailDialogProps {
-    asset: Asset;
+    asset?: Asset;
     showCheckupDetailDialog: boolean;
     setShowCheckupDetailDialog: (show: boolean) => void;
 }

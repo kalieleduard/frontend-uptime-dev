@@ -7,8 +7,10 @@ import { IMaintenanceFilter, isMaintenanceFilterDisabled } from "../../services/
 const MaintenamceBigNumbers = ({
     assetFilter,
     setAssetFilter,
-    getDisabledColor
+    getDisabledColor, 
+    bigNumberMaintenance,
 }: ICardBigNumberProps) => {
+    
     const setMaintenanceFilter = (prop: string, value?: boolean): IMaintenanceFilter => ({
         toSchedule: prop === 'toSchedule' ? value : undefined,
         overdue: prop === 'overdue' ? value : undefined,
@@ -28,7 +30,7 @@ const MaintenamceBigNumbers = ({
                             )} 
                         cursor-pointer
                         `}
-                    value="03"
+                    value={bigNumberMaintenance?.toSchedule}
                     label="Agendar"
                     onClick={() =>
                         setAssetFilter({
@@ -46,7 +48,7 @@ const MaintenamceBigNumbers = ({
                             )} 
                         cursor-pointer
                         `}
-                    value="02"
+                    value={bigNumberMaintenance?.overdue}
                     label="Vencidas"
                     onClick={() =>
                         setAssetFilter({
@@ -65,7 +67,7 @@ const MaintenamceBigNumbers = ({
                             )} 
                         cursor-pointer
                         `}
-                    value="01"
+                    value={bigNumberMaintenance?.scheduled}
                     label="Agendadas"
                     onClick={() =>
                         setAssetFilter({
@@ -83,7 +85,7 @@ const MaintenamceBigNumbers = ({
                             )} 
                         cursor-pointer
                         `}
-                    value="01"
+                    value={bigNumberMaintenance?.underMaintenance}
                     label="Em Manutenção"
                     onClick={() =>
                         setAssetFilter({

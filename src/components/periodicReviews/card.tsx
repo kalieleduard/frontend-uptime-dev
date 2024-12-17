@@ -44,7 +44,7 @@ const Card = ({scheduleCheckup, isOilChange}: ICardProps) => {
                         Data:
                         <input
                             type="text" readOnly
-                            value={scheduleCheckup.date.toLocaleDateString('pt-BR')}
+                            value={scheduleCheckup.date?.toLocaleDateString('pt-BR')}
                             className="form-control mt-1 p-2 border border-gray-300 rounded-md text-gray-700"
                         />
                     </label>

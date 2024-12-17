@@ -1,51 +1,26 @@
-import { useEffect, useState } from "react";
-import omit from "lodash/fp/omit";
+import { useState } from "react";
 import classNames from "classnames";
 import TableToolbar from "@rio-cloud/rio-uikit/TableToolbar";
-import type TableViewTogglesViewType from "@rio-cloud/rio-uikit/TableViewToggles";
 import TableSearch from "@rio-cloud/rio-uikit/TableSearch";
 import TableSettingsDialog from "@rio-cloud/rio-uikit/TableSettingsDialog";
 import SortArrows from "@rio-cloud/rio-uikit/SortArrows";
-import { naturalSortByProperty } from "@rio-cloud/rio-uikit/SortUtils";
-import Tooltip from "@rio-cloud/rio-uikit/Tooltip";
-import OverlayTrigger from "@rio-cloud/rio-uikit/OverlayTrigger";
-import Button from "@rio-cloud/rio-uikit/Button";
-import Dialog from "@rio-cloud/rio-uikit/Dialog";
-import "./styles.scss";
 import VehicleAlerts from "../vehicleAlerts";
 import PeriodicReviews from "../periodicReviews";
 import Inspections from "../inspections";
 import ScheduleModal from "../scheduleModal";
-import "./styles.scss";
-import axios from "axios";
-import ENDPOINTS from "../../services/endpoints";
 import { Asset } from "../../models/fleetManager/asset";
-import CheckupInfo from "./components/checkupInfo";
 import {
   bigNumberAssetFilter,
   IAssetFilter,
 } from "../../services/fleetManager/maintenanceTableService";
 
-const defaultColumnOrder = [
-  "agendamento",
-  "veiculo",
-  "chassi",
-  "odometro",
-  "horimetro",
-];
+import "./styles.scss";
+import CheckupInfo from "./components/checkupInfo";
 
 const disabledColumns = ["vin"];
 
 type ColumnLabel = {
   [key: string]: string;
-};
-
-const columnLabels: ColumnLabel = {
-  agendamento: "Agendamento",
-  veiculo: "Veículo",
-  chassi: "Chassi",
-  odometro: "Odômetro",
-  horimetro: "Horímetro",
 };
 
 type ColumnDetails = {
@@ -56,7 +31,23 @@ type ColumnDetailsMap = {
   [key: string]: ColumnDetails;
 };
 
-const demoColumnsDetails: ColumnDetailsMap = {
+const defaultColumnOrder = [
+  "agendamento",
+  "veiculo",
+  "chassi",
+  "odometro",
+  "horimetro",
+];
+
+const defaultColumnLabels: ColumnLabel = {
+  agendamento: "Agendamento",
+  veiculo: "Veículo",
+  chassi: "Chassi",
+  odometro: "Odômetro",
+  horimetro: "Horímetro",
+};
+
+const defaultColumnsDetails: ColumnDetailsMap = {
   agendamento: {
     width: 60,
     defaultWidth: 60,
@@ -84,19 +75,6 @@ const demoColumnsDetails: ColumnDetailsMap = {
   },
 };
 
-type Vehicle = {
-  id: string;
-  agendamento: boolean;
-  veiculo: React.ReactNode;
-  chassi: React.ReactNode;
-  odometro: string;
-  horimetro: string;
-};
-
-export type TableCommonDemoProps = {
-  viewType: typeof TableViewTogglesViewType;
-};
-
 const secondTableColumnOrder = [
   "acoes",
   "revisoes",
@@ -109,6 +87,19 @@ const secondTableColumnOrder = [
   "ultimaRevisao",
   "proximaRevisao",
 ];
+
+const secondTableColumnLabels: ColumnLabel = {
+  acoes: "Campanhas de Campo",
+  revisoes: "Revisões Periódicas",
+  score: "Vehicle score",
+  grupoManutencao: "Grupo Manutencao",
+  statusGarantia: "Status Garantia",
+  rio: "RIO",
+  status: "Status",
+  volksTotal: "Volks Total",
+  ultimaRevisao: "Última Revisão",
+  proximaRevisao: "Próxima Revisão",
+};
 
 const secondTableColumnsDetails: ColumnDetailsMap = {
   acoes: {
@@ -163,33 +154,6 @@ const secondTableColumnsDetails: ColumnDetailsMap = {
   },
 };
 
-const secondTableColumnLabels: ColumnLabel = {
-  acoes: "Campanhas de Campo",
-  revisoes: "Revisões Periódicas",
-  score: "Vehicle score",
-  grupoManutencao: "Grupo Manutencao",
-  statusGarantia: "Status Garantia",
-  rio: "RIO",
-  status: "Status",
-  volksTotal: "Volks Total",
-  ultimaRevisao: "Última Revisão",
-  proximaRevisao: "Próxima Revisão",
-};
-
-type Product = {
-  id: string;
-  acoes: string;
-  revisoes: string;
-  score: number;
-  grupoManutencao: string;
-  statusGarantia: string;
-  rio: string;
-  status: string;
-  volksTotal: string;
-  ultimaRevisao: [{ value: string; status: string }];
-  proximaRevisao: string;
-};
-
 interface ITableCommonDemoProps {
   assets: Asset[];
   assetFilter: IAssetFilter;
@@ -197,11 +161,11 @@ interface ITableCommonDemoProps {
 
 const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
   const [searchValue, setSearchValue] = useState("");
-  const [sortBy] = useState<keyof Vehicle>("veiculo");
+  const [sortBy] = useState</*keyof Vehicle*/string>("veiculo");
   const [showTableSettingsDialog, setShowTableSettingsDialog] = useState(false);
   const [columnOrder, setColumnOrder] = useState<string[]>(defaultColumnOrder);
   const [hiddenColumns, setHiddenColumns] = useState<string[]>([]);
-  const [columnsDetails, setColumnsDetails] = useState(demoColumnsDetails);
+  const [columnsDetails, setColumnsDetails] = useState(defaultColumnsDetails);
   const [secondTableColumns, setSecondTableColumns] = useState(
     secondTableColumnsDetails
   );
@@ -209,65 +173,10 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
   const [sidebarContent, setSidebarContent] = useState<string | null>(null);
   const [showScheduleModal, setShowScheduleModal] = useState(false);
   const [showManualModal, setShowManualModal] = useState(false);
-  const [showRevisionModal, setShowRevisionModal] = useState(false);
-  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
-  const [secondTableList, setSecondTableList] = useState<Product[]>([]);
-
-  const fetchMaintenance = async (assetIds: string, groupIds: string) => {
-    try {
-      const response = await axios.get(
-        ENDPOINTS.MAINTENANCE.MAINTENANCE(assetIds, groupIds),
-        {
-          headers: {
-            "assets-token":
-              process.env.ASSETS_TOKEN ||
-              "eyJraWQiOiJjMDNmNDMwMy05OTk4LTRkYmItYjgxNC03OGI0MmIwNmE0NDkiLCJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJwcm9kLXJpby11c2VyczpkNjI0MzAwMC1jNWY2LTRmMWEtYjIxOC0yMDk1MjUyZmFmZjEiLCJhenAiOiI5MjRkNDk5ZS01M2E1LTQyYmQtOTBhNy03NDY0YjBlYWQxMWYiLCJzY29wZSI6ImFzc2V0LWFkbWluaXN0cmF0aW9uLnJlYWQgYXNzZXQtaGlzdG9yeS5yZWFkIHVzZXItbWFuYWdlbWVudC5yZWFkIGZlYXR1cmV2b3Rpbmcud3JpdGUgb3BlbmlkIGRyaXZlcnMucmVhZCBwb2lzLnJlYWQgcHJvZmlsZSBtYXAucmVhZCBkcml2aW5nLXRpbWUucmVhZCBmbGVldGFkbWluLnJlYWQgbGl2ZW1vbml0b3IucmVhZCBwaG9uZSBtYXJrZXRwbGFjZS5yZWFkIHRhZ3MucmVhZCBlbWFpbCBnZW9mZW5jZS5yZWFkIiwiaXNzIjoiaHR0cHM6Ly9hdXRoLmlhbS5yaW8uY2xvdWQiLCJleHAiOjE3MzQwMzMyNzQsImlhdCI6MTczNDAyOTY3NCwianRpIjoiMjZhYjFkZDEtMDJiOC00YzA0LTlkOWMtZDlhOTNkOGY5ZWY3IiwiY2xpZW50X2lkIjoiOTI0ZDQ5OWUtNTNhNS00MmJkLTkwYTctNzQ2NGIwZWFkMTFmIiwiYWNjb3VudCI6ImVkY2EwOGFiLTg5NzktNDQxZi04YjE2LTE2NjgyZTE4ODAxOSIsInRlbmFudCI6InJpby1icmF6aWwudGVzdCJ9.VoSziSDg__WYxGMy4bt5sATqkuUNx8_HZ7xsTqhj4OyeX2KBxIOYLqUFct_TOwQ6jtDnatNymBfisWf6zKQ9zk-mnMzmAKBtC35zSqYfagKu875mTg1O8OWg8oVs_T1jAXCdxre4OwA40glBIaDOUPTqRa-dm60GqPHHGg6U8ToS-yCjcbNIVbhLlLEpE_wpzEt2lXFl6gfLaA-Jk76nEIJW9BfVYbz4ftQ18YtgzAHoP72tfGpv86GPlcozjVunaxuGXYyfFR6qDJIsapkv5JDZOUrtsggX81-NVQ3THvmhlMjNQoTGnXsNA_aZ8JLEZRk-9To0ToeFPut2XlCNG05OPWnQqEbkjCC208ZaWp-lP32jOsRGdk-KqVz8oafi5DQL3v9VCZjtoBzKMc_Mx6KLg7Q6MvDeA-hEYbHl4HHLpJ2mJZ91ssTQS88hVKP2F51Q5hrwy5XFWSXTqWcyD35iAQzoX3pjkiXd3tFX8i5SUYZNBK1uCWfCF-P9IMdgcIKeEqbZQpnPTKQA3PGV5VV3VZK8Gq14mBJuoyOjC6hQddR-L6Evyk6vNfW2BvZnNZTiZOQuQnWgLC5rnAz06Mz87O43B5d7vd4oheZklunUxbW-_-mV0K89H4R6wfoXM5UMBR0JIFD-Eollaj6bOtqjNVGZ9s-EUMUespv1skw",
-          },
-        }
-      );
-
-      const vehiclesData = response.data.list.map((item: any) => ({
-        agendamento: item.agendamento || false,
-        veiculo: item.vehicle.vehicleModel || "N/A",
-        chassi: item.vehicle.chassis || "N/A",
-        odometro: item.vehicle.odometer || "N/A",
-        horimetro: item.vehicle.hourMeter || "N/A",
-      }));
-      setVehicles(vehiclesData);
-
-      const vehiclesDataPlus = response.data.list.map((item: any) => ({
-        acoes: item.autoWorkshopActivitiesAmount || "N/A",
-        revisoes: item.checkup || "N/A",
-        score: item.vehicleScore || "N/A",
-        grupoManutencao: item.vehicle.vehicleGroup || "N/A",
-        statusGarantia: item.warrantyStatus || "N/A",
-        rio: item.vehicle.vehiclePlan || "N/A",
-        status: item.status || "N/A",
-        volksTotal: item.volksTotal || "N/A",
-        ultimaRevisao: item.lastVehicleCheckup || [],
-        proximaRevisao: item.nextVehicleCheckup.schedule.state || [],
-      }));
-      setSecondTableColumns(secondTableColumnsDetails);
-      setSecondTableList(vehiclesDataPlus);
-    } catch (error) {
-      console.error("Erro ao buscar os dados de veículos:", error);
-    } finally {
-    }
-  };
-
-  useEffect(() => {
-    fetchMaintenance(
-      "767666dd-8213-4a9a-b940-e3a23529249f%2C386ca884-e09f-42d9-80f7-2079ed0d5887",
-      "4cd6b78d-f7a7-4889-a4f7-75f657382f71"
-    );
-  }, []);
 
   const [asset, setAsset] = useState<Asset | null>(null);
   const chooseAsset = (assetId: string) => {
     setAsset(assets.find((asset) => asset.id === assetId) || null);
-  };
-  const getAsset = (assetId: string): Asset | undefined => {
-    return assets.find((asset) => asset.id === assetId);
   };
 
   const showSidebar = (content: string, assetId?: string) => {
@@ -334,10 +243,7 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
     return null;
   };
 
-  const handleToggleTableSettingsDialog = () =>
-    setShowTableSettingsDialog(!showTableSettingsDialog);
-  const handleSearchValueChange = (newSearchValue: string) =>
-    setSearchValue(newSearchValue);
+  const handleSearchValueChange = (newSearchValue: string) => setSearchValue(newSearchValue);
 
   const handleColumnChange = (
     newColumnOrder: string[],
@@ -398,30 +304,6 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
 
   const columns = columnOrder.filter((name) => !hiddenColumns.includes(name));
 
-  const withoutHidden = omit(hiddenColumns);
-  const filteredRows = vehicles.map((vehicle) => ({
-    ...withoutHidden(vehicle),
-  })) as Vehicle[];
-
-  const searchResult = !searchValue
-    ? filteredRows
-    : filteredRows.filter((row: Partial<Vehicle>) =>
-        columns.some((col) => {
-          const value = row[col as keyof Vehicle];
-          if (value == null) {
-            return false;
-          }
-          row[col as keyof Vehicle]
-            ?.toString()
-            .toLowerCase()
-            .includes(searchValue.toLowerCase());
-        })
-      );
-
-  const rows = sortBy
-    ? naturalSortByProperty(searchResult, sortBy as keyof Vehicle)
-    : searchResult;
-
   const tableClassNames = classNames(
     "table",
     "table-layout-fixed",
@@ -454,7 +336,7 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
               defaultHiddenColumns={[]}
               columnOrder={columnOrder}
               hiddenColumns={hiddenColumns}
-              columnLabels={columnLabels}
+              columnLabels={defaultColumnLabels}
               disabledColumns={disabledColumns}
               closeButtonText="Fechar"
               resetButtonText="Restaurar padrão"
@@ -488,67 +370,73 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                 {columns.map((column) =>
                   renderTableHead(
                     column,
-                    columnLabels[column],
+                    defaultColumnLabels[column],
                     sortBy as string
                   )
                 )}
               </tr>
             </thead>
             <tbody>
-              {rows.map((row: Vehicle, rowIndex: number) => (
-                <tr key={rowIndex}>
-                  {columns.map((col, colIndex) => (
-                    <td
-                      key={`${col}-${rowIndex}-${colIndex}`}
-                      data-field={columnLabels[col]}
-                    >
-                      {col === "agendamento" ? (
-                        row.agendamento ? (
+              {assets
+                .filter((item: Asset) => bigNumberAssetFilter(assetFilter, item))
+                .filter((item: Asset) => searchValue === "" || item.model.toLowerCase().includes(searchValue.toLowerCase()))
+                .map((asset: Asset, assetIndex: number) => (
+                  <tr key={assetIndex}>
+                    {columns.map((col, colIndex) => (
+                      <td
+                        key={`${col}-${assetIndex}-${colIndex}`}
+                        data-field={defaultColumnLabels[col]}
+                      >
+                        {col === "agendamento" ? (
+                        asset.nextCheckups[0]?.date ? (
                           <>
-                            <button
-                              type="button"
-                              onClick={() => setShowScheduleModal(true)}
-                            >
-                              <span className="rioglyph rioglyph-calendar active" />
-                            </button>
+                          <button
+                            type="button"
+                            onClick={() => setShowScheduleModal(true)}
+                          >
+                            <span className="rioglyph rioglyph-calendar active" />
+                          </button>
                           </>
                         ) : (
                           <span className="rioglyph rioglyph-calendar" />
-                        )
-                      ) : col === "veiculo" ? (
-                        row.veiculo ? (
+                        )) : col === "veiculo" ? (
+                        asset.model ? (
                           <div className="warning-vehicle">
-                            {row.veiculo}
-                            <button
+                            {asset.model}
+                            {/* TODO: Alerta do veículo */}
+                            {/* <button
                               type="button"
                               className="btn btn-secondary btn-action text-size-h6"
                               onClick={() =>
-                                handleItemClick("warning-vehicle", row.id)
+                              handleItemClick("warning-vehicle", asset.id)
                               }
                             >
                               <span
-                                className="rioglyph rioglyph-warning-sign"
-                                aria-hidden="true"
+                              className="rioglyph rioglyph-warning-sign"
+                              aria-hidden="true"
                               ></span>
-                            </button>
+                            </button> */}
                           </div>
-                        ) : (
-                          <span className="rioglyph rioglyph-calendar" />
-                        )
-                      ) : col === "chassi" ? (
+                        ) : null
+                        ) : col === "chassi" ? (
                         <button
                           type="button"
                           onClick={() => setShowManualModal(true)}
                         >
-                          <span className="chassi-info">{row.chassi}</span>
+                          <span className="chassi-info">{asset.chassis}</span>
                         </button>
-                      ) : (
-                        row[col as keyof Vehicle]
-                      )}
-                    </td>
-                  ))}
-                </tr>
-              ))}
+                        ) : col === "odometro" ? (
+                          (asset.odometer ?? 0).toLocaleString("pt-BR") + " KM"
+                        ) : col === "horimetro" ? (
+                          (asset.hourmeter ?? 0).toLocaleString("pt-BR")
+                        ) : (
+                          asset[col as keyof Asset] as React.ReactNode
+                        )}
+                      </td>
+                    ))}
+                  </tr>
+                ))
+              }
             </tbody>
           </table>
         </div>
@@ -572,29 +460,31 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
               </tr>
             </thead>
             <tbody>
-              {secondTableList.map((item, index) => (
-                <tr key={index}>
-                  {secondTableColumnOrder.map((col) => (
-                    <td key={col}>
-                      {(() => {
-                        if (col === "acoes") {
-                          return (
-                            item?.acoes && (
-                              <div
-                                className="acoes-oficina cursor-pointer"
-                                onClick={() =>
-                                  handleItemClick("acoes-oficina", item.id)
-                                }
-                              >
-                                <span className="rioglyph rioglyph-calendar-today" />
-                                <span className="alert-info">3</span>
-                              </div>
-                            )
-                          );
-                        }
-                        if (col === "revisoes") {
-                          return (
-                            item.revisoes && (
+              {assets
+                .filter((item: Asset) => bigNumberAssetFilter(assetFilter, item))
+                .filter((item: Asset) => searchValue === "" || item.model.toLowerCase().includes(searchValue.toLowerCase()))
+                .map((asset: Asset, assetIndex: number) => (
+                  <tr key={assetIndex}>
+                    {secondTableColumnOrder.map((col) => (
+                      <td key={col}>
+                        {(() => {
+                          if (col === "acoes") {
+                            return (
+                              asset?.checkupActions && (
+                                <div
+                                  className="acoes-oficina cursor-pointer"
+                                  onClick={() =>
+                                    handleItemClick("acoes-oficina", asset.id)
+                                  }
+                                >
+                                  <span className="rioglyph rioglyph-calendar-today" />
+                                  <span className="alert-info">{asset?.checkupActions}</span>
+                                </div>
+                              )
+                            );
+                          }
+                          if (col === "revisoes") {
+                            return (
                               <div className="revisoes-periodicas">
                                 <button
                                   type="button"
@@ -602,7 +492,7 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                                   onClick={() =>
                                     handleItemClick(
                                       "revisoes-periodicas",
-                                      item.id
+                                      asset.id
                                     )
                                   }
                                 >
@@ -612,71 +502,69 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                                   ></span>
                                 </button>
                               </div>
-                            )
-                          );
-                        }
+                            );
+                          }
 
-                        if (col === "score") {
-                          return (
-                            <div className="text-center">{item.score}</div>
-                          );
-                        }
+                          if (col === "score") {
+                            return (
+                              <div className="text-center">{asset.score}</div>
+                            );
+                          }
 
-                        if (col === "grupoManutencao") {
-                          return (
-                            <div className="text-center">
-                              {item.grupoManutencao}
-                            </div>
-                          );
-                        }
+                          if (col === "grupoManutencao") {
+                            return (
+                              <div className="text-center">
+                                {asset.groupName}
+                              </div>
+                            );
+                          }
 
-                        if (col === "status") {
-                          return (
-                            <div className="">
-                              <span
-                                className={
-                                  item.status === "Online"
-                                    ? "rioglyph rioglyph-wifi text-color-status-available padding-right-5"
-                                    : item.status === "Offline"
-                                    ? "rioglyph rioglyph-wifi-off padding-right-5"
-                                    : undefined
-                                }
-                              ></span>
-                              {item.status}
-                            </div>
-                          );
-                        }
+                          if (col === "status") {
+                            return (
+                              <div className="">
+                                <span
+                                  className={
+                                    asset.status === "Online"
+                                      ? "rioglyph rioglyph-wifi text-color-status-available padding-right-5"
+                                      : asset.status === "Offline"
+                                      ? "rioglyph rioglyph-wifi-off padding-right-5"
+                                      : undefined
+                                  }
+                                ></span>
+                                {asset.status}
+                              </div>
+                            );
+                          }
 
-                        if (col === "statusGarantia") {
-                          return (
-                            <div className="status-garantia">
-                              <span
-                                className={
-                                  item.statusGarantia === "Em Garantia"
-                                    ? "text-color-garantia"
-                                    : "text-color-expirada"
-                                }
-                              >
-                                {item.statusGarantia}
-                              </span>
-                            </div>
-                          );
-                        }
+                          if (col === "statusGarantia") {
+                            return (
+                              <div className="status-garantia">
+                                <span
+                                  className={
+                                    asset.warrantyStatus === "Em Garantia"
+                                      ? "text-color-garantia"
+                                      : "text-color-expirada"
+                                  }
+                                >
+                                  {asset.warrantyStatus}
+                                </span>
+                              </div>
+                            );
+                          }
 
-                        if (col === "ultimaRevisao") {
-                          return (
-                            <div className="ultima-revisao">
-                              {item.ultimaRevisao &&
-                                item.ultimaRevisao.map((rev, index) => (
-                                  <div
+                          if (col === "ultimaRevisao") {
+                            return (
+                              <div className="ultima-revisao">
+                                {asset.lastCheckup &&
+                                  <div 
                                     className="display-flex flex-column"
-                                    key={index}
+                                    key={assetIndex}
                                   >
                                     <span className="flex items-center justify-between">
-                                      {rev.value}
+                                      {asset.lastCheckup.checkup.name}
                                       <span
                                         className={
-                                          rev.status === "Realizada"
+                                          asset.lastCheckup.status === "Realizada"
                                             ? "rioglyph-ok-circle text-color-status-available"
                                             : ""
                                         }
@@ -684,98 +572,57 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                                     </span>
                                     <span
                                       className={
-                                        rev.status === "Realizada"
+                                        asset.lastCheckup.status === "Realizada"
                                           ? "text-color-info"
                                           : "text-color-secondary"
                                       }
                                     >
-                                      {rev.status}
+                                      {asset.lastCheckup.status}
                                     </span>
                                   </div>
-                                ))}
-                            </div>
-                          );
-                        }
-                        if (col === "proximaRevisao") {
-                          return (
-                            <div className="proxima-revisao">
-                              {item.proximaRevisao && (
-                                <div
-                                  className="display-flex flex-column"
-                                  key={index}
-                                >
-                                  <div className="flex items-center justify-between">
-                                    <span>{item.proximaRevisao}</span>
-                                    <OverlayTrigger
-                                      key={crypto.randomUUID()}
-                                      trigger="click"
-                                      placement="left"
-                                      overlay={
-                                        <Tooltip id="tooltip" allowOnTouch>
-                                          <div className="tooltip-card flex flex-column padding-10 gap-6">
-                                            <h3 className="flex flex-column text-size-18 font-bold items-start text-left">
-                                              Revisão de assentamento
-                                              <span className="text-size-12 font-normal">
-                                                Dia 18/10/2024 ou 5.000 KM
-                                              </span>
-                                            </h3>
-                                            <ul className="text-left">
-                                              <li>Códigos de falha</li>
-                                              <li>
-                                                Óleo do motor (nível e
-                                                vazamentos)
-                                              </li>
-                                              <li>
-                                                Braçadeiras de exaustão do turbo
-                                                compressor
-                                              </li>
-                                              <li>
-                                                Grampos e suportes das molas
-                                                (inclusive 3º eixo)
-                                              </li>
-                                            </ul>
-                                            <button
-                                              className="btn btn-primary"
-                                              onClick={() =>
-                                                setShowRevisionModal(true)
-                                              }
-                                            >
-                                              <span>Ver lista completa</span>
-                                            </button>
-                                          </div>
-                                        </Tooltip>
+                                }
+                              </div>
+                            );
+                          }
+                          if (col === "proximaRevisao") {
+                            return (
+                              <div className="proxima-revisao">
+                                {asset.nextCheckup && (
+                                  <div
+                                    className="display-flex flex-column"
+                                    key={assetIndex}
+                                  >
+                                    <div className="flex items-center justify-between">
+                                      <span>{asset.nextCheckup.checkup.name}</span>
+                                      <CheckupInfo asset={asset} />
+                                    </div>
+                                    <span
+                                      className={
+                                        asset.nextCheckup.status ===
+                                        "Disponível para agendar"
+                                          ? "text-color-success cursor-pointer"
+                                          : "text-color-black"
+                                      }
+                                      onClick={
+                                        asset.nextCheckup.status ===
+                                        "Disponível para agendar"
+                                          ? () => setShowScheduleModal(true)
+                                          : undefined
                                       }
                                     >
-                                      <span className="cursor-pointer rioglyph rioglyph-exclamation text-size-12 text-color-white icon-revision"></span>
-                                    </OverlayTrigger>
+                                      {asset.nextCheckup.status}
+                                    </span>
                                   </div>
-                                  <span
-                                    className={
-                                      item.proximaRevisao ===
-                                      "Disponível para agendar"
-                                        ? "text-color-success cursor-pointer"
-                                        : "text-color-black"
-                                    }
-                                    onClick={
-                                      item.proximaRevisao ===
-                                      "Disponível para agendar"
-                                        ? () => setShowScheduleModal(true)
-                                        : undefined
-                                    }
-                                  >
-                                    {item.proximaRevisao}
-                                  </span>
-                                </div>
-                              )}
-                            </div>
-                          );
-                        }
-                        return item[col as keyof Product] as React.ReactNode;
-                      })()}
-                    </td>
-                  ))}
-                </tr>
-              ))}
+                                )}
+                              </div>
+                            );
+                          }
+                          return (asset as any)[col] as React.ReactNode;
+                        })()}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
             </tbody>
           </table>
         </div>

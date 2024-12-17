@@ -3,7 +3,7 @@ import { CheckupService, ScheduleCheckup } from "../../models/fleetManager/check
 export const isOverdueCheckup = (scheduleCheckup: ScheduleCheckup): boolean => {
     const today = new Date();
     const checkupDate = scheduleCheckup.date;
-    return !scheduleCheckup.done && checkupDate < today;
+    return !!checkupDate && !scheduleCheckup.done && checkupDate < today;
 }
 
 export const scheduleCheckupsHasOilChange = (scheduleCheckups: ScheduleCheckup[]): boolean => {

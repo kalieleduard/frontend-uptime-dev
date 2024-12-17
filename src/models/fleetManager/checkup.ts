@@ -4,7 +4,7 @@ export interface ScheduleCheckup {
     odometer: number;
     hourmeter: number;
     os: string;
-    date: Date;
+    date?: Date;
     done: boolean;
     status?: string;
     isSigned: boolean;

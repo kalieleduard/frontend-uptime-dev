@@ -10,8 +10,7 @@ class ApiService {
         this.axiosInstance = axios.create({
             baseURL,
             headers: {
-                Authorization: `Bearer ${token}`,
-                'assets-token': token,
+                Authorization: 'Bearer ' + token,
                 'Content-Type': 'application/json',
             },
         });

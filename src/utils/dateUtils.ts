@@ -94,11 +94,6 @@ export const getLastDayOfWeek = (date: Date): Date => {
  *
  * @param {Date} firstDayOfWeek - The date representing the first day of the week.
  * @returns {string[]} An array of strings where each string is in the format "DayName DayNumber".
- *
- * @example
- * const firstDay = new Date('2023-10-01');
- * const weekDays = getWeekDaysStartingFromDate(firstDay);
- * console.log(weekDays); // ['Dom 1', 'Seg 2', 'Ter 3', 'Qua 4', 'Qui 5', 'Sex 6', 'Sáb 7']
  */
 export const getStringWeekDaysStartingFromDate = (firstDayOfWeek: Date): string[] => {
 	const daysOfWeek = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];

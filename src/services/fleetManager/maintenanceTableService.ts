@@ -22,13 +22,13 @@ export const maintenanceFilter = (asset: Asset, filter: IMaintenanceFilter): boo
     const checkup = asset.nextCheckups[0]?.checkup;
 
     if (filter.toSchedule) 
-        filterResult = filterResult && !checkupScheduleInfo?.date;
+        filterResult = filterResult && ((checkupScheduleInfo?.date == null) && checkup?.odometer > asset.odometer);
     
     if (filter.overdue) 
-        filterResult = filterResult && (!checkupScheduleInfo?.date && checkup?.odometer < asset.odometer);
+        filterResult = filterResult && ((checkupScheduleInfo?.date == null) && checkup?.odometer < asset.odometer);
         
     if (filter.scheduled)
-        filterResult = filterResult && (checkupScheduleInfo?.date && checkupScheduleInfo?.status !== "Em manutenção");
+        filterResult = filterResult && ((checkupScheduleInfo?.date != null) && checkupScheduleInfo?.status !== "Em manutenção");
         
     if (filter.inProgress)
         filterResult = filterResult && (checkupScheduleInfo?.status === "Em manutenção");

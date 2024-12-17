@@ -1,22 +1,14 @@
-import { AssetDto } from "../../dtos/fleetManager/assetDto";
-import { Asset } from "../../models/fleetManager/asset";
+import { AssetSummaryDto } from "../../dtos/fleetManager/assetDto";
+import { AssetSummary } from "../../models/fleetManager/asset";
 import ApiService from "../../services/api";
 
-export const fetchAssets = async (
-    ids?: string[], 
-    groupIds?: string[]
-): Promise<Asset[]> => {
+export const fetchAssets = async (accountId: string): Promise<AssetSummary[]> => {
     const apiService = new ApiService();
     
     try {
-        const query: string[] = [
-            ids ? `assetIds=${ids.join(',')}` : '',
-            groupIds ? `groupIds=${groupIds.join(',')}` : ''
-        ].filter(Boolean);
-        
-        const response = await apiService.get<any>(`/maintenance?${query.join('&')}`);
+        const response = await apiService.get<any>(`/assets?account_id=${accountId}`);
         if (response.status === 200) {
-            return response.data.list.map(AssetDto);
+            return response.data.map(AssetSummaryDto);
         } else return [];
     } catch (error) {
         console.error(error);

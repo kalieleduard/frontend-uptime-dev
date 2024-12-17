@@ -25,7 +25,7 @@ const CheckupInfo = ({ asset }: ICheckupInfoProps) => {
                             <h3 className="flex flex-column text-size-18 font-bold items-start text-left">
                                 Revisão {asset.nextCheckups[0].checkup.name}
                                 <span className="text-size-12 font-normal">
-                                    {asset.nextCheckups[0].date.toLocaleDateString('pt-BR')} ou {asset.nextCheckups[0].checkup.odometer} KM
+                                    {asset.nextCheckups[0]?.date?.toLocaleDateString('pt-BR')} ou {asset.nextCheckups[0]?.checkup.odometer} KM
                                 </span>
                             </h3>
                             <ul className="text-left">
