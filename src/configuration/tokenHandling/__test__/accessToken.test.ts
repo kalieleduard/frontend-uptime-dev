@@ -24,7 +24,7 @@ describe('features/tokenHandling/accessToken', () => {
             },
         }) as Window;
 
-    describe('the access token extraction from the window.location', () => {
+    describe('the access token extraction from the window?.location', () => {
         const extract = extractAccessTokenFromWindowLocation;
 
         it('should be OK when no window is present', () => {

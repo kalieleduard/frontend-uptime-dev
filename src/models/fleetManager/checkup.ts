@@ -4,7 +4,7 @@ export interface ScheduleCheckup {
     odometer: number;
     hourmeter: number;
     os: string;
-    date: Date;
+    date?: Date;
     done: boolean;
     status?: string;
     isSigned: boolean;
@@ -16,10 +16,5 @@ export interface Checkup {
     description: string;
     odometer: number;
     hourmeter: number | null;
-    services: CheckupService[];
-}
-
-export interface CheckupService {
-    description: string;
-    isOilChange: boolean;
+    services: string[];
 }

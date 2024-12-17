@@ -19,7 +19,7 @@ test.describe('App basic functionality', () => {
 
     test('rendering the menu', async ({ appPage }) => {
         await appPage.open();
-        await expect(appPage.locationMenu).toBeVisible();
+        await expect(appPage?.locationMenu).toBeVisible();
     });
 
     test('rendering the service info', async ({ appPage, page }) => {

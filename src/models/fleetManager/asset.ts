@@ -3,14 +3,36 @@ import { ScheduleCheckup } from "./checkup";
 export interface Asset {
     id: string;
     model: string;
+    chassis: string;
     odometer: number;
+    hourmeter: number;
     plans: AssetPlan[];
     volksTotalPlan?: string;
     madeCheckups: ScheduleCheckup[];
+    madeOilChangeCheckups?: ScheduleCheckup[];
+    lastCheckup?: ScheduleCheckup;
     nextCheckups: ScheduleCheckup[];
+    nextOilChangeCheckups?: ScheduleCheckup[];
+    nextCheckup?: ScheduleCheckup;
+    checkupActions?: number;
+    score?: number;
+    groupName?: string;
+    warrantyStatus?: string;
+    status?: string;
 }
 
 export interface AssetPlan {
     id: string;
     name: string;
+}
+
+export interface AssetGroup {
+    id: string;
+    name: string;
+}
+
+export interface AssetSummary {
+    id: string;
+    name: string;
+    groupIds: string[];
 }

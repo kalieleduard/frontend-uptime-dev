@@ -1,8 +1,10 @@
-import { useState } from "react";
-import Dialog from "@rio-cloud/rio-uikit/Dialog";
-import Button from "@rio-cloud/rio-uikit/Button";
+import { useEffect, useState } from "react";
 import "./styles.scss";
-import ScheduleDetails from "../scheduleDetails";
+import { Loading } from "../../utils/loading";
+import { Scheduling } from "../../models/dealership/schedule";
+import { fetchSchedule } from "../../api/fleetManager/fetchSchedule";
+import Card from "./card";
+import SchedulingDetailDialog from "./dialogs/SchedulingDetailDialog";
 
 interface IICalendarProps {
   closeSidebar: () => void;
@@ -11,30 +13,37 @@ interface IICalendarProps {
 const Calendar = ({ closeSidebar }: IICalendarProps) => {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [showDialog, setShowDialog] = useState(false);
+  const [schedulingChoosed, setSchedulingChoosed] = useState<Scheduling | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [monthSchedule, setMonthSchedule] = useState<Scheduling[]>([]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      const month = currentDate.getMonth() + 1;
+      const year = currentDate.getFullYear();
+      const schedules = await fetchSchedule(month, year);
+      setMonthSchedule(schedules);
+    }
+    
+    fetchData();
+    setLoading(false);
+  }, []);
 
   const daysOfWeek = ["S", "T", "Q", "Q", "S", "S", "D"];
-  const monthNames = [
-    "Jan",
-    "Fev",
-    "Mar",
-    "Abr",
-    "Mai",
-    "Jun",
-    "Jul",
-    "Ago",
-    "Set",
-    "Out",
-    "Nov",
-    "Dez",
-  ];
+  const monthNames = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
 
-  const changeMonth = (direction: any) => {
+  const changeMonth = async (direction: any) => {
     const newDate = new Date(
       currentDate.getFullYear(),
       currentDate.getMonth() + direction,
       1
     );
     setCurrentDate(newDate);
+    setLoading(true);
+    const schedules = await fetchSchedule(newDate.getMonth() + 1, newDate.getFullYear());
+    setMonthSchedule(schedules);
+    setLoading(false);
   };
 
   const renderDays = () => {
@@ -51,8 +60,8 @@ const Calendar = ({ closeSidebar }: IICalendarProps) => {
     for (let date = 1; date <= lastDate; date++) {
       const isToday =
         date === currentDate.getDate() &&
-        month === new Date().getMonth() &&
-        year === new Date().getFullYear();
+        month === currentDate.getMonth() &&
+        year === currentDate.getFullYear();
 
       days.push(
         <div
@@ -60,9 +69,9 @@ const Calendar = ({ closeSidebar }: IICalendarProps) => {
           className={`text-size-14 font-weight-normal text-color-map-marker-asset calendar-day ${
             isToday ? "today" : ""
           }`}
-          onClick={() =>
-            console.log(`Data selecionada: ${date}/${month + 1}/${year}`)
-          }
+          onClick={() => {
+            setCurrentDate(new Date(year, month, date));
+          }}
         >
           {date}
         </div>
@@ -125,44 +134,26 @@ const Calendar = ({ closeSidebar }: IICalendarProps) => {
               Agendamento
             </div>
           </h3>
-
-          <div
-            className="alert alert-dismissible alert-info cursor-pointer my-10"
-            onClick={() => setShowDialog(true)}
-          >
-            <div className="display-flex gap-10">
-              <div className="w-full">
-                <div className="alert-header flex justify-between">
-                  <strong className="text-size-16">Revisão preventiva</strong>
-                  <strong className="text-size-16">12:00</strong>
-                </div>
-                <div className="margin-y-5 flex flex-column">
-                  <span>Meteor VW29.530</span>
-                  <span>Chassi: 9536G8241LR021210</span>
-                </div>
-              </div>
-            </div>
-          </div>
+          
+          {loading && <Loading label="Carregando agendamentos..." />}
+          {
+            monthSchedule
+              .filter((scheduling) => scheduling.scheduleTime.getDate() === currentDate.getDate())
+              .map((scheduling, index) => 
+                <Card 
+                  key={index} 
+                  setShowDialog={setShowDialog} 
+                  scheduling={scheduling} 
+                  chooseScheduling={() => setSchedulingChoosed(scheduling)} 
+                />
+            )
+          }
         </div>
       </div>
-      <Dialog
+      <SchedulingDetailDialog
         show={showDialog}
-        title="Detalhes do agendamento"
-        subtitle="Confira abaixo as informações do agendamento:"
-        footer={
-          <Button
-            onClick={handleCloseDialog}
-            className="btn btn-primary"
-            bsSize="lg"
-          >
-            Fechar
-          </Button>
-        }
-        body={<ScheduleDetails />}
         onClose={handleCloseDialog}
-        className="dialog-agendamento"
-        showCloseButton
-        bsSize="lg"
+        scheduling={schedulingChoosed}
       />
     </>
   );

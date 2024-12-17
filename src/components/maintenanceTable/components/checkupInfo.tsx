@@ -11,7 +11,7 @@ interface ICheckupInfoProps {
 const CheckupInfo = ({ asset }: ICheckupInfoProps) => {
     const [checkupDetailDialog, setCheckupDetailDialog] = useState<boolean>(false);
 
-    if(!asset || (asset?.nextCheckups.length === 0)) return null;
+    if(!asset || (asset?.nextCheckups.length === 0) || asset?.nextCheckups[0].checkup.services.length === 0) return null;
 
     return (
         <div>
@@ -25,7 +25,7 @@ const CheckupInfo = ({ asset }: ICheckupInfoProps) => {
                             <h3 className="flex flex-column text-size-18 font-bold items-start text-left">
                                 Revisão {asset.nextCheckups[0].checkup.name}
                                 <span className="text-size-12 font-normal">
-                                    {asset.nextCheckups[0].date.toLocaleDateString('pt-BR')} ou {asset.nextCheckups[0].checkup.odometer} KM
+                                    {asset.nextCheckups[0]?.date?.toLocaleDateString('pt-BR')} ou {asset.nextCheckups[0]?.checkup.odometer} KM
                                 </span>
                             </h3>
                             <ul className="text-left">
@@ -33,9 +33,7 @@ const CheckupInfo = ({ asset }: ICheckupInfoProps) => {
                                     asset.nextCheckups[0].checkup.services
                                         .slice(0, 4)
                                         .map((service, index) => (
-                                            <li key={index}>
-                                                {service.description}
-                                            </li>
+                                            <li key={index}>{service}</li>
                                         ))
                                 }
                             </ul>

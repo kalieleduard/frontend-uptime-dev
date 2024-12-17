@@ -1,4 +1,4 @@
-import { Asset } from "../../models/fleetManager/asset";
+import { Asset, AssetSummary } from "../../models/fleetManager/asset";
 import { AssetPlanDto } from "./assetPlanDto";
 import { ScheduleCheckupDto } from "./scheduleCheckupDto";
 
@@ -6,10 +6,29 @@ export const AssetDto = (data: any): Asset => {
     return {
         id: data.vehicle.assetId,
         model: data.vehicle.vehicleModel,
+        chassis: data.vehicle.chassis,
         odometer: data.vehicle.odometer,
+        hourmeter: data.vehicle.hourmeter,
         plans: data.vehiclePlan.map(AssetPlanDto),
         volksTotalPlan: data.volksTotal,
         madeCheckups: data.madeCheckups.map(ScheduleCheckupDto),
+        madeOilChangeCheckups: data.madeOilCheckups.map(ScheduleCheckupDto),
+        lastCheckup: data.lastVehicleCheckup ? ScheduleCheckupDto(data.lastVehicleCheckup) : undefined,
         nextCheckups: data.nextCheckups.map(ScheduleCheckupDto),
+        nextOilChangeCheckups: data.nextOilCheckups.map(ScheduleCheckupDto),
+        nextCheckup: data.nextCheckups.length > 0 ? ScheduleCheckupDto(data.nextCheckups[0]) : undefined,
+        checkupActions: data.autoWorkshopActivitiesAmount ?? 0,
+        score: data.vehicleScore ?? '-',
+        groupName: data.vehicle.vehicleGroup,
+        warrantyStatus: data.warrantyStatus,
+        status: data.status,
+    };
+}
+
+export const AssetSummaryDto = (data: any): AssetSummary => {
+    return {
+        id: data.id,
+        name: data.name,
+        groupIds: data.groupIds,
     };
 }

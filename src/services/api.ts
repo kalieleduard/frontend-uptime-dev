@@ -1,17 +1,18 @@
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
+import { accessToken } from '../configuration/tokenHandling/accessToken';
+import { AccessToken } from '../configuration/tokenHandling/tokenSlice';
 
 class ApiService {
     private axiosInstance: AxiosInstance;
 
     constructor() {
         const baseURL = 'https://api.latam-uptime-gateway.rio.cloud/v1'
-        const token = localStorage.getItem('token');
+        const token = accessToken.getAccessToken() as AccessToken;
 
         this.axiosInstance = axios.create({
             baseURL,
             headers: {
-                Authorization: `Bearer ${token}`,
-                'assets-token': token,
+                Authorization: 'Bearer ' + token,
                 'Content-Type': 'application/json',
             },
         });

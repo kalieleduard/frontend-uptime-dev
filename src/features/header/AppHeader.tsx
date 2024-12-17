@@ -7,7 +7,7 @@ import IframeResizer from "iframe-resizer-react";
 import { config } from "../../config";
 import ServiceInfo from "./ServiceInfo";
 
-const currentLocation = window.location.hash.replace("#", "/");
+const currentLocation = window?.location.hash.replace("#", "/");
 const navItems = [
   {
     key: "1",

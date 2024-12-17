@@ -6,6 +6,7 @@ import SubnavigationHeader from "../features/header/SubnavigationHeader";
 
 import "./App.css";
 import LeftSidebar from "../features/header/LeftSidebar";
+import React from "react";
 
 interface IHeaderProps {
   children: ReactNode;
@@ -28,10 +29,11 @@ const AppLayout = ({ children }: IHeaderProps) => {
           groupIds={groupIds}
           setGroupIds={setGroupIds}
         />
-        <SubnavigationHeader>{children}</SubnavigationHeader>
-
         <ApplicationLayout.Sidebar className="right" ref={sidebarRef} />
-        <ApplicationLayout.Body></ApplicationLayout.Body>
+        <SubnavigationHeader>{React.cloneElement(
+          children as React.ReactElement, 
+          { assetIds, groupIds }
+        )}</SubnavigationHeader>
       </ApplicationLayout>
     </AppContext.Provider>
   );

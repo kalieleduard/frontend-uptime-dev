@@ -7,8 +7,11 @@ import { isRioPlanFilterDisabled } from "../../services/fleetManager/maintenance
 const RioPlanBigNumbers = ({
     assetFilter,
     setAssetFilter,
-    getDisabledColor
+    getDisabledColor,
+    bigNumberRioPlans,
+    withoutRioPlan,
 }: ICardBigNumberProps) => {
+
     return (
         <StatsWidget className="card">
             <StatsWidget.Header>RIO</StatsWidget.Header>
@@ -21,7 +24,7 @@ const RioPlanBigNumbers = ({
                             )} 
                         cursor-pointer
                         `}
-                    value="05"
+                    value={bigNumberRioPlans?.reduce((acc, plan) => acc += plan.amount, 0)}
                     label="Com RIO"
                     onClick={() =>
                         setAssetFilter({
@@ -39,7 +42,7 @@ const RioPlanBigNumbers = ({
                             )} 
                         cursor-pointer
                         `}
-                    value="02"
+                    value={withoutRioPlan}
                     label="Sem RIO"
                     onClick={() =>
                         setAssetFilter({
@@ -51,59 +54,30 @@ const RioPlanBigNumbers = ({
                 />
             </StatsWidget.Body>
             <StatsWidget.Body>
-                <StatsWidgetNumber
-                    className={`
-                        ${getDisabledColor(
-                                (assetFilter.hasRioPlanFilter === false || assetFilter.planId !== 'premium') && !isRioPlanFilterDisabled(assetFilter.hasRioPlanFilter, assetFilter.planId),
-                                ''
-                            )} 
-                        cursor-pointer
-                        `}
-                    value="03"
-                    label="Premium"
-                    onClick={() =>
-                        assetFilter.hasRioPlanFilter && setAssetFilter({
-                            ...assetFilter,
-                            planId: assetFilter.planId === 'premium' ? undefined : "premium",
-                        })
-                    }
-                />
-                <StatsWidgetSpacer />
-                <StatsWidgetNumber
-                    className={`
-                        ${getDisabledColor(
-                                (assetFilter.hasRioPlanFilter === false || assetFilter.planId !== 'basics') && !isRioPlanFilterDisabled(assetFilter.hasRioPlanFilter, assetFilter.planId),
-                                ''
-                            )} 
-                        cursor-pointer
-                        `}
-                    value="01"
-                    label="Basics"
-                    onClick={() =>
-                        assetFilter.hasRioPlanFilter && setAssetFilter({
-                            ...assetFilter,
-                            planId: assetFilter.planId === 'basics' ? undefined : "basics",
-                        })
-                    }
-                />
-                <StatsWidgetSpacer />
-                <StatsWidgetNumber
-                    className={`
-                        ${getDisabledColor(
-                                (assetFilter.hasRioPlanFilter === false || assetFilter.planId !== 'e-fleet') && !isRioPlanFilterDisabled(assetFilter.hasRioPlanFilter, assetFilter.planId),
-                                ''
-                            )} 
-                        cursor-pointer
-                        `}
-                    value="01"
-                    label="E-fleet"
-                    onClick={() =>
-                        assetFilter.hasRioPlanFilter && setAssetFilter({
-                            ...assetFilter,
-                            planId: assetFilter.planId === 'e-fleet' ? undefined : "e-fleet",
-                        })
-                    }
-                />
+                {
+                    bigNumberRioPlans?.map((rioPlan, index) => (
+                        <>
+                            <StatsWidgetNumber
+                                className={`
+                                    ${getDisabledColor(
+                                            (assetFilter.hasRioPlanFilter === false || assetFilter.planId !== rioPlan.productId) && !isRioPlanFilterDisabled(assetFilter.hasRioPlanFilter, assetFilter.planId),
+                                            ''
+                                        )} 
+                                    cursor-pointer
+                                    `}
+                                value={rioPlan.amount}
+                                label={rioPlan.productName}
+                                onClick={() =>
+                                    assetFilter.hasRioPlanFilter && setAssetFilter({
+                                        ...assetFilter,
+                                        planId: assetFilter.planId === rioPlan.productId ? undefined : rioPlan.productId,
+                                    })
+                                }
+                            />
+                            {index !== (bigNumberRioPlans.length - 1) && <StatsWidgetSpacer />}
+                        </>
+                    ))
+                }
             </StatsWidget.Body>
         </StatsWidget>
     )

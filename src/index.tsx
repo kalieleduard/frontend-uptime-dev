@@ -1,6 +1,6 @@
 import { createRoot } from "react-dom/client";
 import { Provider } from "react-redux";
-import { RouterProvider } from "react-router-dom";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { IntlProvider } from "react-intl";
 
 import { config } from "./config";
@@ -8,10 +8,12 @@ import { main } from "./configuration";
 import { store } from "./configuration/setup/store";
 import { handleLoginRedirect } from "./configuration/login/redirect";
 import { ErrorBoundary } from "./components/ErrorBoundary";
-import { router } from "./routes/Router";
 import { useDisplayMessages, useLocale } from "./configuration/lang/langSlice";
 import { DEFAULT_LOCALE } from "./configuration/lang/lang";
 import ErrorFallback from "./components/ErrorFallback";
+import PreventiveMaintenance from "./pages/fleetManager/preventiveMaintenance";
+
+import "./index.css";
 
 const App = () => {
   const userLocale = useLocale();
@@ -29,7 +31,11 @@ const App = () => {
       messages={displayMessages}
     >
       <ErrorBoundary fallback={<ErrorFallback />}>
-        <RouterProvider router={router} />
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" index element={<PreventiveMaintenance />} />
+          </Routes>
+        </BrowserRouter>
       </ErrorBoundary>
     </IntlProvider>
   );
@@ -53,7 +59,7 @@ if ((isDev && config.enableMockServer) || isProdPreview) {
     .then(() => main(renderApplication));
 }
 
-if (window.location.href.startsWith(config.login.redirectUri as string)) {
+if (window?.location.href.startsWith(config.login.redirectUri as string)) {
   handleLoginRedirect();
 } else if (isProd && !isProdPreview) {
   main(renderApplication);

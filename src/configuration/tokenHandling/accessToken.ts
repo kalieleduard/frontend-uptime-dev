@@ -22,7 +22,7 @@ export const configureStorage = () => {
 };
 
 export const extractAccessTokenFromWindowLocation = (window?: Window) => {
-    if (!window || !window.location || !window.location.href || typeof window.location.href !== 'string') {
+    if (!window || !window?.location || !window?.location.href || typeof window?.location.href !== 'string') {
         return;
     }
 
@@ -33,7 +33,7 @@ export const extractAccessTokenFromWindowLocation = (window?: Window) => {
         return substring;
     };
 
-    window.location.href.replace(/access_token=([^&]+)/u, replacer);
+    window?.location.href.replace(/access_token=([^&]+)/u, replacer);
 
     return token;
 };

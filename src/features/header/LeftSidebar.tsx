@@ -79,10 +79,10 @@ const LeftSidebar = (props: SidebarDemosProps) => {
       >
         <div className="w-full">
           <AssetTreeSidebar
-          // assetIds={}
-          // setAssetIds={props.setAssetIds}
-          // groupIds={props.groupIds}
-          // setGroupIds={props.setGroupIds}
+            assetIds={props.assetIds}
+            setAssetIds={props.setAssetIds}
+            groupIds={props.groupIds}
+            setGroupIds={props.setGroupIds}
           />
         </div>
       </Sidebar>

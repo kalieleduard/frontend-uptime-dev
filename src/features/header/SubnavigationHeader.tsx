@@ -1,4 +1,3 @@
-import { height, margin } from "@mui/system";
 import ApplicationLayout from "@rio-cloud/rio-uikit/ApplicationLayout";
 import ApplicationLayoutBodyNavigation from "@rio-cloud/rio-uikit/ApplicationLayoutBodyNavigation";
 import SubNavigation from "@rio-cloud/rio-uikit/SubNavigation";
@@ -14,7 +13,7 @@ const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
 
   return (
     <ApplicationLayout.Body
-      className="custom-body-style"
+      className="uikitDemo"
       navigation={
         <ApplicationLayoutBodyNavigation className={bodyNavigationClasses}>
           <SubNavigation

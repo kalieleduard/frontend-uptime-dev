@@ -19,6 +19,6 @@ export const handleLoginRedirect = () => {
             filterProtocolClaims: false,
         }).signinSilentCallback();
     } else {
-        window.location.replace(`${window.location.origin}#/redirected`);
+        window?.location.replace(`${window?.location.origin}#/redirected`);
     }
 };

@@ -7,7 +7,8 @@ import StatsWidgetSpacer from "@rio-cloud/rio-uikit/StatsWidgetSpacer";
 const VolksTotalPlanBigNumbers = ({
     assetFilter,
     setAssetFilter,
-    getDisabledColor
+    getDisabledColor,
+    bigNumberVolksTotal
 }: ICardBigNumberProps) => {
     return (
         <StatsWidget className="card">
@@ -21,7 +22,7 @@ const VolksTotalPlanBigNumbers = ({
                         )} 
                         cursor-pointer
                         `}
-                    value="04"
+                    value={bigNumberVolksTotal?.volksTotal}
                     label="Com VolksTotal"
                     onClick={() =>
                         setAssetFilter({
@@ -39,7 +40,7 @@ const VolksTotalPlanBigNumbers = ({
                             )} 
                         cursor-pointer
                         `}
-                    value="05"
+                    value={bigNumberVolksTotal?.withoutVolksTotal}
                     label="Sem VolksTotal"
                     onClick={() =>
                         setAssetFilter({
@@ -54,17 +55,17 @@ const VolksTotalPlanBigNumbers = ({
                 <StatsWidgetNumber
                     className={`
                         ${getDisabledColor(
-                                (assetFilter.hasVolksTotalPlanFilter === false || assetFilter.volksTotalPlan !== 'prev') && !isRioPlanFilterDisabled(assetFilter.hasVolksTotalPlanFilter, assetFilter.volksTotalPlan),
+                                (assetFilter.hasVolksTotalPlanFilter === false || assetFilter.volksTotalPlan !== 'Prev') && !isRioPlanFilterDisabled(assetFilter.hasVolksTotalPlanFilter, assetFilter.volksTotalPlan),
                                 ''
                             )} 
                         cursor-pointer
                         `}
-                    value="02"
+                    value={bigNumberVolksTotal?.prev}
                     label="Prev"
                     onClick={() =>
                         assetFilter.hasVolksTotalPlanFilter && setAssetFilter({
                             ...assetFilter,
-                            volksTotalPlan: assetFilter.volksTotalPlan === 'prev' ? undefined : "prev",
+                            volksTotalPlan: assetFilter.volksTotalPlan === 'Prev' ? undefined : "Prev",
                         })
                     }
                 />
@@ -72,17 +73,17 @@ const VolksTotalPlanBigNumbers = ({
                 <StatsWidgetNumber
                     className={`
                         ${getDisabledColor(
-                                (assetFilter.hasVolksTotalPlanFilter === false || assetFilter.volksTotalPlan !== 'max') && !isRioPlanFilterDisabled(assetFilter.hasVolksTotalPlanFilter, assetFilter.volksTotalPlan),
+                                (assetFilter.hasVolksTotalPlanFilter === false || assetFilter.volksTotalPlan !== 'Max') && !isRioPlanFilterDisabled(assetFilter.hasVolksTotalPlanFilter, assetFilter.volksTotalPlan),
                                 ''
                             )} 
                         cursor-pointer
                         `}
-                    value="01"
+                    value={bigNumberVolksTotal?.max}
                     label="Max"
                     onClick={() =>
                         assetFilter.hasVolksTotalPlanFilter && setAssetFilter({
                             ...assetFilter,
-                            volksTotalPlan: assetFilter.volksTotalPlan === 'max' ? undefined : "max",
+                            volksTotalPlan: assetFilter.volksTotalPlan === 'Max' ? undefined : "Max",
                         })
                     }
                 />
@@ -90,17 +91,17 @@ const VolksTotalPlanBigNumbers = ({
                 <StatsWidgetNumber
                     className={`
                         ${getDisabledColor(
-                                (assetFilter.hasVolksTotalPlanFilter === false || assetFilter.volksTotalPlan !== 'plus') && !isRioPlanFilterDisabled(assetFilter.hasVolksTotalPlanFilter, assetFilter.volksTotalPlan),
+                                (assetFilter.hasVolksTotalPlanFilter === false || assetFilter.volksTotalPlan !== 'Plus') && !isRioPlanFilterDisabled(assetFilter.hasVolksTotalPlanFilter, assetFilter.volksTotalPlan),
                                 ''
                             )} 
                         cursor-pointer
                         `}
-                    value="01"
+                    value={bigNumberVolksTotal?.plus}
                     label="Plus"
                     onClick={() =>
                         assetFilter.hasVolksTotalPlanFilter && setAssetFilter({
                             ...assetFilter,
-                            volksTotalPlan: assetFilter.volksTotalPlan === 'plus' ? undefined : "plus",
+                            volksTotalPlan: assetFilter.volksTotalPlan === 'Plus' ? undefined : "Plus",
                         })
                     }
                 />

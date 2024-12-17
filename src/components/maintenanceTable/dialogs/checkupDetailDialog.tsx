@@ -3,7 +3,7 @@ import Dialog from "@rio-cloud/rio-uikit/Dialog";
 import { Asset } from "../../../models/fleetManager/asset";
 
 interface ICheckupDetailDialogProps {
-    asset: Asset;
+    asset?: Asset;
     showCheckupDetailDialog: boolean;
     setShowCheckupDetailDialog: (show: boolean) => void;
 }
@@ -36,32 +36,28 @@ const CheckupDetailDialog = ({ asset, showCheckupDetailDialog, setShowCheckupDet
                         <ul className="list-disc list-inside space-y-1">
                             {
                                 asset.nextCheckups[0].checkup.services
-                                    .filter((service) => !service.isOilChange)
                                     .map((service, index) => (
-                                        <li key={index}>
-                                            {service.description}
-                                        </li>
+                                        <li key={index}>{service}</li>
                                     ))
                             }
                         </ul>
                     </section>
-
-                    <section className="margin-bottom-20">
-                        <h2 className="text-size-16 font-semibold mb-2">
-                            Revisão de Lubrificação
-                        </h2>
-                        <ul className="list-disc list-inside space-y-1">
-                            {
-                                asset.nextCheckups[0].checkup.services
-                                    .filter((service) => service.isOilChange)
-                                    .map((service, index) => (
-                                        <li key={index}>
-                                            {service.description}
-                                        </li>
-                                    ))
-                            }
-                        </ul>
-                    </section>
+                    
+                    {asset.nextOilChangeCheckups && (asset.nextOilChangeCheckups.length > 0) &&
+                        <section className="margin-bottom-20">
+                            <h2 className="text-size-16 font-semibold mb-2">
+                                Revisão de Lubrificação
+                            </h2>
+                            <ul className="list-disc list-inside space-y-1">
+                                {
+                                    asset.nextOilChangeCheckups?.[0]?.checkup.services
+                                        .map((service, index) => (
+                                            <li key={index}>{service}</li>
+                                        ))
+                                }
+                            </ul>
+                        </section>
+                    }
                 </div>
             }
             onCloseValidation={() => {

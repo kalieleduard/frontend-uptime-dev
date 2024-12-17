@@ -6,19 +6,25 @@ import RioPlanBigNumbers from "./rioPlanBigNumbers";
 import VolksTotalPlanBigNumbers from "./volksTotalPlanBigNumbers";
 
 import "./styles.scss";
+import { BigNumber, BigNumberMaintenance, BigNumberRioPlan, BigNumberVolksTotal } from "../../models/fleetManager/bigNumbers";
 
 interface IBigNumbersProps {
   assetFilter: IAssetFilter;
   setAssetFilter: (e: IAssetFilter) => void;
+  bigNumbers?: BigNumber;
 }
 
 export interface ICardBigNumberProps {
   assetFilter: IAssetFilter;
   setAssetFilter: (e: IAssetFilter) => void;
-  getDisabledColor: (isDisabled: boolean, defaultColor: string) => void
+  getDisabledColor: (isDisabled: boolean, defaultColor: string) => void;
+  bigNumberMaintenance?: BigNumberMaintenance;
+  bigNumberRioPlans?: BigNumberRioPlan[];
+  bigNumberVolksTotal?: BigNumberVolksTotal;
+  withoutRioPlan?: number;
 }
 
-const BigNumbers = ({ assetFilter, setAssetFilter }: IBigNumbersProps) => {
+const BigNumbers = ({ assetFilter, setAssetFilter, bigNumbers }: IBigNumbersProps) => {
   const getDisabledColor = (isDisabled: boolean, defaultColor: string): string => {
     return isDisabled ? "text-color-light" : defaultColor;
   }
@@ -29,18 +35,22 @@ const BigNumbers = ({ assetFilter, setAssetFilter }: IBigNumbersProps) => {
         assetFilter={assetFilter}
         setAssetFilter={setAssetFilter}
         getDisabledColor={getDisabledColor}
+        bigNumberMaintenance={bigNumbers?.maintenance}
       />
       
       <RioPlanBigNumbers
         assetFilter={assetFilter}
         setAssetFilter={setAssetFilter}
         getDisabledColor={getDisabledColor}
-        />
+        bigNumberRioPlans={bigNumbers?.rioPlans}
+        withoutRioPlan={bigNumbers?.withoutRioPlan}
+      />
 
       <VolksTotalPlanBigNumbers 
         assetFilter={assetFilter}
         setAssetFilter={setAssetFilter}
         getDisabledColor={getDisabledColor}
+        bigNumberVolksTotal={bigNumbers?.volksTotal}
       />
     </StatsWidgets>
   </>
