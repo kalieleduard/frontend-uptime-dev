@@ -10,7 +10,6 @@ import AppLayout from "../../layout/AppLayout";
 import MaintenanceView from "../../common/maintenanceView";
 
 const PreventiveMaintenanceContent = (props: any) => {
-
   const [loading, setLoading] = useState<boolean>(true);
 
   const [assets, setAssets] = useState<Asset[]>([]);
@@ -20,53 +19,55 @@ const PreventiveMaintenanceContent = (props: any) => {
       toSchedule: undefined,
       overdue: undefined,
       scheduled: undefined,
-      inProgress: undefined
+      inProgress: undefined,
     },
     hasRioPlanFilter: undefined,
     planId: undefined,
     hasVolksTotalPlanFilter: undefined,
-    volksTotalPlan: undefined
+    volksTotalPlan: undefined,
   });
 
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
-      const [assets, bigNumbers] = await fetchMaintenance(props.assetIds, props.groupIds);
+      const [assets, bigNumbers] = await fetchMaintenance(
+        props.assetIds,
+        props.groupIds
+      );
       setAssets(assets);
       setBigNumbers(bigNumbers);
       setLoading(false);
-    }
+    };
 
     fetchData();
   }, [props.assetIds, props.groupIds]);
 
-  return (
-    loading ?  
-      <Loading label="Carregando..."/> :
-      <div>
-        <BigNumbers 
-          setAssetFilter={setAssetFilter} 
-          assetFilter={assetFilter}
-          bigNumbers={bigNumbers}
-        />
-        <div style={{ marginTop: 50 }}>
-          <TableCommonDemo 
-            assets={assets}
-            assetFilter={assetFilter}
-          />
-        </div>
+  return loading ? (
+    <Loading label="Carregando..." />
+  ) : (
+    <div>
+      <BigNumbers
+        setAssetFilter={setAssetFilter}
+        assetFilter={assetFilter}
+        bigNumbers={bigNumbers}
+      />
+      <div style={{ marginTop: 50 }}>
+        <TableCommonDemo assets={assets} assetFilter={assetFilter} />
       </div>
+    </div>
   );
 };
 
 const PreventiveMaintenance = () => {
-  const maintenance = !!!localStorage.getItem('dev') ? true : false;
+  const maintenance = false; /// !!!localStorage.getItem('dev') ? true : false;
 
-  return maintenance ?
-      <MaintenanceView /> :
-      <AppLayout>
-        <PreventiveMaintenanceContent />
-      </AppLayout>
-}
+  return maintenance ? (
+    <MaintenanceView />
+  ) : (
+    <AppLayout>
+      <PreventiveMaintenanceContent />
+    </AppLayout>
+  );
+};
 
 export default PreventiveMaintenance;
