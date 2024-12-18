@@ -4,7 +4,7 @@ import MaintenanceControlContainer from "./pages/maintenanceControl/MaintenanceC
 import MaintenanceMonitoringContainer from "./pages/maintenanceMonitoring/MaintenanceMonitoringContainer";
 import ScheduleContainer from "./pages/schedule/ScheduleContainer";
 
-const UptimeRoutes = () => (
+const DealershipRoutes = () => (
   <Routes>
     <Route
       path="/"
@@ -22,4 +22,4 @@ const UptimeRoutes = () => (
   </Routes>
 );
 
-export default UptimeRoutes;
+export default DealershipRoutes;

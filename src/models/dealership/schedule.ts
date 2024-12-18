@@ -10,8 +10,8 @@ export interface Scheduling {
 	asset: Asset;
 	driver: Driver;
 	scheduleTime: Date;
-	services: string[];
-	itens: string[];
+	services: CheckupService[];
+	otherServices?: string[];
 	observation: string;
 	consultant: string;
 	dealership: Dealership;
@@ -27,4 +27,9 @@ export interface WeekSchedule {
 	firstWeekDay: Date;
 	lastWeekDay: Date;
 	days: DaySchedule[];
+}
+
+export interface CheckupService {
+	title: string,
+	items: string[],
 }

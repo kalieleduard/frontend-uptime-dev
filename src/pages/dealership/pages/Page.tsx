@@ -1,12 +1,14 @@
-import { ReactNode, useState } from "react";
+import { ReactNode, useRef, useState } from "react";
 import ApplicationLayout from "@rio-cloud/rio-uikit/ApplicationLayout";
 import ApplicationLayoutBodyNavigation from "@rio-cloud/rio-uikit/ApplicationLayoutBodyNavigation";
 import SubNavigation from "@rio-cloud/rio-uikit/SubNavigation";
 import { NavLink } from "react-router-dom";
-// import Header from "../../../templates/Header";
-// import LeftSidebar from "../../../templates/LeftSidebar";
+import { AppContext } from "../../../layout/AppContext";
+import AppHeader from "../../../features/header/AppHeader";
+import LeftSidebar from "../../../features/header/LeftSidebar";
 
 interface ISubnavitationHeaderProps { children: ReactNode }
+
 const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
   const navItems = [
     { key: "dealership/maintenance-control", value: "Controle de manutenções" },
@@ -36,21 +38,32 @@ const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
 };
 
 interface IHeaderProps { children: ReactNode }
+
 const Page = ({ children }: IHeaderProps) => {
+  const sidebarRef = useRef<HTMLDivElement>(null);
   const [assetIds, setAssetIds] = useState<string[]>([]);
   const [groupIds, setGroupIds] = useState<string[]>([]);
 
   return (
-    <ApplicationLayout className="MyServiceLayout bg-lighter height-500">
-      {/* <Header />
-      <LeftSidebar
-        assetIds={assetIds}
-        setAssetIds={setAssetIds}
-        groupIds={groupIds}
-        setGroupIds={setGroupIds}
-      /> */}
-      <SubNavigationHeader>{children}</SubNavigationHeader>
-    </ApplicationLayout>
+    <AppContext.Provider value={{ sidebarRef }}>
+      <ApplicationLayout className="MyServiceLayout bg-lighter height-500">
+        <ApplicationLayout.Header>
+          <AppHeader />
+        </ApplicationLayout.Header>
+        <LeftSidebar
+          assetIds={assetIds}
+          setAssetIds={setAssetIds}
+          groupIds={groupIds}
+          setGroupIds={setGroupIds}
+        />
+        <ApplicationLayout.Sidebar className="right" ref={sidebarRef} />
+        <SubNavigationHeader>{children}</SubNavigationHeader>
+        {/* <SubNavigationHeader>{React.cloneElement(
+          children as React.ReactElement, 
+          { assetIds, groupIds }
+        )}</SubNavigationHeader> */}
+      </ApplicationLayout>
+    </AppContext.Provider>
   );
 };
 

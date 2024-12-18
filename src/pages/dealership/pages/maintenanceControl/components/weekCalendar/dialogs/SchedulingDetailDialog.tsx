@@ -137,40 +137,48 @@ const SchedulingDetailDialog = ({ show, onClose, scheduling }: ISchedulingDetail
                     Itens cobertos na revisão
                 </h5>
                 <div className="p-4 bg-white border">
-                    <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
+                    <div className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
                         {
-                            scheduling?.itens.map((item, index) => (
-                                <li key={index} className="flex justify-between">
-                                    {item}
-                                </li>
+                            scheduling?.services.map((item, index) => (
+                                <div key={index} className='padding-bottom-10'>
+                                    <p className='text-bold'>{item.title}</p>
+                                    {
+                                        item.items.map((subItem, subIndex) => (
+                                            <p key={subIndex} className='padding-left-20'>{subItem}</p>
+                                        ))
+                                    }
+                                </div>
                             ))
                         }
-                    </ul>
+                    </div>
                 </div>
             </div>
 
             <div className="revision-itens">
-                <h5 className="text-size-20 text-bold margin-bottom-10">
-                    Descrição dos serviços
+                <h5 className="text-size-20 text-bold margin-bottom-0">
+                    Descrição dos Serviços Contratados
                 </h5>
+                <div className='text-size-14 margin-bottom-10'>
+                    Espaço para descrever informações importantes sobre “Serviços Contratados”, adicionados no agendamento.
+                </div>
                 <div className="p-4 bg-white border">
-                    <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
-                        {
-                            scheduling?.services.map((desc, index) => (
-                                <li key={index} className="flex justify-between">
-                                    <span>{desc}</span>
-                                    {/* <span>Predic</span> */}
-                                </li>
-                            ))
-                        }
-                    </ul>
+                    {
+                        scheduling?.otherServices?.map((item, index) => (
+                            <div key={index}>
+                                <p>{item}</p>
+                            </div>
+                        ))
+                    }
                 </div>
             </div>
 
             <div className="revision-itens observation">
-                <h5 className="text-size-20 text-bold margin-bottom-10">
+                <h5 className="text-size-20 text-bold margin-bottom-0">
                     Observações
                 </h5>
+                <div className='text-size-14 margin-bottom-10'>
+                    Espaço para relatar problemas na manutenção do seu veículo.
+                </div>
                 <div className="p-4 bg-white border">
                     <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
                         <li className="flex justify-between">

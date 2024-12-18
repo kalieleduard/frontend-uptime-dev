@@ -11,14 +11,13 @@ export const SchedulingDto = (data: any): Scheduling => {
         shortDescription: data.checkup.desc ?? '',
         asset: assetDto(data.vehicleSchedule.vehicle),
         driver: driverDto(data.vehicleSchedule.driver),
-        itens: data.checkup.checkupType.services
-            .map((service:any) => service.items).flat(),
         observation: data.vehicleSchedule.generalObservations,
         consultant: `${data.consultant?.firstName ?? ''} ${data.consultant?.lastName ?? ''}`,
-        dealership: dealershipDto(data.vehicleSchedule.dealerShip),
+        dealership: dealershipDto(data.vehicleSchedule.dealership),
         scheduleTime: new Date(data.schedule.scheduledDate),
         services: data.checkup.checkupType.services
-            .map((service:any) => service.name),
+            .map((service:any) => ({title: service.name, items: service.items})),
+        otherServices: data.vehicleSchedule.otherServices?.services?.map((service:any) => service.name),
         totalPrice: data.vehicleSchedule.otherServices.total,
     };
 }
