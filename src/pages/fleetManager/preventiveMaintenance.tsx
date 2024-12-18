@@ -83,9 +83,11 @@ const PreventiveMaintenanceContent = (props: any) => {
 };
 
 const PreventiveMaintenance = () => {
-  <AppLayout>
-    <PreventiveMaintenanceContent />
-  </AppLayout>;
+  return (
+    <AppLayout>
+      <PreventiveMaintenanceContent />
+    </AppLayout>
+  );
 };
 
 export default PreventiveMaintenance;
