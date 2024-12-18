@@ -83,15 +83,9 @@ const PreventiveMaintenanceContent = (props: any) => {
 };
 
 const PreventiveMaintenance = () => {
-  const maintenance = !!!localStorage.getItem("dev") ? true : false;
-
-  return maintenance ? (
-    <MaintenanceView />
-  ) : (
-    <AppLayout>
-      <PreventiveMaintenanceContent />
-    </AppLayout>
-  );
+  <AppLayout>
+    <PreventiveMaintenanceContent />
+  </AppLayout>;
 };
 
 export default PreventiveMaintenance;
