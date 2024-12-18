@@ -44,22 +44,26 @@ const PreventiveMaintenanceContent = (props: any) => {
     };
 
     const filterAssets = (defaultAssets?: Asset[]) => {
-      if(defaultAssets) {
+      if (defaultAssets) {
         setFilteredAssets(defaultAssets);
         setBigNumbers(BigNumberDto({}, defaultAssets));
       } else {
-        const childFilteredAssets = assets.filter((asset) => 
-          props.assetIds.includes(asset.id) || 
-          props.groupIds.some((group: string) => (asset.groups ?? ['ungruped']).includes(group))
+        const childFilteredAssets = assets.filter(
+          (asset) =>
+            props.assetIds.includes(asset.id) ||
+            props.groupIds.some((group: string) =>
+              (asset.groups ?? ["ungruped"]).includes(group)
+            )
         );
         setFilteredAssets(childFilteredAssets);
         setBigNumbers(BigNumberDto({}, childFilteredAssets));
       }
-    }
-    if(!props.assetIds && !props.groupIds || assets.length === 0) fetchData();
-    else if(props.assetIds.length === 0 && props.groupIds.length === 0) filterAssets(assets);
+    };
+    if ((!props.assetIds && !props.groupIds) || assets.length === 0)
+      fetchData();
+    else if (props.assetIds.length === 0 && props.groupIds.length === 0)
+      filterAssets(assets);
     else filterAssets();
-
   }, [props.assetIds, props.groupIds]);
 
   return loading ? (
@@ -79,7 +83,7 @@ const PreventiveMaintenanceContent = (props: any) => {
 };
 
 const PreventiveMaintenance = () => {
-  const maintenance = false; /// !!!localStorage.getItem('dev') ? true : false;
+  const maintenance = !!!localStorage.getItem("dev") ? true : false;
 
   return maintenance ? (
     <MaintenanceView />
