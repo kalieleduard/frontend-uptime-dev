@@ -1,2 +1,0 @@
-const e={"intl-msg:common-message.error.generic.headline":"Åh snap! Noget gik galt.","intl-msg:common-message.error.generic.message":"Vi kunne ikke indlæse dine data. Prøv igen.","intl-msg:common-message.error.generic.retryOrSupport":"Prøv igen. Hvis fejlen vises gentagne gange, bedes du kontakte RIO Customer Support Team."};export{e as default};
-//# sourceMappingURL=da-DK-CitGgxle.js.map

@@ -1,2 +1,0 @@
-const e={"intl-msg:common-message.error.generic.headline":"Oh snap! Er ging iets mis.","intl-msg:common-message.error.generic.message":"We konden uw gegevens niet laden. Probeer het opnieuw.","intl-msg:common-message.error.generic.retryOrSupport":"Probeer het opnieuw. Als de fout herhaaldelijk verschijnt, neem dan contact op met het RIO Customer Support team."};export{e as default};
-//# sourceMappingURL=nl-NL-CnMVi5gy.js.map

@@ -22,6 +22,7 @@ export interface ICardBigNumberProps {
   bigNumberRioPlans?: BigNumberRioPlan[];
   bigNumberVolksTotal?: BigNumberVolksTotal;
   withoutRioPlan?: number;
+  withRioPlan?: number;
 }
 
 const BigNumbers = ({ assetFilter, setAssetFilter, bigNumbers }: IBigNumbersProps) => {
@@ -44,6 +45,7 @@ const BigNumbers = ({ assetFilter, setAssetFilter, bigNumbers }: IBigNumbersProp
         getDisabledColor={getDisabledColor}
         bigNumberRioPlans={bigNumbers?.rioPlans}
         withoutRioPlan={bigNumbers?.withoutRioPlan}
+        withRioPlan={bigNumbers?.withRioPlan}
       />
 
       <VolksTotalPlanBigNumbers 

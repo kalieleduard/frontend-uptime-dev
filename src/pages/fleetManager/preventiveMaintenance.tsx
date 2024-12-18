@@ -8,11 +8,14 @@ import { BigNumber } from "../../models/fleetManager/bigNumbers";
 import { Loading } from "../../utils/loading";
 import AppLayout from "../../layout/AppLayout";
 import MaintenanceView from "../../common/maintenanceView";
+import { BigNumberDto } from "../../dtos/fleetManager/bigNumberDto";
 
 const PreventiveMaintenanceContent = (props: any) => {
   const [loading, setLoading] = useState<boolean>(true);
 
   const [assets, setAssets] = useState<Asset[]>([]);
+  const [filteredAssets, setFilteredAssets] = useState<Asset[]>([]);
+
   const [bigNumbers, setBigNumbers] = useState<BigNumber>();
   const [assetFilter, setAssetFilter] = useState<IAssetFilter>({
     maintenanceFilters: {
@@ -35,11 +38,25 @@ const PreventiveMaintenanceContent = (props: any) => {
         props.groupIds
       );
       setAssets(assets);
+      setFilteredAssets(assets);
       setBigNumbers(bigNumbers);
       setLoading(false);
     };
 
-    fetchData();
+    const filterAssets = (defaultAssets?: Asset[]) => {
+      if(defaultAssets) {
+        setFilteredAssets(defaultAssets);
+        setBigNumbers(BigNumberDto({}, defaultAssets));
+      } else {
+        const childFilteredAssets = assets.filter((asset) => props.assetIds.includes(asset.id) || props.groupIds.includes(asset.groupName));
+        setFilteredAssets(childFilteredAssets);
+        setBigNumbers(BigNumberDto({}, childFilteredAssets));
+      }
+    }
+    if(!props.assetIds && !props.groupIds || assets.length === 0) fetchData();
+    else if(props.assetIds.length === 0 && props.groupIds.length === 0) filterAssets(assets);
+    else filterAssets();
+
   }, [props.assetIds, props.groupIds]);
 
   return loading ? (
@@ -52,7 +69,7 @@ const PreventiveMaintenanceContent = (props: any) => {
         bigNumbers={bigNumbers}
       />
       <div style={{ marginTop: 50 }}>
-        <TableCommonDemo assets={assets} assetFilter={assetFilter} />
+        <TableCommonDemo assets={filteredAssets} assetFilter={assetFilter} />
       </div>
     </div>
   );

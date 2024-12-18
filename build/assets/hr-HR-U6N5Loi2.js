@@ -1,2 +1,0 @@
-const o={"intl-msg:common-message.error.generic.headline":"Oh, pucketaj! Nešto je pošlo po zlu.","intl-msg:common-message.error.generic.message":"Nismo mogli učitati vaše podatke. Molim vas pokušajte ponovo.","intl-msg:common-message.error.generic.retryOrSupport":"Molim vas pokušajte ponovo. Ako se pogreška više puta pojavi, obratite se timu za korisničku podršku u Riu."};export{o as default};
-//# sourceMappingURL=hr-HR-U6N5Loi2.js.map

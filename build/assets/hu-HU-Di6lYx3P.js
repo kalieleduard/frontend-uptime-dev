@@ -1,2 +1,0 @@
-const e={"intl-msg:common-message.error.generic.headline":"Oh snap! Valami elromlott.","intl-msg:common-message.error.generic.message":"Nem tudtuk betölteni az adatokat. Próbálkozzunk újra.","intl-msg:common-message.error.generic.retryOrSupport":"Próbálkozzunk újra. Ha a hiba ismételten megjelenik, kérjük, forduljon a RIO ügyfélszolgálati csapathoz."};export{e as default};
-//# sourceMappingURL=hu-HU-Di6lYx3P.js.map

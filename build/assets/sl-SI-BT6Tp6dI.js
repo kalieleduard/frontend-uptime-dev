@@ -1,2 +1,0 @@
-const e={"intl-msg:common-message.error.generic.headline":"Oh, Presneto! Nekaj je šlo narobe.","intl-msg:common-message.error.generic.message":"Podatkov nismo mogli naložiti. Prosim, poskusite znova.","intl-msg:common-message.error.generic.retryOrSupport":"Prosim, poskusite znova. Če se napaka ponavlja, se obrnite na ekipo za podporo strankam RIO."};export{e as default};
-//# sourceMappingURL=sl-SI-BT6Tp6dI.js.map

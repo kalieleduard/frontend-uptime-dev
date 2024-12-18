@@ -1,6 +1,7 @@
 export interface BigNumber {
     maintenance: BigNumberMaintenance,
     rioPlans: BigNumberRioPlan[],
+    withRioPlan: number,
     withoutRioPlan: number,
     volksTotal: BigNumberVolksTotal,
 }

@@ -1,2 +1,0 @@
-const e={"intl-msg:common-message.error.generic.headline":"Oh, pagan! Midagi läks viltu.","intl-msg:common-message.error.generic.message":"Me ei saanud teie andmeid laadida. Palun proovige uuesti.","intl-msg:common-message.error.generic.retryOrSupport":"Palun proovige uuesti. Kui tõrge ilmneb korduvalt, pöörduge RIO klienditoega meeskond."};export{e as default};
-//# sourceMappingURL=et-EE-CbkhU2je.js.map

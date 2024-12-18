@@ -1,2 +1,0 @@
-const e={"intl-msg:common-message.error.generic.headline":"Oh snap! Algo correu mal.","intl-msg:common-message.error.generic.message":"Não foi possível carregar seus dados. Por favor, tente novamente.","intl-msg:common-message.error.generic.retryOrSupport":"Por favor, tente novamente. Se o erro aparecer repetidamente, entre em contato com a equipe de suporte ao cliente RIO."};export{e as default};
-//# sourceMappingURL=pt-PT-C8_slJIg.js.map

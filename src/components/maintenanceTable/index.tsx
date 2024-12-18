@@ -392,16 +392,16 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                       >
                         {col === "agendamento" ? (
                         asset.nextCheckups[0]?.date ? (
-                          <>
-                          <button
-                            type="button"
-                            onClick={() => setShowScheduleModal(true)}
-                          >
-                            <span className="rioglyph rioglyph-calendar active" />
-                          </button>
-                          </>
-                        ) : (
                           <span className="rioglyph rioglyph-calendar" />
+                        ) : (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => setShowScheduleModal(true)}
+                            >
+                              <span className="rioglyph rioglyph-calendar active" />
+                            </button>
+                          </>
                         )) : col === "veiculo" ? (
                         asset.model ? (
                           <div className="warning-vehicle">

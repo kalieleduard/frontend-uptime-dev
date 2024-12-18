@@ -1,2 +1,0 @@
-const e={"intl-msg:common-message.error.generic.headline":"O clipă! Ceva a mers prost.","intl-msg:common-message.error.generic.message":"Nu am putut încărca datele dumneavoastră. Vă rugăm să încercați din nou.","intl-msg:common-message.error.generic.retryOrSupport":"Vă rugăm să încercați din nou. Dacă eroarea apare în mod repetat, vă rugăm să contactați echipa de asistență pentru clienți din RIO."};export{e as default};
-//# sourceMappingURL=ro-RO-D7uxgKIO.js.map
