@@ -48,7 +48,10 @@ const PreventiveMaintenanceContent = (props: any) => {
         setFilteredAssets(defaultAssets);
         setBigNumbers(BigNumberDto({}, defaultAssets));
       } else {
-        const childFilteredAssets = assets.filter((asset) => props.assetIds.includes(asset.id) || props.groupIds.includes(asset.groupName));
+        const childFilteredAssets = assets.filter((asset) => 
+          props.assetIds.includes(asset.id) || 
+          props.groupIds.some((group: string) => (asset.groups ?? ['ungruped']).includes(group))
+        );
         setFilteredAssets(childFilteredAssets);
         setBigNumbers(BigNumberDto({}, childFilteredAssets));
       }

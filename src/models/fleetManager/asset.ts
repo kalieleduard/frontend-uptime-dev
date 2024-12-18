@@ -2,6 +2,7 @@ import { ScheduleCheckup } from "./checkup";
 
 export interface Asset {
     id: string;
+    name: string;
     model: string;
     chassis: string;
     odometer: number;
@@ -17,6 +18,7 @@ export interface Asset {
     checkupActions?: number;
     score?: number;
     groupName?: string;
+    groups?: string[];
     warrantyStatus?: string;
     status?: string;
 }

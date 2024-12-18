@@ -403,9 +403,9 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                             </button>
                           </>
                         )) : col === "veiculo" ? (
-                        asset.model ? (
+                        (asset.name || asset.model) ? (
                           <div className="warning-vehicle">
-                            {asset.model}
+                            {asset.name ?? asset.model}
                             {/* TODO: Alerta do veículo */}
                             {/* <button
                               type="button"

@@ -5,6 +5,7 @@ import { ScheduleCheckupDto } from "./scheduleCheckupDto";
 export const AssetDto = (data: any): Asset => {
     return {
         id: data.vehicle.assetId,
+        name: data.vehicle.name,
         model: data.vehicle.vehicleModel,
         chassis: data.vehicle.chassis,
         odometer: data.vehicle.odometer,
@@ -20,6 +21,7 @@ export const AssetDto = (data: any): Asset => {
         checkupActions: data.autoWorkshopActivitiesAmount ?? 0,
         score: data.vehicleScore ?? '-',
         groupName: data.vehicle.vehicleGroup,
+        groups: data.groups,
         warrantyStatus: data.warrantyStatus,
         status: data.status,
     };
