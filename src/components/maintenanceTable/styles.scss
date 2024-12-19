@@ -53,7 +53,11 @@
   overflow-x: scroll;
   overflow-y: hidden;
   margin-left: 46.7%;
-  // max-height: 492px;
+  transform: rotateX(180deg);
+
+  .table-rotation {
+    transform: rotateX(180deg);
+  }
 }
 
 .scrollabe-table th,
