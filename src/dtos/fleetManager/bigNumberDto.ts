@@ -1,15 +1,18 @@
 import { Asset, AssetPlan } from "../../models/fleetManager/asset";
 import { BigNumber } from "../../models/fleetManager/bigNumbers";
 
+export const rioPlans = [
+    {id: 'LATAM-SKU00000078', name: 'Premium'},
+    {id: 'LATAM-SKU00000080', name: 'Basics'},
+    {id: 'LATAM-SKU00000079', name: 'E-Fleet'},
+];
+
 export const BigNumberDto = (data: any, assets: Asset[]): BigNumber => {
     // TODO: integrate with the backend
     
     const checkupScheduleInfo = (asset: Asset) => asset.nextCheckups[0];
 
-    const rioPlans = assets
-        .map(asset => asset.plans)
-        .flat()
-        .filter((plan, index, self) => index === self.findIndex((p) => p.id === plan.id))
+    const rioPlansAmount = rioPlans
         .map((item: AssetPlan) => {
             return {
                 amount: assets.reduce((acc, asset) => acc += asset.plans?.filter(plan => plan.id === item.id).length ? 1 : 0, 0),
@@ -26,9 +29,15 @@ export const BigNumberDto = (data: any, assets: Asset[]): BigNumber => {
             scheduled: assets.reduce((acc, asset) => acc += ((checkupScheduleInfo(asset)?.date != null) && checkupScheduleInfo(asset)?.status !== "Em manutenção" ? 1 : 0), 0),
             underMaintenance: assets.reduce((acc, asset) => acc += (checkupScheduleInfo(asset)?.status === "Em manutenção" ? 1 : 0), 0),
         },
-        rioPlans,
-        withRioPlan: assets.filter(asset => asset.plans.length !== 0).length,
-        withoutRioPlan: assets.filter(asset => asset.plans.length === 0).length,
+        rioPlans: rioPlansAmount,
+        withRioPlan: assets
+            .filter(asset => 
+                (asset.plans ?? []).some(plan => rioPlansAmount.map(el => el.productId).includes(plan.id))
+            ).length,
+        withoutRioPlan: assets
+            .filter(asset => 
+                !(asset.plans ?? []).some(plan => rioPlansAmount.map(el => el.productId).includes(plan.id))
+            ).length,
         volksTotal: {
             volksTotal: assets.filter(asset => asset.volksTotalPlan !== '').length,
             withoutVolksTotal: assets.filter(asset => asset.volksTotalPlan === '').length,

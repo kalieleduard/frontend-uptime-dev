@@ -7,7 +7,6 @@ import { IAssetFilter } from "../../services/fleetManager/maintenanceTableServic
 import { BigNumber } from "../../models/fleetManager/bigNumbers";
 import { Loading } from "../../utils/loading";
 import AppLayout from "../../layout/AppLayout";
-import MaintenanceView from "../../common/maintenanceView";
 import { BigNumberDto } from "../../dtos/fleetManager/bigNumberDto";
 
 const PreventiveMaintenanceContent = (props: any) => {
