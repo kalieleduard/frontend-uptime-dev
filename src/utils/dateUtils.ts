@@ -4,10 +4,9 @@
  *
  * @returns {number[]} An array of days for the current month, including padding days from the previous and next months.
  */
-export const getCurrentMonthDays = () => {
-	const now = new Date();
-	const year = now.getFullYear();
-	const month = now.getMonth();
+export const getCurrentMonthDays = (currentDate: Date) => {
+	const year = currentDate.getFullYear();
+	const month = currentDate.getMonth();
 	const firstDayOfMonth = (new Date(year, month, 1).getDay() + 6) % 7;
 
 	const daysInMonth = new Date(year, month + 1, 0).getDate();

@@ -1,15 +1,28 @@
 import { IMonthCalendarProps } from '.';
 import { getCurrentMonthDays, isDayInMonth } from '../../../../../../utils/dateUtils';
 
-const Calendar = ({ dayChoosed }: IMonthCalendarProps) => {
-	const days = getCurrentMonthDays();
+const Calendar = ({ dayChoosed, chooseDay }: IMonthCalendarProps) => {
 	const weekdays = ['s', 't', 'q', 'q', 's', 's', 'd'];
-	const now = new Date();
+	const days = getCurrentMonthDays(dayChoosed);
 
 	return (
 		<div>
-			<div className='text-capitalize-first-word text-size-16 padding-x-15 padding-y-10 text-medium'>
-				{now.toLocaleString('pt-BR', { month: 'long' })}
+			<div className='display-grid gap-20 grid-cols-6 text-capitalize-first-word text-size-16 padding-10 text-medium'>
+				<div 
+					className='display-flex align-items-center cursor-pointer'
+					onClick={() => chooseDay(new Date(dayChoosed.getFullYear(), dayChoosed.getMonth(), 0))}
+				>
+					<img src="/assets/images/arrow.svg" alt="Seta" style={{ transform: 'rotate(180deg)' }} />
+				</div>
+				<div className='grid-colspan-4 text-capitalize'>
+					{dayChoosed.toLocaleString('pt-BR', { month: 'long' })} - {dayChoosed.getFullYear()}
+				</div>
+				<div 
+					className='display-flex justify-content-end align-items-center cursor-pointer text-right'
+					onClick={() => chooseDay(new Date(dayChoosed.getFullYear(), dayChoosed.getMonth() + 1, 1))}
+				>
+					<img src="/assets/images/arrow.svg" alt="Seta" />
+				</div>
 			</div>
 			<div className="padding-10">
 				<div className="display-grid gap-20 grid-cols-7 width-250">
@@ -18,11 +31,12 @@ const Calendar = ({ dayChoosed }: IMonthCalendarProps) => {
 							key={index}
 							style={{ lineHeight: '25px' }}
 							className={`
-								height-25 width-25 text-center text-size-10 text-medium
-								${index < 7 ? 'text-color-dark' : ''} 
-								${index >= 7 && !isDayInMonth(day) ? 'text-color-gray' : ''}
+								height-25 width-25 text-center text-size-10 text-medium cursor-pointer
+								${index < 7 ? 'text-color-dark cursor-text' : ''} 
+								${index >= 7 && !isDayInMonth(day) ? 'text-color-gray cursor-text' : ''}
 								${dayChoosed.getDate() === day ? 'bg-highlight-darker text-color-white rounded-circle' : ''}
 							`}
+							onClick={() => index >= 7 && isDayInMonth(day) && chooseDay(new Date(dayChoosed.getFullYear(), dayChoosed.getMonth(), day as number))}
 						>
 							{day.toString().replace(/[-+]/g, '')}
 						</div>

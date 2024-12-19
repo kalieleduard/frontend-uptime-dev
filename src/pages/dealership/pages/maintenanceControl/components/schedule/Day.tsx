@@ -4,7 +4,7 @@ import SchedulingCard from "./SchedulingCard";
 import { getMaintenanceWeekSchedule } from "../../../../../../services/dealership/consultantScheduleService";
 import { Scheduling, WeekSchedule, DaySchedule } from "../../../../../../models/dealership/schedule";
 
-interface IScheduleProps {
+interface IDayProps {
     firstWeekDay: Date;
     currentDate: Date;
     consultantMonthSchedule: Scheduling[];
@@ -12,7 +12,7 @@ interface IScheduleProps {
     handleScheduling: (scheduling: Scheduling) => void;
 }
 
-const Schedule = ({ firstWeekDay, currentDate, consultantMonthSchedule, handleCreateSchedulingDialog, handleScheduling }: IScheduleProps) => {
+const Day = ({ firstWeekDay, currentDate, consultantMonthSchedule, handleCreateSchedulingDialog, handleScheduling }: IDayProps) => {
     const [weekSchedule, setWeekSchedule] = useState<WeekSchedule | undefined>(undefined);
 
     useEffect(() => {
@@ -47,19 +47,8 @@ const Schedule = ({ firstWeekDay, currentDate, consultantMonthSchedule, handleCr
         <table className="width-100pct">
             <thead>
                 <tr>
-                    <th className="width-60 height-20"></th>
-                    {
-                        getStringWeekDaysStartingFromDate(firstWeekDay)
-                            .map((day, index) => (
-                                <th 
-                                    className={`
-                                        height-20 text-size-12 text-medium
-                                        ${currentDate.getDate() === firstWeekDay.getDate() + index ? 'bg-highlight-lighter border' : ''}
-                                    `} 
-                                    key={index}
-                                >{day}</th>
-                            ))
-                    }
+                    <th className="width-10 height-20"></th>
+                    <th style={{ width: 100 }} />
                 </tr>
             </thead>
             <tbody>
@@ -67,13 +56,10 @@ const Schedule = ({ firstWeekDay, currentDate, consultantMonthSchedule, handleCr
                     Array.from({ length: 12 }).map((_, hour) => (
                         <tr key={hour + 7}>
                             <td className="display-flex justify-content-center align-items-center">{`${hour + 7}:00`}</td>
-                            {Array.from({ length: 7 }).map((_, day) => (
-                                <td
-                                    style={{ height: 121, width: 100 }}
-                                    className={`border ${currentDate.getDate() === firstWeekDay.getDate() + day ? 'bg-highlight-decent' : ''}`}
-                                    key={day}
-                                >{getScheduleTask(addDays(firstWeekDay, day), hour + 7)}</td>
-                            ))}
+                            <td
+                                style={{ height: 121, width: 100 }}
+                                className='border bg-highlight-decent'
+                            >{getScheduleTask(currentDate, hour + 7)}</td>
                         </tr>
                     ))
                 }
@@ -82,4 +68,4 @@ const Schedule = ({ firstWeekDay, currentDate, consultantMonthSchedule, handleCr
     );
 }
 
-export default Schedule;
+export default Day;

@@ -1,9 +1,10 @@
 import { useState } from "react";
-import Schedule from "./Schedule";
+import Week from "./Week";
 import Title from "./Title";
 import CreateSchedulingDialog from "./dialogs/CreateSchedulingDialog";
 import SchedulingDetailDialog from "./dialogs/SchedulingDetailDialog";
 import { Scheduling } from "../../../../../../models/dealership/schedule";
+import Day from "./Day";
 
 interface IWeekCalendarProps {
     firstWeekDay: Date;
@@ -13,9 +14,10 @@ interface IWeekCalendarProps {
     handleScheduleSidebar: () => void;
 }
 
-const WeekCalendar = (props: IWeekCalendarProps) => {
+const Schedule = (props: IWeekCalendarProps) => {
     const [createSchedulingDialog, setCreateSchedulingDialog] = useState(false);
     const handleCreateSchedulingDialog = () => setCreateSchedulingDialog(!createSchedulingDialog)
+    const [scheduleViewType, setScheduleViewType] = useState('week');
 
     const [scheduling, setScheduling] = useState<Scheduling | undefined>();
     const handleScheduling = (schedulingData: Scheduling | undefined) => setScheduling(schedulingData)
@@ -25,12 +27,21 @@ const WeekCalendar = (props: IWeekCalendarProps) => {
             <Title
                 {...props} 
                 handleCreateSchedulingDialog={handleCreateSchedulingDialog} 
+                scheduleViewType={scheduleViewType}
+                setScheduleViewType={setScheduleViewType}
             />
-            <Schedule 
+            
+            {scheduleViewType === 'week' && <Week 
                 {...props} 
                 handleCreateSchedulingDialog={handleCreateSchedulingDialog} 
                 handleScheduling={handleScheduling}
-            />
+            />}
+            
+            {scheduleViewType === 'day' && <Day
+                {...props} 
+                handleCreateSchedulingDialog={handleCreateSchedulingDialog} 
+                handleScheduling={handleScheduling}
+            />}
 
             <CreateSchedulingDialog 
                 show={createSchedulingDialog} 
@@ -46,4 +57,4 @@ const WeekCalendar = (props: IWeekCalendarProps) => {
     );
 }
 
-export default WeekCalendar;
+export default Schedule;

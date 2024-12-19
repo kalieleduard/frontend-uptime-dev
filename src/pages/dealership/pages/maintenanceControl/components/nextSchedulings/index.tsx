@@ -10,13 +10,13 @@ interface INextSchedulingsProps {
 
 const NextSchedulings = ({ now, consultantMonthSchedule }: INextSchedulingsProps) => {
 
-	const [tomorrow, ] = useState<Date>(new Date(now.getTime() + 24 * 60 * 60 * 1000));
-
 	const [todayTasks, setTodayTasks] = useState<Scheduling[]>([]);
 	const [tomorrowTasks, setTomorrowTasks] = useState<Scheduling[]>([]);
 
 	useEffect(() => {
 		const fetchDateTasks = async () => {
+			const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+			
 			const todaySchedule = await getMaintenanceDaySchedule(now, consultantMonthSchedule);
 			const tomorrowSchedule = await getMaintenanceDaySchedule(tomorrow, consultantMonthSchedule);
 			
@@ -25,7 +25,7 @@ const NextSchedulings = ({ now, consultantMonthSchedule }: INextSchedulingsProps
 		}
 		
 		fetchDateTasks();
-	}, [now, tomorrow, consultantMonthSchedule]);
+	}, [now, consultantMonthSchedule]);
 
 	return (
 		<div>
