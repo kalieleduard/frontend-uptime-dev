@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import classNames from "classnames";
 import TableToolbar from "@rio-cloud/rio-uikit/TableToolbar";
 import TableSearch from "@rio-cloud/rio-uikit/TableSearch";
@@ -319,6 +319,47 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
     "table-head-filled"
   );
 
+  useEffect(() => {
+    const scrollableTable = document.querySelector(".scrollabe-table");
+    let isDragging = false;
+    let startX = 0;
+    let scrollLeft = 0;
+
+    if (scrollableTable) {
+      const onMouseDown = (e: any) => {
+        isDragging = true;
+        scrollableTable.classList.add("active");
+        startX = e.pageX - (scrollableTable as HTMLElement).offsetLeft;
+        scrollLeft = scrollableTable.scrollLeft;
+      };
+
+      const onMouseMove = (e: any) => {
+        if (!isDragging) return;
+        e.preventDefault();
+        const x = e.pageX - (scrollableTable as HTMLElement).offsetLeft;
+        const walk = (x - startX) * 2; // Adjust speed
+        scrollableTable.scrollLeft = scrollLeft - walk;
+      };
+
+      const onMouseUpOrLeave = () => {
+        isDragging = false;
+        scrollableTable.classList.remove("active");
+      };
+
+      scrollableTable.addEventListener("mousedown", onMouseDown);
+      scrollableTable.addEventListener("mousemove", onMouseMove);
+      scrollableTable.addEventListener("mouseup", onMouseUpOrLeave);
+      scrollableTable.addEventListener("mouseleave", onMouseUpOrLeave);
+
+      return () => {
+        scrollableTable.removeEventListener("mousedown", onMouseDown);
+        scrollableTable.removeEventListener("mousemove", onMouseMove);
+        scrollableTable.removeEventListener("mouseup", onMouseUpOrLeave);
+        scrollableTable.removeEventListener("mouseleave", onMouseUpOrLeave);
+      };
+    }
+  }, []);
+
   return (
     <div id="TableCommonDemo">
       <TableToolbar>
@@ -456,223 +497,218 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
         </div>
 
         <div className="scrollabe-table">
-          <div className="table-rotation">
-            <table className={tableClassNames}>
-              <colgroup>
+          <table className={tableClassNames}>
+            <colgroup>
+              {secondTableColumnOrder.map((column) =>
+                renderTableCaption(column, secondTableColumns[column])
+              )}
+            </colgroup>
+            <thead>
+              <tr>
                 {secondTableColumnOrder.map((column) =>
-                  renderTableCaption(column, secondTableColumns[column])
+                  renderTableHead(
+                    column,
+                    secondTableColumnLabels[column],
+                    sortBy
+                  )
                 )}
-              </colgroup>
-              <thead>
-                <tr>
-                  {secondTableColumnOrder.map((column) =>
-                    renderTableHead(
-                      column,
-                      secondTableColumnLabels[column],
-                      sortBy
-                    )
-                  )}
-                </tr>
-              </thead>
-              <tbody>
-                {assets
-                  .filter((item: Asset) =>
-                    bigNumberAssetFilter(assetFilter, item)
-                  )
-                  .filter(
-                    (item: Asset) =>
-                      searchValue === "" ||
-                      item.model
-                        .toLowerCase()
-                        .includes(searchValue.toLowerCase())
-                  )
-                  .map((asset: Asset, assetIndex: number) => (
-                    <tr key={assetIndex}>
-                      {secondTableColumnOrder.map((col) => (
-                        <td key={col}>
-                          {(() => {
-                            if (col === "acoes") {
-                              return (
-                                asset?.checkupActions && (
-                                  <div
-                                    className="acoes-oficina cursor-pointer"
-                                    onClick={() =>
-                                      handleItemClick("acoes-oficina", asset.id)
-                                    }
-                                  >
-                                    <span className="rioglyph rioglyph-calendar-today" />
-                                    <span className="alert-info">
-                                      {asset?.checkupActions}
-                                    </span>
-                                  </div>
-                                )
-                              );
-                            }
-                            if (col === "revisoes") {
-                              return (
-                                <div className="revisoes-periodicas">
-                                  <button
-                                    type="button"
-                                    className="btn btn-primary btn-action text-size-22"
-                                    onClick={() =>
-                                      handleItemClick(
-                                        "revisoes-periodicas",
-                                        asset.id
-                                      )
-                                    }
-                                  >
-                                    <span
-                                      className="rioglyph rioglyph-book"
-                                      aria-hidden="true"
-                                    ></span>
-                                  </button>
-                                </div>
-                              );
-                            }
-
-                            if (col === "score") {
-                              return (
-                                <div className="text-center">{asset.score}</div>
-                              );
-                            }
-
-                            if (col === "grupoManutencao") {
-                              return (
-                                <div className="text-center">
-                                  {asset.groupName}
-                                </div>
-                              );
-                            }
-
-                            if (col === "status") {
-                              return (
-                                <div className="">
-                                  <span
-                                    className={
-                                      asset.status === "Online"
-                                        ? "rioglyph rioglyph-wifi text-color-status-available padding-right-5"
-                                        : asset.status === "Offline"
-                                        ? "rioglyph rioglyph-wifi-off padding-right-5"
-                                        : undefined
-                                    }
-                                  ></span>
-                                  {asset.status}
-                                </div>
-                              );
-                            }
-
-                            if (col === "rio") {
-                              return (
-                                <div className="rio" style={preventBreakRow}>
-                                  {asset.plans
-                                    ?.map((plan) => plan.name)
-                                    .join(", ")}
-                                </div>
-                              );
-                            }
-
-                            if (col === "statusGarantia") {
-                              return (
-                                <div className="status-garantia">
-                                  <span
-                                    className={
-                                      asset.warrantyStatus === "Em Garantia"
-                                        ? "text-color-garantia"
-                                        : "text-color-expirada"
-                                    }
-                                  >
-                                    {asset.warrantyStatus}
+              </tr>
+            </thead>
+            <tbody>
+              {assets
+                .filter((item: Asset) =>
+                  bigNumberAssetFilter(assetFilter, item)
+                )
+                .filter(
+                  (item: Asset) =>
+                    searchValue === "" ||
+                    item.model.toLowerCase().includes(searchValue.toLowerCase())
+                )
+                .map((asset: Asset, assetIndex: number) => (
+                  <tr key={assetIndex}>
+                    {secondTableColumnOrder.map((col) => (
+                      <td key={col}>
+                        {(() => {
+                          if (col === "acoes") {
+                            return (
+                              asset?.checkupActions && (
+                                <div
+                                  className="acoes-oficina cursor-pointer"
+                                  onClick={() =>
+                                    handleItemClick("acoes-oficina", asset.id)
+                                  }
+                                >
+                                  <span className="rioglyph rioglyph-calendar-today" />
+                                  <span className="alert-info">
+                                    {asset?.checkupActions}
                                   </span>
                                 </div>
-                              );
-                            }
+                              )
+                            );
+                          }
+                          if (col === "revisoes") {
+                            return (
+                              <div className="revisoes-periodicas">
+                                <button
+                                  type="button"
+                                  className="btn btn-primary btn-action text-size-22"
+                                  onClick={() =>
+                                    handleItemClick(
+                                      "revisoes-periodicas",
+                                      asset.id
+                                    )
+                                  }
+                                >
+                                  <span
+                                    className="rioglyph rioglyph-book"
+                                    aria-hidden="true"
+                                  ></span>
+                                </button>
+                              </div>
+                            );
+                          }
 
-                            if (col === "volksTotal") {
-                              return (
-                                <div className="volks-total">
-                                  {asset.volksTotalPlan}
-                                </div>
-                              );
-                            }
+                          if (col === "score") {
+                            return (
+                              <div className="text-center">{asset.score}</div>
+                            );
+                          }
 
-                            if (col === "ultimaRevisao") {
-                              return (
-                                <div className="ultima-revisao">
-                                  {asset.lastCheckup && (
-                                    <div
-                                      className="display-flex flex-column"
-                                      key={assetIndex}
-                                    >
-                                      <span className="flex items-center justify-between">
-                                        {asset.lastCheckup.checkup.name}
-                                        <span
-                                          className={
-                                            asset.lastCheckup.status ===
-                                            "Realizada"
-                                              ? "rioglyph-ok-circle text-color-status-available"
-                                              : ""
-                                          }
-                                        ></span>
-                                      </span>
+                          if (col === "grupoManutencao") {
+                            return (
+                              <div className="text-center">
+                                {asset.groupName}
+                              </div>
+                            );
+                          }
+
+                          if (col === "status") {
+                            return (
+                              <div className="">
+                                <span
+                                  className={
+                                    asset.status === "Online"
+                                      ? "rioglyph rioglyph-wifi text-color-status-available padding-right-5"
+                                      : asset.status === "Offline"
+                                      ? "rioglyph rioglyph-wifi-off padding-right-5"
+                                      : undefined
+                                  }
+                                ></span>
+                                {asset.status}
+                              </div>
+                            );
+                          }
+
+                          if (col === "rio") {
+                            return (
+                              <div className="rio" style={preventBreakRow}>
+                                {asset.plans
+                                  ?.map((plan) => plan.name)
+                                  .join(", ")}
+                              </div>
+                            );
+                          }
+
+                          if (col === "statusGarantia") {
+                            return (
+                              <div className="status-garantia">
+                                <span
+                                  className={
+                                    asset.warrantyStatus === "Em Garantia"
+                                      ? "text-color-garantia"
+                                      : "text-color-expirada"
+                                  }
+                                >
+                                  {asset.warrantyStatus}
+                                </span>
+                              </div>
+                            );
+                          }
+
+                          if (col === "volksTotal") {
+                            return (
+                              <div className="volks-total">
+                                {asset.volksTotalPlan}
+                              </div>
+                            );
+                          }
+
+                          if (col === "ultimaRevisao") {
+                            return (
+                              <div className="ultima-revisao">
+                                {asset.lastCheckup && (
+                                  <div
+                                    className="display-flex flex-column"
+                                    key={assetIndex}
+                                  >
+                                    <span className="flex items-center justify-between">
+                                      {asset.lastCheckup.checkup.name}
                                       <span
                                         className={
                                           asset.lastCheckup.status ===
                                           "Realizada"
-                                            ? "text-color-info"
-                                            : "text-color-secondary"
+                                            ? "rioglyph-ok-circle text-color-status-available"
+                                            : ""
                                         }
-                                      >
-                                        {asset.lastCheckup.status}
-                                      </span>
-                                    </div>
-                                  )}
-                                </div>
-                              );
-                            }
-                            if (col === "proximaRevisao") {
-                              return (
-                                <div className="proxima-revisao">
-                                  {asset.nextCheckup && (
-                                    <div
-                                      className="display-flex flex-column"
-                                      key={assetIndex}
+                                      ></span>
+                                    </span>
+                                    <span
+                                      className={
+                                        asset.lastCheckup.status === "Realizada"
+                                          ? "text-color-info"
+                                          : "text-color-secondary"
+                                      }
                                     >
-                                      <div className="flex items-center justify-between">
-                                        <span>
-                                          {asset.nextCheckup.checkup.name}
-                                        </span>
-                                        <CheckupInfo asset={asset} />
-                                      </div>
-                                      <span
-                                        className={
-                                          asset.nextCheckup.status ===
-                                          "Disponível para agendar"
-                                            ? "text-color-success cursor-pointer"
-                                            : "text-color-black"
-                                        }
-                                        onClick={
-                                          asset.nextCheckup.status ===
-                                          "Disponível para agendar"
-                                            ? () => setShowScheduleModal(true)
-                                            : undefined
-                                        }
-                                      >
-                                        {asset.nextCheckup.status}
+                                      {asset.lastCheckup.status}
+                                    </span>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          }
+                          if (col === "proximaRevisao") {
+                            return (
+                              <div className="proxima-revisao">
+                                {asset.nextCheckup && (
+                                  <div
+                                    className="display-flex flex-column"
+                                    key={assetIndex}
+                                  >
+                                    <div className="flex items-center justify-between">
+                                      <span>
+                                        {asset.nextCheckup.checkup.name}
                                       </span>
+                                      <CheckupInfo asset={asset} />
                                     </div>
-                                  )}
-                                </div>
-                              );
-                            }
-                            return (asset as any)[col] as React.ReactNode;
-                          })()}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-              </tbody>
-            </table>
-          </div>
+                                    <span
+                                      className={
+                                        asset.nextCheckup.status ===
+                                        "Disponível para agendar"
+                                          ? "text-color-success cursor-pointer"
+                                          : "text-color-black"
+                                      }
+                                      onClick={
+                                        asset.nextCheckup.status ===
+                                        "Disponível para agendar"
+                                          ? () => setShowScheduleModal(true)
+                                          : undefined
+                                      }
+                                    >
+                                      {asset.nextCheckup.status}
+                                    </span>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          }
+                          return (asset as any)[col] as React.ReactNode;
+                        })()}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+            </tbody>
+          </table>
         </div>
       </div>
       {isSidebarVisible && (
