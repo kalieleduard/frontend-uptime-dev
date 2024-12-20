@@ -15,6 +15,7 @@ export interface IAssetAndDriverForm {
     scheduleByDriver?: boolean;  
     driverId?: string;
     obs?: string;
+    schedulingTypes?: string[];
 }
 
 const AssetsAndDrivers = () => {
@@ -278,21 +279,53 @@ const AssetsAndDrivers = () => {
                     </h6>
                     <div className="info-group">
                         <p className="text-color-status-resting text-size-16 padding-top-10 padding-bottom-5">
-                            Revisões disponíveis
+                            Revisões disponíveis*
                         </p>
 
-                        <div className="avalilable-revisions">
-                            <Multiselect
-                                placeholder="Selecione"
-                                // options={options}
-                                // onChange={(response: any) =>
-                                //     Notification.info(JSON.stringify(response))
-                                // }
-                            />
+                        <div className="display-flex gap-10">
+                            {[
+                                { id: 'preventive', label: 'Preventiva' },
+                                { id: 'workshopActions', label: 'Ações de oficina' },
+                            ].map(option => (
+                                <div className="avalilable-revisions border rounded">
+                                    <Checkbox
+                                        onChange={() => setForm({
+                                            ...form,
+                                            schedulingTypes: form.schedulingTypes?.includes(option.id)
+                                                ? form.schedulingTypes.filter((type) => type !== option.id)
+                                                : [...(form.schedulingTypes ?? []), option.id]
+                                        })}
+                                        checked={form.schedulingTypes?.includes(option.id)}
+                                        custom
+                                        className='padding-y-5 padding-x-10'
+                                    >
+                                        <div className='checkbox-text-wrapper display-flex gap-10'>
+                                            <div className='checkbox-text' />
+                                            <div className='flex-1-1'>{option.label}</div>
+                                        </div>
+                                    </Checkbox>
+                                </div>
+                            ))}
                         </div>
                     </div>
 
-                    <div className="info-group">
+                    {
+                        assetChoosed && form.schedulingTypes?.includes('preventive') && (
+                            <div 
+                                style={{ backgroundColor: '#ECFDF3', color: '#067647', borderColor: '#ABEFC6' }}
+                                className="border rounded padding-15 margin-top-20"
+                            >
+                                <div className="text-bold">Revisão {assetChoosed?.nextCheckup?.checkup?.description} ({assetChoosed?.nextCheckup?.checkup?.odometer} km)</div>
+                                {
+                                    assetChoosed?.nextCheckup?.checkup.services.map((service) => (
+                                        <div className="padding-left-10">{service}</div>
+                                    ))
+                                }
+                            </div>
+                        )
+                    }
+
+                    {/* <div className="info-group">
                         <p className="text-color-status-resting text-size-16 padding-top-10 padding-bottom-5">
                             Ações de oficina
                         </p>
@@ -329,7 +362,7 @@ const AssetsAndDrivers = () => {
                                 </div>
                             </Checkbox>
                         </div>
-                    </div>
+                    </div> */}
                 </div>
 
                 <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
@@ -355,7 +388,8 @@ const AssetsAndDrivers = () => {
                         <div className="add-services">
                             <Multiselect
                                 placeholder="Selecionar serviços"
-                                options={[]
+                                options={
+                                    []
                                     // services.map((service) => ({
                                     //     id: service.id,
                                     //     label: service.label,
