@@ -7,44 +7,45 @@ import { useEffect, useState } from "react";
 import { Asset } from "../../../../models/fleetManager/asset";
 import { fetchMaintenance } from "../../../../api/fleetManager/fetchMaintenance";
 import Select from "@rio-cloud/rio-uikit/Select";
+import { Driver } from "../../../../models/fleetManager/driver";
+import { fetchDrivers } from "../../../../api/fleetManager/fetchDrivers";
 
-interface IDriverForm {
-    name?: string;
-    license?: string;
-    email?: string;
-    phone?: string;
-}
-
-interface IAssetAndDriverForm {
+export interface IAssetAndDriverForm {
     assetId?: string;
     scheduleByDriver?: boolean;  
-    driver?: IDriverForm;
+    driverId?: string;
     obs?: string;
 }
 
 const AssetsAndDrivers = () => {
 
     const [loading, setLoading] = useState<boolean>(false);
+    
     const [assets, setAssets] = useState<Asset[]>([]);
     const [assetChoosed, setAssetChoosed] = useState<Asset>();
+
+    const [drivers, setDrivers] = useState<Driver[]>([]);
+    const [driverChoosed, setDriverChoosed] = useState<Driver>();
 
     const [form, setForm] = useState<IAssetAndDriverForm>({
         assetId: '',
         scheduleByDriver: false,
-        driver: {
-            name: '',
-            license: '',
-            email: '',
-            phone: ''
-        },
+        driverId: '',
         obs: '',
     });
     
     useEffect(() => {
         const fetchData = async () => {
             setLoading(true);
-            const [assets, ] = await fetchMaintenance();
+            
+            const [
+                [assets, ], 
+                drivers
+            ] = await Promise.all([fetchMaintenance(), fetchDrivers()]);
+            
             setAssets(assets);
+            setDrivers(drivers);
+
             setLoading(false);
             
             const queryParams = new URLSearchParams(window.location.search);
@@ -60,6 +61,12 @@ const AssetsAndDrivers = () => {
         const asset = assets.find(asset => asset.id === assetId)
         setAssetChoosed(asset);
         setForm({ ...form, assetId: asset?.id })
+    }
+    
+    const chooseDriver = (driverId: string, drivers: Driver[]) => {
+        const driver = drivers.find(driver => driver.id === driverId)
+        setDriverChoosed(driver);
+        setForm({ ...form, driverId: driver?.id })
     }
 
     return (
@@ -112,12 +119,12 @@ const AssetsAndDrivers = () => {
                                         id: asset.id,
                                         label: asset.licensePlate,
                                     }))
-                                } 
+                                }
                                 value={form.assetId ? [form.assetId] : []}
                                 useFilter 
                                 noItemMessage='Nenhum veículo encontrado' 
                                 onChange={(e) => chooseAsset(e?.id ?? '', assets)}
-                                dropup={false}
+                                inputAddon="rioglyph rioglyph-search"
                             />
                         </div>
 
@@ -189,25 +196,22 @@ const AssetsAndDrivers = () => {
                                 <label htmlFor="motorista">
                                     Nome do motorista*
                                 </label>
-                                <div className="input-group">
-                                    <span className="input-group-addon">
-                                        <span className="rioglyph rioglyph-search text-color-black"></span>
-                                    </span>
-                                    <input
-                                        id="motorista"
-                                        className="form-control"
-                                        type="text"
-                                        placeholder="Informe o nome do motorista"
-                                        value={form.driver?.name}
-                                        onChange={(e) => setForm({ 
-                                            ...form, 
-                                            driver: { 
-                                                ...form.driver, 
-                                                name: e.target.value
-                                            } 
-                                        })}
-                                    />
-                                </div>
+                                <Select 
+                                    placeholder='Informe o nome do motorista' 
+                                    options={
+                                        drivers
+                                            .filter((driver: Driver) => driver.email && driver.phone)
+                                            .map((driver: Driver) => ({
+                                                id: driver.id,
+                                                label: driver.name,
+                                            }))
+                                    }
+                                    value={form.driverId ? [form.driverId] : []}
+                                    useFilter 
+                                    noItemMessage='Nenhum motorista encontrado' 
+                                    onChange={(e) => chooseDriver(e?.id ?? '', drivers)}
+                                    inputAddon="rioglyph rioglyph-search"
+                                />
                             </div>
 
                             <div className="form-group form-group-lg w-1/2">
@@ -217,15 +221,9 @@ const AssetsAndDrivers = () => {
                                         id="cnh"
                                         className="form-control"
                                         type="text"
-                                        placeholder="Digite a CNH do motorista"
-                                        value={form.driver?.license}
-                                        onChange={(e) => setForm({ 
-                                            ...form, 
-                                            driver: { 
-                                                ...form.driver, 
-                                                license: e.target.value
-                                            } 
-                                        })}
+                                        placeholder="CNH do motorista"
+                                        value={driverChoosed?.license}
+                                        disabled
                                     />
                                 </div>
                             </div>
@@ -244,15 +242,9 @@ const AssetsAndDrivers = () => {
                                         id="emailMotorista"
                                         className="form-control"
                                         type="text"
-                                        placeholder="Digite o e-mail do motorista"
-                                        value={form.driver?.email}
-                                        onChange={(e) => setForm({ 
-                                            ...form, 
-                                            driver: { 
-                                                ...form.driver, 
-                                                email: e.target.value
-                                            } 
-                                        })}
+                                        placeholder="E-mail do motorista"
+                                        value={driverChoosed?.email}
+                                        disabled
                                     />
                                 </div>
                             </div>
@@ -269,15 +261,9 @@ const AssetsAndDrivers = () => {
                                         id="telefoneMotorista"
                                         className="form-control"
                                         type="text"
-                                        placeholder="Digite o telefone do motorista"
-                                        value={form.driver?.phone}
-                                        onChange={(e) => setForm({ 
-                                            ...form, 
-                                            driver: { 
-                                                ...form.driver, 
-                                                phone: e.target.value
-                                            } 
-                                        })}
+                                        placeholder="Telefone do motorista"
+                                        value={driverChoosed?.phone}
+                                        disabled
                                     />
                                 </div>
                             </div>
