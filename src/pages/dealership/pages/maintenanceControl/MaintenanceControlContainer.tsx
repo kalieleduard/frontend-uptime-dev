@@ -12,6 +12,7 @@ const MaintenanceControlContainer = () => {
 	const [currentDate, setCurrentDate] = useState(new Date());
 	const [scheduleSidebar, setScheduleSidebar] = useState(true);
 	const [consultantMonthSchedule, setConsultantMonthSchedule] = useState<Scheduling[]>([]);
+	const [scheduleViewType, setScheduleViewType] = useState('week');
 
 	useEffect(() => {
 		const fetchSchedule = async () => {
@@ -30,6 +31,8 @@ const MaintenanceControlContainer = () => {
 			<BigNumbers 
 				consultantMonthSchedule={consultantMonthSchedule} 
 				firstWeekDay={getFirstDayOfWeek(currentDate)} 
+				currentDate={currentDate}
+				scheduleViewType={scheduleViewType}
 			/>
 
 			<div className="text-size-18 text-bold padding-y-10">Agenda de controle das manuteções</div>
@@ -46,7 +49,10 @@ const MaintenanceControlContainer = () => {
 							lastWeekDay={getLastDayOfWeek(currentDate)}
 							consultantMonthSchedule={consultantMonthSchedule}
 							currentDate={currentDate}
+							setCurrentDate={setCurrentDate}
 							handleScheduleSidebar={() => setScheduleSidebar(!scheduleSidebar)}
+							scheduleViewType={scheduleViewType}
+							setScheduleViewType={setScheduleViewType}
 						/>
 					</div>
 				</div>

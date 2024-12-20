@@ -30,6 +30,13 @@ export const getMaintenanceWeekSchedule = async (date: Date, monthSchedulings: S
 	return weekSchedule;
 }
 
+export const getDailyOccupancyRate = (daySchedule: DaySchedule): number => {
+	const totalHoursInDay = 12;
+	const occupiedHours = daySchedule.schedulings.length;
+
+	return parseFloat(((occupiedHours / totalHoursInDay) * 100).toFixed(1));
+};
+
 export const getWeeklyOccupancyRate = (weekSchedule: WeekSchedule): number => {
 	const totalHoursInDay = 12;
 	const totalDaysInWeek = 7;
@@ -40,6 +47,31 @@ export const getWeeklyOccupancyRate = (weekSchedule: WeekSchedule): number => {
 		.reduce((prev, daySchedule) => prev += daySchedule.schedulings.length, 0);
 
 	return parseFloat(((occupiedHours / totalAvailableHours) * 100).toFixed(1));
+};
+
+export const getMonthlyOccupancyRate = (monthSchedulings: Scheduling[], date: Date): number => {
+	const totalHoursInDay = 12;
+	const daysInMonth = new Date(date.getFullYear(), date.getMonth(), 0).getDate();
+	const totalAvailableHours = totalHoursInDay * daysInMonth;
+
+	const occupiedHours = monthSchedulings.length;
+
+	return parseFloat(((occupiedHours / totalAvailableHours) * 100).toFixed(1));
+};
+
+export const getDailySchedulingCounts = (daySchedule: DaySchedule): number[] => {
+	let preventiveCount = 0;
+	let correctiveCount = 0;
+
+	daySchedule.schedulings.forEach(scheduling => {
+		if (scheduling.type === SchedulingType.PREVENTIVA) {
+			preventiveCount++;
+		} else if (scheduling.type === SchedulingType.CORRETIVA) {
+			correctiveCount++;
+		}
+	});
+
+	return [preventiveCount, correctiveCount];
 };
 
 export const getWeeklySchedulingCounts = (weekSchedule: WeekSchedule): number[] => {
@@ -54,6 +86,21 @@ export const getWeeklySchedulingCounts = (weekSchedule: WeekSchedule): number[] 
 				correctiveCount++;
 			}
 		});
+	});
+
+	return [preventiveCount, correctiveCount];
+};
+
+export const getMonthlySchedulingCounts = (monthSchedulings: Scheduling[]): number[] => {
+	let preventiveCount = 0;
+	let correctiveCount = 0;
+
+	monthSchedulings.forEach(scheduling => {
+		if (scheduling.type === SchedulingType.PREVENTIVA) {
+			preventiveCount++;
+		} else if (scheduling.type === SchedulingType.CORRETIVA) {
+			correctiveCount++;
+		}
 	});
 
 	return [preventiveCount, correctiveCount];

@@ -44,6 +44,12 @@ const Title = ({
             <div className="display-flex align-items-center">
                 <span className="rioglyph rioglyph-th-list padding-15 text-size-20 cursor-pointer" onClick={handleScheduleSidebar} />
                 
+                {scheduleViewType === 'month' && 
+                    <span className="padding-15 text-medium text-capitalize week-calendar-title">
+                        {currentDate.toLocaleDateString('pt-BR', { month: 'long' })} <span className="text-normal">{lastWeekDay.getFullYear()}</span>
+                    </span>
+                }
+
                 {scheduleViewType === 'week' && 
                     <span className="padding-15 text-medium text-capitalize week-calendar-title">
                         {getFormatedFirstWeekDay()}{renderFirstWeekFullYear()}
@@ -65,6 +71,7 @@ const Title = ({
                 <Select
                     placeholder='Tipo de cronograma'
                     options={[
+                        { id: 'month', label: 'Mês' },
                         { id: 'week', label: 'Semana' },
                         { id: 'day', label: 'Dia' }
                     ]}
