@@ -5,6 +5,8 @@ export interface Asset {
     name: string;
     model: string;
     chassis: string;
+    year: number;
+    licensePlate: string;
     odometer: number;
     hourmeter: number;
     plans: AssetPlan[];

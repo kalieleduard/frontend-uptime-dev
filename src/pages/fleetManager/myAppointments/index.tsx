@@ -18,6 +18,7 @@ import {
 } from "date-fns";
 import "./styles.scss";
 import AppLayout from "../../../layout/AppLayout";
+import AssetsAndDrivers from "./components/assetsAndDriversForm";
 
 interface Motorista {
   nome: string;
@@ -26,7 +27,7 @@ interface Motorista {
   telefone: string;
 }
 
-export const MyAppointments = () => {
+const MyAppointments = () => {
   const [currentStep, setCurrentStep] = useState(1);
   const [showSearchConcessionaria, setShowSearchConcessionaria] =
     useState(false);
@@ -256,415 +257,13 @@ export const MyAppointments = () => {
   const novaConcessionaria = concessionarias.filter((c) => !c.favorita);
 
   return (
-    <div className="mySchedule">
-      <AppLayout>
+    <AppLayout>
+      <div className="mySchedule">
         <div className="min-h-screen w-full flex justify-center">
           <div className="w-full bg-white">
             {/* Renderização condicional do conteúdo de cada step */}
             <div className="stepsSchedule">
-              {currentStep === 1 && (
-                <>
-                  <div className="scheduling-page p-10">
-                    <div className="scheduling-page__header">
-                      <h2 className="text-size-h2 text-color-black font-semibold text-uppercase">
-                        1. Veículos e motoristas
-                      </h2>
-                      <p className="text-color-status-resting text-size-16 padding-top-10">
-                        Preencha abaixo os dados dos veículos e dos motoristas
-                      </p>
-                    </div>
-
-                    <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
-                      <h6 className="text-bold text-size-16">
-                        Informações do veículo
-                      </h6>
-                      <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
-                        <div className="flex items-center gap-4">
-                          <img
-                            src="/assets/images/vehicle-thumb.png"
-                            alt="Vehicle"
-                            className="w-20 h-20 rounded"
-                          />
-
-                          <div className="flex-1 padding-left-10">
-                            <p className="text-color-black text-size-16 font-medium m-0">
-                              Meteor VW29.530
-                            </p>
-                            <p className="text-color-status-resting text-size-14 m-0">
-                              Chassi - 9536G8241LR021010
-                            </p>
-                          </div>
-
-                          <div className="flex gap-6 margin-bottom-20">
-                            <span className="px-2 py-1 green-tag">RIO</span>
-                            <span className="px-2 py-1 green-tag">
-                              Em Garantia
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex justify-between w-full gap-6 mt-5">
-                        <div className="form-group form-group-lg w-1/3">
-                          <label htmlFor="placa">Placa do veículo</label>
-                          <div className="input-group">
-                            <input
-                              id="placa"
-                              className="form-control"
-                              type="text"
-                              placeholder="Digite a placa do veículo"
-                            />
-                          </div>
-                        </div>
-
-                        <div className="form-group form-group-lg w-1/3">
-                          <label htmlFor="placa">Modelo do veículo</label>
-                          <div className="input-group">
-                            <input
-                              id="placa"
-                              className="form-control"
-                              type="text"
-                              value="Meteor VW29.530"
-                              disabled
-                            />
-                          </div>
-                        </div>
-
-                        <div className="form-group form-group-lg w-1/3">
-                          <label htmlFor="placa">Ano do veículo</label>
-                          <div className="input-group">
-                            <input
-                              id="placa"
-                              className="form-control"
-                              type="text"
-                              value="2024"
-                              disabled
-                            />
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex justify-between w-full gap-6">
-                        <div className="form-group form-group-lg w-1/2">
-                          <label htmlFor="placa">Horímetro</label>
-                          <div className="input-group">
-                            <input
-                              id="placa"
-                              className="form-control"
-                              type="text"
-                              value="147:26:59"
-                              disabled
-                            />
-                          </div>
-                        </div>
-
-                        <div className="form-group form-group-lg w-1/2">
-                          <label htmlFor="placa">Odômetro</label>
-                          <div className="input-group">
-                            <input
-                              id="placa"
-                              className="form-control"
-                              type="text"
-                              value="5.032 km"
-                              disabled
-                            />
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-column">
-                        <Checkbox
-                          id="checkbox-motorista"
-                          checked={isChecked}
-                          onChange={handleCheckboxChange}
-                        >
-                          Eu sou o motorista
-                        </Checkbox>
-                        <div className="flex justify-between w-full gap-6 mt-5">
-                          <div className="form-group form-group-lg w-1/2">
-                            <label htmlFor="motorista">
-                              Nome do motorista*
-                            </label>
-                            <div className="input-group">
-                              <span className="input-group-addon">
-                                <span className="rioglyph rioglyph-search text-color-black"></span>
-                              </span>
-                              <input
-                                id="motorista"
-                                className="form-control"
-                                type="text"
-                                placeholder="Digite o nome do motorista"
-                                value={motorista.nome}
-                                disabled={isChecked}
-                              />
-                            </div>
-                          </div>
-
-                          <div className="form-group form-group-lg w-1/2">
-                            <label htmlFor="cnh">CNH do motorista</label>
-                            <div className="input-group">
-                              <input
-                                id="cnh"
-                                className="form-control"
-                                type="text"
-                                placeholder="Digite a CNH do motorista"
-                                value={motorista.cnh}
-                                disabled={isChecked}
-                              />
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="flex justify-between w-full gap-6">
-                          <div className="form-group form-group-lg w-1/2">
-                            <label htmlFor="emailMotorista">
-                              E-mail do motorista*
-                            </label>
-                            <div className="input-group">
-                              <span className="input-group-addon">
-                                <span className="rioglyph rioglyph-envelope text-color-black"></span>
-                              </span>
-                              <input
-                                id="emailMotorista"
-                                className="form-control"
-                                type="text"
-                                placeholder="Digite o e-mail do motorista"
-                                value={motorista.email}
-                                disabled={isChecked}
-                              />
-                            </div>
-                          </div>
-
-                          <div className="form-group form-group-lg w-1/2">
-                            <label htmlFor="telefoneMotorista">
-                              Telefone do motorista*
-                            </label>
-                            <div className="input-group">
-                              <span className="input-group-addon">
-                                <span className="rioglyph rioglyph-earphone text-color-black"></span>
-                              </span>
-                              <input
-                                id="telefoneMotorista"
-                                className="form-control"
-                                type="text"
-                                placeholder="Digite o telefone do motorista"
-                                value={motorista.telefone}
-                                disabled={isChecked}
-                              />
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
-                      <h6 className="text-bold text-size-16">
-                        Revisões com base no intervalo de km e/ou tempo do
-                        veículo e ações de oficina (se houver)
-                      </h6>
-                      <div className="info-group">
-                        <p className="text-color-status-resting text-size-16 padding-top-10 padding-bottom-5">
-                          Revisões disponíveis
-                        </p>
-
-                        <div className="avalilable-revisions">
-                          <Multiselect
-                            placeholder="Selecione"
-                            options={options}
-                            onChange={(response: any) =>
-                              Notification.info(JSON.stringify(response))
-                            }
-                          />
-                        </div>
-                      </div>
-
-                      <div className="info-group">
-                        <p className="text-color-status-resting text-size-16 padding-top-10 padding-bottom-5">
-                          Ações de oficina
-                        </p>
-
-                        <div className="avalilable-revisions">
-                          <Checkbox>
-                            <div className="info-alert">
-                              <span className="info-alert__tag">
-                                Ação de oficina
-                              </span>
-                              <span className="info-alert__text">
-                                Seu veículo possui uma ação pendente. Agende o
-                                reparo o quanto antes.
-                              </span>
-                              <OverlayTrigger
-                                key={crypto.randomUUID()}
-                                overlay={
-                                  <Tooltip id="tooltip" allowOnTouch>
-                                    <div className="tooltip-card flex flex-column padding-10 gap-6">
-                                      <h3 className="text-size-20 font-bold items-start text-left">
-                                        Ação de oficina
-                                      </h3>
-                                      <ul>
-                                        <li>
-                                          Substituição do cinto de segurança
-                                        </li>
-                                      </ul>
-                                    </div>
-                                  </Tooltip>
-                                }
-                              >
-                                <span className="rioglyph rioglyph-exclamation"></span>
-                              </OverlayTrigger>
-                            </div>
-                          </Checkbox>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
-                      <div className="flex justify-between">
-                        <h6 className="text-bold text-size-16">
-                          Contratação de serviços
-                        </h6>
-                        <div className="flex items-center padding-left-10 padding-right-10 total-value">
-                          <span className="font--bold text-size-14 font-bold total-value__label">
-                            Total
-                          </span>
-                          <span className="font-bold text-size-14 padding-left-5 padding-right-5 margin-left-10 total-value__value">
-                            R$ 4.250,00
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="info-group">
-                        <p className="text-color-status-resting text-size-16 padding-top-10 padding-bottom-5">
-                          Adicionar outros serviços
-                        </p>
-
-                        <div className="add-services">
-                          <Multiselect
-                            placeholder="Selecionar serviços"
-                            options={services.map((service) => ({
-                              id: service.id,
-                              label: service.label,
-                              value: service.value,
-                            }))}
-                            className="select-icon"
-                            onChange={(response: any) =>
-                              Notification.info(JSON.stringify(response))
-                            }
-                          />
-                          <div className="services-cost">
-                            <span className="font-bold text-size-14 padding-left-5 padding-right-5 margin-left-10 total-value__value">
-                              R$ 0,00
-                            </span>
-                          </div>
-                          <div className="show-comments margin-top-15 flex justify-end show-comments">
-                            <Switch
-                              onChange={() => handleChange("switch4")}
-                              checked={switchStates.switch4}
-                              labelPosition="right"
-                              color="secondary"
-                            >
-                              <span className="text-size-14 text-color-status-resting">
-                                comentário
-                              </span>
-                            </Switch>
-                          </div>
-                          {showComments && (
-                            <div className="text-comments margin-top-50">
-                              <textarea
-                                className="form-control"
-                                placeholder="Comentário..."
-                              ></textarea>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* <div className="info-group">
-                        <p className="text-color-status-resting text-size-16 padding-top-10 padding-bottom-5">
-                          Cesta de peças
-                        </p>
-
-                        <div className="add-services cart-row">
-                          <Multiselect
-                            placeholder="Compre peças para este agendamento"
-                            options={services.map((service) => ({
-                              id: service.id,
-                              label: service.label,
-                              value: service.value,
-                            }))}
-                            className="select-icon"
-                            onChange={(response: any) =>
-                              Notification.info(JSON.stringify(response))
-                            }
-                          />
-                          <div className="services-cost">
-                            <span className="font-bold text-size-14 padding-left-5 padding-right-5 margin-left-10 total-value__value">
-                              R$ 0,00
-                            </span>
-                          </div>
-                        </div>
-                      </div> */}
-                    </div>
-
-                    <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
-                      <div className="flex justify-between">
-                        <h6 className="text-bold text-size-16">
-                          Observações gerais
-                        </h6>
-                      </div>
-
-                      <div className="info-group">
-                        <div className="add-services">
-                          <div className="text-comments margin-top-10">
-                            <textarea
-                              className="form-control"
-                              placeholder="Detalhe o que está acontecendo com o veículo..."
-                            ></textarea>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="page-info flex justify-between padding-15">
-                    <span className="text-color-status-resting font-size-14">
-                      Passo{" "}
-                      <strong className="text-color-danger">
-                        {currentStep}
-                      </strong>{" "}
-                      de 4
-                    </span>
-                    <span className="text-color-status-resting font-size-14">
-                      Informações do veículo e serviços
-                    </span>
-                  </div>
-                  <div className="flex justify-between navigation-buttons step-1">
-                    <button
-                      onClick={prevStep}
-                      disabled={currentStep === 1}
-                      className={`px-4 py-2 rounded-lg font-semibold button-color ${
-                        currentStep === 1
-                          ? "cursor-not-allowed"
-                          : "hover:bg-gray-300"
-                      }`}
-                    >
-                      <span className="rioglyph rioglyph-arrow-left text-size-16"></span>{" "}
-                      Voltar
-                    </button>
-                    {currentStep < 4 ? (
-                      <button
-                        onClick={nextStep}
-                        className="px-4 py-2 btn btn-primary"
-                      >
-                        Próxima etapa
-                      </button>
-                    ) : (
-                      <button className="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600">
-                        Enviar
-                      </button>
-                    )}
-                  </div>
-                </>
-              )}
+              {currentStep === 1 && <AssetsAndDrivers />}
               {currentStep === 2 && (
                 <div className="flex h-screen chooseConcessionaria">
                   <div className="w-1/3 overflow-y-auto p-10 padding-right-20">
@@ -679,21 +278,19 @@ export const MyAppointments = () => {
                     <div className="flex border-b mb-10 mt-10">
                       <button
                         onClick={() => setActiveTab("favoritas")}
-                        className={`px-4 py-2 font-medium ${
-                          activeTab === "favoritas"
+                        className={`px-4 py-2 font-medium ${activeTab === "favoritas"
                             ? "text-color-primary border-b-2 border-color-primary"
                             : "text-gray-600 hover-text-color-primary"
-                        }`}
+                          }`}
                       >
                         Favoritas
                       </button>
                       <button
                         onClick={() => setActiveTab("novaConcessionaria")}
-                        className={`px-4 py-2 font-medium ${
-                          activeTab === "novaConcessionaria"
+                        className={`px-4 py-2 font-medium ${activeTab === "novaConcessionaria"
                             ? "text-color-primary border-b-2 border-color-primary"
                             : "text-gray-600 hover-text-color-primary"
-                        }`}
+                          }`}
                       >
                         Nova concessionária
                       </button>
@@ -704,11 +301,10 @@ export const MyAppointments = () => {
                         {favoritas.map((concessionaria, index) => (
                           <li
                             key={index}
-                            className={`flex items-center justify-between border card-concessionaria ${
-                              concessionaria.selecionada
+                            className={`flex items-center justify-between border card-concessionaria ${concessionaria.selecionada
                                 ? "selected"
                                 : "border-gray-300"
-                            }`}
+                              }`}
                           >
                             <div className="flex flex-column w-full">
                               <div className="flex items-center gap-6 w-full border-top-none border-right-none border-left-none border-width-2">
@@ -721,11 +317,10 @@ export const MyAppointments = () => {
                                 </h3>
 
                                 <button
-                                  className={`text-red-500 hover:text-red-600 ${
-                                    concessionaria.favorita
+                                  className={`text-red-500 hover:text-red-600 ${concessionaria.favorita
                                       ? "text-red-500"
                                       : "text-gray-400"
-                                  }`}
+                                    }`}
                                 >
                                   <span className="rioglyph rioglyph-heart text-size-16 text-color-danger"></span>
                                 </button>
@@ -812,11 +407,10 @@ export const MyAppointments = () => {
 
                                 {/* Opções de concessionárias */}
                                 <div
-                                  className={`concessionaria-options ${
-                                    selectedOption === "option1"
+                                  className={`concessionaria-options ${selectedOption === "option1"
                                       ? "selected"
                                       : ""
-                                  }`}
+                                    }`}
                                 >
                                   <RadioButton
                                     name="radios"
@@ -841,11 +435,10 @@ export const MyAppointments = () => {
                                 </div>
 
                                 <div
-                                  className={`concessionaria-options ${
-                                    selectedOption === "option2"
+                                  className={`concessionaria-options ${selectedOption === "option2"
                                       ? "selected"
                                       : ""
-                                  }`}
+                                    }`}
                                 >
                                   <RadioButton
                                     name="radios"
@@ -870,11 +463,10 @@ export const MyAppointments = () => {
                                 </div>
 
                                 <div
-                                  className={`concessionaria-options ${
-                                    selectedOption === "option3"
+                                  className={`concessionaria-options ${selectedOption === "option3"
                                       ? "selected"
                                       : ""
-                                  }`}
+                                    }`}
                                 >
                                   <RadioButton
                                     name="radios"
@@ -1001,11 +593,10 @@ export const MyAppointments = () => {
                           {weekDays.map(({ date, formatted, dayName }) => (
                             <button
                               key={formatted}
-                              className={`flex flex-col items-center gap-5 p-2 w-12 h-16 rounded-lg text-sm transition-all ${
-                                selectedDate === formatted
+                              className={`flex flex-col items-center gap-5 p-2 w-12 h-16 rounded-lg text-sm transition-all ${selectedDate === formatted
                                   ? "active-date text-white"
                                   : "hover:bg-gray-200"
-                              }`}
+                                }`}
                               onClick={() => handleDateSelect(formatted)}
                             >
                               <span className="text-size-12 text-gray-600 text-lowercase">
@@ -1345,7 +936,9 @@ export const MyAppointments = () => {
             </div>
           </div>
         </div>
-      </AppLayout>
-    </div>
+      </div>
+    </AppLayout>
   );
 };
+
+export default MyAppointments;

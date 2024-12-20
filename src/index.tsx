@@ -1,6 +1,6 @@
 import { createRoot } from "react-dom/client";
 import { Provider } from "react-redux";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { IntlProvider } from "react-intl";
 
 import { config } from "./config";
@@ -15,7 +15,8 @@ import PreventiveMaintenance from "./pages/fleetManager/preventiveMaintenance";
 import DealershipRoutes from "./pages/dealership/routes";
 
 import "./index.css";
-import { MyAppointments } from "./pages/fleetManager/myAppointments";
+import MyAppointments from "./pages/fleetManager/myAppointments";
+import FleetManagerRoutes from "./pages/fleetManager/routes";
 
 const App = () => {
   const userLocale = useLocale();
@@ -35,8 +36,9 @@ const App = () => {
       <ErrorBoundary fallback={<ErrorFallback />}>
         <BrowserRouter>
           <Routes>
-            <Route path="/" index element={<PreventiveMaintenance />} />
-            <Route path="/fleet-manager/my-appointments" index element={<MyAppointments />} />
+            <Route path="/" index element={<Navigate to="/fleet-manager/preventive-maintenance" />} />
+            
+            <Route path="/fleet-manager/*" index element={<FleetManagerRoutes />} />
             <Route path="/dealership/*" index element={<DealershipRoutes />} />
           </Routes>
         </BrowserRouter>
