@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import classNames from "classnames";
 import TableToolbar from "@rio-cloud/rio-uikit/TableToolbar";
 import TableSearch from "@rio-cloud/rio-uikit/TableSearch";
@@ -161,7 +161,7 @@ interface ITableCommonDemoProps {
 
 const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
   const [searchValue, setSearchValue] = useState("");
-  const [sortBy] = useState</*keyof Vehicle*/string>("veiculo");
+  const [sortBy] = useState</*keyof Vehicle*/ string>("veiculo");
   const [showTableSettingsDialog, setShowTableSettingsDialog] = useState(false);
   const [columnOrder, setColumnOrder] = useState<string[]>(defaultColumnOrder);
   const [hiddenColumns, setHiddenColumns] = useState<string[]>([]);
@@ -174,7 +174,11 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
   const [showScheduleModal, setShowScheduleModal] = useState(false);
   const [showManualModal, setShowManualModal] = useState(false);
 
-  const preventBreakRow = { whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" };
+  const preventBreakRow = {
+    whiteSpace: "nowrap",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+  };
 
   const [asset, setAsset] = useState<Asset | null>(null);
   const chooseAsset = (assetId: string) => {
@@ -245,7 +249,8 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
     return null;
   };
 
-  const handleSearchValueChange = (newSearchValue: string) => setSearchValue(newSearchValue);
+  const handleSearchValueChange = (newSearchValue: string) =>
+    setSearchValue(newSearchValue);
 
   const handleColumnChange = (
     newColumnOrder: string[],
@@ -314,6 +319,47 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
     "table-head-filled"
   );
 
+  useEffect(() => {
+    const scrollableTable = document.querySelector(".scrollabe-table");
+    let isDragging = false;
+    let startX = 0;
+    let scrollLeft = 0;
+
+    if (scrollableTable) {
+      const onMouseDown = (e: any) => {
+        isDragging = true;
+        scrollableTable.classList.add("active");
+        startX = e.pageX - (scrollableTable as HTMLElement).offsetLeft;
+        scrollLeft = scrollableTable.scrollLeft;
+      };
+
+      const onMouseMove = (e: any) => {
+        if (!isDragging) return;
+        e.preventDefault();
+        const x = e.pageX - (scrollableTable as HTMLElement).offsetLeft;
+        const walk = (x - startX) * 2; // Adjust speed
+        scrollableTable.scrollLeft = scrollLeft - walk;
+      };
+
+      const onMouseUpOrLeave = () => {
+        isDragging = false;
+        scrollableTable.classList.remove("active");
+      };
+
+      scrollableTable.addEventListener("mousedown", onMouseDown);
+      scrollableTable.addEventListener("mousemove", onMouseMove);
+      scrollableTable.addEventListener("mouseup", onMouseUpOrLeave);
+      scrollableTable.addEventListener("mouseleave", onMouseUpOrLeave);
+
+      return () => {
+        scrollableTable.removeEventListener("mousedown", onMouseDown);
+        scrollableTable.removeEventListener("mousemove", onMouseMove);
+        scrollableTable.removeEventListener("mouseup", onMouseUpOrLeave);
+        scrollableTable.removeEventListener("mouseleave", onMouseUpOrLeave);
+      };
+    }
+  }, []);
+
   return (
     <div id="TableCommonDemo">
       <TableToolbar>
@@ -380,34 +426,41 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
             </thead>
             <tbody>
               {assets
-                .filter((item: Asset) => bigNumberAssetFilter(assetFilter, item))
-                .filter((item: Asset) => searchValue === "" || item.model.toLowerCase().includes(searchValue.toLowerCase()))
+                .filter((item: Asset) =>
+                  bigNumberAssetFilter(assetFilter, item)
+                )
+                .filter(
+                  (item: Asset) =>
+                    searchValue === "" ||
+                    item.model.toLowerCase().includes(searchValue.toLowerCase())
+                )
                 .map((asset: Asset, assetIndex: number) => (
                   <tr key={assetIndex}>
                     {columns.map((col, colIndex) => (
                       <td
                         key={`${col}-${assetIndex}-${colIndex}`}
                         data-field={defaultColumnLabels[col]}
-                        style={col !== "veiculo" ? preventBreakRow: {}}
+                        style={col !== "veiculo" ? preventBreakRow : {}}
                       >
                         {col === "agendamento" ? (
-                        asset.nextCheckups[0]?.date ? (
-                          <span className="rioglyph rioglyph-calendar" />
-                        ) : (
-                          <>
-                            <button
-                              type="button"
-                              onClick={() => setShowScheduleModal(true)}
-                            >
-                              <span className="rioglyph rioglyph-calendar active" />
-                            </button>
-                          </>
-                        )) : col === "veiculo" ? (
-                        (asset.name || asset.model) ? (
-                          <div className="warning-vehicle">
-                            {asset.name ?? asset.model}
-                            {/* TODO: Alerta do veículo */}
-                            {/* <button
+                          asset.nextCheckups[0]?.date ? (
+                            <span className="rioglyph rioglyph-calendar" />
+                          ) : (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => setShowScheduleModal(true)}
+                              >
+                                <span className="rioglyph rioglyph-calendar active" />
+                              </button>
+                            </>
+                          )
+                        ) : col === "veiculo" ? (
+                          asset.name || asset.model ? (
+                            <div className="warning-vehicle">
+                              {asset.name ?? asset.model}
+                              {/* TODO: Alerta do veículo */}
+                              {/* <button
                               type="button"
                               className="btn btn-secondary btn-action text-size-h6"
                               onClick={() =>
@@ -419,27 +472,26 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                               aria-hidden="true"
                               ></span>
                             </button> */}
-                          </div>
-                        ) : null
+                            </div>
+                          ) : null
                         ) : col === "chassi" ? (
-                        <button
-                          type="button"
-                          onClick={() => setShowManualModal(true)}
-                        >
-                          <span className="chassi-info">{asset.chassis}</span>
-                        </button>
+                          <button
+                            type="button"
+                            onClick={() => setShowManualModal(true)}
+                          >
+                            <span className="chassi-info">{asset.chassis}</span>
+                          </button>
                         ) : col === "odometro" ? (
                           (asset.odometer ?? 0).toLocaleString("pt-BR") + " KM"
                         ) : col === "horimetro" ? (
                           (asset.hourmeter ?? 0).toLocaleString("pt-BR")
                         ) : (
-                          asset[col as keyof Asset] as React.ReactNode
+                          (asset[col as keyof Asset] as React.ReactNode)
                         )}
                       </td>
                     ))}
                   </tr>
-                ))
-              }
+                ))}
             </tbody>
           </table>
         </div>
@@ -464,8 +516,14 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
             </thead>
             <tbody>
               {assets
-                .filter((item: Asset) => bigNumberAssetFilter(assetFilter, item))
-                .filter((item: Asset) => searchValue === "" || item.model.toLowerCase().includes(searchValue.toLowerCase()))
+                .filter((item: Asset) =>
+                  bigNumberAssetFilter(assetFilter, item)
+                )
+                .filter(
+                  (item: Asset) =>
+                    searchValue === "" ||
+                    item.model.toLowerCase().includes(searchValue.toLowerCase())
+                )
                 .map((asset: Asset, assetIndex: number) => (
                   <tr key={assetIndex}>
                     {secondTableColumnOrder.map((col) => (
@@ -481,7 +539,9 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                                   }
                                 >
                                   <span className="rioglyph rioglyph-calendar-today" />
-                                  <span className="alert-info">{asset?.checkupActions}</span>
+                                  <span className="alert-info">
+                                    {asset?.checkupActions}
+                                  </span>
                                 </div>
                               )
                             );
@@ -541,9 +601,11 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
 
                           if (col === "rio") {
                             return (
-                                <div className="rio" style={preventBreakRow}>
-                                  {asset.plans?.map(plan => plan.name).join(", ")}
-                                </div>
+                              <div className="rio" style={preventBreakRow}>
+                                {asset.plans
+                                  ?.map((plan) => plan.name)
+                                  .join(", ")}
+                              </div>
                             );
                           }
 
@@ -574,8 +636,8 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                           if (col === "ultimaRevisao") {
                             return (
                               <div className="ultima-revisao">
-                                {asset.lastCheckup &&
-                                  <div 
+                                {asset.lastCheckup && (
+                                  <div
                                     className="display-flex flex-column"
                                     key={assetIndex}
                                   >
@@ -583,7 +645,8 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                                       {asset.lastCheckup.checkup.name}
                                       <span
                                         className={
-                                          asset.lastCheckup.status === "Realizada"
+                                          asset.lastCheckup.status ===
+                                          "Realizada"
                                             ? "rioglyph-ok-circle text-color-status-available"
                                             : ""
                                         }
@@ -599,7 +662,7 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                                       {asset.lastCheckup.status}
                                     </span>
                                   </div>
-                                }
+                                )}
                               </div>
                             );
                           }
@@ -612,7 +675,9 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                                     key={assetIndex}
                                   >
                                     <div className="flex items-center justify-between">
-                                      <span>{asset.nextCheckup.checkup.name}</span>
+                                      <span>
+                                        {asset.nextCheckup.checkup.name}
+                                      </span>
                                       <CheckupInfo asset={asset} />
                                     </div>
                                     <span
