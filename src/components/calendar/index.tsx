@@ -13,7 +13,9 @@ interface IICalendarProps {
 const Calendar = ({ closeSidebar }: IICalendarProps) => {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [showDialog, setShowDialog] = useState(false);
-  const [schedulingChoosed, setSchedulingChoosed] = useState<Scheduling | null>(null);
+  const [schedulingChoosed, setSchedulingChoosed] = useState<Scheduling | null>(
+    null
+  );
   const [loading, setLoading] = useState(true);
   const [monthSchedule, setMonthSchedule] = useState<Scheduling[]>([]);
 
@@ -24,14 +26,27 @@ const Calendar = ({ closeSidebar }: IICalendarProps) => {
       const year = currentDate.getFullYear();
       const schedules = await fetchSchedule(month, year);
       setMonthSchedule(schedules);
-    }
-    
+    };
+
     fetchData();
     setLoading(false);
   }, []);
 
   const daysOfWeek = ["S", "T", "Q", "Q", "S", "S", "D"];
-  const monthNames = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+  const monthNames = [
+    "Jan",
+    "Fev",
+    "Mar",
+    "Abr",
+    "Mai",
+    "Jun",
+    "Jul",
+    "Ago",
+    "Set",
+    "Out",
+    "Nov",
+    "Dez",
+  ];
 
   const changeMonth = async (direction: any) => {
     const newDate = new Date(
@@ -41,7 +56,10 @@ const Calendar = ({ closeSidebar }: IICalendarProps) => {
     );
     setCurrentDate(newDate);
     setLoading(true);
-    const schedules = await fetchSchedule(newDate.getMonth() + 1, newDate.getFullYear());
+    const schedules = await fetchSchedule(
+      newDate.getMonth() + 1,
+      newDate.getFullYear()
+    );
     setMonthSchedule(schedules);
     setLoading(false);
   };
@@ -134,20 +152,23 @@ const Calendar = ({ closeSidebar }: IICalendarProps) => {
               Agendamento
             </div>
           </h3>
-          
-          {loading && <Loading label="Carregando agendamentos..." />}
-          {
-            monthSchedule
-              .filter((scheduling) => scheduling.scheduleTime.getDate() === currentDate.getDate())
-              .map((scheduling, index) => 
-                <Card 
-                  key={index} 
-                  setShowDialog={setShowDialog} 
-                  scheduling={scheduling} 
-                  chooseScheduling={() => setSchedulingChoosed(scheduling)} 
+
+          <div className="schedule-cards">
+            {loading && <Loading label="Carregando agendamentos..." />}
+            {monthSchedule
+              .filter(
+                (scheduling) =>
+                  scheduling.scheduleTime.getDate() === currentDate.getDate()
+              )
+              .map((scheduling, index) => (
+                <Card
+                  key={index}
+                  setShowDialog={setShowDialog}
+                  scheduling={scheduling}
+                  chooseScheduling={() => setSchedulingChoosed(scheduling)}
                 />
-            )
-          }
+              ))}
+          </div>
         </div>
       </div>
       <SchedulingDetailDialog

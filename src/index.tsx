@@ -15,8 +15,8 @@ import PreventiveMaintenance from "./pages/fleetManager/preventiveMaintenance";
 import DealershipRoutes from "./pages/dealership/routes";
 
 import "./index.css";
-import MyAppointments from "./pages/fleetManager/myAppointments";
-import FleetManagerRoutes from "./pages/fleetManager/routes";
+import { NewAppointments } from "./pages/fleetManager/newAppointment";
+import { MyAppointments } from "./pages/fleetManager/myAppointments";
 
 const App = () => {
   const userLocale = useLocale();
@@ -36,9 +36,17 @@ const App = () => {
       <ErrorBoundary fallback={<ErrorFallback />}>
         <BrowserRouter>
           <Routes>
-            <Route path="/" index element={<Navigate to="/fleet-manager/preventive-maintenance" />} />
-            
-            <Route path="/fleet-manager/*" index element={<FleetManagerRoutes />} />
+            <Route path="/" index element={<PreventiveMaintenance />} />
+            <Route
+              path="/fleet-manager/my-appointments"
+              index
+              element={<MyAppointments />}
+            />
+            <Route
+              path="/fleet-manager/new-appointment"
+              index
+              element={<NewAppointments />}
+            />
             <Route path="/dealership/*" index element={<DealershipRoutes />} />
           </Routes>
         </BrowserRouter>
