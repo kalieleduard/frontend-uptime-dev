@@ -1,8 +1,6 @@
 import Checkbox from "@rio-cloud/rio-uikit/Checkbox";
 import Multiselect from "@rio-cloud/rio-uikit/Multiselect";
-import OverlayTrigger from "@rio-cloud/rio-uikit/OverlayTrigger";
 import Switch from "@rio-cloud/rio-uikit/Switch";
-import Tooltip from "@rio-cloud/rio-uikit/Tooltip";
 import { useEffect, useState } from "react";
 import { Asset } from "../../../../models/fleetManager/asset";
 import { fetchMaintenance } from "../../../../api/fleetManager/fetchMaintenance";
@@ -14,11 +12,18 @@ export interface IAssetAndDriverForm {
     assetId?: string;
     scheduleByDriver?: boolean;  
     driverId?: string;
-    obs?: string;
     schedulingTypes?: string[];
+    aditionalServices?: string[];
+    comments?: string | null;
+    obs?: string;
 }
 
-const AssetsAndDrivers = () => {
+interface IAssetsAndDriversProps {
+    setStep: (step: number) => void;
+    setAppointmentForm: (form: IAssetAndDriverForm) => void;
+}
+
+const AssetsAndDrivers = ({ setStep, setAppointmentForm }: IAssetsAndDriversProps) => {
 
     const [loading, setLoading] = useState<boolean>(false);
     
@@ -32,6 +37,9 @@ const AssetsAndDrivers = () => {
         assetId: '',
         scheduleByDriver: false,
         driverId: '',
+        schedulingTypes: [],
+        aditionalServices: [],
+        comments: null,
         obs: '',
     });
     
@@ -375,7 +383,12 @@ const AssetsAndDrivers = () => {
                                 Total
                             </span>
                             <span className="font-bold text-size-14 padding-left-5 padding-right-5 margin-left-10 total-value__value">
-                                R$ 4.250,00
+                                {
+                                    (assetChoosed?.nextCheckup?.checkup?.aditionalServices ?? [])
+                                        .filter((service) => form.aditionalServices?.includes(service.id))
+                                        .reduce((acc, service) => acc + service.price, 0)
+                                        .toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+                                }
                             </span>
                         </div>
                     </div>
@@ -388,26 +401,38 @@ const AssetsAndDrivers = () => {
                         <div className="add-services">
                             <Multiselect
                                 placeholder="Selecionar serviços"
-                                options={
-                                    []
-                                    // services.map((service) => ({
-                                    //     id: service.id,
-                                    //     label: service.label,
-                                    //     value: service.value,
-                                    // }))
+                                options={(assetChoosed?.nextCheckup?.checkup?.aditionalServices ?? []).map((service) => ({
+                                        id: service.id,
+                                        label: service.name,
+                                        price: service.price,
+                                    }))
                                 }
                                 className="select-icon"
-                                onChange={(response: any) => {}}
+                                onChange={(response: any) => {
+                                    setForm({
+                                        ...form,
+                                        aditionalServices: response.map((service: any) => service.id)
+                                    })
+                                }}
                             />
                             <div className="services-cost">
                                 <span className="font-bold text-size-14 padding-left-5 padding-right-5 margin-left-10 total-value__value">
-                                    R$ 0,00
+                                    {
+                                        (assetChoosed?.nextCheckup?.checkup?.aditionalServices ?? [])
+                                            .filter((service) => form.aditionalServices?.includes(service.id))
+                                            .reduce((acc, service) => acc + service.price, 0)
+                                            .toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+                                    }
                                 </span>
                             </div>
                             <div className="show-comments margin-top-15 flex justify-end show-comments">
                                 <Switch
-                                    // onChange={() => handleChange("switch4")}
-                                    // checked={switchStates.switch4}
+                                    onChange={() => 
+                                        setForm({
+                                        ...form,
+                                        comments: form.comments ? null : 'Comente aqui...'
+                                    })}
+                                    checked={!!form.comments}
                                     labelPosition="right"
                                     color="secondary"
                                 >
@@ -416,14 +441,19 @@ const AssetsAndDrivers = () => {
                                     </span>
                                 </Switch>
                             </div>
-                            {/* {showComments && (
-                                <div className="text-comments margin-top-50">
+                            {form.comments && (
+                                <div className="text-comments margin-top-20">
                                     <textarea
                                         className="form-control"
                                         placeholder="Comentário..."
+                                        value={form.comments}
+                                        onChange={(e) => setForm({ 
+                                            ...form, 
+                                            comments: e.target.value 
+                                        })}
                                     ></textarea>
                                 </div>
-                            )} */}
+                            )}
                         </div>
                     </div>
 
@@ -451,7 +481,7 @@ const AssetsAndDrivers = () => {
                             </span>
                           </div>
                         </div>
-                      </div> */}
+                    </div> */}
                 </div>
 
                 <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
@@ -480,40 +510,25 @@ const AssetsAndDrivers = () => {
             </div>
             <div className="page-info flex justify-between padding-15">
                 <span className="text-color-status-resting font-size-14">
-                    Passo{" "}
-                    <strong className="text-color-danger">
-                        {/* {currentStep} */}
-                    </strong>{" "}
-                    de 4
+                    Passo <strong className="text-color-danger">1</strong> de 4
                 </span>
                 <span className="text-color-status-resting font-size-14">
                     Informações do veículo e serviços
                 </span>
             </div>
             <div className="flex justify-between navigation-buttons step-1">
-                {/* <button
-                    onClick={prevStep}
-                    disabled={currentStep === 1}
-                    className={`px-4 py-2 rounded-lg font-semibold button-color ${currentStep === 1
-                        ? "cursor-not-allowed"
-                        : "hover:bg-gray-300"
-                        }`}
+                <button
+                    disabled
+                    className="px-4 py-2 rounded-lg font-semibold button-color cursor-not-allowed"
                 >
-                    <span className="rioglyph rioglyph-arrow-left text-size-16"></span>{" "}
-                    Voltar
+                    <span className="rioglyph rioglyph-arrow-left text-size-16"></span> Voltar
                 </button>
-                {currentStep < 4 ? (
-                    <button
-                        onClick={nextStep}
-                        className="px-4 py-2 btn btn-primary"
-                    >
-                        Próxima etapa
-                    </button>
-                ) : (
-                    <button className="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600">
-                        Enviar
-                    </button>
-                )} */}
+                <button
+                    onClick={() => [setAppointmentForm(form), setStep(2)]}
+                    className="px-4 py-2 btn btn-primary"
+                >
+                    Próxima etapa
+                </button>
             </div>
         </>
     )

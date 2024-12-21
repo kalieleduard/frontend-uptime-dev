@@ -83,8 +83,8 @@ export const MyAppointments = () => {
             <span>Agenda</span>
           </div>
         </div>
-      </div>
-    </AppLayout>
+      </AppLayout>
+    </div>
   );
 };
 

@@ -17,6 +17,7 @@ import DealershipRoutes from "./pages/dealership/routes";
 import "./index.css";
 import { NewAppointments } from "./pages/fleetManager/newAppointment";
 import { MyAppointments } from "./pages/fleetManager/myAppointments";
+import FleetManagerRoutes from "./pages/fleetManager/routes";
 
 const App = () => {
   const userLocale = useLocale();
@@ -37,16 +38,7 @@ const App = () => {
         <BrowserRouter>
           <Routes>
             <Route path="/" index element={<PreventiveMaintenance />} />
-            <Route
-              path="/fleet-manager/my-appointments"
-              index
-              element={<MyAppointments />}
-            />
-            <Route
-              path="/fleet-manager/new-appointment"
-              index
-              element={<NewAppointments />}
-            />
+            <Route path="/fleet-manager/*" index element={<FleetManagerRoutes />} />
             <Route path="/dealership/*" index element={<DealershipRoutes />} />
           </Routes>
         </BrowserRouter>

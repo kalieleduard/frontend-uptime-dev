@@ -1,13 +1,9 @@
 "use client";
-import React, { useState } from "react";
+import { useState } from "react";
 import Checkbox from "@rio-cloud/rio-uikit/Checkbox";
-import Multiselect from "@rio-cloud/rio-uikit/Multiselect";
 import Notification from "@rio-cloud/rio-uikit/Notification";
-import Switch from "@rio-cloud/rio-uikit/Switch";
 import Select from "@rio-cloud/rio-uikit/Select";
 import RadioButton from "@rio-cloud/rio-uikit/RadioButton";
-import Tooltip from "@rio-cloud/rio-uikit/Tooltip";
-import OverlayTrigger from "@rio-cloud/rio-uikit/OverlayTrigger";
 import {
   format,
   startOfWeek,
@@ -18,12 +14,10 @@ import {
 } from "date-fns";
 import "./styles.scss";
 import AppLayout from "../../../layout/AppLayout";
+import AssetsAndDrivers, { IAssetAndDriverForm } from "./components/assetsAndDriversForm";
 
-interface Motorista {
-  nome: string;
-  cnh: string;
-  email: string;
-  telefone: string;
+export interface IAppointmentForm {
+  assetsAndDrivers: IAssetAndDriverForm;
 }
 
 export const NewAppointments = () => {
@@ -34,50 +28,9 @@ export const NewAppointments = () => {
   const [activeTab, setActiveTab] = useState<
     "favoritas" | "novaConcessionaria"
   >("favoritas");
-  const [switchStates, setSwitchStates] = useState<{
-    [key: string]: boolean;
-  }>({
-    switch1: true,
-    switch2: true,
-    switch3: false,
-    switch4: false,
-    switch5: false,
-    switch6: true,
-  });
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
   const [currentWeek, setCurrentWeek] = useState(new Date());
-  const [motorista, setMotorista] = useState<Motorista>({
-    nome: "",
-    cnh: "",
-    email: "",
-    telefone: "",
-  });
-  const [isChecked, setIsChecked] = useState(false);
-  const [showComments, setShowComments] = useState(false);
-
-  const motoristaMock: Motorista = {
-    nome: "Henrique de Sá",
-    cnh: "00123456789",
-    email: "h.sa@volkswagen.com.br",
-    telefone: "(11) 91234-5678",
-  };
-
-  const handleCheckboxChange = () => {
-    setIsChecked(!isChecked);
-
-    if (!isChecked) {
-      setMotorista(motoristaMock);
-    } else {
-      // Reseta os campos ao desmarcar a checkbox
-      setMotorista({
-        nome: "",
-        cnh: "",
-        email: "",
-        telefone: "",
-      });
-    }
-  };
 
   const consultants = [
     { id: "none", name: "Sem preferência" },
@@ -156,62 +109,6 @@ export const NewAppointments = () => {
     if (currentStep > 1) setCurrentStep(currentStep - 1);
   };
 
-  const options = [
-    {
-      id: "1",
-      label: "Inspeção visual do veículo",
-      icon: <img src="assets/images/check-icon.svg" alt="" />,
-    },
-    {
-      id: "2",
-      label: "Ajustes básicos (ex: regulagem de luzes e espelhos)",
-      icon: <img src="assets/images/check-icon.svg" alt="" />,
-    },
-    {
-      id: "3",
-      label: "Verificação de torque de porcas de roda",
-      icon: <img src="assets/images/check-icon.svg" alt="" />,
-    },
-    {
-      id: "4",
-      label: "Checagem de níveis de fluidos",
-      icon: <img src="assets/images/check-icon.svg" alt="" />,
-    },
-  ];
-
-  const services = [
-    {
-      id: "1",
-      label: "Análise de fluído (Predic) | R$ 50,00",
-      value: 50,
-    },
-    {
-      id: "2",
-      label: "Ajustes básicos (ex: regulagem de luzes e espelhos)",
-      value: 100,
-    },
-    {
-      id: "3",
-      label: "Verificação de torque de porcas de roda",
-      value: 150,
-    },
-    {
-      id: "4",
-      label: "Checagem de níveis de fluidos",
-      value: 200,
-    },
-  ];
-
-  const handleChange = (key: string) => {
-    const newState = !switchStates[key];
-    Notification.info(`Checked: ${newState}`);
-    setShowComments(!showComments);
-    setSwitchStates({
-      ...switchStates,
-      [key]: newState,
-    });
-  };
-
   const concessionarias = [
     {
       nome: "Bravo",
@@ -253,419 +150,28 @@ export const NewAppointments = () => {
   };
 
   const favoritas = concessionarias.filter((c) => c.favorita);
-  const novaConcessionaria = concessionarias.filter((c) => !c.favorita);
+
+  const [step, setStep] = useState(1);
+  const [appointmentForm, setAppointmentForm] = useState<IAppointmentForm>();
 
   return (
     <div className="mySchedule">
       <AppLayout>
         <div className="min-h-screen w-full flex justify-center">
           <div className="w-full bg-white">
-            {/* Renderização condicional do conteúdo de cada step */}
             <div className="stepsSchedule">
-              {currentStep === 1 && (
-                <>
-                  <div className="scheduling-page p-10">
-                    <div className="scheduling-page__header">
-                      <h2 className="text-size-h2 text-color-black font-semibold text-uppercase">
-                        1. Veículos e motoristas
-                      </h2>
-                      <p className="text-color-status-resting text-size-16 padding-top-10">
-                        Preencha abaixo os dados dos veículos e dos motoristas
-                      </p>
-                    </div>
+              
+              {step === 1 && 
+                <AssetsAndDrivers 
+                  setStep={setStep} 
+                  setAppointmentForm={
+                    (assetsAndDriversForm: IAssetAndDriverForm) => 
+                      setAppointmentForm({ ...appointmentForm, assetsAndDrivers: assetsAndDriversForm })
+                  }
+                />
+              }
 
-                    <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
-                      <h6 className="text-bold text-size-16">
-                        Informações do veículo
-                      </h6>
-                      <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
-                        <div className="flex items-center gap-4">
-                          <img
-                            src="/assets/images/vehicle-thumb.png"
-                            alt="Vehicle"
-                            className="w-20 h-20 rounded"
-                          />
-
-                          <div className="flex-1 padding-left-10">
-                            <p className="text-color-black text-size-16 font-medium m-0">
-                              Meteor VW29.530
-                            </p>
-                            <p className="text-color-status-resting text-size-14 m-0">
-                              Chassi - 9536G8241LR021010
-                            </p>
-                          </div>
-
-                          <div className="flex gap-6 margin-bottom-20">
-                            <span className="px-2 py-1 green-tag">RIO</span>
-                            <span className="px-2 py-1 green-tag">
-                              Em Garantia
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex justify-between w-full gap-6 mt-5">
-                        <div className="form-group form-group-lg w-1/3">
-                          <label htmlFor="placa">Placa do veículo</label>
-                          <div className="input-group">
-                            <input
-                              id="placa"
-                              className="form-control"
-                              type="text"
-                              placeholder="Digite a placa do veículo"
-                            />
-                          </div>
-                        </div>
-
-                        <div className="form-group form-group-lg w-1/3">
-                          <label htmlFor="placa">Modelo do veículo</label>
-                          <div className="input-group">
-                            <input
-                              id="placa"
-                              className="form-control"
-                              type="text"
-                              value="Meteor VW29.530"
-                              disabled
-                            />
-                          </div>
-                        </div>
-
-                        <div className="form-group form-group-lg w-1/3">
-                          <label htmlFor="placa">Ano do veículo</label>
-                          <div className="input-group">
-                            <input
-                              id="placa"
-                              className="form-control"
-                              type="text"
-                              value="2024"
-                              disabled
-                            />
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex justify-between w-full gap-6">
-                        <div className="form-group form-group-lg w-1/2">
-                          <label htmlFor="placa">Horímetro</label>
-                          <div className="input-group">
-                            <input
-                              id="placa"
-                              className="form-control"
-                              type="text"
-                              value="147:26:59"
-                              disabled
-                            />
-                          </div>
-                        </div>
-
-                        <div className="form-group form-group-lg w-1/2">
-                          <label htmlFor="placa">Odômetro</label>
-                          <div className="input-group">
-                            <input
-                              id="placa"
-                              className="form-control"
-                              type="text"
-                              value="5.032 km"
-                              disabled
-                            />
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-column">
-                        <Checkbox
-                          id="checkbox-motorista"
-                          checked={isChecked}
-                          onChange={handleCheckboxChange}
-                        >
-                          Eu sou o motorista
-                        </Checkbox>
-                        <div className="flex justify-between w-full gap-6 mt-5">
-                          <div className="form-group form-group-lg w-1/2">
-                            <label htmlFor="motorista">
-                              Nome do motorista*
-                            </label>
-                            <div className="input-group">
-                              <span className="input-group-addon">
-                                <span className="rioglyph rioglyph-search text-color-black"></span>
-                              </span>
-                              <input
-                                id="motorista"
-                                className="form-control"
-                                type="text"
-                                placeholder="Digite o nome do motorista"
-                                value={motorista.nome}
-                                disabled={isChecked}
-                              />
-                            </div>
-                          </div>
-
-                          <div className="form-group form-group-lg w-1/2">
-                            <label htmlFor="cnh">CNH do motorista</label>
-                            <div className="input-group">
-                              <input
-                                id="cnh"
-                                className="form-control"
-                                type="text"
-                                placeholder="Digite a CNH do motorista"
-                                value={motorista.cnh}
-                                disabled={isChecked}
-                              />
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="flex justify-between w-full gap-6">
-                          <div className="form-group form-group-lg w-1/2">
-                            <label htmlFor="emailMotorista">
-                              E-mail do motorista*
-                            </label>
-                            <div className="input-group">
-                              <span className="input-group-addon">
-                                <span className="rioglyph rioglyph-envelope text-color-black"></span>
-                              </span>
-                              <input
-                                id="emailMotorista"
-                                className="form-control"
-                                type="text"
-                                placeholder="Digite o e-mail do motorista"
-                                value={motorista.email}
-                                disabled={isChecked}
-                              />
-                            </div>
-                          </div>
-
-                          <div className="form-group form-group-lg w-1/2">
-                            <label htmlFor="telefoneMotorista">
-                              Telefone do motorista*
-                            </label>
-                            <div className="input-group">
-                              <span className="input-group-addon">
-                                <span className="rioglyph rioglyph-earphone text-color-black"></span>
-                              </span>
-                              <input
-                                id="telefoneMotorista"
-                                className="form-control"
-                                type="text"
-                                placeholder="Digite o telefone do motorista"
-                                value={motorista.telefone}
-                                disabled={isChecked}
-                              />
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
-                      <h6 className="text-bold text-size-16">
-                        Revisões com base no intervalo de km e/ou tempo do
-                        veículo e ações de oficina (se houver)
-                      </h6>
-                      <div className="info-group">
-                        <p className="text-color-status-resting text-size-16 padding-top-10 padding-bottom-5">
-                          Revisões disponíveis
-                        </p>
-
-                        <div className="avalilable-revisions">
-                          <Multiselect
-                            placeholder="Selecione"
-                            options={options}
-                            onChange={(response: any) =>
-                              Notification.info(JSON.stringify(response))
-                            }
-                          />
-                        </div>
-                      </div>
-
-                      <div className="info-group">
-                        <p className="text-color-status-resting text-size-16 padding-top-10 padding-bottom-5">
-                          Ações de oficina
-                        </p>
-
-                        <div className="avalilable-revisions">
-                          <Checkbox>
-                            <div className="info-alert">
-                              <span className="info-alert__tag">
-                                Ação de oficina
-                              </span>
-                              <span className="info-alert__text">
-                                Seu veículo possui uma ação pendente. Agende o
-                                reparo o quanto antes.
-                              </span>
-                              <OverlayTrigger
-                                key={crypto.randomUUID()}
-                                overlay={
-                                  <Tooltip id="tooltip" allowOnTouch>
-                                    <div className="tooltip-card flex flex-column padding-10 gap-6">
-                                      <h3 className="text-size-20 font-bold items-start text-left">
-                                        Ação de oficina
-                                      </h3>
-                                      <ul>
-                                        <li>
-                                          Substituição do cinto de segurança
-                                        </li>
-                                      </ul>
-                                    </div>
-                                  </Tooltip>
-                                }
-                              >
-                                <span className="rioglyph rioglyph-exclamation"></span>
-                              </OverlayTrigger>
-                            </div>
-                          </Checkbox>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
-                      <div className="flex justify-between">
-                        <h6 className="text-bold text-size-16">
-                          Contratação de serviços
-                        </h6>
-                        <div className="flex items-center padding-left-10 padding-right-10 total-value">
-                          <span className="font--bold text-size-14 font-bold total-value__label">
-                            Total
-                          </span>
-                          <span className="font-bold text-size-14 padding-left-5 padding-right-5 margin-left-10 total-value__value">
-                            R$ 4.250,00
-                          </span>
-                        </div>
-                      </div>
-
-                      <div className="info-group">
-                        <p className="text-color-status-resting text-size-16 padding-top-10 padding-bottom-5">
-                          Adicionar outros serviços
-                        </p>
-
-                        <div className="add-services">
-                          <Multiselect
-                            placeholder="Selecionar serviços"
-                            options={services.map((service) => ({
-                              id: service.id,
-                              label: service.label,
-                              value: service.value,
-                            }))}
-                            className="select-icon"
-                            onChange={(response: any) =>
-                              Notification.info(JSON.stringify(response))
-                            }
-                          />
-                          <div className="services-cost">
-                            <span className="font-bold text-size-14 padding-left-5 padding-right-5 margin-left-10 total-value__value">
-                              R$ 0,00
-                            </span>
-                          </div>
-                          <div className="show-comments margin-top-15 flex justify-end show-comments">
-                            <Switch
-                              onChange={() => handleChange("switch4")}
-                              checked={switchStates.switch4}
-                              labelPosition="right"
-                              color="secondary"
-                            >
-                              <span className="text-size-14 text-color-status-resting">
-                                comentário
-                              </span>
-                            </Switch>
-                          </div>
-                          {showComments && (
-                            <div className="text-comments margin-top-50">
-                              <textarea
-                                className="form-control"
-                                placeholder="Comentário..."
-                              ></textarea>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* <div className="info-group">
-                        <p className="text-color-status-resting text-size-16 padding-top-10 padding-bottom-5">
-                          Cesta de peças
-                        </p>
-
-                        <div className="add-services cart-row">
-                          <Multiselect
-                            placeholder="Compre peças para este agendamento"
-                            options={services.map((service) => ({
-                              id: service.id,
-                              label: service.label,
-                              value: service.value,
-                            }))}
-                            className="select-icon"
-                            onChange={(response: any) =>
-                              Notification.info(JSON.stringify(response))
-                            }
-                          />
-                          <div className="services-cost">
-                            <span className="font-bold text-size-14 padding-left-5 padding-right-5 margin-left-10 total-value__value">
-                              R$ 0,00
-                            </span>
-                          </div>
-                        </div>
-                      </div> */}
-                    </div>
-
-                    <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
-                      <div className="flex justify-between">
-                        <h6 className="text-bold text-size-16">
-                          Observações gerais
-                        </h6>
-                      </div>
-
-                      <div className="info-group">
-                        <div className="add-services">
-                          <div className="text-comments margin-top-10">
-                            <textarea
-                              className="form-control"
-                              placeholder="Detalhe o que está acontecendo com o veículo..."
-                            ></textarea>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="page-info flex justify-between padding-15">
-                    <span className="text-color-status-resting font-size-14">
-                      Passo{" "}
-                      <strong className="text-color-danger">
-                        {currentStep}
-                      </strong>{" "}
-                      de 4
-                    </span>
-                    <span className="text-color-status-resting font-size-14">
-                      Informações do veículo e serviços
-                    </span>
-                  </div>
-                  <div className="flex justify-between navigation-buttons step-1">
-                    <button
-                      onClick={prevStep}
-                      disabled={currentStep === 1}
-                      className={`px-4 py-2 rounded-lg font-semibold button-color ${
-                        currentStep === 1
-                          ? "cursor-not-allowed"
-                          : "hover:bg-gray-300"
-                      }`}
-                    >
-                      <span className="rioglyph rioglyph-arrow-left text-size-16"></span>{" "}
-                      Voltar
-                    </button>
-                    {currentStep < 4 ? (
-                      <button
-                        onClick={nextStep}
-                        className="px-4 py-2 btn btn-primary"
-                      >
-                        Próxima etapa
-                      </button>
-                    ) : (
-                      <button className="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600">
-                        Enviar
-                      </button>
-                    )}
-                  </div>
-                </>
-              )}
-              {currentStep === 2 && (
+              {step === 2 && (
                 <div className="flex h-screen chooseConcessionaria">
                   <div className="w-1/3 overflow-y-auto p-10 padding-right-20">
                     <h2 className="text-size-h2 text-color-black font-semibold text-uppercase">
@@ -998,7 +504,7 @@ export const NewAppointments = () => {
                           </button>
                         </div>
                         <div className="flex justify-between text-center p-2 calendar-row__days">
-                          {weekDays.map(({ date, formatted, dayName }) => (
+                          {weekDays.map(({ formatted, dayName }) => (
                             <button
                               key={formatted}
                               className={`flex flex-col items-center gap-5 p-2 w-12 h-16 rounded-lg text-sm transition-all ${

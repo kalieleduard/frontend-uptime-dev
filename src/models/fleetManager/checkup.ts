@@ -17,4 +17,11 @@ export interface Checkup {
     odometer: number;
     hourmeter: number | null;
     services: string[];
+    aditionalServices?: CheckupAdicionalService[];
+}
+
+export interface CheckupAdicionalService {
+    id: string;
+    name: string;
+    price: number;
 }
