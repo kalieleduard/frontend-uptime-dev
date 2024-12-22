@@ -1,5 +1,5 @@
 import SimpleTooltip from "@rio-cloud/rio-uikit/SimpleTooltip";
-import { ScheduleCheckup } from "../../models/fleetManager/checkup";
+import { CheckupService, ScheduleCheckup } from "../../models/fleetManager/checkup";
 import { isOverdueCheckup } from "../../services/fleetManager/periodicReviewsService";
 
 interface ICardProps {
@@ -15,8 +15,8 @@ const Card = ({scheduleCheckup, isOilChange}: ICardProps) => {
                 <SimpleTooltip placement='top' textAlignment='left'
                     content={
                         scheduleCheckup.checkup.services
-                            .map((service: string, serviceIndex: number) => (
-                                <div className="padding-5" key={serviceIndex}>{service}</div>
+                            .map((service: CheckupService, serviceIndex: number) => (
+                                <div className="padding-5" key={serviceIndex}>{service.name}</div>
                             ))
                     }
                 >

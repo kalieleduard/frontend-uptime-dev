@@ -33,7 +33,7 @@ const CheckupInfo = ({ asset }: ICheckupInfoProps) => {
                                     asset.nextCheckups[0].checkup.services
                                         .slice(0, 4)
                                         .map((service, index) => (
-                                            <li key={index}>{service}</li>
+                                            <li key={index}>{service.name}</li>
                                         ))
                                 }
                             </ul>
