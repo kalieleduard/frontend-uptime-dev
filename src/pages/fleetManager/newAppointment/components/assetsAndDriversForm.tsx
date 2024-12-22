@@ -2,6 +2,7 @@ import Checkbox from "@rio-cloud/rio-uikit/Checkbox";
 import Multiselect from "@rio-cloud/rio-uikit/Multiselect";
 import Switch from "@rio-cloud/rio-uikit/Switch";
 import { useEffect, useState } from "react";
+import { useSelector } from "react-redux";
 import { Asset } from "../../../../models/fleetManager/asset";
 import { fetchMaintenance } from "../../../../api/fleetManager/fetchMaintenance";
 import Select from "@rio-cloud/rio-uikit/Select";
@@ -10,6 +11,7 @@ import { fetchDrivers } from "../../../../api/fleetManager/fetchDrivers";
 import { Checkup, CheckupAdicionalService, CheckupService } from "../../../../models/fleetManager/checkup";
 import { fetchCheckup } from "../../../../api/fleetManager/fetchCheckup";
 import { Loading } from "../../../../utils/loading";
+import { getUserProfile } from "../../../../configuration/login/loginSlice";
 
 export interface IAssetAndDriverForm {
     asset?: Asset;
@@ -28,6 +30,7 @@ interface IAssetsAndDriversProps {
 }
 
 const AssetsAndDrivers = ({ setStep, setAppointmentForm }: IAssetsAndDriversProps) => {
+    const userProfile = useSelector(getUserProfile);
 
     const [loading, setLoading] = useState<boolean>(false);
     
@@ -120,10 +123,10 @@ const AssetsAndDrivers = ({ setStep, setAppointmentForm }: IAssetsAndDriversProp
                                     </p>
                                 </div>
 
-                                <div className="flex gap-6 margin-bottom-20">
+                                {((form.asset?.plans?.length ?? 0) > 0) && <div className="flex gap-6 margin-bottom-20">
                                     <span className="px-2 py-1 green-tag">RIO</span>
                                     <span className="px-2 py-1 green-tag">Em Garantia</span>
-                                </div>
+                                </div>}
                             </div>
                         </div>}
 
@@ -205,7 +208,16 @@ const AssetsAndDrivers = ({ setStep, setAppointmentForm }: IAssetsAndDriversProp
                             <Checkbox
                                 id="checkbox-motorista"
                                 checked={form.scheduleByDriver}
-                                onChange={() => setForm({ ...form, scheduleByDriver: !form.scheduleByDriver })}
+                                onChange={() => {
+                                    const driverId = userProfile?.sub?.split(':')[1];
+                                    const driver = drivers.find(driver => driver.id === driverId)
+                                    console.log(driver);
+                                    setForm({ 
+                                        ...form, 
+                                        scheduleByDriver: !form.scheduleByDriver,
+                                        driver: !form.scheduleByDriver ? driver : form.driver,
+                                    });
+                                }}
                             >
                                 Eu sou o motorista
                             </Checkbox>
@@ -218,7 +230,6 @@ const AssetsAndDrivers = ({ setStep, setAppointmentForm }: IAssetsAndDriversProp
                                         placeholder='Informe o nome do motorista' 
                                         options={
                                             drivers
-                                                .filter((driver: Driver) => driver.email && driver.phone)
                                                 .map((driver: Driver) => ({
                                                     id: driver.id,
                                                     label: driver.name,
