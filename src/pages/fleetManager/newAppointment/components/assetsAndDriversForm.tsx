@@ -79,7 +79,7 @@ const AssetsAndDrivers = ({ setStep, setAppointmentForm }: IAssetsAndDriversProp
     
     const chooseCheckup = async (asset: Asset | undefined) => {
         if(!asset?.nextCheckup?.checkup) return;
-        const checkup = await fetchCheckup('5');
+        const checkup = await fetchCheckup(asset?.nextCheckup?.checkup.id ?? '');
         setForm({ ...form, checkup, asset })
     }
     
