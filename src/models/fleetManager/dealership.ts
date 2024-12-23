@@ -3,4 +3,8 @@ export interface Dealership {
     name: string;
     address: string;
     distance?: number;
+    geoLocation: {
+        lat: number;
+        lng: number;
+    };
 }

@@ -1,12 +1,16 @@
 import { useEffect, useState } from 'react';
 import RadioButton from '@rio-cloud/rio-uikit/RadioButton';
 import Checkbox from '@rio-cloud/rio-uikit/Checkbox';
+import Map from '@rio-cloud/rio-uikit/Map';
+import Marker from '@rio-cloud/rio-uikit/Marker';
+import SingleMapMarker from '@rio-cloud/rio-uikit/SingleMapMarker';
 import { fetchDealershipsByGeolocation, fetchDealershipsByStateAndCity, fetchFavoritesDealerships } from '../../../../api/fleetManager/fetchDealerships';
 import { Dealership } from '../../../../models/fleetManager/dealership';
 import { Asset } from '../../../../models/fleetManager/asset';
 import { favoriteDealership, removeFavoriteDealership } from '../../../../api/fleetManager/favoriteDealership';
 
 import '../styles.scss';
+import { getGeoLocationByAddress } from '../../../../services/fleetManager/assetService';
 
 export interface IDealershipForm {
     dealership?: Dealership;
@@ -14,10 +18,11 @@ export interface IDealershipForm {
 
 interface IDealershipProps {
     asset?: Asset;
+    setAsset: (asset: Asset) => void;
     setStep: (step: number) => void;
 }
 
-const DealershipForm = ({ setStep, asset }: IDealershipProps) => {
+const DealershipForm = ({ setStep, asset, setAsset }: IDealershipProps) => {
 
     const [activeTab, setActiveTab] = useState<"favorites" | "newDealership">("favorites");
     const [showSearchConcessionaria, setShowSearchConcessionaria] = useState<boolean>(false);
@@ -54,7 +59,7 @@ const DealershipForm = ({ setStep, asset }: IDealershipProps) => {
     }
 
     const getDealershipsByGeolocation = async () => {
-        const dealerships = await fetchDealershipsByGeolocation(asset?.geoLocation?.lat || 0, asset?.geoLocation?.long || 0);
+        const dealerships = await fetchDealershipsByGeolocation(asset?.geoLocation?.lat || 0, asset?.geoLocation?.lng || 0);
         setDealerships(dealerships);
     }
 
@@ -63,9 +68,19 @@ const DealershipForm = ({ setStep, asset }: IDealershipProps) => {
         setDealerships(dealerships);
     }
 
+    const updateGeoLocation = async () => {
+        const geoLocation = await getGeoLocationByAddress(`${addressForm.address}, ${addressForm.neighborhood}, ${addressForm.city}, ${addressForm.state}`);
+        if (asset?.id) {
+            setAsset({ 
+                ...asset, 
+                geoLocation 
+            });
+        }
+    }
+
     return (
         <div className="flex chooseConcessionaria h-[85vh]">
-            <div className="w-1/3 overflow-auto p-10 padding-right-20 h-[1000px] pb-[650px]">
+            <div className="w-1/3 overflow-auto p-10 padding-right-20 h-[85vh] pb-[200px]">
                 <h2 className="text-size-h2 text-color-black font-semibold text-uppercase">
                     2. ESCOLHA SUA CONCESSIONÁRIA
                 </h2>
@@ -102,11 +117,11 @@ const DealershipForm = ({ setStep, asset }: IDealershipProps) => {
                     </div>
 
                     <div className="form-group w-1/2">
-                        <label htmlFor="long">Longitude:</label>
+                        <label htmlFor="lng">Longitude:</label>
                         <input
-                            id="long"
+                            id="lng"
                             placeholder="Longitude"
-                            value={asset?.geoLocation?.long}
+                            value={asset?.geoLocation?.lng}
                             className="form-control"
                             disabled
                         />
@@ -130,6 +145,9 @@ const DealershipForm = ({ setStep, asset }: IDealershipProps) => {
                                 onChange={(e: any) => {
                                     setAddressForm({ ...addressForm, [item.value]: e.target.value });
                                     setShowSearchConcessionaria(false);
+                                    if(item.value === 'state') {
+                                        updateGeoLocation();
+                                    }
                                 }}
                                 value={addressForm[item.value]}
                                 className="form-control"
@@ -321,12 +339,52 @@ const DealershipForm = ({ setStep, asset }: IDealershipProps) => {
             </div>
 
             <div className="w-2/3">
-                <iframe
-                    className="w-full h-full"
-                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3151.8354345093745!2d144.9556523156167!3d-37.81720917975161!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x6ad642af0f11fd81%3A0xf5773c1f93ef0e58!2sGoogle!5e0!3m2!1sen!2sau!4v1614044075922!5m2!1sen!2sau"
-                    allowFullScreen
-                    loading="lazy"
-                ></iframe>
+                <div className="w-full h-full">
+                    <Map
+                        credentials={{
+                            apikey: import.meta.env.VITE_HERE_MAPS_API_KEY,
+                        }}
+                        center={{ lat: asset?.geoLocation?.lat || -23.550573750495325, lng: asset?.geoLocation?.lng || -46.64411772565403 }}
+                        zoom={10}
+                        hideMapSettings
+                    >
+                        <Marker
+                            position={{ 
+                                lat: asset?.geoLocation?.lat || -23.550573750495325, 
+                                lng: asset?.geoLocation?.lng || -46.64411772565403 
+                            }}
+                            icon={
+                                <SingleMapMarker iconNames={['truck']} markerColor='bg-map-marker-asset' active />
+                            }
+                        />
+                        {
+                            favorites
+                                .filter((favoriteDealership: Dealership) => favoriteDealership.geoLocation.lat && favoriteDealership.geoLocation.lng)
+                                .map((favoriteDealership: Dealership) => (
+                                    <Marker
+                                        key={favoriteDealership.id}
+                                        position={{ lat: favoriteDealership.geoLocation.lat, lng: favoriteDealership.geoLocation.lng }}
+                                        icon={
+                                            <SingleMapMarker iconNames={['factory']} markerColor='bg-map-marker-poi' active name={favoriteDealership.name} />
+                                        }
+                                    />
+                                ))
+                        }
+                        {
+                            dealerships
+                                .filter((dealership: Dealership) => dealership.geoLocation.lat && dealership.geoLocation.lng && favorites.every((favDealership: Dealership) => favDealership.id !== dealership.id))
+                                .map((dealership: Dealership) => (
+                                    <Marker
+                                        key={dealership.id}
+                                        position={{ lat: dealership.geoLocation.lat, lng: dealership.geoLocation.lng }}
+                                        icon={
+                                            <SingleMapMarker iconNames={['factory']} markerColor='bg-map-marker-poi' active name={dealership.name} />
+                                        }
+                                    />
+                                ))
+                        }
+                    </Map>
+                </div>
             </div>
         </div>
     )

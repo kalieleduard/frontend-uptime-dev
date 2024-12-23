@@ -5,6 +5,10 @@ export const dealershipDto = (data: any): Dealership => {
         id: data?.id ?? '',
         name: data?.fantasyName ?? '',
         address: data?.address ?? '',
-        distance: data?.distance ?? 0
+        distance: data?.distance ?? 0,
+        geoLocation: {
+            lat: data?.latitude ?? 0,
+            lng: data?.longitude ?? 0,
+        },
     };
 }

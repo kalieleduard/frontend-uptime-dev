@@ -16,11 +16,11 @@ export const fetchFavoritesDealerships = async (): Promise<Dealership[]> => {
     }
 }
 
-export const fetchDealershipsByGeolocation = async (lat: number, long: number): Promise<Dealership[]> => {
+export const fetchDealershipsByGeolocation = async (lat: number, lng: number): Promise<Dealership[]> => {
     const apiService = new ApiService();
     
     try {
-        const response = await apiService.get<any>(`/dealerships?latitude=${lat}&longitude=${long}&maxDistance=50`);
+        const response = await apiService.get<any>(`/dealerships?latitude=${lat}&longitude=${lng}&maxDistance=50`);
         if (response.status === 200) {
             return response.data.map(dealershipDto);
         } else return [];

@@ -44,5 +44,5 @@ export interface AssetSummary {
 
 export interface AssetGeoLocation {
     lat: number;
-    long: number;
+    lng: number;
 }

@@ -159,6 +159,16 @@ export const NewAppointments = () => {
                   {step === 2 &&
                     <DealershipForm
                       asset={appointmentForm?.assetsAndDrivers.asset}
+                      setAsset={(asset: Asset) => {
+                        if (appointmentForm) {
+                          setAppointmentForm({ 
+                            ...appointmentForm, 
+                            assetsAndDrivers: { 
+                              ...appointmentForm.assetsAndDrivers, asset 
+                            }
+                          });
+                        }
+                      }}
                       setStep={setStep}
                     />
                   }
