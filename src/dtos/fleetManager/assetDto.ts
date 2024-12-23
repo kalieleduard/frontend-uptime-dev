@@ -26,6 +26,7 @@ export const AssetDto = (data: any): Asset => {
         groups: data.groups,
         warrantyStatus: data.warrantyStatus,
         status: data.status,
+        geoLocation: data.geoLocation,
     };
 }
 

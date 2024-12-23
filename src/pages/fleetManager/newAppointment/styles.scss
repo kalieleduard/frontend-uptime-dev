@@ -303,17 +303,16 @@
       background: #ffffff;
       display: block;
       position: relative;
-      z-index: 70;
       border-radius: 8px;
     }
   }
 
   .info-and-nav {
     position: absolute;
-    bottom: 20px;
+    bottom: 0px;
     left: 0;
-    width: 34%;
     background: #ffffff;
+    z-index: 100;
 
     .navigation-buttons {
       padding: 0 32px;

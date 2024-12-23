@@ -23,6 +23,7 @@ export interface Asset {
     groups?: string[];
     warrantyStatus?: string;
     status?: string;
+    geoLocation?: AssetGeoLocation;
 }
 
 export interface AssetPlan {
@@ -39,4 +40,9 @@ export interface AssetSummary {
     id: string;
     name: string;
     groupIds: string[];
+}
+
+export interface AssetGeoLocation {
+    lat: number;
+    long: number;
 }
