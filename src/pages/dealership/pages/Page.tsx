@@ -5,7 +5,7 @@ import SubNavigation from "@rio-cloud/rio-uikit/SubNavigation";
 import { NavLink } from "react-router-dom";
 import { AppContext } from "../../../layout/AppContext";
 import AppHeader from "../../../features/header/AppHeader";
-import LeftSidebar from "../../../features/header/LeftSidebar";
+import LeftSidebar from "./LeftSidebar";
 
 interface ISubnavitationHeaderProps { children: ReactNode }
 
@@ -41,8 +41,6 @@ interface IHeaderProps { children: ReactNode }
 
 const Page = ({ children }: IHeaderProps) => {
   const sidebarRef = useRef<HTMLDivElement>(null);
-  const [assetIds, setAssetIds] = useState<string[]>([]);
-  const [groupIds, setGroupIds] = useState<string[]>([]);
 
   return (
     <AppContext.Provider value={{ sidebarRef }}>
@@ -50,18 +48,9 @@ const Page = ({ children }: IHeaderProps) => {
         <ApplicationLayout.Header>
           <AppHeader />
         </ApplicationLayout.Header>
-        <LeftSidebar
-          assetIds={assetIds}
-          setAssetIds={setAssetIds}
-          groupIds={groupIds}
-          setGroupIds={setGroupIds}
-        />
+        <LeftSidebar/>
         <ApplicationLayout.Sidebar className="right" ref={sidebarRef} />
         <SubNavigationHeader>{children}</SubNavigationHeader>
-        {/* <SubNavigationHeader>{React.cloneElement(
-          children as React.ReactElement, 
-          { assetIds, groupIds }
-        )}</SubNavigationHeader> */}
       </ApplicationLayout>
     </AppContext.Provider>
   );
