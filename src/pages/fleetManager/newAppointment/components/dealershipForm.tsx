@@ -1,0 +1,335 @@
+import { useEffect, useState } from 'react';
+import RadioButton from '@rio-cloud/rio-uikit/RadioButton';
+import Checkbox from '@rio-cloud/rio-uikit/Checkbox';
+import { fetchDealershipsByGeolocation, fetchDealershipsByStateAndCity, fetchFavoritesDealerships } from '../../../../api/fleetManager/fetchDealerships';
+import { Dealership } from '../../../../models/fleetManager/dealership';
+import { Asset } from '../../../../models/fleetManager/asset';
+import { favoriteDealership, removeFavoriteDealership } from '../../../../api/fleetManager/favoriteDealership';
+
+import '../styles.scss';
+
+export interface IDealershipForm {
+    dealership?: Dealership;
+}
+
+interface IDealershipProps {
+    asset?: Asset;
+    setStep: (step: number) => void;
+}
+
+const DealershipForm = ({ setStep, asset }: IDealershipProps) => {
+
+    const [activeTab, setActiveTab] = useState<"favorites" | "newDealership">("favorites");
+    const [showSearchConcessionaria, setShowSearchConcessionaria] = useState<boolean>(false);
+    const [enableLocation, setEnableLocation] = useState<boolean>(false);
+
+    const [favorites, setFavorites] = useState<Dealership[]>([]);
+    const [dealerships, setDealerships] = useState<Dealership[]>([]);
+    const [searchDealershipTerm, setSearchDealershipTerm] = useState<string>('');
+
+    const [form, setForm] = useState<IDealershipForm>({
+        dealership: undefined
+    });
+
+    const [addressForm, setAddressForm] = useState<Record<'address' | 'neighborhood' | 'state' | 'city', string>>({
+        address: '',
+        neighborhood: '',
+        state: '',
+        city: '',
+    });
+
+
+    useEffect(() => {
+        const fetchData = async () => {
+            const favorites = await fetchFavoritesDealerships();
+            setFavorites(favorites);
+        }
+
+        fetchData();
+    }, []);
+
+    const getFavoritesDealerships = async () => {
+        const favorites = await fetchFavoritesDealerships();
+        setFavorites(favorites);
+    }
+
+    const getDealershipsByGeolocation = async () => {
+        const dealerships = await fetchDealershipsByGeolocation(asset?.geoLocation?.lat || 0, asset?.geoLocation?.long || 0);
+        setDealerships(dealerships);
+    }
+
+    const getDealershipsByStateAndCity = async () => {
+        const dealerships = await fetchDealershipsByStateAndCity(addressForm.state, addressForm.city);
+        setDealerships(dealerships);
+    }
+
+    return (
+        <div className="flex chooseConcessionaria h-[85vh]">
+            <div className="w-1/3 overflow-auto p-10 padding-right-20 h-[1000px] pb-[650px]">
+                <h2 className="text-size-h2 text-color-black font-semibold text-uppercase">
+                    2. ESCOLHA SUA CONCESSIONÁRIA
+                </h2>
+                <p className="text-color-status-resting text-size-16 padding-top-10">
+                    Escolha sua concessionária favorita ou selecione outra da
+                    lista para realizar os serviços.
+                </p>
+                
+                <div>Localização do veículo</div>
+                <div className='padding-x-10 padding-y-20'>
+                    <Checkbox
+                        checked={enableLocation}
+                        onChange={() => {
+                            setEnableLocation(!enableLocation)
+                            setAddressForm({ address: '', neighborhood: '', state: '', city: '' });
+                            setShowSearchConcessionaria(false);
+                        }}
+                    >
+                        Inserir local manualmente
+                    </Checkbox>
+                </div>
+
+                <div>Geolocalização</div>
+                <div className="flex justify-between gap-6">
+                    <div className="form-group w-1/2">
+                        <label htmlFor="lat">Latitude:</label>
+                        <input
+                            id="lat"
+                            placeholder="Latitude"
+                            value={asset?.geoLocation?.lat}
+                            className="form-control"
+                            disabled
+                        />
+                    </div>
+
+                    <div className="form-group w-1/2">
+                        <label htmlFor="long">Longitude:</label>
+                        <input
+                            id="long"
+                            placeholder="Longitude"
+                            value={asset?.geoLocation?.long}
+                            className="form-control"
+                            disabled
+                        />
+                    </div>
+                </div>
+
+                <div>
+                    <div>Endereço</div>
+
+                    {[
+                        { label: 'Local', value: 'address' as const },
+                        { label: 'Bairro', value: 'neighborhood' as const },
+                        { label: 'Cidade', value: 'city' as const },
+                        { label: 'Estado', value: 'state' as const },
+                    ].map((item, index) => (
+                        <div key={index} className="form-group">
+                            <label htmlFor={item.value}>{item.label}:</label>
+                            <input
+                                id={item.value}
+                                placeholder={item.label}
+                                onChange={(e: any) => {
+                                    setAddressForm({ ...addressForm, [item.value]: e.target.value });
+                                    setShowSearchConcessionaria(false);
+                                }}
+                                value={addressForm[item.value]}
+                                className="form-control"
+                                disabled={!enableLocation}
+                            />
+                        </div>
+                    ))}
+                </div>
+
+                <div className="flex border-b mb-10 mt-10">
+                    <button
+                        onClick={() => setActiveTab("favorites")}
+                        className={`px-4 py-2 font-medium ${activeTab === "favorites"
+                            ? "text-color-primary border-b-2 border-color-primary"
+                            : "text-gray-600 hover-text-color-primary"
+                            }`}
+                    >
+                        Favoritas
+                    </button>
+                    <button
+                        onClick={() => setActiveTab("newDealership")}
+                        className={`px-4 py-2 font-medium ${activeTab === "newDealership"
+                            ? "text-color-primary border-b-2 border-color-primary"
+                            : "text-gray-600 hover-text-color-primary"
+                            }`}
+                    >
+                        Nova concessionária
+                    </button>
+                </div>
+
+                {activeTab === "favorites" ? (
+                    <ul className="flex flex-column gap-6">
+                        {favorites.map((favoriteDealership, index) => (
+                            <li
+                                key={index}
+                                className={`flex items-center justify-between border card-concessionaria ${form.dealership?.id === favoriteDealership.id
+                                    ? "selected"
+                                    : "border-gray-300"
+                                    }`}
+                            >
+                                <div className="flex flex-column w-full">
+                                    <div className="flex items-center gap-6 w-full border-top-none border-right-none border-left-none border-width-2">
+                                        <h3 className="flex items-center gap-6 font-semibold text-size-18 p-5">
+                                            <div className='border border-gray-300 rounded p-2'>
+                                                <span className="rioglyph rioglyph-workshop"/>
+                                            </div>
+                                            {favoriteDealership.name}
+                                        </h3>
+
+                                        <button 
+                                            className={`text-red-500 hover:text-red-600 text-red-500`}
+                                            onClick={async () => {
+                                                await removeFavoriteDealership(favoriteDealership.id);
+                                                await getFavoritesDealerships();
+                                            }}
+                                        >
+                                            <span className="rioglyph rioglyph-heart text-size-16 text-color-danger"></span>
+                                        </button>
+                                        <RadioButton
+                                            checked={form.dealership?.id === favoriteDealership.id}
+                                            onChange={() => setForm({ ...form, dealership: favoriteDealership })}
+                                        />
+                                    </div>
+                                    <p className="text-size-14 padding-top-10 p-5">
+                                        {favoriteDealership.address}
+                                    </p>
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                ) : (
+                    <div className="new-concessionaria">
+                        <div className="flex">
+                            <div className="form-group w-full">
+                                <label htmlFor="1">Selecionar concessionária</label>
+                                <div
+                                    className="select-concessionaria cursor-pointer flex justify-between items-center gap-6 padding-left-10 padding-right-10"
+                                    onClick={async () => {
+                                        if(!showSearchConcessionaria && !enableLocation)
+                                            await getDealershipsByGeolocation();
+
+                                        if(!showSearchConcessionaria && enableLocation)
+                                            await getDealershipsByStateAndCity();
+
+                                        setShowSearchConcessionaria(!showSearchConcessionaria)
+                                    }}
+                                >
+                                    <div className="flex items-center gap-6">
+                                        <img src="assets/images/building.svg" alt="" />
+                                        <span className="text-color-gray">
+                                            Selecionar concessionária
+                                        </span>
+                                    </div>
+                                    <span className="rioglyph rioglyph-chevron-down text-size-10"></span>
+                                </div>
+
+                                {showSearchConcessionaria && (
+                                    <div className="search-concessionaria">
+                                        <div className="form-group form-group-lg">
+                                            <div className="input-group">
+                                                <span className="input-group-addon">
+                                                    <span className="rioglyph rioglyph-search"></span>
+                                                </span>
+                                                <input
+                                                    id="input7"
+                                                    className="form-control"
+                                                    type="text"
+                                                    placeholder="Procurar concessionária"
+                                                    onChange={(e) => setSearchDealershipTerm(e.target.value)}
+                                                    value={searchDealershipTerm}
+                                                />
+                                            </div>
+                                        </div>
+
+                                        {
+                                            dealerships
+                                                .filter((dealership: Dealership) => dealership.name.toLowerCase().includes(searchDealershipTerm.toLowerCase()))
+                                                .map((dealership: Dealership) => 
+                                                    <div className={`flex concessionaria-options w-full ${dealership.id === form.dealership?.id ? "selected" : ""}`}>
+                                                        <RadioButton
+                                                            name="radios"
+                                                            id="optionsRadios1"
+                                                            value="option1"
+                                                            checked={dealership.id === form.dealership?.id}
+                                                            onChange={() => setForm({ ...form, dealership })}
+                                                        >
+                                                        </RadioButton>
+                                                        <span className="text-size-14 w-[90%] text-ellipsis whitespace-nowrap overflow-hidden">
+                                                            <strong className="text-size-14">
+                                                                {dealership.name}
+                                                            </strong>
+                                                            <span className="card-km text-size-14 font-semibold">
+                                                                {dealership.distance} Km
+                                                            </span>
+                                                            {dealership.address}
+                                                        </span>
+                                                        <button 
+                                                            className='align-right'
+                                                            onClick={async () => {
+                                                                if(favorites.some((favDealership: Dealership) => favDealership.id === dealership.id))
+                                                                    await removeFavoriteDealership(dealership.id);
+                                                                else
+                                                                    await favoriteDealership(dealership.id);
+                                                                await getFavoritesDealerships();
+                                                            }}
+                                                        >
+                                                            <span 
+                                                                className={
+                                                                    `rioglyph rioglyph-heart 
+                                                                        ${favorites.some((favDealership: Dealership) => favDealership.id === dealership.id) ? 
+                                                                            `text-color-danger` : 
+                                                                            `text-color-light`
+                                                                        }
+                                                                    `}
+                                                                />
+                                                        </button>
+                                                    </div>
+                                                )
+                                        }
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                )}
+            </div>
+            
+            <div className="w-1/3 info-and-nav padding-bottom-20">
+                <div className="page-info flex justify-between padding-15">
+                    <span className="text-color-status-resting font-size-14">
+                        Passo <strong className="text-color-danger">2</strong> de 4
+                    </span>
+                    <span className="text-color-status-resting font-size-14">
+                        Escolha sua concessionária
+                    </span>
+                </div>
+                <div className="flex justify-between navigation-buttons">
+                    <button onClick={() => setStep(1)}>
+                        <span className="rioglyph rioglyph-arrow-left text-size-16"></span>{" "}
+                        Voltar
+                    </button>
+                    <button
+                        onClick={() => setStep(3)}
+                        className="px-4 py-2 btn btn-primary"
+                    >
+                        Próxima etapa
+                    </button>
+                </div>
+            </div>
+
+            <div className="w-2/3">
+                <iframe
+                    className="w-full h-full"
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3151.8354345093745!2d144.9556523156167!3d-37.81720917975161!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x6ad642af0f11fd81%3A0xf5773c1f93ef0e58!2sGoogle!5e0!3m2!1sen!2sau!4v1614044075922!5m2!1sen!2sau"
+                    allowFullScreen
+                    loading="lazy"
+                ></iframe>
+            </div>
+        </div>
+    )
+}
+
+export default DealershipForm;
