@@ -27,17 +27,10 @@ const DateAndConsultantForm = ({dealership, setStep, setAppointmentForm}: IDateA
     })
 
     useEffect(() => {
-        const fetchData = async () => {
-            const consultants = await fetchConsultants();
-            setConsultants(consultants);
-        }
-
         setWeekDays(
             getStringWeekDaysStartingFromDate(firstWeekDay)
                 .map((date, index) => ({ date: addDays(firstWeekDay, index), weekDay: date.split(' ')[0], day: date.split(' ')[1] }))
         );
-
-        fetchData();
     }, [])
     
     const previousWeek = () => {
@@ -116,10 +109,14 @@ const DateAndConsultantForm = ({dealership, setStep, setAppointmentForm}: IDateA
                                             ? "active-date text-white"
                                             : "hover:bg-gray-200"
                                         }`}
-                                    onClick={() => setForm({
-                                        consultant: undefined,
-                                        scheduleDate: weekDay.date,
-                                    })}
+                                    onClick={async () => {
+                                        setForm({
+                                            consultant: undefined,
+                                            scheduleDate: weekDay.date,
+                                        });
+                                        const consultants = await fetchConsultants(weekDay.date);
+                                        setConsultants(consultants);
+                                    }}
                                 >
                                     <span className="text-size-12 text-gray-600 text-lowercase">
                                         {weekDay.weekDay}
@@ -157,7 +154,10 @@ const DateAndConsultantForm = ({dealership, setStep, setAppointmentForm}: IDateA
                                 </tr>
                             </thead>
                             <tbody>
-                                {consultants.map((consultant) => (
+                                {[
+                                    { id: null, name: "Sem preferência" },
+                                    ...consultants
+                                ].map((consultant) => (
                                     <tr key={consultant.id}>
                                         <td className="p-2 border-b text-size-14 font-medium">
                                             {consultant.name}
@@ -171,8 +171,15 @@ const DateAndConsultantForm = ({dealership, setStep, setAppointmentForm}: IDateA
                                                     className="form-radio"
                                                     name="time-slot"
                                                     disabled={!form.scheduleDate}
-                                                    checked={form.consultant?.id === consultant.id}
-                                                    onChange={() => setForm({ ...form, consultant })}
+                                                    // checked={form.consultant?.id === consultant.id}
+                                                    onChange={() => {
+                                                        setForm({ 
+                                                            consultant: consultant.id ? consultant : undefined,
+                                                            scheduleDate: form.scheduleDate
+                                                                ? new Date(form.scheduleDate.setHours(hour + 7, 0, 0, 0))
+                                                                : form.scheduleDate
+                                                        })
+                                                    }}
                                                 />
                                             </td>
                                         ))}

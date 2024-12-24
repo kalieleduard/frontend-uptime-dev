@@ -11,6 +11,7 @@ import { favoriteDealership, removeFavoriteDealership } from '../../../../api/fl
 
 import '../styles.scss';
 import { getAddressByGeoLocation, getGeoLocationByAddress } from '../../../../services/fleetManager/assetService';
+import { getDistanceBetweenTwoLocations } from '../../../../utils/locationUtils';
 
 interface IDealershipProps {
     asset?: Asset;
@@ -278,6 +279,11 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                                         {
                                             dealerships
                                                 .filter((foundDealership: Dealership) => foundDealership.name.toLowerCase().includes(searchDealershipTerm.toLowerCase()))
+                                                .map((foundDealership: Dealership) => {
+                                                    foundDealership.distance = getDistanceBetweenTwoLocations(asset?.geoLocation, foundDealership?.geoLocation);
+                                                    return foundDealership;
+                                                })
+                                                .sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0))
                                                 .map((foundDealership: Dealership) => 
                                                     <div className={`flex concessionaria-options w-full ${foundDealership.id === dealership?.id ? "selected" : ""}`}>
                                                         <RadioButton
