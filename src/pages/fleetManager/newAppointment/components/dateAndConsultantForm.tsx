@@ -171,7 +171,6 @@ const DateAndConsultantForm = ({dealership, setStep, setAppointmentForm}: IDateA
                                                     className="form-radio"
                                                     name="time-slot"
                                                     disabled={!form.scheduleDate}
-                                                    // checked={form.consultant?.id === consultant.id}
                                                     onChange={() => {
                                                         setForm({ 
                                                             consultant: consultant.id ? consultant : undefined,
@@ -206,6 +205,7 @@ const DateAndConsultantForm = ({dealership, setStep, setAppointmentForm}: IDateA
                 <button
                     onClick={() => [setAppointmentForm(form), setStep(4)]}
                     className="px-4 py-2 btn btn-primary"
+                    disabled={!form.scheduleDate}
                 >
                     Finalizar agendamento
                 </button>

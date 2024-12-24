@@ -69,6 +69,15 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, setAppointmentForm }: 
         setForm({ ...form, driver })
     }
 
+    const formIsValid = () => {
+        return (
+            form.asset && form.asset.licensePlate && form.asset.hourmeter && form.asset.odometer && form.asset.name &&
+            form.driver && form.driver.email && form.driver.license && form.driver.name && form.driver.phone &&
+            form.checkup && (form.schedulingTypes && form.schedulingTypes.length > 0)
+
+        )
+    }
+
     return (
         <>
             <div className="scheduling-page p-10 h-[70vh] overflow-auto">
@@ -202,7 +211,6 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, setAppointmentForm }: 
                             onChange={() => {
                                 const driverId = userProfile?.sub?.split(':')[1];
                                 const driver = drivers.find(driver => driver.id === driverId)
-                                console.log(driver);
                                 setForm({
                                     ...form,
                                     scheduleByDriver: !form.scheduleByDriver,
@@ -243,7 +251,13 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, setAppointmentForm }: 
                                         type="text"
                                         placeholder="CNH do motorista"
                                         value={form.driver?.license}
-                                        disabled
+                                        onChange={(e) => setForm({
+                                            ...form,
+                                            driver: form.driver ? {
+                                                ...form.driver,
+                                                license: e.target.value
+                                            } : undefined
+                                        })}
                                     />
                                 </div>
                             </div>
@@ -540,6 +554,7 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, setAppointmentForm }: 
                     <span className="rioglyph rioglyph-arrow-left text-size-16"></span> Voltar
                 </button>
                 <button
+                    disabled={!formIsValid()}
                     onClick={() => [setAppointmentForm(form), setStep(2)]}
                     className="px-4 py-2 btn btn-primary"
                 >

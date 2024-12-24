@@ -351,6 +351,7 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                     <button
                         onClick={() => setStep(3)}
                         className="px-4 py-2 btn btn-primary"
+                        disabled={!dealership}
                     >
                         Próxima etapa
                     </button>
