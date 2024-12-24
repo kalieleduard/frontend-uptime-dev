@@ -1,4 +1,4 @@
-import { Dealership } from "../../models/fleetManager/dealership";
+import { Dealership, DealershipConsultant } from "../../models/fleetManager/dealership";
 
 export const dealershipDto = (data: any): Dealership => {
     return {
@@ -11,4 +11,11 @@ export const dealershipDto = (data: any): Dealership => {
             lng: data?.longitude ?? 0,
         },
     };
+}
+
+export const dealershipConsultantDto = (data: any): DealershipConsultant => {
+    return {
+        id: data.id,
+        name: data.name,
+    }
 }

@@ -1,16 +1,5 @@
-"use client";
 import { useEffect, useState } from "react";
 import Checkbox from "@rio-cloud/rio-uikit/Checkbox";
-import RadioButton from "@rio-cloud/rio-uikit/RadioButton";
-import {
-  format,
-  startOfWeek,
-  endOfWeek,
-  addDays,
-  subWeeks,
-  addWeeks,
-} from "date-fns";
-import "./styles.scss";
 import AppLayout from "../../../layout/AppLayout";
 import AssetsAndDriversForm, { IAssetAndDriverForm } from "./components/assetsAndDriversForm";
 import DealershipForm from "./components/dealershipForm";
@@ -19,86 +8,19 @@ import { Driver } from "../../../models/fleetManager/driver";
 import { fetchMaintenance } from "../../../api/fleetManager/fetchMaintenance";
 import { fetchDrivers } from "../../../api/fleetManager/fetchDrivers";
 import { Loading } from "../../../utils/loading";
+import { Dealership } from "../../../models/fleetManager/dealership";
+import DateAndConsultantForm, { IDateAndConsultantForm } from "./components/dateAndConsultantForm";
+
+import "./styles.scss";
 
 export interface IAppointmentForm {
-  assetsAndDrivers: IAssetAndDriverForm;
+  assetsAndDrivers?: IAssetAndDriverForm;
+  dealership?: Dealership;
+  dateAndConsultant?: IDateAndConsultantForm;
 }
 
 export const NewAppointments = () => {
   const [currentStep, setCurrentStep] = useState(1);
-
-  const [selectedDate, setSelectedDate] = useState<string | null>(null);
-  const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
-  const [currentWeek, setCurrentWeek] = useState(new Date());
-
-  const consultants = [
-    { id: "none", name: "Sem preferência" },
-    { id: "lays-silva", name: "Lays Silva" },
-    { id: "samuel-santos", name: "Samuel Santos" },
-    { id: "leonardo-fagundes", name: "Leonardo Fagundes" },
-  ];
-
-  const timeSlots = [
-    "7:00",
-    "7:30",
-    "8:00",
-    "8:30",
-    "9:00",
-    "9:30",
-    "10:00",
-    "10:30",
-    "11:00",
-    "11:30",
-    "12:00",
-    "12:30",
-    "13:00",
-    "13:30",
-    "14:00",
-    "14:30",
-    "15:00",
-    "15:30",
-    "16:00",
-    "16:30",
-    "17:00",
-    "17:30",
-    "18:00",
-  ];
-
-  const handleDateSelect = (date: string) => {
-    setSelectedDate(date);
-  };
-
-  const handlePreviousWeek = () => {
-    setCurrentWeek((prev) => subWeeks(prev, 1));
-  };
-
-  const handleNextWeek = () => {
-    setCurrentWeek((prev) => addWeeks(prev, 1));
-  };
-
-  const generateWeekDays = () => {
-    const start = startOfWeek(currentWeek, { weekStartsOn: 0 }); // Start on Sunday
-    const end = endOfWeek(currentWeek, { weekStartsOn: 0 });
-    const days = [];
-    let day = start;
-
-    while (day <= end) {
-      days.push({
-        date: day,
-        formatted: format(day, "d"),
-        dayName: format(day, "EEE"),
-      });
-      day = addDays(day, 1);
-    }
-
-    return days;
-  };
-
-  const weekDays = generateWeekDays();
-
-  const handleSlotSelect = (slot: string) => {
-    setSelectedSlot(slot);
-  };
 
   const nextStep = () => {
     if (currentStep < 4) setCurrentStep(currentStep + 1);
@@ -158,179 +80,30 @@ export const NewAppointments = () => {
 
                   {step === 2 &&
                     <DealershipForm
-                      asset={appointmentForm?.assetsAndDrivers.asset}
+                      asset={appointmentForm?.assetsAndDrivers?.asset}
                       setAsset={(asset: Asset) => {
-                        if (appointmentForm) {
                           setAppointmentForm({ 
                             ...appointmentForm, 
-                            assetsAndDrivers: { 
-                              ...appointmentForm.assetsAndDrivers, asset 
-                            }
-                          });
-                        }
+                            assetsAndDrivers: { ...appointmentForm?.assetsAndDrivers, asset }
+                          })
                       }}
+                      dealership={appointmentForm?.dealership}
+                      setDealership={(dealership: Dealership) =>  setAppointmentForm({ ...appointmentForm, dealership })}
                       setStep={setStep}
                     />
                   }
 
-                  {currentStep === 3 && (
-                    <>
-                      <div className="scheduling-page calendar-section p-10">
-                        <div className="scheduling-page__header">
-                          <h2 className="text-size-h2 text-color-black font-semibold text-uppercase">
-                            3. Agendamento
-                          </h2>
-                          <p className="text-color-status-resting text-size-16 padding-top-10 font-semibold">
-                            Concessionária:
-                          </p>
-                        </div>
-
-                        <div className="flex items-center justify-between border card-concessionaria selected margin-top-10 margin-bottom-20">
-                          <div className="flex flex-column w-full">
-                            <div className="flex justify-between items-center gap-6 w-full border-top-none border-right-none border-left-none border-width-2">
-                              <h3 className="flex items-center gap-6 font-semibold text-size-18 p-5">
-                                <img
-                                  src="assets/images/icon-concessionaria.svg"
-                                  alt=""
-                                />
-                                Maggi
-                              </h3>
-                              <button className="padding-right-20">
-                                <span className="rioglyph rioglyph-heart text-size-16"></span>
-                              </button>
-                            </div>
-                            <p className="text-size-14 p-6">
-                              Rodovia BR 116 - Km 439,5 - Arapongal, Registro - SP,
-                              04135-000
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="mb-4">
-                          <p className="text-color-status-resting text-size-16 padding-top-10 font-semibold">
-                            Selecionar a data: *
-                          </p>
-                          <div className="calendar-row margin-top-10">
-                            <div className="flex items-center justify-between mb-2 calendar-row__month">
-                              <button onClick={handlePreviousWeek}>
-                                <span className="rioglyph rioglyph-chevron-left text-color-status-available"></span>
-                              </button>
-                              <span className="text-size-16 text-color-status-resting font-semibold">
-                                {format(currentWeek, "MMMM/yyyy")}
-                              </span>
-                              <button onClick={handleNextWeek}>
-                                <span className="rioglyph rioglyph-chevron-right text-color-status-available"></span>
-                              </button>
-                            </div>
-                            <div className="flex justify-between text-center p-2 calendar-row__days">
-                              {weekDays.map(({ formatted, dayName }) => (
-                                <button
-                                  key={formatted}
-                                  className={`flex flex-col items-center gap-5 p-2 w-12 h-16 rounded-lg text-sm transition-all ${selectedDate === formatted
-                                      ? "active-date text-white"
-                                      : "hover:bg-gray-200"
-                                    }`}
-                                  onClick={() => handleDateSelect(formatted)}
-                                >
-                                  <span className="text-size-12 text-gray-600 text-lowercase">
-                                    {dayName}
-                                  </span>
-                                  <span className="font-medium flex items-center justify-center text-size-14 day-card">
-                                    {formatted}
-                                  </span>
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="mb-6">
-                          <p className="text-color-status-resting text-size-16 padding-top-10 font-semibold">
-                            Selecionar o consultor: *
-                          </p>
-                          <div className="overflow-x-auto margin-top-20 consult-table">
-                            <table className="w-full table-fixed border-collapse">
-                              <thead>
-                                <tr>
-                                  <th className="w-1/6 text-left p-2 border-b text-size-14">
-                                    Consultor(a)
-                                  </th>
-                                  {timeSlots.map((slot) => (
-                                    <th
-                                      key={slot}
-                                      className="w-1/24 text-center p-2 border-b text-size-14"
-                                    >
-                                      {slot}
-                                    </th>
-                                  ))}
-                                </tr>
-                              </thead>
-                              <tbody>
-                                {consultants.map((consultant) => (
-                                  <tr key={consultant.id}>
-                                    <td className="p-2 border-b text-size-14 font-medium">
-                                      {consultant.name}
-                                    </td>
-                                    {timeSlots.map((slot) => (
-                                      <td
-                                        key={slot}
-                                        className="p-1 border-b text-center"
-                                      >
-                                        <RadioButton
-                                          className="form-radio"
-                                          name="time-slot"
-                                          disabled={!selectedDate}
-                                          checked={
-                                            selectedSlot ===
-                                            `${consultant.id}-${slot}`
-                                          }
-                                          onChange={() =>
-                                            handleSlotSelect(
-                                              `${consultant.id}-${slot}`
-                                            )
-                                          }
-                                        />
-                                      </td>
-                                    ))}
-                                  </tr>
-                                ))}
-                              </tbody>
-                            </table>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="page-info flex justify-between padding-15">
-                        <span className="text-color-status-resting font-size-14">
-                          Passo{" "}
-                          <strong className="text-color-danger">
-                            {currentStep}
-                          </strong>{" "}
-                          de 4
-                        </span>
-                        <span className="text-color-status-resting font-size-14">
-                          Agendamento
-                        </span>
-                      </div>
-                      <div className="flex justify-between navigation-buttons step-1">
-                        <button onClick={prevStep}>
-                          <span className="rioglyph rioglyph-arrow-left text-size-16"></span>{" "}
-                          Voltar
-                        </button>
-                        {currentStep < 4 ? (
-                          <button
-                            onClick={nextStep}
-                            className="px-4 py-2 btn btn-primary"
-                          >
-                            Finalizar agendamento
-                          </button>
-                        ) : (
-                          <button className="px-4 py-2 bg-green-500 text-white rounded-lg hover:bg-green-600">
-                            Enviar
-                          </button>
-                        )}
-                      </div>
-                    </>
+                  {step === 3 && (
+                    <DateAndConsultantForm 
+                      dealership={appointmentForm?.dealership}
+                      setStep={setStep}
+                      setAppointmentForm={
+                        (dateAndConsultantForm: IDateAndConsultantForm) =>
+                          setAppointmentForm({ ...appointmentForm, dateAndConsultant: dateAndConsultantForm })
+                      }
+                    />
                   )}
+
                   {currentStep === 4 && (
                     <div className="scheduling-page resume-section p-10">
                       <h2 className="text-size-h2 text-center text-color-black font-semibold padding-top-20 padding-bottom-20">

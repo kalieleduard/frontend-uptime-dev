@@ -1,5 +1,4 @@
 import { driverDto } from "../../dtos/fleetManager/driverDto";
-import { AssetSummary } from "../../models/fleetManager/asset";
 import { Driver } from "../../models/fleetManager/driver";
 import ApiService from "../../services/api";
 

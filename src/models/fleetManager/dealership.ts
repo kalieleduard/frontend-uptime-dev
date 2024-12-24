@@ -8,3 +8,15 @@ export interface Dealership {
         lng: number;
     };
 }
+
+export interface DealershipAddress {
+    address: string;
+    neighborhood: string;
+    city: string;
+    state: string;
+}
+
+export interface DealershipConsultant {
+    id: string;
+    name: string;
+}
