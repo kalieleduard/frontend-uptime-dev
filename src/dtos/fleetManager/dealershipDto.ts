@@ -15,7 +15,8 @@ export const dealershipDto = (data: any): Dealership => {
 
 export const dealershipConsultantDto = (data: any): DealershipConsultant => {
     return {
-        id: data.id,
-        name: data.name,
+        id: data.consultant.id,
+        name: `${data.consultant.firstName} ${data.consultant.lastName}`,
+        scheduleDates: data.scheduleDates.map((el: any) => new Date(el)),
     }
 }

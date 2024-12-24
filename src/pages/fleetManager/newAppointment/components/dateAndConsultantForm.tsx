@@ -155,9 +155,11 @@ const DateAndConsultantForm = ({dealership, setStep, setAppointmentForm}: IDateA
                             </thead>
                             <tbody>
                                 {[
-                                    { id: null, name: "Sem preferência" },
+                                    { id: null, name: "Sem preferência", scheduleDates: [] as Date[] },  
                                     ...consultants
-                                ].map((consultant) => (
+                                ]
+                                .filter((_) => consultants.length > 0)
+                                .map((consultant) => (
                                     <tr key={consultant.id}>
                                         <td className="p-2 border-b text-size-14 font-medium">
                                             {consultant.name}
@@ -170,7 +172,7 @@ const DateAndConsultantForm = ({dealership, setStep, setAppointmentForm}: IDateA
                                                 <RadioButton
                                                     className="form-radio"
                                                     name="time-slot"
-                                                    disabled={!form.scheduleDate}
+                                                    disabled={!form.scheduleDate || consultant.scheduleDates?.includes(new Date(form.scheduleDate.setHours(hour + 7, 0, 0, 0)))}
                                                     onChange={() => {
                                                         setForm({ 
                                                             consultant: consultant.id ? consultant : undefined,
