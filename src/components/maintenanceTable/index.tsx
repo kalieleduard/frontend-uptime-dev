@@ -176,8 +176,8 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
 
   const preventBreakRow = {
     whiteSpace: "nowrap",
-    overflow: "hidden",
-    textOverflow: "ellipsis",
+    // overflow: "hidden",
+    // textOverflow: "ellipsis",
   };
 
   const [asset, setAsset] = useState<Asset | null>(null);
@@ -602,9 +602,23 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                           if (col === "rio") {
                             return (
                               <div className="rio" style={preventBreakRow}>
-                                {asset.plans
-                                  ?.map((plan) => plan.name)
-                                  .join(", ")}
+                                {asset?.plans?.length > 0 ? (
+                                  asset.plans
+                                    ?.map((plan) => plan.name)
+                                    .join(", ")
+                                ) : (
+                                  <a
+                                    type="button"
+                                    className="btn btn-primary"
+                                    target="_blank"
+                                    href="https://latam-marketplace.rio.cloud/customerCenter/services"
+                                  >
+                                    <span
+                                      className="rioglyph rioglyph-shopping-cart"
+                                      aria-hidden="true"
+                                    ></span>
+                                  </a>
+                                )}
                               </div>
                             );
                           }
@@ -628,7 +642,21 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                           if (col === "volksTotal") {
                             return (
                               <div className="volks-total">
-                                {asset.volksTotalPlan}
+                                {asset.volksTotalPlan !== "" ? (
+                                  asset.volksTotalPlan
+                                ) : (
+                                  <a
+                                    type="button"
+                                    className="btn btn-primary"
+                                    target="_blank"
+                                    href="https://latam-marketplace.rio.cloud/customerCenter/services"
+                                  >
+                                    <span
+                                      className="rioglyph rioglyph-shopping-cart"
+                                      aria-hidden="true"
+                                    ></span>
+                                  </a>
+                                )}
                               </div>
                             );
                           }
