@@ -8,6 +8,7 @@ import Switch from "@rio-cloud/rio-uikit/Switch";
 import Popover from "@rio-cloud/rio-uikit/Popover";
 import OverlayTrigger from "@rio-cloud/rio-uikit/OverlayTrigger";
 import { fetchScheduleList } from "../../../api/dealership/fetchScheduleList";
+import { MainSchedule } from "../../../models/fleetManager/scheduleList";
 
 const options = [
   {
@@ -30,7 +31,7 @@ const options = [
 const placements = ["left"] as const;
 
 export const MyAppointments = () => {
-  const [scheduleList, setScheduleList] = useState<any[]>([]);
+  const [scheduleList, setScheduleList] = useState<MainSchedule[]>([]);
   const [switchStates, setSwitchStates] = useState<{
     [key: string]: boolean;
   }>({
@@ -61,6 +62,39 @@ export const MyAppointments = () => {
 
     fetchAllSchedules();
   }, []);
+
+  const formatDate = (dateString: string): string => {
+    const date = new Date(dateString);
+
+    const months = [
+      "janeiro",
+      "fevereiro",
+      "março",
+      "abril",
+      "maio",
+      "junho",
+      "julho",
+      "agosto",
+      "setembro",
+      "outubro",
+      "novembro",
+      "dezembro",
+    ];
+
+    const day = date.getDate();
+    const month = months[date.getMonth()];
+    const year = date.getFullYear();
+
+    return `${day} de ${month} de ${year}`;
+  };
+
+  const extractTime = (dateTimeString: string): string => {
+    const date = new Date(dateTimeString);
+    const hours = date.getHours().toString().padStart(2, "0");
+    const minutes = date.getMinutes().toString().padStart(2, "0");
+
+    return `${hours}:${minutes}`;
+  };
 
   return (
     <div className="mySchedule">
@@ -99,222 +133,140 @@ export const MyAppointments = () => {
             <span>Agenda</span>
           </div>
 
-          <div className="bg-white p-6 w-full margin-top-25 full-schedule">
-            <div className="flex padding-top-10 justify-between items-center mb-4">
-              <div className="flex items-center space-x-2 w-10/12">
-                <span className="text-size-18 font-semibold text-color-map-marker-asset w-3/12">
-                  18 de Outubro de 2024
-                </span>
-                <div className="flex gap-6 schedule-tags w-9/12">
-                  <div className="flex items-center justify-center gap-5 schedule-tags__card">
-                    <span className="rioglyph rioglyph-time-alt"></span>
-                    <span>12:00</span>
-                  </div>
+          {scheduleList.map((schedule) => (
+            <div
+              key={schedule?.id}
+              className="bg-white p-6 w-full margin-top-25 full-schedule"
+            >
+              <div className="flex padding-top-10 justify-between items-center mb-4">
+                <div className="flex items-center space-x-2 w-10/12">
+                  <span className="rioglyph rioglyph-calendar text-color-map-marker-asset"></span>
+                  <span className="text-size-18 font-semibold text-color-map-marker-asset w-3/12">
+                    {formatDate(schedule?.schedule?.scheduledDate)}
+                  </span>
+                  <div className="flex gap-6 schedule-tags w-9/12">
+                    <div className="flex items-center justify-center gap-5 schedule-tags__card">
+                      <span className="rioglyph rioglyph-time-alt"></span>
+                      <span>
+                        {extractTime(schedule?.schedule?.scheduledDate)}
+                      </span>
+                    </div>
 
-                  <div className="flex items-center justify-center gap-5 schedule-tags__card">
-                    <span className="rioglyph rioglyph-workshop"></span>
-                    <span>Maggi</span>
-                  </div>
+                    <div className="flex items-center justify-center gap-5 schedule-tags__card">
+                      <span className="rioglyph rioglyph-workshop"></span>
+                      <span>
+                        {schedule?.vehicleSchedule?.dealership?.fantasyName}
+                      </span>
+                    </div>
 
-                  <div className="flex items-center justify-center gap-5 schedule-tags__card">
-                    <span className="rioglyph rioglyph-pin"></span>
-                    <span>Jundiaí, SP</span>
+                    <div className="flex items-center justify-center gap-5 schedule-tags__card">
+                      <span className="rioglyph rioglyph-pin"></span>
+                      <span>
+                        {schedule?.vehicleSchedule?.dealership?.city},{" "}
+                        {schedule?.vehicleSchedule?.dealership?.state}
+                      </span>
+                    </div>
                   </div>
                 </div>
+                <div className="w-2/12 flex items-center gap-6 justify-end">
+                  <span className="flex items-center justify-center rounded-full payment-info">
+                    Pagamento na concessionária
+                  </span>
+                  {placements.map((placement) => (
+                    <OverlayTrigger
+                      trigger="click"
+                      key={placement}
+                      placement={placement}
+                      overlay={
+                        <Popover id={`popover-positioned-${placement}`}>
+                          <div className="popover-item flex items-center">
+                            <span className="text-color-darkest rioglyph rioglyph-calendar"></span>
+                            <span className="text-color-darkest text-size-14 font-semibold">
+                              Reagendar
+                            </span>
+                          </div>
+
+                          <div className="popover-item flex items-center">
+                            <span className="text-color-darkest text-size-h4 rioglyph rioglyph-eye-option"></span>
+                            <span className="text-color-darkest text-size-14 font-semibold">
+                              Ver detalhes
+                            </span>
+                          </div>
+
+                          <div className="popover-item flex items-center">
+                            <span className="text-color-darkest text-size-h4 rioglyph rioglyph-remove-circle"></span>
+                            <span className="text-color-darkest text-size-14 font-semibold">
+                              Cancelar
+                            </span>
+                          </div>
+                        </Popover>
+                      }
+                    >
+                      {/* Surrounding div is required for proper positioning of the Popover as the button uses a margin */}
+                      <div>
+                        <span className="rioglyph rioglyph-option-vertical cursor-pointer"></span>
+                      </div>
+                    </OverlayTrigger>
+                  ))}{" "}
+                </div>
               </div>
-              <div className="w-2/12 flex items-center gap-6 justify-end">
-                <span className="flex items-center justify-center rounded-full payment-info">
-                  Pagamento na concessionária
-                </span>
-                {placements.map((placement) => (
-                  <OverlayTrigger
-                    trigger="click"
-                    key={placement}
-                    placement={placement}
-                    overlay={
-                      <Popover id={`popover-positioned-${placement}`}>
-                        <div className="popover-item flex items-center">
-                          <span className="text-color-darkest rioglyph rioglyph-calendar"></span>
-                          <span className="text-color-darkest text-size-14 font-semibold">
-                            Reagendar
-                          </span>
-                        </div>
 
-                        <div className="popover-item flex items-center">
-                          <span className="text-color-darkest text-size-h4 rioglyph rioglyph-eye-option"></span>
-                          <span className="text-color-darkest text-size-14 font-semibold">
-                            Ver detalhes
-                          </span>
-                        </div>
+              <hr className="border-gray-200 my-2" />
 
-                        <div className="popover-item flex items-center">
-                          <span className="text-color-darkest text-size-h4 rioglyph rioglyph-remove-circle"></span>
-                          <span className="text-color-darkest text-size-14 font-semibold">
-                            Cancelar
-                          </span>
-                        </div>
-                      </Popover>
-                    }
-                  >
-                    {/* Surrounding div is required for proper positioning of the Popover as the button uses a margin */}
-                    <div>
-                      <span className="rioglyph rioglyph-option-vertical cursor-pointer"></span>
+              <div className="flex items-start justify-between mb-4 padding-top-25">
+                <div className="flex space-x-2 w-10/12">
+                  <div className="w-3/12 flex flex-col">
+                    <div className="flex items-center justify-center gap-6 payment-method">
+                      <span className="text-size-16 font-bold text-color-map-marker-asset">
+                        Valor a ser pago
+                      </span>
+                      <span className="text-size-14 font-bold flex items-center justify-around price-value">
+                        {schedule?.vehicleSchedule?.otherServices?.total}
+                      </span>
                     </div>
-                  </OverlayTrigger>
-                ))}{" "}
-              </div>
-            </div>
 
-            <hr className="border-gray-200 my-2" />
-
-            <div className="flex items-start justify-between mb-4 padding-top-25">
-              <div className="flex space-x-2 w-10/12">
-                <div className="w-3/12 flex flex-col">
-                  <div className="flex items-center justify-center gap-6 payment-method">
-                    <span className="text-size-16 font-bold text-color-map-marker-asset">
-                      Pagamento via PIX
-                    </span>
-                    <span className="text-size-14 font-bold flex items-center justify-around price-value">
-                      R$4.250,00
-                    </span>
+                    <div className="flex flex-col padding-top-25">
+                      {schedule?.vehicleSchedule?.comments ? (
+                        <>
+                          <span className="text-size-14 font-semibold text-color-highlight-darkest">
+                            Importante!
+                          </span>
+                          <span className="text-size-14 font-normal text-color-highlight-darkest">
+                            {schedule?.vehicleSchedule?.comments}
+                          </span>
+                        </>
+                      ) : null}
+                    </div>
                   </div>
-
-                  <div className="flex flex-col padding-top-25">
+                  <div className="flex flex-col w-9/12">
                     <span className="text-size-14 font-semibold text-color-highlight-darkest">
-                      Importante!
+                      Solicitante
                     </span>
                     <span className="text-size-14 font-normal text-color-highlight-darkest">
-                      As peças serão retiradas na concessionária
+                      {schedule?.createdBy}
                     </span>
                   </div>
                 </div>
-                <div className="flex flex-col w-9/12">
-                  <span className="text-size-14 font-semibold text-color-highlight-darkest">
-                    Solicitante
-                  </span>
-                  <span className="text-size-14 font-normal text-color-highlight-darkest">
-                    Henrique Dantas
-                  </span>
-                </div>
-              </div>
-              <div className="w-2/12 flex items-center justify-end">
-                <div className="flex gap-6 items-center">
-                  <img
-                    src="/assets/images/vehicle-thumb.png"
-                    alt="Veículo"
-                    className="w-16 h-16 rounded-md"
-                  />
-                  <div className="flex flex-col">
-                    <span className="text-size-14 font-semibold text-color-highlight-darkest">
-                      Meteor VW29.530
-                    </span>
-                    <span className="text-size-14 font-normal text-text-color-darker">
-                      Chassi - 9536G8241LR021210
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white p-6 w-full margin-top-25 full-schedule">
-            <div className="flex padding-top-10 justify-between items-center mb-4">
-              <div className="flex items-center space-x-2 w-10/12">
-                <span className="text-size-18 font-semibold text-color-map-marker-asset w-3/12">
-                  18 de Outubro de 2024
-                </span>
-                <div className="flex gap-6 schedule-tags w-9/12">
-                  <div className="flex items-center justify-center gap-5 schedule-tags__card">
-                    <span className="rioglyph rioglyph-time-alt"></span>
-                    <span>12:00</span>
-                  </div>
-
-                  <div className="flex items-center justify-center gap-5 schedule-tags__card">
-                    <span className="rioglyph rioglyph-workshop"></span>
-                    <span>Maggi</span>
-                  </div>
-
-                  <div className="flex items-center justify-center gap-5 schedule-tags__card">
-                    <span className="rioglyph rioglyph-pin"></span>
-                    <span>Jundiaí, SP</span>
-                  </div>
-                </div>
-              </div>
-              <div className="w-2/12 flex items-center gap-6 justify-end">
-                <span className="flex items-center justify-center rounded-full payment-info">
-                  Pagamento na concessionária
-                </span>
-                {placements.map((placement) => (
-                  <OverlayTrigger
-                    trigger="click"
-                    key={placement}
-                    placement={placement}
-                    overlay={
-                      <Popover id={`popover-positioned-${placement}`}>
-                        Lorem ipsum dolor sit amet, consetetur sadipscing elitr.
-                      </Popover>
-                    }
-                  >
-                    {/* Surrounding div is required for proper positioning of the Popover as the button uses a margin */}
-                    <div>
-                      <span className="rioglyph rioglyph-option-vertical cursor-pointer"></span>
+                <div className="w-2/12 flex items-center justify-end">
+                  <div className="flex gap-6 items-center">
+                    <img
+                      src="/assets/images/vehicle-thumb.png"
+                      alt="Veículo"
+                      className="w-16 h-16 rounded-md"
+                    />
+                    <div className="flex flex-col">
+                      <span className="text-size-14 font-semibold text-color-highlight-darkest">
+                        {schedule?.vehicleSchedule?.vehicle?.vehicleModel}
+                      </span>
+                      <span className="text-size-14 font-normal text-text-color-darker">
+                        Chassi - {schedule?.vehicleSchedule?.vehicle?.chassis}
+                      </span>
                     </div>
-                  </OverlayTrigger>
-                ))}
-              </div>
-            </div>
-
-            <hr className="border-gray-200 my-2" />
-
-            <div className="flex items-start justify-between mb-4 padding-top-25">
-              <div className="flex space-x-2 w-10/12">
-                <div className="w-3/12 flex flex-col">
-                  <div className="flex items-center justify-center gap-6 payment-method">
-                    <span className="text-size-16 font-bold text-color-map-marker-asset">
-                      Pagamento via PIX
-                    </span>
-                    <span className="text-size-14 font-bold flex items-center justify-around price-value">
-                      R$4.250,00
-                    </span>
-                  </div>
-
-                  <div className="flex flex-col padding-top-25">
-                    <span className="text-size-14 font-semibold text-color-highlight-darkest">
-                      Importante!
-                    </span>
-                    <span className="text-size-14 font-normal text-color-highlight-darkest">
-                      As peças serão retiradas na concessionária
-                    </span>
-                  </div>
-                </div>
-                <div className="flex flex-col w-9/12">
-                  <span className="text-size-14 font-semibold text-color-highlight-darkest">
-                    Solicitante
-                  </span>
-                  <span className="text-size-14 font-normal text-color-highlight-darkest">
-                    Henrique Dantas
-                  </span>
-                </div>
-              </div>
-              <div className="w-2/12 flex items-center justify-end">
-                <div className="flex gap-6 items-center">
-                  <img
-                    src="/assets/images/vehicle-thumb.png"
-                    alt="Veículo"
-                    className="w-16 h-16 rounded-md"
-                  />
-                  <div className="flex flex-col">
-                    <span className="text-size-14 font-semibold text-color-highlight-darkest">
-                      Meteor VW29.530
-                    </span>
-                    <span className="text-size-14 font-normal text-text-color-darker">
-                      Chassi - 9536G8241LR021210
-                    </span>
                   </div>
                 </div>
               </div>
             </div>
-          </div>
+          ))}
         </div>
       </AppLayout>
     </div>

@@ -1,18 +1,20 @@
-import { SchedulingDto } from "../../dtos/dealership/schedulingDto";
-import { Scheduling } from "../../models/dealership/schedule";
+import { MainSchedule } from "../../models/fleetManager/scheduleList";
 import ApiService from "../../services/api";
 
-export const fetchScheduleList = async (): Promise<any> => {
+export const fetchScheduleList = async (): Promise<MainSchedule[]> => {
   const apiService = new ApiService();
   try {
-    const response = await apiService.get<any[]>(
+    const response = await apiService.get<MainSchedule[]>(
       `/schedules/checkups/schedules-by-account`
     );
     if (response.status === 200) {
-      return response.data.map(SchedulingDto);
-    } else return [];
+      return response.data;
+    } else {
+      console.warn("Unexpected status code:", response.status);
+      return [];
+    }
   } catch (error) {
-    console.error(error);
+    console.error("Error fetching schedule list:", error);
     return [];
   }
 };
