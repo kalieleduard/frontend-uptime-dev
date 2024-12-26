@@ -176,8 +176,8 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
 
   const preventBreakRow = {
     whiteSpace: "nowrap",
-    overflow: "hidden",
-    textOverflow: "ellipsis",
+    // overflow: "hidden",
+    // textOverflow: "ellipsis",
   };
 
   const [asset, setAsset] = useState<Asset | null>(null);
@@ -628,7 +628,11 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                           if (col === "volksTotal") {
                             return (
                               <div className="volks-total">
-                                {asset.volksTotalPlan}
+                                {asset.volksTotalPlan !== "" ? (
+                                  asset.volksTotalPlan
+                                ) : (
+                                  <p>Rodrigo</p>
+                                )}
                               </div>
                             );
                           }
