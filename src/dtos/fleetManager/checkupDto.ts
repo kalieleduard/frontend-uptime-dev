@@ -8,5 +8,10 @@ export const CheckupDto = (data: any): Checkup => {
         odometer: data.range.start,
         hourmeter: null,
         services: data.checkupType.services,
+        aditionalServices: data.compls.map((compl: any) => ({
+            id: compl.id,
+            name: compl.name,
+            price: compl.price ?? 0,
+        }))
     };
 }

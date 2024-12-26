@@ -30,11 +30,10 @@ const AssetTreeSidebar = (props: IAssetsTreeProps) => {
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
-      const accountId = "edca08ab-8979-441f-8b16-16682e188019";
-
+      
       const [assets, groups] = await Promise.all([
-        fetchAssets(accountId),
-        fetchAssetGroups(accountId),
+        fetchAssets(),
+        fetchAssetGroups(),
       ]);
       
       setAssets(

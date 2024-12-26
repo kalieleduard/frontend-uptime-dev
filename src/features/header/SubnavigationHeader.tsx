@@ -20,7 +20,7 @@ const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
             navItems={[
               {
                 key: "Manutenções preventivas",
-                route: <NavLink to="/">Manutenções preventivas</NavLink>,
+                route: <NavLink to="/fleet-manager/preventive-maintenance">Manutenções preventivas</NavLink>,
               },
               {
                 key: "2",

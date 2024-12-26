@@ -7,15 +7,16 @@ import SortArrows from "@rio-cloud/rio-uikit/SortArrows";
 import VehicleAlerts from "../vehicleAlerts";
 import PeriodicReviews from "../periodicReviews";
 import Inspections from "../inspections";
-import ScheduleModal from "../scheduleModal";
 import { Asset } from "../../models/fleetManager/asset";
 import {
   bigNumberAssetFilter,
   IAssetFilter,
 } from "../../services/fleetManager/maintenanceTableService";
 
-import "./styles.scss";
 import CheckupInfo from "./components/checkupInfo";
+import ToSchedule from "./components/toSchedule";
+
+import "./styles.scss";
 
 const disabledColumns = ["vin"];
 
@@ -446,14 +447,7 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                           asset.nextCheckups[0]?.date ? (
                             <span className="rioglyph rioglyph-calendar" />
                           ) : (
-                            <>
-                              <button
-                                type="button"
-                                onClick={() => setShowScheduleModal(true)}
-                              >
-                                <span className="rioglyph rioglyph-calendar active" />
-                              </button>
-                            </>
+                            <ToSchedule asset={asset} />
                           )
                         ) : col === "veiculo" ? (
                           asset.name || asset.model ? (
@@ -742,10 +736,6 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
       {isSidebarVisible && (
         <div className="sidebar">{renderSidebarContent("")}</div>
       )}
-      <ScheduleModal
-        isOpen={showScheduleModal}
-        onClose={() => setShowScheduleModal(false)}
-      />
       {showManualModal && (
         <div className="scheduleModal">
           <div className="bg-white shadow-lg scheduleModal__wrapper">

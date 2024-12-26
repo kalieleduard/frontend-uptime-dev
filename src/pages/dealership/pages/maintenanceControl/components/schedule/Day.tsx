@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { addDays, getStringWeekDaysStartingFromDate } from "../../../../../../utils/dateUtils";
 import SchedulingCard from "./SchedulingCard";
 import { getMaintenanceWeekSchedule } from "../../../../../../services/dealership/consultantScheduleService";
 import { Scheduling, WeekSchedule, DaySchedule } from "../../../../../../models/dealership/schedule";

@@ -37,7 +37,7 @@ const CheckupDetailDialog = ({ asset, showCheckupDetailDialog, setShowCheckupDet
                             {
                                 asset.nextCheckups[0].checkup.services
                                     .map((service, index) => (
-                                        <li key={index}>{service}</li>
+                                        <li key={index}>{service.name}</li>
                                     ))
                             }
                         </ul>
@@ -52,7 +52,7 @@ const CheckupDetailDialog = ({ asset, showCheckupDetailDialog, setShowCheckupDet
                                 {
                                     asset.nextOilChangeCheckups?.[0]?.checkup.services
                                         .map((service, index) => (
-                                            <li key={index}>{service}</li>
+                                            <li key={index}>{service.name}</li>
                                         ))
                                 }
                             </ul>

@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
-import BigNumbers from "../../components/bigNumbers";
-import TableCommonDemo from "../../components/maintenanceTable";
-import { Asset } from "../../models/fleetManager/asset";
-import { fetchMaintenance } from "../../api/fleetManager/fetchMaintenance";
-import { IAssetFilter } from "../../services/fleetManager/maintenanceTableService";
-import { BigNumber } from "../../models/fleetManager/bigNumbers";
-import { Loading } from "../../utils/loading";
-import AppLayout from "../../layout/AppLayout";
-import { BigNumberDto } from "../../dtos/fleetManager/bigNumberDto";
+import BigNumbers from "../../../components/bigNumbers";
+import TableCommonDemo from "../../../components/maintenanceTable";
+import { Asset } from "../../../models/fleetManager/asset";
+import { fetchMaintenance } from "../../../api/fleetManager/fetchMaintenance";
+import { IAssetFilter } from "../../../services/fleetManager/maintenanceTableService";
+import { BigNumber } from "../../../models/fleetManager/bigNumbers";
+import { Loading } from "../../../utils/loading";
+import AppLayout from "../../../layout/AppLayout";
+import { BigNumberDto } from "../../../dtos/fleetManager/bigNumberDto";
 
 const PreventiveMaintenanceContent = (props: any) => {
   const [loading, setLoading] = useState<boolean>(true);

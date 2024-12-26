@@ -1,0 +1,219 @@
+import { useEffect, useState } from "react";
+import { Dealership, DealershipConsultant } from "../../../../models/fleetManager/dealership";
+import { addDays, getFirstDayOfWeek, getLastDayOfWeek, getStringWeekDaysStartingFromDate } from "../../../../utils/dateUtils";
+import { fetchConsultants } from "../../../../api/fleetManager/fetchConsultants";
+import RadioButton from "@rio-cloud/rio-uikit/RadioButton";
+
+export interface IDateAndConsultantForm {
+    scheduleDate?: Date;
+    consultant?: DealershipConsultant;
+}
+
+export interface IDateAndConsultantFormProps {
+    dealership?: Dealership;
+    setStep: (step: number) => void;
+    setAppointmentForm: (form: IDateAndConsultantForm) => void;
+}
+
+const DateAndConsultantForm = ({dealership, setStep, setAppointmentForm}: IDateAndConsultantFormProps) => {
+    const [consultants, setConsultants] = useState<DealershipConsultant[]>([]);
+
+    const [firstWeekDay, setFirstWeekDay] = useState<Date>(getFirstDayOfWeek(new Date()));
+    const [weekDays, setWeekDays] = useState<any[]>([]);
+
+    const [form, setForm] = useState<IDateAndConsultantForm>({
+        scheduleDate: undefined,
+        consultant: undefined,
+    })
+
+    useEffect(() => {
+        setWeekDays(
+            getStringWeekDaysStartingFromDate(firstWeekDay)
+                .map((date, index) => ({ date: addDays(firstWeekDay, index), weekDay: date.split(' ')[0], day: date.split(' ')[1] }))
+        );
+    }, [])
+    
+    const previousWeek = () => {
+        const lastDayOfPreviousWeek = addDays(firstWeekDay, -1);
+        const firstWeekDayOfPreviousWeek = getFirstDayOfWeek(lastDayOfPreviousWeek);
+        setWeekDays(
+            getStringWeekDaysStartingFromDate(firstWeekDayOfPreviousWeek)
+                .map((date, index) => ({ date: addDays(firstWeekDayOfPreviousWeek, index), weekDay: date.split(' ')[0], day: date.split(' ')[1] }))
+        );
+        setFirstWeekDay(firstWeekDayOfPreviousWeek);
+    }
+    
+    const nextWeek = () => {
+        const lastWeekDay = getLastDayOfWeek(firstWeekDay);
+        const firstDayOfNextWeek = addDays(lastWeekDay, +1);
+        setWeekDays(
+            getStringWeekDaysStartingFromDate(firstDayOfNextWeek)
+                .map((date, index) => ({ date: addDays(firstDayOfNextWeek, index), weekDay: date.split(' ')[0], day: date.split(' ')[1] }))
+        );
+        setFirstWeekDay(firstDayOfNextWeek);
+    }
+
+    return (
+        <>
+            <div className="scheduling-page calendar-section p-10">
+                <div className="scheduling-page__header">
+                    <h2 className="text-size-h2 text-color-black font-semibold text-uppercase">
+                        3. Agendamento
+                    </h2>
+                    <p className="text-color-status-resting text-size-16 padding-top-10 font-semibold">
+                        Concessionária:
+                    </p>
+                </div>
+
+                <div className="flex items-center justify-between border card-concessionaria selected margin-top-10 margin-bottom-20">
+                    <div className="flex flex-column w-full">
+                        <div className="flex justify-between items-center gap-6 w-full border-top-none border-right-none border-left-none border-width-2">
+                            <h3 className="flex items-center gap-6 font-semibold text-size-18 p-5">
+                                <div className='border border-gray-300 rounded p-2'>
+                                    <span className="rioglyph rioglyph-workshop"/>
+                                </div>
+                                {dealership?.name}
+                            </h3>
+                            {/* <button className="padding-right-20">
+                                <span className="rioglyph rioglyph-heart text-size-16"></span>
+                            </button> */}
+                        </div>
+                        <p className="text-size-14 p-6">
+                            {dealership?.address}
+                        </p>
+                    </div>
+                </div>
+
+                <div className="mb-4">
+                    <p className="text-color-status-resting text-size-16 padding-top-10 font-semibold">
+                        Selecionar a data: *
+                    </p>
+                    <div className="calendar-row margin-top-10">
+                        <div className="flex items-center justify-between mb-2 calendar-row__month">
+                            <button onClick={previousWeek}>
+                                <span className="rioglyph rioglyph-chevron-left text-color-status-available"></span>
+                            </button>
+                            <span className="text-size-16 text-color-status-resting font-semibold capitalize">
+                                {firstWeekDay.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }).replace(' de ', '/')}
+                            </span>
+                            <button onClick={nextWeek}>
+                                <span className="rioglyph rioglyph-chevron-right text-color-status-available"></span>
+                            </button>
+                        </div>
+                        <div className="flex justify-between text-center p-2 calendar-row__days">
+                            {(weekDays ?? []).map((weekDay: any) => (
+                                <button
+                                    key={`${weekDay.weekDay}_${weekDay.day}`}
+                                    className={`flex flex-col items-center gap-5 p-2 w-12 h-16 rounded-lg text-sm transition-all 
+                                        ${weekDay.day === form.scheduleDate?.getDate().toString()
+                                            ? "active-date text-white"
+                                            : "hover:bg-gray-200"
+                                        }`}
+                                    onClick={async () => {
+                                        setForm({
+                                            consultant: undefined,
+                                            scheduleDate: weekDay.date,
+                                        });
+                                        const consultants = await fetchConsultants(weekDay.date);
+                                        setConsultants(consultants);
+                                    }}
+                                >
+                                    <span className="text-size-12 text-gray-600 text-lowercase">
+                                        {weekDay.weekDay}
+                                    </span>
+                                    <span className="font-medium flex items-center justify-center text-size-14 day-card">
+                                        {weekDay.day}
+                                    </span>
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+
+                <div className="mb-6">
+                    <p className="text-color-status-resting text-size-16 padding-top-10 font-semibold">
+                        Selecionar o consultor: *
+                    </p>
+                    <div className="overflow-x-auto margin-top-20 consult-table">
+                        <table className="w-full table-fixed border-collapse">
+                            <thead>
+                                <tr>
+                                    <th className="w-1/6 text-left p-2 border-b text-size-14">
+                                        Consultor(a)
+                                    </th>
+                                    {
+                                        Array.from({ length: 12 }).map((_, hour) => (
+                                            <th
+                                                key={hour + 7}
+                                                className="w-1/24 text-center p-2 border-b text-size-14"
+                                            >
+                                                {hour + 7}:00
+                                            </th>
+                                        ))
+                                    }
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {[
+                                    { id: null, name: "Sem preferência", scheduleDates: [] as Date[] },  
+                                    ...consultants
+                                ]
+                                .filter((_) => consultants.length > 0)
+                                .map((consultant) => (
+                                    <tr key={consultant.id}>
+                                        <td className="p-2 border-b text-size-14 font-medium">
+                                            {consultant.name}
+                                        </td>
+                                        {Array.from({ length: 12 }).map((_, hour) => (
+                                            <td
+                                                key={hour + 7}
+                                                className="p-1 border-b text-center"
+                                            >
+                                                <RadioButton
+                                                    className="form-radio"
+                                                    name="time-slot"
+                                                    disabled={!form.scheduleDate || consultant.scheduleDates?.includes(new Date(form.scheduleDate.setHours(hour + 7, 0, 0, 0)))}
+                                                    onChange={() => {
+                                                        setForm({ 
+                                                            consultant: consultant.id ? consultant : undefined,
+                                                            scheduleDate: form.scheduleDate
+                                                                ? new Date(form.scheduleDate.setHours(hour + 7, 0, 0, 0))
+                                                                : form.scheduleDate
+                                                        })
+                                                    }}
+                                                />
+                                            </td>
+                                        ))}
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div className="page-info flex justify-between padding-15">
+                <span className="text-color-status-resting font-size-14">
+                    Passo <strong className="text-color-danger">3</strong> de 4
+                </span>
+                <span className="text-color-status-resting font-size-14">
+                    Agendamento
+                </span>
+            </div>
+            <div className="flex justify-between navigation-buttons step-1">
+                <button onClick={() => setStep(2)}>
+                    <span className="rioglyph rioglyph-arrow-left text-size-16"></span>{" "}
+                    Voltar
+                </button>
+                <button
+                    onClick={() => [setAppointmentForm(form), setStep(4)]}
+                    className="px-4 py-2 btn btn-primary"
+                    disabled={!form.scheduleDate}
+                >
+                    Finalizar agendamento
+                </button>
+            </div>
+        </>
+    )
+}
+
+export default DateAndConsultantForm;

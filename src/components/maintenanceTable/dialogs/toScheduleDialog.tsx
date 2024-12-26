@@ -1,14 +1,16 @@
-import React from "react";
-import { NavLink, useNavigate } from "react-router-dom";
-import "./styles.scss";
+import { NavLink } from "react-router-dom";
+import "../styles.scss";
+import { Asset } from "../../../models/fleetManager/asset";
 
-interface ModalProps {
+interface IScheduleModalProps {
+  asset: Asset | null;
   isOpen: boolean;
   onClose: () => void;
 }
 
-const ScheduleModal: React.FC<ModalProps> = ({ isOpen, onClose }) => {
+const ToScheduleDialog = ({ asset, isOpen, onClose }: IScheduleModalProps) => {
   if (!isOpen) return null;
+
   return (
     <div className="scheduleModal">
       <div className="bg-white shadow-lg scheduleModal__wrapper">
@@ -22,10 +24,8 @@ const ScheduleModal: React.FC<ModalProps> = ({ isOpen, onClose }) => {
           </button>
         </div>
 
-        {/* Options */}
         <div className="flex flex-column gap-6 scheduleBody">
-          {/* Option 1 */}
-          <div className="border scheduleBody__card">
+          {!asset?.volksTotalPlan && <div className="border scheduleBody__card">
             <h3 className="text-center text-size-h2 font-medium">
               <span className="font-bold text-color-info">Volks</span>
               <span className="text-color-status-resting"> | Total</span>
@@ -34,9 +34,8 @@ const ScheduleModal: React.FC<ModalProps> = ({ isOpen, onClose }) => {
               Quero agendar com VolksTotal
             </p>
             <button className="btn btn-primary text-size-16">Continuar</button>
-          </div>
+          </div>}
 
-          {/* Option 2 */}
           <div className="border scheduleBody__card">
             <div className="flex justify-center margin-bottom-10">
               <span className="rioglyph rioglyph-workshop text-size-h1"></span>
@@ -45,7 +44,7 @@ const ScheduleModal: React.FC<ModalProps> = ({ isOpen, onClose }) => {
               Quero simplesmente agendar
             </p>
             <button className="btn btn-primary text-size-16 btn-scheduling">
-              <NavLink to="/fleet-manager/new-appointment">Continuar</NavLink>
+              <NavLink to={`/fleet-manager/new-appointment?asset=${asset?.id}`}>Continuar</NavLink>
             </button>
           </div>
         </div>
@@ -54,4 +53,4 @@ const ScheduleModal: React.FC<ModalProps> = ({ isOpen, onClose }) => {
   );
 };
 
-export default ScheduleModal;
+export default ToScheduleDialog;
