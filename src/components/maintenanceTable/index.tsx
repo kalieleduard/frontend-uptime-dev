@@ -602,9 +602,23 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                           if (col === "rio") {
                             return (
                               <div className="rio" style={preventBreakRow}>
-                                {asset.plans
-                                  ?.map((plan) => plan.name)
-                                  .join(", ")}
+                                {asset?.plans?.length > 0 ? (
+                                  asset.plans
+                                    ?.map((plan) => plan.name)
+                                    .join(", ")
+                                ) : (
+                                  <a
+                                    type="button"
+                                    className="btn btn-primary"
+                                    target="_blank"
+                                    href="https://latam-marketplace.rio.cloud/customerCenter/services"
+                                  >
+                                    <span
+                                      className="rioglyph rioglyph-shopping-cart"
+                                      aria-hidden="true"
+                                    ></span>
+                                  </a>
+                                )}
                               </div>
                             );
                           }
@@ -631,7 +645,17 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                                 {asset.volksTotalPlan !== "" ? (
                                   asset.volksTotalPlan
                                 ) : (
-                                  <p>Rodrigo</p>
+                                  <a
+                                    type="button"
+                                    className="btn btn-primary"
+                                    target="_blank"
+                                    href="https://latam-marketplace.rio.cloud/customerCenter/services"
+                                  >
+                                    <span
+                                      className="rioglyph rioglyph-shopping-cart"
+                                      aria-hidden="true"
+                                    ></span>
+                                  </a>
                                 )}
                               </div>
                             );
