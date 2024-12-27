@@ -135,7 +135,6 @@ export const MyAppointments = () => {
     setSelectedScheduleId(id);
     setDialogContent("confirmCancel");
     setShowDialog(true);
-    console.log("ID do agendamento selecionado:", id);
   };
 
   const handleClose = () => {
@@ -157,7 +156,6 @@ export const MyAppointments = () => {
         prev.filter((schedule) => schedule.id !== selectedScheduleId)
       );
       setDialogContent("success");
-      console.log("Agendamento cancelado com sucesso", selectedScheduleId);
     } catch (err) {
       console.error("Erro ao cancelar o agendamento:", err);
       setError("Falha ao cancelar o agendamento.");
