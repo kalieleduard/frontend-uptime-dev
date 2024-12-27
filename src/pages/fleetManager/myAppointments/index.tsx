@@ -9,6 +9,9 @@ import Popover from "@rio-cloud/rio-uikit/Popover";
 import OverlayTrigger from "@rio-cloud/rio-uikit/OverlayTrigger";
 import { fetchScheduleList } from "../../../api/dealership/fetchScheduleList";
 import { MainSchedule } from "../../../models/fleetManager/scheduleList";
+import { useNavigate } from "react-router-dom";
+import Button from "@rio-cloud/rio-uikit/Button";
+import Dialog from "@rio-cloud/rio-uikit/Dialog";
 
 const options = [
   {
@@ -31,7 +34,12 @@ const options = [
 const placements = ["left"] as const;
 
 export const MyAppointments = () => {
+  const navigate = useNavigate();
   const [scheduleList, setScheduleList] = useState<MainSchedule[]>([]);
+  const [showDialog, setShowDialog] = useState(false);
+  const [selectedScheduleId, setSelectedScheduleId] = useState<string | null>(
+    null
+  );
   const [switchStates, setSwitchStates] = useState<{
     [key: string]: boolean;
   }>({
@@ -57,7 +65,6 @@ export const MyAppointments = () => {
     const fetchAllSchedules = async () => {
       const schedules = await fetchScheduleList();
       setScheduleList(schedules);
-      console.log("schedules", schedules);
     };
 
     fetchAllSchedules();
@@ -94,6 +101,26 @@ export const MyAppointments = () => {
     const minutes = date.getMinutes().toString().padStart(2, "0");
 
     return `${hours}:${minutes}`;
+  };
+
+  const handleReschedule = (id: string) => {
+    navigate(`/fleet-manager/new-appointment?scheduling-id=${id}`);
+    console.log("Reschedule", id);
+  };
+
+  const handleViewDetails = (id: string) => {
+    navigate(`/fleet-manager/scheduling/${id}`);
+    console.log("View details", id);
+  };
+
+  const handleOpenDialog = (id: string) => {
+    setSelectedScheduleId(id);
+    setShowDialog(true);
+  };
+
+  const handleClose = () => {
+    setShowDialog(false);
+    setSelectedScheduleId(null);
   };
 
   return (
@@ -179,21 +206,30 @@ export const MyAppointments = () => {
                       placement={placement}
                       overlay={
                         <Popover id={`popover-positioned-${placement}`}>
-                          <div className="popover-item flex items-center">
+                          <div
+                            className="popover-item flex items-center cursor-pointer"
+                            onClick={() => handleReschedule(schedule?.id)}
+                          >
                             <span className="text-color-darkest rioglyph rioglyph-calendar"></span>
                             <span className="text-color-darkest text-size-14 font-semibold">
                               Reagendar
                             </span>
                           </div>
 
-                          <div className="popover-item flex items-center">
+                          <div
+                            className="popover-item flex items-center cursor-pointer"
+                            onClick={() => handleViewDetails(schedule?.id)}
+                          >
                             <span className="text-color-darkest text-size-h4 rioglyph rioglyph-eye-option"></span>
                             <span className="text-color-darkest text-size-14 font-semibold">
                               Ver detalhes
                             </span>
                           </div>
 
-                          <div className="popover-item flex items-center">
+                          <div
+                            className="popover-item flex items-center cursor-pointer"
+                            onClick={() => handleOpenDialog(schedule.id)}
+                          >
                             <span className="text-color-darkest text-size-h4 rioglyph rioglyph-remove-circle"></span>
                             <span className="text-color-darkest text-size-14 font-semibold">
                               Cancelar
@@ -269,6 +305,58 @@ export const MyAppointments = () => {
           ))}
         </div>
       </AppLayout>
+
+      <Dialog
+        show={showDialog}
+        onClose={handleClose}
+        showCloseButton
+        bsSize={Dialog.SIZE_SM}
+      >
+        <Dialog.Title title={"Cancelar agendamento"} />
+        <Dialog.Body>
+          <div className="cancel-content flex flex-col">
+            <span className="text-color-darker text-size-16 text-normal">
+              Você realmente gostaria de cancelar ou reagendar?
+            </span>
+            <span className="text-color-darker text-bold text-size-18 padding-top-10">
+              Atenção!
+            </span>
+            <span
+              style={{ color: "#E36E19" }}
+              className="text-size-16 padding-top-5"
+            >
+              Após cancelar, essa ação não poderá ser desfeita.
+            </span>
+          </div>
+        </Dialog.Body>
+        <Dialog.Footer className="foobar">
+          <div className="flex items-center justify-between">
+            <p
+              className="text-bold text-size-16 cursor-pointer text-color-primary"
+              onClick={handleClose}
+            >
+              Voltar
+            </p>
+            <div className="flex gap-6">
+              <button type="button" className="btn btn-default">
+                Cancelar agendamento
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => {
+                  if (selectedScheduleId) {
+                    handleReschedule(selectedScheduleId);
+                  }
+                  handleClose();
+                }}
+              >
+                Reagendar
+              </button>
+            </div>
+          </div>
+        </Dialog.Footer>
+      </Dialog>
     </div>
   );
 };
