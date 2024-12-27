@@ -114,7 +114,7 @@ const DateAndConsultantForm = ({dealership, setStep, setAppointmentForm}: IDateA
                                             consultant: undefined,
                                             scheduleDate: weekDay.date,
                                         });
-                                        const consultants = await fetchConsultants(weekDay.date);
+                                        const consultants = await fetchConsultants(weekDay.date, dealership?.id ?? '');
                                         setConsultants(consultants);
                                     }}
                                 >
