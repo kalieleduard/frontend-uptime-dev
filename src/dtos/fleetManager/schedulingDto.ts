@@ -1,0 +1,23 @@
+import { SchedulingType } from "../../enums/dealership/taskType";
+import { Scheduling } from "../../models/fleetManager/checkup";
+import { AssetDto } from "./assetDto";
+import { dealershipDto } from "./dealershipDto";
+import { driverDto } from "./driverDto";
+
+export const SchedulingDto = (data: any): Scheduling => {
+    return {
+        type: SchedulingType.PREVENTIVA, //data.checkup.checkupType.name,
+        description: `${data.checkup.desc ?? ''}  (${data.checkup?.range?.end} km)`,
+        shortDescription: data.checkup.desc ?? '',
+        asset: AssetDto(data.vehicleSchedule.vehicle),
+        driver: driverDto(data.vehicleSchedule.driver),
+        observation: data.vehicleSchedule.generalObservations,
+        consultant: `${data.consultant?.firstName ?? ''} ${data.consultant?.lastName ?? ''}`,
+        dealership: dealershipDto(data.vehicleSchedule.dealership),
+        scheduleTime: new Date(data.schedule.scheduledDate),
+        services: data.checkup.checkupType.services
+            .map((service:any) => ({name: service.name, items: service.items})),
+        otherServices: data.vehicleSchedule.otherServices?.services?.map((service:any) => service.name),
+        totalPrice: data.vehicleSchedule.otherServices.total,
+    };
+}

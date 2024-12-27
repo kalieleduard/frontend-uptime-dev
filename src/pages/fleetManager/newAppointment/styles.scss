@@ -205,7 +205,7 @@
   }
 
   .step-1 {
-    padding-bottom: 100px;
+    padding-bottom: 30px;
     padding-left: 30px;
     padding-right: 30px;
   }
@@ -303,17 +303,16 @@
       background: #ffffff;
       display: block;
       position: relative;
-      z-index: 70;
       border-radius: 8px;
     }
   }
 
   .info-and-nav {
     position: absolute;
-    bottom: 65px;
+    bottom: 0px;
     left: 0;
-    width: 34%;
     background: #ffffff;
+    z-index: 100;
 
     .navigation-buttons {
       padding: 0 32px;
