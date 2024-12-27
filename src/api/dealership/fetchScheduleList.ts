@@ -18,3 +18,27 @@ export const fetchScheduleList = async (): Promise<MainSchedule[]> => {
     return [];
   }
 };
+
+export const fetchDeletedSchedule = async (id: string): Promise<any[]> => {
+  const apiService = new ApiService();
+
+  try {
+    const response = await apiService.post<any[]>(
+      `/schedules/checkups/cancel/${id}`,
+      {}
+    );
+
+    if (response.status === 200) {
+      return response.data;
+    } else {
+      console.warn("Unexpected status code:", response.status);
+      return [];
+    }
+  } catch (error: any) {
+    console.error(
+      "Error fetching deleted schedule list:",
+      error.response?.data || error.message || error
+    );
+    return [];
+  }
+};
