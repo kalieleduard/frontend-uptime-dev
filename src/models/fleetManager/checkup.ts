@@ -46,6 +46,7 @@ export interface Scheduling {
     services: CheckupService[];
     otherServices?: string[];
     observation: string;
+    comments?: string;
     consultant: string;
     dealership: Dealership;
     totalPrice: string;

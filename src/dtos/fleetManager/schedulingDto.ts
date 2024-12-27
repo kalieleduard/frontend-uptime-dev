@@ -12,6 +12,7 @@ export const SchedulingDto = (data: any): Scheduling => {
         asset: AssetDto(data.vehicleSchedule.vehicle),
         driver: driverDto(data.vehicleSchedule.driver),
         observation: data.vehicleSchedule.generalObservations,
+        comments: data.vehicleSchedule.comments,
         consultant: `${data.consultant?.firstName ?? ''} ${data.consultant?.lastName ?? ''}`,
         dealership: dealershipDto(data.vehicleSchedule.dealership),
         scheduleTime: new Date(data.schedule.scheduledDate),

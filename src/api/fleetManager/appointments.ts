@@ -1,7 +1,5 @@
-import { useSelector } from "react-redux";
 import { IAppointmentForm } from "../../pages/fleetManager/newAppointment";
 import ApiService from "../../services/api";
-import { getUserProfile } from "../../configuration/login/loginSlice";
 
 export const makeAnAppointment = async (appointmentData: IAppointmentForm, userProfile: any): Promise<boolean> => {
     const apiService = new ApiService();

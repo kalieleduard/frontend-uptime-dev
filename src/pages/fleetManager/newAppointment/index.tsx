@@ -11,6 +11,10 @@ import { Dealership } from "../../../models/fleetManager/dealership";
 import DateAndConsultantForm, { IDateAndConsultantForm } from "./components/dateAndConsultantForm";
 import AppointmentSummary from "./components/appointmentSummary";
 
+import { useSearchParams } from "react-router-dom";
+import { fetchScheduling } from "../../../api/fleetManager/fetchScheduling";
+import { createAppointmentFormFromScheduling } from "../../../services/fleetManager/schedulingService";
+
 import "./styles.scss";
 
 export interface IAppointmentForm {
@@ -28,6 +32,8 @@ export const NewAppointments = () => {
   const [assets, setAssets] = useState<Asset[]>([]);
   const [drivers, setDrivers] = useState<Driver[]>([]);
 
+  const [searchParams] = useSearchParams();
+
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
@@ -36,9 +42,18 @@ export const NewAppointments = () => {
         [assets,],
         drivers
       ] = await Promise.all([fetchMaintenance(), fetchDrivers()]);
-
+      
       setAssets(assets);
       setDrivers(drivers);
+      
+      const schedulingId = searchParams.get("scheduling-id");
+      if (schedulingId) {
+        const appointment = await fetchScheduling(schedulingId);
+        if(appointment) {
+          setAppointmentForm(createAppointmentFormFromScheduling(appointment));
+          setStep(3);
+        }
+      }
 
       setLoading(false);
     }
