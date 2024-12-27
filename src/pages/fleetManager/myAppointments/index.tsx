@@ -10,23 +10,18 @@ import OverlayTrigger from "@rio-cloud/rio-uikit/OverlayTrigger";
 import { fetchScheduleList } from "../../../api/dealership/fetchScheduleList";
 import { MainSchedule } from "../../../models/fleetManager/scheduleList";
 import { useNavigate } from "react-router-dom";
-import Button from "@rio-cloud/rio-uikit/Button";
+import { Loading } from "../../../utils/loading";
 import Dialog from "@rio-cloud/rio-uikit/Dialog";
 
 const options = [
   {
     id: "1",
-    label: <span>Últimos</span>,
+    label: <span>Decrescente</span>,
     selected: true,
   },
   {
     id: "2",
-    label: <span>Recentes</span>,
-    selected: false,
-  },
-  {
-    id: "3",
-    label: <span>Concluídos</span>,
+    label: <span>Crescente</span>,
     selected: false,
   },
 ];
@@ -37,6 +32,10 @@ export const MyAppointments = () => {
   const navigate = useNavigate();
   const [scheduleList, setScheduleList] = useState<MainSchedule[]>([]);
   const [showDialog, setShowDialog] = useState(false);
+  const [showCancelDialog, setShowCancelDialog] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [sortedList, setSortedList] = useState<MainSchedule[]>([]);
+  const [selectedOption, setSelectedOption] = useState("1");
   const [selectedScheduleId, setSelectedScheduleId] = useState<string | null>(
     null
   );
@@ -62,13 +61,40 @@ export const MyAppointments = () => {
   const { switch4 } = switchStates;
 
   useEffect(() => {
+    setLoading(true);
     const fetchAllSchedules = async () => {
       const schedules = await fetchScheduleList();
       setScheduleList(schedules);
+      setLoading(false);
     };
 
     fetchAllSchedules();
   }, []);
+
+  useEffect(() => {
+    const sorted = [...scheduleList].sort((a, b) => {
+      if (selectedOption === "1") {
+        // Ordenar por recentes (datas decrescentes)
+        return (
+          new Date(b.schedule.scheduledDate).getTime() -
+          new Date(a.schedule.scheduledDate).getTime()
+        );
+      } else if (selectedOption === "2") {
+        // Ordenar por antigos (datas crescentes)
+        return (
+          new Date(a.schedule.scheduledDate).getTime() -
+          new Date(b.schedule.scheduledDate).getTime()
+        );
+      }
+      return 0;
+    });
+
+    setSortedList(sorted);
+  }, [scheduleList, selectedOption]);
+
+  const handleSelectChange = (value: string) => {
+    setSelectedOption(value);
+  };
 
   const formatDate = (dateString: string): string => {
     const date = new Date(dateString);
@@ -123,187 +149,210 @@ export const MyAppointments = () => {
     setSelectedScheduleId(null);
   };
 
+  const handleConfirmCancel = () => {
+    setShowDialog(false);
+    setShowCancelDialog(true);
+  };
+
+  const handleCloseConfirmCancel = () => {
+    setShowCancelDialog(false);
+  };
+
   return (
     <div className="mySchedule">
       <AppLayout>
-        <div className="min-h-screen w-full flex flex-column">
-          <h1 className="font-semibold">Meus agendamentos</h1>
-          <div className="flex gap-6 margin-top-15 search-filter">
-            <div className="form-group search-group">
-              <div className="input-group">
-                <span className="input-group-addon">
-                  <span
-                    className="rioglyph rioglyph-search"
-                    aria-hidden="true"
+        {loading ? (
+          <Loading label="Carregando..." />
+        ) : (
+          <div className="min-h-screen w-full flex flex-column">
+            <h1 className="font-semibold">Meus agendamentos</h1>
+            <div className="flex gap-6 margin-top-15 search-filter">
+              <div className="form-group search-group">
+                <div className="input-group">
+                  <span className="input-group-addon">
+                    <span
+                      className="rioglyph rioglyph-search"
+                      aria-hidden="true"
+                    />
+                  </span>
+                  <ClearableInput
+                    id="5"
+                    placeholder="Busque"
+                    onChange={(value: string) => console.log(value)}
                   />
-                </span>
-                <ClearableInput
-                  id="5"
-                  placeholder="Busque"
-                  onChange={(value: string) => console.log(value)}
+                </div>
+              </div>
+
+              <div className="form-group select-group">
+                <Select
+                  id="1"
+                  options={options}
+                  onChange={(selected) => {
+                    const value =
+                      selected?.id ||
+                      options.find((opt) => opt.selected)?.id ||
+                      "1";
+                    setSelectedOption(value);
+                  }}
                 />
               </div>
             </div>
 
-            <div className="form-group select-group">
-              <Select id="14" options={options} />
-            </div>
-          </div>
+            {/* <div className="flex gap-6 margin-top-15 change-mode">
+              <span>Lista</span>
+              <Switch
+                onChange={() => handleChange("switch4")}
+                checked={switch4}
+                labelPosition="left"
+              ></Switch>
+              <span>Agenda</span>
+            </div> */}
 
-          <div className="flex gap-6 margin-top-15 change-mode">
-            <span>Lista</span>
-            <Switch
-              onChange={() => handleChange("switch4")}
-              checked={switch4}
-              labelPosition="left"
-            ></Switch>
-            <span>Agenda</span>
-          </div>
-
-          {scheduleList.map((schedule) => (
-            <div
-              key={schedule?.id}
-              className="bg-white p-6 w-full margin-top-25 full-schedule"
-            >
-              <div className="flex padding-top-10 justify-between items-center mb-4">
-                <div className="flex items-center space-x-2 w-10/12">
-                  <span className="rioglyph rioglyph-calendar text-color-map-marker-asset"></span>
-                  <span className="text-size-18 font-semibold text-color-map-marker-asset w-3/12">
-                    {formatDate(schedule?.schedule?.scheduledDate)}
-                  </span>
-                  <div className="flex gap-6 schedule-tags w-9/12">
-                    <div className="flex items-center justify-center gap-5 schedule-tags__card">
-                      <span className="rioglyph rioglyph-time-alt"></span>
-                      <span>
-                        {extractTime(schedule?.schedule?.scheduledDate)}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center justify-center gap-5 schedule-tags__card">
-                      <span className="rioglyph rioglyph-workshop"></span>
-                      <span>
-                        {schedule?.vehicleSchedule?.dealership?.fantasyName}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center justify-center gap-5 schedule-tags__card">
-                      <span className="rioglyph rioglyph-pin"></span>
-                      <span>
-                        {schedule?.vehicleSchedule?.dealership?.city},{" "}
-                        {schedule?.vehicleSchedule?.dealership?.state}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-                <div className="w-2/12 flex items-center gap-6 justify-end">
-                  <span className="flex items-center justify-center rounded-full payment-info">
-                    Pagamento na concessionária
-                  </span>
-                  {placements.map((placement) => (
-                    <OverlayTrigger
-                      trigger="click"
-                      key={placement}
-                      placement={placement}
-                      overlay={
-                        <Popover id={`popover-positioned-${placement}`}>
-                          <div
-                            className="popover-item flex items-center cursor-pointer"
-                            onClick={() => handleReschedule(schedule?.id)}
-                          >
-                            <span className="text-color-darkest rioglyph rioglyph-calendar"></span>
-                            <span className="text-color-darkest text-size-14 font-semibold">
-                              Reagendar
-                            </span>
-                          </div>
-
-                          <div
-                            className="popover-item flex items-center cursor-pointer"
-                            onClick={() => handleViewDetails(schedule?.id)}
-                          >
-                            <span className="text-color-darkest text-size-h4 rioglyph rioglyph-eye-option"></span>
-                            <span className="text-color-darkest text-size-14 font-semibold">
-                              Ver detalhes
-                            </span>
-                          </div>
-
-                          <div
-                            className="popover-item flex items-center cursor-pointer"
-                            onClick={() => handleOpenDialog(schedule.id)}
-                          >
-                            <span className="text-color-darkest text-size-h4 rioglyph rioglyph-remove-circle"></span>
-                            <span className="text-color-darkest text-size-14 font-semibold">
-                              Cancelar
-                            </span>
-                          </div>
-                        </Popover>
-                      }
-                    >
-                      {/* Surrounding div is required for proper positioning of the Popover as the button uses a margin */}
-                      <div>
-                        <span className="rioglyph rioglyph-option-vertical cursor-pointer"></span>
+            {sortedList.map((schedule) => (
+              <div
+                key={schedule?.id}
+                className="bg-white p-6 w-full margin-top-25 full-schedule"
+              >
+                <div className="flex padding-top-10 justify-between items-center mb-4">
+                  <div className="flex items-center space-x-2 w-10/12">
+                    <span className="rioglyph rioglyph-calendar text-color-map-marker-asset"></span>
+                    <span className="text-size-18 font-semibold text-color-map-marker-asset w-3/12">
+                      {formatDate(schedule?.schedule?.scheduledDate)}
+                    </span>
+                    <div className="flex gap-6 schedule-tags w-9/12">
+                      <div className="flex items-center justify-center gap-5 schedule-tags__card">
+                        <span className="rioglyph rioglyph-time-alt"></span>
+                        <span>
+                          {extractTime(schedule?.schedule?.scheduledDate)}
+                        </span>
                       </div>
-                    </OverlayTrigger>
-                  ))}{" "}
-                </div>
-              </div>
 
-              <hr className="border-gray-200 my-2" />
+                      <div className="flex items-center justify-center gap-5 schedule-tags__card">
+                        <span className="rioglyph rioglyph-workshop"></span>
+                        <span>
+                          {schedule?.vehicleSchedule?.dealership?.fantasyName}
+                        </span>
+                      </div>
 
-              <div className="flex items-start justify-between mb-4 padding-top-25">
-                <div className="flex space-x-2 w-10/12">
-                  <div className="w-3/12 flex flex-col">
-                    <div className="flex items-center justify-center gap-6 payment-method">
-                      <span className="text-size-16 font-bold text-color-map-marker-asset">
-                        Valor a ser pago
-                      </span>
-                      <span className="text-size-14 font-bold flex items-center justify-around price-value">
-                        {schedule?.vehicleSchedule?.otherServices?.total}
-                      </span>
-                    </div>
-
-                    <div className="flex flex-col padding-top-25">
-                      {schedule?.vehicleSchedule?.comments ? (
-                        <>
-                          <span className="text-size-14 font-semibold text-color-highlight-darkest">
-                            Importante!
-                          </span>
-                          <span className="text-size-14 font-normal text-color-highlight-darkest">
-                            {schedule?.vehicleSchedule?.comments}
-                          </span>
-                        </>
-                      ) : null}
+                      <div className="flex items-center justify-center gap-5 schedule-tags__card">
+                        <span className="rioglyph rioglyph-pin"></span>
+                        <span>
+                          {schedule?.vehicleSchedule?.dealership?.city},{" "}
+                          {schedule?.vehicleSchedule?.dealership?.state}
+                        </span>
+                      </div>
                     </div>
                   </div>
-                  <div className="flex flex-col w-9/12">
-                    <span className="text-size-14 font-semibold text-color-highlight-darkest">
-                      Solicitante
+                  <div className="w-2/12 flex items-center gap-6 justify-end">
+                    <span className="flex items-center justify-center rounded-full payment-info">
+                      Pagamento na concessionária
                     </span>
-                    <span className="text-size-14 font-normal text-color-highlight-darkest">
-                      {schedule?.createdBy}
-                    </span>
+                    {placements.map((placement) => (
+                      <OverlayTrigger
+                        trigger="click"
+                        key={placement}
+                        placement={placement}
+                        overlay={
+                          <Popover id={`popover-positioned-${placement}`}>
+                            <div
+                              className="popover-item flex items-center cursor-pointer"
+                              onClick={() => handleReschedule(schedule?.id)}
+                            >
+                              <span className="text-color-darkest rioglyph rioglyph-calendar"></span>
+                              <span className="text-color-darkest text-size-14 font-semibold">
+                                Reagendar
+                              </span>
+                            </div>
+
+                            <div
+                              className="popover-item flex items-center cursor-pointer"
+                              onClick={() => handleViewDetails(schedule?.id)}
+                            >
+                              <span className="text-color-darkest text-size-h4 rioglyph rioglyph-eye-option"></span>
+                              <span className="text-color-darkest text-size-14 font-semibold">
+                                Ver detalhes
+                              </span>
+                            </div>
+
+                            <div
+                              className="popover-item flex items-center cursor-pointer"
+                              onClick={() => handleOpenDialog(schedule.id)}
+                            >
+                              <span className="text-color-darkest text-size-h4 rioglyph rioglyph-remove-circle"></span>
+                              <span className="text-color-darkest text-size-14 font-semibold">
+                                Cancelar
+                              </span>
+                            </div>
+                          </Popover>
+                        }
+                      >
+                        {/* Surrounding div is required for proper positioning of the Popover as the button uses a margin */}
+                        <div>
+                          <span className="rioglyph rioglyph-option-vertical cursor-pointer"></span>
+                        </div>
+                      </OverlayTrigger>
+                    ))}{" "}
                   </div>
                 </div>
-                <div className="w-2/12 flex items-center justify-end">
-                  <div className="flex gap-6 items-center">
-                    <img
-                      src="/assets/images/vehicle-thumb.png"
-                      alt="Veículo"
-                      className="w-16 h-16 rounded-md"
-                    />
-                    <div className="flex flex-col">
+
+                <hr className="border-gray-200 my-2" />
+
+                <div className="flex items-start justify-between mb-4 padding-top-25">
+                  <div className="flex space-x-2 w-10/12">
+                    <div className="w-3/12 flex flex-col">
+                      <div className="flex items-center justify-center gap-6 payment-method">
+                        <span className="text-size-16 font-bold text-color-map-marker-asset">
+                          Valor a ser pago
+                        </span>
+                        <span className="text-size-14 font-bold flex items-center justify-around price-value">
+                          {schedule?.vehicleSchedule?.otherServices?.total}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-col padding-top-25">
+                        {schedule?.vehicleSchedule?.comments ? (
+                          <>
+                            <span className="text-size-14 font-semibold text-color-highlight-darkest">
+                              Importante!
+                            </span>
+                            <span className="text-size-14 font-normal text-color-highlight-darkest">
+                              {schedule?.vehicleSchedule?.comments}
+                            </span>
+                          </>
+                        ) : null}
+                      </div>
+                    </div>
+                    <div className="flex flex-col w-9/12">
                       <span className="text-size-14 font-semibold text-color-highlight-darkest">
-                        {schedule?.vehicleSchedule?.vehicle?.vehicleModel}
+                        Solicitante
                       </span>
-                      <span className="text-size-14 font-normal text-text-color-darker">
-                        Chassi - {schedule?.vehicleSchedule?.vehicle?.chassis}
+                      <span className="text-size-14 font-normal text-color-highlight-darkest">
+                        {schedule?.createdBy}
                       </span>
+                    </div>
+                  </div>
+                  <div className="w-2/12 flex items-center justify-end">
+                    <div className="flex gap-6 items-center">
+                      <img
+                        src="/assets/images/vehicle-thumb.png"
+                        alt="Veículo"
+                        className="w-16 h-16 rounded-md"
+                      />
+                      <div className="flex flex-col">
+                        <span className="text-size-14 font-semibold text-color-highlight-darkest">
+                          {schedule?.vehicleSchedule?.vehicle?.vehicleModel}
+                        </span>
+                        <span className="text-size-14 font-normal text-text-color-darker">
+                          Chassi - {schedule?.vehicleSchedule?.vehicle?.chassis}
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </AppLayout>
 
       <Dialog
@@ -312,7 +361,7 @@ export const MyAppointments = () => {
         showCloseButton
         bsSize={Dialog.SIZE_SM}
       >
-        <Dialog.Title title={"Cancelar agendamento"} />
+        <Dialog.Title title={"Agendamento cancelado"} />
         <Dialog.Body>
           <div className="cancel-content flex flex-col">
             <span className="text-color-darker text-size-16 text-normal">
@@ -338,7 +387,11 @@ export const MyAppointments = () => {
               Voltar
             </p>
             <div className="flex gap-6">
-              <button type="button" className="btn btn-default">
+              <button
+                type="button"
+                className="btn btn-default"
+                onClick={handleConfirmCancel}
+              >
                 Cancelar agendamento
               </button>
               <button
@@ -354,6 +407,42 @@ export const MyAppointments = () => {
                 Reagendar
               </button>
             </div>
+          </div>
+        </Dialog.Footer>
+      </Dialog>
+
+      <Dialog
+        show={showCancelDialog}
+        onClose={handleClose}
+        showCloseButton
+        bsSize={Dialog.SIZE_SM}
+      >
+        <Dialog.Title title={"Agendamento Cancelado"} />
+        <Dialog.Body>
+          <div className="cancel-content flex flex-col">
+            <span className="text-size-14 text-normal info-cancel">
+              Cancelamento realizado com sucesso
+            </span>
+            <span className="text-color-darker text-bold text-size-18 padding-top-10">
+              Atenção!
+            </span>
+            <span
+              style={{ color: "#B42318" }}
+              className="text-size-16 padding-top-5"
+            >
+              Essa ação não pode ser desfeita.
+            </span>
+          </div>
+        </Dialog.Body>
+        <Dialog.Footer className="foobar">
+          <div className="flex items-center justify-end">
+            <p
+              style={{ color: "#329DA6" }}
+              className="text-bold text-size-16 cursor-pointer text-color-primary"
+              onClick={handleCloseConfirmCancel}
+            >
+              Fechar
+            </p>
           </div>
         </Dialog.Footer>
       </Dialog>
