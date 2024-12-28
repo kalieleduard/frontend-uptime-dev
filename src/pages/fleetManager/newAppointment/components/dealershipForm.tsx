@@ -30,6 +30,7 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
     const [favorites, setFavorites] = useState<Dealership[]>([]);
     const [dealerships, setDealerships] = useState<Dealership[]>([]);
     const [searchDealershipTerm, setSearchDealershipTerm] = useState<string>('');
+    const [loading, setLoading] = useState<boolean>(false);
 
     const [addressForm, setAddressForm] = useState<Record<'address' | 'neighborhood' | 'state' | 'city', string>>({
         address: '',
@@ -47,7 +48,7 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
 
         fetchData();
 
-        if(asset?.geoLocation?.lat && asset?.geoLocation?.lng) {
+        if (asset?.geoLocation?.lat && asset?.geoLocation?.lng) {
             updateAddress();
         } else {
             setEnableLocation(true);
@@ -73,9 +74,9 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
     const updateGeoLocation = async () => {
         const geoLocation = await getGeoLocationByAddress(`${addressForm.address}, ${addressForm.neighborhood}, ${addressForm.city}, ${addressForm.state}`);
         if (asset?.id) {
-            setAsset({ 
-                ...asset, 
-                geoLocation 
+            setAsset({
+                ...asset,
+                geoLocation
             });
         }
     }
@@ -101,7 +102,7 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                     Escolha sua concessionária favorita ou selecione outra da
                     lista para realizar os serviços.
                 </p>
-                
+
                 <div>Localização do veículo</div>
                 <div className='padding-x-10 padding-y-20'>
                     <Checkbox
@@ -158,7 +159,7 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                                 onChange={(e: any) => {
                                     setAddressForm({ ...addressForm, [item.value]: e.target.value });
                                     setShowSearchConcessionaria(false);
-                                    if(item.value === 'state') {
+                                    if (item.value === 'state') {
                                         updateGeoLocation();
                                     }
                                 }}
@@ -205,12 +206,12 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                                     <div className="flex items-center gap-6 w-full border-top-none border-right-none border-left-none border-width-2">
                                         <h3 className="flex items-center gap-6 font-semibold text-size-18 p-5">
                                             <div className='border border-gray-300 rounded p-2'>
-                                                <span className="rioglyph rioglyph-workshop"/>
+                                                <span className="rioglyph rioglyph-workshop" />
                                             </div>
                                             {favoriteDealership.name}
                                         </h3>
 
-                                        <button 
+                                        <button
                                             className={`text-red-500 hover:text-red-600 text-red-500`}
                                             onClick={async () => {
                                                 await removeFavoriteDealership(favoriteDealership.id);
@@ -239,10 +240,12 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                                 <div
                                     className="select-concessionaria cursor-pointer flex justify-between items-center gap-6 padding-left-10 padding-right-10"
                                     onClick={async () => {
-                                        if(!showSearchConcessionaria)
+                                        setLoading(true);
+                                        if (!showSearchConcessionaria)
                                             await getDealershipsByStateAndCity();
-
+                                        
                                         setShowSearchConcessionaria(!showSearchConcessionaria)
+                                        setLoading(false);
                                     }}
                                 >
                                     <div className="flex items-center gap-6">
@@ -251,7 +254,11 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                                             Selecionar concessionária
                                         </span>
                                     </div>
-                                    <span className="rioglyph rioglyph-chevron-down text-size-10"></span>
+                                    {
+                                        loading ?
+                                            <div className="spinner"><div /><div /><div /><div /></div> :
+                                            <span className="rioglyph rioglyph-chevron-down text-size-10"></span>
+                                    }
                                 </div>
 
                                 {showSearchConcessionaria && (
@@ -272,6 +279,14 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                                             </div>
                                         </div>
 
+                                        {dealerships.length === 0 && (
+                                            <div className="flex justify-center padding-top-10">
+                                                <span className="text-color-gray">
+                                                    Nenhuma concessionária encontrada
+                                                </span>
+                                            </div>
+                                        )}
+
                                         {
                                             dealerships
                                                 .filter((foundDealership: Dealership) => foundDealership.name.toLowerCase().includes(searchDealershipTerm.toLowerCase()))
@@ -280,7 +295,7 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                                                     return foundDealership;
                                                 })
                                                 .sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0))
-                                                .map((foundDealership: Dealership) => 
+                                                .map((foundDealership: Dealership) =>
                                                     <div className={`flex concessionaria-options w-full ${foundDealership.id === dealership?.id ? "selected" : ""}`}>
                                                         <RadioButton
                                                             name="radios"
@@ -299,25 +314,25 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                                                             </span>
                                                             {foundDealership.address}
                                                         </span>
-                                                        <button 
+                                                        <button
                                                             className='align-right'
                                                             onClick={async () => {
-                                                                if(favorites.some((favDealership: Dealership) => favDealership.id === foundDealership.id))
+                                                                if (favorites.some((favDealership: Dealership) => favDealership.id === foundDealership.id))
                                                                     await removeFavoriteDealership(foundDealership.id);
                                                                 else
                                                                     await favoriteDealership(foundDealership.id);
                                                                 await getFavoritesDealerships();
                                                             }}
                                                         >
-                                                            <span 
+                                                            <span
                                                                 className={
                                                                     `rioglyph rioglyph-heart 
-                                                                        ${favorites.some((favDealership: Dealership) => favDealership.id === foundDealership.id) ? 
-                                                                            `text-color-danger` : 
-                                                                            `text-color-light`
-                                                                        }
+                                                                        ${favorites.some((favDealership: Dealership) => favDealership.id === foundDealership.id) ?
+                                                                        `text-color-danger` :
+                                                                        `text-color-light`
+                                                                    }
                                                                     `}
-                                                                />
+                                                            />
                                                         </button>
                                                     </div>
                                                 )
@@ -329,7 +344,7 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                     </div>
                 )}
             </div>
-            
+
             <div className="w-1/3 info-and-nav padding-bottom-20">
                 <div className="page-info flex justify-between padding-15">
                     <span className="text-color-status-resting font-size-14">
@@ -365,9 +380,9 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                         hideMapSettings
                     >
                         <Marker
-                            position={{ 
-                                lat: asset?.geoLocation?.lat || -23.550573750495325, 
-                                lng: asset?.geoLocation?.lng || -46.64411772565403 
+                            position={{
+                                lat: asset?.geoLocation?.lat || -23.550573750495325,
+                                lng: asset?.geoLocation?.lng || -46.64411772565403
                             }}
                             icon={
                                 <SingleMapMarker iconNames={['truck']} markerColor='bg-map-marker-asset' active />

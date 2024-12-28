@@ -31,6 +31,8 @@ interface IAssetsAndDriversProps {
 
 const AssetsAndDriversForm = ({ setStep, assets, drivers, form, setAppointmentForm }: IAssetsAndDriversProps) => {
     const userProfile = useSelector(getUserProfile);
+    
+    const [showComments, setShowComments] = useState(false);
 
     useEffect(() => {
         const fetchData = async () => {
@@ -59,13 +61,18 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, form, setAppointmentFo
         setAppointmentForm({ ...form, driver })
     }
 
-    const formIsValid = () => {
-        return (
+    const formIsValid = (): boolean => {
+        return !!(
             form?.asset && form?.asset.licensePlate && form?.asset.hourmeter && form?.asset.odometer && form?.asset.name &&
             form?.driver && form?.driver.email && form?.driver.license && form?.driver.name && form?.driver.phone &&
             form?.checkup && (form?.schedulingTypes && form?.schedulingTypes.length > 0)
 
         )
+    }
+
+    const checkIfUserIsDriver = (): boolean => {
+        const driverId = userProfile?.sub?.split(':')[1];
+        return drivers.some(driver => driver.id === driverId);
     }
 
     return (
@@ -207,7 +214,7 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, form, setAppointmentFo
                     </div>
 
                     <div className="flex flex-column">
-                        <Checkbox
+                        {checkIfUserIsDriver() && <Checkbox
                             id="checkbox-motorista"
                             checked={form?.scheduleByDriver}
                             onChange={() => {
@@ -221,7 +228,7 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, form, setAppointmentFo
                             }}
                         >
                             Eu sou o motorista
-                        </Checkbox>
+                        </Checkbox>}
                         <div className="flex justify-between w-full gap-6 mt-5">
                             <div className="form-group form-group-lg w-1/2">
                                 <label htmlFor="motorista">
@@ -241,6 +248,7 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, form, setAppointmentFo
                                     noItemMessage='Nenhum motorista encontrado'
                                     onChange={(e) => chooseDriver(e?.id ?? '', drivers)}
                                     inputAddon="rioglyph rioglyph-search"
+                                    disabled={form?.scheduleByDriver}
                                 />
                             </div>
 
@@ -260,6 +268,7 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, form, setAppointmentFo
                                                 license: e.target.value
                                             } : undefined
                                         })}
+                                        disabled={form?.scheduleByDriver}
                                     />
                                 </div>
                             </div>
@@ -287,6 +296,7 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, form, setAppointmentFo
                                                 email: e.target.value
                                             } : undefined
                                         })}
+                                        disabled={form?.scheduleByDriver}
                                     />
                                 </div>
                             </div>
@@ -312,6 +322,7 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, form, setAppointmentFo
                                                 phone: e.target.value
                                             } : undefined
                                         })}
+                                        disabled={form?.scheduleByDriver}
                                     />
                                 </div>
                             </div>
@@ -471,12 +482,14 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, form, setAppointmentFo
                             </div>
                             <div className="show-comments margin-top-15 flex justify-end show-comments">
                                 <Switch
-                                    onChange={() =>
+                                    onChange={() => {
+                                        setShowComments(!showComments);
                                         setAppointmentForm({
                                             ...form,
-                                            comments: form?.comments ? null : 'Comente aqui...'
+                                            comments: null
                                         })}
-                                    checked={!!form?.comments}
+                                    }
+                                    checked={showComments || !!form?.comments}
                                     labelPosition="right"
                                     color="secondary"
                                 >
@@ -485,17 +498,17 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, form, setAppointmentFo
                                     </span>
                                 </Switch>
                             </div>
-                            {form?.comments && (
+                            {(showComments || !!form?.comments) && (
                                 <div className="text-comments margin-top-20">
                                     <textarea
                                         className="form-control"
                                         placeholder="Comentário..."
-                                        value={form?.comments}
+                                        value={form?.comments ?? undefined}
                                         onChange={(e) => setAppointmentForm({
                                             ...form,
                                             comments: e.target.value
                                         })}
-                                    ></textarea>
+                                    />
                                 </div>
                             )}
                         </div>
