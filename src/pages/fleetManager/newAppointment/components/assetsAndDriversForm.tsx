@@ -25,22 +25,12 @@ interface IAssetsAndDriversProps {
     setStep: (step: number) => void;
     assets: Asset[];
     drivers: Driver[];
+    form?: IAssetAndDriverForm;
     setAppointmentForm: (form: IAssetAndDriverForm) => void;
 }
 
-const AssetsAndDriversForm = ({ setStep, assets, drivers, setAppointmentForm }: IAssetsAndDriversProps) => {
+const AssetsAndDriversForm = ({ setStep, assets, drivers, form, setAppointmentForm }: IAssetsAndDriversProps) => {
     const userProfile = useSelector(getUserProfile);
-
-    const [form, setForm] = useState<IAssetAndDriverForm>({
-        asset: undefined,
-        scheduleByDriver: false,
-        checkup: undefined,
-        driver: undefined,
-        schedulingTypes: [],
-        aditionalServices: [],
-        comments: null,
-        obs: '',
-    });
 
     useEffect(() => {
         const fetchData = async () => {
@@ -49,31 +39,31 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, setAppointmentForm }: 
             if (assetId) chooseAsset(assetId, assets);
         }
 
-        fetchData()
+        if(!form?.asset) fetchData()
     }, []);
 
     const chooseAsset = (assetId: string, assets: Asset[]) => {
         const asset = assets.find(asset => asset.id === assetId)
-        setForm({ ...form, asset })
+        setAppointmentForm({ ...form, asset })
         chooseCheckup(asset);
     }
 
     const chooseCheckup = async (asset: Asset | undefined) => {
         if (!asset?.nextCheckup?.checkup) return;
         const checkup = await fetchCheckup(asset?.nextCheckup?.checkup.id ?? '');
-        setForm({ ...form, checkup, asset })
+        setAppointmentForm({ ...form, checkup, asset })
     }
 
     const chooseDriver = (driverId: string, drivers: Driver[]) => {
         const driver = drivers.find(driver => driver.id === driverId)
-        setForm({ ...form, driver })
+        setAppointmentForm({ ...form, driver })
     }
 
     const formIsValid = () => {
         return (
-            form.asset && form.asset.licensePlate && form.asset.hourmeter && form.asset.odometer && form.asset.name &&
-            form.driver && form.driver.email && form.driver.license && form.driver.name && form.driver.phone &&
-            form.checkup && (form.schedulingTypes && form.schedulingTypes.length > 0)
+            form?.asset && form?.asset.licensePlate && form?.asset.hourmeter && form?.asset.odometer && form?.asset.name &&
+            form?.driver && form?.driver.email && form?.driver.license && form?.driver.name && form?.driver.phone &&
+            form?.checkup && (form?.schedulingTypes && form?.schedulingTypes.length > 0)
 
         )
     }
@@ -94,7 +84,7 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, setAppointmentForm }: 
                     <h6 className="text-bold text-size-16">
                         Informações do veículo
                     </h6>
-                    {form.asset && <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
+                    {form?.asset && <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
                         <div className="flex items-center gap-4">
                             <img
                                 src="/assets/images/vehicle-thumb.png"
@@ -104,14 +94,14 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, setAppointmentForm }: 
 
                             <div className="flex-1 padding-left-10">
                                 <p className="text-color-black text-size-16 font-medium m-0">
-                                    {form.asset.name}
+                                    {form?.asset.name}
                                 </p>
                                 <p className="text-color-status-resting text-size-14 m-0">
-                                    Chassi - {form.asset.chassis}
+                                    Chassi - {form?.asset.chassis}
                                 </p>
                             </div>
 
-                            {((form.asset?.plans?.length ?? 0) > 0) && <div className="flex gap-6 margin-bottom-20">
+                            {((form?.asset?.plans?.length ?? 0) > 0) && <div className="flex gap-6 margin-bottom-20">
                                 <span className="px-2 py-1 green-tag">RIO</span>
                                 <span className="px-2 py-1 green-tag">Em Garantia</span>
                             </div>}
@@ -129,7 +119,7 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, setAppointmentForm }: 
                                         label: asset.licensePlate,
                                     }))
                                 }
-                                value={form.asset ? [form.asset.id] : []}
+                                value={form?.asset ? [form?.asset.id] : []}
                                 useFilter
                                 noItemMessage='Nenhum veículo encontrado'
                                 onChange={(e) => chooseAsset(e?.id ?? '', assets)}
@@ -144,8 +134,14 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, setAppointmentForm }: 
                                     id="placa"
                                     className="form-control"
                                     type="text"
-                                    value={form.asset?.model}
-                                    disabled
+                                    value={form?.asset?.model}
+                                    onChange={(e) => setAppointmentForm({
+                                        ...form,
+                                        asset: form?.asset ? {
+                                            ...form?.asset,
+                                            model: e.target.value
+                                        } : undefined
+                                    })}
                                 />
                             </div>
                         </div>
@@ -157,8 +153,14 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, setAppointmentForm }: 
                                     id="placa"
                                     className="form-control"
                                     type="text"
-                                    value={form.asset?.year}
-                                    disabled
+                                    value={form?.asset?.year}
+                                    onChange={(e) => setAppointmentForm({
+                                        ...form,
+                                        asset: form?.asset ? {
+                                            ...form?.asset,
+                                            year: Number(e.target.value)
+                                        } : undefined
+                                    })}
                                 />
                             </div>
                         </div>
@@ -166,17 +168,17 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, setAppointmentForm }: 
 
                     <div className="flex justify-between w-full gap-6">
                         <div className="form-group form-group-lg w-1/2">
-                            <label htmlFor="placa">Horímetro</label>
+                            <label htmlFor="hourmeter">Horímetro*</label>
                             <div className="input-group">
                                 <input
-                                    id="placa"
+                                    id="hourmeter"
                                     className="form-control no-controls"
                                     type="number"
-                                    value={form.asset?.hourmeter}
-                                    onChange={(e) => setForm({
+                                    value={form?.asset?.hourmeter}
+                                    onChange={(e) => setAppointmentForm({
                                         ...form,
-                                        asset: form.asset ? {
-                                            ...form.asset,
+                                        asset: form?.asset ? {
+                                            ...form?.asset,
                                             hourmeter: Number(e.target.value)
                                         } : undefined
                                     })}
@@ -185,17 +187,17 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, setAppointmentForm }: 
                         </div>
 
                         <div className="form-group form-group-lg w-1/2">
-                            <label htmlFor="placa">Odômetro</label>
+                            <label htmlFor="odometer">Odômetro*</label>
                             <div className="input-group">
                                 <input
-                                    id="placa"
+                                    id="odometer"
                                     className="form-control"
                                     type="text"
-                                    value={form.asset?.odometer}
-                                    onChange={(e) => setForm({
+                                    value={form?.asset?.odometer}
+                                    onChange={(e) => setAppointmentForm({
                                         ...form,
-                                        asset: form.asset ? {
-                                            ...form.asset,
+                                        asset: form?.asset ? {
+                                            ...form?.asset,
                                             odometer: Number(e.target.value)
                                         } : undefined
                                     })}
@@ -207,14 +209,14 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, setAppointmentForm }: 
                     <div className="flex flex-column">
                         <Checkbox
                             id="checkbox-motorista"
-                            checked={form.scheduleByDriver}
+                            checked={form?.scheduleByDriver}
                             onChange={() => {
                                 const driverId = userProfile?.sub?.split(':')[1];
                                 const driver = drivers.find(driver => driver.id === driverId)
-                                setForm({
+                                setAppointmentForm({
                                     ...form,
-                                    scheduleByDriver: !form.scheduleByDriver,
-                                    driver: !form.scheduleByDriver ? driver : form.driver,
+                                    scheduleByDriver: !form?.scheduleByDriver,
+                                    driver: !form?.scheduleByDriver ? driver : form?.driver,
                                 });
                             }}
                         >
@@ -234,7 +236,7 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, setAppointmentForm }: 
                                                 label: driver.name,
                                             }))
                                     }
-                                    value={form.driver ? [form.driver.id] : []}
+                                    value={form?.driver ? [form?.driver.id] : []}
                                     useFilter
                                     noItemMessage='Nenhum motorista encontrado'
                                     onChange={(e) => chooseDriver(e?.id ?? '', drivers)}
@@ -243,18 +245,18 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, setAppointmentForm }: 
                             </div>
 
                             <div className="form-group form-group-lg w-1/2">
-                                <label htmlFor="cnh">CNH do motorista</label>
+                                <label htmlFor="cnh">CNH do motorista*</label>
                                 <div className="input-group">
                                     <input
                                         id="cnh"
                                         className="form-control"
                                         type="text"
                                         placeholder="CNH do motorista"
-                                        value={form.driver?.license}
-                                        onChange={(e) => setForm({
+                                        value={form?.driver?.license}
+                                        onChange={(e) => setAppointmentForm({
                                             ...form,
-                                            driver: form.driver ? {
-                                                ...form.driver,
+                                            driver: form?.driver ? {
+                                                ...form?.driver,
                                                 license: e.target.value
                                             } : undefined
                                         })}
@@ -277,8 +279,14 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, setAppointmentForm }: 
                                         className="form-control"
                                         type="text"
                                         placeholder="E-mail do motorista"
-                                        value={form.driver?.email}
-                                        disabled
+                                        value={form?.driver?.email}
+                                        onChange={(e) => setAppointmentForm({
+                                            ...form,
+                                            driver: form?.driver ? {
+                                                ...form?.driver,
+                                                email: e.target.value
+                                            } : undefined
+                                        })}
                                     />
                                 </div>
                             </div>
@@ -296,8 +304,14 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, setAppointmentForm }: 
                                         className="form-control"
                                         type="text"
                                         placeholder="Telefone do motorista"
-                                        value={form.driver?.phone}
-                                        disabled
+                                        value={form?.driver?.phone}
+                                        onChange={(e) => setAppointmentForm({
+                                            ...form,
+                                            driver: form?.driver ? {
+                                                ...form?.driver,
+                                                phone: e.target.value
+                                            } : undefined
+                                        })}
                                     />
                                 </div>
                             </div>
@@ -322,13 +336,13 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, setAppointmentForm }: 
                             ].map(option => (
                                 <div className="avalilable-revisions border rounded">
                                     <Checkbox
-                                        onChange={() => setForm({
+                                        onChange={() => setAppointmentForm({
                                             ...form,
-                                            schedulingTypes: form.schedulingTypes?.includes(option.id)
-                                                ? form.schedulingTypes.filter((type) => type !== option.id)
-                                                : [...(form.schedulingTypes ?? []), option.id]
+                                            schedulingTypes: form?.schedulingTypes?.includes(option.id)
+                                                ? form?.schedulingTypes.filter((type) => type !== option.id)
+                                                : [...(form?.schedulingTypes ?? []), option.id]
                                         })}
-                                        checked={form.schedulingTypes?.includes(option.id)}
+                                        checked={form?.schedulingTypes?.includes(option.id)}
                                         custom
                                         className='padding-y-5 padding-x-10'
                                     >
@@ -343,14 +357,14 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, setAppointmentForm }: 
                     </div>
 
                     {
-                        form.asset && form.schedulingTypes?.includes('preventive') && (
+                        form?.asset && form?.schedulingTypes?.includes('preventive') && (
                             <div
                                 style={{ backgroundColor: '#ECFDF3', color: '#067647', borderColor: '#ABEFC6' }}
                                 className="border rounded padding-15 margin-top-20"
                             >
-                                <div className="text-bold">Revisão {form.checkup?.description} ({form.checkup?.odometer} km)</div>
+                                <div className="text-bold">Revisão {form?.checkup?.description} ({form?.checkup?.odometer} km)</div>
                                 {
-                                    (form.checkup?.services ?? []).map((service: CheckupService) => (
+                                    (form?.checkup?.services ?? []).map((service: CheckupService) => (
                                         <div className="padding-left-10 padding-top-10">{service.name}</div>
                                     ))
                                 }
@@ -409,7 +423,7 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, setAppointmentForm }: 
                             </span>
                             <span className="font-bold text-size-14 padding-left-5 padding-right-5 margin-left-10 total-value__value">
                                 {
-                                    (form.aditionalServices ?? [])
+                                    (form?.aditionalServices ?? [])
                                         .reduce((acc, service) => acc + service.price, 0)
                                         .toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
                                 }
@@ -425,7 +439,7 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, setAppointmentForm }: 
                         <div className="add-services">
                             <Multiselect
                                 placeholder="Selecionar serviços"
-                                options={(form.checkup?.aditionalServices ?? [])
+                                options={(form?.checkup?.aditionalServices ?? [])
                                     .map((service) => ({
                                         id: service.id,
                                         label: service.name,
@@ -434,19 +448,19 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, setAppointmentForm }: 
                                 }
                                 className="select-icon"
                                 onChange={(response: any) => {
-                                    setForm({
+                                    setAppointmentForm({
                                         ...form,
-                                        aditionalServices: (form.checkup?.aditionalServices ?? [])
+                                        aditionalServices: (form?.checkup?.aditionalServices ?? [])
                                             .filter((aditionalService) => response.includes(aditionalService.id))
                                     })
                                 }}
-                                value={form.aditionalServices?.map((service) => service.id)}
+                                value={form?.aditionalServices?.map((service) => service.id)}
                                 noItemMessage='Nenhum serviço adicional encontrado para essa revisão'
                             />
                             <div className="services-cost">
                                 <span className="font-bold text-size-14 padding-left-5 padding-right-5 margin-left-10 total-value__value">
                                     {
-                                        (form.aditionalServices ?? [])
+                                        (form?.aditionalServices ?? [])
                                             .reduce((acc, service) => {
                                                 console.log(acc, service.price)
                                                 return acc + service.price
@@ -458,11 +472,11 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, setAppointmentForm }: 
                             <div className="show-comments margin-top-15 flex justify-end show-comments">
                                 <Switch
                                     onChange={() =>
-                                        setForm({
+                                        setAppointmentForm({
                                             ...form,
-                                            comments: form.comments ? null : 'Comente aqui...'
+                                            comments: form?.comments ? null : 'Comente aqui...'
                                         })}
-                                    checked={!!form.comments}
+                                    checked={!!form?.comments}
                                     labelPosition="right"
                                     color="secondary"
                                 >
@@ -471,13 +485,13 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, setAppointmentForm }: 
                                     </span>
                                 </Switch>
                             </div>
-                            {form.comments && (
+                            {form?.comments && (
                                 <div className="text-comments margin-top-20">
                                     <textarea
                                         className="form-control"
                                         placeholder="Comentário..."
-                                        value={form.comments}
-                                        onChange={(e) => setForm({
+                                        value={form?.comments}
+                                        onChange={(e) => setAppointmentForm({
                                             ...form,
                                             comments: e.target.value
                                         })}
@@ -527,8 +541,8 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, setAppointmentForm }: 
                                 <textarea
                                     className="form-control"
                                     placeholder="Detalhe o que está acontecendo com o veículo..."
-                                    value={form.obs}
-                                    onChange={(e) => setForm({
+                                    value={form?.obs}
+                                    onChange={(e) => setAppointmentForm({
                                         ...form,
                                         obs: e.target.value
                                     })}
@@ -555,7 +569,7 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, setAppointmentForm }: 
                 </button>
                 <button
                     disabled={!formIsValid()}
-                    onClick={() => [setAppointmentForm(form), setStep(2)]}
+                    onClick={() => setStep(2)}
                     className="px-4 py-2 btn btn-primary"
                 >
                     Próxima etapa

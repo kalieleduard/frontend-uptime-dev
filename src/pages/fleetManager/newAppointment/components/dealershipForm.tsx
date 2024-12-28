@@ -102,23 +102,19 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                     lista para realizar os serviços.
                 </p>
                 
-                {asset?.geoLocation?.lat == 0 && asset?.geoLocation?.lng == 0 ?  
-                    <>
-                        <div>Localização do veículo</div>
-                        <div className='padding-x-10 padding-y-20'>
-                            <Checkbox
-                                checked={enableLocation}
-                                onChange={() => {
-                                    setEnableLocation(!enableLocation)
-                                    setAddressForm({ address: '', neighborhood: '', state: '', city: '' });
-                                    setShowSearchConcessionaria(false);
-                                }}
-                            >
-                                Inserir local manualmente
-                            </Checkbox>
-                        </div>
-                    </> 
-                : null}
+                <div>Localização do veículo</div>
+                <div className='padding-x-10 padding-y-20'>
+                    <Checkbox
+                        checked={enableLocation}
+                        onChange={() => {
+                            setEnableLocation(!enableLocation)
+                            setAddressForm({ address: '', neighborhood: '', state: '', city: '' });
+                            setShowSearchConcessionaria(false);
+                        }}
+                    >
+                        Inserir local manualmente
+                    </Checkbox>
+                </div>
 
                 <div>Geolocalização</div>
                 <div className="flex justify-between gap-6">
