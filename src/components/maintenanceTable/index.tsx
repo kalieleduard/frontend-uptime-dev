@@ -17,6 +17,7 @@ import CheckupInfo from "./components/checkupInfo";
 import ToSchedule from "./components/toSchedule";
 
 import "./styles.scss";
+import ToScheduleDialog from "./dialogs/toScheduleDialog";
 
 const disabledColumns = ["vin"];
 
@@ -174,6 +175,7 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
   const [sidebarContent, setSidebarContent] = useState<string | null>(null);
   const [showScheduleModal, setShowScheduleModal] = useState(false);
   const [showManualModal, setShowManualModal] = useState(false);
+  const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null);
 
   const preventBreakRow = {
     whiteSpace: "nowrap",
@@ -224,6 +226,11 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
         showSidebar("acoes-oficina");
       }
     }
+  };
+
+  const handleShowScheduleModal = (assetId: string) => {
+    setSelectedAssetId(assetId);
+    setShowScheduleModal(true);
   };
 
   const renderSidebarContent = (assetId: string) => {
@@ -338,7 +345,7 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
         if (!isDragging) return;
         e.preventDefault();
         const x = e.pageX - (scrollableTable as HTMLElement).offsetLeft;
-        const walk = (x - startX) * 2; // Adjust speed
+        const walk = (x - startX) * 2;
         scrollableTable.scrollLeft = scrollLeft - walk;
       };
 
@@ -712,7 +719,8 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                                       onClick={
                                         asset.nextCheckup.status ===
                                         "Disponível para agendar"
-                                          ? () => setShowScheduleModal(true)
+                                          ? () =>
+                                              handleShowScheduleModal(asset.id)
                                           : undefined
                                       }
                                     >
@@ -778,6 +786,16 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
             </div>
           </div>
         </div>
+      )}
+      {showScheduleModal && selectedAssetId && (
+        <ToScheduleDialog
+          asset={assets.find((asset) => asset.id === selectedAssetId) ?? null}
+          isOpen={true}
+          onClose={() => {
+            setShowScheduleModal(false);
+            setSelectedAssetId(null);
+          }}
+        />
       )}
     </div>
   );
