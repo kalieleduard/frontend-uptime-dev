@@ -12,19 +12,15 @@ export interface IDateAndConsultantForm {
 export interface IDateAndConsultantFormProps {
     dealership?: Dealership;
     setStep: (step: number) => void;
+    form?: IDateAndConsultantForm;
     setAppointmentForm: (form: IDateAndConsultantForm) => void;
 }
 
-const DateAndConsultantForm = ({dealership, setStep, setAppointmentForm}: IDateAndConsultantFormProps) => {
+const DateAndConsultantForm = ({dealership, setStep, form, setAppointmentForm}: IDateAndConsultantFormProps) => {
     const [consultants, setConsultants] = useState<DealershipConsultant[]>([]);
 
     const [firstWeekDay, setFirstWeekDay] = useState<Date>(getFirstDayOfWeek(new Date()));
     const [weekDays, setWeekDays] = useState<any[]>([]);
-
-    const [form, setForm] = useState<IDateAndConsultantForm>({
-        scheduleDate: undefined,
-        consultant: undefined,
-    })
 
     useEffect(() => {
         setWeekDays(
@@ -105,23 +101,32 @@ const DateAndConsultantForm = ({dealership, setStep, setAppointmentForm}: IDateA
                                 <button
                                     key={`${weekDay.weekDay}_${weekDay.day}`}
                                     className={`flex flex-col items-center gap-5 p-2 w-12 h-16 rounded-lg text-sm transition-all 
-                                        ${weekDay.day === form.scheduleDate?.getDate().toString()
+                                        ${weekDay.day === form?.scheduleDate?.getDate().toString()
                                             ? "active-date text-white"
                                             : "hover:bg-gray-200"
                                         }`}
                                     onClick={async () => {
-                                        setForm({
+                                        setAppointmentForm({
                                             consultant: undefined,
                                             scheduleDate: weekDay.date,
                                         });
                                         const consultants = await fetchConsultants(weekDay.date, dealership?.id ?? '');
-                                        setConsultants(consultants);
+                                        setConsultants([
+                                            { id: null, name: "Sem preferência", scheduleDates: [] as Date[] },
+                                            ...consultants
+                                        ]);
                                     }}
+                                    disabled={weekDay.date < new Date()}
                                 >
                                     <span className="text-size-12 text-gray-600 text-lowercase">
                                         {weekDay.weekDay}
                                     </span>
-                                    <span className="font-medium flex items-center justify-center text-size-14 day-card">
+                                    <span 
+                                        className={`
+                                            font-medium flex items-center justify-center text-size-14 day-card
+                                            ${weekDay.date < new Date() ? "bg-lighter" : ""}
+                                        `}
+                                    >
                                         {weekDay.day}
                                     </span>
                                 </button>
@@ -129,67 +134,65 @@ const DateAndConsultantForm = ({dealership, setStep, setAppointmentForm}: IDateA
                         </div>
                     </div>
                 </div>
-
-                <div className="mb-6">
-                    <p className="text-color-status-resting text-size-16 padding-top-10 font-semibold">
-                        Selecionar o consultor: *
-                    </p>
-                    <div className="overflow-x-auto margin-top-20 consult-table">
-                        <table className="w-full table-fixed border-collapse">
-                            <thead>
-                                <tr>
-                                    <th className="w-1/6 text-left p-2 border-b text-size-14">
-                                        Consultor(a)
-                                    </th>
-                                    {
-                                        Array.from({ length: 12 }).map((_, hour) => (
-                                            <th
-                                                key={hour + 7}
-                                                className="w-1/24 text-center p-2 border-b text-size-14"
-                                            >
-                                                {hour + 7}:00
-                                            </th>
-                                        ))
-                                    }
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {[
-                                    { id: null, name: "Sem preferência", scheduleDates: [] as Date[] },  
-                                    ...consultants
-                                ]
-                                .filter((_) => consultants.length > 0)
-                                .map((consultant) => (
-                                    <tr key={consultant.id}>
-                                        <td className="p-2 border-b text-size-14 font-medium">
-                                            {consultant.name}
-                                        </td>
-                                        {Array.from({ length: 12 }).map((_, hour) => (
-                                            <td
-                                                key={hour + 7}
-                                                className="p-1 border-b text-center"
-                                            >
-                                                <RadioButton
-                                                    className="form-radio"
-                                                    name="time-slot"
-                                                    disabled={!form.scheduleDate || consultant.scheduleDates?.includes(new Date(form.scheduleDate.setHours(hour + 7, 0, 0, 0)))}
-                                                    onChange={() => {
-                                                        setForm({ 
-                                                            consultant: consultant.id ? consultant : undefined,
-                                                            scheduleDate: form.scheduleDate
-                                                                ? new Date(form.scheduleDate.setHours(hour + 7, 0, 0, 0))
-                                                                : form.scheduleDate
-                                                        })
-                                                    }}
-                                                />
-                                            </td>
-                                        ))}
+                
+                {consultants.length !== 0 && (
+                    <div className="mb-6">
+                        <p className="text-color-status-resting text-size-16 padding-top-10 font-semibold">
+                            Selecionar o consultor: *
+                        </p>
+                        <div className="overflow-x-auto margin-top-20 consult-table">
+                            <table className="w-full table-fixed border-collapse">
+                                <thead>
+                                    <tr>
+                                        <th className="w-1/6 text-left p-2 border-b text-size-14">
+                                            Consultor(a)
+                                        </th>
+                                        {
+                                            Array.from({ length: 12 }).map((_, hour) => (
+                                                <th
+                                                    key={hour + 7}
+                                                    className="w-1/24 text-center p-2 border-b text-size-14"
+                                                >
+                                                    {hour + 7}:00
+                                                </th>
+                                            ))
+                                        }
                                     </tr>
-                                ))}
-                            </tbody>
-                        </table>
+                                </thead>
+                                <tbody>
+                                    {consultants
+                                        .map((consultant) => (
+                                            <tr key={consultant.id}>
+                                                <td className="p-2 border-b text-size-14 font-medium">
+                                                    {consultant.name}
+                                                </td>
+                                                {Array.from({ length: 12 }).map((_, hour) => (
+                                                    <td
+                                                        key={hour + 7}
+                                                        className="p-1 border-b text-center"
+                                                    >
+                                                        <RadioButton
+                                                            className="form-radio"
+                                                            name="time-slot"
+                                                            disabled={!form?.scheduleDate || consultant.scheduleDates?.includes(new Date(form.scheduleDate.setHours(hour + 7, 0, 0, 0)))}
+                                                            onChange={() => {
+                                                                setAppointmentForm({ 
+                                                                    consultant: consultant.id ? consultant : undefined,
+                                                                    scheduleDate: form?.scheduleDate
+                                                                        ? new Date(form.scheduleDate.setHours(hour + 7, 0, 0, 0))
+                                                                        : form?.scheduleDate
+                                                                })
+                                                            }}
+                                                        />
+                                                    </td>
+                                                ))}
+                                            </tr>
+                                        ))}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
-                </div>
+                )}
             </div>
             <div className="page-info flex justify-between padding-15">
                 <span className="text-color-status-resting font-size-14">
@@ -205,9 +208,9 @@ const DateAndConsultantForm = ({dealership, setStep, setAppointmentForm}: IDateA
                     Voltar
                 </button>
                 <button
-                    onClick={() => [setAppointmentForm(form), setStep(4)]}
+                    onClick={() => setStep(4)}
                     className="px-4 py-2 btn btn-primary"
-                    disabled={!form.scheduleDate}
+                    disabled={!form?.scheduleDate}
                 >
                     Finalizar agendamento
                 </button>

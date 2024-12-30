@@ -17,7 +17,7 @@ export interface DealershipAddress {
 }
 
 export interface DealershipConsultant {
-    id: string;
+    id: string | null;
     name: string;
     scheduleDates?: Date[];
 }
