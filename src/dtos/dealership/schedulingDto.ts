@@ -6,12 +6,14 @@ import { driverDto } from "./driverDto";
 
 export const SchedulingDto = (data: any): Scheduling => {
     return {
+        id: data.id,
         type: SchedulingType.PREVENTIVA, //data.checkup.checkupType.name,
         description: `${data.checkup.desc ?? ''}  (${data.checkup?.range?.end} km)`,
         shortDescription: data.checkup.desc ?? '',
         asset: assetDto(data.vehicleSchedule.vehicle),
         driver: driverDto(data.vehicleSchedule.driver),
         observation: data.vehicleSchedule.generalObservations,
+        comments: data.vehicleSchedule.comments,
         consultant: `${data.consultant?.firstName ?? ''} ${data.consultant?.lastName ?? ''}`,
         dealership: dealershipDto(data.vehicleSchedule.dealership),
         scheduleTime: new Date(data.schedule.scheduledDate),
