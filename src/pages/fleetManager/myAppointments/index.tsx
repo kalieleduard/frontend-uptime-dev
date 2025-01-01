@@ -15,6 +15,8 @@ import { MainSchedule } from "../../../models/fleetManager/scheduleList";
 import { useNavigate } from "react-router-dom";
 import { Loading } from "../../../utils/loading";
 import Dialog from "@rio-cloud/rio-uikit/Dialog";
+import Appointment from "./appointment";
+import { SchedulingDto } from "../../../dtos/dealership/schedulingDto";
 
 const options = [
   {
@@ -46,6 +48,7 @@ export const MyAppointments = () => {
   const [dialogContent, setDialogContent] = useState<
     "confirmCancel" | "reschedule" | "success"
   >("confirmCancel");
+  const [appointment, setAppointment] = useState<MainSchedule | null>(null);
 
   const [switchStates, setSwitchStates] = useState<{
     [key: string]: boolean;
@@ -127,8 +130,8 @@ export const MyAppointments = () => {
     navigate(`/fleet-manager/new-appointment?scheduling-id=${id}`);
   };
 
-  const handleViewDetails = (id: string) => {
-    navigate(`/fleet-manager/scheduling/${id}`);
+  const handleViewDetails = (schedule: MainSchedule) => {
+    setAppointment(schedule);
   };
 
   const handleOpenCancelDialog = (id: string) => {
@@ -169,207 +172,209 @@ export const MyAppointments = () => {
       <AppLayout>
         {loading ? (
           <Loading label="Carregando..." />
-        ) : (
-          <div className="min-h-screen w-full flex flex-column">
-            <h1 className="font-semibold">Meus agendamentos</h1>
-            <div className="flex gap-6 margin-top-15 search-filter">
-              <div className="form-group search-group">
-                <div className="input-group">
-                  <span className="input-group-addon">
-                    <span
-                      className="rioglyph rioglyph-search"
-                      aria-hidden="true"
+        ) : 
+          appointment ?
+            <Appointment appointment={SchedulingDto(appointment)} goBack={() => setAppointment(null)}  /> :
+            <div className="min-h-screen w-full flex flex-column">
+              <h1 className="font-semibold">Meus agendamentos</h1>
+              <div className="flex gap-6 margin-top-15 search-filter">
+                <div className="form-group search-group">
+                  <div className="input-group">
+                    <span className="input-group-addon">
+                      <span
+                        className="rioglyph rioglyph-search"
+                        aria-hidden="true"
+                      />
+                    </span>
+                    <ClearableInput
+                      id="5"
+                      placeholder="Busque"
+                      onChange={(value: string) => console.log(value)}
                     />
-                  </span>
-                  <ClearableInput
-                    id="5"
-                    placeholder="Busque"
-                    onChange={(value: string) => console.log(value)}
+                  </div>
+                </div>
+
+                <div className="form-group select-group">
+                  <Select
+                    id="1"
+                    options={options}
+                    onChange={(selected) => {
+                      const value =
+                        selected?.id ||
+                        options.find((opt) => opt.selected)?.id ||
+                        "1";
+                      setSelectedOption(value);
+                    }}
                   />
                 </div>
               </div>
 
-              <div className="form-group select-group">
-                <Select
-                  id="1"
-                  options={options}
-                  onChange={(selected) => {
-                    const value =
-                      selected?.id ||
-                      options.find((opt) => opt.selected)?.id ||
-                      "1";
-                    setSelectedOption(value);
-                  }}
-                />
-              </div>
-            </div>
+              {/* <div className="flex gap-6 margin-top-15 change-mode">
+                <span>Lista</span>
+                <Switch
+                  onChange={() => handleChange("switch4")}
+                  checked={switch4}
+                  labelPosition="left"
+                ></Switch>
+                <span>Agenda</span>
+              </div> */}
 
-            {/* <div className="flex gap-6 margin-top-15 change-mode">
-              <span>Lista</span>
-              <Switch
-                onChange={() => handleChange("switch4")}
-                checked={switch4}
-                labelPosition="left"
-              ></Switch>
-              <span>Agenda</span>
-            </div> */}
-
-            {sortedList.map(
-              (schedule) =>
-                schedule?.schedule?.state !== "rejected" && (
-                  <div
-                    key={schedule?.id}
-                    className="bg-white p-6 w-full margin-top-25 full-schedule"
-                  >
-                    <div className="flex padding-top-10 justify-between items-center mb-4">
-                      <div className="flex items-center space-x-2 w-10/12">
-                        <span className="text-size-18 font-semibold text-color-map-marker-asset flex items-center w-3/12">
-                          <span className="rioglyph rioglyph-calendar text-color-map-marker-asset"></span>
-                          {formatDate(schedule?.schedule?.scheduledDate)}
-                        </span>
-                        <div className="flex gap-6 schedule-tags w-9/12">
-                          <div className="flex items-center justify-center gap-5 schedule-tags__card">
-                            <span className="rioglyph rioglyph-time-alt"></span>
-                            <span>
-                              {extractTime(schedule?.schedule?.scheduledDate)}
-                            </span>
-                          </div>
-
-                          <div className="flex items-center justify-center gap-5 schedule-tags__card">
-                            <span className="rioglyph rioglyph-workshop"></span>
-                            <span>
-                              {
-                                schedule?.vehicleSchedule?.dealership
-                                  ?.fantasyName
-                              }
-                            </span>
-                          </div>
-
-                          <div className="flex items-center justify-center gap-5 schedule-tags__card">
-                            <span className="rioglyph rioglyph-pin"></span>
-                            <span>
-                              {schedule?.vehicleSchedule?.dealership?.city},{" "}
-                              {schedule?.vehicleSchedule?.dealership?.state}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="w-2/12 flex items-center gap-6 justify-end">
-                        <span className="flex items-center justify-center rounded-full payment-info">
-                          Pagamento na concessionária
-                        </span>
-                        {placements.map((placement) => (
-                          <OverlayTrigger
-                            trigger="click"
-                            key={placement}
-                            placement={placement}
-                            overlay={
-                              <Popover id={`popover-positioned-${placement}`}>
-                                <div
-                                  className="popover-item flex items-center cursor-pointer"
-                                  onClick={() => handleReschedule(schedule?.id)}
-                                >
-                                  <span className="text-color-darkest rioglyph rioglyph-calendar"></span>
-                                  <span className="text-color-darkest text-size-14 font-semibold">
-                                    Reagendar
-                                  </span>
-                                </div>
-
-                                <div
-                                  className="popover-item flex items-center cursor-pointer"
-                                  onClick={() =>
-                                    handleViewDetails(schedule?.id)
-                                  }
-                                >
-                                  <span className="text-color-darkest text-size-h4 rioglyph rioglyph-eye-option"></span>
-                                  <span className="text-color-darkest text-size-14 font-semibold">
-                                    Ver detalhes
-                                  </span>
-                                </div>
-
-                                <div
-                                  className="popover-item flex items-center cursor-pointer"
-                                  onClick={() =>
-                                    handleOpenCancelDialog(schedule.id)
-                                  }
-                                >
-                                  <span className="text-color-darkest text-size-h4 rioglyph rioglyph-remove-circle"></span>
-                                  <span className="text-color-darkest text-size-14 font-semibold">
-                                    Cancelar
-                                  </span>
-                                </div>
-                              </Popover>
-                            }
-                          >
-                            {/* Surrounding div is required for proper positioning of the Popover as the button uses a margin */}
-                            <div>
-                              <span className="rioglyph rioglyph-option-vertical cursor-pointer"></span>
+              {sortedList.map(
+                (schedule) =>
+                  schedule?.schedule?.state !== "rejected" && (
+                    <div
+                      key={schedule?.id}
+                      className="bg-white p-6 w-full margin-top-25 full-schedule"
+                    >
+                      <div className="flex padding-top-10 justify-between items-center mb-4">
+                        <div className="flex items-center space-x-2 w-10/12">
+                          <span className="text-size-18 font-semibold text-color-map-marker-asset flex items-center w-3/12">
+                            <span className="rioglyph rioglyph-calendar text-color-map-marker-asset"></span>
+                            {formatDate(schedule?.schedule?.scheduledDate)}
+                          </span>
+                          <div className="flex gap-6 schedule-tags w-9/12">
+                            <div className="flex items-center justify-center gap-5 schedule-tags__card">
+                              <span className="rioglyph rioglyph-time-alt"></span>
+                              <span>
+                                {extractTime(schedule?.schedule?.scheduledDate)}
+                              </span>
                             </div>
-                          </OverlayTrigger>
-                        ))}{" "}
-                      </div>
-                    </div>
 
-                    <hr className="border-gray-200 my-2" />
+                            <div className="flex items-center justify-center gap-5 schedule-tags__card">
+                              <span className="rioglyph rioglyph-workshop"></span>
+                              <span>
+                                {
+                                  schedule?.vehicleSchedule?.dealership
+                                    ?.fantasyName
+                                }
+                              </span>
+                            </div>
 
-                    <div className="flex items-start justify-between mb-4 padding-top-25">
-                      <div className="flex space-x-2 w-10/12">
-                        <div className="w-3/12 flex flex-col">
-                          <div className="flex items-center justify-center gap-6 payment-method">
-                            <span className="text-size-16 font-bold text-color-map-marker-asset">
-                              Valor a ser pago
-                            </span>
-                            <span className="text-size-14 font-bold flex items-center justify-around price-value">
-                              {schedule?.vehicleSchedule?.otherServices?.total}
-                            </span>
-                          </div>
-
-                          <div className="flex flex-col padding-top-25">
-                            {schedule?.vehicleSchedule?.comments ? (
-                              <>
-                                <span className="text-size-14 font-semibold text-color-highlight-darkest">
-                                  Importante!
-                                </span>
-                                <span className="text-size-14 font-normal text-color-highlight-darkest">
-                                  {schedule?.vehicleSchedule?.comments}
-                                </span>
-                              </>
-                            ) : null}
+                            <div className="flex items-center justify-center gap-5 schedule-tags__card">
+                              <span className="rioglyph rioglyph-pin"></span>
+                              <span>
+                                {schedule?.vehicleSchedule?.dealership?.city},{" "}
+                                {schedule?.vehicleSchedule?.dealership?.state}
+                              </span>
+                            </div>
                           </div>
                         </div>
-                        <div className="flex flex-col w-9/12">
-                          <span className="text-size-14 font-semibold text-color-highlight-darkest">
-                            Solicitante
+                        <div className="w-2/12 flex items-center gap-6 justify-end">
+                          <span className="flex items-center justify-center rounded-full payment-info">
+                            Pagamento na concessionária
                           </span>
-                          <span className="text-size-14 font-normal text-color-highlight-darkest">
-                            {schedule?.createdBy}
-                          </span>
+                          {placements.map((placement) => (
+                            <OverlayTrigger
+                              trigger="click"
+                              key={placement}
+                              placement={placement}
+                              overlay={
+                                <Popover id={`popover-positioned-${placement}`}>
+                                  <div
+                                    className="popover-item flex items-center cursor-pointer"
+                                    onClick={() => handleReschedule(schedule?.id)}
+                                  >
+                                    <span className="text-color-darkest rioglyph rioglyph-calendar"></span>
+                                    <span className="text-color-darkest text-size-14 font-semibold">
+                                      Reagendar
+                                    </span>
+                                  </div>
+
+                                  <div
+                                    className="popover-item flex items-center cursor-pointer"
+                                    onClick={() =>
+                                      handleViewDetails(schedule)
+                                    }
+                                  >
+                                    <span className="text-color-darkest text-size-h4 rioglyph rioglyph-eye-option"></span>
+                                    <span className="text-color-darkest text-size-14 font-semibold">
+                                      Ver detalhes
+                                    </span>
+                                  </div>
+
+                                  <div
+                                    className="popover-item flex items-center cursor-pointer"
+                                    onClick={() =>
+                                      handleOpenCancelDialog(schedule.id)
+                                    }
+                                  >
+                                    <span className="text-color-darkest text-size-h4 rioglyph rioglyph-remove-circle"></span>
+                                    <span className="text-color-darkest text-size-14 font-semibold">
+                                      Cancelar
+                                    </span>
+                                  </div>
+                                </Popover>
+                              }
+                            >
+                              {/* Surrounding div is required for proper positioning of the Popover as the button uses a margin */}
+                              <div>
+                                <span className="rioglyph rioglyph-option-vertical cursor-pointer"></span>
+                              </div>
+                            </OverlayTrigger>
+                          ))}{" "}
                         </div>
                       </div>
-                      <div className="w-2/12 flex items-center justify-end">
-                        <div className="flex gap-6 items-center">
-                          <img
-                            src="/assets/images/vehicle-thumb.png"
-                            alt="Veículo"
-                            className="w-16 h-16 rounded-md"
-                          />
-                          <div className="flex flex-col">
+
+                      <hr className="border-gray-200 my-2" />
+
+                      <div className="flex items-start justify-between mb-4 padding-top-25">
+                        <div className="flex space-x-2 w-10/12">
+                          <div className="w-3/12 flex flex-col">
+                            <div className="flex items-center justify-center gap-6 payment-method">
+                              <span className="text-size-16 font-bold text-color-map-marker-asset">
+                                Valor a ser pago
+                              </span>
+                              <span className="text-size-14 font-bold flex items-center justify-around price-value">
+                                {schedule?.vehicleSchedule?.otherServices?.total}
+                              </span>
+                            </div>
+
+                            <div className="flex flex-col padding-top-25">
+                              {schedule?.vehicleSchedule?.comments ? (
+                                <>
+                                  <span className="text-size-14 font-semibold text-color-highlight-darkest">
+                                    Importante!
+                                  </span>
+                                  <span className="text-size-14 font-normal text-color-highlight-darkest">
+                                    {schedule?.vehicleSchedule?.comments}
+                                  </span>
+                                </>
+                              ) : null}
+                            </div>
+                          </div>
+                          <div className="flex flex-col w-9/12">
                             <span className="text-size-14 font-semibold text-color-highlight-darkest">
-                              {schedule?.vehicleSchedule?.vehicle?.vehicleModel}
+                              Solicitante
                             </span>
-                            <span className="text-size-14 font-normal text-text-color-darker">
-                              Chassi -{" "}
-                              {schedule?.vehicleSchedule?.vehicle?.chassis}
+                            <span className="text-size-14 font-normal text-color-highlight-darkest">
+                              {schedule?.createdBy}
                             </span>
+                          </div>
+                        </div>
+                        <div className="w-2/12 flex items-center justify-end">
+                          <div className="flex gap-6 items-center">
+                            <img
+                              src="/assets/images/vehicle-thumb.png"
+                              alt="Veículo"
+                              className="w-16 h-16 rounded-md"
+                            />
+                            <div className="flex flex-col">
+                              <span className="text-size-14 font-semibold text-color-highlight-darkest">
+                                {schedule?.vehicleSchedule?.vehicle?.vehicleModel}
+                              </span>
+                              <span className="text-size-14 font-normal text-text-color-darker">
+                                Chassi -{" "}
+                                {schedule?.vehicleSchedule?.vehicle?.chassis}
+                              </span>
+                            </div>
                           </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                )
-            )}
-          </div>
-        )}
+                  )
+              )}
+            </div>
+        }
       </AppLayout>
 
       <Dialog

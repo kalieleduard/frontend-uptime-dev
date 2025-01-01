@@ -9,9 +9,10 @@ import '../styles.scss';
 
 interface IAppointmentCardProps {
     appointment: Scheduling;
+    chooseScheduling: (scheduling: Scheduling) => void;
 }
 
-const AppointmentCard = ({ appointment }: IAppointmentCardProps) => {
+const AppointmentCard = ({ appointment, chooseScheduling }: IAppointmentCardProps) => {
     const navigate = useNavigate();
 
     const [loading, setLoading] = useState(false);
@@ -48,7 +49,7 @@ const AppointmentCard = ({ appointment }: IAppointmentCardProps) => {
                     <div className="flex items-center space-x-2 w-10/12">
                         <span className="text-size-18 font-semibold text-color-map-marker-asset flex items-center w-3/12">
                             <span className="rioglyph rioglyph-calendar text-color-map-marker-asset"></span>
-                            {appointment.scheduleTime.toLocaleDateString()}
+                            {appointment.scheduleTime.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })}
                         </span>
                         <div className="flex gap-6 schedule-tags w-9/12">
                             <div className="flex items-center justify-center gap-5 schedule-tags__card">
@@ -93,7 +94,7 @@ const AppointmentCard = ({ appointment }: IAppointmentCardProps) => {
 
                                     <div
                                         className="popover-item flex items-center cursor-pointer"
-                                        onClick={() => navigate(`/dealership/scheduling/${appointment.id}`)}
+                                        onClick={() => chooseScheduling(appointment)}
                                     >
                                         <span className="text-color-darkest text-size-h4 rioglyph rioglyph-eye-option"></span>
                                         <span className="text-color-darkest text-size-14 font-semibold">

@@ -1,3 +1,5 @@
+import { ScheduleCheckup } from "../fleetManager/checkup";
+
 export interface Asset {
     id: string;
     name: string;
@@ -8,4 +10,12 @@ export interface Asset {
     odometer: number;
     hourmeter: number;
     tags: string[];
+    plans?: AssetPlan[];
+    volksTotalPlan?: string;
+    nextCheckup?: ScheduleCheckup;
+}
+
+export interface AssetPlan {
+    id: string;
+    name: string;
 }

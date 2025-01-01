@@ -212,7 +212,7 @@ const AppointmentSummary = ({ appointmentForm, setStep }: IAppointmentSummaryPro
                                 {appointmentForm?.dateAndConsultant?.scheduleDate?.toLocaleDateString('pt-BR', { year: 'numeric', month: 'long', day: 'numeric' })}
                             </p>
                             <p className="m-0">
-                                {appointmentForm?.dateAndConsultant?.scheduleDate?.toLocaleTimeString('pt-BR')}
+                                {appointmentForm?.dateAndConsultant?.scheduleDate?.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
                             </p>
                         </div>
                     </div>
@@ -249,7 +249,7 @@ const AppointmentSummary = ({ appointmentForm, setStep }: IAppointmentSummaryPro
                         Voltar
                     </button>
                     <button 
-                        className="px-4 py-2 btn btn-primary" 
+                        className={`px-4 py-2 btn btn-primary ${loading ? 'btn-loading disabled' : ''}`} 
                         disabled={!acceptedTerms || loading}
                         onClick={async () => {
                             setLoading(true);

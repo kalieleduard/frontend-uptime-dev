@@ -8,8 +8,6 @@ const MyAppointmensContainer = () => {
 		<div className="mySchedule">
 			<Page>
 				<div className="min-h-screen w-full flex flex-column">
-					<h1>Meus agendamentos</h1>
-
 					<Appointmens />
 				</div>
 			</Page>

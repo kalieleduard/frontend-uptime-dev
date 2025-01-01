@@ -3,6 +3,7 @@ import { Dealership, DealershipConsultant } from "../../../../models/fleetManage
 import { addDays, getFirstDayOfWeek, getLastDayOfWeek, getStringWeekDaysStartingFromDate } from "../../../../utils/dateUtils";
 import { fetchConsultants } from "../../../../api/fleetManager/fetchConsultants";
 import RadioButton from "@rio-cloud/rio-uikit/RadioButton";
+import { Loading } from "../../../../utils/loading";
 
 export interface IDateAndConsultantForm {
     scheduleDate?: Date;
@@ -17,16 +18,30 @@ export interface IDateAndConsultantFormProps {
 }
 
 const DateAndConsultantForm = ({dealership, setStep, form, setAppointmentForm}: IDateAndConsultantFormProps) => {
+    const [consultantloading, setConsultantLoading] = useState<boolean>(false);
     const [consultants, setConsultants] = useState<DealershipConsultant[]>([]);
+    const [date, setDate] = useState<Date | undefined>();
 
     const [firstWeekDay, setFirstWeekDay] = useState<Date>(getFirstDayOfWeek(new Date()));
     const [weekDays, setWeekDays] = useState<any[]>([]);
 
     useEffect(() => {
+        const fetchData = async () => {
+            setConsultantLoading(true);
+            const consultants = await fetchConsultants(firstWeekDay, dealership?.id ?? '');
+            setConsultants([
+                { id: null, name: "Sem preferência", scheduleDates: [] as Date[] },
+                ...consultants
+            ]);
+            setConsultantLoading(false);
+        }
+
         setWeekDays(
             getStringWeekDaysStartingFromDate(firstWeekDay)
                 .map((date, index) => ({ date: addDays(firstWeekDay, index), weekDay: date.split(' ')[0], day: date.split(' ')[1] }))
         );
+
+        if(form?.scheduleDate) fetchData();
     }, [])
     
     const previousWeek = () => {
@@ -101,20 +116,23 @@ const DateAndConsultantForm = ({dealership, setStep, form, setAppointmentForm}: 
                                 <button
                                     key={`${weekDay.weekDay}_${weekDay.day}`}
                                     className={`flex flex-col items-center gap-5 p-2 w-12 h-16 rounded-lg text-sm transition-all 
-                                        ${weekDay.day === form?.scheduleDate?.getDate().toString()
+                                        ${weekDay.day === (form?.scheduleDate || date)?.getDate().toString()
                                             ? "active-date text-white"
                                             : "hover:bg-gray-200"
                                         }`}
                                     onClick={async () => {
+                                        setConsultantLoading(true);
                                         setAppointmentForm({
                                             consultant: undefined,
-                                            scheduleDate: weekDay.date,
+                                            scheduleDate: undefined,
                                         });
+                                        setDate(weekDay.date);
                                         const consultants = await fetchConsultants(weekDay.date, dealership?.id ?? '');
                                         setConsultants([
                                             { id: null, name: "Sem preferência", scheduleDates: [] as Date[] },
                                             ...consultants
                                         ]);
+                                        setConsultantLoading(false);
                                     }}
                                     disabled={weekDay.date < new Date()}
                                 >
@@ -134,8 +152,12 @@ const DateAndConsultantForm = ({dealership, setStep, form, setAppointmentForm}: 
                         </div>
                     </div>
                 </div>
+
+                {consultantloading && (
+                    <Loading label="Carregando consultores..." />
+                )}
                 
-                {consultants.length !== 0 && (
+                {!consultantloading && consultants.length !== 0 && (
                     <div className="mb-6">
                         <p className="text-color-status-resting text-size-16 padding-top-10 font-semibold">
                             Selecionar o consultor: *
@@ -174,14 +196,14 @@ const DateAndConsultantForm = ({dealership, setStep, form, setAppointmentForm}: 
                                                         <RadioButton
                                                             className="form-radio"
                                                             name="time-slot"
-                                                            disabled={!form?.scheduleDate || consultant.scheduleDates?.includes(new Date(form.scheduleDate.setHours(hour + 7, 0, 0, 0)))}
+                                                            disabled={!date || consultant.scheduleDates?.includes(new Date(date.setHours(hour + 7, 0, 0, 0)))}
                                                             onChange={() => {
-                                                                setAppointmentForm({ 
-                                                                    consultant: consultant.id ? consultant : undefined,
-                                                                    scheduleDate: form?.scheduleDate
-                                                                        ? new Date(form.scheduleDate.setHours(hour + 7, 0, 0, 0))
-                                                                        : form?.scheduleDate
-                                                                })
+                                                                if(date){
+                                                                    setAppointmentForm({ 
+                                                                        consultant: consultant.id ? consultant : undefined,
+                                                                        scheduleDate: new Date(date.getFullYear(), date.getMonth(), date.getDate(), hour + 7, 0, 0, 0)
+                                                                    })
+                                                                }
                                                             }}
                                                         />
                                                     </td>
