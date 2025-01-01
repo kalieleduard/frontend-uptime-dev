@@ -1,28 +1,44 @@
 import { Dialog } from "@rio-cloud/rio-uikit";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { fetchDeletedSchedule } from "../../../../../api/dealership/fetchScheduleList";
 
 interface IDeleteDialogProps {
-    showDialog: boolean;
-    dialogContent: string;
+    schedulingId: string | null;
     handleClose: () => void;
-    handleConfirmCancel: () => void;
-    handleReschedule: (id: string) => void;
+    fetchAppointmens: () => void;
 }
 
 const DeleteDialog = ({
-    showDialog,
-    dialogContent,
+    schedulingId,
     handleClose,
-    handleConfirmCancel,
-    handleReschedule
+    fetchAppointmens,
 }: IDeleteDialogProps) => {
+    const [cancelLoading, setCancelLoading] = useState<boolean>(false);
+    const [dialogContent, setDialogContent] = useState<"cancel" | "success">("cancel");
+    const navigate = useNavigate();
+
+    const cancelScheduling = async () => {
+        if(!schedulingId) return;
+
+        setCancelLoading(true);
+        try {
+            await fetchDeletedSchedule(schedulingId);
+            setDialogContent('success');
+            setCancelLoading(false);
+        } finally {
+            setCancelLoading(false);
+        }
+    }
+    
     return (
         <Dialog
-            show={showDialog}
+            show={!!schedulingId}
             onClose={handleClose}
             showCloseButton
             bsSize={Dialog.SIZE_SM}
         >
-            {dialogContent === "confirmCancel" && (
+            {dialogContent === "cancel" && (
                 <>
                     <Dialog.Title title={"Cancelar agendamento"} />
                     <Dialog.Body>
@@ -52,8 +68,8 @@ const DeleteDialog = ({
                             <div className="flex gap-6">
                                 <button
                                     type="button"
-                                    className="btn btn-default"
-                                    onClick={handleConfirmCancel}
+                                    className={`btn btn-default ${cancelLoading ? "btn-loading disabled" : ""}`}
+                                    onClick={cancelScheduling}
                                 >
                                     Cancelar agendamento
                                 </button>
@@ -61,9 +77,7 @@ const DeleteDialog = ({
                                 <button
                                     type="button"
                                     className="btn btn-primary"
-                                    onClick={() => {
-                                        handleReschedule;
-                                    }}
+                                    onClick={() => navigate(`/dealership/new-appointment?scheduling-id=${schedulingId}`)}
                                 >
                                     Reagendar
                                 </button>
@@ -94,7 +108,7 @@ const DeleteDialog = ({
                     </Dialog.Body>
                     <Dialog.Footer>
                         <p
-                            onClick={handleClose}
+                            onClick={() => [handleClose(), fetchAppointmens()]}
                             className="text-bold text-size-16 cursor-pointer text-color-primary"
                         >
                             Fechar

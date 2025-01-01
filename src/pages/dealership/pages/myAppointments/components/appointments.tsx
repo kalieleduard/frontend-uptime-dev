@@ -22,9 +22,16 @@ const Appointmens = () => {
             setAppointmens(appointments);
             setLoading(false);
         }
-
+        
         fetchAppointmens();
     }, []);
+    
+    const fetchAppointmens = async () => {
+        setLoading(true);
+        const appointments = await fetchAllConsultantSchedule();
+        setAppointmens(appointments);
+        setLoading(false);
+    }
 
     return (
         loading ?
@@ -71,6 +78,7 @@ const Appointmens = () => {
                                     key={appointment.asset.id} 
                                     appointment={appointment} 
                                     chooseScheduling={(schedulingChoosed) => setScheduling(schedulingChoosed)} 
+                                    fetchAppointmens={fetchAppointmens}
                                 />
                             ))
                     }
