@@ -177,7 +177,7 @@ export const MyAppointments = () => {
             <Appointment appointment={SchedulingDto(appointment)} goBack={() => setAppointment(null)}  /> :
             <div className="min-h-screen w-full flex flex-column">
               <h1 className="font-semibold">Meus agendamentos</h1>
-              <div className="flex gap-6 margin-top-15 search-filter">
+              {sortedList.length > 0 && <div className="flex gap-6 margin-top-15 search-filter">
                 <div className="form-group search-group">
                   <div className="input-group">
                     <span className="input-group-addon">
@@ -207,7 +207,7 @@ export const MyAppointments = () => {
                     }}
                   />
                 </div>
-              </div>
+              </div>}
 
               {/* <div className="flex gap-6 margin-top-15 change-mode">
                 <span>Lista</span>
@@ -218,6 +218,16 @@ export const MyAppointments = () => {
                 ></Switch>
                 <span>Agenda</span>
               </div> */}
+
+              {
+                sortedList.length === 0 && (
+                  <div className="flex justify-center padding-top-10">
+                      <span className="text-color-gray">
+                        Não existem agendamentos realizados.
+                      </span>
+                  </div>
+                )
+              }
 
               {sortedList.map(
                 (schedule) =>

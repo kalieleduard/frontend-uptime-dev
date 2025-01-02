@@ -9,6 +9,7 @@ import { Driver } from "../../../../models/fleetManager/driver";
 import { Checkup, CheckupAdicionalService, CheckupService } from "../../../../models/fleetManager/checkup";
 import { fetchCheckup } from "../../../../api/fleetManager/fetchCheckup";
 import { getUserProfile } from "../../../../configuration/login/loginSlice";
+import { useNavigate } from "react-router-dom";
 
 export interface IAssetAndDriverForm {
     asset?: Asset;
@@ -30,6 +31,7 @@ interface IAssetsAndDriversProps {
 }
 
 const AssetsAndDriversForm = ({ setStep, assets, drivers, form, setAppointmentForm }: IAssetsAndDriversProps) => {
+    const navigate = useNavigate();
     const userProfile = useSelector(getUserProfile);
     
     const [showComments, setShowComments] = useState(false);
@@ -472,10 +474,7 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, form, setAppointmentFo
                                 <span className="font-bold text-size-14 padding-left-5 padding-right-5 margin-left-10 total-value__value">
                                     {
                                         (form?.aditionalServices ?? [])
-                                            .reduce((acc, service) => {
-                                                console.log(acc, service.price)
-                                                return acc + service.price
-                                            }, 0)
+                                            .reduce((acc, service) => acc + service.price, 0)
                                             .toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
                                     }
                                 </span>
@@ -575,8 +574,8 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, form, setAppointmentFo
             </div>
             <div className="flex justify-between navigation-buttons step-1">
                 <button
-                    disabled
-                    className="px-4 py-2 rounded-lg font-semibold button-color cursor-not-allowed"
+                    className="px-4 py-2 rounded-lg font-semibold button-color"
+                    onClick={() => navigate('/fleet-manager')}
                 >
                     <span className="rioglyph rioglyph-arrow-left text-size-16"></span> Voltar
                 </button>
