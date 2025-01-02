@@ -11,7 +11,8 @@ import { favoriteDealership, removeFavoriteDealership } from '../../../../api/fl
 
 import '../styles.scss';
 import { getAddressByGeoLocation, getGeoLocationByAddress } from '../../../../services/fleetManager/assetService';
-import { getDistanceBetweenTwoLocations } from '../../../../utils/locationUtils';
+import { cities, getDistanceBetweenTwoLocations, states } from '../../../../utils/locationUtils';
+import { Select } from '@rio-cloud/rio-uikit';
 
 interface IDealershipProps {
     asset?: Asset;
@@ -67,12 +68,12 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
     }
 
     const getDealershipsByStateAndCity = async () => {
-        const dealerships = await fetchDealershipsByStateAndCity(addressForm.state, addressForm.city);
+        const dealerships = await fetchDealershipsByStateAndCity(addressForm.state.split('_')[1], addressForm.city);
         setDealerships(dealerships);
     }
 
-    const updateGeoLocation = async () => {
-        const geoLocation = await getGeoLocationByAddress(`${addressForm.address}, ${addressForm.neighborhood}, ${addressForm.city}, ${addressForm.state}`);
+    const updateGeoLocation = async (city: string) => {
+        const geoLocation = await getGeoLocationByAddress(`${addressForm.address}, ${addressForm.neighborhood}, ${city}, ${addressForm.state.split('_')[1]}`);
         if (asset?.id) {
             setAsset({
                 ...asset,
@@ -148,8 +149,6 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                     {[
                         { label: 'Local', value: 'address' as const },
                         { label: 'Bairro', value: 'neighborhood' as const },
-                        { label: 'Cidade', value: 'city' as const },
-                        { label: 'Estado', value: 'state' as const },
                     ].map((item, index) => (
                         <div key={index} className="form-group">
                             <label htmlFor={item.value}>{item.label}:</label>
@@ -159,9 +158,6 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                                 onChange={(e: any) => {
                                     setAddressForm({ ...addressForm, [item.value]: e.target.value });
                                     setShowSearchConcessionaria(false);
-                                    if (item.value === 'state') {
-                                        updateGeoLocation();
-                                    }
                                 }}
                                 value={addressForm[item.value]}
                                 className="form-control"
@@ -169,6 +165,36 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                             />
                         </div>
                     ))}
+                    
+                    <div className="form-group select-group">
+                        <label htmlFor='state'>Estado:</label>
+                        <Select
+                            id="state"
+                            options={states
+                                .map((state) => ({ id: `${state.id}_${state.state}`, label: state.state, selected: `${state.id}_${state.state}` === addressForm.state }))}
+                            onChange={(selected) => {
+                                setAddressForm({ ...addressForm, state: selected?.id! });
+                                setShowSearchConcessionaria(false);
+                            }}
+                        />
+                    </div>
+                    
+                    <div className="form-group select-group">
+                        <label htmlFor='city'>Cidade:</label>
+                        <Select
+                            id="city"
+                            disabled={!addressForm.state}
+                            useFilter
+                            options={cities
+                                .filter((city) => city.state === addressForm.state.split('_')[0])
+                                .map((city) => ({ id: city.name, label: city.name, selected: city.name === addressForm.city }))}
+                            onChange={(selected) => {
+                                setAddressForm({ ...addressForm, city: selected?.id! });
+                                setShowSearchConcessionaria(false);
+                                updateGeoLocation(selected?.id!);
+                            }}
+                        />
+                    </div>
                 </div>
 
                 <div className="flex border-b mb-10 mt-10">

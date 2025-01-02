@@ -192,7 +192,7 @@ const VehicleAlerts = ({ closeSidebar }: IIVehicleAlertsProps) => {
                     </div>
                     <div className="flex justify-between alert-item">
                       <span>Odômetro:</span>
-                      <span>81.580 KM</span>
+                      <span>81.580 km</span>
                     </div>
                     <div className="flex justify-between alert-item">
                       <span>SA:</span>
@@ -241,7 +241,7 @@ const VehicleAlerts = ({ closeSidebar }: IIVehicleAlertsProps) => {
                     </div>
                     <div className="flex justify-between alert-item">
                       <span>Odômetro:</span>
-                      <span>155.540 KM</span>
+                      <span>155.540 km</span>
                     </div>
                     <div className="flex justify-between alert-item">
                       <span>SA:</span>
@@ -292,7 +292,7 @@ const VehicleAlerts = ({ closeSidebar }: IIVehicleAlertsProps) => {
                     </div>
                     <div className="flex justify-between alert-item">
                       <span>Odômetro:</span>
-                      <span>81.580 KM</span>
+                      <span>81.580 km</span>
                     </div>
                     <div className="flex justify-between alert-item">
                       <span>SA:</span>
@@ -343,7 +343,7 @@ const VehicleAlerts = ({ closeSidebar }: IIVehicleAlertsProps) => {
                     </div>
                     <div className="flex justify-between alert-item">
                       <span>Odômetro:</span>
-                      <span>224.120 KM</span>
+                      <span>224.120 km</span>
                     </div>
                     <div className="flex justify-between alert-item">
                       <span>SA:</span>

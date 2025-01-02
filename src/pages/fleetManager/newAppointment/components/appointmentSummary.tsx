@@ -77,7 +77,7 @@ const AppointmentSummary = ({ appointmentForm, setStep }: IAppointmentSummaryPro
                             <p className="text-color-status-resting text-size-14 m-0">
                                 Chassi - {appointmentForm?.assetsAndDrivers?.asset?.chassis}
                                 <br />
-                                Odômetro: {appointmentForm?.assetsAndDrivers?.asset?.odometer} KM | Horímetro: {appointmentForm?.assetsAndDrivers?.asset?.hourmeter}
+                                Odômetro: {appointmentForm?.assetsAndDrivers?.asset?.odometer} km | Horímetro: {appointmentForm?.assetsAndDrivers?.asset?.hourmeter}
                             </p>
                         </div>
 
@@ -106,7 +106,7 @@ const AppointmentSummary = ({ appointmentForm, setStep }: IAppointmentSummaryPro
 
                                 <li className="flex justify-between">
                                     <div className="text-color-black">
-                                        Revisão {appointmentForm?.assetsAndDrivers?.checkup?.description} ({appointmentForm?.assetsAndDrivers?.checkup?.odometer} KM)
+                                        Revisão {appointmentForm?.assetsAndDrivers?.checkup?.description} ({appointmentForm?.assetsAndDrivers?.checkup?.odometer} km)
                                     </div>
                                     <div className="text-color-black font-bold">
                                         Grátis

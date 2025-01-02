@@ -23,8 +23,8 @@ const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
                 route: <NavLink to="/fleet-manager/preventive-maintenance">Manutenções preventivas</NavLink>,
               },
               {
-                key: "2",
-                route: <NavLink to="/2">Acompanhamento da manutenção</NavLink>,
+                key: "Acompanhamento de manutenção",
+                route: <span style={{ pointerEvents: "none" }} className="text-color-gray">Acompanhamento da manutenção</span>,
               },
               {
                 key: "Meus agendamentos",
@@ -33,8 +33,8 @@ const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
                 ),
               },
               {
-                key: "4",
-                route: <NavLink to="/4">Histórico</NavLink>,
+                key: "Historico",
+                route: <span style={{ pointerEvents: "none" }} className="text-color-gray">Histórico</span>,
               },
             ]}
           />
