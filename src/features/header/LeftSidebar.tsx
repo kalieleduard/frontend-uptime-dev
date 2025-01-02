@@ -61,7 +61,7 @@ const LeftSidebar = (props: SidebarDemosProps) => {
 
       {showChatBar && (
         <div className="chat-bar">
-          <ChatMessages />
+          <ChatMessages onClose={() => setShowChatBar(false)} />
         </div>
       )}
 

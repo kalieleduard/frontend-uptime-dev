@@ -24,6 +24,7 @@
     "test-integration-open": "npx playwright test --ui"
   },
   "dependencies": {
+    "@amityco/ts-sdk": "^6.32.3",
     "@redux-devtools/extension": "3.3.0",
     "@reduxjs/toolkit": "2.5.0",
     "@rio-cloud/rio-notifications-component": "0.2.5",
