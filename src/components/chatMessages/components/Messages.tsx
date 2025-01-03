@@ -1,10 +1,14 @@
+import { IChannel } from "../../../services/amityService";
+import { timeDifference } from "../../../utils/dateUtils";
+
 interface IMessagesProps {
     handleNewChat: () => void;
     handleOpenScheduling: () => void;
     handleOpenMessages: (name: string) => void;
+    channels: IChannel[];
 }
 
-const Messages = ({ handleNewChat, handleOpenScheduling, handleOpenMessages }: IMessagesProps) => {
+const Messages = ({ handleNewChat, handleOpenScheduling, handleOpenMessages, channels }: IMessagesProps) => {
     return (
         <>
             <h3 className="flex justify-between items-center gap-6 chat-sidebar__title">
@@ -50,97 +54,28 @@ const Messages = ({ handleNewChat, handleOpenScheduling, handleOpenMessages }: I
                     <span className="rioglyph rioglyph-chevron-right text-color-primary"></span>
                 </div>
 
-                <div
-                    onClick={() => handleOpenMessages("Lays Silva")}
-                    className="flex items-center justify-between card-info"
-                >
-                    <div className="card-info__photo w-1/6">
-                        <img src="assets/images/foto-1.png" alt="" />
-                        <span className="card-info__alert"></span>
+                {channels.map((channel) => (
+                    <div
+                        onClick={() => handleOpenMessages("Lays Silva")}
+                        className="flex items-center justify-between card-info"
+                    >
+                        <div className="card-info__photo w-1/6">
+                            <img src="assets/images/foto-1.png" alt="" />
+                            <span className="card-info__alert"></span>
+                        </div>
+                        <div className="flex flex-column w-4/6 card-info__name">
+                            <span className="text-color-black text-size-18 text-medium">
+                                {channel.displayName}
+                            </span>
+                            <span className="text-color-black text-size-14 text-medium">
+                                Consultor(a)
+                            </span>
+                        </div>
+                        <div className="card-info__time w-1/6">
+                            <span>{timeDifference(channel.updatedAt)}</span>
+                        </div>
                     </div>
-                    <div className="flex flex-column w-4/6 card-info__name">
-                        <span className="text-color-black text-size-18 text-medium">
-                            Lays Silva
-                        </span>
-                        <span className="text-color-black text-size-14 text-medium">
-                            Consultora
-                        </span>
-                    </div>
-                    <div className="card-info__time w-1/6">
-                        <span>10 min</span>
-                    </div>
-                </div>
-
-                <div className="flex items-center justify-between card-info">
-                    <div className="card-info__photo w-1/6">
-                        <img src="assets/images/foto-2.png" alt="" />
-                        <span className="card-info__alert"></span>
-                    </div>
-
-                    <div className="flex flex-column w-4/6 card-info__name">
-                        <span className="text-color-black text-size-18 text-medium">
-                            Renato Farias Neto
-                        </span>
-                        <span className="text-color-black text-size-14 text-medium">
-                            Consultor
-                        </span>
-                    </div>
-
-                    <div className="card-info__time w-1/6">
-                        <span>2 h</span>
-                    </div>
-                </div>
-
-                <div className="flex items-center justify-between card-info">
-                    <div className="card-info__photo w-1/6">
-                        <img src="assets/images/foto-3.png" alt="" />
-                    </div>
-
-                    <div className="flex flex-column w-4/6 card-info__name">
-                        <span className="text-color-black text-size-18">
-                            José da Silva Rocha
-                        </span>
-                        <span className="text-color-black text-size-14">Consultor</span>
-                    </div>
-
-                    <div className="card-info__time w-1/6">
-                        <span>2 d</span>
-                    </div>
-                </div>
-
-                <div className="flex items-center justify-between card-info">
-                    <div className="card-info__photo w-1/6">
-                        <img src="assets/images/foto-4.png" alt="" />
-                    </div>
-
-                    <div className="flex flex-column w-4/6 card-info__name">
-                        <span className="text-color-black text-size-18">
-                            Vanderlei Peixoto
-                        </span>
-                        <span className="text-color-black text-size-14">Consultor</span>
-                    </div>
-
-                    <div className="card-info__time w-1/6">
-                        <span>4 d</span>
-                    </div>
-                </div>
-
-                <div className="flex items-center justify-between card-info">
-                    <div className="card-info__photo w-1/6">
-                        <img src="assets/images/foto-4.png" alt="" />
-                    </div>
-
-                    <div className="flex flex-column w-4/6 card-info__name">
-                        <span className="text-color-black text-size-18">
-                            Carlos Souza Destro
-                        </span>
-                        <span className="text-color-black text-size-14">Consultor</span>
-                    </div>
-
-                    <div className="card-info__time w-1/6">
-                        <span>7 d</span>
-                    </div>
-                </div>
+                ))}
             </div>
         </>
     )

@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
 import { Client, API_REGIONS } from '@amityco/ts-sdk';
-import Messages from "./components/messages";
-import Chat from "./components/chat";
-import NewChat from "./components/NewChat";
-import Appointments from "./components/Appointments";
 import { useSelector } from "react-redux";
 import { getUserProfile } from "../../configuration/login/loginSlice";
 
+import Messages from "./components/Messages";
+import Chat from "./components/Chat";
+import NewChat from "./components/NewChat";
+import Appointments from "./components/Appointments";
+
 import "./styles.scss";
+import { IChannel, listUserChannels } from "../../services/amityService";
 
 interface IChatMessagesProps {
   onClose: () => void;
@@ -15,6 +17,8 @@ interface IChatMessagesProps {
 
 const ChatMessages = ({ onClose }: IChatMessagesProps) => {
   const [amityClient, setAmityClient] = useState<Amity.Client | null>(null);
+  const [amityChannels, setAmityChannels] = useState<IChannel[]>([]);
+
   const userProfile = useSelector(getUserProfile);
   
   const sessionHandler: Amity.SessionHandler = {
@@ -25,13 +29,15 @@ const ChatMessages = ({ onClose }: IChatMessagesProps) => {
 
   useEffect(() => {
     const init = async () => {
+      const userId = `uptime_${userProfile?.sub?.split(':')[1]}`;
+
       Client.login(
-        {
-          userId: `uptime_${userProfile?.sub?.split(':')[1]}`,
-          displayName: userProfile?.name,
-        },
+        { userId, displayName: userProfile?.name },
         sessionHandler,
       );
+
+      const channels = await listUserChannels(userId);
+      setAmityChannels(channels);
     }
     
     if(!amityClient) setAmityClient(Client.createClient('API_KEY', API_REGIONS));
@@ -54,7 +60,7 @@ const ChatMessages = ({ onClose }: IChatMessagesProps) => {
     <div>
       <div className="bg-chat-sidebar" onClick={onClose} />
       <div className="chat-sidebar">
-        {currentView === "list" && <Messages handleNewChat={handleNewChat} handleOpenScheduling={handleOpenScheduling} handleOpenMessages={handleOpenMessages} />}
+        {currentView === "list" && <Messages channels={amityChannels} handleNewChat={handleNewChat} handleOpenScheduling={handleOpenScheduling} handleOpenMessages={handleOpenMessages} />}
 
         {currentView === 'chat' && <Chat handleBackToList={handleBackToList} />}
 
