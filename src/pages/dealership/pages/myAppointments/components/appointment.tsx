@@ -177,7 +177,7 @@ const Appointment = ({ appointment, goBack }: IAppointmentProps) => {
                         <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
                             <li className="flex justify-between">
                                 <span>
-                                    As peças serão retiradas na concessionária
+                                    {appointment.observation}
                                 </span>
                             </li>
                         </ul>

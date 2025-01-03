@@ -3,6 +3,10 @@ import ApiService from "../../services/api";
 
 export const makeAnAppointment = async (appointmentData: IAppointmentForm, userProfile: any): Promise<boolean> => {
     const apiService = new ApiService();
+    
+    const scheduleDate = appointmentData.dateAndConsultant?.scheduleDate;
+    scheduleDate?.setHours(scheduleDate.getHours() - 3);
+
     try {
         const response = await apiService.post<any>(
             `/schedules/checkups`,
@@ -11,7 +15,7 @@ export const makeAnAppointment = async (appointmentData: IAppointmentForm, userP
                 "checkupId": appointmentData.assetsAndDrivers?.checkup?.id,
                 "schedule": {
                     "booking": "string",
-                    "scheduledDate": appointmentData.dateAndConsultant?.scheduleDate,
+                    "scheduledDate": scheduleDate,
                     "sourceAccountId": userProfile?.account,
                     "sourceUserId": userProfile?.sub?.split(':')[1],
                     // TODO: Change this to the actual destination account

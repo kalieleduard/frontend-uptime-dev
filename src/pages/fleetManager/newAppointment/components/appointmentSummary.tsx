@@ -125,9 +125,9 @@ const AppointmentSummary = ({ appointmentForm, setStep }: IAppointmentSummaryPro
                                         Total em serviços
                                     </div>
                                     <div className="text-color-black">
-                                        {(appointmentForm?.assetsAndDrivers?.checkup?.aditionalServices ?? [])
-                                        .reduce((acc, service) => acc + service.price, 0)
-                                        .toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                                        {(appointmentForm?.assetsAndDrivers?.aditionalServices ?? [])
+                                            .reduce((acc, service) => acc + service.price, 0)
+                                            .toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                                     </div>
                                 </li>
                             </ul>
@@ -167,7 +167,7 @@ const AppointmentSummary = ({ appointmentForm, setStep }: IAppointmentSummaryPro
                     <div className="p-4 bg-white border">
                         <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
                         {
-                            appointmentForm?.assetsAndDrivers?.checkup?.aditionalServices?.map((item, index) => (
+                            appointmentForm?.assetsAndDrivers?.aditionalServices?.map((item, index) => (
                                 <div key={index}>
                                     <p>{item.name}</p>
                                 </div>
@@ -185,7 +185,7 @@ const AppointmentSummary = ({ appointmentForm, setStep }: IAppointmentSummaryPro
                         <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
                             <li className="flex justify-between">
                                 <span>
-                                    As peças serão retiradas na concessionária
+                                    {appointmentForm?.assetsAndDrivers?.obs}
                                 </span>
                             </li>
                         </ul>

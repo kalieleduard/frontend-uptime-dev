@@ -117,9 +117,7 @@ const Appointment = ({ appointment, goBack }: IAppointmentProps) => {
                                         Total em serviços
                                     </div>
                                     <div className="text-color-black">
-                                        {(appointment.asset.nextCheckup?.checkup.aditionalServices ?? [])
-                                            .reduce((acc, service) => acc + service.price, 0)
-                                            .toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                                        {appointment.totalPrice}
                                     </div>
                                 </li>
                             </ul>
@@ -159,9 +157,9 @@ const Appointment = ({ appointment, goBack }: IAppointmentProps) => {
                     <div className="p-4 bg-white border">
                         <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
                         {
-                            (appointment.asset.nextCheckup?.checkup.aditionalServices ?? []).map((item, index) => (
+                            (appointment.otherServices ?? []).map((item, index) => (
                                 <div key={index}>
-                                    <p>{item.name}</p>
+                                    <p>{item}</p>
                                 </div>
                             ))
                         }
@@ -177,7 +175,7 @@ const Appointment = ({ appointment, goBack }: IAppointmentProps) => {
                         <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
                             <li className="flex justify-between">
                                 <span>
-                                    As peças serão retiradas na concessionária
+                                    {appointment.observation}
                                 </span>
                             </li>
                         </ul>

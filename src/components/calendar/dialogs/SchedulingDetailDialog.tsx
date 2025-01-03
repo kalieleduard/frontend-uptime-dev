@@ -130,7 +130,7 @@ const SchedulingDetailDialog = ({ show, onClose, scheduling }: ISchedulingDetail
 
             <div>
                 <div className='text-size-14 text-medium'>Importante!</div>
-                <div className='text-size-14'>As peças serão retiradas na concessionária</div>
+                <div className='text-size-14'>{scheduling?.observation}</div>
             </div>
 
             <div className="revision-itens margin-y-20">
