@@ -1,14 +1,16 @@
 import { IChannel } from "../../../services/amityService";
 import { timeDifference } from "../../../utils/dateUtils";
+import { Loading } from "../../../utils/loading";
 
 interface IMessagesProps {
+    loadingChats: boolean;
     handleNewChat: () => void;
     handleOpenScheduling: () => void;
-    handleOpenMessages: (name: string) => void;
+    handleOpenMessages: (channel: IChannel) => void;
     channels: IChannel[];
 }
 
-const Messages = ({ handleNewChat, handleOpenScheduling, handleOpenMessages, channels }: IMessagesProps) => {
+const Messages = ({ loadingChats, handleNewChat, handleOpenScheduling, handleOpenMessages, channels }: IMessagesProps) => {
     return (
         <>
             <h3 className="flex justify-between items-center gap-6 chat-sidebar__title">
@@ -54,25 +56,29 @@ const Messages = ({ handleNewChat, handleOpenScheduling, handleOpenMessages, cha
                     <span className="rioglyph rioglyph-chevron-right text-color-primary"></span>
                 </div>
 
+                {
+                    loadingChats && <Loading label="Carregando..." />
+                }
+
                 {channels.map((channel) => (
                     <div
-                        onClick={() => handleOpenMessages("Lays Silva")}
+                        onClick={() => handleOpenMessages(channel)}
                         className="flex items-center justify-between card-info"
                     >
-                        <div className="card-info__photo w-1/6">
-                            <img src="assets/images/foto-1.png" alt="" />
+                        <div className="w-1/6 padding-10">
+                            <img src="assets/images/profile.png" alt="" className="rounded-full" />
                             <span className="card-info__alert"></span>
                         </div>
                         <div className="flex flex-column w-4/6 card-info__name">
                             <span className="text-color-black text-size-18 text-medium">
                                 {channel.displayName}
                             </span>
-                            <span className="text-color-black text-size-14 text-medium">
+                            {/* <span className="text-color-black text-size-14 text-medium">
                                 Consultor(a)
-                            </span>
+                            </span> */}
                         </div>
                         <div className="card-info__time w-1/6">
-                            <span>{timeDifference(channel.updatedAt)}</span>
+                            <span>{timeDifference(channel.lastActivity)}</span>
                         </div>
                     </div>
                 ))}

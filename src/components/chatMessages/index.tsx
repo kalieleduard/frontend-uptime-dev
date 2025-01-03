@@ -16,8 +16,9 @@ interface IChatMessagesProps {
 }
 
 const ChatMessages = ({ onClose }: IChatMessagesProps) => {
-  const [amityClient, setAmityClient] = useState<Amity.Client | null>(null);
+  const [loadingChats, setLoadingChats] = useState<boolean>(false);
   const [amityChannels, setAmityChannels] = useState<IChannel[]>([]);
+  const [channel, setChannel] = useState<IChannel | null>(null);
 
   const userProfile = useSelector(getUserProfile);
   
@@ -26,31 +27,36 @@ const ChatMessages = ({ onClose }: IChatMessagesProps) => {
       renewal.renew();
     },
   };
-
+  
   useEffect(() => {
     const init = async () => {
+      setLoadingChats(true);
       const userId = `uptime_${userProfile?.sub?.split(':')[1]}`;
 
-      Client.login(
+      await Client.login(
         { userId, displayName: userProfile?.name },
         sessionHandler,
       );
 
-      const channels = await listUserChannels(userId);
-      setAmityChannels(channels);
+      listUserChannels(
+        userId, 
+        (channels) => setAmityChannels(
+          channels
+            .filter((channel) => channel.displayName)
+            .filter((channel, index, self) => index === self.findIndex((c) => c.id === channel.id))
+        ),
+        () => setLoadingChats(false),
+      );
     }
-    
-    if(!amityClient) setAmityClient(Client.createClient('API_KEY', API_REGIONS));
     
     init();
   }, []);
 
   const [currentView, setCurrentView] = useState<"list" | "chat" | "newChat" | "appointments">("list");
-  const [, setCurrentChat] = useState<string | null>(null);
 
-  const handleOpenMessages = (chatName: string) => [setCurrentChat(chatName), setCurrentView("chat")];
+  const handleOpenMessages = (channel: IChannel) => [setChannel(channel), setCurrentView("chat")];
 
-  const handleBackToList = () => [setCurrentChat(null), setCurrentView("list")];
+  const handleBackToList = () => [setChannel(null), setCurrentView("list")];
 
   const handleNewChat = () => setCurrentView("newChat");
 
@@ -60,11 +66,11 @@ const ChatMessages = ({ onClose }: IChatMessagesProps) => {
     <div>
       <div className="bg-chat-sidebar" onClick={onClose} />
       <div className="chat-sidebar">
-        {currentView === "list" && <Messages channels={amityChannels} handleNewChat={handleNewChat} handleOpenScheduling={handleOpenScheduling} handleOpenMessages={handleOpenMessages} />}
+        {currentView === "list" && <Messages loadingChats={loadingChats} channels={amityChannels} handleNewChat={handleNewChat} handleOpenScheduling={handleOpenScheduling} handleOpenMessages={handleOpenMessages} />}
 
-        {currentView === 'chat' && <Chat handleBackToList={handleBackToList} />}
+        {currentView === 'chat' && <Chat channel={channel} handleBackToList={handleBackToList} />}
 
-        {currentView === "newChat" && <NewChat handleBackToList={handleBackToList} />}
+        {currentView === "newChat" && <NewChat handleBackToList={handleBackToList} userId={`uptime_${userProfile?.sub?.split(':')[1]}`} handleOpenMessages={handleOpenMessages} />}
 
         {currentView === "appointments" && <Appointments handleBackToList={handleBackToList} />}
       </div>

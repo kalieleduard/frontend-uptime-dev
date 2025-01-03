@@ -1,12 +1,16 @@
 import { useState } from "react";
 import { Checkbox } from "@rio-cloud/rio-uikit";
-import { getMembers, IMember } from "../../../services/amityService";
+import { createChannel, getMembers, IChannel, IMember } from "../../../services/amityService";
+import { Loading } from "../../../utils/loading";
 
 interface INewChatProps {
     handleBackToList: () => void;
+    handleOpenMessages: (channel: IChannel) => void;
+    userId: string;
 }
 
-const NewChat = ({ handleBackToList }: INewChatProps) => {
+const NewChat = ({ handleBackToList, handleOpenMessages, userId }: INewChatProps) => {
+    const [loading, setLoading] = useState<boolean>(false);
     const [searchTerm, setSearchTerm] = useState<string>('');
     const [users, setUsers] = useState<IMember[]>([]);
     const [selectedUser, setSelectedUser] = useState<IMember | null>(null);
@@ -37,9 +41,10 @@ const NewChat = ({ handleBackToList }: INewChatProps) => {
                         />
                         <button 
                             className="btn btn-action padding-0"
-                            onClick={async () => {
-                                const users = await getMembers(searchTerm);
-                                setUsers(users);
+                            onClick={() => {
+                                setUsers([]);
+                                setLoading(true);
+                                getMembers(searchTerm, (members: IMember[]) => [setUsers(members), setLoading(false)])
                             }}
                         >
                             <span className="rioglyph rioglyph-search text-color-primary"></span>
@@ -50,37 +55,61 @@ const NewChat = ({ handleBackToList }: INewChatProps) => {
 
             <div className="new-chat-body p-4">
                 {
-                    users.map((user) => (
-                        <div className="flex items-center justify-between card-info">
-                            <div className="w-1/6 padding-5">
-                                <img src="assets/images/profile.png" alt="" className="rounded-full" />
+                    users
+                        .filter((user) => user.userId !== userId)
+                        .map((user) => (
+                            <div 
+                                className="flex items-center justify-between card-info"
+                                onClick={() => {
+                                    if(user.userId === selectedUser?.userId) setSelectedUser(null);
+                                    else setSelectedUser(user);
+                                }}
+                            >
+                                <div className="w-1/6 padding-5">
+                                    <img src="assets/images/profile.png" alt="" className="rounded-full" />
+                                </div>
+                                <div className="flex flex-column w-4/6 card-info__name">
+                                    <span className="text-color-black text-size-18">
+                                        {user.displayName}
+                                    </span>
+                                    {/* <span className="text-color-black text-size-14">Consultor</span> */}
+                                </div>
+                                <div className="card-info__time w-1/6 flex justify-end">
+                                    <Checkbox
+                                        checked={selectedUser?.userId === user.userId}
+                                        onChange={() => {
+                                            if(user.userId === selectedUser?.userId) setSelectedUser(null);
+                                            else setSelectedUser(user);
+                                        }}
+                                    />
+                                </div>
                             </div>
-                            <div className="flex flex-column w-4/6 card-info__name">
-                                <span className="text-color-black text-size-18">
-                                    {user.displayName}
-                                </span>
-                                <span className="text-color-black text-size-14">Consultor</span>
-                            </div>
-                            <div className="card-info__time w-1/6 flex justify-end">
-                                <Checkbox
-                                    checked={selectedUser?.userId === user.userId}
-                                    onChange={() => setSelectedUser(user)}
-                                />
-                            </div>
-                        </div>
-                    ))
+                        ))
                 }
             </div>
 
             {
+                loading && <Loading label="Carregando pessoas..." />
+            }
+
+            {
                 selectedUser && (
                     <div className="new-chat-footer flex justify-center gap-5">
-                        <button type="button" className="btn">
+                        <button 
+                            type="button" className="btn"
+                            onClick={handleBackToList}
+                        >
                             <span className="text-capitalize text-color-primary">
                                 Cancelar
                             </span>
                         </button>
-                        <button type="button" className="btn btn-primary">
+                        <button 
+                            type="button" className="btn btn-primary"
+                            onClick={async () => {
+                                const newChannel = await createChannel([selectedUser], userId);
+                                handleOpenMessages(newChannel);
+                            }}
+                        >
                             <span className="text-capitalize">Criar conversa</span>
                         </button>
                     </div>

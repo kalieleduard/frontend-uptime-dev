@@ -3,7 +3,7 @@ import { ChannelRepository, UserRepository } from "@amityco/ts-sdk";
 export interface IChannel {
     id: string;
     displayName: string;
-    updatedAt: Date;
+    lastActivity: Date;
 }
 
 export interface IMember {
@@ -11,36 +11,56 @@ export interface IMember {
     displayName: string;
 }
 
-export const listUserChannels = async (userId: string): Promise<IChannel[]> => {
+export const createChannel = async (members: IMember[], ownerId: string): Promise<IChannel> => {
+    const createdChannel = await ChannelRepository.createChannel(
+        {
+            displayName: `Uptime: ${ownerId} Chat with ${members.map((member) => member.displayName).join(', ')}`,
+            type: 'conversation',
+            userIds: [...members.map((member) => member.userId), ownerId], 
+        }
+    );
+
+    return {
+        id: createdChannel.data._id,
+        displayName: members.map((member) => member.displayName).join(', '),
+        lastActivity: new Date(createdChannel.data.lastActivity ?? ''),
+    };
+}
+
+export const listUserChannels = (
+    userId: string, 
+    setChannels: (channels: IChannel[]) => void,
+    finishFetch: () => void,
+): void => {
     let channels: IChannel[] = [];
 
     ChannelRepository.getChannels(
         { membership: 'member' },
         (channelRes) => {
-            if (channelRes.error) return;
+            if (channelRes.error) return finishFetch();
             for (const channel of channelRes.data) {
                 ChannelRepository.Membership.getMembers(
                     { channelId: channel._id },
                     (memberRes) => {
-                        if (memberRes.error) return;
+                        if (memberRes.error) return finishFetch();
                         channels.push({
                             id: channel._id,
-                            updatedAt: new Date(channel.updatedAt!),
+                            lastActivity: new Date(channel.lastActivity!),
                             displayName: memberRes.data
                                 .filter((member: any) => member.userId !== userId)
-                                .map((member: any) => member.displayName)
+                                .map((member: any) => member.user.displayName)
                                 .join(', '),
                         });
+                        setChannels(channels);
+                        finishFetch();
                     }
                 );
             }
         }
     );
-
-    return channels;
 }
 
-export const getMembers = async (displayName: string): Promise<IMember[]> => {
+export const getMembers = (displayName: string, setMembers: (members: IMember[]) => void): void => {
     let members: IMember[] = [];
 
     UserRepository.searchUserByDisplayName(
@@ -51,8 +71,7 @@ export const getMembers = async (displayName: string): Promise<IMember[]> => {
                 userId: user.userId,
                 displayName: user.displayName,
             }));
+            setMembers(members);
         }
     );
-
-    return members;
 }

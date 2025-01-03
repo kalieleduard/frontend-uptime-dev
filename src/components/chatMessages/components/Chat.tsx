@@ -1,8 +1,11 @@
+import { IChannel } from "../../../services/amityService";
+
 interface IChatProps {
     handleBackToList: () => void;
+    channel?: IChannel | null;
 }
 
-const Chat = ({ handleBackToList }: IChatProps) => {
+const Chat = ({ handleBackToList, channel }: IChatProps) => {
     return (
         <div className="chat-view flex flex-col h-full">
             <div className="chat-header flex justify-between items-center bg-black text-white px-4 py-2">
@@ -25,25 +28,25 @@ const Chat = ({ handleBackToList }: IChatProps) => {
 
                 <div className="chat-details flex items-center gap-6 px-4 py-3">
                     <img
-                        src="assets/images/foto-1.png"
-                        alt="Foto de Lays Silva"
+                        src="assets/images/profile.png"
+                        alt="Foto de Usuário"
                         className="w-20 h-20 rounded-full w-1/6"
                     />
                     <div className="flex flex-col w-4/6">
-                        <span className="text-size-12 text-color-status-resting">
+                        {/* <span className="text-size-12 text-color-status-resting">
                             Consultora
-                        </span>
+                        </span> */}
                         <span className="text-size-18 text-color-black font-medium">
-                            Lays Silva
+                            {channel?.displayName}
                         </span>
                     </div>
-                    <span className="flex justify-end w-1/6">
+                    {/* <span className="flex justify-end w-1/6">
                         <img src="assets/images/more.svg" alt="" />
-                    </span>
+                    </span> */}
                 </div>
 
                 <div className="chat-messages flex flex-col-reverse gap-4 p-4 overflow-y-auto">
-                    <p className="message received mb-4">
+                    {/* <p className="message received mb-4">
                         <span className="block message-text text-white px-3 py-2 max-w-max">
                             Pode fazer?
                             <span className="block text-xs mt-1">14:09</span>
@@ -67,7 +70,7 @@ const Chat = ({ handleBackToList }: IChatProps) => {
                             Oi Henrique!
                             <span className="block text-xs mt-1">14:09</span>
                         </span>
-                    </p>
+                    </p> */}
                 </div>
 
                 <div className="chat-input flex items-center gap-5 p-4 border-t bg-white">

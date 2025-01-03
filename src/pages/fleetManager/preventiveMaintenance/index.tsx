@@ -8,8 +8,11 @@ import { BigNumber } from "../../../models/fleetManager/bigNumbers";
 import { Loading } from "../../../utils/loading";
 import AppLayout from "../../../layout/AppLayout";
 import { BigNumberDto } from "../../../dtos/fleetManager/bigNumberDto";
+import { Client, API_REGIONS } from "@amityco/ts-sdk";
 
 const PreventiveMaintenanceContent = (props: any) => {
+  Client.createClient(import.meta.env.VITE_AMITY_API_KEY, API_REGIONS.US)
+  
   const [loading, setLoading] = useState<boolean>(true);
 
   const [assets, setAssets] = useState<Asset[]>([]);
