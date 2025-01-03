@@ -65,7 +65,7 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, form, setAppointmentFo
 
     const formIsValid = (): boolean => {
         return !!(
-            form?.asset && form?.asset.licensePlate && form?.asset.hourmeter && form?.asset.odometer && form?.asset.name &&
+            form?.asset && form?.asset.licensePlate && form?.asset.hourmeter && form?.asset.odometer && form?.asset.name && form?.asset.model &&
             form?.driver && form?.driver.email && form?.driver.license && form?.driver.name && form?.driver.phone &&
             form?.checkup && (form?.schedulingTypes && form?.schedulingTypes.length > 0)
 
@@ -137,7 +137,7 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, form, setAppointmentFo
                         </div>
 
                         <div className="form-group form-group-lg w-1/3">
-                            <label htmlFor="placa">Modelo do veículo</label>
+                            <label htmlFor="placa">Modelo do veículo*</label>
                             <div className="input-group">
                                 <input
                                     id="placa"
@@ -263,6 +263,7 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, form, setAppointmentFo
                                         type="text"
                                         placeholder="CNH do motorista"
                                         value={form?.driver?.license}
+                                        maxLength={11}
                                         onChange={(e) => setAppointmentForm({
                                             ...form,
                                             driver: form?.driver ? {
