@@ -1,11 +1,52 @@
-import { IChannel } from "../../../services/amityService";
+import { useEffect, useState } from "react";
+import { MessageRepository } from "@amityco/ts-sdk";
+import { createTextMessage, IChannel } from "../../../services/amityService";
 
 interface IChatProps {
     handleBackToList: () => void;
     channel?: IChannel | null;
+    userId: string;
 }
 
-const Chat = ({ handleBackToList, channel }: IChatProps) => {
+interface IMessage {
+    id: string;
+    text: string;
+    sender: string;
+    createdAt: Date;
+}
+
+const Chat = ({ handleBackToList, channel, userId }: IChatProps) => {
+    const [newMessage, setNewMessage] = useState('');
+    const [chatMessages, setChatMessages] = useState<IMessage[]>([]);
+    
+    const subscribeToChannelMessages = (channelId: string) => {
+        const unsub = MessageRepository.getMessages(
+            {subChannelId: channelId, limit: 100},
+            ({data: messages, error}) => {
+                if (error) return;
+                
+                if(messages){
+                    setChatMessages(
+                        messages.map((message) => ({
+                            id: message.messageId,
+                            text: (message.data as Amity.ContentDataText).text,
+                            sender: message.creatorId,
+                            createdAt: new Date(message.createdAt),
+                        }))
+                    );
+                }
+            },
+        );
+
+        return unsub;
+    }
+
+    useEffect(() => {
+        if (channel) {
+            subscribeToChannelMessages(channel.id);
+        }
+    }, [channel]);
+
     return (
         <div className="chat-view flex flex-col h-full">
             <div className="chat-header flex justify-between items-center bg-black text-white px-4 py-2">
@@ -19,12 +60,12 @@ const Chat = ({ handleBackToList, channel }: IChatProps) => {
             </div>
 
             <div className="chat-body">
-                <div className="flex items-center open-call">
+                {/* <div className="flex items-center open-call">
                     <span className="rioglyph rioglyph-pencil-square text-color-primary text-size-h4"></span>
                     <span className="text-size-14 text-medium open-call__text">
                         Abertura de chamado para Meteor
                     </span>
-                </div>
+                </div> */}
 
                 <div className="chat-details flex items-center gap-6 px-4 py-3">
                     <img
@@ -46,31 +87,21 @@ const Chat = ({ handleBackToList, channel }: IChatProps) => {
                 </div>
 
                 <div className="chat-messages flex flex-col-reverse gap-4 p-4 overflow-y-auto">
-                    {/* <p className="message received mb-4">
-                        <span className="block message-text text-white px-3 py-2 max-w-max">
-                            Pode fazer?
-                            <span className="block text-xs mt-1">14:09</span>
-                        </span>
-                    </p>
-                    <p className="message received mb-4">
-                        <span className="block message-text text-white px-3 py-2 max-w-max">
-                            Vi que precisa trocar a palheta do limpador de para-brisa,
-                            fica R$60 com a mão de obra.
-                            <span className="block text-xs mt-1">14:21</span>
-                        </span>
-                    </p>
-                    <p className="message sent mb-4 text-right">
-                        <span className="block message-text text-white px-3 py-2 max-w-max ml-auto">
-                            Opa, boa tarde
-                            <span className="block text-xs mt-1">14:10</span>
-                        </span>
-                    </p>
-                    <p className="message received mb-4">
-                        <span className="block message-text text-white px-3 py-2 max-w-max">
-                            Oi Henrique!
-                            <span className="block text-xs mt-1">14:09</span>
-                        </span>
-                    </p> */}
+                    {
+                        chatMessages.map((message) => (
+                            <p
+                                key={message.id}
+                                className={`message ${message.sender === userId ? 'sent' : 'received'} mb-4`}
+                            >
+                                <span className={`block message-text text-white px-3 py-2 max-w-max ${message.sender === userId ? 'ml-auto' : ''}`}>
+                                    {message.text}
+                                    <span className="block text-xs mt-1">
+                                        {message.createdAt.toLocaleTimeString('pt-Br', {hour: '2-digit', minute: '2-digit'})}
+                                    </span>
+                                </span>
+                            </p>
+                        ))
+                    }
                 </div>
 
                 <div className="chat-input flex items-center gap-5 p-4 border-t bg-white">
@@ -78,6 +109,14 @@ const Chat = ({ handleBackToList, channel }: IChatProps) => {
                         type="text"
                         className="flex-grow px-4 py-2 border rounded-full text-size-14 focus:outline-none focus:ring-2 focus:ring-teal-600"
                         placeholder="Mensagem"
+                        value={newMessage}
+                        onChange={(e) => setNewMessage(e.target.value)}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Enter') {
+                                e.preventDefault();
+                                (() => [createTextMessage(newMessage, channel?.id ?? ''), setNewMessage('')])();
+                            }
+                        }}
                     />
 
                     <button type="button" className="btn btn-action padding-0">

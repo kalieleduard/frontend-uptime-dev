@@ -11,14 +11,11 @@ import Appointments from "./components/Appointments";
 import "./styles.scss";
 import { IChannel, listUserChannels } from "../../services/amityService";
 
-interface IChatMessagesProps {
-  onClose: () => void;
-}
-
-const ChatMessages = ({ onClose }: IChatMessagesProps) => {
+const ChatMessages = () => {
   const [loadingChats, setLoadingChats] = useState<boolean>(false);
   const [amityChannels, setAmityChannels] = useState<IChannel[]>([]);
   const [channel, setChannel] = useState<IChannel | null>(null);
+  const [showSidebar, setShowSidebar] = useState<boolean>(false);
 
   const userProfile = useSelector(getUserProfile);
   
@@ -64,16 +61,25 @@ const ChatMessages = ({ onClose }: IChatMessagesProps) => {
 
   return (
     <div>
-      <div className="bg-chat-sidebar" onClick={onClose} />
-      <div className="chat-sidebar">
-        {currentView === "list" && <Messages loadingChats={loadingChats} channels={amityChannels} handleNewChat={handleNewChat} handleOpenScheduling={handleOpenScheduling} handleOpenMessages={handleOpenMessages} />}
+      <span
+        onClick={() => setShowSidebar(!showSidebar)}
+        className="rioglyph rioglyph-chat position-relative"
+      >
+        {/* <div className="calendar-alert">1</div> */}
+      </span>
 
-        {currentView === 'chat' && <Chat channel={channel} handleBackToList={handleBackToList} />}
+      {showSidebar && <>
+        <div className="bg-chat-sidebar" onClick={() => setShowSidebar(!showSidebar)} />
+        <div className="chat-sidebar">
+          {currentView === "list" && <Messages loadingChats={loadingChats} channels={amityChannels} handleNewChat={handleNewChat} handleOpenScheduling={handleOpenScheduling} handleOpenMessages={handleOpenMessages} />}
 
-        {currentView === "newChat" && <NewChat handleBackToList={handleBackToList} userId={`uptime_${userProfile?.sub?.split(':')[1]}`} handleOpenMessages={handleOpenMessages} />}
+          {currentView === 'chat' && <Chat userId={`uptime_${userProfile?.sub?.split(':')[1]}`} channel={channel} handleBackToList={handleBackToList} />}
 
-        {currentView === "appointments" && <Appointments handleBackToList={handleBackToList} />}
-      </div>
+          {currentView === "newChat" && <NewChat handleBackToList={handleBackToList} userId={`uptime_${userProfile?.sub?.split(':')[1]}`} handleOpenMessages={handleOpenMessages} />}
+
+          {currentView === "appointments" && <Appointments handleBackToList={handleBackToList} />}
+        </div>
+      </>}
     </div>
   );
 };

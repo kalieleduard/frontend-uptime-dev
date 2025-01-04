@@ -1,4 +1,4 @@
-import { ChannelRepository, UserRepository } from "@amityco/ts-sdk";
+import { ChannelRepository, MessageContentType, MessageRepository, UserRepository } from "@amityco/ts-sdk";
 
 export interface IChannel {
     id: string;
@@ -35,7 +35,7 @@ export const listUserChannels = (
     let channels: IChannel[] = [];
 
     ChannelRepository.getChannels(
-        { membership: 'member' },
+        { membership: 'member', limit: 20 },
         (channelRes) => {
             if (channelRes.error) return finishFetch();
             for (const channel of channelRes.data) {
@@ -75,3 +75,17 @@ export const getMembers = (displayName: string, setMembers: (members: IMember[])
         }
     );
 }
+
+export const createTextMessage = async (newMessage: string, channelId: string) => {
+    const textMessage = {
+      subChannelId: channelId,
+      dataType: MessageContentType.TEXT,
+      data: {
+        text: newMessage,
+      },
+    };
+  
+    const { data: message } = await MessageRepository.createMessage(textMessage);
+  
+    return message;
+  }
