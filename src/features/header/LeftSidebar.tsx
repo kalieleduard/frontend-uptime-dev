@@ -49,12 +49,6 @@ const LeftSidebar = (props: SidebarDemosProps) => {
         </div>
       </div>
 
-      {/*showChatBar && (
-        <div className="chat-bar">
-          <ChatMessages onClose={() => setShowChatBar(false)} />
-        </div>
-      )*/}
-
       {showCalendar && (
         <div className="calendar">
           <Calendar closeSidebar={() => handleCalendar()} />
