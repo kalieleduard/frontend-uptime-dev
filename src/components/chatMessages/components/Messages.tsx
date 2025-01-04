@@ -84,9 +84,7 @@ const Messages = ({ loadingChats, handleNewChat, handleOpenScheduling, handleOpe
                                     Consultor(a)
                                 </span> */}
                             </div>
-                            <div className="card-info__time w-1/6">
-                                <span>{timeDifference(channel.lastActivity)}</span>
-                            </div>
+                            <div className="card-info__time w-1/6">{timeDifference(channel.lastActivity)}</div>
                         </div>
                     ))
                 }
