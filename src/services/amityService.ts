@@ -4,6 +4,7 @@ export interface IChannel {
     id: string;
     displayName: string;
     lastActivity: Date;
+    hasUnreadMessage: boolean;
 }
 
 export interface IMember {
@@ -16,7 +17,7 @@ export const createChannel = async (members: IMember[], ownerId: string): Promis
         {
             displayName: `Uptime: ${ownerId} Chat with ${members.map((member) => member.displayName).join(', ')}`,
             type: 'conversation',
-            userIds: [...members.map((member) => member.userId), ownerId], 
+            userIds: [...members.map((member) => member.userId), ownerId],
         }
     );
 
@@ -24,11 +25,12 @@ export const createChannel = async (members: IMember[], ownerId: string): Promis
         id: createdChannel.data._id,
         displayName: members.map((member) => member.displayName).join(', '),
         lastActivity: new Date(createdChannel.data.lastActivity ?? ''),
+        hasUnreadMessage: false,
     };
 }
 
 export const listUserChannels = (
-    userId: string, 
+    userId: string,
     setChannels: (channels: IChannel[]) => void,
     finishFetch: () => void,
 ): void => {
@@ -38,6 +40,7 @@ export const listUserChannels = (
         { membership: 'member', limit: 20 },
         (channelRes) => {
             if (channelRes.error) return finishFetch();
+            console.log(channelRes.data)
             for (const channel of channelRes.data) {
                 ChannelRepository.Membership.getMembers(
                     { channelId: channel._id },
@@ -50,6 +53,7 @@ export const listUserChannels = (
                                 .filter((member: any) => member.userId !== userId)
                                 .map((member: any) => member.user.displayName)
                                 .join(', '),
+                            hasUnreadMessage: channel.subChannelsUnreadCount > 0,
                         });
                         setChannels(channels);
                         finishFetch();
@@ -78,14 +82,18 @@ export const getMembers = (displayName: string, setMembers: (members: IMember[])
 
 export const createTextMessage = async (newMessage: string, channelId: string) => {
     const textMessage = {
-      subChannelId: channelId,
-      dataType: MessageContentType.TEXT,
-      data: {
-        text: newMessage,
-      },
+        subChannelId: channelId,
+        dataType: MessageContentType.TEXT,
+        data: {
+            text: newMessage,
+        },
     };
-  
+
     const { data: message } = await MessageRepository.createMessage(textMessage);
-  
+
     return message;
-  }
+}
+
+export const markAllMessageAsRead = async (channelId: string) => {
+    await ChannelRepository.markAsRead(channelId);
+}

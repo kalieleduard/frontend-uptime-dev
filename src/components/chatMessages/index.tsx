@@ -61,11 +61,14 @@ const ChatMessages = () => {
 
   return (
     <div>
-      <span
-        onClick={() => setShowSidebar(!showSidebar)}
-        className="rioglyph rioglyph-chat position-relative"
-      >
-        {/* <div className="calendar-alert">1</div> */}
+      <span className="indicated-icon" onClick={() => setShowSidebar(!showSidebar)}>
+        <span className="rioglyph rioglyph-chat"></span>
+        {
+          amityChannels.some((channel) => channel.hasUnreadMessage) && 
+            <span className="badge badge-indicator badge-danger height-20 width-20 text-size-11 padding-0 margin-top-10">
+              {amityChannels.filter((channel) => channel.hasUnreadMessage).length}
+            </span>
+        }
       </span>
 
       {showSidebar && <>

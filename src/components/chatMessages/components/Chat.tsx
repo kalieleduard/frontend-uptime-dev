@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { MessageRepository } from "@amityco/ts-sdk";
-import { createTextMessage, IChannel } from "../../../services/amityService";
+import { createTextMessage, IChannel, markAllMessageAsRead } from "../../../services/amityService";
 
 interface IChatProps {
     handleBackToList: () => void;
@@ -44,6 +44,8 @@ const Chat = ({ handleBackToList, channel, userId }: IChatProps) => {
     useEffect(() => {
         if (channel) {
             subscribeToChannelMessages(channel.id);
+            markAllMessageAsRead(channel.id);
+            channel.hasUnreadMessage = false;
         }
     }, [channel]);
 
