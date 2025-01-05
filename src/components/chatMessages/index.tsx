@@ -71,18 +71,39 @@ const ChatMessages = () => {
         }
       </span>
 
-      {showSidebar && <>
+      {showSidebar && <div className="defaultProps">
         <div className="bg-chat-sidebar" onClick={() => setShowSidebar(!showSidebar)} />
         <div className="chat-sidebar">
-          {currentView === "list" && <Messages loadingChats={loadingChats} channels={amityChannels} handleNewChat={handleNewChat} handleOpenScheduling={handleOpenScheduling} handleOpenMessages={handleOpenMessages} />}
+          {currentView === "list" && 
+            <Messages 
+              loadingChats={loadingChats} 
+              channels={amityChannels} 
+              handleNewChat={handleNewChat} 
+              handleOpenScheduling={handleOpenScheduling} 
+              handleOpenMessages={handleOpenMessages} 
+            />}
 
-          {currentView === 'chat' && <Chat userId={`uptime_${userProfile?.sub?.split(':')[1]}`} channel={channel} handleBackToList={handleBackToList} />}
+          {currentView === 'chat' && 
+            <Chat 
+              userId={`uptime_${userProfile?.sub?.split(':')[1]}`} 
+              channel={channel} 
+              handleBackToList={handleBackToList} 
+            />}
 
-          {currentView === "newChat" && <NewChat handleBackToList={handleBackToList} userId={`uptime_${userProfile?.sub?.split(':')[1]}`} handleOpenMessages={handleOpenMessages} />}
+          {currentView === "newChat" && 
+            <NewChat  
+              handleBackToList={handleBackToList} 
+              userId={`uptime_${userProfile?.sub?.split(':')[1]}`} 
+              handleOpenMessages={handleOpenMessages} 
+              channels={amityChannels}
+            />}
 
-          {currentView === "appointments" && <Appointments handleBackToList={handleBackToList} />}
+          {currentView === "appointments" && 
+            <Appointments 
+              handleBackToList={handleBackToList} 
+            />}
         </div>
-      </>}
+      </div>}
     </div>
   );
 };

@@ -44,8 +44,8 @@ const Chat = ({ handleBackToList, channel, userId }: IChatProps) => {
     useEffect(() => {
         if (channel) {
             subscribeToChannelMessages(channel.id);
-            markAllMessageAsRead(channel.id);
             channel.hasUnreadMessage = false;
+            markAllMessageAsRead(channel.id);
         }
     }, [channel]);
 

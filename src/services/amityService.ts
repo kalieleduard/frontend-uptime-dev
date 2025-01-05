@@ -5,6 +5,7 @@ export interface IChannel {
     displayName: string;
     lastActivity: Date;
     hasUnreadMessage: boolean;
+    members: IMember[];
 }
 
 export interface IMember {
@@ -26,6 +27,7 @@ export const createChannel = async (members: IMember[], ownerId: string): Promis
         displayName: members.map((member) => member.displayName).join(', '),
         lastActivity: new Date(createdChannel.data.lastActivity ?? ''),
         hasUnreadMessage: false,
+        members,
     };
 }
 
@@ -54,6 +56,10 @@ export const listUserChannels = (
                                 .map((member: any) => member.user.displayName)
                                 .join(', '),
                             hasUnreadMessage: channel.subChannelsUnreadCount > 0,
+                            members: memberRes.data.map((member: any) => ({
+                                userId: member.userId,
+                                displayName: member.user.displayName,
+                            })),
                         });
                         setChannels(channels);
                         finishFetch();

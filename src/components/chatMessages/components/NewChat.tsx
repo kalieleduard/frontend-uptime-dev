@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Checkbox } from "@rio-cloud/rio-uikit";
+import { Checkbox, Spinner } from "@rio-cloud/rio-uikit";
 import { createChannel, getMembers, IChannel, IMember } from "../../../services/amityService";
 import { Loading } from "../../../utils/loading";
 
@@ -7,9 +7,10 @@ interface INewChatProps {
     handleBackToList: () => void;
     handleOpenMessages: (channel: IChannel) => void;
     userId: string;
+    channels: IChannel[];
 }
 
-const NewChat = ({ handleBackToList, handleOpenMessages, userId }: INewChatProps) => {
+const NewChat = ({ handleBackToList, handleOpenMessages, userId, channels }: INewChatProps) => {
     const [loading, setLoading] = useState<boolean>(false);
     const [searchTerm, setSearchTerm] = useState<string>('');
     const [users, setUsers] = useState<IMember[]>([]);
@@ -38,6 +39,13 @@ const NewChat = ({ handleBackToList, handleOpenMessages, userId }: INewChatProps
                             type="text"
                             placeholder="Pesquisar"
                             onChange={(e) => setSearchTerm(e.target.value)}
+                            onKeyDown={(e) => {
+                                if(e.key === 'Enter') {
+                                    setUsers([]);
+                                    setLoading(true);
+                                    getMembers(searchTerm, (members: IMember[]) => [setUsers(members), setLoading(false)])
+                                }
+                            }}
                         />
                         <button 
                             className="btn btn-action padding-0"
@@ -47,7 +55,8 @@ const NewChat = ({ handleBackToList, handleOpenMessages, userId }: INewChatProps
                                 getMembers(searchTerm, (members: IMember[]) => [setUsers(members), setLoading(false)])
                             }}
                         >
-                            <span className="rioglyph rioglyph-search text-color-primary"></span>
+                            {loading ? <Spinner /> : <span className="rioglyph rioglyph-search text-color-primary"></span>}
+                            
                         </button>
                     </label>
                 </div>
@@ -74,13 +83,15 @@ const NewChat = ({ handleBackToList, handleOpenMessages, userId }: INewChatProps
                                     </span>
                                     {/* <span className="text-color-black text-size-14">Consultor</span> */}
                                 </div>
-                                <div className="card-info__time w-1/6 flex justify-end">
+                                <div className="w-1/6 flex justify-end">
                                     <Checkbox
+                                        iconSize={10}
                                         checked={selectedUser?.userId === user.userId}
-                                        onChange={() => {
-                                            if(user.userId === selectedUser?.userId) setSelectedUser(null);
+                                        onChange={(e) => {
+                                            if(e.target.checked) setSelectedUser(null);
                                             else setSelectedUser(user);
                                         }}
+                                        
                                     />
                                 </div>
                             </div>
@@ -96,21 +107,26 @@ const NewChat = ({ handleBackToList, handleOpenMessages, userId }: INewChatProps
                 selectedUser && (
                     <div className="new-chat-footer flex justify-center gap-5">
                         <button 
-                            type="button" className="btn"
+                            type="button" className="btn text-color-primary"
                             onClick={handleBackToList}
                         >
-                            <span className="text-capitalize text-color-primary">
-                                Cancelar
-                            </span>
+                            Cancelar
                         </button>
                         <button 
                             type="button" className="btn btn-primary"
                             onClick={async () => {
+                                // Check if the channel already exists
+                                const existingChannel = channels.find((channel) => channel.members.find((member) => member.userId === selectedUser.userId));
+                                if(existingChannel) {
+                                    handleOpenMessages(existingChannel);
+                                    return;
+                                }
+
                                 const newChannel = await createChannel([selectedUser], userId);
                                 handleOpenMessages(newChannel);
                             }}
                         >
-                            <span className="text-capitalize">Criar conversa</span>
+                            Criar conversa
                         </button>
                     </div>
                 )

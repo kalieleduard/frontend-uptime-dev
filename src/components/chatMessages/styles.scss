@@ -125,7 +125,7 @@
       }
 
       .rioglyph-arrow-left {
-        font-size: 29px;
+        font-size: 29px !important;
       }
     }
 
@@ -191,7 +191,7 @@
           min-width: 280px;
           max-width: 280px;
           position: relative;
-          font-size: 14px;
+          font-size: 14px !important;
 
           &::before {
             content: "";
@@ -209,7 +209,7 @@
             position: absolute;
             right: 10px;
             bottom: 6px;
-            font-size: 10px;
+            font-size: 10px !important;
             color: rgba(167, 175, 187, 1);
           }
         }
@@ -228,13 +228,13 @@
           min-width: 280px;
           max-width: 280px;
           position: relative;
-          font-size: 14px;
+          font-size: 14px !important;
 
           span {
             position: absolute;
             right: 10px;
             bottom: 6px;
-            font-size: 10px;
+            font-size: 10px !important;
             color: rgba(167, 175, 187, 1);
           }
         }
@@ -289,4 +289,8 @@
       border-radius: 8px;
     }
   }
+}
+
+.defaultProps span {
+  font-size: medium !important;
 }
