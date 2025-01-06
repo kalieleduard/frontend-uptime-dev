@@ -6,13 +6,8 @@ import Calendar from "../../../components/calendar";
 export type SidebarDemoKey = "showSidebarLeft";
 
 const LeftSidebar = () => {
-  const [showChatBar, setShowChatBar] = useState(false);
   const [showCalendar, setShowCalendar] = useState(false);
   const [showSidebarLeft, setShowSidebarLeft] = useState(false);
-
-  const handleShowChatBar = () => {
-    setShowChatBar(!showChatBar);
-  };
 
   const handleCalendar = () => {
     setShowCalendar(!showCalendar);
@@ -28,24 +23,13 @@ const LeftSidebar = () => {
         <span className="rioglyph rioglyph-truck"></span>
 
         <div className="display-flex flex-column align-items-center icons-col__bottom">
-          <span
-            onClick={handleShowChatBar}
-            className="rioglyph rioglyph-chat position-relative"
-          >
-            <div className="calendar-alert">1</div>
-          </span>
+          <ChatMessages />
           <span
             onClick={handleCalendar}
             className="rioglyph rioglyph-calendar"
           ></span>
         </div>
       </div>
-
-      {showChatBar && (
-        <div className="chat-bar">
-          <ChatMessages />
-        </div>
-      )}
 
       {showCalendar && (
         <div className="calendar">

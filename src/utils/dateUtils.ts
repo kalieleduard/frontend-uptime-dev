@@ -121,3 +121,26 @@ export const addDays = (date: Date, days: number): Date => {
 	newDate.setDate(date.getDate() + days);
 	return newDate;
 }
+
+/**
+ * Subtracts a specified number of days from a given date.
+ *
+ * @param date - The date from which to subtract days.
+ * @param days - The number of days to subtract.
+ * @returns {Date} A new Date object with the specified number of days subtracted.
+ */
+export const timeDifference = (past: Date): string => {
+	const now = new Date();
+	const diffInMs = now.getTime() - past.getTime();
+	const diffInMinutes = Math.floor(diffInMs / (1000 * 60));
+	const diffInHours = Math.floor(diffInMs / (1000 * 60 * 60));
+	const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
+
+	if (diffInMinutes < 60) {
+		return `${diffInMinutes} min`;
+	} else if (diffInHours < 24) {
+		return `${diffInHours} h`;
+	} else {
+		return `${diffInDays} d`;
+	}
+};

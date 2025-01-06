@@ -1,30 +1,13 @@
-import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
-import { fetchScheduling } from '../../../api/fleetManager/fetchScheduling';
-import { Scheduling } from '../../../models/fleetManager/checkup';
-import { Loading } from '../../../utils/loading';
+import { Scheduling } from "../../../models/dealership/schedule";
 // import Checkbox from '@rio-cloud/rio-uikit/Checkbox';
 
-const Appointment = () => {
-    const { id } = useParams<{ id: string }>();
-    const [appointment, setAppointment] = useState<Scheduling | undefined>();
+interface IAppointmentProps {
+    appointment: Scheduling;
+    goBack: () => void;
+}
 
-    useEffect(() => {
-        const fetchAppointment = async () => {
-            try {
-                const response = await fetchScheduling(id!);
-                setAppointment(response);
-            } catch (error) {
-                console.error('Error fetching appointment:', error);
-            }
-        };
-
-        fetchAppointment();
-    }, [id]);
-
-    if (!appointment) {
-        return <Loading label='Carregando agendamento...' />;
-    }
+const Appointment = ({ appointment, goBack }: IAppointmentProps) => {
+    if (!appointment) return;
 
     return (
         <div className="scheduling-page resume-section p-10">
@@ -90,7 +73,7 @@ const Appointment = () => {
                             </p>
                         </div>
 
-                        {((appointment.asset.plans.length ?? 0) > 0) && <div className="flex gap-6 margin-bottom-20">
+                        {((appointment.asset.plans?.length ?? 0) > 0) && <div className="flex gap-6 margin-bottom-20">
                             <span className="px-2 py-1 green-tag">RIO</span>
                             <span className="px-2 py-1 green-tag">
                                 Em Garantia
@@ -134,9 +117,7 @@ const Appointment = () => {
                                         Total em serviços
                                     </div>
                                     <div className="text-color-black">
-                                        {(appointment.asset.nextCheckup?.checkup.aditionalServices ?? [])
-                                            .reduce((acc, service) => acc + service.price, 0)
-                                            .toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                                        {appointment.totalPrice}
                                     </div>
                                 </li>
                             </ul>
@@ -151,9 +132,9 @@ const Appointment = () => {
                     <div className="p-4 bg-white border">
                     <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
                         {
-                            appointment.asset.nextCheckup?.checkup.services.map((item, index) => (
+                            appointment.services.map((item, index) => (
                                 <div key={index} className='padding-bottom-10'>
-                                    <p className='text-bold'>{item.name}</p>
+                                    <p className='text-bold'>{item.title}</p>
                                     {
                                         item.items.map((subItem, subIndex) => (
                                             <p key={subIndex} className='padding-left-20'>{subItem}</p>
@@ -176,9 +157,9 @@ const Appointment = () => {
                     <div className="p-4 bg-white border">
                         <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
                         {
-                            (appointment.asset.nextCheckup?.checkup.aditionalServices ?? []).map((item, index) => (
+                            (appointment.otherServices ?? []).map((item, index) => (
                                 <div key={index}>
-                                    <p>{item.name}</p>
+                                    <p>{item}</p>
                                 </div>
                             ))
                         }
@@ -194,7 +175,7 @@ const Appointment = () => {
                         <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
                             <li className="flex justify-between">
                                 <span>
-                                    As peças serão retiradas na concessionária
+                                    {appointment.observation}
                                 </span>
                             </li>
                         </ul>
@@ -218,10 +199,10 @@ const Appointment = () => {
                         </h5>
                         <div className="p-4 bg-white border card">
                             <p className="m-0 text-size-h5">
-                                {appointment.scheduleTime.toLocaleDateString('pt-BR', { year: 'numeric', month: 'long', day: 'numeric' })}
+                                {appointment.scheduleTime.toLocaleDateString('pt-BR', { year: 'numeric', month: 'long', day: '2-digit' })}
                             </p>
                             <p className="m-0">
-                                {appointment.scheduleTime.toLocaleTimeString('pt-BR')}
+                                {appointment.scheduleTime.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
                             </p>
                         </div>
                     </div>
@@ -255,7 +236,7 @@ const Appointment = () => {
                     </p> */}
                 </div>
                 <div className="flex justify-between navigation-buttons step-4">
-                    <button className="back-btn" onClick={() => window.history.back()}>
+                    <button className="back-btn" onClick={goBack}>
                         Voltar
                     </button>
                 </div>

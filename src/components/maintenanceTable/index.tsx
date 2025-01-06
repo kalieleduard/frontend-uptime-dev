@@ -12,6 +12,7 @@ import {
   bigNumberAssetFilter,
   IAssetFilter,
 } from "../../services/fleetManager/maintenanceTableService";
+import { useNavigate } from "react-router-dom";
 
 import CheckupInfo from "./components/checkupInfo";
 import ToSchedule from "./components/toSchedule";
@@ -162,6 +163,7 @@ interface ITableCommonDemoProps {
 }
 
 const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
+  const navigate = useNavigate();
   const [searchValue, setSearchValue] = useState("");
   const [sortBy] = useState</*keyof Vehicle*/ string>("veiculo");
   const [showTableSettingsDialog, setShowTableSettingsDialog] = useState(false);
@@ -173,9 +175,9 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
   );
   const [isSidebarVisible, setSidebarVisible] = useState(false);
   const [sidebarContent, setSidebarContent] = useState<string | null>(null);
-  const [showScheduleModal, setShowScheduleModal] = useState(false);
   const [showManualModal, setShowManualModal] = useState(false);
   const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null);
+  const [showScheduleModal, setShowScheduleModal] = useState(false);
 
   const preventBreakRow = {
     whiteSpace: "nowrap",
@@ -483,9 +485,14 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                             <span className="chassi-info">{asset.chassis}</span>
                           </button>
                         ) : col === "odometro" ? (
-                          (asset.odometer ?? 0).toLocaleString("pt-BR") + " KM"
+                          <div className="text-center">
+                            {(asset.odometer ?? 0).toLocaleString("pt-BR") +
+                              " km"}
+                          </div>
                         ) : col === "horimetro" ? (
-                          (asset.hourmeter ?? 0).toLocaleString("pt-BR")
+                          <div className="text-center">
+                            {(asset.hourmeter ?? 0).toLocaleString("pt-BR")}
+                          </div>
                         ) : (
                           (asset[col as keyof Asset] as React.ReactNode)
                         )}
@@ -585,7 +592,7 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
 
                           if (col === "status") {
                             return (
-                              <div className="">
+                              <div>
                                 <span
                                   className={
                                     asset.status === "Online"
@@ -602,7 +609,10 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
 
                           if (col === "rio") {
                             return (
-                              <div className="rio" style={preventBreakRow}>
+                              <div
+                                className="rio text-center"
+                                style={preventBreakRow}
+                              >
                                 {asset?.plans?.length > 0 ? (
                                   asset.plans
                                     ?.map((plan) => plan.name)
@@ -626,7 +636,7 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
 
                           if (col === "statusGarantia") {
                             return (
-                              <div className="status-garantia">
+                              <div className="status-garantia display-grid place-items-center">
                                 <span
                                   className={
                                     asset.warrantyStatus === "Em Garantia"
@@ -642,7 +652,7 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
 
                           if (col === "volksTotal") {
                             return (
-                              <div className="volks-total">
+                              <div className="volks-total text-center">
                                 {asset.volksTotalPlan !== "" ? (
                                   asset.volksTotalPlan
                                 ) : (

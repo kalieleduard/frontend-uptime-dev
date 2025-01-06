@@ -77,7 +77,7 @@ const AppointmentSummary = ({ appointmentForm, setStep }: IAppointmentSummaryPro
                             <p className="text-color-status-resting text-size-14 m-0">
                                 Chassi - {appointmentForm?.assetsAndDrivers?.asset?.chassis}
                                 <br />
-                                Odômetro: {appointmentForm?.assetsAndDrivers?.asset?.odometer} KM | Horímetro: {appointmentForm?.assetsAndDrivers?.asset?.hourmeter}
+                                Odômetro: {appointmentForm?.assetsAndDrivers?.asset?.odometer} km | Horímetro: {appointmentForm?.assetsAndDrivers?.asset?.hourmeter}
                             </p>
                         </div>
 
@@ -106,7 +106,7 @@ const AppointmentSummary = ({ appointmentForm, setStep }: IAppointmentSummaryPro
 
                                 <li className="flex justify-between">
                                     <div className="text-color-black">
-                                        Revisão {appointmentForm?.assetsAndDrivers?.checkup?.description} ({appointmentForm?.assetsAndDrivers?.checkup?.odometer} KM)
+                                        Revisão {appointmentForm?.assetsAndDrivers?.checkup?.description} ({appointmentForm?.assetsAndDrivers?.checkup?.odometer} km)
                                     </div>
                                     <div className="text-color-black font-bold">
                                         Grátis
@@ -125,9 +125,9 @@ const AppointmentSummary = ({ appointmentForm, setStep }: IAppointmentSummaryPro
                                         Total em serviços
                                     </div>
                                     <div className="text-color-black">
-                                        {(appointmentForm?.assetsAndDrivers?.checkup?.aditionalServices ?? [])
-                                        .reduce((acc, service) => acc + service.price, 0)
-                                        .toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                                        {(appointmentForm?.assetsAndDrivers?.aditionalServices ?? [])
+                                            .reduce((acc, service) => acc + service.price, 0)
+                                            .toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
                                     </div>
                                 </li>
                             </ul>
@@ -167,7 +167,7 @@ const AppointmentSummary = ({ appointmentForm, setStep }: IAppointmentSummaryPro
                     <div className="p-4 bg-white border">
                         <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
                         {
-                            appointmentForm?.assetsAndDrivers?.checkup?.aditionalServices?.map((item, index) => (
+                            appointmentForm?.assetsAndDrivers?.aditionalServices?.map((item, index) => (
                                 <div key={index}>
                                     <p>{item.name}</p>
                                 </div>
@@ -185,7 +185,7 @@ const AppointmentSummary = ({ appointmentForm, setStep }: IAppointmentSummaryPro
                         <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
                             <li className="flex justify-between">
                                 <span>
-                                    As peças serão retiradas na concessionária
+                                    {appointmentForm?.assetsAndDrivers?.obs}
                                 </span>
                             </li>
                         </ul>
@@ -212,7 +212,7 @@ const AppointmentSummary = ({ appointmentForm, setStep }: IAppointmentSummaryPro
                                 {appointmentForm?.dateAndConsultant?.scheduleDate?.toLocaleDateString('pt-BR', { year: 'numeric', month: 'long', day: 'numeric' })}
                             </p>
                             <p className="m-0">
-                                {appointmentForm?.dateAndConsultant?.scheduleDate?.toLocaleTimeString('pt-BR')}
+                                {appointmentForm?.dateAndConsultant?.scheduleDate?.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
                             </p>
                         </div>
                     </div>
@@ -249,7 +249,7 @@ const AppointmentSummary = ({ appointmentForm, setStep }: IAppointmentSummaryPro
                         Voltar
                     </button>
                     <button 
-                        className="px-4 py-2 btn btn-primary" 
+                        className={`px-4 py-2 btn btn-primary ${loading ? 'btn-loading disabled' : ''}`} 
                         disabled={!acceptedTerms || loading}
                         onClick={async () => {
                             setLoading(true);

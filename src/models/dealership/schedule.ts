@@ -4,6 +4,7 @@ import { Dealership } from "./dealership";
 import { Driver } from "./driver";
 
 export interface Scheduling {
+	id: string;
 	type: SchedulingType;
 	description: string;
 	shortDescription: string;
@@ -13,6 +14,7 @@ export interface Scheduling {
 	services: CheckupService[];
 	otherServices?: string[];
 	observation: string;
+	comments: string;
 	consultant: string;
 	dealership: Dealership;
 	totalPrice: string;
