@@ -80,7 +80,7 @@ const Messages = ({ loadingChats, handleNewChat, handleOpenScheduling, handleOpe
                                 <div className="text-color-black text-size-18 text-medium">
                                     {channel.displayName.split('__')[0]}
                                 </div>
-                                <div className="text-color-gray font-size-12">
+                                <div className="text-color-gray font-size-12 truncate">
                                     {channel.displayName.split('__')[1]}
                                     {/* Consultor(a) */}
                                 </div>

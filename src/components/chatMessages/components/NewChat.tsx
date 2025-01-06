@@ -81,7 +81,7 @@ const NewChat = ({ handleBackToList, handleOpenMessages, userId, channels }: INe
                                     <div className="text-color-black text-size-18">
                                         {user.displayName.split('__')[0]}
                                     </div>
-                                    <div className="text-color-gray text-size-14">
+                                    <div className="text-color-gray text-size-14 truncate">
                                         {user.displayName.split('__')[1]}
                                         {/* Consultor */}
                                     </div>
