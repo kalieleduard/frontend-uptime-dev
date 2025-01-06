@@ -1,7 +1,7 @@
 import Checkbox from "@rio-cloud/rio-uikit/Checkbox";
 import Notification from '@rio-cloud/rio-uikit/Notification';
 import { IAppointmentForm } from "..";
-import { makeAnAppointment } from "../../../../api/fleetManager/appointments";
+import { makeAnAppointment, updateAnAppointment } from "../../../../api/fleetManager/appointments";
 import { useState } from "react";
 import { useSelector } from "react-redux";
 import { getUserProfile } from "../../../../configuration/login/loginSlice";
@@ -9,9 +9,10 @@ import { getUserProfile } from "../../../../configuration/login/loginSlice";
 interface IAppointmentSummaryProps {
     appointmentForm?: IAppointmentForm;
     setStep: (step: number) => void;
+    schedulingId: string | null;
 }
 
-const AppointmentSummary = ({ appointmentForm, setStep }: IAppointmentSummaryProps) => {
+const AppointmentSummary = ({ appointmentForm, setStep, schedulingId }: IAppointmentSummaryProps) => {
     const userProfile = useSelector(getUserProfile);
     
     const [loading, setLoading] = useState(false);
@@ -253,7 +254,11 @@ const AppointmentSummary = ({ appointmentForm, setStep }: IAppointmentSummaryPro
                         disabled={!acceptedTerms || loading}
                         onClick={async () => {
                             setLoading(true);
-                            const success = await makeAnAppointment(appointmentForm!, userProfile);
+                            const success = 
+                                schedulingId ?
+                                    await updateAnAppointment(appointmentForm!, userProfile, schedulingId) :
+                                    await makeAnAppointment(appointmentForm!, userProfile);
+
                             if (success) window.location.href = '/fleet-manager';
                             else {
                                 setLoading(false);

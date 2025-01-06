@@ -34,10 +34,10 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
     const [loading, setLoading] = useState<boolean>(false);
 
     const [addressForm, setAddressForm] = useState<Record<'address' | 'neighborhood' | 'state' | 'city', string>>({
-        address: '',
-        neighborhood: '',
-        state: '',
-        city: '',
+        address: dealership?.address ?? '',
+        neighborhood: dealership?.neighborhood ?? '',
+        state: dealership?.state ?? '',
+        city: dealership?.city ?? '',
     });
 
 

@@ -65,7 +65,7 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, form, setAppointmentFo
 
     const formIsValid = (): boolean => {
         return !!(
-            form?.asset && form?.asset.licensePlate && form?.asset.hourmeter && form?.asset.odometer && form?.asset.name && form?.asset.model &&
+            form?.asset && form?.asset.licensePlate && form?.asset.hourmeter && form?.asset.odometer && form?.asset.model &&
             form?.driver && form?.driver.email && form?.driver.license && form?.driver.name && form?.driver.phone &&
             form?.checkup && (form?.schedulingTypes && form?.schedulingTypes.length > 0)
 
@@ -76,6 +76,29 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, form, setAppointmentFo
         const driverId = userProfile?.sub?.split(':')[1];
         return drivers.some(driver => driver.id === driverId);
     }
+
+    const aditionalServices = [
+        {
+            id: 'fluid-analysis',
+            name: 'Análise de fluído (Predic)',
+            price: 50
+        },
+        {
+            id: 'filter-cleaning',
+            name: 'Limpeza de filtro (Limpar Auto)',
+            price: 10
+        },
+        {
+            id: 'break-cleaning',
+            name: 'Limpeza de freios (Limpar Auto)',
+            price: 60
+        },
+        {
+            id: 'oxi-sanitization',
+            name: 'Oxisanitização (Motran)',
+            price: 10
+        },
+    ]
 
     return (
         <>
@@ -453,7 +476,7 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, form, setAppointmentFo
                         <div className="add-services">
                             <Multiselect
                                 placeholder="Selecionar serviços"
-                                options={(form?.checkup?.aditionalServices ?? [])
+                                options={aditionalServices
                                     .map((service) => ({
                                         id: service.id,
                                         label: service.name,
@@ -464,7 +487,7 @@ const AssetsAndDriversForm = ({ setStep, assets, drivers, form, setAppointmentFo
                                 onChange={(response: any) => {
                                     setAppointmentForm({
                                         ...form,
-                                        aditionalServices: (form?.checkup?.aditionalServices ?? [])
+                                        aditionalServices: aditionalServices
                                             .filter((aditionalService) => response.includes(aditionalService.id))
                                     })
                                 }}
