@@ -29,9 +29,9 @@ const ChatMessages = () => {
     const init = async () => {
       setLoadingChats(true);
       const userId = `uptime_${userProfile?.sub?.split(':')[1]}`;
-      console.log(userProfile);
+      
       await Client.login(
-        { userId, displayName: (userProfile?.name ?? userProfile?.givenName) ?? userProfile?.email },
+        { userId, displayName: (userProfile?.name ?? userProfile?.givenName) ?? userProfile?.email?.split('@')[0] },
         sessionHandler,
       );
 
