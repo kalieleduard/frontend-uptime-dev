@@ -31,7 +31,7 @@ const ChatMessages = () => {
       const userId = `uptime_${userProfile?.sub?.split(':')[1]}`;
 
       await Client.login(
-        { userId, displayName: userProfile?.name },
+        { userId, displayName: (userProfile?.name ?? userProfile?.givenName) ?? userProfile?.email },
         sessionHandler,
       );
 

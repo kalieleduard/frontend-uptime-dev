@@ -42,7 +42,7 @@ export const listUserChannels = (
         { membership: 'member', limit: 20 },
         (channelRes) => {
             if (channelRes.error) return finishFetch();
-            console.log(channelRes.data)
+            if (channelRes.data.length === 0) return finishFetch();
             for (const channel of channelRes.data) {
                 ChannelRepository.Membership.getMembers(
                     { channelId: channel._id },
