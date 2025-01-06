@@ -16,9 +16,9 @@ import { useNavigate } from "react-router-dom";
 
 import CheckupInfo from "./components/checkupInfo";
 import ToSchedule from "./components/toSchedule";
-
 import "./styles.scss";
 import ToScheduleDialog from "./dialogs/toScheduleDialog";
+import { fetchAlerts } from "../../api/fleetManager/fetchAlerts";
 
 const disabledColumns = ["vin"];
 
@@ -178,6 +178,8 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
   const [showManualModal, setShowManualModal] = useState(false);
   const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null);
   const [showScheduleModal, setShowScheduleModal] = useState(false);
+  const [data, setData] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   const preventBreakRow = {
     whiteSpace: "nowrap",
@@ -368,6 +370,35 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
         scrollableTable.removeEventListener("mouseleave", onMouseUpOrLeave);
       };
     }
+  }, []);
+
+  useEffect(() => {
+    const today = new Date();
+    const startAt = new Date(today.setHours(0, 0, 0, 0)).toISOString();
+    const endAt = new Date(today.setHours(23, 59, 59, 999)).toISOString();
+
+    const bodyData = {
+      pageSize: 50,
+      page: 0,
+      assetIds: assets?.map((asset) => asset.id),
+      tagIds: [],
+      lampFilter: [],
+      startAt: startAt,
+      endAt: endAt,
+      search: "",
+      zone: "UTC-3",
+    };
+
+    fetchAlerts(bodyData)
+      .then((response) => {
+        setData(response?.data);
+        setLoading(false);
+        console.log("AlertsData", response);
+      })
+      .catch((error) => {
+        console.error("Error fetching data:", error);
+        setLoading(false);
+      });
   }, []);
 
   return (
