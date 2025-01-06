@@ -77,12 +77,13 @@ const Messages = ({ loadingChats, handleNewChat, handleOpenScheduling, handleOpe
                                 {channel.hasUnreadMessage && <span className="card-info__alert" />}
                             </div>
                             <div className="flex flex-column w-4/6 card-info__name">
-                                <span className="text-color-black text-size-18 text-medium">
-                                    {channel.displayName}
-                                </span>
-                                {/* <span className="text-color-black text-size-14 text-medium">
-                                    Consultor(a)
-                                </span> */}
+                                <div className="text-color-black text-size-18 text-medium">
+                                    {channel.displayName.split('__')[0]}
+                                </div>
+                                <div className="text-color-gray font-size-12">
+                                    {channel.displayName.split('__')[1]}
+                                    {/* Consultor(a) */}
+                                </div>
                             </div>
                             <div className="card-info__time w-1/6">{timeDifference(channel.lastActivity)}</div>
                         </div>
