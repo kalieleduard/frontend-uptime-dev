@@ -477,9 +477,9 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                             <span className="chassi-info">{asset.chassis}</span>
                           </button>
                         ) : col === "odometro" ? (
-                          <div className="text-center">{(asset.odometer ?? 0).toLocaleString("pt-BR") + " km"}</div>
+                          <div className="text-center">{asset.odometer ? asset.odometer.toLocaleString("pt-BR") + " km" : "-"}</div>
                         ) : col === "horimetro" ? (
-                          <div className="text-center">{(asset.hourmeter ?? 0).toLocaleString("pt-BR")}</div>
+                          <div className="text-center">{asset.hourmeter ? asset.hourmeter.toLocaleString("pt-BR") : "-"}</div>
                         ) : (
                           (asset[col as keyof Asset] as React.ReactNode)
                         )}

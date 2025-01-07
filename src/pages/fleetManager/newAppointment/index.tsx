@@ -106,6 +106,7 @@ export const NewAppointments = () => {
                       dealership={appointmentForm?.dealership}
                       setStep={setStep}
                       form={appointmentForm?.dateAndConsultant}
+                      isReschedule={!!appointmentId}
                       setAppointmentForm={
                         (dateAndConsultantForm: IDateAndConsultantForm) =>
                           setAppointmentForm({ ...appointmentForm, dateAndConsultant: dateAndConsultantForm })

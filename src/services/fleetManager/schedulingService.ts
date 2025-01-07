@@ -33,7 +33,7 @@ export const createAppointmentFormFromScheduling = (scheduling: Scheduling, driv
             geoLocation: scheduling.dealership.geoLocation,
         },
         dateAndConsultant: {
-            scheduleDate: scheduling.scheduleTime,
+            scheduleDate: undefined,
             consultant: undefined,
         }
     };
