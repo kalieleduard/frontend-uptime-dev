@@ -215,9 +215,10 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
   };
 
   const handleItemClick = (type: string, assetId: string) => {
-    const vehicle = data.find((item) => item.vehicleId === assetId);
-    setVehicleAlert(vehicle);
-    console.log("VehicleAlert", vehicle);
+    const vehicleAlerts = data.filter((alert) => alert.vehicleId === assetId); // Filtrar todos os alertas do veículo
+    setVehicleAlert({ vehicleId: assetId, alerts: vehicleAlerts }); // Armazenar no estado
+
+    console.log("VehicleAlert", vehicleAlerts);
 
     if (isSidebarVisible) {
       if (type === "warning-vehicle" && sidebarContent !== "warning-vehicle") {
