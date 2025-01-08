@@ -264,6 +264,7 @@ const AppointmentSummary = ({ appointmentForm, setStep, schedulingId }: IAppoint
 
                             if (success) {
                                 setSuccessDialogOpen(true);
+                                setLoading(false);
                             } else {
                                 setLoading(false);
                                 Notification.error('Erro ao agendar a revisão');
