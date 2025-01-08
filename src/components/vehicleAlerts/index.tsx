@@ -181,10 +181,10 @@ const VehicleAlerts = ({ vehicleData, closeSidebar }: IIVehicleAlertsProps) => {
                     ></span>
                     <div>
                       <div className="text-color-black text-medium text-size-14 line-height-125rel margin-bottom-0">
-                        {alert.fmiDescription || "Descrição não disponível"}
+                        {alert.sourceAddress || "Descrição não disponível"}
                       </div>
                       <p className="margin-bottom-0 margin-top-0">
-                        {alert.description || "Não disponível"}
+                        {alert.fmiDescription || "Não disponível"}
                       </p>
                       <p className="margin-bottom-0 margin-top-0">
                         {alert.date || "Não disponível"}
