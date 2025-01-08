@@ -54,6 +54,12 @@ const AssetTreeSidebar = (props: IAssetsTreeProps) => {
   const handleSelectAsset = ({ items, groups }: any) => {
     props.setAssetIds(items);
     props.setGroupIds(groups);
+
+    if(groups.length > 0) {
+      props.setAssetIds(
+        assets.filter(asset => groups.some((group: any) => asset.groupIds.includes(group))).map(asset => asset.id)
+      );
+    }
   };
 
   const handleExpandAssetGroups = (newExpandedAssetGroups: string[]) =>

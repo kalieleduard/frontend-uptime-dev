@@ -26,9 +26,9 @@ export const makeAnAppointment = async (appointmentData: IAppointmentForm, userP
                     "vehicle": {
                         "assetId": appointmentData.assetsAndDrivers?.asset?.id,
                         "chassis": appointmentData.assetsAndDrivers?.asset?.chassis,
-                        "plate": appointmentData.assetsAndDrivers?.asset?.licensePlate,
+                        "plate": appointmentData.assetsAndDrivers?.asset?.licensePlate ?? '-',
                         "name": appointmentData.assetsAndDrivers?.asset?.name,
-                        "vehicleModel": appointmentData.assetsAndDrivers?.asset?.model,
+                        "vehicleModel": appointmentData.assetsAndDrivers?.asset?.model ?? '-',
                         "vehicleYear": appointmentData.assetsAndDrivers?.asset?.year,
                         "hourMeter": appointmentData.assetsAndDrivers?.asset?.odometer,
                         "odometer": appointmentData.assetsAndDrivers?.asset?.odometer,
@@ -49,7 +49,7 @@ export const makeAnAppointment = async (appointmentData: IAppointmentForm, userP
                         "id": "103",
                         "name": "Reparo dos cintos"
                     },
-                    "otherServices": (appointmentData.assetsAndDrivers?.checkup?.aditionalServices ?? [])
+                    "otherServices": (appointmentData.assetsAndDrivers?.aditionalServices ?? [])
                         .map(service => ({
                             id: service.id,
                             name: service.name,

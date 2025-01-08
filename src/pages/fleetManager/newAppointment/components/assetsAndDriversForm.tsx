@@ -74,10 +74,8 @@ const AssetsAndDriversForm = ({
   const formIsValid = (): boolean => {
     return !!(
       form?.asset &&
-      form?.asset.licensePlate &&
       form?.asset.hourmeter &&
       form?.asset.odometer &&
-      form?.asset.model &&
       form?.driver &&
       form?.driver.email &&
       form?.driver.license &&
@@ -162,64 +160,37 @@ const AssetsAndDriversForm = ({
           <div className="flex justify-between w-full gap-6 mt-5">
             <div className="form-group form-group-lg w-1/3">
               <label htmlFor="placa">Placa do veículo</label>
-              <Select
-                placeholder="Informe a placa do veículo"
-                options={assets
-                  .filter((asset: Asset) => asset.licensePlate)
-                  .map((asset: Asset) => ({
-                    id: asset.id,
-                    label: asset.licensePlate,
-                  }))}
-                value={form?.asset ? [form?.asset.id] : []}
-                useFilter
-                noItemMessage="Nenhum veículo encontrado"
-                onChange={(e) => chooseAsset(e?.id ?? "", assets)}
-                inputAddon="rioglyph rioglyph-search"
-              />
-            </div>
-
-            <div className="form-group form-group-lg w-1/3">
-              <label htmlFor="placa">Modelo do veículo</label>
-              <div className="input-group">
-                <input
+              <input
                   id="placa"
                   className="form-control"
                   type="text"
+                  value={form?.asset?.licensePlate}
+                  disabled
+                />
+            </div>
+
+            <div className="form-group form-group-lg w-1/3">
+              <label htmlFor="model">Modelo do veículo</label>
+              <div className="input-group">
+                <input
+                  id="model"
+                  className="form-control"
+                  type="text"
                   value={form?.asset?.model}
-                  onChange={(e) =>
-                    setAppointmentForm({
-                      ...form,
-                      asset: form?.asset
-                        ? {
-                            ...form?.asset,
-                            model: e.target.value,
-                          }
-                        : undefined,
-                    })
-                  }
+                  disabled
                 />
               </div>
             </div>
 
             <div className="form-group form-group-lg w-1/3">
-              <label htmlFor="placa">Ano do veículo</label>
+              <label htmlFor="year">Ano do veículo</label>
               <div className="input-group">
                 <input
-                  id="placa"
+                  id="year"
                   className="form-control"
                   type="text"
                   value={form?.asset?.year}
-                  onChange={(e) =>
-                    setAppointmentForm({
-                      ...form,
-                      asset: form?.asset
-                        ? {
-                            ...form?.asset,
-                            year: Number(e.target.value),
-                          }
-                        : undefined,
-                    })
-                  }
+                  disabled
                 />
               </div>
             </div>

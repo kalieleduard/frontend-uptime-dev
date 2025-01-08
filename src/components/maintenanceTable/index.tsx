@@ -495,7 +495,7 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                 .filter(
                   (item: Asset) =>
                     searchValue === "" ||
-                    item.model.toLowerCase().includes(searchValue.toLowerCase())
+                    item.name.toLowerCase().includes(searchValue.toLowerCase())
                 )
                 .map((asset: Asset, assetIndex: number) => (
                   <tr key={assetIndex}>
@@ -589,7 +589,7 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                 .filter(
                   (item: Asset) =>
                     searchValue === "" ||
-                    item.model.toLowerCase().includes(searchValue.toLowerCase())
+                    item.name.toLowerCase().includes(searchValue.toLowerCase())
                 )
                 .map((asset: Asset, assetIndex: number) => (
                   <tr key={assetIndex}>
