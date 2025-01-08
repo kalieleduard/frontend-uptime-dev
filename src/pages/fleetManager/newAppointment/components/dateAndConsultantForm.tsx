@@ -15,9 +15,10 @@ export interface IDateAndConsultantFormProps {
     setStep: (step: number) => void;
     form?: IDateAndConsultantForm;
     setAppointmentForm: (form: IDateAndConsultantForm) => void;
+    isReschedule?: boolean;
 }
 
-const DateAndConsultantForm = ({dealership, setStep, form, setAppointmentForm}: IDateAndConsultantFormProps) => {
+const DateAndConsultantForm = ({dealership, setStep, form, setAppointmentForm, isReschedule}: IDateAndConsultantFormProps) => {
     const [consultantloading, setConsultantLoading] = useState<boolean>(false);
     const [consultants, setConsultants] = useState<DealershipConsultant[]>([]);
     const [date, setDate] = useState<Date | undefined>();
@@ -33,6 +34,7 @@ const DateAndConsultantForm = ({dealership, setStep, form, setAppointmentForm}: 
                 { id: null, name: "Sem preferência", scheduleDates: [] as Date[] },
                 ...consultants
             ]);
+            setDate(form?.scheduleDate ?? addDays(new Date(), 1));
             setConsultantLoading(false);
         }
 
@@ -41,7 +43,7 @@ const DateAndConsultantForm = ({dealership, setStep, form, setAppointmentForm}: 
                 .map((date, index) => ({ date: addDays(firstWeekDay, index), weekDay: date.split(' ')[0], day: date.split(' ')[1] }))
         );
 
-        if(form?.scheduleDate) fetchData();
+        fetchData();
     }, [])
     
     const previousWeek = () => {
@@ -217,24 +219,30 @@ const DateAndConsultantForm = ({dealership, setStep, form, setAppointmentForm}: 
                 )}
             </div>
             <div className="page-info flex justify-between padding-15">
-                <span className="text-color-status-resting font-size-14">
-                    Passo <strong className="text-color-danger">3</strong> de 4
-                </span>
+                {!isReschedule ? 
+                    <span className="text-color-status-resting font-size-14">
+                        Passo <strong className="text-color-danger">3</strong> de 4
+                    </span> : 
+                    <span />
+                }
                 <span className="text-color-status-resting font-size-14">
                     Agendamento
                 </span>
             </div>
             <div className="flex justify-between navigation-buttons step-1">
-                <button onClick={() => setStep(2)}>
-                    <span className="rioglyph rioglyph-arrow-left text-size-16"></span>{" "}
-                    Voltar
-                </button>
+                {!isReschedule ? 
+                    <button onClick={() => setStep(2)}>
+                        <span className="rioglyph rioglyph-arrow-left text-size-16"></span>{" "}
+                        Voltar
+                    </button> :
+                    <span />
+                }
                 <button
                     onClick={() => setStep(4)}
                     className="px-4 py-2 btn btn-primary"
                     disabled={!form?.scheduleDate}
                 >
-                    Finalizar agendamento
+                    Finalizar {isReschedule ? 'reagendamento' : 'agendamento'}
                 </button>
             </div>
         </>

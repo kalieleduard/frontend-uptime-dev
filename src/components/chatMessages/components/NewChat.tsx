@@ -78,10 +78,13 @@ const NewChat = ({ handleBackToList, handleOpenMessages, userId, channels }: INe
                                     <img src="assets/images/profile.png" alt="" className="rounded-full" />
                                 </div>
                                 <div className="flex flex-column w-4/6 card-info__name">
-                                    <span className="text-color-black text-size-18">
-                                        {user.displayName}
-                                    </span>
-                                    {/* <span className="text-color-black text-size-14">Consultor</span> */}
+                                    <div className="text-color-black text-size-18">
+                                        {user.displayName.split('__')[0]}
+                                    </div>
+                                    <div className="text-color-gray text-size-14 truncate">
+                                        {user.displayName.split('__')[1]}
+                                        {/* Consultor */}
+                                    </div>
                                 </div>
                                 <div className="w-1/6 flex justify-end">
                                     <Checkbox

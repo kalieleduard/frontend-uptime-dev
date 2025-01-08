@@ -16,7 +16,7 @@ export interface IMember {
 export const createChannel = async (members: IMember[], ownerId: string): Promise<IChannel> => {
     const createdChannel = await ChannelRepository.createChannel(
         {
-            displayName: `Uptime: ${ownerId} Chat with ${members.map((member) => member.displayName).join(', ')}`,
+            displayName: `Uptime: ${ownerId} Chat with ${members.map((member) => member.displayName.split('__')[0]).join(', ')}`,
             type: 'conversation',
             userIds: [...members.map((member) => member.userId), ownerId],
         }
@@ -42,7 +42,7 @@ export const listUserChannels = (
         { membership: 'member', limit: 20 },
         (channelRes) => {
             if (channelRes.error) return finishFetch();
-            console.log(channelRes.data)
+            if (channelRes.data.length === 0) return finishFetch();
             for (const channel of channelRes.data) {
                 ChannelRepository.Membership.getMembers(
                     { channelId: channel._id },

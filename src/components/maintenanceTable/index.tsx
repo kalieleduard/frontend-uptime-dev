@@ -532,12 +532,15 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                           </button>
                         ) : col === "odometro" ? (
                           <div className="text-center">
-                            {(asset.odometer ?? 0).toLocaleString("pt-BR") +
-                              " km"}
+                            {asset.odometer
+                              ? asset.odometer.toLocaleString("pt-BR") + " km"
+                              : "-"}
                           </div>
                         ) : col === "horimetro" ? (
                           <div className="text-center">
-                            {(asset.hourmeter ?? 0).toLocaleString("pt-BR")}
+                            {asset.hourmeter
+                              ? asset.hourmeter.toLocaleString("pt-BR")
+                              : "-"}
                           </div>
                         ) : (
                           (asset[col as keyof Asset] as React.ReactNode)

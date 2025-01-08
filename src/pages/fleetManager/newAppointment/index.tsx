@@ -28,6 +28,7 @@ export const NewAppointments = () => {
 
   const [step, setStep] = useState(1);
   const [appointmentForm, setAppointmentForm] = useState<IAppointmentForm>();
+  const [appointmentId, setAppointmentId] = useState<string | null>(null);
 
   const [assets, setAssets] = useState<Asset[]>([]);
   const [drivers, setDrivers] = useState<Driver[]>([]);
@@ -50,8 +51,9 @@ export const NewAppointments = () => {
       if (schedulingId) {
         const appointment = await fetchScheduling(schedulingId);
         if(appointment) {
-          setAppointmentForm(createAppointmentFormFromScheduling(appointment));
+          setAppointmentForm(createAppointmentFormFromScheduling(appointment, drivers));
           setStep(3);
+          setAppointmentId(schedulingId);
         }
       }
 
@@ -104,6 +106,7 @@ export const NewAppointments = () => {
                       dealership={appointmentForm?.dealership}
                       setStep={setStep}
                       form={appointmentForm?.dateAndConsultant}
+                      isReschedule={!!appointmentId}
                       setAppointmentForm={
                         (dateAndConsultantForm: IDateAndConsultantForm) =>
                           setAppointmentForm({ ...appointmentForm, dateAndConsultant: dateAndConsultantForm })
@@ -115,6 +118,7 @@ export const NewAppointments = () => {
                     <AppointmentSummary
                       appointmentForm={appointmentForm}
                       setStep={setStep}
+                      schedulingId={appointmentId}
                     />
                   )}
                 </div>

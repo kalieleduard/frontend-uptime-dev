@@ -77,7 +77,7 @@ const AssetsAndDriversForm = ({
       form?.asset.licensePlate &&
       form?.asset.hourmeter &&
       form?.asset.odometer &&
-      form?.asset.name &&
+      form?.asset.model &&
       form?.driver &&
       form?.driver.email &&
       form?.driver.license &&
@@ -93,6 +93,29 @@ const AssetsAndDriversForm = ({
     const driverId = userProfile?.sub?.split(":")[1];
     return drivers.some((driver) => driver.id === driverId);
   };
+
+  const aditionalServices = [
+    {
+      id: "fluid-analysis",
+      name: "Análise de fluído (Predic)",
+      price: 50,
+    },
+    {
+      id: "filter-cleaning",
+      name: "Limpeza de filtro (Limpar Auto)",
+      price: 10,
+    },
+    {
+      id: "break-cleaning",
+      name: "Limpeza de freios (Limpar Auto)",
+      price: 60,
+    },
+    {
+      id: "oxi-sanitization",
+      name: "Oxisanitização (Motran)",
+      price: 10,
+    },
+  ];
 
   return (
     <>
@@ -508,21 +531,18 @@ const AssetsAndDriversForm = ({
             <div className="add-services">
               <Multiselect
                 placeholder="Selecionar serviços"
-                options={(form?.checkup?.aditionalServices ?? []).map(
-                  (service) => ({
-                    id: service.id,
-                    label: service.name,
-                    price: service.price,
-                  })
-                )}
+                options={aditionalServices.map((service) => ({
+                  id: service.id,
+                  label: service.name,
+                  price: service.price,
+                }))}
                 className="select-icon"
                 onChange={(response: any) => {
                   setAppointmentForm({
                     ...form,
-                    aditionalServices: (
-                      form?.checkup?.aditionalServices ?? []
-                    ).filter((aditionalService) =>
-                      response.includes(aditionalService.id)
+                    aditionalServices: aditionalServices.filter(
+                      (aditionalService) =>
+                        response.includes(aditionalService.id)
                     ),
                   });
                 }}
@@ -532,10 +552,7 @@ const AssetsAndDriversForm = ({
               <div className="services-cost">
                 <span className="font-bold text-size-14 padding-left-5 padding-right-5 margin-left-10 total-value__value">
                   {(form?.aditionalServices ?? [])
-                    .reduce((acc, service) => {
-                      console.log(acc, service.price);
-                      return acc + service.price;
-                    }, 0)
+                    .reduce((acc, service) => acc + service.price, 0)
                     .toLocaleString("pt-BR", {
                       style: "currency",
                       currency: "BRL",

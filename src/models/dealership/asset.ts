@@ -10,9 +10,15 @@ export interface Asset {
     odometer: number;
     hourmeter: number;
     tags: string[];
-    plans?: AssetPlan[];
+    plans: AssetPlan[];
     volksTotalPlan?: string;
+    madeCheckups: ScheduleCheckup[];
     nextCheckup?: ScheduleCheckup;
+    nextCheckups: ScheduleCheckup[];
+    model: string;
+    year: number;
+
+
 }
 
 export interface AssetPlan {

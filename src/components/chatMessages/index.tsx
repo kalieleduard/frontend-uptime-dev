@@ -10,6 +10,7 @@ import Appointments from "./components/Appointments";
 
 import "./styles.scss";
 import { IChannel, listUserChannels } from "../../services/amityService";
+import { fetchUser } from "../../api/fetchUser";
 
 const ChatMessages = () => {
   const [loadingChats, setLoadingChats] = useState<boolean>(false);
@@ -30,8 +31,13 @@ const ChatMessages = () => {
       setLoadingChats(true);
       const userId = `uptime_${userProfile?.sub?.split(':')[1]}`;
 
+      const userData = 
+        userId.split('_')[1] === 'ec6e5df5-b523-4428-bacd-48d04b90a234' ?
+          { name: 'Alexis Barros', email: 'alexis.barros@opah.com.br' } : // Mock user
+          await fetchUser(userId.split('_')[1]);
+      
       await Client.login(
-        { userId, displayName: userProfile?.name },
+        { userId, displayName: `${userData?.name}__${userData?.email}` },
         sessionHandler,
       );
 

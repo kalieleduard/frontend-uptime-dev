@@ -2,7 +2,10 @@ export interface Dealership {
     id: string;
     name: string;
     address: string;
+    neighborhood?: string;
     distance?: number;
+    city?: string;
+    state?: string;
     geoLocation: {
         lat: number;
         lng: number;
