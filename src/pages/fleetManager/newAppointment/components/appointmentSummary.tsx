@@ -5,6 +5,7 @@ import { makeAnAppointment, updateAnAppointment } from "../../../../api/fleetMan
 import { useState } from "react";
 import { useSelector } from "react-redux";
 import { getUserProfile } from "../../../../configuration/login/loginSlice";
+import SuccessDialog from "./successDialog";
 
 interface IAppointmentSummaryProps {
     appointmentForm?: IAppointmentForm;
@@ -17,6 +18,8 @@ const AppointmentSummary = ({ appointmentForm, setStep, schedulingId }: IAppoint
     
     const [loading, setLoading] = useState(false);
     const [acceptedTerms, setAcceptedTerms] = useState(false);
+
+    const [successDialogOpen, setSuccessDialogOpen] = useState(true);
 
     return (
         <div className="scheduling-page resume-section p-10">
@@ -270,6 +273,12 @@ const AppointmentSummary = ({ appointmentForm, setStep, schedulingId }: IAppoint
                     </button>
                 </div>
             </div>
+
+            <SuccessDialog 
+                open={successDialogOpen}
+                onClose={() => setSuccessDialogOpen(false)}
+                appointmentForm={appointmentForm}
+            />
         </div>
     )
 }
