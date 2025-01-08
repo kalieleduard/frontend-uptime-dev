@@ -108,7 +108,7 @@ const VehicleAlerts = ({ vehicleData, closeSidebar }: IIVehicleAlertsProps) => {
             >
               {activeTab === "tab1" && (
                 <>
-                  <h2 className="text-lg font-semibold mb-2">Manutenção</h2>
+                  <h2 className="text-lg font-semibold mb-2">Componentes</h2>
                   <p>Sem alertas no momento</p>
                 </>
               )}

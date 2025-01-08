@@ -209,6 +209,7 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
     const vehicle = data.find((item) => item.vehicleId === assetId);
     setVehicleAlert(vehicle);
     console.log("VehicleAlert", vehicle);
+    console.log("VehicleAlert", vehicle);
 
     if (isSidebarVisible) {
       if (type === "warning-vehicle" && sidebarContent !== "warning-vehicle") {
