@@ -1,11 +1,12 @@
 import "./styles.scss";
-import { SetStateAction, useState } from "react";
+import { SetStateAction, useEffect, useState } from "react";
 
 interface IIVehicleAlertsProps {
+  vehicleData: any;
   closeSidebar: () => void;
 }
 
-const VehicleAlerts = ({ closeSidebar }: IIVehicleAlertsProps) => {
+const VehicleAlerts = ({ vehicleData, closeSidebar }: IIVehicleAlertsProps) => {
   const [activeTab, setActiveTab] = useState("tab1");
   const [expandedView, setExpandedView] = useState(false);
 
@@ -21,6 +22,25 @@ const VehicleAlerts = ({ closeSidebar }: IIVehicleAlertsProps) => {
   const handleBackClick = () => {
     setExpandedView(false);
   };
+
+  const getActiveAlertData = () => {
+    if (!vehicleData || !vehicleData.alerts) return null;
+    return vehicleData.alerts.find((alert: any) => alert.type === activeTab);
+  };
+
+  const activeAlert = getActiveAlertData();
+
+  useEffect(() => {
+    if (vehicleData?.category === "brake") {
+      setActiveTab("tab2");
+    } else if (vehicleData?.category === "fluid") {
+      setActiveTab("tab3");
+    } else if (vehicleData?.category === "battery") {
+      setActiveTab("tab4");
+    } else {
+      setActiveTab("tab1");
+    }
+  }, [vehicleData]);
 
   return (
     <div className="right-sidebar">
@@ -54,7 +74,11 @@ const VehicleAlerts = ({ closeSidebar }: IIVehicleAlertsProps) => {
               onClick={() => handleTabClick("tab2")}
             >
               <i className="rioglyph rioglyph-brake"></i>
-              <span className="tab-alert-warning"></span>
+              {vehicleData?.category === "brake" ? (
+                <>
+                  <span className="tab-alert-warning"></span>
+                </>
+              ) : null}
             </button>
             <button
               className={`p-4 w-1/4 ${
@@ -71,7 +95,6 @@ const VehicleAlerts = ({ closeSidebar }: IIVehicleAlertsProps) => {
               onClick={() => handleTabClick("tab4")}
             >
               <i className="rioglyph rioglyph-battery-level-full"></i>
-              <span className="tab-alert-warning"></span>
             </button>
           </div>
         )}
@@ -85,69 +108,54 @@ const VehicleAlerts = ({ closeSidebar }: IIVehicleAlertsProps) => {
             >
               {activeTab === "tab1" && (
                 <>
-                  <h2 className="text-lg font-semibold mb-2">Manutenção</h2>
-                  <div className="callout callout-secondary">
-                    <div className="text-color-black text-medium text-size-14 line-height-125rel margin-bottom-0">
-                      Alerta de Componente
-                    </div>
-                    <p className="margin-bottom-0 margin-top-0">
-                      Sensor de Pressão do Óleo Lubrificante
-                    </p>
-                    <p className="margin-bottom-0 margin-top-0">
-                      12/10/2024 14:33
-                    </p>
-                  </div>
+                  <h2 className="text-lg font-semibold mb-2">Componentes</h2>
+                  <p>Sem alertas no momento</p>
                 </>
               )}
 
-              {activeTab === "tab2" && (
+              {activeTab === "tab2" && vehicleData?.category === "brake" ? (
                 <>
                   <h2 className="text-lg font-semibold mb-2">Freios</h2>
-                  <div className="callout callout-secondary">
-                    <div className="text-color-black text-medium text-size-14 line-height-125rel margin-bottom-0">
-                      Alerta de freio
+                  <div className="callout callout-secondary flex items-center gap-6 padding-left-15">
+                    <span
+                      className="rioglyph rioglyph-warning-sign text-color-secondary text-size-20"
+                      aria-hidden="true"
+                    ></span>
+                    <div>
+                      <div className="text-color-black text-medium text-size-14 line-height-125rel margin-bottom-0">
+                        {vehicleData?.spnDescription ||
+                          "Descrição não disponível"}
+                      </div>
+                      <p className="margin-bottom-0 margin-top-0">
+                        {vehicleData?.fmiDescription ||
+                          "Sem detalhes disponíveis"}
+                      </p>
+                      <p className="margin-bottom-0 margin-top-0">
+                        {vehicleData?.date || "Data não informada"}
+                      </p>
                     </div>
-                    <p className="margin-bottom-0 margin-top-0">
-                      Sensor 2 de pressão do freio acima do limite máximo
-                    </p>
-                    <p className="margin-bottom-0 margin-top-0">
-                      09/10/2024 15:53
-                    </p>
                   </div>
                 </>
+              ) : (
+                activeTab === "tab2" && (
+                  <>
+                    <h2 className="text-lg font-semibold mb-2">Freios</h2>
+                    <p>Sem alertas no momento</p>
+                  </>
+                )
               )}
 
               {activeTab === "tab3" && (
                 <>
                   <h2 className="text-lg font-semibold mb-2">Fluído</h2>
-                  <div className="callout callout-secondary">
-                    <div className="text-color-black text-medium text-size-14 line-height-125rel margin-bottom-0">
-                      Alerta de fluído
-                    </div>
-                    <p className="margin-bottom-0 margin-top-0">
-                      Sensor de Pressão do Óleo Lubrificante
-                    </p>
-                    <p className="margin-bottom-0 margin-top-0">
-                      12/10/2024 14:33
-                    </p>
-                  </div>
+                  <p>Sem alertas no momento</p>
                 </>
               )}
 
               {activeTab === "tab4" && (
                 <>
                   <h2 className="text-lg font-semibold mb-2">Bateria</h2>
-                  <div className="callout callout-secondary">
-                    <div className="text-color-black text-medium text-size-14 line-height-125rel margin-bottom-0">
-                      Alerta de bateria
-                    </div>
-                    <p className="margin-bottom-0 margin-top-0">
-                      Tensão da Bateria: Sinal Acima do Limite
-                    </p>
-                    <p className="margin-bottom-0 margin-top-0">
-                      08/10/2024 10:15
-                    </p>
-                  </div>
+                  <p>Sem alertas no momento</p>
                 </>
               )}
             </div>
@@ -215,6 +223,44 @@ const VehicleAlerts = ({ closeSidebar }: IIVehicleAlertsProps) => {
                   </div>
                   <div className="flex flex-col alert-detail">
                     <div className="flex alert-item">
+                      <span>
+                        {vehicleData?.spn}/{vehicleData?.fmi} -{" "}
+                        {vehicleData?.spnDescription}
+                      </span>
+                    </div>
+                    <div className="flex justify-between alert-item">
+                      <span>Data e hora:</span>
+                      <span>{vehicleData?.date}</span>
+                    </div>
+                    <div className="flex justify-between alert-item">
+                      <span>Descrição:</span>
+                      <span>{vehicleData?.description}</span>
+                    </div>
+                    <div className="flex justify-between alert-item">
+                      <span>SPN:</span>
+                      <span>{vehicleData?.spn}</span>
+                    </div>
+                    <div className="flex justify-between alert-item">
+                      <span>FMI:</span>
+                      <span>{vehicleData?.fmi}</span>
+                    </div>
+                    <div className="flex justify-between alert-item">
+                      <span>Status do alerta:</span>
+                      <span>{vehicleData?.lampStatus || "Não informado"}</span>
+                    </div>
+                    <div className="flex justify-between alert-item">
+                      <span>Odômetro:</span>
+                      <span>{vehicleData?.km || "Não disponível"} km</span>
+                    </div>
+                    <div className="flex justify-between alert-item">
+                      <span>SA:</span>
+                      <span>
+                        {vehicleData?.sourceAddress || "Não informado"}
+                      </span>
+                    </div>
+                  </div>
+                  {/* <div className="flex flex-col alert-detail">
+                    <div className="flex alert-item">
                       <span>Sensor 2 de pressão de freio</span>
                     </div>
                     <div className="flex justify-between alert-item">
@@ -247,7 +293,7 @@ const VehicleAlerts = ({ closeSidebar }: IIVehicleAlertsProps) => {
                       <span>SA:</span>
                       <span>ABS - MÓDULO DO SISTEMA DE FREIO</span>
                     </div>
-                  </div>
+                  </div> */}
                 </div>
               )}
 

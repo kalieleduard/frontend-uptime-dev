@@ -7,12 +7,17 @@ import { AppContext } from "../../../layout/AppContext";
 import AppHeader from "../../../features/header/AppHeader";
 import LeftSidebar from "./LeftSidebar";
 
-interface ISubnavitationHeaderProps { children: ReactNode }
+interface ISubnavitationHeaderProps {
+  children: ReactNode;
+}
 
 const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
   const navItems = [
     { key: "dealership/maintenance-control", value: "Controle de manutenções" },
-    { key: "dealership/maintenance-monitoring", value: "Acompanhamento da manutenção" },
+    {
+      key: "dealership/maintenance-monitoring",
+      value: "Acompanhamento da manutenção",
+    },
     { key: "dealership/my-appointments", value: "Meus agendamentos" },
   ];
 
@@ -22,12 +27,10 @@ const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
       navigation={
         <ApplicationLayoutBodyNavigation>
           <SubNavigation
-            navItems={navItems
-              .map((item) => ({
-                key: item.key,
-                route: <NavLink to={`/${item.key}`}>{item.value}</NavLink>,
-              }))
-            }
+            navItems={navItems.map((item) => ({
+              key: item.key,
+              route: <NavLink to={`/${item.key}`}>{item.value}</NavLink>,
+            }))}
           />
         </ApplicationLayoutBodyNavigation>
       }
@@ -37,7 +40,9 @@ const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
   );
 };
 
-interface IHeaderProps { children: ReactNode }
+interface IHeaderProps {
+  children: ReactNode;
+}
 
 const Page = ({ children }: IHeaderProps) => {
   const sidebarRef = useRef<HTMLDivElement>(null);
@@ -48,7 +53,7 @@ const Page = ({ children }: IHeaderProps) => {
         <ApplicationLayout.Header>
           <AppHeader />
         </ApplicationLayout.Header>
-        <LeftSidebar/>
+        <LeftSidebar />
         <ApplicationLayout.Sidebar className="right" ref={sidebarRef} />
         <SubNavigationHeader>{children}</SubNavigationHeader>
       </ApplicationLayout>

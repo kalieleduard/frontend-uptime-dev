@@ -9,7 +9,9 @@ phases:
       nodejs: 20
   pre_build:
     commands:
-      - npm install -f
+      - npm config delete proxy
+      - npm config delete https-proxy
+      - npm ci
   build:
     commands:
       - echo Node Version

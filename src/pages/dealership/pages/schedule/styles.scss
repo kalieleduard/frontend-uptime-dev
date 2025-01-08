@@ -1,0 +1,179 @@
+.schedule-consultant {
+  .schedule-consultant {
+    margin: -30px;
+    padding: 30px 30px 200px 30px;
+
+    &__header {
+      h2 {
+        font-size: 24px;
+      }
+    }
+
+    .form-group {
+      label {
+        color: #344054 !important;
+        font-size: 14px !important;
+        font-weight: 500 !important;
+      }
+
+      .asterisk-color {
+        color: #7f56d9;
+      }
+    }
+
+    .question-icon {
+      color: #98a2b3;
+      border: 1px solid #98a2b3;
+      border-radius: 100%;
+      font-size: 12px;
+      padding: 1px;
+      margin-left: 5px;
+    }
+
+    .calendar-col {
+      padding: 30px;
+      h3 {
+        text-align: center;
+        font-size: 16px;
+        color: #000000;
+        text-transform: uppercase;
+      }
+
+      .calendar-row {
+        background-color: #e5ebf0;
+        height: 145px;
+        display: flex;
+        flex-direction: column;
+        padding-top: 25px;
+        border-bottom: 1px solid #d0d8de;
+
+        &__month {
+          margin: 0 auto;
+          width: 30%;
+
+          @media (max-width: 1366px) {
+            width: 45%;
+          }
+        }
+
+        &__days {
+          width: 75%;
+          margin: 10px auto;
+
+          @media (max-width: 1366px) {
+            width: 92%;
+          }
+
+          .day-card {
+            background-color: #fff !important;
+            border-radius: 100%;
+            width: 40px;
+            min-height: 40px;
+            color: #697a8b !important;
+          }
+
+          .active-date {
+            .day-card {
+              background-color: #329da6 !important;
+              color: #fff !important;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  .fixed-footer {
+    box-shadow: 0 -2px 8px #00000014;
+    background-color: #ffffff;
+    margin: 0 0 0 -30px;
+    position: fixed;
+    bottom: 0;
+    width: 98%;
+    z-index: 20;
+
+    .page-info {
+      border: 1px solid #e4e7ec;
+      margin: 0 0 30px;
+      box-shadow: 0 -2px 8px #00000014;
+      padding: 15px 30px;
+    }
+
+    .step-1 {
+      padding-bottom: 30px;
+      padding-left: 30px;
+      padding-right: 30px;
+    }
+  }
+
+  .select-date-row {
+    h5 {
+      color: #697a8b;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 20px;
+    }
+
+    .hour-slots {
+      gap: 24px;
+      max-height: 680px;
+      overflow: scroll;
+      .hour-row {
+        .hour-slot {
+          color: #333333;
+          font-size: 14px;
+          font-weight: 600;
+        }
+        .hour-select {
+          border: 1px dotted #d0d8de;
+          color: #697a8b;
+          font-size: 14px;
+          font-weight: 400;
+          border-radius: 8px;
+          height: 42px;
+          width: 100%;
+          align-items: center;
+          display: flex;
+          padding-left: 8px;
+          cursor: pointer;
+        }
+
+        &.active {
+          .hour-select {
+            background-color: #329da6;
+            border: 1px solid #329da6;
+            color: #ffffff;
+          }
+        }
+      }
+    }
+  }
+
+  .dropdown-menu {
+    background-color: #ecfdf3;
+    li {
+      a {
+        &::before {
+          display: none;
+        }
+        span:first-child {
+          color: #067647;
+          font-size: 14px;
+          position: relative;
+          padding-left: 20px;
+
+          &::before {
+            content: "";
+            background-image: url(../../../../../public/assets/images/check-select-icon.svg);
+            width: 16px;
+            height: 16px;
+            display: block;
+            background-size: cover;
+            position: absolute;
+            left: 0;
+          }
+        }
+      }
+    }
+  }
+}

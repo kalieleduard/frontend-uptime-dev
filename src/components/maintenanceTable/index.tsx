@@ -16,8 +16,9 @@ import { useNavigate } from "react-router-dom";
 
 import CheckupInfo from "./components/checkupInfo";
 import ToSchedule from "./components/toSchedule";
-
 import "./styles.scss";
+import ToScheduleDialog from "./dialogs/toScheduleDialog";
+import { fetchAlerts } from "../../api/fleetManager/fetchAlerts";
 
 const disabledColumns = ["vin"];
 
@@ -161,6 +162,15 @@ interface ITableCommonDemoProps {
   assetFilter: IAssetFilter;
 }
 
+interface Alert {
+  id: string;
+  message: string;
+}
+
+interface FetchAlertsResponse {
+  data: Alert[];
+}
+
 const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
   const navigate = useNavigate();
   const [searchValue, setSearchValue] = useState("");
@@ -175,6 +185,12 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
   const [isSidebarVisible, setSidebarVisible] = useState(false);
   const [sidebarContent, setSidebarContent] = useState<string | null>(null);
   const [showManualModal, setShowManualModal] = useState(false);
+  const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null);
+  const [showScheduleModal, setShowScheduleModal] = useState(false);
+  const [data, setData] = useState<any[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [vehicleAlert, setVehicleAlert] = useState<any>(null);
+  const [asset, setAsset] = useState<Asset | null>(null);
 
   const preventBreakRow = {
     whiteSpace: "nowrap",
@@ -182,7 +198,6 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
     // textOverflow: "ellipsis",
   };
 
-  const [asset, setAsset] = useState<Asset | null>(null);
   const chooseAsset = (assetId: string) => {
     setAsset(assets.find((asset) => asset.id === assetId) || null);
   };
@@ -200,6 +215,10 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
   };
 
   const handleItemClick = (type: string, assetId: string) => {
+    const vehicle = data.find((item) => item.vehicleId === assetId);
+    setVehicleAlert(vehicle);
+    console.log("VehicleAlert", vehicle);
+
     if (isSidebarVisible) {
       if (type === "warning-vehicle" && sidebarContent !== "warning-vehicle") {
         showSidebar("warning-vehicle");
@@ -218,7 +237,7 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
       }
     } else {
       if (type === "warning-vehicle") {
-        showSidebar("warning-vehicle");
+        showSidebar("warning-vehicle", assetId);
       } else if (type === "revisoes-periodicas") {
         showSidebar("revisoes-periodicas", assetId);
       } else if (type === "acoes-oficina") {
@@ -227,10 +246,16 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
     }
   };
 
+  const handleShowScheduleModal = (assetId: string) => {
+    setSelectedAssetId(assetId);
+    setShowScheduleModal(true);
+  };
+
   const renderSidebarContent = (assetId: string) => {
     if (sidebarContent === "warning-vehicle") {
       return (
         <VehicleAlerts
+          vehicleData={vehicleAlert}
           closeSidebar={() => handleItemClick("warning-vehicle", assetId)}
         />
       );
@@ -339,7 +364,7 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
         if (!isDragging) return;
         e.preventDefault();
         const x = e.pageX - (scrollableTable as HTMLElement).offsetLeft;
-        const walk = (x - startX) * 2; // Adjust speed
+        const walk = (x - startX) * 2;
         scrollableTable.scrollLeft = scrollLeft - walk;
       };
 
@@ -361,6 +386,40 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
       };
     }
   }, []);
+
+  const isAlert = (assetId: string) => {
+    if (!assetId && !data.length) return false;
+    const filteredData = data?.filter((alert) => alert?.vehicleId === assetId);
+    return filteredData?.length > 0 ? true : false;
+  };
+
+  useEffect(() => {
+    const today = new Date();
+    const startAt = new Date(today.setHours(0, 0, 0, 0)).toISOString();
+    const endAt = new Date(today.setHours(23, 59, 59, 999)).toISOString();
+
+    const bodyData = {
+      pageSize: 50,
+      page: 0,
+      assetIds: assets?.map((asset) => asset.id),
+      tagIds: [],
+      lampFilter: [],
+      startAt: startAt,
+      endAt: endAt,
+      search: "",
+      zone: "UTC-3",
+    };
+
+    fetchAlerts(bodyData)
+      .then((response: any) => {
+        setData(response.data);
+        setLoading(false);
+        console.log("AlertsData", response);
+      })
+      .catch((error) => {
+        console.error("Error fetching data:", error);
+      });
+  }, [assets]);
 
   return (
     <div id="TableCommonDemo">
@@ -434,7 +493,7 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                 .filter(
                   (item: Asset) =>
                     searchValue === "" ||
-                    item.model.toLowerCase().includes(searchValue.toLowerCase())
+                    item.name.toLowerCase().includes(searchValue.toLowerCase())
                 )
                 .map((asset: Asset, assetIndex: number) => (
                   <tr key={assetIndex}>
@@ -453,20 +512,23 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                         ) : col === "veiculo" ? (
                           asset.name || asset.model ? (
                             <div className="warning-vehicle">
-                              {asset.name ?? asset.model}
-                              {/* TODO: Alerta do veículo */}
-                              {/* <button
-                              type="button"
-                              className="btn btn-secondary btn-action text-size-h6"
-                              onClick={() =>
-                              handleItemClick("warning-vehicle", asset.id)
-                              }
-                            >
-                              <span
-                              className="rioglyph rioglyph-warning-sign"
-                              aria-hidden="true"
-                              ></span>
-                            </button> */}
+                              <span className="vehicle-name" title={asset.name}>
+                                {asset.name ?? asset.model}
+                              </span>
+                              {isAlert(asset.id) ? (
+                                <button
+                                  type="button"
+                                  className="btn btn-secondary btn-action text-size-h6"
+                                  onClick={() =>
+                                    handleItemClick("warning-vehicle", asset.id)
+                                  }
+                                >
+                                  <span
+                                    className="rioglyph rioglyph-warning-sign"
+                                    aria-hidden="true"
+                                  ></span>
+                                </button>
+                              ) : null}
                             </div>
                           ) : null
                         ) : col === "chassi" ? (
@@ -477,9 +539,17 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                             <span className="chassi-info">{asset.chassis}</span>
                           </button>
                         ) : col === "odometro" ? (
-                          <div className="text-center">{asset.odometer ? asset.odometer.toLocaleString("pt-BR") + " km" : "-"}</div>
+                          <div className="text-center">
+                            {asset.odometer
+                              ? asset.odometer.toLocaleString("pt-BR") + " km"
+                              : "-"}
+                          </div>
                         ) : col === "horimetro" ? (
-                          <div className="text-center">{asset.hourmeter ? asset.hourmeter.toLocaleString("pt-BR") : "-"}</div>
+                          <div className="text-center">
+                            {asset.hourmeter
+                              ? asset.hourmeter.toLocaleString("pt-BR")
+                              : "-"}
+                          </div>
                         ) : (
                           (asset[col as keyof Asset] as React.ReactNode)
                         )}
@@ -517,7 +587,7 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                 .filter(
                   (item: Asset) =>
                     searchValue === "" ||
-                    item.model.toLowerCase().includes(searchValue.toLowerCase())
+                    item.name.toLowerCase().includes(searchValue.toLowerCase())
                 )
                 .map((asset: Asset, assetIndex: number) => (
                   <tr key={assetIndex}>
@@ -596,7 +666,10 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
 
                           if (col === "rio") {
                             return (
-                              <div className="rio text-center" style={preventBreakRow}>
+                              <div
+                                className="rio text-center"
+                                style={preventBreakRow}
+                              >
                                 {asset?.plans?.length > 0 ? (
                                   asset.plans
                                     ?.map((plan) => plan.name)
@@ -713,7 +786,8 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                                       onClick={
                                         asset.nextCheckup.status ===
                                         "Disponível para agendar"
-                                          ? () => navigate(`/fleet-manager/new-appointment?asset=${asset.id}`)
+                                          ? () =>
+                                              handleShowScheduleModal(asset.id)
                                           : undefined
                                       }
                                     >
@@ -779,6 +853,16 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
             </div>
           </div>
         </div>
+      )}
+      {showScheduleModal && selectedAssetId && (
+        <ToScheduleDialog
+          asset={assets.find((asset) => asset.id === selectedAssetId) ?? null}
+          isOpen={true}
+          onClose={() => {
+            setShowScheduleModal(false);
+            setSelectedAssetId(null);
+          }}
+        />
       )}
     </div>
   );
