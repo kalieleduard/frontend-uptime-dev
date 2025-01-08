@@ -9,8 +9,6 @@ phases:
       nodejs: 20
   pre_build:
     commands:
-      - npm config get proxy
-	  - npm config get https-proxy
       - npm install -f
   build:
     commands:
