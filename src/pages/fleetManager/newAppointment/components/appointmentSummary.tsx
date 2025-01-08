@@ -5,7 +5,7 @@ import { makeAnAppointment, updateAnAppointment } from "../../../../api/fleetMan
 import { useState } from "react";
 import { useSelector } from "react-redux";
 import { getUserProfile } from "../../../../configuration/login/loginSlice";
-import SuccessDialog from "./successDialog";
+import SuccessDialog from "../dialogs/successDialog";
 
 interface IAppointmentSummaryProps {
     appointmentForm?: IAppointmentForm;
@@ -19,7 +19,7 @@ const AppointmentSummary = ({ appointmentForm, setStep, schedulingId }: IAppoint
     const [loading, setLoading] = useState(false);
     const [acceptedTerms, setAcceptedTerms] = useState(false);
 
-    const [successDialogOpen, setSuccessDialogOpen] = useState(true);
+    const [successDialogOpen, setSuccessDialogOpen] = useState(false);
 
     return (
         <div className="scheduling-page resume-section p-10">
@@ -262,8 +262,9 @@ const AppointmentSummary = ({ appointmentForm, setStep, schedulingId }: IAppoint
                                     await updateAnAppointment(appointmentForm!, userProfile, schedulingId) :
                                     await makeAnAppointment(appointmentForm!, userProfile);
 
-                            if (success) window.location.href = '/fleet-manager';
-                            else {
+                            if (success) {
+                                setSuccessDialogOpen(true);
+                            } else {
                                 setLoading(false);
                                 Notification.error('Erro ao agendar a revisão');
                             }
@@ -274,11 +275,7 @@ const AppointmentSummary = ({ appointmentForm, setStep, schedulingId }: IAppoint
                 </div>
             </div>
 
-            <SuccessDialog 
-                open={successDialogOpen}
-                onClose={() => setSuccessDialogOpen(false)}
-                appointmentForm={appointmentForm}
-            />
+            <SuccessDialog  open={successDialogOpen} appointmentForm={appointmentForm} />
         </div>
     )
 }
