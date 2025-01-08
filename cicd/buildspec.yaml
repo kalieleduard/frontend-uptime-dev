@@ -10,7 +10,7 @@ phases:
   pre_build:
     commands:
       - npm config delete proxy
-	  - npm config delete https-proxy
+      - npm config delete https-proxy
       - npm ci
   build:
     commands:
