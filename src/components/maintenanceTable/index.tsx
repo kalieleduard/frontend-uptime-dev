@@ -178,8 +178,10 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
   const [showManualModal, setShowManualModal] = useState(false);
   const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null);
   const [showScheduleModal, setShowScheduleModal] = useState(false);
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState<any[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [vehicleAlert, setVehicleAlert] = useState<any>(null);
+  const [asset, setAsset] = useState<Asset | null>(null);
 
   const preventBreakRow = {
     whiteSpace: "nowrap",
@@ -187,7 +189,6 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
     // textOverflow: "ellipsis",
   };
 
-  const [asset, setAsset] = useState<Asset | null>(null);
   const chooseAsset = (assetId: string) => {
     setAsset(assets.find((asset) => asset.id === assetId) || null);
   };
@@ -205,6 +206,10 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
   };
 
   const handleItemClick = (type: string, assetId: string) => {
+    const vehicle = data.find((item) => item.vehicleId === assetId);
+    setVehicleAlert(vehicle);
+    console.log("VehicleAlert", vehicle);
+
     if (isSidebarVisible) {
       if (type === "warning-vehicle" && sidebarContent !== "warning-vehicle") {
         showSidebar("warning-vehicle");
@@ -223,7 +228,7 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
       }
     } else {
       if (type === "warning-vehicle") {
-        showSidebar("warning-vehicle");
+        showSidebar("warning-vehicle", assetId);
       } else if (type === "revisoes-periodicas") {
         showSidebar("revisoes-periodicas", assetId);
       } else if (type === "acoes-oficina") {
@@ -241,6 +246,7 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
     if (sidebarContent === "warning-vehicle") {
       return (
         <VehicleAlerts
+          vehicleData={vehicleAlert}
           closeSidebar={() => handleItemClick("warning-vehicle", assetId)}
         />
       );
@@ -372,6 +378,12 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
     }
   }, []);
 
+  const isAlert = (assetId: string) => {
+    if (!assetId && !data.length) return false;
+    const filteredData = data?.filter((alert) => alert?.vehicleId === assetId);
+    return filteredData?.length > 0 ? true : false;
+  };
+
   useEffect(() => {
     const today = new Date();
     const startAt = new Date(today.setHours(0, 0, 0, 0)).toISOString();
@@ -492,20 +504,23 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                         ) : col === "veiculo" ? (
                           asset.name || asset.model ? (
                             <div className="warning-vehicle">
-                              {asset.name ?? asset.model}
-                              {/* TODO: Alerta do veículo */}
-                              {/* <button
-                              type="button"
-                              className="btn btn-secondary btn-action text-size-h6"
-                              onClick={() =>
-                              handleItemClick("warning-vehicle", asset.id)
-                              }
-                            >
-                              <span
-                              className="rioglyph rioglyph-warning-sign"
-                              aria-hidden="true"
-                              ></span>
-                            </button> */}
+                              <span className="vehicle-name" title={asset.name}>
+                                {asset.name ?? asset.model}
+                              </span>
+                              {isAlert(asset.id) ? (
+                                <button
+                                  type="button"
+                                  className="btn btn-secondary btn-action text-size-h6"
+                                  onClick={() =>
+                                    handleItemClick("warning-vehicle", asset.id)
+                                  }
+                                >
+                                  <span
+                                    className="rioglyph rioglyph-warning-sign"
+                                    aria-hidden="true"
+                                  ></span>
+                                </button>
+                              ) : null}
                             </div>
                           ) : null
                         ) : col === "chassi" ? (
