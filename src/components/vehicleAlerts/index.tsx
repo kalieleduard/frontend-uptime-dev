@@ -154,9 +154,9 @@ const VehicleAlerts = ({ vehicleData, closeSidebar }: IIVehicleAlertsProps) => {
           </div>
         )}
 
-        <div className="p-4">
+        <div className="alertsTabs">
           {!expandedView ? (
-            <div className="alert-tabs__content">
+            <div className="alert-tabs__content p-4">
               <h2 className="text-lg font-semibold mb-2">
                 {activeTab === "tab1"
                   ? "Componentes"
