@@ -9,7 +9,7 @@ phases:
       nodejs: 20
   pre_build:
     commands:
-      - npm config set maxsockets 1
+      - npm cache clear --force
       - npm install -f
   build:
     commands:
