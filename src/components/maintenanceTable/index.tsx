@@ -165,12 +165,10 @@ interface ITableCommonDemoProps {
 interface Alert {
   id: string;
   message: string;
-  // Add other properties as needed
 }
 
 interface FetchAlertsResponse {
   data: Alert[];
-  // Add other properties if the response contains more fields
 }
 
 const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
