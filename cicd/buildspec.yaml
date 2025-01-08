@@ -9,7 +9,7 @@ phases:
       nodejs: 20
   pre_build:
     commands:
-      - npm cache clear --force
+      - npm config set registry http://registry.npmjs.org/
       - npm install -f
   build:
     commands:
