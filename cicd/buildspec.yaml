@@ -9,7 +9,7 @@ phases:
       nodejs: 20
   pre_build:
     commands:
-      - npm install -f
+      - npm ci
   build:
     commands:
       - echo Node Version
