@@ -162,6 +162,17 @@ interface ITableCommonDemoProps {
   assetFilter: IAssetFilter;
 }
 
+interface Alert {
+  id: string;
+  message: string;
+  // Add other properties as needed
+}
+
+interface FetchAlertsResponse {
+  data: Alert[];
+  // Add other properties if the response contains more fields
+}
+
 const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
   const navigate = useNavigate();
   const [searchValue, setSearchValue] = useState("");
@@ -208,7 +219,6 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
   const handleItemClick = (type: string, assetId: string) => {
     const vehicle = data.find((item) => item.vehicleId === assetId);
     setVehicleAlert(vehicle);
-    console.log("VehicleAlert", vehicle);
     console.log("VehicleAlert", vehicle);
 
     if (isSidebarVisible) {
@@ -403,16 +413,15 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
     };
 
     fetchAlerts(bodyData)
-      .then((response) => {
-        setData(response?.data);
+      .then((response: any) => {
+        setData(response.data);
         setLoading(false);
         console.log("AlertsData", response);
       })
       .catch((error) => {
         console.error("Error fetching data:", error);
-        setLoading(false);
       });
-  }, []);
+  }, [assets]);
 
   return (
     <div id="TableCommonDemo">
