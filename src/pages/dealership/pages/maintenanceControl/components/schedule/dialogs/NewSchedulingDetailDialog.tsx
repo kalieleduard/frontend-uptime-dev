@@ -224,20 +224,6 @@ const NewSchedulingDetailDialog = ({
                 </div>
               </div>
             </div>
-
-            <div className="warning-row">
-              <h5 className="text-color-status-resting">Atenção!</h5>
-              <p className="text-color-warning text-size-18 font-semibold">
-                Os itens de cobertura do seu plano de contrato de manutenção
-                estão sujeitas a análise técnica de garantia, podendo a garantia
-                ser indeferida por violação e ou mau uso.
-              </p>
-              <p className="padding-top-20">
-                <Checkbox indeterminate checked>
-                  Estou ciente sobre as regras da garantia
-                </Checkbox>
-              </p>
-            </div>
           </div>
         ))}
     </>
