@@ -13,9 +13,10 @@ enum ExternalCalendar {
 interface ISuccessDialogProps {
     open: boolean;
     appointmentForm: IAppointmentForm | undefined,
+    routeWhenClose?: string;
 }
 
-const SuccessDialog = ({ open, appointmentForm }: ISuccessDialogProps) => {
+const SuccessDialog = ({ open, appointmentForm, routeWhenClose }: ISuccessDialogProps) => {
     const userProfile = useSelector(getUserProfile);
     const [user, setUser] = useState<IUserProfile>();
 
@@ -154,7 +155,7 @@ const SuccessDialog = ({ open, appointmentForm }: ISuccessDialogProps) => {
                 </div>
             }
             footer={
-                <button type="button" className='btn btn-primary btn-link' onClick={() => window.location.href = '/fleet-manager'}>
+                <button type="button" className='btn btn-primary btn-link' onClick={() => window.location.href = routeWhenClose ?? '/fleet-manager'}>
                     Fechar
                 </button>
             }

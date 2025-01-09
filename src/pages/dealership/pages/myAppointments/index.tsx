@@ -3,7 +3,7 @@ import Appointmens from "./components/appointments";
 
 import './styles.scss';
 
-const MyAppointmensContainer = () => {
+const MyAppointmens = () => {
 	return (
 		<div className="mySchedule">
 			<Page>
@@ -15,4 +15,4 @@ const MyAppointmensContainer = () => {
 	)
 }
 
-export default MyAppointmensContainer;
+export default MyAppointmens;

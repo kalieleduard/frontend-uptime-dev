@@ -8,7 +8,7 @@ import { Scheduling } from "../../../../models/dealership/schedule";
 import { fetchConsultantSchedule } from "../../../../api/dealership/fetchConsultantSchedule";
 import BigNumbers from "./components/bigNumbers";
 
-const MaintenanceControlContainer = () => {
+const MaintenanceControl = () => {
 	const [currentDate, setCurrentDate] = useState(new Date());
 	const [scheduleSidebar, setScheduleSidebar] = useState(true);
 	const [consultantMonthSchedule, setConsultantMonthSchedule] = useState<Scheduling[]>([]);
@@ -61,4 +61,4 @@ const MaintenanceControlContainer = () => {
 	);
 }
 
-export default MaintenanceControlContainer;
+export default MaintenanceControl;

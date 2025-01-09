@@ -5,7 +5,7 @@ export const fetchScheduleList = async (): Promise<MainSchedule[]> => {
   const apiService = new ApiService();
   try {
     const response = await apiService.get<MainSchedule[]>(
-      `/schedules/checkups/schedules-by-account`
+      `/schedules/checkups/schedules-by-user`
     );
     if (response.status === 200) {
       return response.data;

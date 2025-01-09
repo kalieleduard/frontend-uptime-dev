@@ -22,10 +22,10 @@ const Appointmens = () => {
             setAppointmens(appointments);
             setLoading(false);
         }
-        
+
         fetchAppointmens();
     }, []);
-    
+
     const fetchAppointmens = async () => {
         setLoading(true);
         const appointments = await fetchAllConsultantSchedule();
@@ -67,6 +67,16 @@ const Appointmens = () => {
                     </div>
 
                     {
+                        appointmens.length === 0 && (
+                            <div className="flex justify-center padding-top-10">
+                                <span className="text-color-gray">
+                                    Não existem agendamentos realizados.
+                                </span>
+                            </div>
+                        )
+                    }
+
+                    {
                         appointmens
                             .sort((a, b) => (
                                 sortType === 'asc'
@@ -74,10 +84,10 @@ const Appointmens = () => {
                                     : b.scheduleTime.getTime() - a.scheduleTime.getTime()
                             ))
                             .map((appointment) => (
-                                <AppointmentCard 
-                                    key={appointment.asset.id} 
-                                    appointment={appointment} 
-                                    chooseScheduling={(schedulingChoosed) => setScheduling(schedulingChoosed)} 
+                                <AppointmentCard
+                                    key={appointment.asset.id}
+                                    appointment={appointment}
+                                    chooseScheduling={(schedulingChoosed) => setScheduling(schedulingChoosed)}
                                     fetchAppointmens={fetchAppointmens}
                                 />
                             ))
