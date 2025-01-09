@@ -51,8 +51,8 @@ const SuccessDialog = ({ open, appointmentForm, routeWhenClose }: ISuccessDialog
             
             switch (externalCalendar) {
                 case ExternalCalendar.Outlook:
-                    startDate = new Date(scheduleStartDate.getTime()).toISOString().split('.')[0];
-                    endDate = new Date(scheduleEndDate.getTime()).toISOString().split('.')[0];
+                    startDate = new Date(scheduleStartDate.getTime() - 3 * 60 * 60 * 1000).toISOString().split('.')[0];
+                    endDate = new Date(scheduleEndDate.getTime() - 3 * 60 * 60 * 1000).toISOString().split('.')[0];
                     url = `https://outlook.office.com/calendar/0/deeplink/compose?subject=${title}&location=${location}&startdt=${startDate}&enddt=${endDate}&body=${description}`;
                     break;
 
