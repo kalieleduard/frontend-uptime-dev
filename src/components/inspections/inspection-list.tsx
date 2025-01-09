@@ -67,7 +67,7 @@ export default ({
               </div>
               <div className="flex-basis-90pct">
                 <div className="text-size-14 text-medium">
-                  Ação de oficina - {inspection.model}
+                  Campanhas de campo - {inspection.model}
                 </div>
                 <div className="text-color-dark">{inspection.action}</div>
               </div>

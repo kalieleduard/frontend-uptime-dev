@@ -85,7 +85,7 @@ const AppointmentResume = () => {
               <div className="car-workshop">
                 <ul className="flex flex-column gap-5 m-0">
                   <li className="flex justify-between">
-                    <div className="text-color-black">Ação de oficina</div>
+                    <div className="text-color-black">Campanhas de campo</div>
                     <div className="text-color-black font-bold">Grátis</div>
                   </li>
 

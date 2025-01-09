@@ -161,12 +161,12 @@ const AssetsAndDriversForm = ({
             <div className="form-group form-group-lg w-1/3">
               <label htmlFor="placa">Placa do veículo</label>
               <input
-                  id="placa"
-                  className="form-control"
-                  type="text"
-                  value={form?.asset?.licensePlate}
-                  disabled
-                />
+                id="placa"
+                className="form-control"
+                type="text"
+                value={form?.asset?.licensePlate}
+                disabled
+              />
             </div>
 
             <div className="form-group form-group-lg w-1/3">
@@ -445,7 +445,7 @@ const AssetsAndDriversForm = ({
                                 <Checkbox>
                                     <div className="info-alert">
                                         <span className="info-alert__tag">
-                                            Ação de oficina
+                                            Campanhas de campo
                                         </span>
                                         <span className="info-alert__text">
                                             Seu veículo possui uma ação pendente. Agende o
@@ -457,7 +457,7 @@ const AssetsAndDriversForm = ({
                                                 <Tooltip id="tooltip" allowOnTouch>
                                                     <div className="tooltip-card flex flex-column padding-10 gap-6">
                                                         <h3 className="text-size-20 font-bold items-start text-left">
-                                                            Ação de oficina
+                                                            Campanhas de campo
                                                         </h3>
                                                         <ul>
                                                             <li>
