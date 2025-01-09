@@ -18,6 +18,7 @@ interface ISuccessDialogProps {
 
 const SuccessDialog = ({ open, appointmentForm, routeWhenClose }: ISuccessDialogProps) => {
     const userProfile = useSelector(getUserProfile);
+    const [scheduleDate, setScheduleDate] = useState<Date>();
     const [user, setUser] = useState<IUserProfile>();
 
     useEffect(() => {
@@ -29,13 +30,16 @@ const SuccessDialog = ({ open, appointmentForm, routeWhenClose }: ISuccessDialog
             }
         }
 
+        if(appointmentForm?.dateAndConsultant?.scheduleDate)
+            setScheduleDate(new Date(appointmentForm?.dateAndConsultant?.scheduleDate?.getTime() + 3 * 60 * 60 * 1000));
+
         fetchData();
     }, [open]);
 
     const setAppointmentToExternalCalendar = (externalCalendar: ExternalCalendar) => {
-        if (appointmentForm?.dateAndConsultant?.scheduleDate) {
-            const scheduleStartDate = appointmentForm?.dateAndConsultant?.scheduleDate;
-            const scheduleEndDate = new Date(appointmentForm?.dateAndConsultant?.scheduleDate?.getTime() + 60 * 60 * 1000);
+        if (scheduleDate) {
+            const scheduleStartDate = scheduleDate;
+            const scheduleEndDate = new Date(scheduleDate.getTime() + 60 * 60 * 1000);
 
             const title = `Agendamento de Manutenção - ${appointmentForm?.assetsAndDrivers?.checkup?.name} - Chassi: ${appointmentForm?.assetsAndDrivers?.asset?.chassis}`;
             const location = `Concessionária: ${appointmentForm?.dealership?.name}`;
@@ -121,13 +125,13 @@ const SuccessDialog = ({ open, appointmentForm, routeWhenClose }: ISuccessDialog
                         <div className="padding-left-10 flex-grow border border-right-only">
                             <div className="text-size-16 text-bold">Data</div>
                             <div className="flex" style={{ lineHeight: '34px' }}>
-                                <span className="rioglyph rioglyph-calendar" /> {appointmentForm?.dateAndConsultant?.scheduleDate?.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long' })}
+                                <span className="rioglyph rioglyph-calendar" /> {scheduleDate?.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long' })}
                             </div>
                         </div>
 
                         <div className="width-100 padding-left-15">
                             <div className="text-size-16 text-bold">Hora</div>
-                            <div className="text-size-16" style={{ lineHeight: '34px' }}>{appointmentForm?.dateAndConsultant?.scheduleDate?.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}h</div>
+                            <div className="text-size-16" style={{ lineHeight: '34px' }}>{scheduleDate?.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}h</div>
                         </div>
                     </div>
 
