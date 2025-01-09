@@ -17,8 +17,8 @@ import NewSchedulingDetailDialog from "./components/schedule/dialogs/NewScheduli
 import { API_REGIONS, Client } from "@amityco/ts-sdk";
 
 const MaintenanceControl = () => {
-  Client.createClient(import.meta.env.VITE_AMITY_API_KEY, API_REGIONS.US)
-  
+  Client.createClient(import.meta.env.VITE_AMITY_API_KEY, API_REGIONS.US);
+
   const [currentDate, setCurrentDate] = useState(new Date());
   const [scheduleSidebar, setScheduleSidebar] = useState(true);
   const [consultantMonthSchedule, setConsultantMonthSchedule] = useState<
@@ -35,11 +35,14 @@ const MaintenanceControl = () => {
   useEffect(() => {
     const fetchNewsSchedules = async () => {
       try {
-        const newConsultantSchedule = await fetchNewConsultantSchedule();
+        const newConsultantSchedule = await fetchNewConsultantSchedule(
+          currentDate.getDate(),
+          currentDate.getMonth() + 1,
+          currentDate.getFullYear()
+        );
         const viewedIds = JSON.parse(
           localStorage.getItem("viewedScheduleIds") || "[]"
         );
-
         const unviewedSchedules = newConsultantSchedule.filter(
           (schedule) => !viewedIds.includes(schedule.id)
         );

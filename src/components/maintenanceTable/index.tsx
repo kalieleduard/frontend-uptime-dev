@@ -218,8 +218,6 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
     const vehicleAlerts = data.filter((alert) => alert.vehicleId === assetId); // Filtrar todos os alertas do veículo
     setVehicleAlert({ vehicleId: assetId, alerts: vehicleAlerts }); // Armazenar no estado
 
-    console.log("VehicleAlert", vehicleAlerts);
-
     if (isSidebarVisible) {
       if (type === "warning-vehicle" && sidebarContent !== "warning-vehicle") {
         showSidebar("warning-vehicle");
@@ -415,7 +413,6 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
       .then((response: any) => {
         setData(response.data);
         setLoading(false);
-        console.log("AlertsData", response);
       })
       .catch((error) => {
         console.error("Error fetching data:", error);

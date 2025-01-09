@@ -36,11 +36,15 @@ export const fetchAllConsultantSchedule = async (): Promise<Scheduling[]> => {
   }
 };
 
-export const fetchNewConsultantSchedule = async (): Promise<Scheduling[]> => {
+export const fetchNewConsultantSchedule = async (
+  day: number,
+  month: number,
+  year: number
+): Promise<Scheduling[]> => {
   const apiService = new ApiService();
   try {
     const response = await apiService.get<any[]>(
-      `schedules/checkups/consultant?day=8&month=1&year=2025`
+      `schedules/checkups/consultant?month=${month}&year=${year}`
     );
     if (response.status === 200) {
       return response.data.map(SchedulingDto);

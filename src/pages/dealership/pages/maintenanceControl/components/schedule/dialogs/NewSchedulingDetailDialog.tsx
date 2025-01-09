@@ -17,7 +17,6 @@ const NewSchedulingDetailDialog = ({
   scheduling,
   newConsultantSchedule,
 }: ISchedulingDetailDialogProps) => {
-  console.log("Rodrigo", newConsultantSchedule);
   const dialogContent = (
     <>
       {newConsultantSchedule.length > 0 &&
