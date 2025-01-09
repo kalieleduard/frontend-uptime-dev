@@ -1,6 +1,6 @@
 import Page from "../Page"
 
-const MaintenanceMonitoringContainer = () => {
+const MaintenanceMonitoring = () => {
 	return (
 		<Page>
 			<div>
@@ -11,4 +11,4 @@ const MaintenanceMonitoringContainer = () => {
 	);
 }
 
-export default MaintenanceMonitoringContainer;
+export default MaintenanceMonitoring;

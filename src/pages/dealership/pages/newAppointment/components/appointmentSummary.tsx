@@ -1,12 +1,22 @@
-import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
-import { fetchScheduling } from "../../../../api/fleetManager/fetchScheduling";
-import { Scheduling } from "../../../../models/fleetManager/checkup";
-import { Loading } from "../../../../utils/loading";
-import Page from "../Page";
-// import Checkbox from '@rio-cloud/rio-uikit/Checkbox';
+import { useState } from "react";
+import { makeAnAppointment } from "../../../../../api/fleetManager/appointments";
+import { IAppointmentForm } from "../../../../fleetManager/newAppointment";
+import Notification from '@rio-cloud/rio-uikit/Notification';
+import Page from "../../Page";
+import { useSelector } from "react-redux";
+import { getUserProfile } from "../../../../../configuration/login/loginSlice";
+import SuccessDialog from "../../../../fleetManager/newAppointment/dialogs/successDialog";
 
-const AppointmentResume = () => {
+interface IAppointmentSummaryProps {
+  goBackToForm: () => void;
+  appointment: IAppointmentForm | undefined;
+}
+
+const AppointmentSummary = ({ goBackToForm, appointment }: IAppointmentSummaryProps) => {
+  const userProfile = useSelector(getUserProfile);
+  const [loading, setLoading] = useState(false);
+  const [successDialogOpen, setSuccessDialogOpen] = useState(false);
+  
   return (
     <Page>
       <div className="scheduling-page resume-section p-10">
@@ -24,7 +34,7 @@ const AppointmentResume = () => {
                 Motorista
               </label>
               <div className="mt-1 p-2 border schedule-data__info">
-                Henrique de Sá
+                {appointment?.assetsAndDrivers?.driver?.name}
               </div>
             </div>
             <div className="col-2">
@@ -32,7 +42,7 @@ const AppointmentResume = () => {
                 CNH
               </label>
               <div className="mt-1 p-2 border schedule-data__info">
-                00123456789
+                {appointment?.assetsAndDrivers?.driver?.license}
               </div>
             </div>
             <div className="col-3">
@@ -40,7 +50,7 @@ const AppointmentResume = () => {
                 Telefone
               </label>
               <div className="mt-1 p-2 border schedule-data__info margin-bottom-10">
-                (11) 91234-5678
+                {appointment?.assetsAndDrivers?.driver?.phone}
               </div>
             </div>
             <div className="col-3">
@@ -48,7 +58,7 @@ const AppointmentResume = () => {
                 E-mail
               </label>
               <div className="mt-1 p-2 border schedule-data__info">
-                h.sa@volkswagen.com.br
+                {appointment?.assetsAndDrivers?.driver?.email}
               </div>
             </div>
           </div>
@@ -63,41 +73,54 @@ const AppointmentResume = () => {
 
               <div className="flex-1 padding-left-10">
                 <p className="text-color-black text-size-16 font-medium m-0">
-                  Meteor VW29.530 2024 | Placa: LSN4I49
+                  {appointment?.assetsAndDrivers?.asset?.name || appointment?.assetsAndDrivers?.asset?.model} | Placa: {appointment?.assetsAndDrivers?.asset?.licensePlate}
                 </p>
                 <p className="text-color-status-resting text-size-14 m-0">
-                  Chassi - 9536G8241LR021010
+                  Chassi - {appointment?.assetsAndDrivers?.asset?.chassis}
                   <br />
-                  Odômetro: 5.032 km | Horímetro: 147:26:59
+                  Odômetro: {appointment?.assetsAndDrivers?.asset?.odometer} km | Horímetro: {appointment?.assetsAndDrivers?.asset?.hourmeter}
                 </p>
               </div>
 
-              <div className="flex gap-6 margin-bottom-20">
+              {((appointment?.assetsAndDrivers?.asset?.plans?.length ?? 0) > 0) && <div className="flex gap-6 margin-bottom-20">
                 <span className="px-2 py-1 green-tag">RIO</span>
-                <span className="px-2 py-1 green-tag">Em Garantia</span>
-                <span className="px-2 py-1 bg-white white-tag">
-                  Volkstotal Prev
+                <span className="px-2 py-1 green-tag">
+                  Em Garantia
                 </span>
-              </div>
+                {appointment?.assetsAndDrivers?.asset?.volksTotalPlan && <span className="px-2 py-1 bg-white white-tag">
+                  Volkstotal {appointment?.assetsAndDrivers?.asset?.volksTotalPlan}
+                </span>}
+              </div>}
             </div>
 
             <div className="padding-top-10">
               <div className="car-workshop">
                 <ul className="flex flex-column gap-5 m-0">
                   <li className="flex justify-between">
-                    <div className="text-color-black">Campanhas de campo</div>
+                    <div className="text-color-black">Ação de oficina</div>
                     <div className="text-color-black font-bold">Grátis</div>
                   </li>
 
                   <li className="flex justify-between">
                     <div className="text-color-black">
-                      Revisão Assentamento (5.000 km ou 6 meses)
+                      Revisão {appointment?.assetsAndDrivers?.checkup?.description} ({appointment?.assetsAndDrivers?.checkup?.odometer} km)
                     </div>
                     <div className="text-color-darkest font-bold">Grátis</div>
                   </li>
                   <li className="flex justify-between border border-bottom-none border-left-none border-right-none padding-top-10 margin-top-10">
                     <div className="text-color-black">Total</div>
                     <div className="text-color-black font-bold">Grátis</div>
+                  </li>
+
+                  <li className="flex justify-between">
+                    <div className="text-color-black">
+                      Total em serviços
+                    </div>
+                    <div className="text-color-black">
+                      {(appointment?.assetsAndDrivers?.aditionalServices ?? [])
+                        .reduce((acc, service) => acc + service.price, 0)
+                        .toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                    </div>
                   </li>
                 </ul>
               </div>
@@ -111,7 +134,7 @@ const AppointmentResume = () => {
             <div className="p-4 bg-white border">
               <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
                 <div className="padding-top-10 padding-bottom-10">
-                  <span className="">Henrique Dantas</span>
+                  <span>-</span>
                 </div>
               </ul>
             </div>
@@ -123,18 +146,18 @@ const AppointmentResume = () => {
             </h5>
             <div className="p-4 bg-white border">
               <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
-                <li className="flex justify-between">
-                  Inspeção visual do veículo
-                </li>
-                <li className="flex justify-between">
-                  Ajustes básicos (ex: regulagem de luzes e espelhos)
-                </li>
-                <li className="flex justify-between">
-                  Verificação de torque de porcas de roda
-                </li>
-                <li className="flex justify-between">
-                  Checagem de níveis de fluidos
-                </li>
+                {
+                  appointment?.assetsAndDrivers?.checkup?.services.map((item, index) => (
+                    <div key={index} className='padding-bottom-10'>
+                      <p className='text-bold'>{item.name}</p>
+                      {
+                        item.items.map((subItem, subIndex) => (
+                          <p key={subIndex} className='padding-left-20'>{subItem}</p>
+                        ))
+                      }
+                    </div>
+                  ))
+                }
               </ul>
             </div>
           </div>
@@ -146,7 +169,7 @@ const AppointmentResume = () => {
             <div className="p-4 bg-white border">
               <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
                 <li className="flex justify-between">
-                  <span>As peças serão retiradas na concessionária</span>
+                  <span>{appointment?.assetsAndDrivers?.obs}</span>
                 </li>
               </ul>
             </div>
@@ -158,12 +181,8 @@ const AppointmentResume = () => {
                 Concessionária
               </h5>
               <div className="p-4 bg-white border card">
-                <p className="m-0 text-size-h5">Maggi Oficina</p>
-                <p className="m-0">
-                  Rodovia Br 116 - Km 439,5 - Arapongal,
-                  <br />
-                  Registro - SP, 04135-000
-                </p>
+                <p className="m-0 text-size-h5">{appointment?.dealership?.name}</p>
+                <p className="m-0">{appointment?.dealership?.address}</p>
               </div>
             </div>
 
@@ -172,22 +191,46 @@ const AppointmentResume = () => {
                 Data e horário:
               </h5>
               <div className="p-4 bg-white border card">
-                <p className="m-0 text-size-h5">18 de Fevereiro de 2025</p>
-                <p className="m-0">12:00</p>
+                <p className="m-0 text-size-h5">
+                  {appointment?.dateAndConsultant?.scheduleDate?.toLocaleDateString('pt-BR', { year: 'numeric', month: 'long', day: 'numeric' })}
+                </p>
+                <p className="m-0">
+                  {appointment?.dateAndConsultant?.scheduleDate?.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                </p>
               </div>
             </div>
           </div>
 
           <div className="flex justify-between navigation-buttons step-4">
-            <button className="back-btn" onClick={() => window.history.back()}>
+            <button
+              className="back-btn"
+              onClick={goBackToForm}
+            >
               Voltar
             </button>
-            <button className="px-4 py-2 btn btn-primary">Confirmar</button>
+            <button
+              className={`px-4 py-2 btn btn-primary ${loading ? 'btn-loading disabled' : ''}`}
+              disabled={loading}
+              onClick={async () => {
+                setLoading(true);
+                const success = await makeAnAppointment(appointment!, userProfile);
+
+                if (success) {
+                    setSuccessDialogOpen(true);
+                    setLoading(false);
+                } else {
+                    setLoading(false);
+                    Notification.error('Erro ao agendar a revisão');
+                }
+            }}
+            >Confirmar</button>
           </div>
         </div>
+
+        <SuccessDialog  open={successDialogOpen} appointmentForm={appointment} routeWhenClose="/dealership" />
       </div>
     </Page>
   );
 };
 
-export default AppointmentResume;
+export default AppointmentSummary;

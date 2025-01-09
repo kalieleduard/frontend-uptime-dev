@@ -1,4 +1,5 @@
 import SimpleDialog from '@rio-cloud/rio-uikit/SimpleDialog';
+import { useNavigate } from 'react-router-dom';
 
 interface ICreateSchedulingDialogProps {
     show: boolean;
@@ -6,21 +7,25 @@ interface ICreateSchedulingDialogProps {
 }
 
 const CreateSchedulingDialog = ({show, onClose}: ICreateSchedulingDialogProps) => {
+    const navigate = useNavigate();
 
     const dialogContent = (
         <div>
             <span className='padding-y-15 text-color-darker text-size-14'>Qual será o tipo de revisão para esse agendamento?</span>
 
             <div className='padding-y-15'>
-                <div className='display-grid grid-cols-2-1fr-max-content padding-y-15 text-size-16 border-bottom-only border-width-1'>
+                {/* <div className='display-grid grid-cols-2-1fr-max-content padding-y-15 text-size-16 border-bottom-only border-width-1'>
                     <span>Revisão Corretiva</span>
                     <div className='display-flex align-items-center cursor-pointer'>
                         <img src="/assets/images/right-arrow.svg" alt="Seta" />
                     </div>
-                </div>
+                </div> */}
                 <div className='display-grid grid-cols-2-1fr-max-content padding-y-15 text-size-16'>
-                    <span>Revisão Corretiva</span>
-                    <div className='display-flex align-items-center cursor-pointer'>
+                    <span>Revisão Preventiva</span>
+                    <div 
+                        className='display-flex align-items-center cursor-pointer'
+                        onClick={() => navigate('/dealership/new-appointment')}
+                    >
                         <img src="/assets/images/right-arrow.svg" alt="Seta" />
                     </div>
                 </div>

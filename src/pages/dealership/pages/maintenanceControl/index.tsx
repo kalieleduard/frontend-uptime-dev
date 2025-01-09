@@ -15,7 +15,7 @@ import {
 import BigNumbers from "./components/bigNumbers";
 import NewSchedulingDetailDialog from "./components/schedule/dialogs/NewSchedulingDetailDialog";
 
-const MaintenanceControlContainer = () => {
+const MaintenanceControl = () => {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [scheduleSidebar, setScheduleSidebar] = useState(true);
   const [consultantMonthSchedule, setConsultantMonthSchedule] = useState<
@@ -45,8 +45,6 @@ const MaintenanceControlContainer = () => {
           setShowNewConsultantSchedule(true);
           setNewConsultantScheduleData(unviewedSchedules);
         }
-
-        console.log("newConsultantSchedule", newConsultantSchedule);
       } catch (error) {
         console.error("Erro ao buscar novos agendamentos:", error);
       }
@@ -134,4 +132,4 @@ const MaintenanceControlContainer = () => {
   );
 };
 
-export default MaintenanceControlContainer;
+export default MaintenanceControl;
