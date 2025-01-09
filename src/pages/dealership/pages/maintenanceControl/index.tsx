@@ -14,8 +14,11 @@ import {
 } from "../../../../api/dealership/fetchConsultantSchedule";
 import BigNumbers from "./components/bigNumbers";
 import NewSchedulingDetailDialog from "./components/schedule/dialogs/NewSchedulingDetailDialog";
+import { API_REGIONS, Client } from "@amityco/ts-sdk";
 
 const MaintenanceControl = () => {
+  Client.createClient(import.meta.env.VITE_AMITY_API_KEY, API_REGIONS.US)
+  
   const [currentDate, setCurrentDate] = useState(new Date());
   const [scheduleSidebar, setScheduleSidebar] = useState(true);
   const [consultantMonthSchedule, setConsultantMonthSchedule] = useState<
