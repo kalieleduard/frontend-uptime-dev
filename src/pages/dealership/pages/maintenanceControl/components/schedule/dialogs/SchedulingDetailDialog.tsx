@@ -18,7 +18,7 @@ const SchedulingDetailDialog = ({
   const dialogContent = (
     <div className="padding-25">
       <div className="text-size-20 text-bold padding-bottom-25">
-        Protocolo AGD 001574
+        {scheduling?.asset?.group}
       </div>
 
       <div className="row">

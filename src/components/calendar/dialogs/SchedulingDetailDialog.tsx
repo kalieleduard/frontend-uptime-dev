@@ -9,6 +9,7 @@ interface ISchedulingDetailDialogProps {
   show: boolean;
   onClose: () => void;
   scheduling: Scheduling | null;
+  newConsultantSchedule: Scheduling[];
 }
 
 const SchedulingDetailDialog = ({
