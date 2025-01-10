@@ -73,7 +73,7 @@ const Messages = ({ loadingChats, handleNewChat, handleOpenScheduling, handleOpe
                             className="flex items-center justify-between card-info"
                         >
                             <div className="w-1/6 padding-10">
-                                <img src="assets/images/profile.png" alt="" className="rounded-full" />
+                                <img src="/assets/images/profile.png" alt="" className="rounded-full" />
                                 {channel.hasUnreadMessage && <span className="card-info__alert" />}
                             </div>
                             <div className="flex flex-column w-4/6 card-info__name">

@@ -290,6 +290,7 @@ const AssetsAndDriversForm = ({
                     className="form-control"
                     type="text"
                     placeholder="CNH do motorista"
+                    maxLength={9}
                     value={form?.driver?.license}
                     onChange={(e) =>
                       setAppointmentForm({

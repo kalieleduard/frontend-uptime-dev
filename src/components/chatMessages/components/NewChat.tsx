@@ -75,7 +75,7 @@ const NewChat = ({ handleBackToList, handleOpenMessages, userId, channels }: INe
                                 }}
                             >
                                 <div className="w-1/6 padding-5">
-                                    <img src="assets/images/profile.png" alt="" className="rounded-full" />
+                                    <img src="/assets/images/profile.png" alt="" className="rounded-full" />
                                 </div>
                                 <div className="flex flex-column w-4/6 card-info__name">
                                     <div className="text-color-black text-size-18">

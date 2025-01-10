@@ -31,7 +31,7 @@ const SuccessDialog = ({ open, appointmentForm, routeWhenClose }: ISuccessDialog
         }
 
         if(appointmentForm?.dateAndConsultant?.scheduleDate)
-            setScheduleDate(new Date(appointmentForm?.dateAndConsultant?.scheduleDate?.getTime() + 3 * 60 * 60 * 1000));
+            setScheduleDate(new Date(appointmentForm?.dateAndConsultant?.scheduleDate?.getTime()));
 
         fetchData();
     }, [open]);
@@ -71,7 +71,7 @@ const SuccessDialog = ({ open, appointmentForm, routeWhenClose }: ISuccessDialog
         <Dialog
             show={open}
             title="Agendamento realizado"
-            onClose={() => window.location.href = '/fleet-manager'}
+            onClose={() => window.location.href = routeWhenClose ?? '/fleet-manager'}
             bsSize="sm"
             body={
                 <div>

@@ -15,23 +15,20 @@ import {
 import BigNumbers from "./components/bigNumbers";
 import NewSchedulingDetailDialog from "./components/schedule/dialogs/NewSchedulingDetailDialog";
 import { API_REGIONS, Client } from "@amityco/ts-sdk";
+import { Loading } from "../../../../utils/loading";
 
 const MaintenanceControl = () => {
   Client.createClient(import.meta.env.VITE_AMITY_API_KEY, API_REGIONS.US);
 
+  const [loading, setLoading] = useState(true);
   const [currentDate, setCurrentDate] = useState(new Date());
   const [scheduleSidebar, setScheduleSidebar] = useState(true);
-  const [consultantMonthSchedule, setConsultantMonthSchedule] = useState<
-    Scheduling[]
-  >([]);
+  const [consultantMonthSchedule, setConsultantMonthSchedule] = useState<Scheduling[]>([]);
   const [scheduleViewType, setScheduleViewType] = useState("week");
-  const [showNewConsultantSchedule, setShowNewConsultantSchedule] =
-    useState(false);
-  const [newConsultantScheduleData, setNewConsultantScheduleData] = useState<
-    Scheduling[]
-  >([]);
-  const [scheduling, setScheduling] = useState<Scheduling | undefined>();
-
+  const [showNewConsultantSchedule, setShowNewConsultantSchedule] =useState(false);
+  const [newConsultantScheduleData, setNewConsultantScheduleData] = useState<Scheduling[]>([]);
+  const [scheduling, ] = useState<Scheduling | undefined>();
+  
   useEffect(() => {
     const fetchNewsSchedules = async () => {
       try {
@@ -46,7 +43,7 @@ const MaintenanceControl = () => {
         const unviewedSchedules = newConsultantSchedule.filter(
           (schedule) => !viewedIds.includes(schedule.id)
         );
-
+  
         if (unviewedSchedules.length > 0) {
           setShowNewConsultantSchedule(true);
           setNewConsultantScheduleData(unviewedSchedules);
@@ -56,19 +53,22 @@ const MaintenanceControl = () => {
       }
     };
 
-    fetchNewsSchedules();
-  }, []);
-
-  useEffect(() => {
     const fetchSchedule = async () => {
-      const consultantMonthSchedule = await fetchConsultantSchedule(
-        currentDate.getMonth() + 1,
-        currentDate.getFullYear()
-      );
-      setConsultantMonthSchedule(consultantMonthSchedule);
+      try {
+        const consultantMonthSchedule = await fetchConsultantSchedule(
+          currentDate.getMonth() + 1,
+          currentDate.getFullYear()
+        );
+        setConsultantMonthSchedule(consultantMonthSchedule);
+      } catch (error) {
+        console.error("Erro ao buscar agendamentos:", error);
+      }
+      
+      setLoading(false);
     };
 
     fetchSchedule();
+    fetchNewsSchedules();
   }, [currentDate]);
 
   const handleDialogClose = () => {
@@ -87,45 +87,51 @@ const MaintenanceControl = () => {
 
   return (
     <Page>
-      <BigNumbers
-        consultantMonthSchedule={consultantMonthSchedule}
-        firstWeekDay={getFirstDayOfWeek(currentDate)}
-        currentDate={currentDate}
-        scheduleViewType={scheduleViewType}
-      />
+      {loading ? 
+        <Loading label="Carregando agenda..."/> :
+        <>
+          <BigNumbers
+            consultantMonthSchedule={consultantMonthSchedule}
+            firstWeekDay={getFirstDayOfWeek(currentDate)}
+            currentDate={currentDate}
+            scheduleViewType={scheduleViewType}
+          />
 
-      <div className="text-size-18 text-bold padding-y-10">
-        Agenda de controle das manuteções
-      </div>
-      <div className="panel panel-default panel-body shadow-default padding-0">
-        <div className="display-flex gap-10">
-          {scheduleSidebar && (
-            <div className="flex-basis-250">
-              <MonthCalendar
-                dayChoosed={currentDate}
-                chooseDay={(date) => setCurrentDate(date)}
-              />
-              <NextSchedulings
-                now={currentDate}
-                consultantMonthSchedule={consultantMonthSchedule}
-              />
-            </div>
-          )}
-
-          <div style={{ borderLeftWidth: 1 }} className="width-100pct">
-            <Schedule
-              firstWeekDay={getFirstDayOfWeek(currentDate)}
-              lastWeekDay={getLastDayOfWeek(currentDate)}
-              consultantMonthSchedule={consultantMonthSchedule}
-              currentDate={currentDate}
-              setCurrentDate={setCurrentDate}
-              handleScheduleSidebar={() => setScheduleSidebar(!scheduleSidebar)}
-              scheduleViewType={scheduleViewType}
-              setScheduleViewType={setScheduleViewType}
-            />
+          <div className="text-size-18 text-bold padding-y-10">
+            Agenda de controle das manuteções
           </div>
-        </div>
-      </div>
+          <div className="panel panel-default panel-body shadow-default padding-0">
+            <div className="display-flex gap-10">
+              {scheduleSidebar && (
+                <div className="flex-basis-250">
+                  <MonthCalendar
+                    dayChoosed={currentDate}
+                    chooseDay={(date) => setCurrentDate(date)}
+                  />
+                  <NextSchedulings
+                    now={currentDate}
+                    consultantMonthSchedule={consultantMonthSchedule}
+                  />
+                </div>
+              )}
+
+              <div style={{ borderLeftWidth: 1 }} className="width-100pct">
+                <Schedule
+                  firstWeekDay={getFirstDayOfWeek(currentDate)}
+                  lastWeekDay={getLastDayOfWeek(currentDate)}
+                  consultantMonthSchedule={consultantMonthSchedule}
+                  currentDate={currentDate}
+                  setCurrentDate={setCurrentDate}
+                  handleScheduleSidebar={() => setScheduleSidebar(!scheduleSidebar)}
+                  scheduleViewType={scheduleViewType}
+                  setScheduleViewType={setScheduleViewType}
+                />
+              </div>
+            </div>
+          </div>
+        </>
+      }
+      
       {showNewConsultantSchedule && (
         <NewSchedulingDetailDialog
           show={!!showNewConsultantSchedule}

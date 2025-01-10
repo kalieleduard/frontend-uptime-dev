@@ -119,7 +119,20 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
                 driver,
             }
         });
-      };
+    };
+
+    const formIsValid = (): boolean => {
+        return !!(
+            form?.assetsAndDrivers?.asset &&
+            form?.assetsAndDrivers?.driver &&
+            form?.assetsAndDrivers?.driver.email &&
+            form?.assetsAndDrivers?.driver.license &&
+            form?.assetsAndDrivers?.driver.name &&
+            form?.assetsAndDrivers?.driver.phone &&
+            form?.assetsAndDrivers?.checkup &&
+            form?.dateAndConsultant?.scheduleDate
+        );
+    };
 
     return (
         <>
@@ -262,6 +275,7 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
                                                 className="form-control"
                                                 type="text"
                                                 placeholder="00000000000"
+                                                maxLength={9}
                                                 value={form?.assetsAndDrivers?.driver?.license}
                                                 onChange={(e) => setForm({
                                                     ...form,
@@ -353,13 +367,13 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
                                     <Select
                                         placeholder="Escolha a revisão"
                                         options={
-                                            form?.assetsAndDrivers?.checkup ? 
-                                            [
-                                                {
-                                                    id: form?.assetsAndDrivers?.checkup?.id,
-                                                    label: form?.assetsAndDrivers?.checkup?.description,
-                                                }
-                                            ] : []}
+                                            form?.assetsAndDrivers?.checkup ?
+                                                [
+                                                    {
+                                                        id: form?.assetsAndDrivers?.checkup?.id,
+                                                        label: form?.assetsAndDrivers?.checkup?.description,
+                                                    }
+                                                ] : []}
                                         value={form?.assetsAndDrivers?.checkup ? [form?.assetsAndDrivers?.checkup?.id] : []}
                                     />
                                 </div>
@@ -488,6 +502,7 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
                                 </button>
                                 <button
                                     className="px-4 py-2 btn btn-primary"
+                                    disabled={!formIsValid()}
                                     onClick={goToSummary}
                                 >
                                     Finalizar agendamento

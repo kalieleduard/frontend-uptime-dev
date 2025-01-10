@@ -4,7 +4,7 @@ import ApiService from "../../services/api";
 export const makeAnAppointment = async (appointmentData: IAppointmentForm, userProfile: any): Promise<boolean> => {
     const apiService = new ApiService();
     
-    const scheduleDate = appointmentData.dateAndConsultant?.scheduleDate;
+    const scheduleDate = new Date(appointmentData.dateAndConsultant?.scheduleDate?.getTime() ?? 0);
     scheduleDate?.setHours(scheduleDate.getHours() - 3);
 
     try {

@@ -40,7 +40,7 @@ const Week = ({ firstWeekDay, currentDate, consultantMonthSchedule, handleCreate
         });
         return task ? 
             <SchedulingCard task={task} handleScheduling={handleScheduling} /> : 
-            <div className="cursor-pointer width-100pct height-100pct" onClick={handleCreateSchedulingDialog} />;
+            <div className="width-100pct height-100pct" />;
     }
 
     return (
