@@ -1,7 +1,7 @@
 import StatsWidgets from "@rio-cloud/rio-uikit/StatsWidgets";
 import { IAssetFilter } from "../../services/fleetManager/maintenanceTableService";
 
-import MaintenamceBigNumbers from "./maintenanceBigNumbers";
+import MaintenanceBigNumbers from "./maintenanceBigNumbers";
 import RioPlanBigNumbers from "./rioPlanBigNumbers";
 import VolksTotalPlanBigNumbers from "./volksTotalPlanBigNumbers";
 
@@ -32,7 +32,7 @@ const BigNumbers = ({ assetFilter, setAssetFilter, bigNumbers }: IBigNumbersProp
 
   return <>
     <StatsWidgets className="big-numbers">
-      <MaintenamceBigNumbers
+      <MaintenanceBigNumbers
         assetFilter={assetFilter}
         setAssetFilter={setAssetFilter}
         getDisabledColor={getDisabledColor}

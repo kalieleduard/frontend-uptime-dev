@@ -24,7 +24,7 @@ const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
               },
               {
                 key: "Acompanhamento de manutenção",
-                route: <span style={{ pointerEvents: "none" }} className="text-color-gray">Acompanhamento da manutenção</span>,
+                route: <NavLink to="/fleet-manager/maintenance-monitoring">Acompanhamento da manutenção</NavLink>,
               },
               {
                 key: "Meus agendamentos",

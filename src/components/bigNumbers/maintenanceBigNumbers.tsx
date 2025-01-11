@@ -4,7 +4,7 @@ import { ICardBigNumberProps } from ".";
 import StatsWidgetSpacer from "@rio-cloud/rio-uikit/StatsWidgetSpacer";
 import { IMaintenanceFilter, isMaintenanceFilterDisabled } from "../../services/fleetManager/maintenanceTableService";
 
-const MaintenamceBigNumbers = ({
+const MaintenanceBigNumbers = ({
     assetFilter,
     setAssetFilter,
     getDisabledColor, 
@@ -99,4 +99,4 @@ const MaintenamceBigNumbers = ({
     )
 }
 
-export default MaintenamceBigNumbers;
+export default MaintenanceBigNumbers;
