@@ -1,15 +1,17 @@
 import Button from "@rio-cloud/rio-uikit/Button";
 import Dialog from "@rio-cloud/rio-uikit/Dialog";
 import { Asset } from "../../../models/fleetManager/asset";
+import { Checkup } from "../../../models/fleetManager/checkup";
 
 interface ICheckupDetailDialogProps {
     asset?: Asset;
     showCheckupDetailDialog: boolean;
     setShowCheckupDetailDialog: (show: boolean) => void;
+    checkup: Checkup;
 }
 
-const CheckupDetailDialog = ({ asset, showCheckupDetailDialog, setShowCheckupDetailDialog }: ICheckupDetailDialogProps) => {
-    if(!asset || (asset.nextCheckups.length === 0)) return null;
+const CheckupDetailDialog = ({ asset, showCheckupDetailDialog, setShowCheckupDetailDialog, checkup }: ICheckupDetailDialogProps) => {
+    if (!asset || (asset.nextCheckups.length === 0)) return null;
 
     return (
         <Dialog
@@ -31,18 +33,24 @@ const CheckupDetailDialog = ({ asset, showCheckupDetailDialog, setShowCheckupDet
 
                     <section className="margin-bottom-20">
                         <h2 className="text-size-16 font-semibold mb-2">
-                            Revisão {asset.nextCheckups[0].checkup.name} {asset.nextCheckups[0].checkup.odometer} km
+                            Revisão {asset.nextCheckups[0].checkup.name} {checkup.odometer} km
                         </h2>
-                        <ul className="list-disc list-inside space-y-1">
-                            {
-                                asset.nextCheckups[0].checkup.services
-                                    .map((service, index) => (
-                                        <li key={index}>{service.name}</li>
-                                    ))
-                            }
+                        <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
+                            {checkup.services.map(
+                                (item, index) => (
+                                    <div key={index} className="padding-bottom-10">
+                                        <p className="text-bold">{item.name}</p>
+                                        {item.items.map((subItem, subIndex) => (
+                                            <p key={subIndex} className="padding-left-20">
+                                                {subItem}
+                                            </p>
+                                        ))}
+                                    </div>
+                                )
+                            )}
                         </ul>
                     </section>
-                    
+
                     {asset.nextOilChangeCheckups && (asset.nextOilChangeCheckups.length > 0) &&
                         <section className="margin-bottom-20">
                             <h2 className="text-size-16 font-semibold mb-2">

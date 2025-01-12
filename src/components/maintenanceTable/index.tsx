@@ -789,7 +789,11 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                                           : undefined
                                       }
                                     >
-                                      {asset.nextCheckup.status}
+                                      {
+                                        asset.nextCheckup.status === 'Disponível para agendar' ? 
+                                          'Disponível para agendar' : 
+                                          `Agendada para ${asset.nextCheckup.date?.toLocaleDateString('pt-BR')}`
+                                      }
                                     </span>
                                   </div>
                                 )}
