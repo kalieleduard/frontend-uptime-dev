@@ -384,7 +384,7 @@ const AssetsAndDriversForm = ({
             <div className="display-flex gap-10">
               {[
                 { id: "preventive", label: "Preventiva" },
-                { id: "workshopActions", label: "Ações de oficina" },
+                { id: "workshopActions", label: "Campanhas de Campo" },
               ].map((option) => (
                 <div className="avalilable-revisions border rounded">
                   <Checkbox
