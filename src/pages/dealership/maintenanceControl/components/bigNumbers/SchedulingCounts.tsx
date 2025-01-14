@@ -10,7 +10,7 @@ interface ISchedulingCountsProps {
 const SchedulingCounts = ({ preventiveCount, correctiveCount }: ISchedulingCountsProps) => {
     return (
         <StatsWidget>
-            <StatsWidget.Header>Tipo de manuteção</StatsWidget.Header>
+            <StatsWidget.Header>Tipo de manutenção</StatsWidget.Header>
             <StatsWidget.Body>
                 <StatsWidgetNumber
                     className="text-color-status-driving"
