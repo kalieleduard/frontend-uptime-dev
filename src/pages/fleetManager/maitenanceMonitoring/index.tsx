@@ -1,5 +1,5 @@
 import AppLayout from "../../../layout/AppLayout";
-import Timeline from "../../dealership/maitenanceMonitoring/components/timeline";
+import Timeline from "./components/timeline";
 import Submenu from "./components/submenu";
 
 const MaintenanceMonitoring = () => {
