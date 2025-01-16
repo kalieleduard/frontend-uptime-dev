@@ -1,6 +1,9 @@
 import { Divider } from "@rio-cloud/rio-uikit";
 import { Scheduling } from "../../../../models/fleetManager/checkup";
 import { SchedulingType } from "../../../../enums/dealership/taskType";
+import Map from '@rio-cloud/rio-uikit/Map';
+import DtcAlertsTable from "./dtcAlertsTable";
+import { useState } from "react";
 
 export const mockScheduling: Scheduling = {
     driver: {
@@ -23,7 +26,7 @@ export const mockScheduling: Scheduling = {
         madeCheckups: [],
         nextCheckups: [],
         year: 2021,
-        
+
     },
     services: [
         {
@@ -53,11 +56,24 @@ export const mockScheduling: Scheduling = {
     type: SchedulingType.PREVENTIVA
 };
 
-interface IMaintenanceRequest {
-    scheduling: Scheduling | undefined;
+export const mockFanceData = {
+    fanceIn: new Date(),
+    fanceOut: new Date(new Date().getTime() + 1000 * 60 * 60 * 2)
+};
+
+interface IFanceData {
+    fanceIn?: Date | undefined;
+    fanceOut?: Date | undefined;
 }
 
-const MaintenanceRequest = ({ scheduling }: IMaintenanceRequest) => {
+interface IMaintenanceRequest {
+    scheduling: Scheduling | undefined;
+    fanceData?: IFanceData | undefined;
+}
+
+const MaintenanceRequest = ({ scheduling, fanceData }: IMaintenanceRequest) => {
+    const [checkoutDate, setCheckoutDate] = useState<Date | undefined>(undefined);
+
     return (
         <div>
             <div className="resume-section">
@@ -237,6 +253,105 @@ const MaintenanceRequest = ({ scheduling }: IMaintenanceRequest) => {
             </div>
 
             <Divider />
+
+            <div className="display-grid gap-20 grid-cols-4">
+                <div className="form-group">
+                    <label htmlFor="fanceInDate">Data de entrada na cerca</label>
+                    <div className="input-group">
+                        <span className="input-group-addon">
+                            <span className="rioglyph rioglyph-calendar">
+                            </span>
+                        </span>
+                        <input id="fanceInDate" className="form-control" type="text" disabled value={fanceData?.fanceIn ? fanceData.fanceIn.toLocaleDateString('pt-BR') : ''} />
+                    </div>
+                </div>
+                <div className="form-group">
+                    <label htmlFor="fanceInHour">Hora de entrada na cerca</label>
+                    <div className="input-group">
+                        <span className="input-group-addon">
+                            <span className="rioglyph rioglyph-time">
+                            </span>
+                        </span>
+                        <input id="fanceInHour" className="form-control" type="text" disabled value={fanceData?.fanceIn ? fanceData.fanceIn.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : ''} />
+                    </div>
+                </div>
+                <div className="form-group">
+                    <label htmlFor="fanceOutDate">Data de saída na cerca</label>
+                    <div className="input-group">
+                        <span className="input-group-addon">
+                            <span className="rioglyph rioglyph-calendar">
+                            </span>
+                        </span>
+                        <input id="fanceOutDate" className="form-control" type="text" disabled value={fanceData?.fanceOut ? fanceData.fanceOut.toLocaleDateString('pt-BR') : ''} />
+                    </div>
+                </div>
+                <div className="form-group">
+                    <label htmlFor="fanceOutHour">Hora de saída na cerca</label>
+                    <div className="input-group">
+                        <span className="input-group-addon">
+                            <span className="rioglyph rioglyph-time">
+                            </span>
+                        </span>
+                        <input id="fanceOutHour" className="form-control" type="text" disabled value={fanceData?.fanceOut ? fanceData.fanceOut.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : ''} />
+                    </div>
+                </div>
+            </div>
+            <div className="form-group">
+                <label htmlFor="fanceTime">Tempo em cerca eletrônica</label>
+                <div className="input-group">
+                    <span className="input-group-addon">
+                        <span className="rioglyph rioglyph-time">
+                        </span>
+                    </span>
+                    <input
+                        id="fanceTime" className="form-control" type="text" disabled
+                        value={fanceData?.fanceIn && fanceData?.fanceOut ?
+                            `${Math.floor((fanceData.fanceOut.getTime() - fanceData.fanceIn.getTime()) / (1000 * 60 * 60))}:${Math.floor(((fanceData.fanceOut.getTime() - fanceData.fanceIn.getTime()) % (1000 * 60 * 60)) / (1000 * 60)).toString().padStart(2, '0')}`
+                            : ''
+                        }
+                    />
+                </div>
+            </div>
+            <div className="w-full height-300">
+                <Map
+                    credentials={{ apikey: import.meta.env.VITE_HERE_MAPS_API_KEY }}
+                    center={{ lat: -23.550573750495325, lng: -46.64411772565403 }}
+                    zoom={10}
+                    hideMapSettings
+                />
+            </div>
+
+            <Divider />
+
+            <span className="text-bold">Alertas de DTC Crítico nas últimas 24 horas</span>
+
+            <DtcAlertsTable viewType={"TABLE"} />
+
+            <Divider />
+
+            <div className="display-grid gap-20 grid-cols-2">
+                <div className="form-group">
+                    <label htmlFor="checkoutDate">Check out do chamado</label>
+                    <div className="input-group">
+                        <span className="input-group-addon">
+                            <span className="rioglyph rioglyph-calendar">
+                            </span>
+                        </span>
+                        <input id="checkoutDate" className="form-control" type="text" value={checkoutDate?.toLocaleDateString('pt-BR')} />
+                    </div>
+                </div>
+                <div className="form-group">
+                    <label htmlFor="checkoutHour">Hora do check out</label>
+                    <div className="input-group">
+                        <span className="input-group-addon">
+                            <span className="rioglyph rioglyph-time">
+                            </span>
+                        </span>
+                        <input id="checkoutHour" className="form-control" type="text" value={checkoutDate?.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} />
+                    </div>
+                </div>
+            </div>
+
         </div>
     )
 }

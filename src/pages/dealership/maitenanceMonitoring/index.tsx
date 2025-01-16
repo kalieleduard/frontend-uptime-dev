@@ -2,7 +2,7 @@ import { Divider } from "@rio-cloud/rio-uikit";
 import Page from "../Page";
 import Submenu from "./components/submenu";
 import Timeline from "./components/timeline";
-import MaintenanceRequest, { mockScheduling } from "./components/maintenanceRequest";
+import MaintenanceRequest, { mockFanceData, mockScheduling } from "./components/maintenanceRequest";
 
 const MaintenanceMonitoring = () => {
     return (
@@ -15,7 +15,7 @@ const MaintenanceMonitoring = () => {
 
                     <Divider className="margin-top-20" />
 
-                    <MaintenanceRequest scheduling={mockScheduling} />
+                    <MaintenanceRequest scheduling={mockScheduling} fanceData={mockFanceData} />
                 </div>
             </>
         </Page>
