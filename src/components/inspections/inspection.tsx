@@ -5,10 +5,24 @@ import ScheduleModal from "./schedule-modal";
 interface IInspectionProps {
   inspection: IInspection;
   setInspection: () => void;
+  closeSidebar: () => void;
 }
 
-const Inspection = ({ inspection, setInspection }: IInspectionProps) => {
+const Inspection = ({
+  inspection,
+  setInspection,
+  closeSidebar,
+}: IInspectionProps) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedVehicle, setSelectedVehicle] = useState<IInspection | null>(
+    null
+  );
+
+  const handleScheduleImmediately = () => {
+    setSelectedVehicle(inspection);
+    console.log("selectedVehicle", selectedVehicle);
+    setIsModalOpen(true);
+  };
 
   return (
     <div className="border rounded">
@@ -26,24 +40,28 @@ const Inspection = ({ inspection, setInspection }: IInspectionProps) => {
       <div className="padding-15 schedule-fixed-box">
         <div>
           <img
-            src={inspection.photoUrl}
+            src="https://assets.disaltecnologia.com.br/catalog/cover/e1c1013faa90d70ee3142d3fe94d9557.webp"
             alt="Inspection"
             className="rounded width-100pct height-150"
             style={{ objectFit: "cover" }}
           />
 
           <div className="padding-top-15 text-bold">Ação de Campo:</div>
-          {inspection.fullAction}
+          {inspection.name}
 
           <div className="padding-top-15 text-bold">Modelos:</div>
-          {inspection.models}
+          {inspection.vehicle}
 
-          <div className="padding-top-15 text-bold">Descrição:</div>
-          {inspection.description}
+          <div className="padding-top-15 text-bold">Status:</div>
+          {inspection.repairStatus}
 
           <div className="margin-top-50 width-100pct">
             <div className="text-center">
-              <button type="button" className="btn btn-primary">
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={handleScheduleImmediately}
+              >
                 <span className="text-capitalize">Agendar imediatamente</span>
               </button>
             </div>
@@ -52,7 +70,9 @@ const Inspection = ({ inspection, setInspection }: IInspectionProps) => {
               <button
                 type="button"
                 className="btn btn-default"
-                onClick={() => setIsModalOpen(true)}
+                onClick={() => {
+                  closeSidebar();
+                }}
               >
                 Agendar juntamente com a revisão
               </button>
@@ -64,6 +84,7 @@ const Inspection = ({ inspection, setInspection }: IInspectionProps) => {
       <ScheduleModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
+        vehicle={selectedVehicle}
       />
     </div>
   );

@@ -46,10 +46,10 @@ export default ({
       <div className="margin-top-15">
         {inspections.map((inspection) => (
           <div
-            key={inspection.id}
+            key={inspection.number}
             className="border margin-bottom-15 rounded padding-15 cursor-pointer"
             onClick={() => (
-              markInspectionAsViewed(inspection.id),
+              markInspectionAsViewed(inspection.number),
               chooseInspection(inspection)
             )}
           >
@@ -60,16 +60,16 @@ export default ({
                     className="rioglyph rioglyph-calendar-today"
                     aria-hidden="true"
                   ></span>
-                  {!inspection.viewed && (
+                  {!inspection.campaignYear && (
                     <span className="badge badge-indicator badge-indicator-border badge-danger"></span>
                   )}
                 </span>
               </div>
               <div className="flex-basis-90pct">
                 <div className="text-size-14 text-medium">
-                  Campanhas de campo - {inspection.model}
+                  {inspection?.classification} - {inspection.vehicle}
                 </div>
-                <div className="text-color-dark">{inspection.action}</div>
+                <div className="text-color-dark">{inspection.validityFrom}</div>
               </div>
             </div>
           </div>

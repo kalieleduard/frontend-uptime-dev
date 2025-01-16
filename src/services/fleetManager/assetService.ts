@@ -2,9 +2,13 @@ import axios from "axios";
 import { AssetGeoLocation } from "../../models/fleetManager/asset";
 import { DealershipAddress } from "../../models/fleetManager/dealership";
 
-export const getGeoLocationByAddress = async (address: string): Promise<AssetGeoLocation> => {
+export const getGeoLocationByAddress = async (
+  address: string
+): Promise<AssetGeoLocation> => {
   const apiKey = import.meta.env.VITE_HERE_MAPS_API_KEY;
-  const url = `https://geocode.search.hereapi.com/v1/geocode?q=${encodeURIComponent(address)}&apiKey=${apiKey}`;
+  const url = `https://geocode.search.hereapi.com/v1/geocode?q=${encodeURIComponent(
+    address
+  )}&apiKey=${apiKey}`;
 
   try {
     const response = await axios(url);
@@ -22,10 +26,14 @@ export const getGeoLocationByAddress = async (address: string): Promise<AssetGeo
     console.error("Erro ao buscar geolocalização:", error);
     return { lat: 0, lng: 0 };
   }
-}
+};
 
-export const getAddressByGeoLocation = async (lat?: number, lng?: number): Promise<DealershipAddress> => {
-  if (!lat || !lng) return { address: "", neighborhood: "", city: "", state: "" };
+export const getAddressByGeoLocation = async (
+  lat?: number,
+  lng?: number
+): Promise<DealershipAddress> => {
+  if (!lat || !lng)
+    return { address: "", neighborhood: "", city: "", state: "" };
 
   const apiKey = import.meta.env.VITE_HERE_MAPS_API_KEY;
   const url = `https://revgeocode.search.hereapi.com/v1/revgeocode?at=${lat},${lng}&apiKey=${apiKey}`;
@@ -41,7 +49,7 @@ export const getAddressByGeoLocation = async (lat?: number, lng?: number): Promi
         address: address.label,
         neighborhood: address.district,
         city: address.city,
-        state: address.stateCode
+        state: address.stateCode,
       };
     } else {
       console.log("Nenhum endereço encontrado para a localização.");
@@ -51,4 +59,4 @@ export const getAddressByGeoLocation = async (lat?: number, lng?: number): Promi
     console.error("Erro ao buscar endereço:", error);
     return { address: "", neighborhood: "", city: "", state: "" };
   }
-}
+};

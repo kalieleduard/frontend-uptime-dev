@@ -19,6 +19,14 @@ import ToSchedule from "./components/toSchedule";
 import "./styles.scss";
 import ToScheduleDialog from "./dialogs/toScheduleDialog";
 import { fetchAlerts } from "../../api/fleetManager/fetchAlerts";
+import { fetchManuals } from "../../api/fleetManager/fetchManuals";
+import Button from "@rio-cloud/rio-uikit/Button";
+import Dialog from "@rio-cloud/rio-uikit/Dialog";
+import ClearableInput from "@rio-cloud/rio-uikit/ClearableInput";
+import { Loading } from "../../utils/loading";
+import Spinner from "@rio-cloud/rio-uikit/Spinner";
+import useEsc from "@rio-cloud/rio-uikit/useEsc";
+import { color } from "@mui/system";
 
 const disabledColumns = ["vin"];
 
@@ -167,10 +175,6 @@ interface Alert {
   message: string;
 }
 
-interface FetchAlertsResponse {
-  data: Alert[];
-}
-
 const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
   const navigate = useNavigate();
   const [searchValue, setSearchValue] = useState("");
@@ -191,11 +195,16 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
   const [loading, setLoading] = useState<boolean>(true);
   const [vehicleAlert, setVehicleAlert] = useState<any>(null);
   const [asset, setAsset] = useState<Asset | null>(null);
+  const [selectedCampaigns, setSelectedCampaigns] = useState<any[]>([]);
+  const [manuals, setManuals] = useState<any[]>([]);
+  const [chassisSearch, setChassisSearch] = useState<string>("");
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [toggled, setToggle] = useState(false);
+
+  useEsc(() => setToggle(false));
 
   const preventBreakRow = {
     whiteSpace: "nowrap",
-    // overflow: "hidden",
-    // textOverflow: "ellipsis",
   };
 
   const chooseAsset = (assetId: string) => {
@@ -215,33 +224,79 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
   };
 
   const handleItemClick = (type: string, assetId: string) => {
-    const vehicleAlerts = data.filter((alert) => alert.vehicleId === assetId); // Filtrar todos os alertas do veículo
-    setVehicleAlert({ vehicleId: assetId, alerts: vehicleAlerts }); // Armazenar no estado
+    const chassis = getChassisById(assetId);
 
-    if (isSidebarVisible) {
-      if (type === "warning-vehicle" && sidebarContent !== "warning-vehicle") {
-        showSidebar("warning-vehicle");
-      } else if (
-        type === "revisoes-periodicas" &&
-        sidebarContent !== "revisoes-periodicas"
+    if (!chassis) {
+      console.error("Chassis not found for vehicle ID:", assetId);
+      return;
+    }
+
+    if (type === "manual") {
+      setLoading(true);
+
+      fetchManuals(chassis)
+        .then((manuals) => {
+          setManuals(manuals);
+          setShowManualModal(true);
+        })
+        .catch((error) => {
+          console.error("Error fetching manuals for chassis:", error);
+          alert("Erro ao buscar manuais. Por favor, tente novamente.");
+        })
+        .finally(() => {
+          setLoading(false);
+        });
+    }
+
+    const selectedAsset = assets.find((asset) => asset.id === assetId);
+
+    if (!selectedAsset) {
+      console.error("Asset not found for ID:", assetId);
+      return;
+    }
+
+    if (type === "warning-vehicle") {
+      const vehicleAlerts = data.filter((alert) => alert.vehicleId === assetId);
+      setVehicleAlert({ vehicleId: assetId, alerts: vehicleAlerts });
+    }
+
+    if (type === "acoes-oficina") {
+      if (!selectedAsset.campaigns) {
+        console.error("No campaigns found for asset ID:", assetId);
+        return;
+      }
+
+      if (
+        !selectedAsset.campaigns.list ||
+        selectedAsset.campaigns.list.length === 0
       ) {
-        showSidebar("revisoes-periodicas", assetId);
-      } else if (
-        type === "acoes-oficina" &&
-        sidebarContent !== "acoes-oficina"
-      ) {
-        showSidebar("acoes-oficina");
+        console.warn(
+          "Campaigns exist but the list is empty for asset ID:",
+          assetId
+        );
+      } else {
+        setSelectedCampaigns(selectedAsset.campaigns.list);
+      }
+    }
+
+    const sidebarMapping: Record<string, string> = {
+      "warning-vehicle": "warning-vehicle",
+      "revisoes-periodicas": "revisoes-periodicas",
+      "acoes-oficina": "acoes-oficina",
+    };
+
+    const newSidebarContent = sidebarMapping[type] || null;
+
+    if (newSidebarContent) {
+      if (isSidebarVisible && sidebarContent !== newSidebarContent) {
+        showSidebar(newSidebarContent, assetId);
+      } else if (!isSidebarVisible) {
+        showSidebar(newSidebarContent, assetId);
       } else {
         hideSidebar();
       }
     } else {
-      if (type === "warning-vehicle") {
-        showSidebar("warning-vehicle", assetId);
-      } else if (type === "revisoes-periodicas") {
-        showSidebar("revisoes-periodicas", assetId);
-      } else if (type === "acoes-oficina") {
-        showSidebar("acoes-oficina");
-      }
+      console.error("Invalid type for sidebar content:", type);
     }
   };
 
@@ -253,22 +308,15 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
   const renderSidebarContent = (assetId: string) => {
     if (sidebarContent === "warning-vehicle") {
       return (
-        <VehicleAlerts
-          vehicleData={vehicleAlert}
-          closeSidebar={() => handleItemClick("warning-vehicle", assetId)}
-        />
+        <VehicleAlerts vehicleData={vehicleAlert} closeSidebar={hideSidebar} />
       );
     } else if (sidebarContent === "revisoes-periodicas") {
-      return (
-        <PeriodicReviews
-          asset={asset}
-          closeSidebar={() => handleItemClick("revisoes-periodicas", assetId)}
-        />
-      );
+      return <PeriodicReviews asset={asset} closeSidebar={hideSidebar} />;
     } else if (sidebarContent === "acoes-oficina") {
       return (
         <Inspections
-          closeSidebar={() => handleItemClick("acoes-oficina", assetId)}
+          inspectionsData={{ list: selectedCampaigns }}
+          closeSidebar={hideSidebar}
         />
       );
     }
@@ -419,6 +467,34 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
       });
   }, [assets]);
 
+  const getChassisById = (assetId: string): string | undefined => {
+    const selectedAsset = assets.find((asset) => asset.id === assetId);
+    return selectedAsset?.chassis;
+  };
+
+  const handleChassisSearch = () => {
+    if (!chassisSearch.trim()) {
+      alert("Por favor, insira um valor de chassi.");
+      return;
+    }
+
+    console.log("Buscando manuais para o chassi:", chassisSearch);
+    setIsLoading(true);
+
+    fetchManuals(chassisSearch)
+      .then((manuals) => {
+        console.log("Manuais retornados pela API:", manuals);
+        setManuals(manuals);
+      })
+      .catch((error) => {
+        console.error("Erro ao buscar manuais:", error);
+        alert("Erro ao buscar manuais. Por favor, tente novamente.");
+      })
+      .finally(() => {
+        setIsLoading(false);
+      });
+  };
+
   return (
     <div id="TableCommonDemo">
       <TableToolbar>
@@ -532,7 +608,7 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                         ) : col === "chassi" ? (
                           <button
                             type="button"
-                            onClick={() => setShowManualModal(true)}
+                            onClick={() => handleItemClick("manual", asset.id)}
                           >
                             <span className="chassi-info">{asset.chassis}</span>
                           </button>
@@ -594,7 +670,7 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                         {(() => {
                           if (col === "acoes") {
                             return (
-                              asset?.checkupActions && (
+                              asset?.campaigns && (
                                 <div
                                   className="acoes-oficina cursor-pointer"
                                   onClick={() =>
@@ -603,7 +679,7 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                                 >
                                   <span className="rioglyph rioglyph-calendar-today" />
                                   <span className="alert-info">
-                                    {asset?.checkupActions}
+                                    {asset?.campaigns?.number}
                                   </span>
                                 </div>
                               )
@@ -789,11 +865,12 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                                           : undefined
                                       }
                                     >
-                                      {
-                                        asset.nextCheckup.status === 'Disponível para agendar' ? 
-                                          'Disponível para agendar' : 
-                                          `Agendada para ${asset.nextCheckup.date?.toLocaleDateString('pt-BR')}`
-                                      }
+                                      {asset.nextCheckup.status ===
+                                      "Disponível para agendar"
+                                        ? "Disponível para agendar"
+                                        : `Agendada para ${asset.nextCheckup.date?.toLocaleDateString(
+                                            "pt-BR"
+                                          )}`}
                                     </span>
                                   </div>
                                 )}
@@ -813,49 +890,100 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
       {isSidebarVisible && (
         <div className="sidebar">{renderSidebarContent("")}</div>
       )}
-      {showManualModal && (
-        <div className="scheduleModal">
-          <div className="bg-white shadow-lg scheduleModal__wrapper">
-            <div className="flex justify-between items-center scheduleModal__header">
-              <button
-                onClick={() => setShowManualModal(false)}
-                className="text-color-black text-size-h2 hover:text-gray-800"
-              >
-                &times;
-              </button>
-            </div>
-
-            {/* Options */}
-            <div className="flex flex-column gap-6 scheduleBody">
-              <h3 className="text-center text-size-20 font-bold">
-                Baixar Manual
-              </h3>
-              <div className="flex items-center justify-center scheduleBody__card1">
-                <img src="assets/images/manual-icon.svg" alt="" />
-              </div>
-              <div className="border flex items-center gap-6 scheduleBody__card2">
-                <span className="rioglyph rioglyph-pdf-file icon"></span>
-                <div className="col-r flex flex-column">
-                  <span className="text-size-14 font-bold">
-                    Manual digital Meteor
-                  </span>
-                  <span className="text-size-14 font-normal">
-                    Documento PDF
-                  </span>
+      {loading ? (
+        <div className="absolut-search">
+          <Loading label="Carregando..." />
+        </div>
+      ) : (
+        <Dialog
+          show={showManualModal}
+          title="Buscar Manuais por Chassi"
+          onCloseValidation={() => {
+            setShowManualModal(false);
+            setManuals([]);
+            setChassisSearch("");
+            return true;
+          }}
+          showCloseButton
+          bsSize="md"
+          body={
+            <div className="w-full mx-auto bg-white rounded-lg manuals-content">
+              <div className="flex items-end gap-6 border-b pb-5">
+                <div className="form-group w-4/6">
+                  <label htmlFor="chassi-search">Chassi do veículo*</label>
+                  <div className="input-group">
+                    <span className="input-group-addon">
+                      <span
+                        className="rioglyph rioglyph-search"
+                        aria-hidden="true"
+                      />
+                    </span>
+                    <ClearableInput
+                      id="chassi-search"
+                      placeholder="Insira o chassi do veículo"
+                      value={chassisSearch}
+                      onChange={(value: string) => setChassisSearch(value)}
+                    />
+                  </div>
+                </div>
+                <div className="form-group w-1/6">
+                  <label htmlFor="ano">Ano*</label>
+                  <div className="input-group">
+                    <input
+                      id="ano"
+                      type="number"
+                      placeholder="Ano"
+                      className="form-control no-controls"
+                    />
+                  </div>
+                </div>
+                <div className="form-group w-1/6">
+                  <Button
+                    onClick={handleChassisSearch}
+                    className="btn btn-primary"
+                  >
+                    Confirmar
+                  </Button>
                 </div>
               </div>
-              <div className="flex items-center gap-6 scheduleBody__buttons">
-                <button className="btn btn-default text-size-16 btn-scheduling">
-                  Abrir
-                </button>
-                <button className="btn btn-primary text-size-16 btn-scheduling">
-                  Salvar como...
-                </button>
-              </div>
+              {isLoading ? (
+                <div className="text-center mt-4">
+                  <Loading label="Carregando..." />
+                </div>
+              ) : manuals.length > 0 ? (
+                <table className="table table-bordered mt-4">
+                  <thead>
+                    <tr>
+                      <th>Nome do Manual</th>
+                      <th className="text-center">Download</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {manuals.map((manual, index) => (
+                      <tr key={index}>
+                        <td>{manual.name}</td>
+                        <td className="text-center">
+                          <a
+                            href={manual.downloadLink}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-color-darker"
+                          >
+                            <span className="rioglyph rioglyph-cloud-download text-size-20 text-color-darker" />
+                          </a>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : (
+                <p className="text-center mt-4">Nenhum manual encontrado.</p>
+              )}
             </div>
-          </div>
-        </div>
+          }
+        />
       )}
+
       {showScheduleModal && selectedAssetId && (
         <ToScheduleDialog
           asset={assets.find((asset) => asset.id === selectedAssetId) ?? null}

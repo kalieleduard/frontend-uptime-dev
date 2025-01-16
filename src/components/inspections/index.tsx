@@ -10,36 +10,50 @@ import Inspection from "./inspection";
 
 interface IInspectionProps {
   closeSidebar: () => void;
+  inspectionsData: any;
 }
 
-export default ({ closeSidebar }: IInspectionProps) => {
-  const [inspections, setInspections] = useState<IInspection[]>([]);
-
+export default ({
+  closeSidebar,
+  inspectionsData = { list: [] },
+}: IInspectionProps) => {
+  const [inspections, setInspections] = useState<IInspection[]>(
+    inspectionsData.list || []
+  );
   const [searchTerm, setSearchTerm] = useState("");
   const [filteredInspections, setFilteredInspections] = useState<IInspection[]>(
     []
   );
-
   const [inspection, setInspection] = useState<IInspection | null>(null);
 
   useEffect(() => {
-    const fetchInspections = async () => {
-      try {
-        const inspections = await inspectionsService.getUserInspections("1");
-        setInspections(inspections);
-        setFilteredInspections(inspections);
-      } catch (error) {
-        console.error("Failed to fetch inspections", error);
+    setInspections(inspectionsData.list || []);
+  }, [inspectionsData]);
+
+  useEffect(() => {
+    const initializeInspections = async () => {
+      if (inspectionsData && inspectionsData.list?.length > 0) {
+        setInspections(inspectionsData.list);
+        setFilteredInspections(inspectionsData.list);
+      } else {
+        try {
+          const fetchedInspections =
+            await inspectionsService.getUserInspections("1");
+          setInspections(fetchedInspections);
+          setFilteredInspections(fetchedInspections);
+        } catch (error) {
+          console.error("Failed to fetch inspections", error);
+        }
       }
     };
 
-    fetchInspections();
-  }, []);
+    initializeInspections();
+  }, [inspectionsData]);
 
   useEffect(() => {
     setFilteredInspections(
       inspections.filter((inspection) =>
-        inspection.model.toLowerCase().includes(searchTerm.toLowerCase())
+        inspection.vehicle?.toLowerCase().includes(searchTerm?.toLowerCase())
       )
     );
   }, [searchTerm, inspections]);
@@ -47,7 +61,7 @@ export default ({ closeSidebar }: IInspectionProps) => {
   const markInspectionAsViewed = async (inspectionId: string) => {
     setInspections(
       inspections.map((inspection) =>
-        inspection.id === inspectionId
+        inspection.number === inspectionId
           ? { ...inspection, viewed: true }
           : inspection
       )
@@ -66,10 +80,7 @@ export default ({ closeSidebar }: IInspectionProps) => {
         <span className="rioglyph rioglyph-calendar-today"></span>
         Campanhas de Campo
       </h3>
-      <div
-        className="close-sidebar cursor-pointer"
-        onClick={() => closeSidebar()}
-      >
+      <div className="close-sidebar cursor-pointer" onClick={closeSidebar}>
         <span className="rioglyph rioglyph-remove"></span>
       </div>
       {!inspection && (
@@ -87,6 +98,7 @@ export default ({ closeSidebar }: IInspectionProps) => {
         <Inspection
           inspection={inspection}
           setInspection={() => setInspection(null)}
+          closeSidebar={closeSidebar}
         />
       )}
     </div>

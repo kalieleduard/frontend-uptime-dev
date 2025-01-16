@@ -6,7 +6,7 @@
 .tables-row__fixed {
   width: 45%;
   position: absolute;
-  z-index: 20;
+  z-index: 10;
   box-shadow: 0px 16px 32px rgba(12, 12, 13, 0.4);
 }
 
@@ -340,4 +340,43 @@ td {
       text-decoration: none;
     }
   }
+}
+
+.manuals-content {
+  input,
+  button {
+    height: 44px;
+    width: 100%;
+  }
+
+  .input-group .input-group-addon:first-child:not(.input-group-addon-label) {
+    top: 5px;
+  }
+
+  .border-l {
+    border-left: 1px solid #e5ebf0 !important;
+  }
+
+  tbody {
+    tr {
+      height: 60px;
+    }
+  }
+}
+
+.absolut-search {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  left: 0;
+  top: 0;
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: color-mix(in srgb, var(--color-black) 50%, transparent);
+}
+
+.spinnerText {
+  color: #ffffff;
 }

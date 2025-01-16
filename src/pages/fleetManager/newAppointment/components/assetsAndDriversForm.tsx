@@ -436,45 +436,6 @@ const AssetsAndDriversForm = ({
               )}
             </div>
           )}
-
-          {/* <div className="info-group">
-                            <p className="text-color-status-resting text-size-16 padding-top-10 padding-bottom-5">
-                                Ações de oficina
-                            </p>
-
-                            <div className="avalilable-revisions">
-                                <Checkbox>
-                                    <div className="info-alert">
-                                        <span className="info-alert__tag">
-                                            Campanhas de campo
-                                        </span>
-                                        <span className="info-alert__text">
-                                            Seu veículo possui uma ação pendente. Agende o
-                                            reparo o quanto antes.
-                                        </span>
-                                        <OverlayTrigger
-                                            key={crypto.randomUUID()}
-                                            overlay={
-                                                <Tooltip id="tooltip" allowOnTouch>
-                                                    <div className="tooltip-card flex flex-column padding-10 gap-6">
-                                                        <h3 className="text-size-20 font-bold items-start text-left">
-                                                            Campanhas de campo
-                                                        </h3>
-                                                        <ul>
-                                                            <li>
-                                                                Substituição do cinto de segurança
-                                                            </li>
-                                                        </ul>
-                                                    </div>
-                                                </Tooltip>
-                                            }
-                                        >
-                                            <span className="rioglyph rioglyph-exclamation"></span>
-                                        </OverlayTrigger>
-                                    </div>
-                                </Checkbox>
-                            </div>
-                        </div> */}
         </div>
 
         <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">

@@ -1,13 +1,15 @@
 import React from "react";
 import "./styles.scss";
+import { IInspection } from "../../services/fleetManager/inspectionsService";
 
 interface IScheduleModalProps {
   isOpen: boolean;
   onClose: () => void;
+  vehicle: IInspection | null;
 }
 
-const ScheduleModal = ({ isOpen, onClose }: IScheduleModalProps) => {
-  if (!isOpen) return null;
+const ScheduleModal = ({ isOpen, onClose, vehicle }: IScheduleModalProps) => {
+  if (!isOpen || !vehicle) return null;
 
   return (
     <div className="schedule-modal-overlay">
