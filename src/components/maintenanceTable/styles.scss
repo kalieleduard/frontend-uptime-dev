@@ -375,8 +375,8 @@ td {
   align-items: center;
   justify-content: center;
   background-color: color-mix(in srgb, var(--color-black) 50%, transparent);
-}
 
-.spinnerText {
-  color: #ffffff;
+  .spinnerText {
+    color: #ffffff;
+  }
 }

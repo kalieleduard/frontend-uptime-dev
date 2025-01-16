@@ -927,7 +927,7 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                   </div>
                 </div>
                 <div className="form-group w-1/6">
-                  <label htmlFor="ano">Ano*</label>
+                  <label htmlFor="ano">Ano</label>
                   <div className="input-group">
                     <input
                       id="ano"
