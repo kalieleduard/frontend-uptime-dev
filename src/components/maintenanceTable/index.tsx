@@ -26,7 +26,6 @@ import ClearableInput from "@rio-cloud/rio-uikit/ClearableInput";
 import { Loading } from "../../utils/loading";
 import Spinner from "@rio-cloud/rio-uikit/Spinner";
 import useEsc from "@rio-cloud/rio-uikit/useEsc";
-import { color } from "@mui/system";
 
 const disabledColumns = ["vin"];
 
