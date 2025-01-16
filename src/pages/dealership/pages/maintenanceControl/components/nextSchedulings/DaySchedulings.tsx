@@ -18,7 +18,7 @@ const DaySchedulings = ({ dayTitle, tasks }: IDaySchedulingsProps) => {
 						<div className="text-bold flex">
 							<div className="bg-highlight-darker rounded-circle width-10 height-10 margin-3"></div>
 							<div className="padding-left-5">
-								{task.asset.name}
+								{task.asset.name || task.asset.model}
 							</div>
 						</div>
 						<div className="text-medium text-right">

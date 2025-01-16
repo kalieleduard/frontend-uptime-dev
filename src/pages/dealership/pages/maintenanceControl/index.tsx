@@ -98,7 +98,7 @@ const MaintenanceControl = () => {
           />
 
           <div className="text-size-18 text-bold padding-y-10">
-            Agenda de controle das manuteções
+            Agenda de controle das manutenções
           </div>
           <div className="panel panel-default panel-body shadow-default padding-0">
             <div className="display-flex gap-10">
