@@ -337,7 +337,7 @@ const MaintenanceRequest = ({ scheduling, fanceData }: IMaintenanceRequest) => {
                             <span className="rioglyph rioglyph-calendar">
                             </span>
                         </span>
-                        <input id="checkoutDate" className="form-control" type="text" value={checkoutDate?.toLocaleDateString('pt-BR')} />
+                        <input id="checkoutDate" className="form-control" disabled type="text" value={checkoutDate?.toLocaleDateString('pt-BR')} />
                     </div>
                 </div>
                 <div className="form-group">
@@ -347,7 +347,7 @@ const MaintenanceRequest = ({ scheduling, fanceData }: IMaintenanceRequest) => {
                             <span className="rioglyph rioglyph-time">
                             </span>
                         </span>
-                        <input id="checkoutHour" className="form-control" type="text" value={checkoutDate?.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} />
+                        <input id="checkoutHour" className="form-control" disabled type="text" value={checkoutDate?.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} />
                     </div>
                 </div>
             </div>

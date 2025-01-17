@@ -1,9 +1,10 @@
-import { Divider } from "@rio-cloud/rio-uikit";
+import { DatePicker, Divider } from "@rio-cloud/rio-uikit";
 import { Scheduling } from "../../../../models/dealership/schedule";
 import { SchedulingType } from "../../../../enums/dealership/taskType";
 import Map from '@rio-cloud/rio-uikit/Map';
 import DtcAlertsTable from "./dtcAlertsTable";
 import { useState } from "react";
+import type { Moment } from 'moment';
 
 export const mockScheduling: Scheduling = {
     id: '1',
@@ -336,23 +337,22 @@ const MaintenanceRequest = ({ scheduling, fanceData }: IMaintenanceRequest) => {
             <div className="display-grid gap-20 grid-cols-2">
                 <div className="form-group">
                     <label htmlFor="checkoutDate">Check out do chamado</label>
-                    <div className="input-group">
-                        <span className="input-group-addon">
-                            <span className="rioglyph rioglyph-calendar">
-                            </span>
-                        </span>
-                        <input id="checkoutDate" className="form-control" type="text" value={checkoutDate?.toLocaleDateString('pt-BR')} />
-                    </div>
+                    <DatePicker
+                        id='checkoutDate'
+                        inputProps={{ placeholder: 'Selecione uma data' }}
+                        dateFormat='DD-MM-YYYY'
+                        timeFormat={false}
+                        onChange={(result: Moment | string) => setCheckoutDate(new Date(result.toString()))}
+                    />
                 </div>
                 <div className="form-group">
                     <label htmlFor="checkoutHour">Hora do check out</label>
-                    <div className="input-group">
-                        <span className="input-group-addon">
-                            <span className="rioglyph rioglyph-time">
-                            </span>
-                        </span>
-                        <input id="checkoutHour" className="form-control" type="text" value={checkoutDate?.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} />
-                    </div>
+                    <DatePicker
+                        id='checkoutHour'
+                        inputProps={{ placeholder: 'Selecione a hora', id: 'checkoutHour' }}
+                        dateFormat={false}
+                        onChange={(result: Moment | string) => setCheckoutDate(new Date(result.toString()))}
+                    />
                 </div>
             </div>
 
