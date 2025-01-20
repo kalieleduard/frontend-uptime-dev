@@ -9,7 +9,11 @@ interface IMaintenanceMonitoringStep {
     status: MaintenanceMonitoringStatusEnum;
 }
 
-const Timeline = () => {
+interface ITimelineProps {
+    setStep: (step: number) => void;
+}
+
+const Timeline = ({ setStep }: ITimelineProps) => {
     const steps: IMaintenanceMonitoringStep[] = [
         {
             step: MaintenanceMonitoringStepsEnum.REQUEST,
@@ -68,12 +72,13 @@ const Timeline = () => {
                         <div
                             key={`step_${index}`}
                             className={`
-                                    padding-15 border-width-1 rounded text-color-gray margin-x-15
+                                    padding-15 border-width-1 rounded text-color-gray margin-x-15 cursor-pointer
                                     ${step.status === MaintenanceMonitoringStatusEnum.IN_PROGRESS ?
                                     'border-color-primary bg-white' :
                                     step.status === MaintenanceMonitoringStatusEnum.DONE ? 'border-color-success bg-white' : 'border-color-gray bg-lightest'
                                 }
                                 `}
+                            onClick={() => setStep(index)}
                         >
                             <div className="flex items-center">
                                 <div>
