@@ -33,7 +33,7 @@ const CheckupDetailDialog = ({ asset, showCheckupDetailDialog, setShowCheckupDet
 
                     <section className="margin-bottom-20">
                         <h2 className="text-size-16 font-semibold mb-2">
-                            Revisão {asset.nextCheckups[0].checkup.name} {checkup.odometer} km
+                            Revisão {asset.nextCheckup?.checkup.description || asset.nextCheckup?.checkup.name} {checkup.odometer} km
                         </h2>
                         <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
                             {checkup.services.map(
