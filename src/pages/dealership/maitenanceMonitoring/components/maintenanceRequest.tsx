@@ -1,65 +1,9 @@
 import { DatePicker, Divider } from "@rio-cloud/rio-uikit";
 import { Scheduling } from "../../../../models/dealership/schedule";
-import { SchedulingType } from "../../../../enums/dealership/taskType";
 import Map from '@rio-cloud/rio-uikit/Map';
 import DtcAlertsTable from "./dtcAlertsTable";
 import { useState } from "react";
 import type { Moment } from 'moment';
-
-export const mockScheduling: Scheduling = {
-    id: '1',
-    driver: {
-        id: '1',
-        name: "John Doe",
-        license: "123456789",
-        phone: "(11) 98765-4321",
-        email: "john.doe@example.com"
-    },
-    asset: {
-        id: '1',
-        name: "Truck Model X",
-        model: "Model X",
-        licensePlate: "ABC-1234",
-        chassis: "1HGBH41JXMN109186",
-        odometer: 120000,
-        hourmeter: 5000,
-        plans: [],
-        volksTotalPlan: "Premium",
-        madeCheckups: [],
-        nextCheckups: [],
-        year: 2021,
-        imageUrl: '',
-        group: '',
-        tags: [],
-    },
-    services: [
-        {
-            title: "Oil Change",
-            items: ["Engine Oil", "Oil Filter"]
-        },
-        {
-            title: "Brake Inspection",
-            items: ["Brake Pads", "Brake Fluid"]
-        }
-    ],
-    observation: "Check engine light is on.",
-    dealership: {
-        id: '1',
-        name: "Auto Dealership",
-        address: "123 Main St, City, Country",
-        geoLocation: {
-            lat: 0,
-            lng: 0
-        }
-    },
-    scheduleTime: new Date(),
-    consultant: "Jane Smith",
-    totalPrice: "R$ 500,00",
-    description: "Maintenance",
-    shortDescription: '',
-    type: SchedulingType.PREVENTIVA,
-    comments: '',
-};
 
 export const mockFanceData = {
     fanceIn: new Date(),
@@ -77,7 +21,7 @@ interface IMaintenanceRequest {
 }
 
 const MaintenanceRequest = ({ scheduling, fanceData }: IMaintenanceRequest) => {
-    const [checkoutDate, setCheckoutDate] = useState<Date | undefined>(undefined);
+    const [, setCheckoutDate] = useState<Date | undefined>(undefined);
 
     return (
         <div>

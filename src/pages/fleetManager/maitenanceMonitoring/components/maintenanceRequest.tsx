@@ -1,60 +1,8 @@
 import { Divider } from "@rio-cloud/rio-uikit";
-import { Scheduling } from "../../../../models/fleetManager/checkup";
-import { SchedulingType } from "../../../../enums/dealership/taskType";
 import Map from '@rio-cloud/rio-uikit/Map';
 import DtcAlertsTable from "./dtcAlertsTable";
 import { useState } from "react";
-
-export const mockScheduling: Scheduling = {
-    driver: {
-        id: '1',
-        name: "John Doe",
-        license: "123456789",
-        phone: "(11) 98765-4321",
-        email: "john.doe@example.com"
-    },
-    asset: {
-        id: '1',
-        name: "Truck Model X",
-        model: "Model X",
-        licensePlate: "ABC-1234",
-        chassis: "1HGBH41JXMN109186",
-        odometer: 120000,
-        hourmeter: 5000,
-        plans: [],
-        volksTotalPlan: "Premium",
-        madeCheckups: [],
-        nextCheckups: [],
-        year: 2021,
-
-    },
-    services: [
-        {
-            name: "Oil Change",
-            items: ["Engine Oil", "Oil Filter"]
-        },
-        {
-            name: "Brake Inspection",
-            items: ["Brake Pads", "Brake Fluid"]
-        }
-    ],
-    observation: "Check engine light is on.",
-    dealership: {
-        id: '1',
-        name: "Auto Dealership",
-        address: "123 Main St, City, Country",
-        geoLocation: {
-            lat: 0,
-            lng: 0
-        }
-    },
-    scheduleTime: new Date(),
-    consultant: "Jane Smith",
-    totalPrice: "R$ 500,00",
-    description: "Maintenance",
-    shortDescription: '',
-    type: SchedulingType.PREVENTIVA
-};
+import { Scheduling } from "../../../../models/dealership/schedule";
 
 export const mockFanceData = {
     fanceIn: new Date(),
@@ -72,7 +20,7 @@ interface IMaintenanceRequest {
 }
 
 const MaintenanceRequest = ({ scheduling, fanceData }: IMaintenanceRequest) => {
-    const [checkoutDate, setCheckoutDate] = useState<Date | undefined>(undefined);
+    const [checkoutDate, ] = useState<Date | undefined>(undefined);
 
     return (
         <div>
@@ -182,7 +130,7 @@ const MaintenanceRequest = ({ scheduling, fanceData }: IMaintenanceRequest) => {
                                 {
                                     scheduling?.services.map((item, index) => (
                                         <div key={index} className='padding-bottom-10'>
-                                            <p className='text-bold'>{item.name}</p>
+                                            <p className='text-bold'>{item.title}</p>
                                             {
                                                 item.items.map((subItem, subIndex) => (
                                                     <p key={subIndex} className='padding-left-20'>{subItem}</p>
