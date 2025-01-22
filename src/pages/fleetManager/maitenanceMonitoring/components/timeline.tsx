@@ -1,48 +1,15 @@
+import { useEffect, useState } from "react";
 import { StatusBar } from "@rio-cloud/rio-uikit";
 import { MaintenanceMonitoringStepsEnum, MaintenanceMonitoringStatusEnum } from "../../../../enums/maintenanceMonitoring";
-
-interface IMaintenanceMonitoringStep {
-    step: MaintenanceMonitoringStepsEnum;
-    estimatedTime: number;
-    date?: Date;
-    time?: number;
-    status: MaintenanceMonitoringStatusEnum;
-}
+import { IMaintenanceMonitoringTimelineStep } from "..";
 
 interface ITimelineProps {
     setStep: (step: number) => void;
+    currentStatusStep: number | undefined;
+    timeline: IMaintenanceMonitoringTimelineStep[];
 }
 
-const Timeline = ({ setStep }: ITimelineProps) => {
-    const steps: IMaintenanceMonitoringStep[] = [
-        {
-            step: MaintenanceMonitoringStepsEnum.REQUEST,
-            estimatedTime: 90,
-            date: new Date(),
-            time: 90,
-            status: MaintenanceMonitoringStatusEnum.DONE,
-        },
-        {
-            step: MaintenanceMonitoringStepsEnum.SCREENING,
-            estimatedTime: 90,
-            status: MaintenanceMonitoringStatusEnum.IN_PROGRESS,
-        },
-        {
-            step: MaintenanceMonitoringStepsEnum.REPAIR,
-            estimatedTime: 90,
-            status: MaintenanceMonitoringStatusEnum.PENDING,
-        },
-        {
-            step: MaintenanceMonitoringStepsEnum.INSPECTION,
-            estimatedTime: 90,
-            status: MaintenanceMonitoringStatusEnum.PENDING,
-        },
-        {
-            step: MaintenanceMonitoringStepsEnum.RELEASE,
-            estimatedTime: 90,
-            status: MaintenanceMonitoringStatusEnum.PENDING,
-        },
-    ];
+const Timeline = ({ setStep, currentStatusStep, timeline }: ITimelineProps) => {
 
     const getStepIcon = (step: MaintenanceMonitoringStepsEnum) => {
         switch (step) {
@@ -61,6 +28,16 @@ const Timeline = ({ setStep }: ITimelineProps) => {
         }
     }
 
+    const [progressTime, setProgressTime] = useState<number>(0);
+        useEffect(() => {
+            const interval = setInterval(() => {
+                if (timeline[currentStatusStep ?? 0]?.status === MaintenanceMonitoringStatusEnum.IN_PROGRESS)
+                    setProgressTime(Math.floor((new Date().getTime() - timeline[currentStatusStep ?? 0]?.date!.getTime()) / 60000));
+            }, 1000);
+    
+            return () => clearInterval(interval);
+        }, [currentStatusStep, timeline]);
+
     return (
         <div>
             <div
@@ -68,7 +45,7 @@ const Timeline = ({ setStep }: ITimelineProps) => {
             // style={{ maxWidth: '1280px' }}
             >
                 {
-                    steps.map((step: IMaintenanceMonitoringStep, index) => (
+                    timeline.map((step: IMaintenanceMonitoringTimelineStep, index) => (
                         <div
                             key={`step_${index}`}
                             className={`
@@ -147,24 +124,22 @@ const Timeline = ({ setStep }: ITimelineProps) => {
             </div>
 
             <div className="margin-top-20 margin-bottom-10">
-                Tempo em Chamado
+                Tempo em {timeline[currentStatusStep ?? 0]?.step}
             </div>
             <StatusBar
                 icon={{ name: 'rioglyph rioglyph-time', color: 'text-color-status-working' }}
                 label={{
-                    value: `${steps.reduce((prev, current) => prev += (current.status === MaintenanceMonitoringStatusEnum.DONE ? current.time! : 0), 0)} min`,
+                    value: `${progressTime} min`,
                     alignment: 'left', color: 'text-color-status-working'
                 }}
                 progress={[
                     {
-                        percentage: steps.reduce((prev, current) => prev += (current.status === MaintenanceMonitoringStatusEnum.DONE ? current.time! : 0), 0) / steps.reduce((prev, current) => prev += current.estimatedTime, 0) * 100,
+                        percentage: (progressTime / timeline[currentStatusStep ?? 0].estimatedTime) * 100,
                         color: 'progress-bar-status-working',
-                        tooltip: <span>{steps.reduce((prev, current) => prev += (current.status === MaintenanceMonitoringStatusEnum.DONE ? current.time! : 0), 0) / steps.reduce((prev, current) => prev += current.estimatedTime, 0) * 100}%</span>
                     },
                     {
-                        percentage: steps.reduce((prev, current) => prev += (current.status !== MaintenanceMonitoringStatusEnum.DONE ? current.time! : 0), 0) / steps.reduce((prev, current) => prev += current.estimatedTime, 0) * 100,
+                        percentage: (1 - (progressTime / timeline[currentStatusStep ?? 0].estimatedTime)) * 100,
                         color: 'progress-bar-light',
-                        tooltip: <span>{steps.reduce((prev, current) => prev += (current.status !== MaintenanceMonitoringStatusEnum.DONE ? current.time! : 0), 0) / steps.reduce((prev, current) => prev += current.estimatedTime, 0) * 100}%</span>
                     },
                 ]}
             />

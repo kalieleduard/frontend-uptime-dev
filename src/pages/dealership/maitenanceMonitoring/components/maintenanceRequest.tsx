@@ -1,14 +1,7 @@
-import { DatePicker, Divider } from "@rio-cloud/rio-uikit";
 import { Scheduling } from "../../../../models/dealership/schedule";
-import Map from '@rio-cloud/rio-uikit/Map';
-import DtcAlertsTable from "./dtcAlertsTable";
-import { useState } from "react";
-import type { Moment } from 'moment';
-
-export const mockFanceData = {
-    fanceIn: new Date(),
-    fanceOut: new Date(new Date().getTime() + 1000 * 60 * 60 * 2)
-};
+// import { Divider } from "@rio-cloud/rio-uikit";
+// import Map from '@rio-cloud/rio-uikit/Map';
+// import DtcAlertsTable from "./dtcAlertsTable";
 
 interface IFanceData {
     fanceIn?: Date | undefined;
@@ -20,9 +13,7 @@ interface IMaintenanceRequest {
     fanceData?: IFanceData | undefined;
 }
 
-const MaintenanceRequest = ({ scheduling, fanceData }: IMaintenanceRequest) => {
-    const [, setCheckoutDate] = useState<Date | undefined>(undefined);
-
+const MaintenanceRequest = ({ scheduling }: IMaintenanceRequest) => {
     return (
         <div>
             <div className="resume-section">
@@ -194,16 +185,17 @@ const MaintenanceRequest = ({ scheduling, fanceData }: IMaintenanceRequest) => {
                 </div>
 
             </div>
-            <div className="alert alert-dismissible alert-warning margin-y-20">
+            {/* TODO: Relato anterior */}
+            {/* <div className="alert alert-dismissible alert-warning margin-y-20">
                 <div>
                     <strong className="text-size-16">Relato anterior:</strong>
                     <div className="margin-y-5">Durante a inspeção realizada no caminhão, foram identificadas falhas críticas no sistema de freios e desgaste excessivo nos componentes da suspensão, comprometendo a segurança e o desempenho do veículo. Além disso, foi detectado vazamento de óleo no motor e irregularidades no sistema elétrico. Diante disso, é imprescindível a realização de uma revisão corretiva imediata para corrigir os problemas e evitar danos mais graves ou riscos operacionais.</div>
                 </div>
-            </div>
-
-            <Divider />
-
-            <div className="display-grid gap-20 grid-cols-4">
+            </div> 
+            <Divider /> */}
+            
+            {/* TODO: Cerca eletrônica */}
+            {/* <div className="display-grid gap-20 grid-cols-4">
                 <div className="form-group">
                     <label htmlFor="fanceInDate">Data de entrada na cerca</label>
                     <div className="input-group">
@@ -269,36 +261,12 @@ const MaintenanceRequest = ({ scheduling, fanceData }: IMaintenanceRequest) => {
                     hideMapSettings
                 />
             </div>
+            <Divider /> */}
 
-            <Divider />
-
-            <span className="text-bold">Alertas de DTC Crítico nas últimas 24 horas</span>
-
+            {/* TODO: Alertas de DTC */}
+            {/* <span className="text-bold">Alertas de DTC Crítico nas últimas 24 horas</span>
             <DtcAlertsTable viewType={"TABLE"} />
-
-            <Divider />
-
-            <div className="display-grid gap-20 grid-cols-2">
-                <div className="form-group">
-                    <label htmlFor="checkoutDate">Check out do chamado</label>
-                    <DatePicker
-                        id='checkoutDate'
-                        inputProps={{ placeholder: 'Selecione uma data' }}
-                        dateFormat='DD-MM-YYYY'
-                        timeFormat={false}
-                        onChange={(result: Moment | string) => setCheckoutDate(new Date(result.toString()))}
-                    />
-                </div>
-                <div className="form-group">
-                    <label htmlFor="checkoutHour">Hora do check out</label>
-                    <DatePicker
-                        id='checkoutHour'
-                        inputProps={{ placeholder: 'Selecione a hora', id: 'checkoutHour' }}
-                        dateFormat={false}
-                        onChange={(result: Moment | string) => setCheckoutDate(new Date(result.toString()))}
-                    />
-                </div>
-            </div>
+            <Divider /> */}
 
         </div>
     )
