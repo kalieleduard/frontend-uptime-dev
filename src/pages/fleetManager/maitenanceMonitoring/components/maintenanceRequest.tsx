@@ -1,65 +1,7 @@
-import { Divider } from "@rio-cloud/rio-uikit";
-import { Scheduling } from "../../../../models/fleetManager/checkup";
-import { SchedulingType } from "../../../../enums/dealership/taskType";
-import Map from '@rio-cloud/rio-uikit/Map';
-import DtcAlertsTable from "./dtcAlertsTable";
-import { useState } from "react";
-
-export const mockScheduling: Scheduling = {
-    driver: {
-        id: '1',
-        name: "John Doe",
-        license: "123456789",
-        phone: "(11) 98765-4321",
-        email: "john.doe@example.com"
-    },
-    asset: {
-        id: '1',
-        name: "Truck Model X",
-        model: "Model X",
-        licensePlate: "ABC-1234",
-        chassis: "1HGBH41JXMN109186",
-        odometer: 120000,
-        hourmeter: 5000,
-        plans: [],
-        volksTotalPlan: "Premium",
-        madeCheckups: [],
-        nextCheckups: [],
-        year: 2021,
-
-    },
-    services: [
-        {
-            name: "Oil Change",
-            items: ["Engine Oil", "Oil Filter"]
-        },
-        {
-            name: "Brake Inspection",
-            items: ["Brake Pads", "Brake Fluid"]
-        }
-    ],
-    observation: "Check engine light is on.",
-    dealership: {
-        id: '1',
-        name: "Auto Dealership",
-        address: "123 Main St, City, Country",
-        geoLocation: {
-            lat: 0,
-            lng: 0
-        }
-    },
-    scheduleTime: new Date(),
-    consultant: "Jane Smith",
-    totalPrice: "R$ 500,00",
-    description: "Maintenance",
-    shortDescription: '',
-    type: SchedulingType.PREVENTIVA
-};
-
-export const mockFanceData = {
-    fanceIn: new Date(),
-    fanceOut: new Date(new Date().getTime() + 1000 * 60 * 60 * 2)
-};
+import { Scheduling } from "../../../../models/dealership/schedule";
+// import { Divider } from "@rio-cloud/rio-uikit";
+// import Map from '@rio-cloud/rio-uikit/Map';
+// import DtcAlertsTable from "./dtcAlertsTable";
 
 interface IFanceData {
     fanceIn?: Date | undefined;
@@ -71,9 +13,7 @@ interface IMaintenanceRequest {
     fanceData?: IFanceData | undefined;
 }
 
-const MaintenanceRequest = ({ scheduling, fanceData }: IMaintenanceRequest) => {
-    const [checkoutDate, setCheckoutDate] = useState<Date | undefined>(undefined);
-
+const MaintenanceRequest = ({ scheduling }: IMaintenanceRequest) => {
     return (
         <div>
             <div className="resume-section">
@@ -182,7 +122,7 @@ const MaintenanceRequest = ({ scheduling, fanceData }: IMaintenanceRequest) => {
                                 {
                                     scheduling?.services.map((item, index) => (
                                         <div key={index} className='padding-bottom-10'>
-                                            <p className='text-bold'>{item.name}</p>
+                                            <p className='text-bold'>{item.title}</p>
                                             {
                                                 item.items.map((subItem, subIndex) => (
                                                     <p key={subIndex} className='padding-left-20'>{subItem}</p>
@@ -245,16 +185,17 @@ const MaintenanceRequest = ({ scheduling, fanceData }: IMaintenanceRequest) => {
                 </div>
 
             </div>
-            <div className="alert alert-dismissible alert-warning margin-y-20">
+            {/* TODO: Relato anterior */}
+            {/* <div className="alert alert-dismissible alert-warning margin-y-20">
                 <div>
                     <strong className="text-size-16">Relato anterior:</strong>
                     <div className="margin-y-5">Durante a inspeção realizada no caminhão, foram identificadas falhas críticas no sistema de freios e desgaste excessivo nos componentes da suspensão, comprometendo a segurança e o desempenho do veículo. Além disso, foi detectado vazamento de óleo no motor e irregularidades no sistema elétrico. Diante disso, é imprescindível a realização de uma revisão corretiva imediata para corrigir os problemas e evitar danos mais graves ou riscos operacionais.</div>
                 </div>
             </div>
+            <Divider /> */}
 
-            <Divider />
-
-            <div className="display-grid gap-20 grid-cols-4">
+            {/* TODO: Cerca eletrônica */}
+            {/* <div className="display-grid gap-20 grid-cols-4">
                 <div className="form-group">
                     <label htmlFor="fanceInDate">Data de entrada na cerca</label>
                     <div className="input-group">
@@ -320,37 +261,12 @@ const MaintenanceRequest = ({ scheduling, fanceData }: IMaintenanceRequest) => {
                     hideMapSettings
                 />
             </div>
+            <Divider /> */}
 
-            <Divider />
-
-            <span className="text-bold">Alertas de DTC Crítico nas últimas 24 horas</span>
-
+            {/* TODO: Alertas de DTC */}
+            {/* <span className="text-bold">Alertas de DTC Crítico nas últimas 24 horas</span>
             <DtcAlertsTable viewType={"TABLE"} />
-
-            <Divider />
-
-            <div className="display-grid gap-20 grid-cols-2">
-                <div className="form-group">
-                    <label htmlFor="checkoutDate">Check out do chamado</label>
-                    <div className="input-group">
-                        <span className="input-group-addon">
-                            <span className="rioglyph rioglyph-calendar">
-                            </span>
-                        </span>
-                        <input id="checkoutDate" className="form-control" disabled type="text" value={checkoutDate?.toLocaleDateString('pt-BR')} />
-                    </div>
-                </div>
-                <div className="form-group">
-                    <label htmlFor="checkoutHour">Hora do check out</label>
-                    <div className="input-group">
-                        <span className="input-group-addon">
-                            <span className="rioglyph rioglyph-time">
-                            </span>
-                        </span>
-                        <input id="checkoutHour" className="form-control" disabled type="text" value={checkoutDate?.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} />
-                    </div>
-                </div>
-            </div>
+            <Divider /> */}
 
         </div>
     )

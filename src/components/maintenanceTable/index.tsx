@@ -12,7 +12,6 @@ import {
   bigNumberAssetFilter,
   IAssetFilter,
 } from "../../services/fleetManager/maintenanceTableService";
-import { useNavigate } from "react-router-dom";
 
 import CheckupInfo from "./components/checkupInfo";
 import ToSchedule from "./components/toSchedule";
@@ -24,7 +23,6 @@ import Button from "@rio-cloud/rio-uikit/Button";
 import Dialog from "@rio-cloud/rio-uikit/Dialog";
 import ClearableInput from "@rio-cloud/rio-uikit/ClearableInput";
 import { Loading } from "../../utils/loading";
-import Spinner from "@rio-cloud/rio-uikit/Spinner";
 import useEsc from "@rio-cloud/rio-uikit/useEsc";
 
 const disabledColumns = ["vin"];
@@ -175,7 +173,6 @@ interface Alert {
 }
 
 const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
-  const navigate = useNavigate();
   const [searchValue, setSearchValue] = useState("");
   const [sortBy] = useState</*keyof Vehicle*/ string>("veiculo");
   const [showTableSettingsDialog, setShowTableSettingsDialog] = useState(false);
@@ -845,7 +842,7 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                                   >
                                     <div className="flex items-center justify-between">
                                       <span>
-                                        {asset.nextCheckup.checkup.name}
+                                        {asset.nextCheckup.checkup.description || asset.nextCheckup.checkup.name}
                                       </span>
                                       <CheckupInfo asset={asset} />
                                     </div>

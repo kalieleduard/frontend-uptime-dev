@@ -21,9 +21,11 @@ export const AssetDto = (data: any): Asset => {
       : undefined,
     nextCheckups: data.nextCheckups.map(ScheduleCheckupDto),
     nextOilChangeCheckups: data.nextOilCheckups.map(ScheduleCheckupDto),
-    nextCheckup:
-      data.nextCheckups.length > 0
-        ? ScheduleCheckupDto(data.nextCheckups[0])
+    nextCheckup:data.nextVehicleCheckup
+        ? ScheduleCheckupDto({
+          ...data.nextVehicleCheckup,
+          scheduleMaintenanceInfo: data.nextVehicleCheckup.schedule,
+        })
         : undefined,
     checkupActions: data.autoWorkshopActivitiesAmount ?? 0,
     score: data.vehicleScore ?? "-",

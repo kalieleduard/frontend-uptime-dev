@@ -1,8 +1,9 @@
 import SimpleDialog from "@rio-cloud/rio-uikit/SimpleDialog";
-
-import "../styles.css";
 import Checkbox from "@rio-cloud/rio-uikit/Checkbox";
 import { Scheduling } from "../../../../../../models/dealership/schedule";
+import { useNavigate } from "react-router-dom";
+
+import "../styles.css";
 
 interface ISchedulingDetailDialogProps {
   show: boolean;
@@ -15,6 +16,8 @@ const SchedulingDetailDialog = ({
   onClose,
   scheduling,
 }: ISchedulingDetailDialogProps) => {
+  const navigate = useNavigate();
+
   const dialogContent = (
     <div className="padding-25">
       <div className="text-size-20 text-bold padding-bottom-25">
@@ -242,13 +245,21 @@ const SchedulingDetailDialog = ({
   );
 
   const dialogFooter = (
-    <div className="display-flex justify-content-center">
+    <div className="display-flex justify-content-center gap-20">
       <button
         type="button"
         className="btn btn-primary width-250"
         onClick={onClose}
       >
         Fechar
+      </button>
+      
+      <button
+        type="button"
+        className="btn btn-secondary width-250"
+        onClick={() => navigate(`/dealership/maintenance-monitoring/monitoring?scheduling-id=${scheduling?.id}`)}
+      >
+        Acompanhar manutenção
       </button>
     </div>
   );
