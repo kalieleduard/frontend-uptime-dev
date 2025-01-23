@@ -50,11 +50,11 @@ export const ticketDto = (data: any): Ticket => {
 
     return {
         id: data.id,
-        step: data.status,
+        step: data.status || 'TICKET',
         request: {
             schedulingId: data.maintenanceScheduleId,
-            checkin: request?.checkInDate ? new Date(request.checkInDate + 'T' + request.checkInHour) : undefined,
-            checkout: request?.checkOutDate ? new Date(request.checkOutDate + 'T' + request.checkOutHour) : undefined
+            checkIn: request?.checkInDate ? new Date(request.checkInDate + 'T' + request.checkInHour) : undefined,
+            checkOut: request?.checkOutDate ? new Date(request.checkOutDate + 'T' + request.checkOutHour) : undefined
         },
         screening: {
             dealership: screening?.dealership,
@@ -62,6 +62,7 @@ export const ticketDto = (data: any): Ticket => {
             location: screening?.location,
             agentName: screening?.agentName,
             checkIn: screening?.checkInDate ? new Date(screening?.checkInDate + 'T' + screening?.checkInHour) : undefined,
+            checkOut: screening?.checkOutDate ? new Date(screening?.checkOutDate + 'T' + screening?.checkOutHour) : undefined,
             checkInDriverLocation: screening?.checkInDriverLocation,
             serviceOrder: screening?.serviceOrder,
             serviceOrderDate: screening?.serviceOrderDate ? new Date(screening?.serviceOrderDate + 'T' + screening?.serviceOrderHour) : undefined,

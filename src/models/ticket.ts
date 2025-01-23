@@ -10,8 +10,8 @@ export interface MaintenanceMonitoringTimelineStep {
 
 export interface TicketRequest {
     schedulingId: string;
-    checkin?: Date;
-    checkout?: Date;
+    checkIn?: Date;
+    checkOut?: Date;
 }
 
 export interface TicketScreening {

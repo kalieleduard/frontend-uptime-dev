@@ -10,31 +10,30 @@ import { fetchScheduling } from "../../../api/fleetManager/fetchScheduling";
 import { useSearchParams } from "react-router-dom";
 import { Loading } from "../../../utils/loading";
 import { MaintenanceMonitoringTimelineStep, Ticket } from "../../../models/ticket";
-import { fetchTickets } from "../../../api/ticket";
+import { fetchTickets, openTicket, postCheckoutTicket, putScreening } from "../../../api/ticket";
 import { initialTimeline } from "../../../dtos/ticketDto";
 import ScreeningDiagnosis from "./components/screeningDiagnosis";
+import { MaintenanceMonitoringStatusEnum } from "../../../enums/maintenanceMonitoring";
 
 const MaintenanceMonitoring = () => {
     const [searchParams] = useSearchParams();
 
     const [step, setStep] = useState<number>(0);
     const [currentStatusStep, setCurrentStatusStep] = useState<number | undefined>(undefined);
-    
+
     const [scheduling, setScheduling] = useState<Scheduling | undefined>(undefined);
     const [ticket, setTicket] = useState<Ticket | undefined>(undefined);
-    
     const [timeline, setTimeline] = useState<MaintenanceMonitoringTimelineStep[]>([]);
-
     useEffect(() => {
         const fetchData = async () => {
             const schedulingId = searchParams.get("scheduling-id");
-            if(!schedulingId) return setStep(0), setCurrentStatusStep(0);
-            
+            if (!schedulingId) return setStep(0), setCurrentStatusStep(0);
+
             const scheduling = await fetchScheduling(schedulingId);
-            if(!scheduling) return setStep(0), setCurrentStatusStep(0);
+            if (!scheduling) return setStep(0), setCurrentStatusStep(0);
             setScheduling(scheduling);
-            
-            const ticket = (await fetchTickets()).find(ticket => ticket.request?.schedulingId === schedulingId);
+
+            const ticket = (await fetchTickets({ consultantUser: true })).find(ticket => ticket.request?.schedulingId === schedulingId);
             setTicket({
                 ...ticket,
                 request: { ...ticket?.request, schedulingId },
@@ -42,13 +41,62 @@ const MaintenanceMonitoring = () => {
             });
 
             setTimeline(ticket?.timeline ?? initialTimeline);
-            const currentStep = ticket?.timeline?.findIndex(step => !step.time) ?? -1;
+            const currentStep = timeline?.findIndex(step => !step.time) ?? -1;
             setStep(currentStep), setCurrentStatusStep(currentStep);
         }
 
         fetchData();
     }, [searchParams]);
 
+    const [progressTime, setProgressTime] = useState<number>(0);
+    useEffect(() => {
+        const interval = setInterval(() => {
+            if (timeline[step ?? 0]?.status === MaintenanceMonitoringStatusEnum.IN_PROGRESS)
+                setProgressTime(Math.floor((new Date().getTime() - timeline[step ?? 0]?.date!.getTime()) / 60000));
+            if (timeline[step ?? 0]?.status === MaintenanceMonitoringStatusEnum.DONE)
+                setProgressTime(timeline[step ?? 0]?.time ?? 0);
+            if (timeline[step ?? 0]?.status === MaintenanceMonitoringStatusEnum.PENDING)
+                setProgressTime(0);
+        }, 1000);
+        return () => clearInterval(interval);
+    }, [step, timeline]);
+
+    const startStep = (index: number) => {
+        const startDateTime = new Date();
+        setTimeline(timeline.map((step, i) => {
+            if (i === index) {
+                return {
+                    ...step,
+                    status: MaintenanceMonitoringStatusEnum.IN_PROGRESS,
+                    date: startDateTime,
+                    time: 0
+                }
+            }
+            return step;
+        }));
+
+        if (index === 0) openTicket({ date: startDateTime, schedulingId: ticket?.request?.schedulingId ?? '' });
+        if (index === 1) putScreening({ screening: { checkIn: startDateTime }, ticketId: ticket?.id ?? '' });
+    }
+
+    const finishStep = (index: number) => {
+        setTimeline(timeline.map((step, i) => {
+            if (i === index) {
+                return {
+                    ...step,
+                    status: MaintenanceMonitoringStatusEnum.DONE,
+                    time: Math.floor((new Date().getTime() - step.date!.getTime()) / 60000)
+                }
+            }
+            return step;
+        }));
+        setCurrentStatusStep(index + 1);
+        setStep(index + 1);
+        setProgressTime(0);
+
+        if (index === 0) postCheckoutTicket({ date: new Date(), ticketId: ticket?.id ?? '' });
+        if (index === 1) putScreening({ screening: { ...ticket?.screening, checkOut: new Date() }, ticketId: ticket?.id ?? '' });
+    }
 
     return (
         <Page>
@@ -67,16 +115,16 @@ const MaintenanceMonitoring = () => {
                                     step={step}
                                     setStep={(step: number) => setStep(step)}
                                     currentStatusStep={currentStatusStep}
-                                    setCurrentStatusStep={(step: number) => setCurrentStatusStep(step)}
                                     timeline={timeline}
-                                    setTimeline={(timeline: MaintenanceMonitoringTimelineStep[]) => setTimeline(timeline)}
-                                    ticket={ticket}
+                                    progressTime={progressTime}
+                                    startStep={startStep}
+                                    finishStep={finishStep}
                                 />
 
                                 <Divider className="margin-top-20" />
 
                                 {step === 0 && <MaintenanceRequest scheduling={scheduling} fanceData={undefined} />}
-                                {step === 1 && <ScreeningDiagnosis screening={ticket?.screening} />}
+                                {step === 1 && <ScreeningDiagnosis screening={ticket?.screening} ticketId={ticket?.id} setCheckOut={() => finishStep(1)} />}
                                 {step === 3 && <Inspection />}
                             </div>
                         </>

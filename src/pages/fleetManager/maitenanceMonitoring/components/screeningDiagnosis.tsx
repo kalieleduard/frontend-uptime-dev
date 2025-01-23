@@ -1,22 +1,25 @@
-// import FilePicker from "@rio-cloud/rio-uikit/FilePicker";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { TicketScreening } from "../../../../models/ticket";
-
-const accept = {
-  "image/jpeg": [".jpg", ".jpeg"],
-  "image/png": [".png"],
-  "image/svg": [],
-};
+import { fetchTicketImages, ITicketFile } from "../../../../api/ticket";
 
 interface IScreeningDiagnosisProps {
+  ticketId: string | undefined;
   screening: TicketScreening | undefined;
 }
 
-const ScreeningDiagnosis = ({ screening }: IScreeningDiagnosisProps) => {
-  const [files, setFiles] = useState<File[]>([]);
+const ScreeningDiagnosis = ({ ticketId, screening }: IScreeningDiagnosisProps) => {
+  const [file, setFile] = useState<ITicketFile | undefined>();
 
-  const handleDeleteFiles = (id: number) =>
-    setFiles([...files.filter((_, index) => index !== id)]);
+  useEffect(() => {
+      const fetchData = async () => {
+        if (screening && ticketId) {
+          const images = await fetchTicketImages({ ticketId: ticketId, step: 'SCREENING' })
+          setFile(images[0]);
+        };
+      }
+  
+      fetchData();
+    }, [screening]);
 
   return (
     <div>
@@ -74,6 +77,76 @@ const ScreeningDiagnosis = ({ screening }: IScreeningDiagnosisProps) => {
                   value={screening?.agentName}
                   onChange={(e) => screening!.agentName = e.target.value}
                   disabled
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="flex justify-between w-full gap-6">
+            <div className="form-group form-group-lg w-1/4">
+              <label htmlFor="checkin">Check-in</label>
+              <div className="input-group">
+                <span className="input-group-addon">
+                  <span className="rioglyph rioglyph-calendar"></span>
+                </span>
+                <input
+                  id="checkin"
+                  className="form-control"
+                  type="text"
+                  placeholder="--/--/----"
+                  disabled
+                  value={screening?.checkIn?.toLocaleDateString('pt-BR')}
+                />
+              </div>
+            </div>
+
+            <div className="form-group form-group-lg w-1/4">
+              <label htmlFor="hora-checkin" className="opacity-0">Hora</label>
+              <div className="input-group">
+                <span className="input-group-addon">
+                  <span className="rioglyph rioglyph-time"></span>
+                </span>
+                <input
+                  id="hora-checkin"
+                  className="form-control"
+                  type="text"
+                  placeholder="--:--"
+                  disabled
+                  value={screening?.checkIn?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                />
+              </div>
+            </div>
+
+            <div className="form-group form-group-lg w-1/4">
+              <label htmlFor="checkout">Check-out</label>
+              <div className="input-group">
+                <span className="input-group-addon">
+                  <span className="rioglyph rioglyph-calendar"></span>
+                </span>
+                <input
+                  id="checkout"
+                  className="form-control"
+                  type="text"
+                  placeholder="--/--/----"
+                  disabled
+                  value={screening?.checkOut?.toLocaleDateString('pt-BR')}
+                />
+              </div>
+            </div>
+
+            <div className="form-group form-group-lg w-1/4">
+              <label htmlFor="hora-checkout" className="opacity-0">Hora</label>
+              <div className="input-group">
+                <span className="input-group-addon">
+                  <span className="rioglyph rioglyph-time"></span>
+                </span>
+                <input
+                  id="hora-checkout"
+                  className="form-control"
+                  type="text"
+                  placeholder="--:--"
+                  disabled
+                  value={screening?.checkOut?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 />
               </div>
             </div>
@@ -284,79 +357,37 @@ const ScreeningDiagnosis = ({ screening }: IScreeningDiagnosisProps) => {
             </div>
           </div>
 
-          {/* <div className="flex justify-between w-full gap-6">
+          <div className="flex justify-between w-full gap-6">
             <div className="form-group form-group-lg w-full">
               <label htmlFor="relato">Inspeção visual</label>
               <div>
-                <FilePicker
-                  displayMode="full"
-                  className="margin-bottom-20 display-none"
-                  onPick={(acceptedFiles: FileList | null) =>
-                    setFiles([...(acceptedFiles ?? [])])
-                  }
-                  accept={accept}
-                >
-                  {dropArea}
-                </FilePicker>
-
                 <div className="display-grid">
-                  {(files as FileWithPreview[]).map((file, id) => (
-                    <FilePreview
-                      file={file}
-                      key={file.name}
-                      id={id}
-                      onDelete={handleDeleteFiles}
-                    />
-                  ))}
+                  <FilePreview file={file} />
                 </div>
               </div>
             </div>
-          </div> */}
+          </div>
         </div>
       </div>
     </div>
   );
 };
-type FileWithPreview = File & { preview: string };
 
-type FilePreviewProps = {
-  id: number;
-  file: FileWithPreview;
-  onDelete: (id: number) => void;
-};
-
-const FilePreview = ({ file, id, onDelete }: FilePreviewProps) => (
-  <div className="position-relative margin-top-15 border border-style-dashed border-color-gray bg-lighter margin-bottom-10 padding-20">
-    <div className="panel-heading border-none line-height-125rel word-break">
-      <div className="flex flex-col w-full">
-        <b>{file.name}</b>
-        <span>Tipo: {file.type}</span>
-        <span>Tamanho: {file.size}</span>
-        <span>Última modificação: {file.lastModified}</span>
-        <span>Data última modificação: {file.lastModified}</span>
-        <span>Caminho: {file.webkitRelativePath}</span>
-      </div>
-    </div>
-  </div>
-);
-
-const dropArea = ({ isDragActive }: { isDragActive: boolean }) => (
-  <div
-    className={
-      "border border-style-dashed border-color-gray bg-lighter margin-bottom-10" +
-      "text-center text-color-black padding-50 cursor-pointer"
-    }
-  >
-    <div className="margin-10 flex flex-col justify-center items-center">
-      <img
-        className="width-25 height-25"
-        src="/assets/images/img-icon.svg"
-        alt=""
-      />
-      <p>
-        Arraste arquivos de imagem para cá ou clique para selecionar no
-        computador
-      </p>
+const FilePreview = ({ file }: { file: ITicketFile | undefined }) => (
+  <div className='panel panel-default margin-top-20'>
+    <div className='panel-body'>
+      {file && (
+        <>
+          <div>
+            <b>{`${file?.name}`}</b>
+          </div>
+          <div>tipo: {`${file?.contentType}`}</div>
+          <div>tamanho: {`${file?.contentSize}`}</div>
+          <div>data da última modificação: {`${file?.updatedAt}`}</div>
+          <div>caminho: {`${file?.name}`}</div>
+        </>
+      )}
+      {!file && <div className='text-color-dark text-italic'>Nenhum arquivo</div>}
     </div>
   </div>
 );

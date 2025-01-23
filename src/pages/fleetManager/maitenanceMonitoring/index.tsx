@@ -16,38 +16,36 @@ import { initialTimeline } from "../../../dtos/ticketDto";
 
 const MaintenanceMonitoring = () => {
   const [searchParams] = useSearchParams();
-  
-      const [step, setStep] = useState<number>(0);
-      const [currentStatusStep, setCurrentStatusStep] = useState<number | undefined>(undefined);
-      
-      const [scheduling, setScheduling] = useState<Scheduling | undefined>(undefined);
-      const [ticket, setTicket] = useState<Ticket | undefined>(undefined);
-      
-      const [timeline, setTimeline] = useState<MaintenanceMonitoringTimelineStep[]>([]);
-  
-      useEffect(() => {
-          const fetchData = async () => {
-              const schedulingId = searchParams.get("scheduling-id");
-              if(!schedulingId) return setStep(0), setCurrentStatusStep(0);
-              
-              const scheduling = await fetchScheduling(schedulingId);
-              if(!scheduling) return setStep(0), setCurrentStatusStep(0);
-              setScheduling(scheduling);
-              
-              const ticket = (await fetchTickets()).find(ticket => ticket.request?.schedulingId === schedulingId);
-              setTicket({
-                  ...ticket,
-                  request: { ...ticket?.request, schedulingId },
-                  timeline: ticket?.timeline ?? initialTimeline,
-              });
-  
-              setTimeline(ticket?.timeline ?? initialTimeline);
-              const currentStep = ticket?.timeline?.findIndex(step => !step.time) ?? -1;
-              setStep(currentStep), setCurrentStatusStep(currentStep);
-          }
-  
-          fetchData();
-      }, [searchParams]);
+
+  const [step, setStep] = useState<number>(0);
+  const [currentStatusStep, setCurrentStatusStep] = useState<number | undefined>(undefined);
+
+  const [scheduling, setScheduling] = useState<Scheduling | undefined>(undefined);
+  const [ticket, setTicket] = useState<Ticket | undefined>(undefined);
+  const [timeline, setTimeline] = useState<MaintenanceMonitoringTimelineStep[]>([]);
+  useEffect(() => {
+    const fetchData = async () => {
+      const schedulingId = searchParams.get("scheduling-id");
+      if (!schedulingId) return setStep(0), setCurrentStatusStep(0);
+
+      const scheduling = await fetchScheduling(schedulingId);
+      if (!scheduling) return setStep(0), setCurrentStatusStep(0);
+      setScheduling(scheduling);
+
+      const ticket = (await fetchTickets({ consultantUser: false })).find(ticket => ticket.request?.schedulingId === schedulingId);
+      setTicket({
+        ...ticket,
+        request: { ...ticket?.request, schedulingId },
+        timeline: ticket?.timeline ?? initialTimeline,
+      });
+
+      setTimeline(ticket?.timeline ?? initialTimeline);
+      const currentStep = ticket?.timeline?.findIndex(step => !step.time) ?? -1;
+      setStep(currentStep), setCurrentStatusStep(currentStep);
+    }
+
+    fetchData();
+  }, [searchParams]);
 
   return (
     <AppLayout>
@@ -76,8 +74,8 @@ const MaintenanceMonitoring = () => {
 
               <Divider className="margin-top-20" />
 
-              {step === 0 && <MaintenanceRequest scheduling={scheduling} fanceData={undefined} />}
-              {step === 1 && <ScreeningDiagnosis screening={ticket?.screening} />}
+              {step === 0 && <MaintenanceRequest scheduling={scheduling} fanceData={undefined} ticket={ticket} />}
+              {step === 1 && <ScreeningDiagnosis screening={ticket?.screening} ticketId={ticket?.id} />}
               {step === 3 && <Inspection />}
             </div>
           </>

@@ -1,6 +1,7 @@
 import FilePicker from "@rio-cloud/rio-uikit/FilePicker";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { TicketScreening } from "../../../../models/ticket";
+import { fetchTicketImages, ITicketFile, uploadTicketImage } from "../../../../api/ticket";
 
 const accept = {
   "image/jpeg": [".jpg", ".jpeg"],
@@ -9,14 +10,24 @@ const accept = {
 };
 
 interface IScreeningDiagnosisProps {
+  ticketId: string | undefined;
   screening: TicketScreening | undefined;
+  setCheckOut: () => void;
 }
 
-const ScreeningDiagnosis = ({ screening }: IScreeningDiagnosisProps) => {
-  const [files, setFiles] = useState<File[]>([]);
+const ScreeningDiagnosis = ({ ticketId, screening, setCheckOut }: IScreeningDiagnosisProps) => {
+  const [file, setFile] = useState<ITicketFile | undefined>();
 
-  const handleDeleteFiles = (id: number) =>
-    setFiles([...files.filter((_, index) => index !== id)]);
+  useEffect(() => {
+    const fetchData = async () => {
+      if (screening && ticketId) {
+        const images = await fetchTicketImages({ ticketId: ticketId, step: 'SCREENING' })
+        setFile(images[0]);
+      };
+    }
+
+    fetchData();
+  }, [screening]);
 
   return (
     <div>
@@ -31,7 +42,7 @@ const ScreeningDiagnosis = ({ screening }: IScreeningDiagnosisProps) => {
                 type="text"
                 value={screening?.dealership}
                 onChange={(e) => screening!.dealership = e.target.value}
-                disabled={!!screening?.checkOut}
+                disabled={!screening?.checkIn || !!screening?.checkOut}
               />
             </div>
 
@@ -45,7 +56,7 @@ const ScreeningDiagnosis = ({ screening }: IScreeningDiagnosisProps) => {
                   placeholder="CNPJ"
                   value={screening?.corporateTaxId}
                   onChange={(e) => screening!.corporateTaxId = e.target.value}
-                  disabled={!!screening?.checkOut}
+                  disabled={!screening?.checkIn || !!screening?.checkOut}
                 />
               </div>
             </div>
@@ -60,7 +71,7 @@ const ScreeningDiagnosis = ({ screening }: IScreeningDiagnosisProps) => {
                 type="text"
                 value={screening?.location}
                 onChange={(e) => screening!.location = e.target.value}
-                disabled={!!screening?.checkOut}
+                disabled={!screening?.checkIn || !!screening?.checkOut}
               />
             </div>
 
@@ -73,7 +84,77 @@ const ScreeningDiagnosis = ({ screening }: IScreeningDiagnosisProps) => {
                   type="text"
                   value={screening?.agentName}
                   onChange={(e) => screening!.agentName = e.target.value}
-                  disabled={!!screening?.checkOut}
+                  disabled={!screening?.checkIn || !!screening?.checkOut}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="flex justify-between w-full gap-6">
+            <div className="form-group form-group-lg w-1/4">
+              <label htmlFor="checkin">Check-in</label>
+              <div className="input-group">
+                <span className="input-group-addon">
+                  <span className="rioglyph rioglyph-calendar"></span>
+                </span>
+                <input
+                  id="checkin"
+                  className="form-control"
+                  type="text"
+                  placeholder="--/--/----"
+                  disabled
+                  value={screening?.checkIn?.toLocaleDateString('pt-BR')}
+                />
+              </div>
+            </div>
+
+            <div className="form-group form-group-lg w-1/4">
+              <label htmlFor="hora-checkin" className="opacity-0">Hora</label>
+              <div className="input-group">
+                <span className="input-group-addon">
+                  <span className="rioglyph rioglyph-time"></span>
+                </span>
+                <input
+                  id="hora-checkin"
+                  className="form-control"
+                  type="text"
+                  placeholder="--:--"
+                  disabled
+                  value={screening?.checkIn?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                />
+              </div>
+            </div>
+
+            <div className="form-group form-group-lg w-1/4">
+              <label htmlFor="checkout">Check-out</label>
+              <div className="input-group">
+                <span className="input-group-addon">
+                  <span className="rioglyph rioglyph-calendar"></span>
+                </span>
+                <input
+                  id="checkout"
+                  className="form-control"
+                  type="text"
+                  placeholder="--/--/----"
+                  disabled
+                  value={screening?.checkOut?.toLocaleDateString('pt-BR')}
+                />
+              </div>
+            </div>
+
+            <div className="form-group form-group-lg w-1/4">
+              <label htmlFor="hora-checkout" className="opacity-0">Hora</label>
+              <div className="input-group">
+                <span className="input-group-addon">
+                  <span className="rioglyph rioglyph-time"></span>
+                </span>
+                <input
+                  id="hora-checkout"
+                  className="form-control"
+                  type="text"
+                  placeholder="--:--"
+                  disabled
+                  value={screening?.checkOut?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 />
               </div>
             </div>
@@ -93,7 +174,7 @@ const ScreeningDiagnosis = ({ screening }: IScreeningDiagnosisProps) => {
                   placeholder="Localização"
                   value={screening?.checkInDriverLocation}
                   onChange={(e) => screening!.checkInDriverLocation = e.target.value}
-                  disabled={!!screening?.checkOut}
+                  disabled={!screening?.checkIn || !!screening?.checkOut}
                 />
               </div>
             </div>
@@ -107,7 +188,7 @@ const ScreeningDiagnosis = ({ screening }: IScreeningDiagnosisProps) => {
                 placeholder="Número"
                 value={screening?.serviceOrder}
                 onChange={(e) => screening!.serviceOrder = e.target.value}
-                disabled={!!screening?.checkOut}
+                disabled={!screening?.checkIn || !!screening?.checkOut}
               />
             </div>
 
@@ -120,7 +201,7 @@ const ScreeningDiagnosis = ({ screening }: IScreeningDiagnosisProps) => {
                 placeholder="10/10/2024 às 10:00"
                 value={screening?.serviceOrderDate?.toDateString()}
                 onChange={(e) => screening!.serviceOrderDate = new Date(e.target.value)}
-                disabled={!!screening?.checkOut}
+                disabled={!screening?.checkIn || !!screening?.checkOut}
               />
             </div>
           </div>
@@ -134,7 +215,7 @@ const ScreeningDiagnosis = ({ screening }: IScreeningDiagnosisProps) => {
                 type="text"
                 value={screening?.failIndication}
                 onChange={(e) => screening!.failIndication = e.target.value}
-                disabled={!!screening?.checkOut}
+                disabled={!screening?.checkIn || !!screening?.checkOut}
               />
             </div>
 
@@ -147,7 +228,7 @@ const ScreeningDiagnosis = ({ screening }: IScreeningDiagnosisProps) => {
                   type="text"
                   value={screening?.failCode}
                   onChange={(e) => screening!.failCode = e.target.value}
-                  disabled={!!screening?.checkOut}
+                  disabled={!screening?.checkIn || !!screening?.checkOut}
                 />
               </div>
             </div>
@@ -162,7 +243,7 @@ const ScreeningDiagnosis = ({ screening }: IScreeningDiagnosisProps) => {
                 type="text"
                 value={screening?.diagnosisTool}
                 onChange={(e) => screening!.diagnosisTool = e.target.value}
-                disabled={!!screening?.checkOut}
+                disabled={!screening?.checkIn || !!screening?.checkOut}
               />
             </div>
 
@@ -175,7 +256,7 @@ const ScreeningDiagnosis = ({ screening }: IScreeningDiagnosisProps) => {
                   type="text"
                   value={screening?.diagnosisReport}
                   onChange={(e) => screening!.diagnosisReport = e.target.value}
-                  disabled={!!screening?.checkOut}
+                  disabled={!screening?.checkIn || !!screening?.checkOut}
                 />
               </div>
             </div>
@@ -192,7 +273,7 @@ const ScreeningDiagnosis = ({ screening }: IScreeningDiagnosisProps) => {
                 type="text"
                 value={screening?.troubleshootingDoc}
                 onChange={(e) => screening!.troubleshootingDoc = e.target.value}
-                disabled={!!screening?.checkOut}
+                disabled={!screening?.checkIn || !!screening?.checkOut}
               />
             </div>
 
@@ -209,7 +290,7 @@ const ScreeningDiagnosis = ({ screening }: IScreeningDiagnosisProps) => {
                   placeholder="--:--"
                   value={screening?.estimatedTimeTroubleshooting}
                   onChange={(e) => screening!.estimatedTimeTroubleshooting = e.target.value}
-                  disabled={!!screening?.checkOut}
+                  disabled={!screening?.checkIn || !!screening?.checkOut}
                 />
               </div>
             </div>
@@ -231,7 +312,7 @@ const ScreeningDiagnosis = ({ screening }: IScreeningDiagnosisProps) => {
                   placeholder="--:--"
                   value={screening?.estimatedTimeBoxEntry}
                   onChange={(e) => screening!.estimatedTimeBoxEntry = e.target.value}
-                  disabled={!!screening?.checkOut}
+                  disabled={!screening?.checkIn || !!screening?.checkOut}
                 />
               </div>
             </div>
@@ -251,7 +332,7 @@ const ScreeningDiagnosis = ({ screening }: IScreeningDiagnosisProps) => {
                   placeholder="--:--"
                   value={screening?.estimatedTimeRepair}
                   onChange={(e) => screening!.estimatedTimeRepair = e.target.value}
-                  disabled={!!screening?.checkOut}
+                  disabled={!screening?.checkIn || !!screening?.checkOut}
                 />
               </div>
             </div>
@@ -279,7 +360,7 @@ const ScreeningDiagnosis = ({ screening }: IScreeningDiagnosisProps) => {
                 placeholder="Descritivo"
                 value={screening?.report}
                 onChange={(e) => screening!.report = e.target.value}
-                disabled={!!screening?.checkOut}
+                disabled={!screening?.checkIn || !!screening?.checkOut}
               ></textarea>
             </div>
           </div>
@@ -288,39 +369,44 @@ const ScreeningDiagnosis = ({ screening }: IScreeningDiagnosisProps) => {
             <div className="form-group form-group-lg w-full">
               <label htmlFor="relato">Inspeção visual</label>
               <div>
-                <FilePicker
-                  displayMode="full"
-                  className="margin-bottom-20 display-none"
-                  onPick={(acceptedFiles: FileList | null) =>
-                    setFiles([...(acceptedFiles ?? [])])
-                  }
-                  accept={accept}
-                >
-                  {dropArea}
-                </FilePicker>
-
-                <div className="display-grid">
-                  {(files as FileWithPreview[]).map((file, id) => (
-                    <FilePreview
-                      file={file}
-                      key={file.name}
-                      id={id}
-                      onDelete={handleDeleteFiles}
-                    />
-                  ))}
-                </div>
+                {
+                  !!!screening?.checkOut && 
+                  !file &&
+                  !(!screening?.checkIn || !!screening?.checkOut) &&
+                  <FilePicker
+                    displayMode='dropzone'
+                    className='margin-bottom-20'
+                    onPick={(acceptedFiles: FileList | null) => {
+                      const filePicked = acceptedFiles?.[0];
+                      setFile(
+                        filePicked ?
+                        { 
+                          name: filePicked.name, 
+                          updatedAt: new Date(filePicked.lastModified).toLocaleDateString('pt-BR'), 
+                          contentType: filePicked.type, 
+                          contentSize: filePicked.size 
+                        }
+                        : undefined
+                      );
+                      if(acceptedFiles?.[0] && ticketId) uploadTicketImage({ ticketId: ticketId, imageFile: acceptedFiles[0], step: 'SCREENING' });
+                    }}
+                    multiple={false}
+                    accept={accept}
+                  >
+                    {dropArea}
+                  </FilePicker>
+                }
+                <FilePreview file={file} />
               </div>
             </div>
           </div>
 
           <div className="flex justify-end w-full padding-bottom-25">
             <button
-              disabled={!!screening?.checkOut}
+              disabled={!screening?.checkIn || !!screening?.checkOut}
               type="button"
               className="btn btn-primary btn-lg padding-left-25 padding-right-25 margin-top-10"
-              onClick={() => {
-                console.log(screening);
-              }}
+              onClick={setCheckOut}
             >
               <span className="text-capitalize">Concluir Triagem</span>
             </button>
@@ -330,55 +416,36 @@ const ScreeningDiagnosis = ({ screening }: IScreeningDiagnosisProps) => {
     </div>
   );
 };
-type FileWithPreview = File & { preview: string };
-
-type FilePreviewProps = {
-  id: number;
-  file: FileWithPreview;
-  onDelete: (id: number) => void;
-};
-
-const FilePreview = ({ file, id, onDelete }: FilePreviewProps) => (
-  <div className="position-relative margin-top-15 border border-style-dashed border-color-gray bg-lighter margin-bottom-10 padding-20">
-    <div className="panel-heading border-none line-height-125rel word-break">
-      <div className="flex flex-col w-full">
-        <b>{file.name}</b>
-        <span>Tipo: {file.type}</span>
-        <span>Tamanho: {file.size}</span>
-        <span>Última modificação: {file.lastModified}</span>
-        <span>Data última modificação: {file.lastModified}</span>
-        <span>Caminho: {file.webkitRelativePath}</span>
-      </div>
-    </div>
-    {/* <div className="panel-body padding-top-0">
-      {"preview" in file && (
-        <img
-          className="img-responsive"
-          src={file.preview as string}
-          alt={file.name}
-        />
-      )}
-    </div> */}
-  </div>
-);
 
 const dropArea = ({ isDragActive }: { isDragActive: boolean }) => (
   <div
-    className={
-      "border border-style-dashed border-color-gray bg-lighter margin-bottom-10" +
-      "text-center text-color-black padding-50 cursor-pointer"
-    }
+    className={`
+          rounded border border-style-dashed border-color-gray bg-lightest text-size-14
+          text-center text-color-darker opacity-50 padding-25 cursor-pointer
+      `}
   >
-    <div className="margin-10 flex flex-col justify-center items-center">
-      <img
-        className="width-25 height-25"
-        src="/assets/images/img-icon.svg"
-        alt=""
-      />
-      <p>
-        Arraste arquivos de imagem para cá ou clique para selecionar no
-        computador
-      </p>
+    <span className='rioglyph rioglyph-files text-size-200pct opacity-50 margin-top-20' />
+    <div className='margin-top-10'>
+      {isDragActive ? 'Jogue os arquivos aqui ...' : 'Arraste arquivos de imagem para cá ou clique para selecionar no computador'}
+    </div>
+  </div>
+);
+
+const FilePreview = ({ file }: { file: ITicketFile | undefined }) => (
+  <div className='panel panel-default margin-top-20'>
+    <div className='panel-body'>
+      {file && (
+        <>
+          <div>
+            <b>{`${file?.name}`}</b>
+          </div>
+          <div>tipo: {`${file?.contentType}`}</div>
+          <div>tamanho: {`${file?.contentSize}`}</div>
+          <div>data da última modificação: {`${file?.updatedAt}`}</div>
+          <div>caminho: {`${file?.name}`}</div>
+        </>
+      )}
+      {!file && <div className='text-color-dark text-italic'>Nenhum arquivo</div>}
     </div>
   </div>
 );

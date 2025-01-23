@@ -1,8 +1,6 @@
-import { useEffect, useState } from "react";
 import { StatusBar } from "@rio-cloud/rio-uikit";
 import { MaintenanceMonitoringStepsEnum, MaintenanceMonitoringStatusEnum } from "../../../../enums/maintenanceMonitoring";
-import { openTicket, postCheckoutTicket, putScreening } from "../../../../api/ticket";
-import { MaintenanceMonitoringTimelineStep, Ticket } from "../../../../models/ticket";
+import { MaintenanceMonitoringTimelineStep } from "../../../../models/ticket";
 
 import '../index.css';
 
@@ -10,13 +8,22 @@ interface ITimelineProps {
     step: number;
     setStep: (step: number) => void;
     currentStatusStep: number | undefined;
-    setCurrentStatusStep: (step: number) => void;
+    progressTime: number;
     timeline: MaintenanceMonitoringTimelineStep[];
-    setTimeline: (timeline: MaintenanceMonitoringTimelineStep[]) => void;
-    ticket: Ticket | undefined;
+    startStep: (index: number) => void;
+    finishStep: (index: number) => void;
 }
 
-const Timeline = ({ step, setStep, currentStatusStep, setCurrentStatusStep, timeline, setTimeline, ticket }: ITimelineProps) => {
+const Timeline = ({
+    step,
+    setStep,
+    currentStatusStep,
+    progressTime,
+    timeline,
+    startStep,
+    finishStep
+}: ITimelineProps) => {
+
     const getStepIcon = (step: MaintenanceMonitoringStepsEnum) => {
         switch (step) {
             case MaintenanceMonitoringStepsEnum.TICKET:
@@ -32,56 +39,6 @@ const Timeline = ({ step, setStep, currentStatusStep, setCurrentStatusStep, time
             default:
                 return '';
         }
-    }
-
-    const [progressTime, setProgressTime] = useState<number>(0);
-    useEffect(() => {
-        const interval = setInterval(() => {
-            if (timeline[step ?? 0]?.status === MaintenanceMonitoringStatusEnum.IN_PROGRESS)
-                setProgressTime(Math.floor((new Date().getTime() - timeline[step ?? 0]?.date!.getTime()) / 60000));
-            if (timeline[step ?? 0]?.status === MaintenanceMonitoringStatusEnum.DONE)
-                setProgressTime(timeline[step ?? 0]?.time ?? 0);
-            if (timeline[step ?? 0]?.status === MaintenanceMonitoringStatusEnum.PENDING)
-                setProgressTime(0);
-        }, 1000);
-        return () => clearInterval(interval);
-    }, [step, timeline]);
-
-    const startStep = (index: number) => {
-        const startDateTime = new Date();
-        setTimeline(timeline.map((step, i) => {
-            if (i === index) {
-                return {
-                    ...step,
-                    status: MaintenanceMonitoringStatusEnum.IN_PROGRESS,
-                    date: startDateTime,
-                    time: 0
-                }
-            }
-            return step;
-        }));
-
-        if(index === 0) openTicket({ date: startDateTime, schedulingId: ticket?.request?.schedulingId ?? '' });
-        if(index === 1) putScreening({ screening: { checkIn: startDateTime}, ticketId: ticket?.id ?? '' });
-    }
-
-    const finishStep = (index: number) => {
-        setTimeline(timeline.map((step, i) => {
-            if (i === index) {
-                return {
-                    ...step,
-                    status: MaintenanceMonitoringStatusEnum.DONE,
-                    time: Math.floor((new Date().getTime() - step.date!.getTime()) / 60000)
-                }
-            }
-            return step;
-        }));
-        setCurrentStatusStep(index + 1);
-        setStep(index + 1);
-        setProgressTime(0);
-
-        if(index === 0) postCheckoutTicket({ date: new Date(), ticketId: ticket?.id ?? '' });
-        if(index === 1) putScreening({ screening: { ...ticket?.screening, checkOut: new Date()}, ticketId: ticket?.id ?? '' });
     }
 
     return (
@@ -190,10 +147,10 @@ const Timeline = ({ step, setStep, currentStatusStep, setCurrentStatusStep, time
             <StatusBar
                 icon={{ name: 'rioglyph rioglyph-time', color: 'text-color-status-working' }}
                 label={{
-                    value: `${progressTime < 60 ? 
-                        `${progressTime} min` : 
+                    value: `${progressTime < 60 ?
+                        `${progressTime} min` :
                         `${Math.floor(progressTime / 60).toString().padStart(2, '0')} h ${(progressTime % 60).toString().padStart(2, '0')} min`
-                    }`,
+                        }`,
                     alignment: 'left', color: 'text-color-status-working'
                 }}
                 progress={[

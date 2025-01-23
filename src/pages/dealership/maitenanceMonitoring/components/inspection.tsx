@@ -187,7 +187,7 @@ const FilePreview = ({ file }: { file: FileWithMetadata | undefined }) => (
                     <div>caminho: {`${file?.path}`}</div>
                 </>
             )}
-            {!file && <div className='text-color-dark text-italic'>Nenhum arquivo selecionado</div>}
+            {!file && <div className='text-color-dark text-italic'>Nenhum arquivo</div>}
         </div>
     </div>
 );
