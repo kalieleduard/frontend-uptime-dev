@@ -1,5 +1,5 @@
 export enum MaintenanceMonitoringStepsEnum {
-    REQUEST = 'Chamado',
+    TICKET = 'Chamado',
     SCREENING = 'Triagem',
     REPAIR = 'Reparo',
     INSPECTION = 'Inspeção',
