@@ -13,6 +13,7 @@ import ScreeningDiagnosis from "./components/screeningDiagnosis";
 import { MaintenanceMonitoringTimelineStep, Ticket } from "../../../models/ticket";
 import { fetchTickets } from "../../../api/ticket";
 import { initialTimeline } from "../../../dtos/ticketDto";
+import Repair from "./components/repair";
 
 const MaintenanceMonitoring = () => {
   const [searchParams] = useSearchParams();
@@ -76,6 +77,7 @@ const MaintenanceMonitoring = () => {
 
               {step === 0 && <MaintenanceRequest scheduling={scheduling} fanceData={undefined} ticket={ticket} />}
               {step === 1 && <ScreeningDiagnosis screening={ticket?.screening} ticketId={ticket?.id} />}
+              {step === 2 && <Repair scheduling={undefined} />}
               {step === 3 && <Inspection />}
             </div>
           </>

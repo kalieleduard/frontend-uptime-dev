@@ -136,9 +136,9 @@ const secondTableColumnsDetails: ColumnDetailsMap = {
     maxWidth: 100,
   },
   rio: {
-    width: 80,
-    defaultWidth: 80,
-    maxWidth: 100,
+    width: 130,
+    defaultWidth: 130,
+    maxWidth: 150,
   },
   status: {
     width: 80,
@@ -674,9 +674,11 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                                   }
                                 >
                                   <span className="rioglyph rioglyph-calendar-today" />
-                                  <span className="alert-info">
-                                    {asset?.campaigns?.number}
-                                  </span>
+                                  {asset?.campaigns?.number > 0 && (
+                                    <span className="alert-info">
+                                      {asset?.campaigns?.number}
+                                    </span>
+                                  )}
                                 </div>
                               )
                             );
@@ -842,7 +844,9 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                                   >
                                     <div className="flex items-center justify-between">
                                       <span>
-                                        {asset.nextCheckup.checkup.description || asset.nextCheckup.checkup.name}
+                                        {asset.nextCheckup.checkup
+                                          .description ||
+                                          asset.nextCheckup.checkup.name}
                                       </span>
                                       <CheckupInfo asset={asset} />
                                     </div>
