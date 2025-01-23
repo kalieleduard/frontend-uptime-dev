@@ -14,6 +14,7 @@ import {
   MaintenanceMonitoringStepsEnum,
 } from "../../../enums/maintenanceMonitoring";
 import ScreeningDiagnosis from "./components/screeningDiagnosis";
+import Repair from "./components/repair";
 
 export interface IMaintenanceMonitoringTimelineStep {
   step: MaintenanceMonitoringStepsEnum;
@@ -113,6 +114,7 @@ const MaintenanceMonitoring = () => {
                 />
               )}
               {step === 1 && <ScreeningDiagnosis scheduling={undefined} />}
+              {step === 2 && <Repair scheduling={undefined} />}
               {step === 3 && <Inspection />}
             </div>
           </>

@@ -384,15 +384,6 @@ const FilePreview = ({ file, id, onDelete }: FilePreviewProps) => (
         <span>Caminho: {file.webkitRelativePath}</span>
       </div>
     </div>
-    {/* <div className="panel-body padding-top-0">
-      {"preview" in file && (
-        <img
-          className="img-responsive"
-          src={file.preview as string}
-          alt={file.name}
-        />
-      )}
-    </div> */}
   </div>
 );
 
