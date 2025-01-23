@@ -8,12 +8,12 @@ interface IFanceData {
     fanceOut?: Date | undefined;
 }
 
-interface IMaintenanceRequest {
+interface IMaintenanceRequestProps {
     scheduling: Scheduling | undefined;
     fanceData?: IFanceData | undefined;
 }
 
-const MaintenanceRequest = ({ scheduling }: IMaintenanceRequest) => {
+const MaintenanceRequest = ({ scheduling }: IMaintenanceRequestProps) => {
     return (
         <div>
             <div className="resume-section">
@@ -93,7 +93,7 @@ const MaintenanceRequest = ({ scheduling }: IMaintenanceRequest) => {
 
                                     <li className="flex justify-between">
                                         <div className="text-color-black">
-                                            {/* Revisão {scheduling?.checkup?.description} ({scheduling?.checkup?.odometer} km) */}
+                                            Revisão {scheduling?.shortDescription}
                                         </div>
                                         <div className="text-color-darkest font-bold">Grátis</div>
                                     </li>

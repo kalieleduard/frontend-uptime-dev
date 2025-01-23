@@ -1,5 +1,5 @@
 import { MaintenanceMonitoringStatusEnum, MaintenanceMonitoringStepsEnum } from "../enums/maintenanceMonitoring";
-import { Ticket } from "../models/ticket";
+import { MaintenanceMonitoringTimelineStep, Ticket } from "../models/ticket";
 
 const getStatus = (hasCheckIn: boolean, hasCheckOut: boolean): MaintenanceMonitoringStatusEnum => {
     if (hasCheckIn && hasCheckOut) {
@@ -15,7 +15,7 @@ const getTime = (checkIn: Date, checkOut: Date): number => {
     return (checkOut.getTime() - checkIn.getTime()) / 60000;
 }
 
-export const initialTimeline = [
+export const initialTimeline: MaintenanceMonitoringTimelineStep[] = [
     {
         step: MaintenanceMonitoringStepsEnum.TICKET,
         estimatedTime: 90,
@@ -44,57 +44,64 @@ export const initialTimeline = [
 ];
 
 export const ticketDto = (data: any): Ticket => {
-
-    const request = data.status === 'TICKET' ? data.step : data.finishedSteps?.find((step: any) => step.maintenanceScheduleId);
-    const screening = data.status === 'SCREENING' ? data.step : data.finishedSteps?.find((step: any) => step.corporateTaxId);
-
     return {
         id: data.id,
         step: data.status || 'TICKET',
         request: {
             schedulingId: data.maintenanceScheduleId,
-            checkIn: request?.checkInDate ? new Date(request.checkInDate + 'T' + request.checkInHour) : undefined,
-            checkOut: request?.checkOutDate ? new Date(request.checkOutDate + 'T' + request.checkOutHour) : undefined
+            checkIn: data.ticket?.checkInDate ? new Date(data.ticket.checkInDate + 'T' + data.ticket.checkInHour) : undefined,
+            checkOut: data.ticket?.checkOutDate ? new Date(data.ticket.checkOutDate + 'T' + data.ticket.checkOutHour) : undefined
         },
         screening: {
-            dealership: screening?.dealership,
-            corporateTaxId: screening?.corporateTaxId,
-            location: screening?.location,
-            agentName: screening?.agentName,
-            checkIn: screening?.checkInDate ? new Date(screening?.checkInDate + 'T' + screening?.checkInHour) : undefined,
-            checkOut: screening?.checkOutDate ? new Date(screening?.checkOutDate + 'T' + screening?.checkOutHour) : undefined,
-            checkInDriverLocation: screening?.checkInDriverLocation,
-            serviceOrder: screening?.serviceOrder,
-            serviceOrderDate: screening?.serviceOrderDate ? new Date(screening?.serviceOrderDate + 'T' + screening?.serviceOrderHour) : undefined,
-            failIndication: screening?.failIndication,
-            failCode: screening?.failCode,
-            diagnosisTool: screening?.diagnosisTool,
-            diagnosisReport: screening?.diagnosisReport,
-            troubleshootingDoc: screening?.troubleshootingDoc,
-            estimatedTimeTroubleshooting: screening?.estimatedTimeTroubleshooting,
-            estimatedTimeBoxEntry: screening?.estimatedTimeBoxEntry,
-            estimatedTimeRepair: screening?.estimatedTimeRepair,
-            report: screening?.report
+            dealership: data.screening?.dealership,
+            corporateTaxId: data.screening?.corporateTaxId,
+            location: data.screening?.location,
+            agentName: data.screening?.agentName,
+            checkIn: data.screening?.checkInDate ? new Date(data.screening?.checkInDate + 'T' + data.screening?.checkInHour) : undefined,
+            checkOut: data.screening?.checkOutDate ? new Date(data.screening?.checkOutDate + 'T' + data.screening?.checkOutHour) : undefined,
+            checkInDriverLocation: data.screening?.checkInDriverLocation,
+            serviceOrder: data.screening?.serviceOrder,
+            serviceOrderDate: data.screening?.serviceOrderDate ? new Date(data.screening?.serviceOrderDate + 'T' + data.screening?.serviceOrderHour) : undefined,
+            failIndication: data.screening?.failIndication,
+            failCode: data.screening?.failCode,
+            diagnosisTool: data.screening?.diagnosisTool,
+            diagnosisReport: data.screening?.diagnosisReport,
+            troubleshootingDoc: data.screening?.troubleshootingDoc,
+            estimatedTimeTroubleshooting: data.screening?.estimatedTimeTroubleshooting,
+            estimatedTimeBoxEntry: data.screening?.estimatedTimeBoxEntry,
+            estimatedTimeRepair: data.screening?.estimatedTimeRepair,
+            report: data.screening?.report
+        },
+        repair: {
+            checkIn: data.repair?.checkInDate ? new Date(data.repair.checkInDate + 'T' + data.repair.checkInHour) : undefined,
+            checkOut: data.repair?.checkOutDate ? new Date(data.repair.checkOutDate + 'T' + data.repair.checkOutHour) : undefined,
+            repairDate: data.repair?.repairDate ? new Date(data.repair.repairDate) : undefined,
+            awaitingParts: data.repair?.awaitingParts,
+            estimatedTime: data.repair?.estimatedTime,
+            estimatedTroubleshooting: data.repair?.estimatedTroubleshooting,
+            report: data.repair?.report
         },
         timeline: [
             {
                 step: MaintenanceMonitoringStepsEnum.TICKET,
                 estimatedTime: 90,
-                status: getStatus(!!request?.checkInDate, !!request?.checkOutDate),
-                date: request?.checkInDate ? new Date(data.step.checkInDate + 'T' + request?.checkInHour) : undefined,
-                time: request?.checkOutDate ? getTime(new Date(data.step.checkInDate + 'T' + request?.checkInHour), new Date(data.step.checkOutDate + 'T' + request?.checkOutHour)) : undefined
+                status: getStatus(!!data.ticket?.checkInDate, !!data.ticket?.checkOutDate),
+                date: data.ticket?.checkInDate ? new Date(data.ticket.checkInDate + 'T' + data.ticket?.checkInHour) : undefined,
+                time: data.ticket?.checkOutDate ? getTime(new Date(data.ticket.checkInDate + 'T' + data.ticket?.checkInHour), new Date(data.ticket.checkOutDate + 'T' + data.ticket?.checkOutHour)) : undefined
             },
             {
                 step: MaintenanceMonitoringStepsEnum.SCREENING,
                 estimatedTime: 90,
-                status: getStatus(!!screening?.checkInDate, !!screening?.checkOutDate),
-                date: screening?.checkInDate ? new Date(data.step.checkInDate + 'T' + screening?.checkInHour) : undefined,
-                time: screening?.checkOutDate ? getTime(new Date(data.step.checkInDate + 'T' + screening?.checkInHour), new Date(data.step.checkOutDate + 'T' + screening?.checkOutHour)) : undefined
+                status: getStatus(!!data.screening?.checkInDate, !!data.screening?.checkOutDate),
+                date: data.screening?.checkInDate ? new Date(data.screening.checkInDate + 'T' + data.screening?.checkInHour) : undefined,
+                time: data.screening?.checkOutDate ? getTime(new Date(data.screening.checkInDate + 'T' + data.screening?.checkInHour), new Date(data.ticket.checkOutDate + 'T' + data.screening?.checkOutHour)) : undefined
             },
             {
                 step: MaintenanceMonitoringStepsEnum.REPAIR,
                 estimatedTime: 90,
-                status: MaintenanceMonitoringStatusEnum.PENDING,
+                status: getStatus(!!data.repair?.checkInDate, !!data.repair?.checkOutDate),
+                date: data.repair?.checkInDate ? new Date(data.repair.checkInDate + 'T' + data.repair?.checkInHour) : undefined,
+                time: data.repair?.checkOutDate ? getTime(new Date(data.repair.checkInDate + 'T' + data.repair?.checkInHour), new Date(data.ticket.checkOutDate + 'T' + data.repair?.checkOutHour)) : undefined
             },
             {
                 step: MaintenanceMonitoringStepsEnum.INSPECTION,

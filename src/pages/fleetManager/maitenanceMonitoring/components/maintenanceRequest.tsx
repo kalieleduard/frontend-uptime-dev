@@ -9,13 +9,13 @@ interface IFanceData {
   fanceOut?: Date | undefined;
 }
 
-interface IMaintenanceRequest {
+interface IMaintenanceRequestProps {
   scheduling: Scheduling | undefined;
   fanceData?: IFanceData | undefined;
   ticket?: Ticket | undefined;
 }
 
-const MaintenanceRequest = ({ scheduling, ticket }: IMaintenanceRequest) => {
+const MaintenanceRequest = ({ scheduling, ticket }: IMaintenanceRequestProps) => {
   return (
     <div>
       <div className="resume-section">

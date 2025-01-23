@@ -11,7 +11,7 @@ import { Scheduling } from "../../../models/dealership/schedule";
 import { Loading } from "../../../utils/loading";
 import ScreeningDiagnosis from "./components/screeningDiagnosis";
 import { MaintenanceMonitoringTimelineStep, Ticket } from "../../../models/ticket";
-import { fetchTickets } from "../../../api/ticket";
+import { fetchTicket, fetchTickets } from "../../../api/ticket";
 import { initialTimeline } from "../../../dtos/ticketDto";
 import Repair from "./components/repair";
 
@@ -33,7 +33,8 @@ const MaintenanceMonitoring = () => {
       if (!scheduling) return setStep(0), setCurrentStatusStep(0);
       setScheduling(scheduling);
 
-      const ticket = (await fetchTickets({ consultantUser: false })).find(ticket => ticket.request?.schedulingId === schedulingId);
+      const ticketId = (await fetchTickets({ consultantUser: false })).find(ticket => ticket.request?.schedulingId === schedulingId)?.id;
+      const ticket = ticketId ? await fetchTicket(ticketId) : undefined;
       setTicket({
         ...ticket,
         request: { ...ticket?.request, schedulingId },
@@ -41,8 +42,8 @@ const MaintenanceMonitoring = () => {
       });
 
       setTimeline(ticket?.timeline ?? initialTimeline);
-      const currentStep = ticket?.timeline?.findIndex(step => !step.time) ?? -1;
-      setStep(currentStep), setCurrentStatusStep(currentStep);
+      const currentStep = (ticket?.timeline ?? initialTimeline)?.findIndex(step => !step.time);
+      setStep(currentStep < 0 ? 0 : currentStep), setCurrentStatusStep(currentStep < 0 ? 0 : currentStep);
     }
 
     fetchData();
@@ -51,16 +52,9 @@ const MaintenanceMonitoring = () => {
   return (
     <AppLayout>
       <>
-        {step === undefined && <Loading label="Carregando dados..." />}
+        {currentStatusStep === undefined && <Loading label="Carregando dados..." />}
 
-        {!scheduling && step !== undefined && (
-          <NotFoundState
-            headline="Nenhum chamado encontrado"
-            message="Selecione um chamado aberto ou abra um chamado clicando em um agendamento"
-          />
-        )}
-
-        {scheduling && (
+        {ticket && (
           <>
             <Submenu />
             <div className="container bg-white padding-20 width-100pct margin-top-20">
@@ -77,7 +71,7 @@ const MaintenanceMonitoring = () => {
 
               {step === 0 && <MaintenanceRequest scheduling={scheduling} fanceData={undefined} ticket={ticket} />}
               {step === 1 && <ScreeningDiagnosis screening={ticket?.screening} ticketId={ticket?.id} />}
-              {step === 2 && <Repair scheduling={undefined} />}
+              {step === 2 && <Repair repair={ticket?.repair} ticketId={ticket?.id} />}
               {step === 3 && <Inspection />}
             </div>
           </>

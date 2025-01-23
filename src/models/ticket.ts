@@ -35,10 +35,21 @@ export interface TicketScreening {
     report?: string
 }
 
+export interface TicketRepair {
+    checkIn?: Date;
+    checkOut?: Date;
+    repairDate?: Date;
+    awaitingParts?: string;
+    estimatedTime?: string;
+    estimatedTroubleshooting?: string;
+    report?: string;
+}
+
 export interface Ticket {
     id?: string;
     step?: MaintenanceMonitoringStepsEnum;
+    timeline?: MaintenanceMonitoringTimelineStep[];
     request?: TicketRequest;
     screening?: TicketScreening;
-    timeline?: MaintenanceMonitoringTimelineStep[];
+    repair?: TicketRepair;
 }

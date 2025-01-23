@@ -1,5 +1,5 @@
 import { ticketDto } from "../dtos/ticketDto";
-import { Ticket, TicketScreening } from "../models/ticket";
+import { Ticket, TicketRepair, TicketScreening } from "../models/ticket";
 import ApiService from "../services/api";
 
 export const fetchTickets = async ({ consultantUser }: { consultantUser: boolean }): Promise<Ticket[]> => {
@@ -7,7 +7,7 @@ export const fetchTickets = async ({ consultantUser }: { consultantUser: boolean
   try {
     const route = consultantUser ? 'consultant-user' : 'manager-account';
     const response = await apiService.get<any[]>(`/maintenance/ticket/${route}`);
-    if (response.status === 200) {
+    if (response.status < 400) {
       return response.data.map(ticketDto);
     } else {
       console.warn("Unexpected status code:", response.status);
@@ -16,6 +16,22 @@ export const fetchTickets = async ({ consultantUser }: { consultantUser: boolean
   } catch (error) {
     console.error("Error fetching tickets:", error);
     return [];
+  }
+}
+
+export const fetchTicket = async (ticketId: string): Promise<Ticket | undefined> => {
+  const apiService = new ApiService();
+  try {
+    const response = await apiService.get<any>(`/maintenance/ticket/${ticketId}`);
+    if (response.status < 400) {
+      return ticketDto(response.data);
+    } else {
+      console.warn("Unexpected status code:", response.status);
+      return undefined;
+    }
+  } catch (error) {
+    console.error("Error fetching ticket:", error);
+    return undefined;
   }
 }
 
@@ -30,7 +46,7 @@ export const openTicket = async ({ schedulingId, date }: { schedulingId: string,
         checkInHour: date.getHours().toString().padStart(2, '0') + ':' + date.getMinutes().toString().padStart(2, '0')
       }
     );
-    if (response.status === 200) {
+    if (response.status < 400) {
       return true;
     } else {
       console.warn("Unexpected status code:", response.status);
@@ -52,7 +68,7 @@ export const postCheckoutTicket = async ({ ticketId, date }: { ticketId: string,
         checkOutHour: date.getHours().toString().padStart(2, '0') + ':' + date.getMinutes().toString().padStart(2, '0')
       }
     );
-    if (response.status === 200) {
+    if (response.status < 400) {
       return true;
     } else {
       console.warn("Unexpected status code:", response.status);
@@ -80,7 +96,7 @@ export const putScreening = async (
         checkOutHour: screening.checkOut ? screening.checkOut.getHours().toString().padStart(2, '0') + ':' + screening.checkOut.getMinutes().toString().padStart(2, '0') : undefined,
       }
     );
-    if (response.status === 200) {
+    if (response.status < 400) {
       return true;
     } else {
       console.warn("Unexpected status code:", response.status);
@@ -88,6 +104,35 @@ export const putScreening = async (
     }
   } catch (error) {
     console.error("Error put screening:", error);
+    return false;
+  }
+}
+
+export const putRepair = async (
+  { ticketId, repair }:
+    { ticketId: string, repair: TicketRepair }
+) => {
+  const apiService = new ApiService();
+  try {
+    const response = await apiService.post<void>(
+      `/maintenance/ticket/${ticketId}/repair`,
+      {
+        ...repair,
+        repairDate: repair.repairDate ? repair.repairDate.toISOString().split('T')[0] : undefined,
+        checkInDate: repair.checkIn ? repair.checkIn.toISOString().split('T')[0] : undefined,
+        checkInHour: repair.checkIn ? repair.checkIn.getHours().toString().padStart(2, '0') + ':' + repair.checkIn.getMinutes().toString().padStart(2, '0') : undefined,
+        checkOutDate: repair.checkOut ? repair.checkOut.toISOString().split('T')[0] : undefined,
+        checkOutHour: repair.checkOut ? repair.checkOut.getHours().toString().padStart(2, '0') + ':' + repair.checkOut.getMinutes().toString().padStart(2, '0') : undefined,
+      }
+    );
+    if (response.status < 400) {
+      return true;
+    } else {
+      console.warn("Unexpected status code:", response.status);
+      return false;
+    }
+  } catch (error) {
+    console.error("Error put repair:", error);
     return false;
   }
 }
@@ -110,7 +155,7 @@ export const uploadTicketImage = async ({ ticketId, imageFile, step }: { ticketI
       formData,
       { headers: { 'Content-Type': 'multipart/form-data' } }
     );
-    if (response.status === 200) {
+    if (response.status < 400) {
       return true;
     } else {
       console.warn("Unexpected status code:", response.status);
@@ -126,7 +171,7 @@ export const fetchTicketImages = async ({ ticketId, step }: { ticketId: string, 
   const apiService = new ApiService();
   try {
     const response = await apiService.get<ITicketFile[]>(`/attachment/ticket/${ticketId}/${step}`);
-    if (response.status === 200) {
+    if (response.status < 400) {
       return response.data;
     } else {
       console.warn("Unexpected status code:", response.status);
