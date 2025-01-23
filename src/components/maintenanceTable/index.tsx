@@ -24,6 +24,7 @@ import Dialog from "@rio-cloud/rio-uikit/Dialog";
 import ClearableInput from "@rio-cloud/rio-uikit/ClearableInput";
 import { Loading } from "../../utils/loading";
 import useEsc from "@rio-cloud/rio-uikit/useEsc";
+import { textAlign } from "@mui/system";
 
 const disabledColumns = ["vin"];
 
@@ -136,9 +137,9 @@ const secondTableColumnsDetails: ColumnDetailsMap = {
     maxWidth: 100,
   },
   rio: {
-    width: 130,
-    defaultWidth: 130,
-    maxWidth: 150,
+    width: 200,
+    defaultWidth: 200,
+    maxWidth: 200,
   },
   status: {
     width: 80,
@@ -192,7 +193,11 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
   const [vehicleAlert, setVehicleAlert] = useState<any>(null);
   const [asset, setAsset] = useState<Asset | null>(null);
   const [selectedCampaigns, setSelectedCampaigns] = useState<any[]>([]);
-  const [manuals, setManuals] = useState<any[]>([]);
+  const [manuals, setManuals] = useState<{
+    chassis?: string;
+    year?: number;
+    manuals?: { name: string; downloadLink: string }[];
+  }>({ manuals: [] });
   const [chassisSearch, setChassisSearch] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [toggled, setToggle] = useState(false);
@@ -234,6 +239,7 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
         .then((manuals) => {
           setManuals(manuals);
           setShowManualModal(true);
+          console.log("Manuals fetched for chassis:", chassis);
         })
         .catch((error) => {
           console.error("Error fetching manuals for chassis:", error);
@@ -359,6 +365,7 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
         data-field={column}
         data-sortby={column}
         title={label}
+        style={{ textAlign: column === "rio" ? "center" : undefined }}
       >
         <span>
           {sortByColumn === column ? <SortArrows /> : <SortArrows />}
@@ -665,22 +672,25 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                       <td key={col}>
                         {(() => {
                           if (col === "acoes") {
-                            return (
-                              asset?.campaigns && (
-                                <div
-                                  className="acoes-oficina cursor-pointer"
-                                  onClick={() =>
-                                    handleItemClick("acoes-oficina", asset.id)
-                                  }
-                                >
-                                  <span className="rioglyph rioglyph-calendar-today" />
-                                  {asset?.campaigns?.number > 0 && (
-                                    <span className="alert-info">
-                                      {asset?.campaigns?.number}
-                                    </span>
-                                  )}
-                                </div>
-                              )
+                            return asset?.campaigns &&
+                              asset?.campaigns?.number > 0 ? (
+                              <div
+                                className="acoes-oficina cursor-pointer"
+                                onClick={() =>
+                                  handleItemClick("acoes-oficina", asset.id)
+                                }
+                              >
+                                <span className="rioglyph rioglyph-calendar-today" />
+                                {asset?.campaigns?.number > 0 && (
+                                  <span className="alert-info">
+                                    {asset?.campaigns?.number}
+                                  </span>
+                                )}
+                              </div>
+                            ) : (
+                              <div className="acoes-oficina cursor-pointer">
+                                <span className="rioglyph rioglyph-calendar-today" />
+                              </div>
                             );
                           }
                           if (col === "revisoes") {
@@ -900,7 +910,7 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
           title="Buscar Manuais por Chassi"
           onCloseValidation={() => {
             setShowManualModal(false);
-            setManuals([]);
+            setManuals({});
             setChassisSearch("");
             return true;
           }}
@@ -912,45 +922,32 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                 <div className="form-group w-4/6">
                   <label htmlFor="chassi-search">Chassi do veículo*</label>
                   <div className="input-group">
-                    <span className="input-group-addon">
-                      <span
-                        className="rioglyph rioglyph-search"
-                        aria-hidden="true"
-                      />
-                    </span>
                     <ClearableInput
                       id="chassi-search"
-                      placeholder="Insira o chassi do veículo"
-                      value={chassisSearch}
-                      onChange={(value: string) => setChassisSearch(value)}
+                      value={manuals.chassis || ""}
+                      disabled
                     />
                   </div>
                 </div>
-                <div className="form-group w-1/6">
+                <div className="form-group w-2/6">
                   <label htmlFor="ano">Ano</label>
                   <div className="input-group">
                     <input
                       id="ano"
                       type="number"
-                      placeholder="Ano"
+                      value={manuals?.year}
                       className="form-control no-controls"
+                      disabled
                     />
                   </div>
                 </div>
-                <div className="form-group w-1/6">
-                  <Button
-                    onClick={handleChassisSearch}
-                    className="btn btn-primary"
-                  >
-                    Confirmar
-                  </Button>
-                </div>
               </div>
+
               {isLoading ? (
                 <div className="text-center mt-4">
                   <Loading label="Carregando..." />
                 </div>
-              ) : manuals.length > 0 ? (
+              ) : manuals.manuals && manuals.manuals.length > 0 ? (
                 <table className="table table-bordered mt-4">
                   <thead>
                     <tr>
@@ -959,7 +956,7 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                     </tr>
                   </thead>
                   <tbody>
-                    {manuals.map((manual, index) => (
+                    {manuals.manuals.map((manual, index) => (
                       <tr key={index}>
                         <td>{manual.name}</td>
                         <td className="text-center">

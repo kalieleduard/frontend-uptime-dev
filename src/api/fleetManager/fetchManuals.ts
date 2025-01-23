@@ -6,7 +6,7 @@ export const fetchManuals = async (chassis: string): Promise<any> => {
   try {
     const response = await apiService.get<any>(`/manual?chassi=${chassis}`);
     if (response.status === 200) {
-      return response.data?.result?.manuals || [];
+      return response.data.result || [];
     } else {
       console.warn("Unexpected response status:", response.status);
       return [];
