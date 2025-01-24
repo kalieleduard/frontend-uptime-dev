@@ -14,6 +14,7 @@ import { MaintenanceMonitoringTimelineStep, Ticket } from "../../../models/ticke
 import { fetchTicket, fetchTickets } from "../../../api/ticket";
 import { initialTimeline } from "../../../dtos/ticketDto";
 import Repair from "./components/repair";
+import { MaintenanceMonitoringStatusEnum } from "../../../enums/maintenanceMonitoring";
 
 const MaintenanceMonitoring = () => {
   const [searchParams] = useSearchParams();
@@ -60,6 +61,29 @@ const MaintenanceMonitoring = () => {
     fetchData();
   }, [searchParams]);
 
+  const [doneTime, setDoneTime] = useState<number>(0);
+  const [progressTime, setProgressTime] = useState<number>(0);
+  const [totalTime, setTotalTime] = useState<number>(0);
+  const [overTime, setOverTime] = useState<number>(0);
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const done = timeline
+        .filter(step => step.status === MaintenanceMonitoringStatusEnum.DONE)
+        .reduce((acc, step) => acc + (step.time ?? 0), 0);
+      setDoneTime(done);
+
+      const progress = timeline
+        .filter(step => step.status === MaintenanceMonitoringStatusEnum.IN_PROGRESS)
+        .reduce((acc, step) => acc + (Math.floor((new Date().getTime() - step?.date!.getTime()) / 60000)), 0);
+      setProgressTime(progress);
+
+      const estimedTime = timeline.reduce((acc, step) => acc + (step.estimatedTime ?? 0), 0);
+      setTotalTime((done + progress) > estimedTime ? (done + progress) : estimedTime);
+      setOverTime((done + progress) - estimedTime < 0 ? 0 : (done + progress) - estimedTime);
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [step, timeline]);
+
   return (
     <AppLayout>
       <>
@@ -73,9 +97,11 @@ const MaintenanceMonitoring = () => {
               <Timeline
                 step={step}
                 setStep={(step: number) => setStep(step)}
-                currentStatusStep={currentStatusStep}
                 timeline={timeline}
-                ticket={ticket}
+                doneTime={doneTime}
+                progressTime={progressTime}
+                overTime={overTime}
+                totalTime={totalTime}
               />
 
               <Divider className="margin-top-20" />

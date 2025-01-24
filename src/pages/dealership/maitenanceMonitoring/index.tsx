@@ -78,7 +78,7 @@ const MaintenanceMonitoring = () => {
 
             const progress = timeline
                 .filter(step => step.status === MaintenanceMonitoringStatusEnum.IN_PROGRESS)
-                .reduce((acc, step) => acc + (Math.floor((new Date().getTime() - (step?.date!.getTime() - (24 * 60 * 60000))) / 60000)), 0);
+                .reduce((acc, step) => acc + (Math.floor((new Date().getTime() - step?.date!.getTime()) / 60000)), 0);
             setProgressTime(progress);
             
             const estimedTime = timeline.reduce((acc, step) => acc + (step.estimatedTime ?? 0), 0);
@@ -88,9 +88,9 @@ const MaintenanceMonitoring = () => {
         return () => clearInterval(interval);
     }, [step, timeline]);
 
-    const startStep = (index: number) => {
+    const startStep = async (index: number, updatedTimeline?: MaintenanceMonitoringTimelineStep[] | undefined) => {
         const startDateTime = new Date();
-        setTimeline(timeline.map((step, i) => {
+        setTimeline((updatedTimeline ?? timeline).map((step, i) => {
             if (i === index) {
                 return {
                     ...step,
@@ -102,7 +102,11 @@ const MaintenanceMonitoring = () => {
             return step;
         }));
 
-        if (index === 0) openTicket({ date: startDateTime, schedulingId: ticket?.request?.schedulingId ?? '' }), ticket!.request!.checkIn = startDateTime;
+        if (index === 0) {
+            const id = await openTicket({ date: startDateTime, schedulingId: ticket?.request?.schedulingId ?? '' });
+            ticket!.id = id;
+            ticket!.request!.checkIn = startDateTime;
+        }
         if (index === 1) putScreening({ screening: { checkIn: startDateTime }, ticketId: ticket?.id ?? '' }), ticket!.screening!.checkIn = startDateTime;
         if (index === 2) putRepair({ repair: { checkIn: startDateTime }, ticketId: ticket?.id ?? '' }), ticket!.repair!.checkIn = startDateTime;
         if (index === 3) putInspection({ inspection: { checkIn: startDateTime }, ticketId: ticket?.id ?? '' }), ticket!.inspection!.checkIn = startDateTime;
@@ -110,19 +114,6 @@ const MaintenanceMonitoring = () => {
 
     const finishStep = async (index: number): Promise<boolean> => {
         const finishDateTime = new Date();
-        setTimeline(timeline.map((step, i) => {
-            if (i === index) {
-                return {
-                    ...step,
-                    status: MaintenanceMonitoringStatusEnum.DONE,
-                    time: Math.floor((finishDateTime.getTime() - step.date!.getTime()) / 60000)
-                }
-            }
-            return step;
-        }));
-        setCurrentStatusStep(index + 1);
-        setStep(index + 1);
-        setProgressTime(0);
 
         if (index === 0) {
             if(!await postCheckoutTicket({ date: finishDateTime, ticketId: ticket?.id ?? '' })) return false;
@@ -143,6 +134,23 @@ const MaintenanceMonitoring = () => {
             if(!await putInspection({ inspection: { ...ticket?.inspection, checkOut: finishDateTime }, ticketId: ticket?.id ?? '' })) return false;
             ticket!.inspection!.checkOut = finishDateTime;
         }
+
+        
+        const updatedTimeline = timeline.map((step, i) => {
+            if (i === index) {
+                return {
+                    ...step,
+                    status: MaintenanceMonitoringStatusEnum.DONE,
+                    time: Math.floor((finishDateTime.getTime() - step.date!.getTime()) / 60000)
+                }
+            }
+            return step;
+        });
+        setTimeline(updatedTimeline);
+        startStep(index + 1, updatedTimeline);
+
+        setCurrentStatusStep(index + 1);
+        setStep(index + 1);
 
         return true;
     }
@@ -189,14 +197,9 @@ const MaintenanceMonitoring = () => {
                 loading={finishStepDialogLoading}
                 onFinish={async () => {
                     setFinishStepDialogLoading(true);
-                    const response = await finishStep(step);
-                    if(response) {
-                        startStep(step + 1);
-                        setStep(step + 1);
-                        setCurrentStatusStep(step + 1);
-                        setFinishStepDialog(false);
-                    }
+                    await finishStep(step);
                     setFinishStepDialogLoading(false);
+                    setFinishStepDialog(false);
                 }}
             />
         </Page>

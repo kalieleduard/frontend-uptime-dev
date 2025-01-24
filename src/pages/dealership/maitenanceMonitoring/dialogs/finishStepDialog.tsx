@@ -22,7 +22,7 @@ export const FinishStepDialog = (props: IFinishStepDialogProps) => {
                 <div className="cancel-content flex flex-col">
                     <span className="text-color-darker text-size-16 text-normal">
                         Você está prestes a finalizar essa etapa! Ao clicar no botão Sim, a etapa seguinte iniciará automaticamente.<br /><br />
-                        Deseja finalizar mesmo assim??
+                        Deseja finalizar mesmo assim?
                     </span>
                 </div>
             </Dialog.Body>

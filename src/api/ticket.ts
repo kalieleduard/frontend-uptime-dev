@@ -35,7 +35,7 @@ export const fetchTicket = async (ticketId: string): Promise<Ticket | undefined>
   }
 }
 
-export const openTicket = async ({ schedulingId, date }: { schedulingId: string, date: Date }): Promise<boolean> => {
+export const openTicket = async ({ schedulingId, date }: { schedulingId: string, date: Date }): Promise<string> => {
   const apiService = new ApiService();
   try {
     const response = await apiService.post<void>(
@@ -47,14 +47,14 @@ export const openTicket = async ({ schedulingId, date }: { schedulingId: string,
       }
     );
     if (response.status < 400) {
-      return true;
+      return (response.data as any).id;
     } else {
       console.warn("Unexpected status code:", response.status);
-      return false;
+      return '';
     }
   } catch (error) {
     console.error("Error post ticket:", error);
-    return false;
+    return '';
   }
 }
 
