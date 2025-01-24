@@ -45,6 +45,25 @@ export interface TicketRepair {
     report?: string;
 }
 
+export interface IChecklist {
+    id: string;
+    description: string;
+    checked: boolean;
+}
+export interface IService {
+    service: string;
+    checklist: IChecklist[];
+}
+
+export interface TicketInspection {
+    checkIn?: Date;
+    checkOut?: Date;
+    serviceValidation?: boolean;
+    estimatedTime?: string;
+    report?: string;
+    services?: IService[];
+}
+
 export interface Ticket {
     id?: string;
     step?: MaintenanceMonitoringStepsEnum;
@@ -52,4 +71,5 @@ export interface Ticket {
     request?: TicketRequest;
     screening?: TicketScreening;
     repair?: TicketRepair;
+    inspection?: TicketInspection;
 }

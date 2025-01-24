@@ -1,116 +1,80 @@
-import { useState } from "react";
-import { Checkbox, Dialog, Divider, RadioButton } from "@rio-cloud/rio-uikit";
+import { useEffect, useState } from "react";
+import { RadioButton } from "@rio-cloud/rio-uikit";
 import FilePicker from '@rio-cloud/rio-uikit/FilePicker';
-import { Asset } from "../../../../models/fleetManager/asset";
+import { Asset } from "../../../../models/dealership/asset";
+import { InspectionChecklistDialog } from "../dialogs/inspectionChecklistDialog";
+import { TicketInspection } from "../../../../models/ticket";
+import { fetchTicketImages, ITicketFile, uploadTicketImage } from "../../../../api/ticket";
+import { Scheduling } from "../../../../models/dealership/schedule";
 
-interface IChecklist {
-    id: string;
-    description: string;
-    checked: boolean;
+interface IInspectionProps {
+    ticketId?: string | undefined;
+    inspection?: TicketInspection | undefined;
+    scheduling?: Scheduling | undefined;
 }
-interface IService {
-    service: string;
-    checklist: IChecklist[];
-}
 
-const Inspection = () => {
-    const checkin = new Date();
-    const checkout = new Date();
-    const estimatedTime = '00:30';
-    const [file, setFile] = useState<File | undefined>();
-    const [checklistDialog, setChecklistDialog] = useState(false);
+const Inspection = ({ ticketId, inspection, scheduling }: IInspectionProps) => {
 
-    const checklist: IChecklist[] = [
-        { id: '1', description: 'Verificar nível de óleo', checked: false },
-        { id: '2', description: 'Verificar nível de água', checked: false },
-        { id: '3', description: 'Verificar nível de combustível', checked: false },
-        { id: '4', description: 'Verificar nível de freio', checked: false },
-        { id: '5', description: 'Verificar nível de pneus', checked: false },
-        { id: '6', description: 'Verificar nível de bateria', checked: false },
-        { id: '7', description: 'Verificar nível de arrefecimento', checked: false },
-        { id: '8', description: 'Verificar nível de direção', checked: false },
-        { id: '9', description: 'Verificar nível de suspensão', checked: false },
-    ];
-    const services: IService[] = [
-        {
-            service: 'Trabalhos no interior do veículo',
-            checklist,
-        },
-        {
-            service: 'Trabalhos ao lado do veículo',
-            checklist,
-        },
-    ]
-    const asset: Asset = {
-        id: '1',
-        name: 'VW 24-250',
-        model: 'VW 24-250',
-        chassis: '9BWZZZ377VT004251',
-        year: 2021,
-        licensePlate: 'ABC1234',
-        odometer: 10000,
-        hourmeter: 500,
-        plans: [],
-        madeCheckups: [],
-        nextCheckups: [],
-        nextOilChangeCheckups: [],
-        nextCheckup: undefined,
-        checkupActions: 0,
-        score: 0,
-        groupName: 'Grupo 1',
-        groups: ['Grupo 1'],
-        warrantyStatus: 'Ativa',
-        status: 'Ativo',
-        geoLocation: undefined,
-        campaigns: {
-            list: [],
-            number: 0,
+    const [file, setFile] = useState<ITicketFile | undefined>();
+    useEffect(() => {
+        const fetchData = async () => {
+            if (inspection && ticketId) {
+                const images = await fetchTicketImages({ ticketId: ticketId, step: 'INSPECTION' })
+                setFile(images[0]);
+            };
         }
-    }
+
+        fetchData();
+    }, [inspection]);
+
+    const [checklistDialog, setChecklistDialog] = useState(false);
 
     return (
         <div>
             <div className="display-grid gap-20 grid-cols-4">
                 <div className="form-group">
-                    <label htmlFor="fanceInDate">Check-in</label>
-                    <div className="input-group">
-                        <span className="input-group-addon">
-                            <span className="rioglyph rioglyph-calendar">
-                            </span>
-                        </span>
-                        <input id="fanceInDate" className="form-control" type="text" disabled value={checkin.toLocaleDateString('pt-BR')} />
-                    </div>
+                    <label htmlFor="checkinDate">Check-in</label>
+                    <input
+                        id="checkin"
+                        className="form-control"
+                        type="text"
+                        placeholder="--/--/----"
+                        disabled
+                        value={inspection?.checkIn?.toLocaleDateString('pt-BR')}
+                    />
                 </div>
                 <div className="form-group">
-                    <label htmlFor="fanceInHour">Hora</label>
-                    <div className="input-group">
-                        <span className="input-group-addon">
-                            <span className="rioglyph rioglyph-time">
-                            </span>
-                        </span>
-                        <input id="fanceInHour" className="form-control" type="text" disabled value={checkin.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} />
-                    </div>
-                </div>
-
-                <div className="form-group">
-                    <label htmlFor="fanceInDate">Check-out</label>
-                    <div className="input-group">
-                        <span className="input-group-addon">
-                            <span className="rioglyph rioglyph-calendar">
-                            </span>
-                        </span>
-                        <input id="fanceInDate" className="form-control" type="text" disabled value={checkout.toLocaleDateString('pt-BR')} />
-                    </div>
+                    <label htmlFor="checkinHour">Hora</label>
+                    <input
+                        id="hora-checkin"
+                        className="form-control"
+                        type="text"
+                        placeholder="--:--"
+                        disabled
+                        value={inspection?.checkIn?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    />
                 </div>
                 <div className="form-group">
-                    <label htmlFor="fanceInHour">Hora</label>
-                    <div className="input-group">
-                        <span className="input-group-addon">
-                            <span className="rioglyph rioglyph-time">
-                            </span>
-                        </span>
-                        <input id="fanceInHour" className="form-control" type="text" disabled value={checkout.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} />
-                    </div>
+                    <label htmlFor="checkoutDate">Check-out</label>
+                    <input
+                        id="checkout"
+                        className="form-control"
+                        type="text"
+                        placeholder="--/--/----"
+                        disabled
+                        value={inspection?.checkOut?.toLocaleDateString('pt-BR')}
+                    />
+                </div>
+                <div className="form-group">
+                    <label htmlFor="checkoutHour">Hora</label>
+                    <input
+                        id="hora-checkout"
+                        className="form-control"
+                        type="text"
+                        placeholder="--:--"
+                        disabled
+                        value={inspection?.checkOut?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    />
                 </div>
             </div>
 
@@ -119,12 +83,18 @@ const Inspection = () => {
                     <div>
                         <label>Validação do Serviço está OK?</label>
                         <div>
-                            <RadioButton name='isServiceValid' value='yes' inline disabled>
-                                Sim
-                            </RadioButton>
-                            <RadioButton name='isServiceValid' value='no' inline disabled>
-                                Não
-                            </RadioButton>
+                            <RadioButton
+                                name='isServiceValid' inline
+                                checked={inspection?.serviceValidation}
+                                onChange={() => inspection!.serviceValidation = true}
+                                disabled
+                            >Sim</RadioButton>
+                            <RadioButton
+                                name='isServiceValid' inline
+                                checked={!inspection?.serviceValidation}
+                                onChange={() => inspection!.serviceValidation = false}
+                                disabled
+                            >Não</RadioButton>
                         </div>
                     </div>
                     <button type="button" className="btn btn-secondary margin-top-25" onClick={() => setChecklistDialog(true)}>
@@ -141,34 +111,47 @@ const Inspection = () => {
                             <span className="rioglyph rioglyph-time">
                             </span>
                         </span>
-                        <input id="fanceInHour" className="form-control" type="text" disabled value={estimatedTime} />
+                        <input
+                            id="fanceInHour"
+                            className="form-control"
+                            type="text"
+                            value={inspection?.estimatedTime}
+                            onChange={(e) => inspection!.estimatedTime = e.target.value}
+                            disabled
+                        />
                     </div>
                 </div>
             </div>
 
             <div className="form-group ">
                 <label htmlFor="textArea">Relato</label>
-                <textarea className="form-control" rows={3} id="textArea" placeholder="Descritivo" disabled />
+                <textarea
+                    className="form-control"
+                    rows={3} id="textArea" placeholder="Descritivo"
+                    value={inspection?.report}
+                    onChange={(e) => inspection!.report = e.target.value}
+                    disabled
+                />
             </div>
 
             <div>
                 <label>Inspeção Visual</label>
-                <FilePicker
-                    displayMode='dropzone'
-                    className='margin-bottom-20'
-                    onPick={(acceptedFiles: FileList | null) => setFile(acceptedFiles?.[0])}
-                    multiple={false}
-                />
-                <FilePreview file={file as unknown as FileWithMetadata | undefined} />
+                <div>
+                    <FilePreview file={file} />
+                </div>
             </div>
 
-            <ChecklistDialog showDialog={checklistDialog} onClose={() => setChecklistDialog(false)} services={services} asset={asset} />
+            <InspectionChecklistDialog
+                showDialog={checklistDialog}
+                onClose={() => setChecklistDialog(false)}
+                services={inspection?.services ?? []}
+                asset={scheduling?.asset ?? {} as Asset}
+            />
         </div>
     )
 }
 
-type FileWithMetadata = File & { lastModifiedDate: string; path: string };
-const FilePreview = ({ file }: { file: FileWithMetadata | undefined }) => (
+const FilePreview = ({ file }: { file: ITicketFile | undefined }) => (
     <div className='panel panel-default margin-top-20'>
         <div className='panel-body'>
             {file && (
@@ -176,81 +159,15 @@ const FilePreview = ({ file }: { file: FileWithMetadata | undefined }) => (
                     <div>
                         <b>{`${file?.name}`}</b>
                     </div>
-                    <div>tipo: {`${file?.type}`}</div>
-                    <div>tamanho: {`${file?.size}`}</div>
-                    <div>última modificação: {`${file?.lastModified}`}</div>
-                    <div>data da última modificação: {`${file?.lastModifiedDate}`}</div>
-                    <div>caminho: {`${file?.path}`}</div>
+                    <div>tipo: {`${file?.contentType}`}</div>
+                    <div>tamanho: {`${file?.contentSize}`}</div>
+                    <div>data da última modificação: {`${file?.updatedAt}`}</div>
+                    <div>caminho: {`${file?.name}`}</div>
                 </>
             )}
-            {!file && <div className='text-color-dark text-italic'>Nenhum arquivo selecionado</div>}
+            {!file && <div className='text-color-dark text-italic'>Nenhum arquivo</div>}
         </div>
     </div>
 );
-
-interface IChecklistDialogProps {
-    showDialog: boolean;
-    onClose: () => void;
-    services: IService[];
-    asset: Asset;
-}
-const ChecklistDialog = ({ showDialog, onClose, services, asset }: IChecklistDialogProps) => {
-    return (
-        <Dialog
-            show={showDialog}
-            title='Checklist'
-            footer={(
-                <button type="button" className="btn btn-primary" onClick={onClose}>
-                    <span className="text-capitalize">Confirmar</span>
-                </button>
-            )}
-            body={(
-                <div>
-                    <h5 className="text-color-primary">Revisão de entrega</h5>
-                    
-                    <div className="flex items-start gap-4 border rounded padding-5 margin-y-15">
-                        <img
-                            src="/assets/images/vehicle-thumb.png"
-                            alt="Vehicle"
-                            className="w-15 h-15 rounded"
-                        />
-
-                        <div className="flex-1 padding-left-10">
-                            <p className="text-color-black text-size-16 font-medium m-0">
-                                {asset?.name || asset?.model}
-                            </p>
-                            <p className="text-color-status-resting text-size-14 m-0">
-                                Chassi - {asset?.chassis}
-                            </p>
-                        </div>
-                    </div>
-
-                    {
-                        services.map((service, index) => (
-                            <div key={index}>
-                                <div className="text-bold padding-bottom-10">{service.service}</div>
-                                {
-                                    service.checklist.map((check, index) => (
-                                        <div key={index} className="padding-y-5">
-                                            <Checkbox checked={check.checked}>{check.description}</Checkbox>
-                                        </div>
-                                    ))
-                                }
-                                <Divider />
-                            </div>
-                        ))
-                    }
-                    <div className="text-color-primary">
-                        Esta Concessionária garante que o veículo mencionado neste manual foi rigorosamente inspecionado para entrega ao cliente, de acordo com os procedimentos técnicos da MAN Latin America.
-                    </div>
-                </div>
-            )}
-            onClose={onClose}
-            showCloseButton
-            bsSize='md'
-        />
-
-    )
-}
 
 export default Inspection;

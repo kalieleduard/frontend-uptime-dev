@@ -1,5 +1,5 @@
 import { ticketDto } from "../dtos/ticketDto";
-import { Ticket, TicketRepair, TicketScreening } from "../models/ticket";
+import { Ticket, TicketInspection, TicketRepair, TicketScreening } from "../models/ticket";
 import ApiService from "../services/api";
 
 export const fetchTickets = async ({ consultantUser }: { consultantUser: boolean }): Promise<Ticket[]> => {
@@ -133,6 +133,34 @@ export const putRepair = async (
     }
   } catch (error) {
     console.error("Error put repair:", error);
+    return false;
+  }
+}
+
+export const putInspection = async (
+  { ticketId, inspection }:
+    { ticketId: string, inspection: TicketInspection }
+) => {
+  const apiService = new ApiService();
+  try {
+    const response = await apiService.post<void>(
+      `/maintenance/ticket/${ticketId}/inspection`,
+      {
+        ...inspection,
+        checkInDate: inspection.checkIn ? inspection.checkIn.toISOString().split('T')[0] : undefined,
+        checkInHour: inspection.checkIn ? inspection.checkIn.getHours().toString().padStart(2, '0') + ':' + inspection.checkIn.getMinutes().toString().padStart(2, '0') : undefined,
+        checkOutDate: inspection.checkOut ? inspection.checkOut.toISOString().split('T')[0] : undefined,
+        checkOutHour: inspection.checkOut ? inspection.checkOut.getHours().toString().padStart(2, '0') + ':' + inspection.checkOut.getMinutes().toString().padStart(2, '0') : undefined,
+      }
+    );
+    if (response.status < 400) {
+      return true;
+    } else {
+      console.warn("Unexpected status code:", response.status);
+      return false;
+    }
+  } catch (error) {
+    console.error("Error put inspection:", error);
     return false;
   }
 }

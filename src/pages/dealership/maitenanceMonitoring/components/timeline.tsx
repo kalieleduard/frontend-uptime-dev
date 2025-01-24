@@ -8,7 +8,10 @@ interface ITimelineProps {
     step: number;
     setStep: (step: number) => void;
     currentStatusStep: number | undefined;
+    doneTime: number;
     progressTime: number;
+    totalTime: number;
+    overTime: number;
     timeline: MaintenanceMonitoringTimelineStep[];
     startStep: (index: number) => void;
     finishStep: (index: number) => void;
@@ -18,7 +21,10 @@ const Timeline = ({
     step,
     setStep,
     currentStatusStep,
+    doneTime,
     progressTime,
+    totalTime,
+    overTime,
     timeline,
     startStep,
     finishStep
@@ -39,6 +45,13 @@ const Timeline = ({
             default:
                 return '';
         }
+    }
+
+    const getFormattedTime = (time: number): string => {
+        return `${time < 60 ? 
+            `${time} min` :
+            `${Math.floor(time / 60).toString().padStart(2, '0')} h ${(time % 60).toString().padStart(2, '0')} min`
+        }`
     }
 
     return (
@@ -142,25 +155,35 @@ const Timeline = ({
             </div>
 
             <div className="margin-top-20 margin-bottom-10">
-                Tempo em {timeline[step ?? 0]?.step}
+                {/* Tempo em {timeline[step ?? 0]?.step} */}
+                Tempo em manutenção
             </div>
             <StatusBar
                 icon={{ name: 'rioglyph rioglyph-time', color: 'text-color-status-working' }}
                 label={{
-                    value: `${progressTime < 60 ?
-                        `${progressTime} min` :
-                        `${Math.floor(progressTime / 60).toString().padStart(2, '0')} h ${(progressTime % 60).toString().padStart(2, '0')} min`
-                        }`,
+                    value: getFormattedTime(doneTime + progressTime),
                     alignment: 'left', color: 'text-color-status-working'
                 }}
                 progress={[
                     {
-                        percentage: (progressTime / timeline[step ?? 0]?.estimatedTime) * 100,
-                        color: 'progress-bar-status-working',
+                        percentage: (doneTime / (totalTime + overTime)) * 100,
+                        color: 'progress-bar-status-available',
+                        tooltip: <span>{getFormattedTime(doneTime)} min ({Math.round((doneTime/(totalTime + overTime)) * 100)}%)</span>
                     },
                     {
-                        percentage: (1 - (progressTime / timeline[step ?? 0]?.estimatedTime)) * 100,
+                        percentage: (progressTime / (totalTime + overTime)) * 100,
+                        color: 'progress-bar-rating-2',
+                        tooltip: <span>{getFormattedTime(progressTime)} min ({Math.round((progressTime/(totalTime + overTime)) * 100)}%)</span>
+                    },
+                    {
+                        percentage: (((totalTime - progressTime - doneTime) < 0 ? 0 : (totalTime - progressTime - doneTime)) / totalTime) * 100,
                         color: 'progress-bar-light',
+                        tooltip: <span>{getFormattedTime(totalTime - progressTime - doneTime)} min ({Math.round(((totalTime - progressTime - doneTime)/totalTime) * 100)}%)</span>
+                    },
+                    {
+                        percentage: (overTime > 0 ? overTime : 0) / (totalTime + overTime) * 100,
+                        color: 'progress-bar-rating-1',
+                        tooltip: <span>{getFormattedTime(overTime)} min ({Math.round((overTime/(totalTime + overTime)) * 100)}%)</span>
                     },
                 ]}
             />

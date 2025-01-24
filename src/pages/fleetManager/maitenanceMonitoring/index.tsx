@@ -39,6 +39,17 @@ const MaintenanceMonitoring = () => {
         ...ticket,
         request: { ...ticket?.request, schedulingId },
         timeline: ticket?.timeline ?? initialTimeline,
+        inspection: {
+          ...ticket?.inspection,
+          services: ticket?.inspection?.services ?? scheduling.services.map((service, serviceIndex) => ({
+            service: service.title,
+            checklist: service.items.map((item, itemIndex) => ({
+              id: `${serviceIndex}-${itemIndex}`,
+              description: item,
+              checked: false
+            }))
+          }))
+        }
       });
 
       setTimeline(ticket?.timeline ?? initialTimeline);
@@ -72,7 +83,7 @@ const MaintenanceMonitoring = () => {
               {step === 0 && <MaintenanceRequest scheduling={scheduling} fanceData={undefined} ticket={ticket} />}
               {step === 1 && <ScreeningDiagnosis screening={ticket?.screening} ticketId={ticket?.id} />}
               {step === 2 && <Repair repair={ticket?.repair} ticketId={ticket?.id} />}
-              {step === 3 && <Inspection />}
+              {step === 3 && <Inspection scheduling={scheduling} inspection={ticket?.inspection} ticketId={ticket?.id} />}
             </div>
           </>
         )}
