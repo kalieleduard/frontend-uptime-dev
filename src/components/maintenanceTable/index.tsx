@@ -19,12 +19,10 @@ import "./styles.scss";
 import ToScheduleDialog from "./dialogs/toScheduleDialog";
 import { fetchAlerts } from "../../api/fleetManager/fetchAlerts";
 import { fetchManuals } from "../../api/fleetManager/fetchManuals";
-import Button from "@rio-cloud/rio-uikit/Button";
 import Dialog from "@rio-cloud/rio-uikit/Dialog";
 import ClearableInput from "@rio-cloud/rio-uikit/ClearableInput";
 import { Loading } from "../../utils/loading";
 import useEsc from "@rio-cloud/rio-uikit/useEsc";
-import { textAlign } from "@mui/system";
 
 const disabledColumns = ["vin"];
 
