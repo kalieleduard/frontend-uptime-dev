@@ -35,7 +35,12 @@ export const InspectionChecklistDialog = ({ showDialog, onClose, services, setSe
             show={showDialog}
             title='Checklist'
             footer={(
-                <button type="button" className="btn btn-primary" onClick={() => [setServices(checklist), onClose()]}>
+                <button 
+                    type="button" 
+                    disabled={checklist.some(service => service.checklist.some(check => !check.checked))} 
+                    className="btn btn-primary" 
+                    onClick={() => [setServices(checklist), onClose()]}
+                >
                     <span className="text-capitalize">Confirmar</span>
                 </button>
             )}

@@ -197,7 +197,7 @@ const MaintenanceMonitoring = () => {
                 loading={finishStepDialogLoading}
                 onFinish={async () => {
                     setFinishStepDialogLoading(true);
-                    await finishStep(step);
+                    await finishStep(currentStatusStep!);
                     setFinishStepDialogLoading(false);
                     setFinishStepDialog(false);
                 }}
