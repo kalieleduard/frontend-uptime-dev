@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import AppLayout from "../../../layout/AppLayout";
 import Timeline from "./components/timeline";
 import Submenu from "./components/submenu";
-import { Divider, NotFoundState } from "@rio-cloud/rio-uikit";
+import { Divider } from "@rio-cloud/rio-uikit";
 import MaintenanceRequest from "./components/maintenanceRequest";
 import Inspection from "./components/inspection";
 import { fetchScheduling } from "../../../api/fleetManager/fetchScheduling";
@@ -107,7 +107,7 @@ const MaintenanceMonitoring = () => {
               <Divider className="margin-top-20" />
 
               {step === 0 && <MaintenanceRequest scheduling={scheduling} fanceData={undefined} ticket={ticket} />}
-              {step === 1 && <ScreeningDiagnosis screening={ticket?.screening} ticketId={ticket?.id} />}
+              {step === 1 && <ScreeningDiagnosis screening={ticket?.screening} ticketId={ticket?.id} scheduling={scheduling} />}
               {step === 2 && <Repair repair={ticket?.repair} ticketId={ticket?.id} />}
               {step === 3 && <Inspection scheduling={scheduling} inspection={ticket?.inspection} ticketId={ticket?.id} />}
             </div>

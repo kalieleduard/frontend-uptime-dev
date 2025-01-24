@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
 import { TicketScreening } from "../../../../models/ticket";
 import { fetchTicketImages, ITicketFile } from "../../../../api/ticket";
+import { Scheduling } from "../../../../models/dealership/schedule";
 
 interface IScreeningDiagnosisProps {
   ticketId: string | undefined;
   screening: TicketScreening | undefined;
+  scheduling: Scheduling | undefined;
 }
 
-const ScreeningDiagnosis = ({ ticketId, screening }: IScreeningDiagnosisProps) => {
+const ScreeningDiagnosis = ({ ticketId, screening, scheduling }: IScreeningDiagnosisProps) => {
   const [file, setFile] = useState<ITicketFile | undefined>();
 
   useEffect(() => {
@@ -32,7 +34,8 @@ const ScreeningDiagnosis = ({ ticketId, screening }: IScreeningDiagnosisProps) =
                 id="concessionaria"
                 className="form-control"
                 type="text"
-                value={screening?.dealership}
+                // value={screening?.dealership}
+                value={scheduling?.dealership.name}
                 onChange={(e) => screening!.dealership = e.target.value}
                 disabled
               />
@@ -61,7 +64,8 @@ const ScreeningDiagnosis = ({ ticketId, screening }: IScreeningDiagnosisProps) =
                 id="local"
                 className="form-control"
                 type="text"
-                value={screening?.location}
+                // value={screening?.location}
+                value={`${scheduling?.dealership.address} ${scheduling?.dealership.city} - ${scheduling?.dealership.state}`}
                 onChange={(e) => screening!.location = e.target.value}
                 disabled
               />
@@ -74,7 +78,8 @@ const ScreeningDiagnosis = ({ ticketId, screening }: IScreeningDiagnosisProps) =
                   id="representante"
                   className="form-control"
                   type="text"
-                  value={screening?.agentName}
+                  // value={screening?.agentName}
+                  value={scheduling?.consultant}
                   onChange={(e) => screening!.agentName = e.target.value}
                   disabled
                 />
