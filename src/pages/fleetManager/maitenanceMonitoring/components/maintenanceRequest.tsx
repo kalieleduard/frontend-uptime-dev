@@ -1,4 +1,5 @@
 import { Scheduling } from "../../../../models/dealership/schedule";
+import { Ticket } from "../../../../models/ticket";
 // import { Divider } from "@rio-cloud/rio-uikit";
 // import Map from '@rio-cloud/rio-uikit/Map';
 // import DtcAlertsTable from "./dtcAlertsTable";
@@ -8,12 +9,13 @@ interface IFanceData {
   fanceOut?: Date | undefined;
 }
 
-interface IMaintenanceRequest {
+interface IMaintenanceRequestProps {
   scheduling: Scheduling | undefined;
   fanceData?: IFanceData | undefined;
+  ticket?: Ticket | undefined;
 }
 
-const MaintenanceRequest = ({ scheduling }: IMaintenanceRequest) => {
+const MaintenanceRequest = ({ scheduling, ticket }: IMaintenanceRequestProps) => {
   return (
     <div>
       <div className="resume-section">
@@ -277,6 +279,42 @@ const MaintenanceRequest = ({ scheduling }: IMaintenanceRequest) => {
       {/* <span className="text-bold">Alertas de DTC Crítico nas últimas 24 horas</span>
             <DtcAlertsTable viewType={"TABLE"} />
             <Divider /> */}
+
+      <div className="flex justify-between w-full gap-6">
+        <div className="form-group form-group-lg w-1/2">
+          <label htmlFor="checkout">Check-out</label>
+          <div className="input-group">
+            <span className="input-group-addon">
+              <span className="rioglyph rioglyph-calendar"></span>
+            </span>
+            <input
+              id="checkout"
+              className="form-control"
+              type="text"
+              placeholder="--/--/----"
+              disabled
+              value={ticket?.request?.checkOut?.toLocaleDateString('pt-BR')}
+            />
+          </div>
+        </div>
+
+        <div className="form-group form-group-lg w-1/2">
+          <label htmlFor="hora-checkout" className="opacity-0">Hora</label>
+          <div className="input-group">
+            <span className="input-group-addon">
+              <span className="rioglyph rioglyph-time"></span>
+            </span>
+            <input
+              id="hora-checkout"
+              className="form-control"
+              type="text"
+              placeholder="--:--"
+              disabled
+              value={ticket?.request?.checkOut?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+            />
+          </div>
+        </div>
+      </div>
     </div>
   );
 };

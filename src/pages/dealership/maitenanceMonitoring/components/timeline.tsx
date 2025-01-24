@@ -1,25 +1,38 @@
-import { useEffect, useState } from "react";
 import { StatusBar } from "@rio-cloud/rio-uikit";
 import { MaintenanceMonitoringStepsEnum, MaintenanceMonitoringStatusEnum } from "../../../../enums/maintenanceMonitoring";
+import { MaintenanceMonitoringTimelineStep } from "../../../../models/ticket";
+
 import '../index.css';
-import { IMaintenanceMonitoringTimelineStep, ITicket } from "..";
-import { openTicket } from "../../../../api/dealership/ticket";
 
 interface ITimelineProps {
+    step: number;
     setStep: (step: number) => void;
     currentStatusStep: number | undefined;
-    setCurrentStatusStep: (step: number) => void;
-    timeline: IMaintenanceMonitoringTimelineStep[];
-    setTimeline: (timeline: IMaintenanceMonitoringTimelineStep[]) => void;
-    ticket: ITicket | undefined;
+    doneTime: number;
+    progressTime: number;
+    totalTime: number;
+    overTime: number;
+    timeline: MaintenanceMonitoringTimelineStep[];
+    startStep: (index: number) => void;
+    finishStep: (index: number) => void;
 }
 
-const Timeline = (
-    { setStep, currentStatusStep, setCurrentStatusStep, timeline, setTimeline, ticket }: ITimelineProps
-) => {
+const Timeline = ({
+    step,
+    setStep,
+    currentStatusStep,
+    doneTime,
+    progressTime,
+    totalTime,
+    overTime,
+    timeline,
+    startStep,
+    finishStep
+}: ITimelineProps) => {
+
     const getStepIcon = (step: MaintenanceMonitoringStepsEnum) => {
         switch (step) {
-            case MaintenanceMonitoringStepsEnum.REQUEST:
+            case MaintenanceMonitoringStepsEnum.TICKET:
                 return 'rioglyph-warning-sign';
             case MaintenanceMonitoringStepsEnum.SCREENING:
                 return 'rioglyph-transfer';
@@ -34,49 +47,11 @@ const Timeline = (
         }
     }
 
-    const [progressTime, setProgressTime] = useState<number>(0);
-    useEffect(() => {
-        const interval = setInterval(() => {
-            if (timeline[currentStatusStep ?? 0]?.status === MaintenanceMonitoringStatusEnum.IN_PROGRESS)
-                setProgressTime(Math.floor((new Date().getTime() - timeline[currentStatusStep ?? 0]?.date!.getTime()) / 60000));
-        }, 1000);
-
-        return () => clearInterval(interval);
-    }, [currentStatusStep, timeline]);
-
-    const startStep = (index: number) => {
-        const startDateTime = new Date();
-        setTimeline(timeline.map((step, i) => {
-            if (i === index) {
-                return {
-                    ...step,
-                    status: MaintenanceMonitoringStatusEnum.IN_PROGRESS,
-                    date: startDateTime,
-                    time: 0
-                }
-            }
-            return step;
-        }));
-
-        if(index === 0) openTicket({ date: startDateTime, schedulingId: ticket?.request?.schedulingId ?? '' });
-    }
-
-    const finishStep = (index: number) => {
-        setTimeline(timeline.map((step, i) => {
-            if (i === index) {
-                return {
-                    ...step,
-                    status: MaintenanceMonitoringStatusEnum.DONE,
-                    time: Math.floor((new Date().getTime() - step.date!.getTime()) / 60000)
-                }
-            }
-            return step;
-        }));
-        setCurrentStatusStep(index + 1);
-        setStep(index + 1);
-        setProgressTime(0);
-
-        if(index === 0) { /* TODO: set request checkout */ }
+    const getFormattedTime = (time: number): string => {
+        return `${time < 60 ? 
+            `${time} min` :
+            `${Math.floor(time / 60).toString().padStart(2, '0')} h ${(time % 60).toString().padStart(2, '0')} min`
+        }`
     }
 
     return (
@@ -86,7 +61,7 @@ const Timeline = (
             // style={{ maxWidth: '1280px' }}
             >
                 {
-                    timeline.map((step: IMaintenanceMonitoringTimelineStep, index) => (
+                    timeline.map((step: MaintenanceMonitoringTimelineStep, index) => (
                         <div
                             key={`step_${index}`}
                             className={`
@@ -180,22 +155,35 @@ const Timeline = (
             </div>
 
             <div className="margin-top-20 margin-bottom-10">
-                Tempo em {timeline[currentStatusStep ?? 0]?.step}
+                {/* Tempo em {timeline[step ?? 0]?.step} */}
+                Tempo em manutenção
             </div>
             <StatusBar
                 icon={{ name: 'rioglyph rioglyph-time', color: 'text-color-status-working' }}
                 label={{
-                    value: `${progressTime} min`,
+                    value: getFormattedTime(doneTime + progressTime),
                     alignment: 'left', color: 'text-color-status-working'
                 }}
                 progress={[
                     {
-                        percentage: (progressTime / timeline[currentStatusStep ?? 0].estimatedTime) * 100,
-                        color: 'progress-bar-status-working',
+                        percentage: (doneTime / (totalTime + overTime)) * 100,
+                        color: 'progress-bar-status-available',
+                        tooltip: <span>{getFormattedTime(doneTime)} min ({Math.round((doneTime/(totalTime + overTime)) * 100)}%)</span>
                     },
                     {
-                        percentage: (1 - (progressTime / timeline[currentStatusStep ?? 0].estimatedTime)) * 100,
+                        percentage: (progressTime / (totalTime + overTime)) * 100,
+                        color: 'progress-bar-rating-2',
+                        tooltip: <span>{getFormattedTime(progressTime)} min ({Math.round((progressTime/(totalTime + overTime)) * 100)}%)</span>
+                    },
+                    {
+                        percentage: (((totalTime - progressTime - doneTime) < 0 ? 0 : (totalTime - progressTime - doneTime)) / totalTime) * 100,
                         color: 'progress-bar-light',
+                        tooltip: <span>{getFormattedTime(totalTime - progressTime - doneTime)} min ({Math.round(((totalTime - progressTime - doneTime)/totalTime) * 100)}%)</span>
+                    },
+                    {
+                        percentage: (overTime > 0 ? overTime : 0) / (totalTime + overTime) * 100,
+                        color: 'progress-bar-rating-1',
+                        tooltip: <span>{getFormattedTime(overTime)} min ({Math.round((overTime/(totalTime + overTime)) * 100)}%)</span>
                     },
                 ]}
             />

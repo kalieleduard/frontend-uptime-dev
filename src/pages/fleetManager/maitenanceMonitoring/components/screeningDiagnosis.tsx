@@ -1,32 +1,25 @@
-import { Scheduling } from "../../../../models/dealership/schedule";
-import DatePicker from "@rio-cloud/rio-uikit/DatePicker";
-import type { Moment } from "moment";
-import isEmpty from "lodash/fp/isEmpty";
+import { useEffect, useState } from "react";
+import { TicketScreening } from "../../../../models/ticket";
+import { fetchTicketImages, ITicketFile } from "../../../../api/ticket";
 
-import FilePicker from "@rio-cloud/rio-uikit/FilePicker";
-import { useState } from "react";
-
-const accept = {
-  "image/jpeg": [".jpg", ".jpeg"],
-  "image/png": [".png"],
-  "image/svg": [],
-};
-
-interface IFanceData {
-  fanceIn?: Date | undefined;
-  fanceOut?: Date | undefined;
+interface IScreeningDiagnosisProps {
+  ticketId: string | undefined;
+  screening: TicketScreening | undefined;
 }
 
-interface IMaintenanceRequest {
-  scheduling: Scheduling | undefined;
-  fanceData?: IFanceData | undefined;
-}
+const ScreeningDiagnosis = ({ ticketId, screening }: IScreeningDiagnosisProps) => {
+  const [file, setFile] = useState<ITicketFile | undefined>();
 
-const ScreeningDiagnosis = ({ scheduling }: IMaintenanceRequest) => {
-  const [files, setFiles] = useState<File[]>([]);
-
-  const handleDeleteFiles = (id: number) =>
-    setFiles([...files.filter((_, index) => index !== id)]);
+  useEffect(() => {
+      const fetchData = async () => {
+        if (screening && ticketId) {
+          const images = await fetchTicketImages({ ticketId: ticketId, step: 'SCREENING' })
+          setFile(images[0]);
+        };
+      }
+  
+      fetchData();
+    }, [screening]);
 
   return (
     <div>
@@ -39,7 +32,8 @@ const ScreeningDiagnosis = ({ scheduling }: IMaintenanceRequest) => {
                 id="concessionaria"
                 className="form-control"
                 type="text"
-                value="Concessionária"
+                value={screening?.dealership}
+                onChange={(e) => screening!.dealership = e.target.value}
                 disabled
               />
             </div>
@@ -52,6 +46,9 @@ const ScreeningDiagnosis = ({ scheduling }: IMaintenanceRequest) => {
                   className="form-control"
                   type="text"
                   placeholder="CNPJ"
+                  value={screening?.corporateTaxId}
+                  onChange={(e) => screening!.corporateTaxId = e.target.value}
+                  disabled
                 />
               </div>
             </div>
@@ -64,7 +61,8 @@ const ScreeningDiagnosis = ({ scheduling }: IMaintenanceRequest) => {
                 id="local"
                 className="form-control"
                 type="text"
-                value="Local"
+                value={screening?.location}
+                onChange={(e) => screening!.location = e.target.value}
                 disabled
               />
             </div>
@@ -76,7 +74,8 @@ const ScreeningDiagnosis = ({ scheduling }: IMaintenanceRequest) => {
                   id="representante"
                   className="form-control"
                   type="text"
-                  value="Representante"
+                  value={screening?.agentName}
+                  onChange={(e) => screening!.agentName = e.target.value}
                   disabled
                 />
               </div>
@@ -86,20 +85,23 @@ const ScreeningDiagnosis = ({ scheduling }: IMaintenanceRequest) => {
           <div className="flex justify-between w-full gap-6">
             <div className="form-group form-group-lg w-1/4">
               <label htmlFor="checkin">Check-in</label>
-              <DatePicker
-                id="checkin"
-                inputProps={{ placeholder: "--/--/----" }}
-                dateFormat="YYYY-MM-DD"
-                timeFormat={false}
-                onChange={(result: Moment | string) => console.log(result)}
-                className="margin-bottom-0"
-              />
+              <div className="input-group">
+                <span className="input-group-addon">
+                  <span className="rioglyph rioglyph-calendar"></span>
+                </span>
+                <input
+                  id="checkin"
+                  className="form-control"
+                  type="text"
+                  placeholder="--/--/----"
+                  disabled
+                  value={screening?.checkIn?.toLocaleDateString('pt-BR')}
+                />
+              </div>
             </div>
 
             <div className="form-group form-group-lg w-1/4">
-              <label htmlFor="hora-checkin" className="opacity-0">
-                Hora
-              </label>
+              <label htmlFor="hora-checkin" className="opacity-0">Hora</label>
               <div className="input-group">
                 <span className="input-group-addon">
                   <span className="rioglyph rioglyph-time"></span>
@@ -109,26 +111,31 @@ const ScreeningDiagnosis = ({ scheduling }: IMaintenanceRequest) => {
                   className="form-control"
                   type="text"
                   placeholder="--:--"
+                  disabled
+                  value={screening?.checkIn?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 />
               </div>
             </div>
 
             <div className="form-group form-group-lg w-1/4">
               <label htmlFor="checkout">Check-out</label>
-              <DatePicker
-                id="checkout"
-                inputProps={{ placeholder: "--/--/----" }}
-                dateFormat="YYYY-MM-DD"
-                timeFormat={false}
-                onChange={(result: Moment | string) => console.log(result)}
-                className="margin-bottom-0"
-              />
+              <div className="input-group">
+                <span className="input-group-addon">
+                  <span className="rioglyph rioglyph-calendar"></span>
+                </span>
+                <input
+                  id="checkout"
+                  className="form-control"
+                  type="text"
+                  placeholder="--/--/----"
+                  disabled
+                  value={screening?.checkOut?.toLocaleDateString('pt-BR')}
+                />
+              </div>
             </div>
 
             <div className="form-group form-group-lg w-1/4">
-              <label htmlFor="hora-checkout" className="opacity-0">
-                Hora
-              </label>
+              <label htmlFor="hora-checkout" className="opacity-0">Hora</label>
               <div className="input-group">
                 <span className="input-group-addon">
                   <span className="rioglyph rioglyph-time"></span>
@@ -138,6 +145,8 @@ const ScreeningDiagnosis = ({ scheduling }: IMaintenanceRequest) => {
                   className="form-control"
                   type="text"
                   placeholder="--:--"
+                  disabled
+                  value={screening?.checkOut?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 />
               </div>
             </div>
@@ -155,6 +164,9 @@ const ScreeningDiagnosis = ({ scheduling }: IMaintenanceRequest) => {
                   className="form-control"
                   type="text"
                   placeholder="Localização"
+                  value={screening?.checkInDriverLocation}
+                  onChange={(e) => screening!.checkInDriverLocation = e.target.value}
+                  disabled
                 />
               </div>
             </div>
@@ -166,16 +178,22 @@ const ScreeningDiagnosis = ({ scheduling }: IMaintenanceRequest) => {
                 className="form-control"
                 type="text"
                 placeholder="Número"
+                value={screening?.serviceOrder}
+                onChange={(e) => screening!.serviceOrder = e.target.value}
+                disabled
               />
             </div>
 
             <div className="form-group form-group-lg w-1/3">
-              <label htmlFor="dataHoraOs">Data e hora de abertura</label>
+              <label htmlFor="dataHoraOs">Data de abertura</label>
               <input
                 id="dataHoraOs"
                 className="form-control"
                 type="text"
                 placeholder="10/10/2024 às 10:00"
+                value={screening?.serviceOrderDate?.toDateString()}
+                onChange={(e) => screening!.serviceOrderDate = new Date(e.target.value)}
+                disabled
               />
             </div>
           </div>
@@ -187,7 +205,8 @@ const ScreeningDiagnosis = ({ scheduling }: IMaintenanceRequest) => {
                 id="indicaFalha"
                 className="form-control"
                 type="text"
-                value="Falha no motor"
+                value={screening?.failIndication}
+                onChange={(e) => screening!.failIndication = e.target.value}
                 disabled
               />
             </div>
@@ -199,7 +218,8 @@ const ScreeningDiagnosis = ({ scheduling }: IMaintenanceRequest) => {
                   id="codeFalha"
                   className="form-control"
                   type="text"
-                  value="1234567890"
+                  value={screening?.failCode}
+                  onChange={(e) => screening!.failCode = e.target.value}
                   disabled
                 />
               </div>
@@ -213,7 +233,8 @@ const ScreeningDiagnosis = ({ scheduling }: IMaintenanceRequest) => {
                 id="ferramentaDiagnose"
                 className="form-control"
                 type="text"
-                value="Ferramenta"
+                value={screening?.diagnosisTool}
+                onChange={(e) => screening!.diagnosisTool = e.target.value}
                 disabled
               />
             </div>
@@ -225,7 +246,8 @@ const ScreeningDiagnosis = ({ scheduling }: IMaintenanceRequest) => {
                   id="lerDiagnose"
                   className="form-control"
                   type="text"
-                  value="Leitura"
+                  value={screening?.diagnosisReport}
+                  onChange={(e) => screening!.diagnosisReport = e.target.value}
                   disabled
                 />
               </div>
@@ -241,7 +263,8 @@ const ScreeningDiagnosis = ({ scheduling }: IMaintenanceRequest) => {
                 id="troubleshooting"
                 className="form-control"
                 type="text"
-                value="Troubleshooting"
+                value={screening?.troubleshootingDoc}
+                onChange={(e) => screening!.troubleshootingDoc = e.target.value}
                 disabled
               />
             </div>
@@ -257,6 +280,9 @@ const ScreeningDiagnosis = ({ scheduling }: IMaintenanceRequest) => {
                   className="form-control"
                   type="text"
                   placeholder="--:--"
+                  value={screening?.estimatedTimeTroubleshooting}
+                  onChange={(e) => screening!.estimatedTimeTroubleshooting = e.target.value}
+                  disabled
                 />
               </div>
             </div>
@@ -276,6 +302,9 @@ const ScreeningDiagnosis = ({ scheduling }: IMaintenanceRequest) => {
                   className="form-control"
                   type="text"
                   placeholder="--:--"
+                  value={screening?.estimatedTimeBoxEntry}
+                  onChange={(e) => screening!.estimatedTimeBoxEntry = e.target.value}
+                  disabled
                 />
               </div>
             </div>
@@ -293,6 +322,9 @@ const ScreeningDiagnosis = ({ scheduling }: IMaintenanceRequest) => {
                   className="form-control"
                   type="text"
                   placeholder="--:--"
+                  value={screening?.estimatedTimeRepair}
+                  onChange={(e) => screening!.estimatedTimeRepair = e.target.value}
+                  disabled
                 />
               </div>
             </div>
@@ -318,6 +350,9 @@ const ScreeningDiagnosis = ({ scheduling }: IMaintenanceRequest) => {
                 className="form-control height-100"
                 id="relato"
                 placeholder="Descritivo"
+                value={screening?.report}
+                onChange={(e) => screening!.report = e.target.value}
+                disabled
               ></textarea>
             </div>
           </div>
@@ -326,84 +361,33 @@ const ScreeningDiagnosis = ({ scheduling }: IMaintenanceRequest) => {
             <div className="form-group form-group-lg w-full">
               <label htmlFor="relato">Inspeção visual</label>
               <div>
-                <FilePicker
-                  displayMode="full"
-                  className="margin-bottom-20 display-none"
-                  onPick={(acceptedFiles: FileList | null) =>
-                    setFiles([...(acceptedFiles ?? [])])
-                  }
-                  accept={accept}
-                >
-                  {dropArea}
-                </FilePicker>
-
                 <div className="display-grid">
-                  {(files as FileWithPreview[]).map((file, id) => (
-                    <FilePreview
-                      file={file}
-                      key={file.name}
-                      id={id}
-                      onDelete={handleDeleteFiles}
-                    />
-                  ))}
+                  <FilePreview file={file} />
                 </div>
               </div>
             </div>
-          </div>
-
-          <div className="flex justify-end w-full padding-bottom-25">
-            <button
-              type="button"
-              className="btn btn-primary btn-lg padding-left-25 padding-right-25 margin-top-10"
-            >
-              <span className="text-capitalize">Concluir Triagem</span>
-            </button>
           </div>
         </div>
       </div>
     </div>
   );
 };
-type FileWithPreview = File & { preview: string };
 
-type FilePreviewProps = {
-  id: number;
-  file: FileWithPreview;
-  onDelete: (id: number) => void;
-};
-
-const FilePreview = ({ file, id, onDelete }: FilePreviewProps) => (
-  <div className="position-relative margin-top-15 border border-style-dashed border-color-gray bg-lighter margin-bottom-10 padding-20">
-    <div className="panel-heading border-none line-height-125rel word-break">
-      <div className="flex flex-col w-full">
-        <b>{file.name}</b>
-        <span>Tipo: {file.type}</span>
-        <span>Tamanho: {file.size}</span>
-        <span>Última modificação: {file.lastModified}</span>
-        <span>Data última modificação: {file.lastModified}</span>
-        <span>Caminho: {file.webkitRelativePath}</span>
-      </div>
-    </div>
-  </div>
-);
-
-const dropArea = ({ isDragActive }: { isDragActive: boolean }) => (
-  <div
-    className={
-      "border border-style-dashed border-color-gray bg-lighter margin-bottom-10" +
-      "text-center text-color-black padding-50 cursor-pointer"
-    }
-  >
-    <div className="margin-10 flex flex-col justify-center items-center">
-      <img
-        className="width-25 height-25"
-        src="/assets/images/img-icon.svg"
-        alt=""
-      />
-      <p>
-        Arraste arquivos de imagem para cá ou clique para selecionar no
-        computador
-      </p>
+const FilePreview = ({ file }: { file: ITicketFile | undefined }) => (
+  <div className='panel panel-default margin-top-20'>
+    <div className='panel-body'>
+      {file && (
+        <>
+          <div>
+            <b>{`${file?.name}`}</b>
+          </div>
+          <div>tipo: {`${file?.contentType}`}</div>
+          <div>tamanho: {`${file?.contentSize}`}</div>
+          <div>data da última modificação: {`${file?.updatedAt}`}</div>
+          <div>caminho: {`${file?.name}`}</div>
+        </>
+      )}
+      {!file && <div className='text-color-dark text-italic'>Nenhum arquivo</div>}
     </div>
   </div>
 );

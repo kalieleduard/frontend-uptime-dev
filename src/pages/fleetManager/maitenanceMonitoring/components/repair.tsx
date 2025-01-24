@@ -1,34 +1,28 @@
-import { Scheduling } from "../../../../models/dealership/schedule";
+import { useEffect, useState } from "react";
 import DatePicker from "@rio-cloud/rio-uikit/DatePicker";
 import type { Moment } from "moment";
-import { useState } from "react";
+import { TicketRepair } from "../../../../models/ticket";
+import { fetchTicketImages, ITicketFile, uploadTicketImage } from "../../../../api/ticket";
+import { FilePicker } from "@rio-cloud/rio-uikit";
 
-interface IFanceData {
-  fanceIn?: Date | undefined;
-  fanceOut?: Date | undefined;
+interface IRepairProps {
+  ticketId: string | undefined;
+  repair: TicketRepair | undefined;
 }
 
-interface IMaintenanceRequest {
-  scheduling: Scheduling | undefined;
-  fanceData?: IFanceData | undefined;
-}
-
-const mockFile = new File([""], "Foto_para_inspecao_01_04_2024", {
-  type: "imagem/jpg",
-  lastModified: new Date().getTime(),
-});
-
-const mockFileWithPreview: FileWithPreview = {
-  ...mockFile,
-  preview: "blob:http://localhost:3000/e578358f-ea24-4324-b248-c89d582cbf77",
-  webkitRelativePath: "path/to/foto",
-};
-
-const Repair = ({ scheduling }: IMaintenanceRequest) => {
-  const [files, setFiles] = useState<FileWithPreview[]>([mockFileWithPreview]);
-
-  const handleDeleteFiles = (id: number) =>
-    setFiles(files.filter((_, index) => index !== id));
+const Repair = ({ ticketId, repair }: IRepairProps) => {
+  const [file, setFile] = useState<ITicketFile | undefined>();
+  
+    useEffect(() => {
+      const fetchData = async () => {
+        if (repair && ticketId) {
+          const images = await fetchTicketImages({ ticketId: ticketId, step: 'REPAIR' })
+          setFile(images[0]);
+        };
+      }
+  
+      fetchData();
+    }, [repair]);
 
   return (
     <div>
@@ -42,7 +36,13 @@ const Repair = ({ scheduling }: IMaintenanceRequest) => {
                 inputProps={{ placeholder: "--/--/----" }}
                 dateFormat="YYYY-MM-DD"
                 timeFormat={false}
-                onChange={(result: Moment | string) => console.log(result)}
+                onChange={(result: Moment | string) => {
+                  if (typeof result === "string") {
+                    repair!.repairDate = new Date(result);
+                  } else {
+                    repair!.repairDate = result.toDate();
+                  }
+                }}
                 className="margin-bottom-0"
               />
             </div>
@@ -51,58 +51,54 @@ const Repair = ({ scheduling }: IMaintenanceRequest) => {
           <div className="flex justify-between w-full gap-6">
             <div className="form-group form-group-lg w-1/4">
               <label htmlFor="checkin">Check-in</label>
-              <DatePicker
+              <input
                 id="checkin"
-                inputProps={{ placeholder: "--/--/----" }}
-                dateFormat="YYYY-MM-DD"
-                timeFormat={false}
-                onChange={(result: Moment | string) => console.log(result)}
-                className="margin-bottom-0"
+                className="form-control"
+                type="text"
+                placeholder="--/--/----"
+                disabled
+                value={repair?.checkIn?.toLocaleDateString('pt-BR')}
               />
             </div>
 
             <div className="form-group form-group-lg w-1/4">
-              <label htmlFor="hora-checkin" className="opacity-0">
-                Hora
-              </label>
+              <label htmlFor="hora-checkin" className="opacity-0">Hora</label>
               <div className="input-group">
-                <span className="input-group-addon">
-                  <span className="rioglyph rioglyph-time"></span>
-                </span>
+                <span className="input-group-addon"><span className="rioglyph rioglyph-time"></span></span>
                 <input
                   id="hora-checkin"
                   className="form-control"
                   type="text"
                   placeholder="--:--"
+                  disabled
+                  value={repair?.checkIn?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 />
               </div>
             </div>
 
             <div className="form-group form-group-lg w-1/4">
               <label htmlFor="checkout">Check-out</label>
-              <DatePicker
+              <input
                 id="checkout"
-                inputProps={{ placeholder: "--/--/----" }}
-                dateFormat="YYYY-MM-DD"
-                timeFormat={false}
-                onChange={(result: Moment | string) => console.log(result)}
-                className="margin-bottom-0"
+                className="form-control"
+                type="text"
+                placeholder="--/--/----"
+                disabled
+                value={repair?.checkOut?.toLocaleDateString('pt-BR')}
               />
             </div>
 
             <div className="form-group form-group-lg w-1/4">
-              <label htmlFor="hora-checkout" className="opacity-0">
-                Hora
-              </label>
+              <label htmlFor="hora-checkout" className="opacity-0">Hora</label>
               <div className="input-group">
-                <span className="input-group-addon">
-                  <span className="rioglyph rioglyph-time"></span>
-                </span>
+                <span className="input-group-addon"><span className="rioglyph rioglyph-time"></span></span>
                 <input
                   id="hora-checkout"
                   className="form-control"
                   type="text"
                   placeholder="--:--"
+                  disabled
+                  value={repair?.checkOut?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 />
               </div>
             </div>
@@ -116,7 +112,9 @@ const Repair = ({ scheduling }: IMaintenanceRequest) => {
                   id="pecas"
                   className="form-control"
                   type="text"
-                  value="Descritivo"
+                  value={repair?.awaitingParts}
+                  onChange={(e) => repair!.awaitingParts = e.target.value}
+                  disabled
                 />
               </div>
             </div>
@@ -136,6 +134,9 @@ const Repair = ({ scheduling }: IMaintenanceRequest) => {
                   className="form-control"
                   type="text"
                   placeholder="--:--"
+                  value={repair?.estimatedTime}
+                  onChange={(e) => repair!.estimatedTime = e.target.value}
+                  disabled
                 />
               </div>
             </div>
@@ -148,7 +149,8 @@ const Repair = ({ scheduling }: IMaintenanceRequest) => {
                 id="troubleshooting"
                 className="form-control"
                 type="text"
-                value="Troubleshoot Estimado"
+                value={repair?.estimatedTroubleshooting}
+                onChange={(e) => repair!.estimatedTroubleshooting = e.target.value}
                 disabled
               />
             </div>
@@ -161,24 +163,16 @@ const Repair = ({ scheduling }: IMaintenanceRequest) => {
                 className="form-control height-100"
                 id="relato"
                 placeholder="Descritivo"
+                value={repair?.report}
+                onChange={(e) => repair!.report = e.target.value}
+                disabled
               ></textarea>
             </div>
           </div>
           <div className="flex justify-between w-full gap-6">
             <div className="form-group form-group-lg w-full">
               <label htmlFor="relato">Inspeção visual</label>
-              <div>
-                <div className="display-grid">
-                  {files.map((file, index) => (
-                    <FilePreview
-                      key={file.name}
-                      id={index}
-                      file={file}
-                      onDelete={handleDeleteFiles}
-                    />
-                  ))}
-                </div>
-              </div>
+                <FilePreview file={file} />
             </div>
           </div>
         </div>
@@ -187,30 +181,23 @@ const Repair = ({ scheduling }: IMaintenanceRequest) => {
   );
 };
 
-type FileWithPreview = File & { preview: string };
-
-type FilePreviewProps = {
-  id: number;
-  file: FileWithPreview;
-  onDelete: (id: number) => void;
-};
-
-const FilePreview = ({ file, id, onDelete }: FilePreviewProps) => {
-  const formattedDate = new Date(file.lastModified).toLocaleString();
-
-  return (
-    <div className="position-relative margin-top-15 border border-style-dashed border-color-gray bg-lighter margin-bottom-10 padding-20">
-      <div className="panel-heading border-none line-height-125rel word-break">
-        <div className="flex flex-col w-full">
-          <b>{file.name || "Não disponível"}</b>
-          <span>Tipo: {file.type || "Não especificado"}</span>
-          <span>Tamanho: {file.size || 0} bytes</span>
-          <span>Última modificação: 12/01/2025</span>
-          <span>Caminho: {file.webkitRelativePath || "Não disponível"}</span>
-        </div>
-      </div>
+const FilePreview = ({ file }: { file: ITicketFile | undefined }) => (
+  <div className='panel panel-default margin-top-20'>
+    <div className='panel-body'>
+      {file && (
+        <>
+          <div>
+            <b>{`${file?.name}`}</b>
+          </div>
+          <div>tipo: {`${file?.contentType}`}</div>
+          <div>tamanho: {`${file?.contentSize}`}</div>
+          <div>data da última modificação: {`${file?.updatedAt}`}</div>
+          <div>caminho: {`${file?.name}`}</div>
+        </>
+      )}
+      {!file && <div className='text-color-dark text-italic'>Nenhum arquivo</div>}
     </div>
-  );
-};
+  </div>
+);
 
 export default Repair;
