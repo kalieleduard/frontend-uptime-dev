@@ -58,7 +58,7 @@ const MaintenanceMonitoring = () => {
             });
 
             setTimeline(ticket?.timeline ?? initialTimeline);
-            const currentStep = (ticket?.timeline ?? initialTimeline)?.findIndex(step => !step.time);
+            const currentStep = (ticket?.timeline ?? initialTimeline)?.findIndex(step => !step.time && step.time !== 0);
             setStep(currentStep < 0 ? 0 : currentStep), setCurrentStatusStep(currentStep < 0 ? 0 : currentStep);
         }
 
@@ -107,9 +107,9 @@ const MaintenanceMonitoring = () => {
             ticket!.id = id;
             ticket!.request!.checkIn = startDateTime;
         }
-        if (index === 1) putScreening({ screening: { checkIn: startDateTime }, ticketId: ticket?.id ?? '' }), ticket!.screening!.checkIn = startDateTime;
-        if (index === 2) putRepair({ repair: { checkIn: startDateTime }, ticketId: ticket?.id ?? '' }), ticket!.repair!.checkIn = startDateTime;
-        if (index === 3) putInspection({ inspection: { checkIn: startDateTime }, ticketId: ticket?.id ?? '' }), ticket!.inspection!.checkIn = startDateTime;
+        if (index === 1) putScreening({ screening: { checkIn: startDateTime }, ticketId: ticket?.id ?? '' }), ticket!.screening = {...(ticket?.screening ?? {}), checkIn: startDateTime};
+        if (index === 2) putRepair({ repair: { checkIn: startDateTime }, ticketId: ticket?.id ?? '' }), ticket!.repair = { ...(ticket?.repair ?? {}), checkIn: startDateTime};
+        if (index === 3) putInspection({ inspection: { checkIn: startDateTime }, ticketId: ticket?.id ?? '' }), ticket!.inspection = { ...(ticket?.inspection ?? {}), checkIn: startDateTime};;
     }
 
     const finishStep = async (index: number): Promise<boolean> => {
@@ -182,7 +182,7 @@ const MaintenanceMonitoring = () => {
                                 <Divider className="margin-top-20" />
 
                                 {step === 0 && <MaintenanceRequest scheduling={scheduling} fanceData={undefined} />}
-                                {step === 1 && <ScreeningDiagnosis screening={ticket?.screening} ticketId={ticket?.id} setCheckOut={() => setFinishStepDialog(true)} />}
+                                {step === 1 && <ScreeningDiagnosis screening={ticket?.screening} ticketId={ticket?.id} setCheckOut={() => setFinishStepDialog(true)} scheduling={scheduling} />}
                                 {step === 2 && <Repair repair={ticket?.repair} ticketId={ticket?.id} />}
                                 {step === 3 && <Inspection inspection={ticket?.inspection} ticketId={ticket?.id} scheduling={scheduling}/>}
                             </div>

@@ -2,6 +2,7 @@ import FilePicker from "@rio-cloud/rio-uikit/FilePicker";
 import { useEffect, useState } from "react";
 import { TicketScreening } from "../../../../models/ticket";
 import { fetchTicketImages, ITicketFile, uploadTicketImage } from "../../../../api/ticket";
+import { Scheduling } from "../../../../models/dealership/schedule";
 
 const accept = {
   "image/jpeg": [".jpg", ".jpeg"],
@@ -13,9 +14,10 @@ interface IScreeningDiagnosisProps {
   ticketId: string | undefined;
   screening: TicketScreening | undefined;
   setCheckOut: () => void;
+  scheduling: Scheduling | undefined;
 }
 
-const ScreeningDiagnosis = ({ ticketId, screening, setCheckOut }: IScreeningDiagnosisProps) => {
+const ScreeningDiagnosis = ({ ticketId, screening, setCheckOut, scheduling }: IScreeningDiagnosisProps) => {
   const [file, setFile] = useState<ITicketFile | undefined>();
 
   useEffect(() => {
@@ -40,9 +42,11 @@ const ScreeningDiagnosis = ({ ticketId, screening, setCheckOut }: IScreeningDiag
                 id="concessionaria"
                 className="form-control"
                 type="text"
-                value={screening?.dealership}
                 onChange={(e) => screening!.dealership = e.target.value}
-                disabled={!screening?.checkIn || !!screening?.checkOut}
+                value={scheduling?.dealership.name}
+                disabled
+                // value={screening?.dealership}
+                // disabled={!screening?.checkIn || !!screening?.checkOut}
               />
             </div>
 
@@ -54,8 +58,8 @@ const ScreeningDiagnosis = ({ ticketId, screening, setCheckOut }: IScreeningDiag
                   className="form-control"
                   type="text"
                   placeholder="CNPJ"
-                  value={screening?.corporateTaxId}
                   onChange={(e) => screening!.corporateTaxId = e.target.value}
+                  value={screening?.corporateTaxId}
                   disabled={!screening?.checkIn || !!screening?.checkOut}
                 />
               </div>
@@ -69,9 +73,11 @@ const ScreeningDiagnosis = ({ ticketId, screening, setCheckOut }: IScreeningDiag
                 id="local"
                 className="form-control"
                 type="text"
-                value={screening?.location}
                 onChange={(e) => screening!.location = e.target.value}
-                disabled={!screening?.checkIn || !!screening?.checkOut}
+                value={`${scheduling?.dealership.address} ${scheduling?.dealership.city} - ${scheduling?.dealership.state}`}
+                disabled
+                // value={screening?.location}
+                // disabled={!screening?.checkIn || !!screening?.checkOut}
               />
             </div>
 
@@ -82,9 +88,11 @@ const ScreeningDiagnosis = ({ ticketId, screening, setCheckOut }: IScreeningDiag
                   id="representante"
                   className="form-control"
                   type="text"
-                  value={screening?.agentName}
                   onChange={(e) => screening!.agentName = e.target.value}
-                  disabled={!screening?.checkIn || !!screening?.checkOut}
+                  value={scheduling?.consultant}
+                  disabled
+                  // value={screening?.agentName}
+                  // disabled={!screening?.checkIn || !!screening?.checkOut}
                 />
               </div>
             </div>
