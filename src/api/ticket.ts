@@ -143,16 +143,22 @@ export const putInspection = async (
 ) => {
   const apiService = new ApiService();
   try {
-    const response = await apiService.post<void>(
-      `/maintenance/ticket/${ticketId}/inspection`,
-      {
-        ...inspection,
-        checkInDate: inspection.checkIn ? inspection.checkIn.toISOString().split('T')[0] : undefined,
-        checkInHour: inspection.checkIn ? inspection.checkIn.getHours().toString().padStart(2, '0') + ':' + inspection.checkIn.getMinutes().toString().padStart(2, '0') : undefined,
-        checkOutDate: inspection.checkOut ? inspection.checkOut.toISOString().split('T')[0] : undefined,
-        checkOutHour: inspection.checkOut ? inspection.checkOut.getHours().toString().padStart(2, '0') + ':' + inspection.checkOut.getMinutes().toString().padStart(2, '0') : undefined,
-      }
-    );
+    const [response,] = await Promise.all([
+      apiService.post<void>(
+        `/maintenance/ticket/${ticketId}/inspection`,
+        {
+          ...inspection,
+          checkInDate: inspection.checkIn ? inspection.checkIn.toISOString().split('T')[0] : undefined,
+          checkInHour: inspection.checkIn ? inspection.checkIn.getHours().toString().padStart(2, '0') + ':' + inspection.checkIn.getMinutes().toString().padStart(2, '0') : undefined,
+        }
+      ),
+      apiService.post<void>(
+        `/maintenance/ticket/${ticketId}/inspection/checkout`,
+        {
+          checkOutDate: inspection.checkOut ? inspection.checkOut.toISOString().split('T')[0] : undefined,
+          checkOutHour: inspection.checkOut ? inspection.checkOut.getHours().toString().padStart(2, '0') + ':' + inspection.checkOut.getMinutes().toString().padStart(2, '0') : undefined,
+        }
+      )]);
     if (response.status < 400) {
       return true;
     } else {
