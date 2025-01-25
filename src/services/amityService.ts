@@ -6,11 +6,13 @@ export interface IChannel {
     lastActivity: Date;
     hasUnreadMessage: boolean;
     members: IMember[];
+    profileImage?: string;
 }
 
 export interface IMember {
     userId: string;
     displayName: string;
+    profileImage?: string;
 }
 
 export const createChannel = async (members: IMember[], ownerId: string): Promise<IChannel> => {
@@ -53,13 +55,15 @@ export const listUserChannels = (
                             lastActivity: new Date(channel.lastActivity!),
                             displayName: memberRes.data
                                 .filter((member: any) => member.userId !== userId)
-                                .map((member: any) => member.user.displayName)
+                                .map((member: any) => member.user.metadata.givenName + ' ' + member.user.metadata.familyName)
                                 .join(', '),
                             hasUnreadMessage: channel.subChannelsUnreadCount > 0,
                             members: memberRes.data.map((member: any) => ({
                                 userId: member.userId,
-                                displayName: member.user.displayName,
+                                displayName: member.user.metadata.givenName + ' ' + member.user.metadata.familyName,
+                                profileImage: member.user.metadata.imageProfile?.fileUrl,
                             })),
+                            profileImage: memberRes.data?.find((member: any) => member.userId !== userId)?.user?.metadata?.imageProfile?.fileUrl,
                         });
                         setChannels(channels);
                         finishFetch();
@@ -79,7 +83,8 @@ export const getMembers = (displayName: string, setMembers: (members: IMember[])
             if (userRes.error) return;
             members = userRes.data.map((user: any) => ({
                 userId: user.userId,
-                displayName: user.displayName,
+                displayName: user.metadata.givenName + ' ' + user.metadata.familyName,
+                profileImage: user.metadata.imageProfile?.fileUrl,
             }));
             setMembers(members);
         }

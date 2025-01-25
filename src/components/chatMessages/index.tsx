@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Client, API_REGIONS } from '@amityco/ts-sdk';
+import { Client } from '@amityco/ts-sdk';
 import { useSelector } from "react-redux";
 import { getUserProfile } from "../../configuration/login/loginSlice";
 
@@ -10,7 +10,7 @@ import Appointments from "./components/Appointments";
 
 import "./styles.scss";
 import { IChannel, listUserChannels } from "../../services/amityService";
-import { fetchUser } from "../../api/fetchUser";
+// import { fetchUser } from "../../api/fetchUser";
 
 const ChatMessages = () => {
   const [loadingChats, setLoadingChats] = useState<boolean>(false);
@@ -29,17 +29,22 @@ const ChatMessages = () => {
   useEffect(() => {
     const init = async () => {
       setLoadingChats(true);
-      const userId = `uptime_${userProfile?.sub?.split(':')[1]}`;
-
-      const userData = 
-        userId.split('_')[1] === 'ec6e5df5-b523-4428-bacd-48d04b90a234' ?
-          { name: 'Alexis Barros', email: 'alexis.barros@opah.com.br' } : // Mock user
-          await fetchUser(userId.split('_')[1]);
-      
+      const userId = userProfile?.sub?.split(':')[1]!;
       await Client.login(
-        { userId, displayName: `${userData?.name}__${userData?.email}` },
+        { userId, displayName: userId },
         sessionHandler,
       );
+      // const userId = `uptime_${userProfile?.sub?.split(':')[1]}`;
+
+      // const userData = 
+      //   userId.split('_')[1] === 'ec6e5df5-b523-4428-bacd-48d04b90a234' ?
+      //     { name: 'Alexis Barros', email: 'alexis.barros@opah.com.br' } : // Mock user
+      //     await fetchUser(userId.split('_')[1]);
+      
+      // await Client.login(
+      //   { userId, displayName: `${userData?.name}__${userData?.email}` },
+      //   sessionHandler,
+      // );
 
       listUserChannels(
         userId, 
@@ -91,7 +96,7 @@ const ChatMessages = () => {
 
           {currentView === 'chat' && 
             <Chat 
-              userId={`uptime_${userProfile?.sub?.split(':')[1]}`} 
+              userId={userProfile?.sub?.split(':')[1]!} 
               channel={channel} 
               handleBackToList={handleBackToList} 
             />}
@@ -99,7 +104,7 @@ const ChatMessages = () => {
           {currentView === "newChat" && 
             <NewChat  
               handleBackToList={handleBackToList} 
-              userId={`uptime_${userProfile?.sub?.split(':')[1]}`} 
+              userId={userProfile?.sub?.split(':')[1]!} 
               handleOpenMessages={handleOpenMessages} 
               channels={amityChannels}
             />}

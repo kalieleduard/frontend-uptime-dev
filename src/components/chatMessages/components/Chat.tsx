@@ -71,7 +71,7 @@ const Chat = ({ handleBackToList, channel, userId }: IChatProps) => {
 
                 <div className="chat-details flex items-center gap-6 px-4 py-3">
                     <img
-                        src="/assets/images/profile.png"
+                        src={channel?.profileImage ?? "/assets/images/profile.png"}
                         alt="Foto de Usuário"
                         className="w-20 h-20 rounded-full w-1/6"
                     />
