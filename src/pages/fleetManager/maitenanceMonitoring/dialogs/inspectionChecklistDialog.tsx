@@ -1,11 +1,11 @@
 import { Checkbox, Dialog, Divider } from "@rio-cloud/rio-uikit";
 import { Asset } from "../../../../models/fleetManager/asset";
-import { IService } from "../../../../models/ticket";
+import { ICheckupChecklist } from "../../../../models/ticket";
 
 interface IInspectionChecklistDialogProps {
     showDialog: boolean;
     onClose: () => void;
-    services: IService[];
+    services: ICheckupChecklist[];
     asset: Asset;
 }
 export const InspectionChecklistDialog = ({ showDialog, onClose, services, asset }: IInspectionChecklistDialogProps) => {
@@ -15,7 +15,7 @@ export const InspectionChecklistDialog = ({ showDialog, onClose, services, asset
             title='Checklist'
             footer={(
                 <button type="button" className="btn btn-primary" onClick={onClose}>
-                    <span className="text-capitalize">Confirmar</span>
+                    <span className="text-capitalize">Fechar</span>
                 </button>
             )}
             body={(
@@ -42,14 +42,13 @@ export const InspectionChecklistDialog = ({ showDialog, onClose, services, asset
                     {
                         services.map((service, serviceIndex) => (
                             <div key={serviceIndex}>
-                                <div className="text-bold padding-bottom-10">{service.service}</div>
+                                <div className="text-bold padding-bottom-10">{service.name}</div>
                                 {
-                                    service.checklist.map((check, checklistIndex) => (
+                                    service.items.map((check, checklistIndex) => (
                                         <div key={checklistIndex} className="padding-y-5">
                                             <Checkbox 
-                                                checked={check.checked}
-                                                disabled
-                                            >{check.description}</Checkbox>
+                                                checked={check.ok}
+                                            >{check.name}</Checkbox>
                                         </div>
                                     ))
                                 }

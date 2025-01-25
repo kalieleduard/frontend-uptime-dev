@@ -1,5 +1,5 @@
 import { ticketDto } from "../dtos/ticketDto";
-import { Ticket, TicketInspection, TicketRepair, TicketScreening } from "../models/ticket";
+import { ICheckupChecklist, Ticket, TicketInspection, TicketRepair, TicketScreening } from "../models/ticket";
 import ApiService from "../services/api";
 
 export const fetchTickets = async ({ consultantUser }: { consultantUser: boolean }): Promise<Ticket[]> => {
@@ -138,20 +138,27 @@ export const putRepair = async (
 }
 
 export const putInspection = async (
-  { ticketId, inspection }:
-    { ticketId: string, inspection: TicketInspection }
+  { ticketId, inspection, checklist }:
+    { ticketId: string, inspection: TicketInspection, checklist?: ICheckupChecklist[] | undefined }
 ) => {
   const apiService = new ApiService();
   try {
-    const response = await apiService.post<void>(
-      `/maintenance/ticket/${ticketId}/inspection`,
-      {
-        ...inspection,
-        checkInDate: inspection.checkIn ? inspection.checkIn.toISOString().split('T')[0] : undefined,
-        checkInHour: inspection.checkIn ? inspection.checkIn.getHours().toString().padStart(2, '0') + ':' + inspection.checkIn.getMinutes().toString().padStart(2, '0') : undefined,
-      }
-    );
-    if (inspection.checkOut)
+    const [response, ] = await Promise.all([
+      apiService.post<void>(
+        `/maintenance/ticket/${ticketId}/inspection`,
+        {
+          ...inspection,
+          checkInDate: inspection.checkIn ? inspection.checkIn.toISOString().split('T')[0] : undefined,
+          checkInHour: inspection.checkIn ? inspection.checkIn.getHours().toString().padStart(2, '0') + ':' + inspection.checkIn.getMinutes().toString().padStart(2, '0') : undefined,
+        }
+      ),
+      apiService.post<void>(
+        `/maintenance/ticket/${ticketId}/checklist/checkup`,
+        (checklist ?? []).map(service => service.items.map(item => ({ id: item.id, ok: item.ok }))).flat(),
+      ),
+    ]);
+
+    if (inspection.checkOut) {
       await apiService.post<void>(
         `/maintenance/ticket/${ticketId}/inspection/checkout`,
         {
@@ -159,6 +166,7 @@ export const putInspection = async (
           checkOutHour: inspection.checkOut ? inspection.checkOut.getHours().toString().padStart(2, '0') + ':' + inspection.checkOut.getMinutes().toString().padStart(2, '0') : undefined,
         }
       );
+    }
     if (response.status < 400) {
       return true;
     } else {

@@ -99,7 +99,7 @@ const MaintenanceRequest = ({ scheduling, ticket }: IMaintenanceRequestProps) =>
 
                   <li className="flex justify-between">
                     <div className="text-color-black">
-                      {/* Revisão {scheduling?.checkup?.description} ({scheduling?.checkup?.odometer} km) */}
+                      Revisão {scheduling?.description}
                     </div>
                     <div className="text-color-darkest font-bold">Grátis</div>
                   </li>

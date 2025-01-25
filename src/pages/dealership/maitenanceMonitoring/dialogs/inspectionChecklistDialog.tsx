@@ -1,32 +1,32 @@
 import { Checkbox, Dialog, Divider } from "@rio-cloud/rio-uikit";
 import { Asset } from "../../../../models/dealership/asset";
 import { useEffect, useState } from "react";
-import { IService } from "../../../../models/ticket";
+import { ICheckupChecklist } from "../../../../models/ticket";
 
 interface IInspectionChecklistDialogProps {
     showDialog: boolean;
     onClose: () => void;
-    services: IService[];
-    setServices: (services: IService[]) => void;
+    services: ICheckupChecklist[];
+    setServices: (services: ICheckupChecklist[]) => void;
     asset: Asset;
 }
 export const InspectionChecklistDialog = ({ showDialog, onClose, services, setServices, asset }: IInspectionChecklistDialogProps) => {
-    const [checklist, setChecklist] = useState<IService[]>(services);
+    const [checklist, setChecklist] = useState<ICheckupChecklist[]>(services);
     
     useEffect(() => {
         setChecklist(services);
     }, [showDialog, services]);
 
-    const setAllChecklist = (serviceIndex: number, checked: boolean) => {
+    const setAllChecklist = (serviceIndex: number, ok: boolean) => {
         setChecklist(
             checklist
-            .map((s, i) => i === serviceIndex ? {
-                ...s,
-                checklist: s.checklist.map(c => ({
-                    ...c,
-                    checked
-                }))
-            } : s)
+                .map((s, i) => i === serviceIndex ? {
+                    ...s,
+                    items: s.items.map(c => ({
+                        ...c,
+                        ok
+                    }))
+                } : s)
         );
     }
 
@@ -37,7 +37,7 @@ export const InspectionChecklistDialog = ({ showDialog, onClose, services, setSe
             footer={(
                 <button 
                     type="button" 
-                    disabled={checklist.some(service => service.checklist.some(check => !check.checked))} 
+                    disabled={checklist.some(service => service.items.some(check => !check.ok))} 
                     className="btn btn-primary" 
                     onClick={() => [setServices(checklist), onClose()]}
                 >
@@ -68,29 +68,29 @@ export const InspectionChecklistDialog = ({ showDialog, onClose, services, setSe
                     {
                         checklist.map((service, serviceIndex) => (
                             <div key={serviceIndex}>
-                                <div className="text-bold padding-bottom-10">{service.service}</div>
+                                <div className="text-bold padding-bottom-10">{service.name}</div>
                                 <Checkbox 
-                                    checked={service.checklist.every(c => c.checked)}
+                                    checked={service.items.every(c => c.ok)}
                                     onChange={(e) => setAllChecklist(serviceIndex, e.target.checked)}
                                 ><div className="text-bold padding-bottom-10">Selecionar todos</div></Checkbox>
                                 {
-                                    service.checklist.map((check, checklistIndex) => (
+                                    service.items.map((check, checklistIndex) => (
                                         <div key={checklistIndex} className="padding-y-5">
                                             <Checkbox 
-                                                checked={check.checked}
+                                                checked={check.ok}
                                                 onChange={(e) => {
                                                     setChecklist(
                                                         checklist
-                                                        .map((s, i) => i === serviceIndex ? {
-                                                            ...s,
-                                                            checklist: s.checklist.map((c, j) => j === checklistIndex ? {
-                                                                ...c,
-                                                                checked: e.target.checked
-                                                            } : c)
-                                                        } : s)
+                                                            .map((s, i) => i === serviceIndex ? {
+                                                                ...s,
+                                                                items: s.items.map((c, j) => j === checklistIndex ? {
+                                                                    ...c,
+                                                                    ok: e.target.checked
+                                                                } : c)
+                                                            } : s)
                                                     );
                                                 }}
-                                            >{check.description}</Checkbox>
+                                            >{check.name}</Checkbox>
                                         </div>
                                     ))
                                 }

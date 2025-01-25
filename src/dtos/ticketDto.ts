@@ -50,7 +50,21 @@ export const ticketDto = (data: any): Ticket => {
         request: {
             schedulingId: data.maintenanceScheduleId,
             checkIn: data.ticket?.checkInDate ? new Date(data.ticket.checkInDate + 'T' + data.ticket.checkInHour) : undefined,
-            checkOut: data.ticket?.checkOutDate ? new Date(data.ticket.checkOutDate + 'T' + data.ticket.checkOutHour) : undefined
+            checkOut: data.ticket?.checkOutDate ? new Date(data.ticket.checkOutDate + 'T' + data.ticket.checkOutHour) : undefined,
+            checkupChecklist: (data.ticket?.checkupChecklist ?? [])
+                .map((checkupChecklist: any) => {
+                    return {
+                        name: checkupChecklist.name,
+                        items: Object.keys(checkupChecklist.items ?? {}).map((key: any) => {
+                            const item = checkupChecklist.items[key];
+                            return {
+                                id: key,
+                                name: item.name,
+                                ok: item.ok
+                            };
+                        })
+                    }
+                }),
         },
         screening: {
             dealership: data.screening?.dealership,
@@ -87,7 +101,6 @@ export const ticketDto = (data: any): Ticket => {
             serviceValidation: data.inspection?.serviceValidation,
             estimatedTime: data.inspection?.estimatedTime,
             report: data.inspection?.report,
-            services: data.inspection?.services,
         },
         timeline: [
             {

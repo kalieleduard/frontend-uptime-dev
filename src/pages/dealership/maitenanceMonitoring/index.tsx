@@ -44,17 +44,6 @@ const MaintenanceMonitoring = () => {
                 ...ticket,
                 request: { ...ticket?.request, schedulingId },
                 timeline: ticket?.timeline ?? initialTimeline,
-                inspection: {
-                    ...ticket?.inspection,
-                    services: ticket?.inspection?.services ?? scheduling.services.map((service, serviceIndex) => ({
-                        service: service.title,
-                        checklist: service.items.map((item, itemIndex) => ({
-                            id: `${serviceIndex}-${itemIndex}`,
-                            description: item,
-                            checked: false
-                        }))
-                    }))
-                }
             });
 
             setTimeline(ticket?.timeline ?? initialTimeline);
@@ -104,12 +93,12 @@ const MaintenanceMonitoring = () => {
 
         if (index === 0) {
             const id = await openTicket({ date: startDateTime, schedulingId: ticket?.request?.schedulingId ?? '' });
-            ticket!.id = id;
-            ticket!.request!.checkIn = startDateTime;
+            const createdTicket = await fetchTicket(id);
+            setTicket(createdTicket);
         }
         if (index === 1) putScreening({ screening: { checkIn: startDateTime }, ticketId: ticket?.id ?? '' }), ticket!.screening = {...(ticket?.screening ?? {}), checkIn: startDateTime};
         if (index === 2) putRepair({ repair: { checkIn: startDateTime }, ticketId: ticket?.id ?? '' }), ticket!.repair = { ...(ticket?.repair ?? {}), checkIn: startDateTime};
-        if (index === 3) putInspection({ inspection: { checkIn: startDateTime }, ticketId: ticket?.id ?? '' }), ticket!.inspection = { ...(ticket?.inspection ?? {}), checkIn: startDateTime};;
+        if (index === 3) putInspection({ inspection: { checkIn: startDateTime }, ticketId: ticket?.id ?? '', checklist: ticket?.request?.checkupChecklist }), ticket!.inspection = { ...(ticket?.inspection ?? {}), checkIn: startDateTime};;
     }
 
     const finishStep = async (index: number): Promise<boolean> => {
@@ -131,7 +120,7 @@ const MaintenanceMonitoring = () => {
         }
 
         if (index === 3) {
-            if(!await putInspection({ inspection: { ...ticket?.inspection, checkOut: finishDateTime }, ticketId: ticket?.id ?? '' })) return false;
+            if(!await putInspection({ inspection: { ...ticket?.inspection, checkOut: finishDateTime }, ticketId: ticket?.id ?? '', checklist: ticket?.request?.checkupChecklist })) return false;
             ticket!.inspection!.checkOut = finishDateTime;
         }
 
@@ -184,7 +173,7 @@ const MaintenanceMonitoring = () => {
                                 {step === 0 && <MaintenanceRequest scheduling={scheduling} fanceData={undefined} />}
                                 {step === 1 && <ScreeningDiagnosis screening={ticket?.screening} ticketId={ticket?.id} setCheckOut={() => setFinishStepDialog(true)} scheduling={scheduling} />}
                                 {step === 2 && <Repair repair={ticket?.repair} ticketId={ticket?.id} />}
-                                {step === 3 && <Inspection inspection={ticket?.inspection} ticketId={ticket?.id} scheduling={scheduling}/>}
+                                {step === 3 && <Inspection inspection={ticket?.inspection} ticketId={ticket?.id} request={ticket?.request} scheduling={scheduling} />}
                             </div>
                         </>
                     )

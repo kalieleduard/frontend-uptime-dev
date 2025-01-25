@@ -3,7 +3,7 @@ import { RadioButton } from "@rio-cloud/rio-uikit";
 import FilePicker from '@rio-cloud/rio-uikit/FilePicker';
 import { Asset } from "../../../../models/dealership/asset";
 import { InspectionChecklistDialog } from "../dialogs/inspectionChecklistDialog";
-import { TicketInspection } from "../../../../models/ticket";
+import { TicketInspection, TicketRequest } from "../../../../models/ticket";
 import { fetchTicketImages, ITicketFile, uploadTicketImage } from "../../../../api/ticket";
 import { Scheduling } from "../../../../models/dealership/schedule";
 
@@ -17,9 +17,10 @@ interface IInspectionProps {
     ticketId?: string | undefined;
     inspection?: TicketInspection | undefined;
     scheduling?: Scheduling | undefined;
+    request: TicketRequest | undefined;
 }
 
-const Inspection = ({ ticketId, inspection, scheduling }: IInspectionProps) => {
+const Inspection = ({ ticketId, inspection, scheduling, request }: IInspectionProps) => {
 
     const [file, setFile] = useState<ITicketFile | undefined>();
     useEffect(() => {
@@ -177,7 +178,7 @@ const Inspection = ({ ticketId, inspection, scheduling }: IInspectionProps) => {
             <InspectionChecklistDialog
                 showDialog={checklistDialog}
                 onClose={() => setChecklistDialog(false)}
-                services={inspection?.services ?? []} setServices={(servicesUpdated) => inspection!.services = servicesUpdated}
+                services={request?.checkupChecklist ?? []} setServices={(servicesUpdated) => request!.checkupChecklist = servicesUpdated}
                 asset={scheduling?.asset ?? {} as Asset}
             />
         </div>

@@ -12,6 +12,7 @@ export interface TicketRequest {
     schedulingId: string;
     checkIn?: Date;
     checkOut?: Date;
+    checkupChecklist?: ICheckupChecklist[];
 }
 
 export interface TicketScreening {
@@ -45,14 +46,14 @@ export interface TicketRepair {
     report?: string;
 }
 
-export interface IChecklist {
+export interface IChecklistItem {
     id: string;
-    description: string;
-    checked: boolean;
+    name: string;
+    ok: boolean;
 }
-export interface IService {
-    service: string;
-    checklist: IChecklist[];
+export interface ICheckupChecklist {
+    name: string;
+    items: IChecklistItem[];
 }
 
 export interface TicketInspection {
@@ -61,7 +62,6 @@ export interface TicketInspection {
     serviceValidation?: boolean;
     estimatedTime?: string;
     report?: string;
-    services?: IService[];
 }
 
 export interface Ticket {
