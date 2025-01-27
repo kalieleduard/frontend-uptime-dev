@@ -1,14 +1,14 @@
 import { IAppointmentForm } from "../../pages/fleetManager/newAppointment";
 import ApiService from "../../services/api";
 
-export const makeAnAppointment = async (appointmentData: IAppointmentForm, userProfile: any): Promise<boolean> => {
+export const makeAnAppointment = async (appointmentData: IAppointmentForm, userProfile: any): Promise<void> => {
     const apiService = new ApiService();
-    
+
     const scheduleDate = new Date(appointmentData.dateAndConsultant?.scheduleDate?.getTime() ?? 0);
     scheduleDate?.setHours(scheduleDate.getHours() - 3);
 
     try {
-        const response = await apiService.post<any>(
+        await apiService.post<any>(
             `/schedules/checkups`,
             {
                 "consultantId": appointmentData.dateAndConsultant?.consultant?.id ?? 'ec6e5df5-b523-4428-bacd-48d04b90a234',
@@ -60,23 +60,19 @@ export const makeAnAppointment = async (appointmentData: IAppointmentForm, userP
                 }
             }
         );
-        if (response.status < 400) {
-            return true;
-        } else return false;
-    } catch (error) {
-        console.error(error);
-        return false;
+    } catch (error: any) {
+        throw new Error(error.response?.data?.message ?? 'Verifique os dados e tente novamente');
     }
 }
 
-export const updateAnAppointment = async (appointmentData: IAppointmentForm, userProfile: any, schedulingId: string): Promise<boolean> => {
+export const updateAnAppointment = async (appointmentData: IAppointmentForm, userProfile: any, schedulingId: string): Promise<void> => {
     const apiService = new ApiService();
-    
+
     const scheduleDate = appointmentData.dateAndConsultant?.scheduleDate;
     scheduleDate?.setHours(scheduleDate.getHours() - 3);
 
     try {
-        const response = await apiService.put<any>(
+        await apiService.put<any>(
             `/schedules/checkups/${schedulingId}`,
             {
                 "consultantId": appointmentData.dateAndConsultant?.consultant?.id ?? 'ec6e5df5-b523-4428-bacd-48d04b90a234',
@@ -128,11 +124,7 @@ export const updateAnAppointment = async (appointmentData: IAppointmentForm, use
                 }
             }
         );
-        if (response.status < 400) {
-            return true;
-        } else return false;
-    } catch (error) {
-        console.error(error);
-        return false;
+    } catch (error: any) {
+        throw new Error(error.response?.data?.message ?? 'Verifique os dados e tente novamente');
     }
 }

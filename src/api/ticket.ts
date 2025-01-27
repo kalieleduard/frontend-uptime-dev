@@ -58,35 +58,28 @@ export const openTicket = async ({ schedulingId, date }: { schedulingId: string,
   }
 }
 
-export const postCheckoutTicket = async ({ ticketId, date }: { ticketId: string, date: Date }): Promise<boolean> => {
+export const postCheckoutTicket = async ({ ticketId, date }: { ticketId: string, date: Date }): Promise<void> => {
   const apiService = new ApiService();
   try {
-    const response = await apiService.post<void>(
+    await apiService.post<void>(
       `/maintenance/ticket/${ticketId}/ticket/checkout`,
       {
         checkOutDate: date.toISOString().split('T')[0],
         checkOutHour: date.getHours().toString().padStart(2, '0') + ':' + date.getMinutes().toString().padStart(2, '0')
       }
     );
-    if (response.status < 400) {
-      return true;
-    } else {
-      console.warn("Unexpected status code:", response.status);
-      return false;
-    }
-  } catch (error) {
-    console.error("Error post checkout ticket:", error);
-    return false;
+  } catch (error: any) {
+    throw new Error(error.response?.data?.message ?? "Verifique os dados e tente novamente");
   }
 }
 
 export const putScreening = async (
   { ticketId, screening }:
     { ticketId: string, screening: TicketScreening }
-) => {
+): Promise<void> => {
   const apiService = new ApiService();
   try {
-    const response = await apiService.post<void>(
+    await apiService.post<void>(
       `/maintenance/ticket/${ticketId}/screening`,
       {
         ...screening,
@@ -96,25 +89,18 @@ export const putScreening = async (
         checkOutHour: screening.checkOut ? screening.checkOut.getHours().toString().padStart(2, '0') + ':' + screening.checkOut.getMinutes().toString().padStart(2, '0') : undefined,
       }
     );
-    if (response.status < 400) {
-      return true;
-    } else {
-      console.warn("Unexpected status code:", response.status);
-      return false;
-    }
-  } catch (error) {
-    console.error("Error put screening:", error);
-    return false;
+  } catch (error: any) {
+    throw new Error(error.response?.data?.message ?? "Verifique os dados e tente novamente");
   }
 }
 
 export const putRepair = async (
   { ticketId, repair }:
     { ticketId: string, repair: TicketRepair }
-) => {
+): Promise<void> => {
   const apiService = new ApiService();
   try {
-    const response = await apiService.post<void>(
+    await apiService.post<void>(
       `/maintenance/ticket/${ticketId}/repair`,
       {
         ...repair,
@@ -125,25 +111,18 @@ export const putRepair = async (
         checkOutHour: repair.checkOut ? repair.checkOut.getHours().toString().padStart(2, '0') + ':' + repair.checkOut.getMinutes().toString().padStart(2, '0') : undefined,
       }
     );
-    if (response.status < 400) {
-      return true;
-    } else {
-      console.warn("Unexpected status code:", response.status);
-      return false;
-    }
-  } catch (error) {
-    console.error("Error put repair:", error);
-    return false;
+  } catch (error: any) {
+    throw new Error(error.response?.data?.message ?? "Verifique os dados e tente novamente");
   }
 }
 
 export const putInspection = async (
   { ticketId, inspection, checklist }:
     { ticketId: string, inspection: TicketInspection, checklist?: ICheckupChecklist[] | undefined }
-) => {
+): Promise<void> => {
   const apiService = new ApiService();
   try {
-    const [response, ] = await Promise.all([
+    await Promise.all([
       apiService.post<void>(
         `/maintenance/ticket/${ticketId}/inspection`,
         {
@@ -167,15 +146,8 @@ export const putInspection = async (
         }
       );
     }
-    if (response.status < 400) {
-      return true;
-    } else {
-      console.warn("Unexpected status code:", response.status);
-      return false;
-    }
-  } catch (error) {
-    console.error("Error put inspection:", error);
-    return false;
+  } catch (error: any) {
+    throw new Error(error.response?.data?.message ?? "Verifique os dados e tente novamente");
   }
 }
 

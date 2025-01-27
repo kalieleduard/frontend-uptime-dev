@@ -9,6 +9,7 @@ import { useState } from "react";
 import { useSelector } from "react-redux";
 import { getUserProfile } from "../../../../configuration/login/loginSlice";
 import SuccessDialog from "../dialogs/successDialog";
+import ErrorDialog from "../../../../components/ErrorDialog";
 
 interface IAppointmentSummaryProps {
   appointmentForm?: IAppointmentForm;
@@ -27,6 +28,7 @@ const AppointmentSummary = ({
   const [acceptedTerms, setAcceptedTerms] = useState(false);
 
   const [successDialogOpen, setSuccessDialogOpen] = useState(false);
+  const [errorDialog, setErrorDialog] = useState({ show: false, title: '', body: '' });
 
   return (
     <div className="scheduling-page resume-section p-10">
@@ -99,17 +101,17 @@ const AppointmentSummary = ({
 
             {(appointmentForm?.assetsAndDrivers?.asset?.plans?.length ?? 0) >
               0 && (
-              <div className="flex gap-6 margin-bottom-20">
-                <span className="px-2 py-1 green-tag">RIO</span>
-                <span className="px-2 py-1 green-tag">Em Garantia</span>
-                {appointmentForm?.assetsAndDrivers?.asset?.volksTotalPlan && (
-                  <span className="px-2 py-1 bg-white white-tag">
-                    Volkstotal{" "}
-                    {appointmentForm?.assetsAndDrivers?.asset?.volksTotalPlan}
-                  </span>
-                )}
-              </div>
-            )}
+                <div className="flex gap-6 margin-bottom-20">
+                  <span className="px-2 py-1 green-tag">RIO</span>
+                  <span className="px-2 py-1 green-tag">Em Garantia</span>
+                  {appointmentForm?.assetsAndDrivers?.asset?.volksTotalPlan && (
+                    <span className="px-2 py-1 bg-white white-tag">
+                      Volkstotal{" "}
+                      {appointmentForm?.assetsAndDrivers?.asset?.volksTotalPlan}
+                    </span>
+                  )}
+                </div>
+              )}
           </div>
 
           <div className="padding-top-10">
@@ -276,26 +278,25 @@ const AppointmentSummary = ({
             Voltar
           </button>
           <button
-            className={`px-4 py-2 btn btn-primary ${
-              loading ? "btn-loading disabled" : ""
-            }`}
+            className={`px-4 py-2 btn btn-primary ${loading ? "btn-loading disabled" : ""
+              }`}
             disabled={!acceptedTerms || loading}
             onClick={async () => {
               setLoading(true);
-              const success = schedulingId
-                ? await updateAnAppointment(
+
+              try {
+                schedulingId
+                  ? await updateAnAppointment(
                     appointmentForm!,
                     userProfile,
                     schedulingId
                   )
-                : await makeAnAppointment(appointmentForm!, userProfile);
-
-              if (success) {
+                  : await makeAnAppointment(appointmentForm!, userProfile);
                 setSuccessDialogOpen(true);
                 setLoading(false);
-              } else {
+              } catch (error: any) {
                 setLoading(false);
-                Notification.error("Erro ao agendar a revisão");
+                setErrorDialog({ show: true, title: 'Erro ao agendar', body: error.message });
               }
             }}
           >
@@ -307,6 +308,13 @@ const AppointmentSummary = ({
       <SuccessDialog
         open={successDialogOpen}
         appointmentForm={appointmentForm}
+      />
+
+      <ErrorDialog
+        show={errorDialog.show}
+        title={errorDialog.title}
+        body={errorDialog.body}
+        onClose={() => setErrorDialog({ show: false, title: '', body: '' })}
       />
     </div>
   );
