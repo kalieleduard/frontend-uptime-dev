@@ -16,12 +16,14 @@ import ScreeningDiagnosis from "./components/screeningDiagnosis";
 import { MaintenanceMonitoringStatusEnum } from "../../../enums/maintenanceMonitoring";
 import { FinishStepDialog } from "./dialogs/finishStepDialog";
 import Repair from "./components/repair";
+import ErrorDialog from "../../../components/ErrorDialog";
 
 const MaintenanceMonitoring = () => {
     const [searchParams] = useSearchParams();
 
     const [finishStepDialog, setFinishStepDialog] = useState<boolean>(false);
     const [finishStepDialogLoading, setFinishStepDialogLoading] = useState<boolean>(false);
+    const [errorDialog, setErrorDialog] = useState<{ show: boolean, title: string, body: string }>({ show: false, title: '', body: '' });
 
     const [step, setStep] = useState<number>(0);
     const [currentStatusStep, setCurrentStatusStep] = useState<number | undefined>(undefined);
@@ -69,7 +71,7 @@ const MaintenanceMonitoring = () => {
                 .filter(step => step.status === MaintenanceMonitoringStatusEnum.IN_PROGRESS)
                 .reduce((acc, step) => acc + (Math.floor((new Date().getTime() - step?.date!.getTime()) / 60000)), 0);
             setProgressTime(progress);
-            
+
             const estimedTime = timeline.reduce((acc, step) => acc + (step.estimatedTime ?? 0), 0);
             setTotalTime((done + progress) > estimedTime ? (done + progress) : estimedTime);
             setOverTime((done + progress) - estimedTime < 0 ? 0 : (done + progress) - estimedTime);
@@ -96,35 +98,40 @@ const MaintenanceMonitoring = () => {
             const createdTicket = await fetchTicket(id);
             setTicket(createdTicket);
         }
-        if (index === 1) putScreening({ screening: { checkIn: startDateTime }, ticketId: ticket?.id ?? '' }), ticket!.screening = {...(ticket?.screening ?? {}), checkIn: startDateTime};
-        if (index === 2) putRepair({ repair: { checkIn: startDateTime }, ticketId: ticket?.id ?? '' }), ticket!.repair = { ...(ticket?.repair ?? {}), checkIn: startDateTime};
-        if (index === 3) putInspection({ inspection: { checkIn: startDateTime }, ticketId: ticket?.id ?? '', checklist: ticket?.request?.checkupChecklist }), ticket!.inspection = { ...(ticket?.inspection ?? {}), checkIn: startDateTime};;
+        if (index === 1) putScreening({ screening: { checkIn: startDateTime }, ticketId: ticket?.id ?? '' }), ticket!.screening = { ...(ticket?.screening ?? {}), checkIn: startDateTime };
+        if (index === 2) putRepair({ repair: { checkIn: startDateTime }, ticketId: ticket?.id ?? '' }), ticket!.repair = { ...(ticket?.repair ?? {}), checkIn: startDateTime };
+        if (index === 3) putInspection({ inspection: { checkIn: startDateTime }, ticketId: ticket?.id ?? '', checklist: ticket?.request?.checkupChecklist }), ticket!.inspection = { ...(ticket?.inspection ?? {}), checkIn: startDateTime };;
     }
 
     const finishStep = async (index: number): Promise<boolean> => {
         const finishDateTime = new Date();
 
-        if (index === 0) {
-            if(!await postCheckoutTicket({ date: finishDateTime, ticketId: ticket?.id ?? '' })) return false;
-            ticket!.request!.checkOut = finishDateTime;
-        }
-        
-        if (index === 1) {
-            if(!await putScreening({ screening: { ...ticket?.screening, checkOut: finishDateTime }, ticketId: ticket?.id ?? '' })) return false;
-            ticket!.screening!.checkOut = finishDateTime;
-        }
-        
-        if (index === 2) {
-            if(!await putRepair({ repair: { ...ticket?.repair, checkOut: finishDateTime }, ticketId: ticket?.id ?? '' })) return false;
-            ticket!.repair!.checkOut = finishDateTime;
+        try {
+            if (index === 0) {
+                await postCheckoutTicket({ date: finishDateTime, ticketId: ticket?.id ?? '' })
+                ticket!.request!.checkOut = finishDateTime;
+            }
+
+            if (index === 1) {
+                await putScreening({ screening: { ...ticket?.screening, checkOut: finishDateTime }, ticketId: ticket?.id ?? '' });
+                ticket!.screening!.checkOut = finishDateTime;
+            }
+
+            if (index === 2) {
+                await putRepair({ repair: { ...ticket?.repair, checkOut: finishDateTime }, ticketId: ticket?.id ?? '' });
+                ticket!.repair!.checkOut = finishDateTime;
+            }
+
+            if (index === 3) {
+                await putInspection({ inspection: { ...ticket?.inspection, checkOut: finishDateTime }, ticketId: ticket?.id ?? '', checklist: ticket?.request?.checkupChecklist });
+                ticket!.inspection!.checkOut = finishDateTime;
+            }
+        } catch (error: any) {
+            setErrorDialog({ show: true, title: 'Erro ao finalizar etapa', body: error.message });
+            return false;
         }
 
-        if (index === 3) {
-            if(!await putInspection({ inspection: { ...ticket?.inspection, checkOut: finishDateTime }, ticketId: ticket?.id ?? '', checklist: ticket?.request?.checkupChecklist })) return false;
-            ticket!.inspection!.checkOut = finishDateTime;
-        }
 
-        
         const updatedTimeline = timeline.map((step, i) => {
             if (i === index) {
                 return {
@@ -180,7 +187,7 @@ const MaintenanceMonitoring = () => {
                 }
             </>
 
-            <FinishStepDialog 
+            <FinishStepDialog
                 open={finishStepDialog}
                 onClose={() => setFinishStepDialog(false)}
                 loading={finishStepDialogLoading}
@@ -190,6 +197,13 @@ const MaintenanceMonitoring = () => {
                     setFinishStepDialogLoading(false);
                     setFinishStepDialog(false);
                 }}
+            />
+
+            <ErrorDialog
+                show={errorDialog.show}
+                title={errorDialog.title}
+                body={errorDialog.body}
+                onClose={() => setErrorDialog({ show: false, title: '', body: '' })}
             />
         </Page>
     );

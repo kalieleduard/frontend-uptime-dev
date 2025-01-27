@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { makeAnAppointment } from "../../../../api/fleetManager/appointments";
 import { IAppointmentForm } from "../../../fleetManager/newAppointment";
-import Notification from '@rio-cloud/rio-uikit/Notification';
 import Page from "../../Page";
 import { useSelector } from "react-redux";
 import { getUserProfile } from "../../../../configuration/login/loginSlice";
 import SuccessDialog from "../../../fleetManager/newAppointment/dialogs/successDialog";
+import ErrorDialog from "../../../../components/ErrorDialog";
 
 interface IAppointmentSummaryProps {
   goBackToForm: () => void;
@@ -16,6 +16,8 @@ const AppointmentSummary = ({ goBackToForm, appointment }: IAppointmentSummaryPr
   const userProfile = useSelector(getUserProfile);
   const [loading, setLoading] = useState(false);
   const [successDialogOpen, setSuccessDialogOpen] = useState(false);
+
+  const [errorDialog, setErrorDialog] = useState({ show: false, title: '', body: '' });
   
   return (
     <Page>
@@ -213,14 +215,13 @@ const AppointmentSummary = ({ goBackToForm, appointment }: IAppointmentSummaryPr
               disabled={loading}
               onClick={async () => {
                 setLoading(true);
-                const success = await makeAnAppointment(appointment!, userProfile);
-
-                if (success) {
-                    setSuccessDialogOpen(true);
-                    setLoading(false);
-                } else {
-                    setLoading(false);
-                    Notification.error('Erro ao agendar a revisão');
+                try {
+                  await makeAnAppointment(appointment!, userProfile);
+                  setSuccessDialogOpen(true);
+                  setLoading(false);
+                } catch (error: any) {
+                  setLoading(false);
+                  setErrorDialog({ show: true, title: 'Erro ao agendar', body: error.message });
                 }
             }}
             >Confirmar</button>
@@ -229,6 +230,13 @@ const AppointmentSummary = ({ goBackToForm, appointment }: IAppointmentSummaryPr
 
         <SuccessDialog  open={successDialogOpen} appointmentForm={appointment} routeWhenClose="/dealership" />
       </div>
+
+      <ErrorDialog
+        show={errorDialog.show}
+        title={errorDialog.title}
+        body={errorDialog.body}
+        onClose={() => setErrorDialog({ show: false, title: '', body: '' })} 
+      />
     </Page>
   );
 };
