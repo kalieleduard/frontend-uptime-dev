@@ -65,6 +65,18 @@ const Inspection = ({
                 <span className="text-capitalize">Agendar imediatamente</span>
               </button>
             </div>
+
+            <div className="padding-top-15 text-center">
+              <button
+                type="button"
+                className="btn btn-default"
+                onClick={() => {
+                  closeSidebar();
+                }}
+              >
+                Agendar juntamente com a revisão
+              </button>
+            </div>
           </div>
         </div>
       </div>

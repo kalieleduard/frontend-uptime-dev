@@ -75,3 +75,9 @@ code {
 .sidebar-left .SidebarHeader {
   display: none;
 }
+
+.rate-bar {
+  height: 10px;
+  background: linear-gradient(270deg, #4E914F 22%, #FD8E46 60.5%, #D70915 100%);
+  border-radius: 50px;
+}
