@@ -74,18 +74,20 @@ export const listUserChannels = (
     );
 }
 
-export const getMembers = (displayName: string, setMembers: (members: IMember[]) => void): void => {
+export const getMembers = (setMembers: (members: IMember[]) => void): void => {
     let members: IMember[] = [];
 
-    UserRepository.searchUserByDisplayName(
-        { displayName },
+    UserRepository.getUsers(
+        { limit: 100 }, 
         (userRes) => {
             if (userRes.error) return;
-            members = userRes.data.map((user: any) => ({
-                userId: user.userId,
-                displayName: user.metadata.givenName + ' ' + user.metadata.familyName,
-                profileImage: user.metadata.imageProfile?.fileUrl,
-            }));
+            members = userRes.data
+                .filter((user: any) => user.metadata.givenName)
+                .map((user: any) => ({
+                    userId: user.userId,
+                    displayName: user.metadata.givenName + ' ' + user.metadata.familyName,
+                    profileImage: user.metadata.imageProfile?.fileUrl,
+                }));
             setMembers(members);
         }
     );
@@ -108,3 +110,16 @@ export const createTextMessage = async (newMessage: string, channelId: string) =
 export const markAllMessageAsRead = async (channelId: string) => {
     await ChannelRepository.markAsRead(channelId);
 }
+
+export const updateUserName = async (userId: string, givenName?: string, familyName?: string) => {
+  try {
+    UserRepository.getUser(userId, async response => {
+        const user = response.data;
+        const metadata = user.metadata || {};
+        if(metadata.givenName === givenName && metadata.familyName === familyName) return;
+        await UserRepository.updateUser(userId, {  metadata: { ...metadata, givenName, familyName } });
+    });
+  } catch (error) {
+    console.error('Erro ao atualizar metadata:', error);
+  }
+};

@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Client } from '@amityco/ts-sdk';
 import { useSelector } from "react-redux";
 import { getUserProfile } from "../../configuration/login/loginSlice";
+import { IChannel, listUserChannels, updateUserName } from "../../services/amityService";
+import { fetchUser } from "../../api/fetchUser";
 
 import Messages from "./components/Messages";
 import Chat from "./components/Chat";
@@ -9,8 +11,6 @@ import NewChat from "./components/NewChat";
 import Appointments from "./components/Appointments";
 
 import "./styles.scss";
-import { IChannel, listUserChannels } from "../../services/amityService";
-// import { fetchUser } from "../../api/fetchUser";
 
 const ChatMessages = () => {
   const [loadingChats, setLoadingChats] = useState<boolean>(false);
@@ -34,17 +34,13 @@ const ChatMessages = () => {
         { userId, displayName: userId },
         sessionHandler,
       );
-      // const userId = `uptime_${userProfile?.sub?.split(':')[1]}`;
 
-      // const userData = 
-      //   userId.split('_')[1] === 'ec6e5df5-b523-4428-bacd-48d04b90a234' ?
-      //     { name: 'Alexis Barros', email: 'alexis.barros@opah.com.br' } : // Mock user
-      //     await fetchUser(userId.split('_')[1]);
-      
-      // await Client.login(
-      //   { userId, displayName: `${userData?.name}__${userData?.email}` },
-      //   sessionHandler,
-      // );
+      const userData = 
+        userId === 'ec6e5df5-b523-4428-bacd-48d04b90a234' ?
+          { name: 'Alexis de Barros', firstName: 'Alexis', lastName: 'de Barros', email: 'alexis.barros@opah.com.br' } : // Mock user
+          await fetchUser(userId);
+
+      await updateUserName(userId, userData?.firstName, userData?.lastName);
 
       listUserChannels(
         userId, 

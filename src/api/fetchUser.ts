@@ -2,6 +2,8 @@ import ApiService from "../services/api";
 
 export interface IUserProfile {
     name: string;
+    firstName?: string;
+    lastName?: string;
     email: string;
     group?: string;
 }
@@ -14,6 +16,8 @@ export const fetchUser = async (userId: string): Promise<IUserProfile | undefine
         if (response.status === 200) {
             return {
                 name: response.data.firstName + " " + response.data.lastName,
+                firstName: response.data.firstName,
+                lastName: response.data.lastName,
                 email: response.data.email,
                 group: response.data.group,
             };

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Checkbox, Spinner } from "@rio-cloud/rio-uikit";
 import { createChannel, getMembers, IChannel, IMember } from "../../../services/amityService";
 import { Loading } from "../../../utils/loading";
@@ -15,6 +15,14 @@ const NewChat = ({ handleBackToList, handleOpenMessages, userId, channels }: INe
     const [searchTerm, setSearchTerm] = useState<string>('');
     const [users, setUsers] = useState<IMember[]>([]);
     const [selectedUser, setSelectedUser] = useState<IMember | null>(null);
+
+    useEffect(() => {
+        setLoading(true);
+        getMembers((members) => {
+            setUsers(members);
+            setLoading(false);
+        });
+    }, []);
     
     return (
         <div className="chat-view new-chat flex flex-col h-full">
@@ -39,33 +47,21 @@ const NewChat = ({ handleBackToList, handleOpenMessages, userId, channels }: INe
                             type="text"
                             placeholder="Pesquisar"
                             onChange={(e) => setSearchTerm(e.target.value)}
-                            onKeyDown={(e) => {
-                                if(e.key === 'Enter') {
-                                    setUsers([]);
-                                    setLoading(true);
-                                    getMembers(searchTerm, (members: IMember[]) => [setUsers(members), setLoading(false)])
-                                }
-                            }}
                         />
-                        <button 
-                            className="btn btn-action padding-0"
-                            onClick={() => {
-                                setUsers([]);
-                                setLoading(true);
-                                getMembers(searchTerm, (members: IMember[]) => [setUsers(members), setLoading(false)])
-                            }}
-                        >
+                        <button className="btn btn-action padding-0">
                             {loading ? <Spinner /> : <span className="rioglyph rioglyph-search text-color-primary"></span>}
-                            
                         </button>
                     </label>
                 </div>
             </div>
 
-            <div className="new-chat-body p-4">
+            <div className="new-chat-body p-4 overflow-y-auto">
                 {
                     users
-                        .filter((user) => user.userId !== userId)
+                        .filter((user) => 
+                            user.userId !== userId
+                            && user.displayName.toLowerCase().includes(searchTerm.toLowerCase())
+                        )
                         .map((user) => (
                             <div 
                                 className="flex items-center justify-between card-info"
@@ -75,7 +71,7 @@ const NewChat = ({ handleBackToList, handleOpenMessages, userId, channels }: INe
                                 }}
                             >
                                 <div className="w-1/6 padding-5">
-                                    <img src="/assets/images/profile.png" alt="" className="rounded-full" />
+                                    <img src={user.profileImage ?? "/assets/images/profile.png"} alt="Profile image" className="size-16 rounded-full object-cover" />
                                 </div>
                                 <div className="flex flex-column w-4/6 card-info__name">
                                     <div className="text-color-black text-size-18">
@@ -94,7 +90,6 @@ const NewChat = ({ handleBackToList, handleOpenMessages, userId, channels }: INe
                                             if(e.target.checked) setSelectedUser(null);
                                             else setSelectedUser(user);
                                         }}
-                                        
                                     />
                                 </div>
                             </div>
@@ -111,7 +106,7 @@ const NewChat = ({ handleBackToList, handleOpenMessages, userId, channels }: INe
                     <div className="new-chat-footer flex justify-center gap-5">
                         <button 
                             type="button" className="btn text-color-primary"
-                            onClick={handleBackToList}
+                            onClick={() => setSelectedUser(null)}
                         >
                             Cancelar
                         </button>

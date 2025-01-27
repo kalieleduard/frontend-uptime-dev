@@ -18,13 +18,13 @@ const Messages = ({ loadingChats, handleNewChat, handleOpenScheduling, handleOpe
         <>
             <h3 className="flex justify-between items-center gap-6 chat-sidebar__title">
                 Mensagens
-                {/* <button
+                <button
                     type="button"
                     className="btn btn-primary btn-link p-0"
                     onClick={handleNewChat}
                 >
                     <span className="rioglyph rioglyph-plus"></span>
-                </button> */}
+                </button>
             </h3>
 
             <div className="search-field">
@@ -72,8 +72,8 @@ const Messages = ({ loadingChats, handleNewChat, handleOpenScheduling, handleOpe
                             onClick={() => handleOpenMessages(channel)}
                             className="flex items-center justify-between card-info"
                         >
-                            <div className="w-1/6 padding-10">
-                                <img src={channel.profileImage ?? `/assets/images/profile.png`} alt="" className="h-[35px] rounded-full" />
+                            <div>
+                                <img src={channel.profileImage ?? `/assets/images/profile.png`} alt="" className="size-16 rounded-full object-cover" />
                                 {channel.hasUnreadMessage && <span className="card-info__alert" />}
                             </div>
                             <div className="flex flex-column w-4/6 card-info__name">

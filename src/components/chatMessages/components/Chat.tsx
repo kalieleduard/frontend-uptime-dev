@@ -73,7 +73,7 @@ const Chat = ({ handleBackToList, channel, userId }: IChatProps) => {
                     <img
                         src={channel?.profileImage ?? "/assets/images/profile.png"}
                         alt="Foto de Usuário"
-                        className="w-20 h-20 rounded-full w-1/6"
+                        className="size-16 rounded-full object-cover"
                     />
                     <div className="flex flex-col w-4/6">
                         {/* <span className="text-size-12 text-color-status-resting">
