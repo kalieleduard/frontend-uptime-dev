@@ -102,6 +102,13 @@ export const ticketDto = (data: any): Ticket => {
             estimatedTime: data.inspection?.estimatedTime,
             report: data.inspection?.report,
         },
+        release: {
+            checkIn: data.release?.checkInDate ? new Date(data.release.checkInDate + 'T' + data.release.checkInHour) : undefined,
+            checkOut: data.release?.checkOutDate ? new Date(data.release.checkOutDate + 'T' + data.release.checkOutHour) : undefined,
+            serviceOrder: data.release?.serviceOrder,
+            estimatedTime: data.release?.estimatedTime,
+            report: data.release?.report,
+        },
         timeline: [
             {
                 step: MaintenanceMonitoringStepsEnum.TICKET,
@@ -134,7 +141,9 @@ export const ticketDto = (data: any): Ticket => {
             {
                 step: MaintenanceMonitoringStepsEnum.RELEASE,
                 estimatedTime: 90,
-                status: MaintenanceMonitoringStatusEnum.PENDING,
+                status: getStatus(!!data.release?.checkInDate, !!data.release?.checkOutDate),
+                date: data.release?.checkInDate ? new Date(data.release.checkInDate + 'T' + data.release?.checkInHour) : undefined,
+                time: data.release?.checkOutDate ? getTime(new Date(data.release.checkInDate + 'T' + data.release?.checkInHour), new Date(data.release.checkOutDate + 'T' + data.release?.checkOutHour)) : undefined
             },
         ]
     };

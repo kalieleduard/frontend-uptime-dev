@@ -1,5 +1,5 @@
 import { ticketDto } from "../dtos/ticketDto";
-import { ICheckupChecklist, Ticket, TicketInspection, TicketRepair, TicketScreening } from "../models/ticket";
+import { ICheckupChecklist, Ticket, TicketInspection, TicketRelease, TicketRepair, TicketScreening } from "../models/ticket";
 import ApiService from "../services/api";
 
 export const fetchTickets = async ({ consultantUser }: { consultantUser: boolean }): Promise<Ticket[]> => {
@@ -23,6 +23,22 @@ export const fetchTicket = async (ticketId: string): Promise<Ticket | undefined>
   const apiService = new ApiService();
   try {
     const response = await apiService.get<any>(`/maintenance/ticket/${ticketId}`);
+    if (response.status < 400) {
+      return ticketDto(response.data);
+    } else {
+      console.warn("Unexpected status code:", response.status);
+      return undefined;
+    }
+  } catch (error) {
+    console.error("Error fetching ticket:", error);
+    return undefined;
+  }
+}
+
+export const fetchTicketBySchedulingId = async (schedulingId: string): Promise<Ticket | undefined> => {
+  const apiService = new ApiService();
+  try {
+    const response = await apiService.get<any>(`/maintenance/ticket/${schedulingId}/by-schedule-id`);
     if (response.status < 400) {
       return ticketDto(response.data);
     } else {
@@ -143,6 +159,35 @@ export const putInspection = async (
         {
           checkOutDate: inspection.checkOut ? inspection.checkOut.toISOString().split('T')[0] : undefined,
           checkOutHour: inspection.checkOut ? inspection.checkOut.getHours().toString().padStart(2, '0') + ':' + inspection.checkOut.getMinutes().toString().padStart(2, '0') : undefined,
+        }
+      );
+    }
+  } catch (error: any) {
+    throw new Error(error.response?.data?.message ?? "Verifique os dados e tente novamente");
+  }
+}
+
+export const putRelease = async (
+  { ticketId, release }:
+    { ticketId: string, release: TicketRelease }
+): Promise<void> => {
+  const apiService = new ApiService();
+  try {
+    await apiService.post<void>(
+      `/maintenance/ticket/${ticketId}/release`,
+      {
+        ...release,
+        checkInDate: release.checkIn ? release.checkIn.toISOString().split('T')[0] : undefined,
+        checkInHour: release.checkIn ? release.checkIn.getHours().toString().padStart(2, '0') + ':' + release.checkIn.getMinutes().toString().padStart(2, '0') : undefined,
+      }
+      );
+
+    if (release.checkOut) {
+      await apiService.post<void>(
+        `/maintenance/ticket/${ticketId}/release/checkout`,
+        {
+          checkOutDate: release.checkOut ? release.checkOut.toISOString().split('T')[0] : undefined,
+          checkOutHour: release.checkOut ? release.checkOut.getHours().toString().padStart(2, '0') + ':' + release.checkOut.getMinutes().toString().padStart(2, '0') : undefined,
         }
       );
     }

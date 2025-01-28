@@ -1,0 +1,192 @@
+import { useEffect, useState } from "react";
+import FilePicker from '@rio-cloud/rio-uikit/FilePicker';
+import { TicketRelease } from "../../../../models/ticket";
+import { fetchTicketImages, ITicketFile, uploadTicketImage } from "../../../../api/ticket";
+
+const accept = {
+    "image/jpeg": [".jpg", ".jpeg"],
+    "image/png": [".png"],
+    "image/svg": [],
+};
+
+interface IReleaseProps {
+    ticketId?: string | undefined;
+    release?: TicketRelease | undefined;
+    setCheckOut: () => void;
+}
+
+const Release = ({ ticketId, release, setCheckOut }: IReleaseProps) => {
+
+    const [file, setFile] = useState<ITicketFile | undefined>();
+    useEffect(() => {
+        const fetchData = async () => {
+            if (release && ticketId) {
+                const images = await fetchTicketImages({ ticketId: ticketId, step: 'RELEASE' })
+                setFile(images[0]);
+            };
+        }
+
+        fetchData();
+    }, [release]);
+
+    return (
+        <div>
+            <div className="display-grid gap-20 grid-cols-2">
+                <div className="form-group">
+                    <label htmlFor="serviceOrder">Fechamento da OS</label>
+                    <input
+                        id="serviceOrder"
+                        className="form-control"
+                        type="text"
+                        placeholder="Número"
+                        disabled={!release?.checkIn || !!release?.checkOut}
+                        onChange={(e) => release!.serviceOrder = e.target.value}
+                        value={release?.serviceOrder}
+                    />
+                </div>
+                <div className="form-group">
+                    <label htmlFor="fanceInHour">Tempo Estimado</label>
+                    <div className="input-group">
+                        <span className="input-group-addon">
+                            <span className="rioglyph rioglyph-time">
+                            </span>
+                        </span>
+                        <input
+                            id="fanceInHour"
+                            className="form-control"
+                            type="text"
+                            value={release?.estimatedTime}
+                            onChange={(e) => release!.estimatedTime = e.target.value}
+                            disabled={!release?.checkIn || !!release?.checkOut}
+                        />
+                    </div>
+                </div>
+            </div>
+
+            <div className="form-group ">
+                <label htmlFor="textArea">Relato</label>
+                <textarea
+                    className="form-control"
+                    rows={3} id="textArea" placeholder="Descritivo"
+                    value={release?.report}
+                    onChange={(e) => release!.report = e.target.value}
+                    disabled={!release?.checkIn || !!release?.checkOut}
+                />
+            </div>
+
+            <div>
+                <label>Inspeção Visual</label>
+                <div>
+                    {
+                        !!!release?.checkOut &&
+                        !file &&
+                        !(!release?.checkIn || !!release?.checkOut) &&
+                        <FilePicker
+                            displayMode='dropzone'
+                            className='margin-bottom-20'
+                            onPick={(acceptedFiles: FileList | null) => {
+                                const filePicked = acceptedFiles?.[0];
+                                setFile(
+                                    filePicked ?
+                                        {
+                                            name: filePicked.name,
+                                            updatedAt: new Date(filePicked.lastModified).toLocaleDateString('pt-BR'),
+                                            contentType: filePicked.type,
+                                            contentSize: filePicked.size
+                                        }
+                                        : undefined
+                                );
+                                if (acceptedFiles?.[0] && ticketId) uploadTicketImage({ ticketId: ticketId, imageFile: acceptedFiles[0], step: 'RELEASE' });
+                            }}
+                            multiple={false}
+                            accept={accept}
+                        >
+                            {dropArea}
+                        </FilePicker>
+                    }
+                    <FilePreview file={file} />
+                </div>
+            </div>
+
+            <div className="display-grid gap-20 grid-cols-3 padding-y-50">
+                <div className="alert alert-dismissible alert-success">
+                    <div className="display-flex gap-10">
+                        <span className="text-color-success text-size-h4 rioglyph rioglyph-ok-sign">
+                        </span>
+                        <div>
+                            <strong className="text-size-16">Conta já criada</strong>
+                            <div className="margin-y-5">Conta criada anteriormente. Pronta para acesso.</div>
+                            <div className="text-medium text-uppercase text-size-12">
+                                <a href="#" className="alert-link">VISUALIZAR</a>
+                                <span className="text-color-success margin-left-3 rioglyph rioglyph-new-window">
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="alert alert-dismissible alert-info">
+                    <div className="display-flex gap-10">
+                        <span className="text-color-info text-size-h4 rioglyph rioglyph-info-sign">
+                        </span>
+                        <div>
+                            <strong className="text-size-16">Adicionar frota</strong>
+                            <div className="margin-y-5">Clique para configurar a frota e disponibilizar ao cliente</div>
+                            <div className="text-medium text-uppercase text-size-12">
+                                <a href="#" className="alert-link">IR PARA CRIAÇÃO DE FROTA</a>
+                                <span className="text-color-info margin-left-3 rioglyph rioglyph-new-window">
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div className="flex justify-end w-full">
+                <button
+                    disabled={!release?.checkIn || !!release?.checkOut}
+                    type="button"
+                    className="btn btn-primary btn-lg padding-left-25 padding-right-25 margin-top-10"
+                    onClick={setCheckOut}
+                >
+                    <span className="text-capitalize">Concluir Liberação</span>
+                </button>
+            </div>
+        </div>
+    )
+}
+
+const dropArea = ({ isDragActive }: { isDragActive: boolean }) => (
+    <div
+        className={`
+            rounded border border-style-dashed border-color-gray bg-lightest text-size-14
+            text-center text-color-darker opacity-50 padding-25 cursor-pointer
+        `}
+    >
+        <span className='rioglyph rioglyph-files text-size-200pct opacity-50 margin-top-20' />
+        <div className='margin-top-10'>
+            {isDragActive ? 'Jogue os arquivos aqui ...' : 'Arraste arquivos de imagem para cá ou clique para selecionar no computador'}
+        </div>
+    </div>
+);
+
+const FilePreview = ({ file }: { file: ITicketFile | undefined }) => (
+    <div className='panel panel-default margin-top-20'>
+        <div className='panel-body'>
+            {file && (
+                <>
+                    <div>
+                        <b>{`${file?.name}`}</b>
+                    </div>
+                    <div>tipo: {`${file?.contentType}`}</div>
+                    <div>tamanho: {`${file?.contentSize}`}</div>
+                    <div>data da última modificação: {`${file?.updatedAt}`}</div>
+                    <div>caminho: {`${file?.name}`}</div>
+                </>
+            )}
+            {!file && <div className='text-color-dark text-italic'>Nenhum arquivo</div>}
+        </div>
+    </div>
+);
+
+export default Release;

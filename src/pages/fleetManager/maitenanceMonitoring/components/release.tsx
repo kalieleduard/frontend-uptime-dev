@@ -1,0 +1,116 @@
+import { useEffect, useState } from "react";
+import { TicketRelease } from "../../../../models/ticket";
+import { fetchTicketImages, ITicketFile, uploadTicketImage } from "../../../../api/ticket";
+
+interface IReleaseProps {
+    ticketId?: string | undefined;
+    release?: TicketRelease | undefined;
+}
+
+const Release = ({ ticketId, release }: IReleaseProps) => {
+
+    const [file, setFile] = useState<ITicketFile | undefined>();
+    useEffect(() => {
+        const fetchData = async () => {
+            if (release && ticketId) {
+                const images = await fetchTicketImages({ ticketId: ticketId, step: 'RELEASE' })
+                setFile(images[0]);
+            };
+        }
+
+        fetchData();
+    }, [release]);
+
+    return (
+        <div>
+            <div className="display-grid gap-20 grid-cols-2">
+                <div className="form-group">
+                    <label htmlFor="serviceOrder">Fechamento da OS</label>
+                    <input
+                        id="serviceOrder"
+                        className="form-control"
+                        type="text"
+                        placeholder="Número"
+                        disabled
+                        onChange={(e) => release!.serviceOrder = e.target.value}
+                        value={release?.serviceOrder}
+                    />
+                </div>
+                <div className="form-group">
+                    <label htmlFor="fanceInHour">Tempo Estimado</label>
+                    <div className="input-group">
+                        <span className="input-group-addon">
+                            <span className="rioglyph rioglyph-time">
+                            </span>
+                        </span>
+                        <input
+                            id="fanceInHour"
+                            className="form-control"
+                            type="text"
+                            value={release?.estimatedTime}
+                            onChange={(e) => release!.estimatedTime = e.target.value}
+                            disabled
+                        />
+                    </div>
+                </div>
+            </div>
+
+            <div className="form-group ">
+                <label htmlFor="textArea">Relato</label>
+                <textarea
+                    className="form-control"
+                    rows={3} id="textArea" placeholder="Descritivo"
+                    value={release?.report}
+                    onChange={(e) => release!.report = e.target.value}
+                    disabled
+                />
+            </div>
+
+            <div>
+                <label>Inspeção Visual</label>
+                <div>
+                    <FilePreview file={file} />
+                </div>
+            </div>
+
+            <div className="display-grid gap-20 grid-cols-3 padding-y-50">
+                <div className="alert alert-dismissible alert-info">
+                    <div className="display-flex gap-10">
+                        <span className="text-color-info text-size-h4 rioglyph rioglyph-info-sign">
+                        </span>
+                        <div>
+                            <strong className="text-size-16">Adquirir Serviço</strong>
+                            <div className="margin-y-5">Nenhum serviço contratado, clique para selecionar.</div>
+                            <div className="text-medium text-uppercase text-size-12">
+                                <a href="#" className="alert-link">IR PARA MARKETPLACE</a>
+                                <span className="text-color-info margin-left-3 rioglyph rioglyph-new-window">
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    )
+}
+
+const FilePreview = ({ file }: { file: ITicketFile | undefined }) => (
+    <div className='panel panel-default margin-top-20'>
+        <div className='panel-body'>
+            {file && (
+                <>
+                    <div>
+                        <b>{`${file?.name}`}</b>
+                    </div>
+                    <div>tipo: {`${file?.contentType}`}</div>
+                    <div>tamanho: {`${file?.contentSize}`}</div>
+                    <div>data da última modificação: {`${file?.updatedAt}`}</div>
+                    <div>caminho: {`${file?.name}`}</div>
+                </>
+            )}
+            {!file && <div className='text-color-dark text-italic'>Nenhum arquivo</div>}
+        </div>
+    </div>
+);
+
+export default Release;

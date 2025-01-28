@@ -10,13 +10,14 @@ import { fetchScheduling } from "../../../api/fleetManager/fetchScheduling";
 import { useSearchParams } from "react-router-dom";
 import { Loading } from "../../../utils/loading";
 import { MaintenanceMonitoringTimelineStep, Ticket } from "../../../models/ticket";
-import { fetchTicket, fetchTickets, openTicket, postCheckoutTicket, putInspection, putRepair, putScreening } from "../../../api/ticket";
+import { fetchTicket, fetchTicketBySchedulingId, openTicket, postCheckoutTicket, putInspection, putRelease, putRepair, putScreening } from "../../../api/ticket";
 import { initialTimeline } from "../../../dtos/ticketDto";
 import ScreeningDiagnosis from "./components/screeningDiagnosis";
 import { MaintenanceMonitoringStatusEnum } from "../../../enums/maintenanceMonitoring";
 import { FinishStepDialog } from "./dialogs/finishStepDialog";
 import Repair from "./components/repair";
 import ErrorDialog from "../../../components/ErrorDialog";
+import Release from "./components/release";
 
 const MaintenanceMonitoring = () => {
     const [searchParams] = useSearchParams();
@@ -40,8 +41,7 @@ const MaintenanceMonitoring = () => {
             if (!scheduling) return setStep(0), setCurrentStatusStep(0);
             setScheduling(scheduling);
 
-            const ticketId = (await fetchTickets({ consultantUser: true })).find(ticket => ticket.request?.schedulingId === schedulingId)?.id;
-            const ticket = ticketId ? await fetchTicket(ticketId) : undefined;
+            const ticket = await fetchTicketBySchedulingId(schedulingId);
             setTicket({
                 ...ticket,
                 request: { ...ticket?.request, schedulingId },
@@ -100,7 +100,8 @@ const MaintenanceMonitoring = () => {
         }
         if (index === 1) putScreening({ screening: { checkIn: startDateTime }, ticketId: ticket?.id ?? '' }), ticket!.screening = { ...(ticket?.screening ?? {}), checkIn: startDateTime };
         if (index === 2) putRepair({ repair: { checkIn: startDateTime }, ticketId: ticket?.id ?? '' }), ticket!.repair = { ...(ticket?.repair ?? {}), checkIn: startDateTime };
-        if (index === 3) putInspection({ inspection: { checkIn: startDateTime }, ticketId: ticket?.id ?? '', checklist: ticket?.request?.checkupChecklist }), ticket!.inspection = { ...(ticket?.inspection ?? {}), checkIn: startDateTime };;
+        if (index === 3) putInspection({ inspection: { checkIn: startDateTime }, ticketId: ticket?.id ?? '', checklist: ticket?.request?.checkupChecklist }), ticket!.inspection = { ...(ticket?.inspection ?? {}), checkIn: startDateTime };
+        if (index === 4) putRelease({ release: { checkIn: startDateTime }, ticketId: ticket?.id ?? '' }), ticket!.release = { ...(ticket?.release ?? {}), checkIn: startDateTime };
     }
 
     const finishStep = async (index: number): Promise<boolean> => {
@@ -126,6 +127,11 @@ const MaintenanceMonitoring = () => {
                 await putInspection({ inspection: { ...ticket?.inspection, checkOut: finishDateTime }, ticketId: ticket?.id ?? '', checklist: ticket?.request?.checkupChecklist });
                 ticket!.inspection!.checkOut = finishDateTime;
             }
+            
+            if (index === 4) {
+                await putRelease({ release: { ...ticket?.release, checkOut: finishDateTime }, ticketId: ticket?.id ?? '' });
+                ticket!.release!.checkOut = finishDateTime;
+            }
         } catch (error: any) {
             setErrorDialog({ show: true, title: 'Erro ao finalizar etapa', body: error.message });
             return false;
@@ -143,10 +149,12 @@ const MaintenanceMonitoring = () => {
             return step;
         });
         setTimeline(updatedTimeline);
-        startStep(index + 1, updatedTimeline);
 
-        setCurrentStatusStep(index + 1);
-        setStep(index + 1);
+        if(index < 4) {
+            startStep(index + 1, updatedTimeline);
+            setCurrentStatusStep(index + 1);
+            setStep(index + 1);
+        }
 
         return true;
     }
@@ -181,6 +189,7 @@ const MaintenanceMonitoring = () => {
                                 {step === 1 && <ScreeningDiagnosis screening={ticket?.screening} ticketId={ticket?.id} setCheckOut={() => setFinishStepDialog(true)} scheduling={scheduling} />}
                                 {step === 2 && <Repair repair={ticket?.repair} ticketId={ticket?.id} />}
                                 {step === 3 && <Inspection inspection={ticket?.inspection} ticketId={ticket?.id} request={ticket?.request} scheduling={scheduling} />}
+                                {step === 4 && <Release release={ticket?.release} ticketId={ticket?.id} setCheckOut={() => setFinishStepDialog(true)} />}
                             </div>
                         </>
                     )

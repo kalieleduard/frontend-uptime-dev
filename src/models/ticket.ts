@@ -64,6 +64,14 @@ export interface TicketInspection {
     report?: string;
 }
 
+export interface TicketRelease {
+    checkIn?: Date;
+    checkOut?: Date;
+    serviceOrder?: string;
+    estimatedTime?: string;
+    report?: string;
+}
+
 export interface Ticket {
     id?: string;
     step?: MaintenanceMonitoringStepsEnum;
@@ -72,4 +80,5 @@ export interface Ticket {
     screening?: TicketScreening;
     repair?: TicketRepair;
     inspection?: TicketInspection;
+    release?: TicketRelease;
 }

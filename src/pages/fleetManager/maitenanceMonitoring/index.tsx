@@ -15,6 +15,7 @@ import { fetchTicket, fetchTickets } from "../../../api/ticket";
 import { initialTimeline } from "../../../dtos/ticketDto";
 import Repair from "./components/repair";
 import { MaintenanceMonitoringStatusEnum } from "../../../enums/maintenanceMonitoring";
+import Release from "./components/release";
 
 const MaintenanceMonitoring = () => {
   const [searchParams] = useSearchParams();
@@ -99,6 +100,7 @@ const MaintenanceMonitoring = () => {
               {step === 1 && <ScreeningDiagnosis screening={ticket?.screening} ticketId={ticket?.id} scheduling={scheduling} />}
               {step === 2 && <Repair repair={ticket?.repair} ticketId={ticket?.id} />}
               {step === 3 && <Inspection scheduling={scheduling} inspection={ticket?.inspection} ticketId={ticket?.id} request={ticket?.request} />}
+              {step === 4 && <Release release={ticket?.release} ticketId={ticket?.id} />}
             </div>
           </>
         )}
