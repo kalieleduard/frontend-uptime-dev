@@ -12,12 +12,12 @@ import { useDisplayMessages, useLocale } from "./configuration/lang/langSlice";
 import { DEFAULT_LOCALE } from "./configuration/lang/lang";
 import ErrorFallback from "./components/ErrorFallback";
 import PreventiveMaintenance from "./pages/fleetManager/preventiveMaintenance";
+
 import DealershipRoutes from "./pages/dealership/routes";
+import FleetManagerRoutes from "./pages/fleetManager/routes";
+import ControlTowerRoutes from "./pages/controlTower/routes";
 
 import "./index.css";
-import { NewAppointments } from "./pages/fleetManager/newAppointment";
-import { MyAppointments } from "./pages/fleetManager/myAppointments";
-import FleetManagerRoutes from "./pages/fleetManager/routes";
 
 const App = () => {
   const userLocale = useLocale();
@@ -40,6 +40,7 @@ const App = () => {
             <Route path="/" index element={<PreventiveMaintenance />} />
             <Route path="/fleet-manager/*" index element={<FleetManagerRoutes />} />
             <Route path="/dealership/*" index element={<DealershipRoutes />} />
+            <Route path="/control-tower/*" index element={<ControlTowerRoutes />} />
           </Routes>
         </BrowserRouter>
       </ErrorBoundary>
