@@ -119,7 +119,7 @@ const Timeline = ({
                                             <span>
                                                 <i className="rioglyph rioglyph-time-alt"></i>{' '}
                                                 {
-                                                    step.time
+                                                    step.time || step.time === 0
                                                         ? `${Math.floor(step.time / 60).toString().padStart(2, '0')}:${(step.time % 60).toString().padStart(2, '0')}h`
                                                         : '--:--h'
                                                 }

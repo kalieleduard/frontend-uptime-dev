@@ -280,7 +280,7 @@ const MaintenanceRequest = ({ scheduling, ticket }: IMaintenanceRequestProps) =>
             <DtcAlertsTable viewType={"TABLE"} />
             <Divider /> */}
 
-      <div className="flex justify-between w-full gap-6">
+      <div className="flex justify-between w-full gap-6 padding-top-20">
         <div className="form-group form-group-lg w-1/2">
           <label htmlFor="checkout">Check-out</label>
           <div className="input-group">
@@ -299,7 +299,7 @@ const MaintenanceRequest = ({ scheduling, ticket }: IMaintenanceRequestProps) =>
         </div>
 
         <div className="form-group form-group-lg w-1/2">
-          <label htmlFor="hora-checkout" className="opacity-0">Hora</label>
+          <label htmlFor="hora-checkout">Hora</label>
           <div className="input-group">
             <span className="input-group-addon">
               <span className="rioglyph rioglyph-time"></span>

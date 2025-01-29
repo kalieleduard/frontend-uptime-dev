@@ -11,7 +11,7 @@ import { Scheduling } from "../../../models/dealership/schedule";
 import { Loading } from "../../../utils/loading";
 import ScreeningDiagnosis from "./components/screeningDiagnosis";
 import { MaintenanceMonitoringTimelineStep, Ticket } from "../../../models/ticket";
-import { fetchTicket, fetchTickets } from "../../../api/ticket";
+import { fetchTicketBySchedulingId } from "../../../api/ticket";
 import { initialTimeline } from "../../../dtos/ticketDto";
 import Repair from "./components/repair";
 import { MaintenanceMonitoringStatusEnum } from "../../../enums/maintenanceMonitoring";
@@ -35,8 +35,7 @@ const MaintenanceMonitoring = () => {
       if (!scheduling) return setStep(0), setCurrentStatusStep(0);
       setScheduling(scheduling);
 
-      const ticketId = (await fetchTickets({ consultantUser: false })).find(ticket => ticket.request?.schedulingId === schedulingId)?.id;
-      const ticket = ticketId ? await fetchTicket(ticketId) : undefined;
+      const ticket = await fetchTicketBySchedulingId(schedulingId);
       setTicket({
         ...ticket,
         request: { ...ticket?.request, schedulingId },
