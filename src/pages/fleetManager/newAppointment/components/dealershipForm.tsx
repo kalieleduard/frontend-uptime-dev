@@ -3,16 +3,17 @@ import RadioButton from '@rio-cloud/rio-uikit/RadioButton';
 import Checkbox from '@rio-cloud/rio-uikit/Checkbox';
 import Map from '@rio-cloud/rio-uikit/Map';
 import Marker from '@rio-cloud/rio-uikit/Marker';
+import { Select } from '@rio-cloud/rio-uikit';
 import SingleMapMarker from '@rio-cloud/rio-uikit/SingleMapMarker';
+
+import { cities, getDistanceBetweenTwoLocations, states } from '../../../../utils/locationUtils';
 import { fetchDealershipsByGeolocation, fetchDealershipsByStateAndCity, fetchFavoritesDealerships } from '../../../../api/fleetManager/fetchDealerships';
+import { favoriteDealership, removeFavoriteDealership } from '../../../../api/fleetManager/favoriteDealership';
 import { Dealership } from '../../../../models/fleetManager/dealership';
 import { Asset } from '../../../../models/fleetManager/asset';
-import { favoriteDealership, removeFavoriteDealership } from '../../../../api/fleetManager/favoriteDealership';
+import { getAddressByGeoLocation, getGeoLocationByAddress } from '../../../../services/fleetManager/assetService';
 
 import '../styles.scss';
-import { getAddressByGeoLocation, getGeoLocationByAddress } from '../../../../services/fleetManager/assetService';
-import { cities, getDistanceBetweenTwoLocations, states } from '../../../../utils/locationUtils';
-import { Select } from '@rio-cloud/rio-uikit';
 
 interface IDealershipProps {
     asset?: Asset;
@@ -90,7 +91,8 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
             city: address.city,
             state: address.state
         });
-        await getDealershipsByStateAndCity();
+        if(asset?.geoLocation?.lat && asset?.geoLocation?.lng) await getDealershipsByGeolocation();
+        else await getDealershipsByStateAndCity();
     }
 
     return (
@@ -176,6 +178,7 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                                 setAddressForm({ ...addressForm, state: selected?.id! });
                                 setShowSearchConcessionaria(false);
                             }}
+                            disabled={!enableLocation}
                         />
                     </div>
                     
@@ -183,7 +186,7 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                         <label htmlFor='city'>Cidade:</label>
                         <Select
                             id="city"
-                            disabled={!addressForm.state}
+                            disabled={!addressForm.state || !enableLocation}
                             useFilter
                             options={cities
                                 .filter((city) => city.state === addressForm.state.split('_')[0])
@@ -267,8 +270,10 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                                     className="select-concessionaria cursor-pointer flex justify-between items-center gap-6 padding-left-10 padding-right-10"
                                     onClick={async () => {
                                         setLoading(true);
-                                        if (!showSearchConcessionaria)
-                                            await getDealershipsByStateAndCity();
+                                        if (!showSearchConcessionaria){
+                                            if(asset?.geoLocation?.lat && asset?.geoLocation?.lng) await getDealershipsByGeolocation();
+                                            else await getDealershipsByStateAndCity();
+                                        }
                                         
                                         setShowSearchConcessionaria(!showSearchConcessionaria)
                                         setLoading(false);

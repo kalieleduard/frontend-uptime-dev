@@ -64,7 +64,7 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
     }
 
     const getDealershipsByGeolocation = async () => {
-        const dealerships = await fetchDealershipsByGeolocation(asset?.geoLocation?.lat || 0, asset?.geoLocation?.lng || 0);
+        const dealerships = await fetchDealershipsByGeolocation(asset?.geoLocation?.lat || -23.550573750495325, asset?.geoLocation?.lng || -46.64411772565403);
         setDealerships(dealerships);
     }
 
@@ -91,7 +91,8 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
             city: address.city,
             state: address.state
         });
-        await getDealershipsByStateAndCity();
+        if(asset?.geoLocation?.lat && asset?.geoLocation?.lng) await getDealershipsByGeolocation();
+        else await getDealershipsByStateAndCity();
     }
 
     return (
@@ -177,6 +178,7 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                                 setAddressForm({ ...addressForm, state: selected?.id! });
                                 setShowSearchConcessionaria(false);
                             }}
+                            disabled={!enableLocation}
                         />
                     </div>
                     
@@ -184,7 +186,7 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                         <label htmlFor='city'>Cidade:</label>
                         <Select
                             id="city"
-                            disabled={!addressForm.state}
+                            disabled={!addressForm.state || !enableLocation}
                             useFilter
                             options={cities
                                 .filter((city) => city.state === addressForm.state.split('_')[0])
@@ -268,8 +270,10 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                                     className="select-concessionaria cursor-pointer flex justify-between items-center gap-6 padding-left-10 padding-right-10"
                                     onClick={async () => {
                                         setLoading(true);
-                                        if (!showSearchConcessionaria)
-                                            await getDealershipsByStateAndCity();
+                                        if (!showSearchConcessionaria) {
+                                            if(asset?.geoLocation?.lat && asset?.geoLocation?.lng) await getDealershipsByGeolocation();
+                                            else await getDealershipsByStateAndCity();
+                                        }
                                         
                                         setShowSearchConcessionaria(!showSearchConcessionaria)
                                         setLoading(false);
@@ -389,7 +393,7 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                     <button
                         onClick={() => setStep(3)}
                         className="px-4 py-2 btn btn-primary"
-                        disabled={!dealership}
+                        disabled={!dealership || dealership.id === ''}
                     >
                         Próxima etapa
                     </button>
