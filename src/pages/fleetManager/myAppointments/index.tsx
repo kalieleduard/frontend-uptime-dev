@@ -1,10 +1,8 @@
-"use client";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import "./styles.scss";
 import AppLayout from "../../../layout/AppLayout";
 import ClearableInput from "@rio-cloud/rio-uikit/ClearableInput";
 import Select from "@rio-cloud/rio-uikit/Select";
-import Switch from "@rio-cloud/rio-uikit/Switch";
 import Popover from "@rio-cloud/rio-uikit/Popover";
 import OverlayTrigger from "@rio-cloud/rio-uikit/OverlayTrigger";
 import {
@@ -50,7 +48,7 @@ export const MyAppointments = () => {
   >("confirmCancel");
   const [appointment, setAppointment] = useState<MainSchedule | null>(null);
 
-  const [switchStates, setSwitchStates] = useState<{
+  const [switchStates, ] = useState<{
     [key: string]: boolean;
   }>({
     switch1: true,
@@ -60,8 +58,6 @@ export const MyAppointments = () => {
     switch5: false,
     switch6: true,
   });
-
-  const { switch4 } = switchStates;
 
   useEffect(() => {
     setLoading(true);
