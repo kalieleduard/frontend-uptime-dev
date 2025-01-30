@@ -46,7 +46,7 @@ export const getAddressByGeoLocation = async (
       const address = data.items[0].address;
 
       return {
-        address: address.label,
+        address: address.street,
         neighborhood: address.district,
         city: address.city,
         state: address.stateCode,

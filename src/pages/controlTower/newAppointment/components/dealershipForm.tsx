@@ -168,36 +168,63 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                         </div>
                     ))}
                     
-                    <div className="form-group select-group">
-                        <label htmlFor='state'>Estado:</label>
-                        <Select
-                            id="state"
-                            options={states
-                                .map((state) => ({ id: `${state.id}_${state.state}`, label: state.state, selected: `${state.id}_${state.state}` === addressForm.state }))}
-                            onChange={(selected) => {
-                                setAddressForm({ ...addressForm, state: selected?.id! });
-                                setShowSearchConcessionaria(false);
-                            }}
-                            disabled={!enableLocation}
-                        />
-                    </div>
-                    
-                    <div className="form-group select-group">
-                        <label htmlFor='city'>Cidade:</label>
-                        <Select
-                            id="city"
-                            disabled={!addressForm.state || !enableLocation}
-                            useFilter
-                            options={cities
-                                .filter((city) => city.state === addressForm.state.split('_')[0])
-                                .map((city) => ({ id: city.name, label: city.name, selected: city.name === addressForm.city }))}
-                            onChange={(selected) => {
-                                setAddressForm({ ...addressForm, city: selected?.id! });
-                                setShowSearchConcessionaria(false);
-                                updateGeoLocation(selected?.id!);
-                            }}
-                        />
-                    </div>
+                    {asset?.geoLocation?.lat && asset?.geoLocation?.lng ?
+                        <>
+                            <div className="form-group">
+                                <label htmlFor='state'>Estado:</label>
+                                <input
+                                    id='state'
+                                    placeholder='Estado'
+                                    value={addressForm['state']}
+                                    className="form-control"
+                                    disabled
+                                />
+                            </div>
+                            <div className="form-group">
+                                <label htmlFor='city'>Cidade:</label>
+                                <input
+                                    id='city'
+                                    placeholder='Cidade'
+                                    value={addressForm['city']}
+                                    className="form-control"
+                                    disabled
+                                />
+                            </div>
+                        </>
+                        :
+                        <>
+                            <div className="form-group select-group">
+                                <label htmlFor='state'>Estado:</label>
+                                <Select
+                                    id="state"
+                                    options={states
+                                        .map((state) => ({ id: `${state.id}_${state.state}`, label: state.state, selected: `${state.id}_${state.state}` === addressForm.state }))}
+                                    onChange={(selected) => {
+                                        setAddressForm({ ...addressForm, state: selected?.id! });
+                                        setShowSearchConcessionaria(false);
+                                    }}
+                                    disabled={!enableLocation}
+                                />
+                            </div>
+                            
+                            <div className="form-group select-group">
+                                <label htmlFor='city'>Cidade:</label>
+                                <Select
+                                    id="city"
+                                    disabled={!addressForm.state || !enableLocation}
+                                    useFilter
+                                    options={cities
+                                        .filter((city) => city.state === addressForm.state.split('_')[0])
+                                        .map((city) => ({ id: city.name, label: city.name, selected: city.name === addressForm.city }))}
+                                    onChange={(selected) => {
+                                        setAddressForm({ ...addressForm, city: selected?.id! });
+                                        setShowSearchConcessionaria(false);
+                                        updateGeoLocation(selected?.id!);
+                                    }}
+                                />
+                            </div>
+                        </>
+                    }
                 </div>
 
                 <div className="flex border-b mb-10 mt-10">
