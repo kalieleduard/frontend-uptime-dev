@@ -6,6 +6,7 @@ import { useSelector } from "react-redux";
 import { getUserProfile } from "../../../../configuration/login/loginSlice";
 import SuccessDialog from "../../../fleetManager/newAppointment/dialogs/successDialog";
 import ErrorDialog from "../../../../components/ErrorDialog";
+import { AppointmentCreatedByEnum } from "../../../../enums/appointmentCreatedBy";
 
 interface IAppointmentSummaryProps {
   goBackToForm: () => void;
@@ -216,7 +217,7 @@ const AppointmentSummary = ({ goBackToForm, appointment }: IAppointmentSummaryPr
               onClick={async () => {
                 setLoading(true);
                 try {
-                  await makeAnAppointment(appointment!, userProfile);
+                  await makeAnAppointment(appointment!, userProfile, AppointmentCreatedByEnum.CONSULTANT);
                   setSuccessDialogOpen(true);
                   setLoading(false);
                 } catch (error: any) {

@@ -99,6 +99,7 @@ export const putScreening = async (
       `/maintenance/ticket/${ticketId}/screening`,
       {
         ...screening,
+        serviceOrderDate: screening.serviceOrderDate ? screening.serviceOrderDate.toISOString() : undefined,
         checkInDate: screening.checkIn ? screening.checkIn.toISOString().split('T')[0] : undefined,
         checkInHour: screening.checkIn ? screening.checkIn.getHours().toString().padStart(2, '0') + ':' + screening.checkIn.getMinutes().toString().padStart(2, '0') : undefined,
         checkOutDate: screening.checkOut ? screening.checkOut.toISOString().split('T')[0] : undefined,

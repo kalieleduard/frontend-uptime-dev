@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import { TicketScreening } from "../../../../models/ticket";
 import { fetchTicketImages, ITicketFile } from "../../../../api/ticket";
 import { Scheduling } from "../../../../models/dealership/schedule";
+import { DatePicker } from "@rio-cloud/rio-uikit";
+import type { Moment } from 'moment';
+import 'moment/dist/locale/pt-BR';
 
 interface IScreeningDiagnosisProps {
   ticketId: string | undefined;
@@ -11,6 +14,7 @@ interface IScreeningDiagnosisProps {
 
 const ScreeningDiagnosis = ({ ticketId, screening, scheduling }: IScreeningDiagnosisProps) => {
   const [file, setFile] = useState<ITicketFile | undefined>();
+  const [, setState] = useState<number>(0);
 
   useEffect(() => {
       const fetchData = async () => {
@@ -191,15 +195,17 @@ const ScreeningDiagnosis = ({ ticketId, screening, scheduling }: IScreeningDiagn
 
             <div className="form-group form-group-lg w-1/3">
               <label htmlFor="dataHoraOs">Data de abertura</label>
-              <input
-                id="dataHoraOs"
-                className="form-control"
-                type="text"
-                placeholder="10/10/2024 às 10:00"
-                value={screening?.serviceOrderDate?.toDateString()}
-                onChange={(e) => screening!.serviceOrderDate = new Date(e.target.value)}
-                disabled
-              />
+              <DatePicker
+                  id='dataHoraOs'
+                  dateFormat='DD-MM-YYYY'
+                  timeFormat='HH:mm'
+                  locale="pt-BR"
+                  value={screening?.serviceOrderDate}
+                  onChange={(result: Moment | string) => {
+                    screening!.serviceOrderDate = new Date(result.toString())
+                    setState((prevState) => prevState + 1);
+                  }}
+                />
             </div>
           </div>
 
@@ -286,7 +292,12 @@ const ScreeningDiagnosis = ({ ticketId, screening, scheduling }: IScreeningDiagn
                   type="text"
                   placeholder="--:--"
                   value={screening?.estimatedTimeTroubleshooting}
-                  onChange={(e) => screening!.estimatedTimeTroubleshooting = e.target.value}
+                  onChange={(e) => {
+                    const value = e.target.value.replace(/\D/g, '').slice(0, 4);
+                    const formattedValue = value.replace(/(\d{2})(\d{2})/, '$1:$2');
+                    screening!.estimatedTimeTroubleshooting = formattedValue;
+                    setState((prevState) => prevState + 1);
+                  }}
                   disabled
                 />
               </div>
@@ -308,7 +319,12 @@ const ScreeningDiagnosis = ({ ticketId, screening, scheduling }: IScreeningDiagn
                   type="text"
                   placeholder="--:--"
                   value={screening?.estimatedTimeBoxEntry}
-                  onChange={(e) => screening!.estimatedTimeBoxEntry = e.target.value}
+                  onChange={(e) => {
+                    const value = e.target.value.replace(/\D/g, '').slice(0, 4);
+                    const formattedValue = value.replace(/(\d{2})(\d{2})/, '$1:$2');
+                    screening!.estimatedTimeBoxEntry = formattedValue;
+                    setState((prevState) => prevState + 1);
+                  }}
                   disabled
                 />
               </div>
@@ -328,7 +344,12 @@ const ScreeningDiagnosis = ({ ticketId, screening, scheduling }: IScreeningDiagn
                   type="text"
                   placeholder="--:--"
                   value={screening?.estimatedTimeRepair}
-                  onChange={(e) => screening!.estimatedTimeRepair = e.target.value}
+                  onChange={(e) => {
+                    const value = e.target.value.replace(/\D/g, '').slice(0, 4);
+                    const formattedValue = value.replace(/(\d{2})(\d{2})/, '$1:$2');
+                    screening!.estimatedTimeRepair = formattedValue;
+                    setState((prevState) => prevState + 1);
+                  }}
                   disabled
                 />
               </div>

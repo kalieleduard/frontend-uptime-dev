@@ -75,7 +75,7 @@ export const ticketDto = (data: any): Ticket => {
             checkOut: data.screening?.checkOutDate ? new Date(data.screening?.checkOutDate + 'T' + data.screening?.checkOutHour) : undefined,
             checkInDriverLocation: data.screening?.checkInDriverLocation,
             serviceOrder: data.screening?.serviceOrder,
-            serviceOrderDate: data.screening?.serviceOrderDate ? new Date(data.screening?.serviceOrderDate + 'T' + data.screening?.serviceOrderHour) : undefined,
+            serviceOrderDate: data.screening?.serviceOrderDate ? new Date(data.screening?.serviceOrderDate) : undefined,
             failIndication: data.screening?.failIndication,
             failCode: data.screening?.failCode,
             diagnosisTool: data.screening?.diagnosisTool,

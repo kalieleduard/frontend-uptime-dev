@@ -1,7 +1,8 @@
+import { AppointmentCreatedByEnum } from "../../enums/appointmentCreatedBy";
 import { IAppointmentForm } from "../../pages/fleetManager/newAppointment";
 import ApiService from "../../services/api";
 
-export const makeAnAppointment = async (appointmentData: IAppointmentForm, userProfile: any): Promise<void> => {
+export const makeAnAppointment = async (appointmentData: IAppointmentForm, userProfile: any, createdBy: AppointmentCreatedByEnum): Promise<void> => {
     const apiService = new ApiService();
 
     const scheduleDate = new Date(appointmentData.dateAndConsultant?.scheduleDate?.getTime() ?? 0);
@@ -13,6 +14,7 @@ export const makeAnAppointment = async (appointmentData: IAppointmentForm, userP
             {
                 "consultantId": appointmentData.dateAndConsultant?.consultant?.id ?? 'ec6e5df5-b523-4428-bacd-48d04b90a234',
                 "checkupId": appointmentData.assetsAndDrivers?.checkup?.id,
+                "createdBy": createdBy,
                 "schedule": {
                     "booking": "string",
                     "scheduledDate": scheduleDate,
