@@ -7,10 +7,20 @@ import FleetManagerMaintenanceMonitoringRoutes from "./maitenanceMonitoring/rout
 
 const FleetManagerRoutes = () => (
   <Routes>
-    <Route path="/" element={<Navigate to="/fleet-manager/preventive-maintenance" />} />
+    <Route
+      path="/"
+      element={<Navigate to="/fleet-manager/preventive-maintenance" />}
+    />
     <Route path="/preventive-maintenance" element={<PreventiveMaintenance />} />
-    <Route path="/maintenance-monitoring/*" index element={<FleetManagerMaintenanceMonitoringRoutes />} />
-    <Route path="/my-appointments" element={<MyAppointments />} />
+    <Route
+      path="/maintenance-monitoring/*"
+      index
+      element={<FleetManagerMaintenanceMonitoringRoutes />}
+    />
+    <Route
+      path="/my-appointments"
+      element={<MyAppointments scheduling={undefined} />}
+    />
     <Route path="/new-appointment" element={<NewAppointments />} />
   </Routes>
 );
