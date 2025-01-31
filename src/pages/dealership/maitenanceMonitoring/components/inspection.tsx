@@ -23,6 +23,8 @@ interface IInspectionProps {
 const Inspection = ({ ticketId, inspection, scheduling, request }: IInspectionProps) => {
 
     const [file, setFile] = useState<ITicketFile | undefined>();
+    const [, setState] = useState<number>(0);
+    
     useEffect(() => {
         const fetchData = async () => {
             if (inspection && ticketId) {
@@ -123,7 +125,12 @@ const Inspection = ({ ticketId, inspection, scheduling, request }: IInspectionPr
                             className="form-control"
                             type="text"
                             value={inspection?.estimatedTime}
-                            onChange={(e) => inspection!.estimatedTime = e.target.value}
+                            onChange={(e) => {
+                                const value = e.target.value.replace(/\D/g, '').slice(0, 4);
+                                const formattedValue = value.replace(/(\d{2})(\d{2})/, '$1:$2');
+                                inspection!.estimatedTime = formattedValue;
+                                setState((prevState) => prevState + 1);
+                            }}
                             disabled={!inspection?.checkIn || !!inspection?.checkOut}
                         />
                     </div>

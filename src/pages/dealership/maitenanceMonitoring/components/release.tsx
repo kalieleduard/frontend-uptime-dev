@@ -18,6 +18,8 @@ interface IReleaseProps {
 const Release = ({ ticketId, release, setCheckOut }: IReleaseProps) => {
 
     const [file, setFile] = useState<ITicketFile | undefined>();
+    const [, setState] = useState<number>(0);
+    
     useEffect(() => {
         const fetchData = async () => {
             if (release && ticketId) {
@@ -56,7 +58,12 @@ const Release = ({ ticketId, release, setCheckOut }: IReleaseProps) => {
                             className="form-control"
                             type="text"
                             value={release?.estimatedTime}
-                            onChange={(e) => release!.estimatedTime = e.target.value}
+                            onChange={(e) => {
+                                const value = e.target.value.replace(/\D/g, '').slice(0, 4);
+                                const formattedValue = value.replace(/(\d{2})(\d{2})/, '$1:$2');
+                                release!.estimatedTime = formattedValue;
+                                setState((prevState) => prevState + 1);
+                            }}
                             disabled={!release?.checkIn || !!release?.checkOut}
                         />
                     </div>

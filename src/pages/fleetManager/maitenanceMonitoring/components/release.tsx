@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { TicketRelease } from "../../../../models/ticket";
-import { fetchTicketImages, ITicketFile, uploadTicketImage } from "../../../../api/ticket";
+import { fetchTicketImages, ITicketFile } from "../../../../api/ticket";
 
 interface IReleaseProps {
     ticketId?: string | undefined;
@@ -10,6 +10,8 @@ interface IReleaseProps {
 const Release = ({ ticketId, release }: IReleaseProps) => {
 
     const [file, setFile] = useState<ITicketFile | undefined>();
+    const [, setState] = useState<number>(0);
+
     useEffect(() => {
         const fetchData = async () => {
             if (release && ticketId) {
@@ -37,18 +39,23 @@ const Release = ({ ticketId, release }: IReleaseProps) => {
                     />
                 </div>
                 <div className="form-group">
-                    <label htmlFor="fanceInHour">Tempo Estimado</label>
+                    <label htmlFor="osHour">Tempo Estimado</label>
                     <div className="input-group">
                         <span className="input-group-addon">
                             <span className="rioglyph rioglyph-time">
                             </span>
                         </span>
                         <input
-                            id="fanceInHour"
+                            id="osHour"
                             className="form-control"
                             type="text"
                             value={release?.estimatedTime}
-                            onChange={(e) => release!.estimatedTime = e.target.value}
+                            onChange={(e) => {
+                                const value = e.target.value.replace(/\D/g, '').slice(0, 4);
+                                const formattedValue = value.replace(/(\d{2})(\d{2})/, '$1:$2');
+                                release!.estimatedTime = formattedValue;
+                                setState((prevState) => prevState + 1);
+                            }}
                             disabled
                         />
                     </div>

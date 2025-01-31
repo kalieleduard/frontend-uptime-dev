@@ -168,7 +168,7 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                         </div>
                     ))}
                     
-                    {asset?.geoLocation?.lat && asset?.geoLocation?.lng ?
+                    {asset?.geoLocation?.lat && asset?.geoLocation?.lng && !enableLocation ?
                         <>
                             <div className="form-group">
                                 <label htmlFor='state'>Estado:</label>
