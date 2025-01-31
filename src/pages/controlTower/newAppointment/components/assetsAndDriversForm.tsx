@@ -38,8 +38,8 @@ const AssetsAndDriversForm = ({
   assets,
   drivers,
   form,
-  // setAppointmentForm,
-}: IAssetsAndDriversProps) => {
+}: // setAppointmentForm,
+IAssetsAndDriversProps) => {
   const userProfile = useSelector(getUserProfile);
 
   const [showComments, setShowComments] = useState(false);
@@ -73,7 +73,15 @@ const AssetsAndDriversForm = ({
 
   const chooseDriver = (driverId: string, drivers: Driver[]) => {
     const driver = drivers.find((driver) => driver.id === driverId);
-    if (form) form.driver = driver;
+    if (form) {
+      form.driver = {
+        id: driver?.id ?? form.driver?.id ?? "",
+        name: driver?.name ?? form.driver?.name ?? "",
+        license: driver?.license ?? form.driver?.license ?? "",
+        email: driver?.email ?? form.driver?.email ?? "",
+        phone: driver?.phone ?? form.driver?.phone ?? "",
+      };
+    }
     return setState(new Date().getTime());
   };
 
@@ -215,9 +223,9 @@ const AssetsAndDriversForm = ({
                     if (!form) return;
                     form.asset = form?.asset
                       ? {
-                        ...form?.asset,
-                        hourmeter: Number(e.target.value),
-                      }
+                          ...form?.asset,
+                          hourmeter: Number(e.target.value),
+                        }
                       : undefined;
                   }}
                 />
@@ -236,9 +244,9 @@ const AssetsAndDriversForm = ({
                     if (!form) return;
                     form.asset = form?.asset
                       ? {
-                        ...form?.asset,
-                        odometer: Number(e.target.value),
-                      }
+                          ...form?.asset,
+                          odometer: Number(e.target.value),
+                        }
                       : undefined;
                   }}
                 />
@@ -291,17 +299,19 @@ const AssetsAndDriversForm = ({
                     type="text"
                     placeholder="CNH do motorista"
                     maxLength={9}
-                    value={form?.driver?.license}
+                    value={form?.driver?.license ?? ""}
                     onChange={(e) => {
                       if (!form) return;
-                      form.driver = form?.driver
-                        ? {
-                          ...form?.driver,
-                          license: e.target.value,
-                        }
-                        : undefined;
+                      form.driver = {
+                        ...form.driver,
+                        license: e.target.value, // Permite edição manual
+                        id: form.driver?.id ?? "", // Ensure id is defined
+                        name: form.driver?.name ?? "", // Ensure name is defined
+                        email: form.driver?.email ?? "", // Ensure email is defined
+                        phone: form.driver?.phone ?? "", // Ensure phone is defined
+                      };
+                      setState(new Date().getTime()); // Atualiza o estado para refletir a mudança
                     }}
-                    disabled={form?.scheduleByDriver}
                   />
                 </div>
               </div>
@@ -324,9 +334,9 @@ const AssetsAndDriversForm = ({
                       if (!form) return;
                       form.driver = form?.driver
                         ? {
-                          ...form?.driver,
-                          email: e.target.value,
-                        }
+                            ...form?.driver,
+                            email: e.target.value,
+                          }
                         : undefined;
                     }}
                     disabled={form?.scheduleByDriver}
@@ -352,9 +362,9 @@ const AssetsAndDriversForm = ({
                       if (!form) return;
                       form.driver = form?.driver
                         ? {
-                          ...form?.driver,
-                          phone: e.target.value,
-                        }
+                            ...form?.driver,
+                            phone: e.target.value,
+                          }
                         : undefined;
                     }}
                     disabled={form?.scheduleByDriver}
@@ -388,11 +398,11 @@ const AssetsAndDriversForm = ({
                         option.id
                       )
                         ? form?.schedulingTypes.filter(
-                          (type) => type !== option.id
-                        )
+                            (type) => type !== option.id
+                          )
                         : [...(form?.schedulingTypes ?? []), option.id];
 
-                      setState(new Date().getTime())
+                      setState(new Date().getTime());
                     }}
                     checked={form?.schedulingTypes?.includes(option.id)}
                     custom
@@ -469,7 +479,7 @@ const AssetsAndDriversForm = ({
                   form.aditionalServices = aditionalServices.filter((service) =>
                     response.includes(service.id)
                   );
-                  setState(new Date().getTime())
+                  setState(new Date().getTime());
                 }}
                 value={form?.aditionalServices?.map((service) => service.id)}
                 noItemMessage="Nenhum serviço adicional encontrado para essa revisão"
@@ -490,7 +500,7 @@ const AssetsAndDriversForm = ({
                     setShowComments(!showComments);
                     if (!form) return;
                     form.comments = null;
-                    setState(new Date().getTime())
+                    setState(new Date().getTime());
                   }}
                   checked={showComments || !!form?.comments}
                   labelPosition="right"
