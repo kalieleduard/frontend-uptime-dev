@@ -237,7 +237,6 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
         .then((manuals) => {
           setManuals(manuals);
           setShowManualModal(true);
-          console.log("Manuals fetched for chassis:", chassis);
         })
         .catch((error) => {
           console.error("Error fetching manuals for chassis:", error);
@@ -479,12 +478,10 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
       return;
     }
 
-    console.log("Buscando manuais para o chassi:", chassisSearch);
     setIsLoading(true);
 
     fetchManuals(chassisSearch)
       .then((manuals) => {
-        console.log("Manuais retornados pela API:", manuals);
         setManuals(manuals);
       })
       .catch((error) => {

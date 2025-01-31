@@ -20,7 +20,6 @@ const Inspection = ({
 
   const handleScheduleImmediately = () => {
     setSelectedVehicle(inspection);
-    console.log("selectedVehicle", selectedVehicle);
     setIsModalOpen(true);
   };
 

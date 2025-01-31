@@ -5,7 +5,6 @@ import {
   MaintenanceMonitoringStatusEnum,
 } from "../../../../enums/maintenanceMonitoring";
 import { MaintenanceMonitoringTimelineStep } from "../../../../models/ticket";
-
 interface ITimelineProps {
   step: number;
   setStep: React.Dispatch<React.SetStateAction<number>>; // Aceita números ou funções que retornam números
@@ -14,45 +13,8 @@ interface ITimelineProps {
   totalTime: number;
   overTime: number;
   timeline: MaintenanceMonitoringTimelineStep[];
+  ticketId?: string;
 }
-
-export const mockTimeline: MaintenanceMonitoringTimelineStep[] = [
-  {
-    step: MaintenanceMonitoringStepsEnum.TICKET,
-    estimatedTime: 120, // Tempo estimado em minutos
-    date: new Date(2025, 0, 25, 10, 30), // Data e hora da etapa
-    time: 90, // Tempo decorrido em minutos
-    status: MaintenanceMonitoringStatusEnum.DONE, // Status concluído
-  },
-  {
-    step: MaintenanceMonitoringStepsEnum.SCREENING,
-    estimatedTime: 60,
-    date: new Date(2025, 0, 25, 12, 0),
-    time: 30,
-    status: MaintenanceMonitoringStatusEnum.IN_PROGRESS,
-  },
-  {
-    step: MaintenanceMonitoringStepsEnum.REPAIR,
-    estimatedTime: 180,
-    date: new Date(), // Etapa ainda não iniciada
-    time: 0,
-    status: MaintenanceMonitoringStatusEnum.PENDING,
-  },
-  {
-    step: MaintenanceMonitoringStepsEnum.INSPECTION,
-    estimatedTime: 90,
-    date: new Date(), // Etapa ainda não iniciada
-    time: 0,
-    status: MaintenanceMonitoringStatusEnum.PENDING,
-  },
-  {
-    step: MaintenanceMonitoringStepsEnum.RELEASE,
-    estimatedTime: 30,
-    date: new Date(), // Etapa ainda não iniciada
-    time: 0,
-    status: MaintenanceMonitoringStatusEnum.PENDING,
-  },
-];
 
 const Rate = ({
   step,
@@ -62,6 +24,7 @@ const Rate = ({
   totalTime,
   overTime,
   timeline: initialTimeline,
+  ticketId,
 }: ITimelineProps) => {
   const [timeline, setTimeline] = useState<MaintenanceMonitoringTimelineStep[]>(
     () =>
@@ -69,38 +32,74 @@ const Rate = ({
         ...step,
         status:
           index === 0
-            ? MaintenanceMonitoringStatusEnum.IN_PROGRESS
+            ? MaintenanceMonitoringStatusEnum.VALIDATION
             : MaintenanceMonitoringStatusEnum.PENDING,
       }))
   );
+  const [rating, setRating] = useState<number>(0); // Avaliação do usuário
+  const [description, setDescription] = useState<string>(""); // Comentário do usuário
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
-  const handleNextStep = () => {
-    setTimeline((prevTimeline) => {
-      const currentStepIndex = prevTimeline.findIndex(
-        (step) => step.status === MaintenanceMonitoringStatusEnum.IN_PROGRESS
+  const stepNames: Record<MaintenanceMonitoringStepsEnum, string> = {
+    [MaintenanceMonitoringStepsEnum.TICKET]: "Chamado",
+    [MaintenanceMonitoringStepsEnum.SCREENING]: "Triagem",
+    [MaintenanceMonitoringStepsEnum.REPAIR]: "Reparo",
+    [MaintenanceMonitoringStepsEnum.INSPECTION]: "Inspeção",
+    [MaintenanceMonitoringStepsEnum.RELEASE]: "Liberação",
+  };
+
+  const handleNextStep = async () => {
+    if (!ticketId) {
+      console.error("Erro: ticketId não encontrado.");
+      return;
+    }
+
+    const currentStepIndex = timeline.findIndex(
+      (step) => step.status === MaintenanceMonitoringStatusEnum.VALIDATION
+    );
+
+    if (currentStepIndex === -1) {
+      console.error("Nenhuma etapa atual encontrada.");
+      return;
+    }
+
+    const currentStep = timeline[currentStepIndex];
+
+    const body = {
+      step: currentStep.step,
+      description,
+    };
+
+    try {
+      setIsLoading(true);
+
+      const response = await sendAssessment(ticketId, body);
+      setTimeline((prevTimeline) =>
+        prevTimeline.map((step, index) => {
+          if (index === currentStepIndex) {
+            return { ...step, status: MaintenanceMonitoringStatusEnum.DONE };
+          }
+          if (index === currentStepIndex + 1) {
+            return {
+              ...step,
+              status: MaintenanceMonitoringStatusEnum.VALIDATION,
+            };
+          }
+          return step;
+        })
       );
 
-      if (
-        currentStepIndex === -1 ||
-        currentStepIndex >= prevTimeline.length - 1
-      ) {
-        return prevTimeline; // Se não há mais steps ou já estamos no último, não faz nada
-      }
+      // Avança para a próxima etapa
+      setStep((prevStep) => prevStep + 1);
 
-      return prevTimeline.map((step, index) => {
-        if (index === currentStepIndex) {
-          return { ...step, status: MaintenanceMonitoringStatusEnum.DONE };
-        }
-        if (index === currentStepIndex + 1) {
-          return {
-            ...step,
-            status: MaintenanceMonitoringStatusEnum.IN_PROGRESS,
-          };
-        }
-        return step;
-      });
-    });
-    setStep((prevStep) => prevStep + 1);
+      // Reseta a avaliação
+      setRating(0);
+      setDescription("");
+    } catch (error) {
+      console.error("Erro ao enviar avaliação:", error);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const getStepIcon = (step: MaintenanceMonitoringStepsEnum) => {
@@ -139,7 +138,7 @@ const Rate = ({
             className={`
               padding-15 border-width-1 rounded text-color-gray margin-x-15
               ${
-                step.status === MaintenanceMonitoringStatusEnum.IN_PROGRESS
+                step.status === MaintenanceMonitoringStatusEnum.VALIDATION
                   ? "border-color-primary bg-white"
                   : step.status === MaintenanceMonitoringStatusEnum.DONE
                   ? "border-color-success bg-white"
@@ -158,8 +157,7 @@ const Rate = ({
                         : getStepIcon(step.step)
                     } 
                     ${
-                      step.status ===
-                      MaintenanceMonitoringStatusEnum.IN_PROGRESS
+                      step.status === MaintenanceMonitoringStatusEnum.VALIDATION
                         ? "text-color-primary"
                         : step.status === MaintenanceMonitoringStatusEnum.DONE
                         ? "text-color-success"
@@ -176,7 +174,7 @@ const Rate = ({
                       font-bold 
                       ${
                         step.status ===
-                        MaintenanceMonitoringStatusEnum.IN_PROGRESS
+                        MaintenanceMonitoringStatusEnum.VALIDATION
                           ? "text-color-primary"
                           : step.status === MaintenanceMonitoringStatusEnum.DONE
                           ? "text-color-success"
@@ -230,7 +228,7 @@ const Rate = ({
               className={`
                 margin-top-10 width-100pct rounded-circle border-width-1 text-center padding-2
                 ${
-                  step.status === MaintenanceMonitoringStatusEnum.IN_PROGRESS
+                  step.status === MaintenanceMonitoringStatusEnum.VALIDATION
                     ? "bg-highlight-lightest border-color-highlight-light text-color-highlight-dark text-bold"
                     : step.status === MaintenanceMonitoringStatusEnum.DONE
                     ? "bg-emerald-50 border-emerald-300 text-color-success text-bold"
@@ -246,40 +244,22 @@ const Rate = ({
 
       <div className="margin-top-20 margin-bottom-10">
         <span style={{ color: "#707F8F" }} className="text-size-16 font-bold">
-          Avalie como foi a etapa de Chamado do seu veículo
+          Avalie como foi a etapa de{" "}
+          {stepNames[timeline[step]?.step] ?? "Chamado"} do seu veículo
         </span>
         <div className="height-10 w-full margin-top-20 rate-bar"></div>
         <div className="margin-top-20 w-full flex space-between">
-          <RadioButton name="radiosInline" id="1" inline>
-            1
-          </RadioButton>
-          <RadioButton name="radiosInline" id="2" inline>
-            2
-          </RadioButton>
-          <RadioButton name="radiosInline" id="3" inline>
-            3
-          </RadioButton>
-          <RadioButton name="radiosInline" id="4" inline>
-            4
-          </RadioButton>
-          <RadioButton name="radiosInline" id="5" inline>
-            5
-          </RadioButton>
-          <RadioButton name="radiosInline" id="6" inline>
-            6
-          </RadioButton>
-          <RadioButton name="radiosInline" id="7" inline>
-            7
-          </RadioButton>
-          <RadioButton name="radiosInline" id="8" inline>
-            8
-          </RadioButton>
-          <RadioButton name="radiosInline" id="9" inline>
-            9
-          </RadioButton>
-          <RadioButton name="radiosInline" id="10" inline>
-            10
-          </RadioButton>
+          {[...Array(10)].map((_, index) => (
+            <RadioButton
+              key={index + 1}
+              name="radiosInline"
+              id={`rating-${index + 1}`}
+              inline
+              onChange={() => setRating(index + 1)}
+            >
+              {index + 1}
+            </RadioButton>
+          ))}
         </div>
 
         <div className="form-group margin-top-20">
@@ -288,9 +268,9 @@ const Rate = ({
             className="form-control"
             id="textArea"
             placeholder="Descritivo"
-            style={{
-              height: 173,
-            }}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            style={{ height: 173 }}
           ></textarea>
         </div>
 
@@ -299,8 +279,9 @@ const Rate = ({
             type="button"
             className="btn btn-lg btn-primary"
             onClick={handleNextStep}
+            disabled={isLoading || rating === 0} // Desabilita o botão se a avaliação não foi selecionada
           >
-            <span className="text-capitalize">Avançar</span>
+            {isLoading ? "Enviando..." : "Avançar"}
           </button>
         </div>
       </div>
@@ -309,3 +290,9 @@ const Rate = ({
 };
 
 export default Rate;
+function sendAssessment(
+  ticketId: string,
+  body: { step: MaintenanceMonitoringStepsEnum; description: string }
+) {
+  throw new Error("Function not implemented.");
+}

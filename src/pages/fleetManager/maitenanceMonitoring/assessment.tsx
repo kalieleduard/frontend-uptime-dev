@@ -1,24 +1,19 @@
 import { useEffect, useState } from "react";
 import AppLayout from "../../../layout/AppLayout";
-import Timeline from "./components/timeline";
 import Submenu from "./components/submenu";
 import { Divider } from "@rio-cloud/rio-uikit";
-import MaintenanceRequest from "./components/maintenanceRequest";
-import Inspection from "./components/inspection";
 import { fetchScheduling } from "../../../api/fleetManager/fetchScheduling";
 import { useSearchParams } from "react-router-dom";
 import { Scheduling } from "../../../models/dealership/schedule";
 import { Loading } from "../../../utils/loading";
-import ScreeningDiagnosis from "./components/screeningDiagnosis";
 import {
   MaintenanceMonitoringTimelineStep,
   Ticket,
 } from "../../../models/ticket";
-import { fetchTicket, fetchTickets } from "../../../api/ticket";
+import { fetchTicketBySchedulingId } from "../../../api/ticket";
 import { initialTimeline } from "../../../dtos/ticketDto";
-import Repair from "./components/repair";
 import { MaintenanceMonitoringStatusEnum } from "../../../enums/maintenanceMonitoring";
-import Rate, { mockTimeline } from "./components/rate";
+import Rate from "./components/rate";
 
 const Assessment = () => {
   const [searchParams] = useSearchParams();
@@ -35,58 +30,101 @@ const Assessment = () => {
   const [timeline, setTimeline] = useState<MaintenanceMonitoringTimelineStep[]>(
     []
   );
+
   const [doneTime, setDoneTime] = useState<number>(0);
   const [progressTime, setProgressTime] = useState<number>(0);
   const [totalTime, setTotalTime] = useState<number>(0);
   const [overTime, setOverTime] = useState<number>(0);
 
+  useEffect(() => {
+    const fetchData = async () => {
+      const schedulingId = searchParams.get("scheduling-id");
+      if (!schedulingId) return setStep(0), setCurrentStatusStep(0);
+
+      const scheduling = await fetchScheduling(schedulingId);
+      if (!scheduling) return setStep(0), setCurrentStatusStep(0);
+      setScheduling(scheduling);
+
+      const ticket = await fetchTicketBySchedulingId(schedulingId);
+      setTicket({
+        ...ticket,
+        request: { ...ticket?.request, schedulingId },
+        timeline: ticket?.timeline ?? initialTimeline,
+      });
+
+      setTimeline(ticket?.timeline ?? initialTimeline);
+      const currentStep = (ticket?.timeline ?? initialTimeline)?.findIndex(
+        (step) => !step.time
+      );
+      setStep(currentStep < 0 ? 0 : currentStep);
+      setCurrentStatusStep(currentStep < 0 ? 0 : currentStep);
+    };
+
+    fetchData();
+  }, [searchParams]);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const done = timeline
+        .filter((step) => step.status === MaintenanceMonitoringStatusEnum.DONE)
+        .reduce((acc, step) => acc + (step.time ?? 0), 0);
+      setDoneTime(done);
+
+      const progress = timeline
+        .filter(
+          (step) => step.status === MaintenanceMonitoringStatusEnum.IN_PROGRESS
+        )
+        .reduce(
+          (acc, step) =>
+            acc +
+            Math.floor((new Date().getTime() - step?.date!.getTime()) / 60000),
+          0
+        );
+      setProgressTime(progress);
+
+      const estimatedTime = timeline.reduce(
+        (acc, step) => acc + (step.estimatedTime ?? 0),
+        0
+      );
+      setTotalTime(
+        done + progress > estimatedTime ? done + progress : estimatedTime
+      );
+      setOverTime(
+        done + progress - estimatedTime < 0
+          ? 0
+          : done + progress - estimatedTime
+      );
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [step, timeline]);
+
   return (
     <AppLayout>
       <>
-        <Submenu />
-        <div className="container bg-white padding-20 width-100pct margin-top-20">
-          <h3>Progresso da manutenção</h3>
-          <Rate
-            step={step}
-            setStep={setStep}
-            doneTime={mockTimeline.reduce(
-              (acc, item) => acc + (item.time || 0),
-              0
-            )} // Soma do tempo concluído
-            progressTime={30} // Exemplo de tempo em andamento
-            totalTime={480} // Exemplo de tempo total estimado
-            overTime={20} // Exemplo de tempo excedente
-            timeline={mockTimeline}
-          />
+        {currentStatusStep === undefined && (
+          <Loading label="Carregando dados..." />
+        )}
 
-          <Divider className="margin-top-20" />
+        {ticket && (
+          <>
+            <Submenu />
+            <div className="container bg-white padding-20 width-100pct margin-top-20">
+              <h3>Progresso da avaliação</h3>
+              <Rate
+                step={step}
+                setStep={setStep}
+                doneTime={doneTime}
+                progressTime={progressTime}
+                totalTime={totalTime}
+                overTime={overTime}
+                timeline={timeline}
+                ticketId={ticket?.id}
+              />
 
-          {/* {step === 0 && (
-            <MaintenanceRequest
-              scheduling={scheduling}
-              fanceData={undefined}
-              ticket={ticket}
-            />
-          )}
-          {step === 1 && (
-            <ScreeningDiagnosis
-              screening={ticket?.screening}
-              ticketId={ticket?.id}
-              scheduling={scheduling}
-            />
-          )}
-          {step === 2 && (
-            <Repair repair={ticket?.repair} ticketId={ticket?.id} />
-          )}
-          {step === 3 && (
-            <Inspection
-              scheduling={scheduling}
-              inspection={ticket?.inspection}
-              ticketId={ticket?.id}
-              request={ticket?.request}
-            />
-          )} */}
-        </div>
+              <Divider className="margin-top-20" />
+            </div>
+          </>
+        )}
       </>
     </AppLayout>
   );
