@@ -4,7 +4,7 @@ import { fetchTicketImages, ITicketFile } from "../../../../api/ticket";
 import { Scheduling } from "../../../../models/dealership/schedule";
 import { DatePicker } from "@rio-cloud/rio-uikit";
 import type { Moment } from 'moment';
-import 'moment/dist/locale/pt-BR';
+// import 'moment/dist/locale/pt-BR';
 
 interface IScreeningDiagnosisProps {
   ticketId: string | undefined;
@@ -199,7 +199,7 @@ const ScreeningDiagnosis = ({ ticketId, screening, scheduling }: IScreeningDiagn
                   id='dataHoraOs'
                   dateFormat='DD-MM-YYYY'
                   timeFormat='HH:mm'
-                  locale="pt-BR"
+                  // locale="pt-BR"
                   value={screening?.serviceOrderDate}
                   onChange={(result: Moment | string) => {
                     screening!.serviceOrderDate = new Date(result.toString())

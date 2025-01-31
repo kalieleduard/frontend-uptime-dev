@@ -5,7 +5,7 @@ import { fetchTicketImages, ITicketFile, uploadTicketImage } from "../../../../a
 import { Scheduling } from "../../../../models/dealership/schedule";
 import { DatePicker } from "@rio-cloud/rio-uikit";
 import type { Moment } from 'moment';
-import 'moment/dist/locale/pt-BR';
+// import 'moment/dist/locale/pt-BR';
 
 const accept = {
   "image/jpeg": [".jpg", ".jpeg"],
@@ -210,7 +210,7 @@ const ScreeningDiagnosis = ({ ticketId, screening, setCheckOut, scheduling }: IS
                   id='dataHoraOs'
                   dateFormat='DD-MM-YYYY'
                   timeFormat='HH:mm'
-                  locale="pt-BR"
+                  // locale="pt-BR"
                   value={screening?.serviceOrderDate}
                   onChange={(result: Moment | string) => {
                     screening!.serviceOrderDate = new Date(result.toString())
