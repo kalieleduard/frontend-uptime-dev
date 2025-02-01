@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Client } from '@amityco/ts-sdk';
+import { API_REGIONS, Client } from '@amityco/ts-sdk';
 import { useSelector } from "react-redux";
 import { getUserProfile } from "../../configuration/login/loginSlice";
 import { IChannel, listUserChannels, updateUserName } from "../../services/amityService";
@@ -28,29 +28,40 @@ const ChatMessages = () => {
   
   useEffect(() => {
     const init = async () => {
+      try {
+        Client.getActiveClient()
+      } catch (error) {
+        Client.createClient(import.meta.env.VITE_AMITY_API_KEY, API_REGIONS.US);
+      }
+      
       setLoadingChats(true);
       const userId = userProfile?.sub?.split(':')[1]!;
-      await Client.login(
-        { userId, displayName: userId },
-        sessionHandler,
-      );
-
-      const userData = 
-        userId === 'ec6e5df5-b523-4428-bacd-48d04b90a234' ?
-          { name: 'Alexis de Barros', firstName: 'Alexis', lastName: 'de Barros', email: 'alexis.barros@opah.com.br' } : // Mock user
-          await fetchUser(userId);
-
-      await updateUserName(userId, userData?.firstName, userData?.lastName);
-
-      listUserChannels(
-        userId, 
-        (channels) => setAmityChannels(
-          channels
-            .filter((channel) => channel.displayName)
-            .filter((channel, index, self) => index === self.findIndex((c) => c.id === channel.id))
-        ),
-        () => setLoadingChats(false),
-      );
+      try {
+        await Client.login(
+          { userId, displayName: userId },
+          sessionHandler,
+        );
+  
+        const userData = 
+          userId === 'ec6e5df5-b523-4428-bacd-48d04b90a234' ?
+            { name: 'Alexis de Barros', firstName: 'Alexis', lastName: 'de Barros', email: 'alexis.barros@opah.com.br' } : // Mock user
+            await fetchUser(userId);
+  
+        await updateUserName(userId, userData?.firstName, userData?.lastName);
+  
+        listUserChannels(
+          userId, 
+          (channels) => setAmityChannels(
+            channels
+              .filter((channel) => channel.displayName)
+              .filter((channel, index, self) => index === self.findIndex((c) => c.id === channel.id))
+          ),
+          () => setLoadingChats(false),
+        );
+      } catch (error) {
+        console.error(error);
+        setLoadingChats(false);
+      }
     }
     
     init();
