@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import FilePicker from '@rio-cloud/rio-uikit/FilePicker';
 import { TicketRelease } from "../../../../models/ticket";
-import { fetchTicketImages, ITicketFile, uploadTicketImage } from "../../../../api/ticket";
+import { downloadTicketImage, fetchTicketImages, ITicketFile, uploadTicketImage } from "../../../../api/ticket";
 
 const accept = {
     "image/jpeg": [".jpg", ".jpeg"],
@@ -12,14 +12,14 @@ const accept = {
 interface IReleaseProps {
     ticketId?: string | undefined;
     release?: TicketRelease | undefined;
+    setRelease: (release: TicketRelease) => void;
     setCheckOut: () => void;
 }
 
-const Release = ({ ticketId, release, setCheckOut }: IReleaseProps) => {
+const Release = ({ ticketId, release, setRelease, setCheckOut }: IReleaseProps) => {
 
     const [file, setFile] = useState<ITicketFile | undefined>();
-    const [, setState] = useState<number>(0);
-    
+
     useEffect(() => {
         const fetchData = async () => {
             if (release && ticketId) {
@@ -42,7 +42,7 @@ const Release = ({ ticketId, release, setCheckOut }: IReleaseProps) => {
                         type="text"
                         placeholder="Número"
                         disabled={!release?.checkIn || !!release?.checkOut}
-                        onChange={(e) => release!.serviceOrder = e.target.value}
+                        onChange={(e) => setRelease({ ...release, serviceOrder: e.target.value })}
                         value={release?.serviceOrder}
                     />
                 </div>
@@ -61,8 +61,7 @@ const Release = ({ ticketId, release, setCheckOut }: IReleaseProps) => {
                             onChange={(e) => {
                                 const value = e.target.value.replace(/\D/g, '').slice(0, 4);
                                 const formattedValue = value.replace(/(\d{2})(\d{2})/, '$1:$2');
-                                release!.estimatedTime = formattedValue;
-                                setState((prevState) => prevState + 1);
+                                setRelease({ ...release, estimatedTime: formattedValue });
                             }}
                             disabled={!release?.checkIn || !!release?.checkOut}
                         />
@@ -76,7 +75,7 @@ const Release = ({ ticketId, release, setCheckOut }: IReleaseProps) => {
                     className="form-control"
                     rows={3} id="textArea" placeholder="Descritivo"
                     value={release?.report}
-                    onChange={(e) => release!.report = e.target.value}
+                    onChange={(e) => setRelease({ ...release, report: e.target.value })}
                     disabled={!release?.checkIn || !!release?.checkOut}
                 />
             </div>
@@ -111,7 +110,7 @@ const Release = ({ ticketId, release, setCheckOut }: IReleaseProps) => {
                             {dropArea}
                         </FilePicker>
                     }
-                    <FilePreview file={file} />
+                    <FilePreview file={file} ticketId={ticketId} />
                 </div>
             </div>
 
@@ -177,8 +176,22 @@ const dropArea = ({ isDragActive }: { isDragActive: boolean }) => (
     </div>
 );
 
-const FilePreview = ({ file }: { file: ITicketFile | undefined }) => (
-    <div className='panel panel-default margin-top-20'>
+const FilePreview = ({ file, ticketId }: { file: ITicketFile | undefined, ticketId: string | undefined }) => (
+    <div
+        className='panel panel-default margin-top-20 cursor-pointer'
+        onClick={async () => {
+            if (ticketId && file) {
+                const response = await downloadTicketImage({ ticketId: ticketId, step: 'RELEASE', filename: file.name });
+                const url = window.URL.createObjectURL(new Blob([response]));
+                const link = document.createElement('a');
+                link.href = url;
+                link.setAttribute('download', file.name);
+                document.body.appendChild(link);
+                link.click();
+                link.parentNode?.removeChild(link);
+            }
+        }}
+    >
         <div className='panel-body'>
             {file && (
                 <>

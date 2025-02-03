@@ -9,7 +9,7 @@ import { Scheduling } from "../../../models/dealership/schedule";
 import { fetchScheduling } from "../../../api/fleetManager/fetchScheduling";
 import { useSearchParams } from "react-router-dom";
 import { Loading } from "../../../utils/loading";
-import { MaintenanceMonitoringTimelineStep, Ticket } from "../../../models/ticket";
+import { MaintenanceMonitoringTimelineStep, Ticket, TicketInspection, TicketRelease, TicketRepair, TicketScreening } from "../../../models/ticket";
 import { fetchTicket, fetchTicketBySchedulingId, openTicket, postCheckoutTicket, putInspection, putRelease, putRepair, putScreening } from "../../../api/ticket";
 import { initialTimeline } from "../../../dtos/ticketDto";
 import ScreeningDiagnosis from "./components/screeningDiagnosis";
@@ -186,10 +186,10 @@ const MaintenanceMonitoring = () => {
                                 <Divider className="margin-top-20" />
 
                                 {step === 0 && <MaintenanceRequest scheduling={scheduling} fanceData={undefined} />}
-                                {step === 1 && <ScreeningDiagnosis screening={ticket?.screening} ticketId={ticket?.id} setCheckOut={() => setFinishStepDialog(true)} scheduling={scheduling} />}
-                                {step === 2 && <Repair repair={ticket?.repair} ticketId={ticket?.id} />}
-                                {step === 3 && <Inspection inspection={ticket?.inspection} ticketId={ticket?.id} request={ticket?.request} scheduling={scheduling} />}
-                                {step === 4 && <Release release={ticket?.release} ticketId={ticket?.id} setCheckOut={() => setFinishStepDialog(true)} />}
+                                {step === 1 && <ScreeningDiagnosis screening={ticket?.screening} setScreening={(screening: TicketScreening) => setTicket({ ...ticket, screening })} ticketId={ticket?.id} setCheckOut={() => setFinishStepDialog(true)} scheduling={scheduling} />}
+                                {step === 2 && <Repair repair={ticket?.repair} setRepair={(repair: TicketRepair) => setTicket({ ...ticket, repair })} ticketId={ticket?.id} />}
+                                {step === 3 && <Inspection inspection={ticket?.inspection} setInspection={(inspection: TicketInspection) => setTicket({ ...ticket, inspection })} ticketId={ticket?.id} request={ticket?.request} scheduling={scheduling} />}
+                                {step === 4 && <Release release={ticket?.release} setRelease={(release: TicketRelease) => setTicket({ ...ticket, release })} ticketId={ticket?.id} setCheckOut={() => setFinishStepDialog(true)} />}
                             </div>
                         </>
                     )

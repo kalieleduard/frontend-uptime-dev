@@ -1,7 +1,7 @@
 import FilePicker from "@rio-cloud/rio-uikit/FilePicker";
 import { useEffect, useState } from "react";
 import { TicketScreening } from "../../../../models/ticket";
-import { fetchTicketImages, ITicketFile, uploadTicketImage } from "../../../../api/ticket";
+import { downloadTicketImage, fetchTicketImages, ITicketFile, uploadTicketImage } from "../../../../api/ticket";
 import { Scheduling } from "../../../../models/dealership/schedule";
 import { DatePicker } from "@rio-cloud/rio-uikit";
 import type { Moment } from 'moment';
@@ -16,13 +16,13 @@ const accept = {
 interface IScreeningDiagnosisProps {
   ticketId: string | undefined;
   screening: TicketScreening | undefined;
+  setScreening: (screening: TicketScreening) => void;
   setCheckOut: () => void;
   scheduling: Scheduling | undefined;
 }
 
-const ScreeningDiagnosis = ({ ticketId, screening, setCheckOut, scheduling }: IScreeningDiagnosisProps) => {
+const ScreeningDiagnosis = ({ ticketId, screening, setScreening, setCheckOut, scheduling }: IScreeningDiagnosisProps) => {
   const [file, setFile] = useState<ITicketFile | undefined>();
-  const [, setState] = useState<number>(0);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -33,7 +33,7 @@ const ScreeningDiagnosis = ({ ticketId, screening, setCheckOut, scheduling }: IS
     }
 
     fetchData();
-  }, [screening]);
+  }, [ticketId]);
 
   return (
     <div>
@@ -46,11 +46,11 @@ const ScreeningDiagnosis = ({ ticketId, screening, setCheckOut, scheduling }: IS
                 id="concessionaria"
                 className="form-control"
                 type="text"
-                onChange={(e) => screening!.dealership = e.target.value}
+                onChange={(e) => setScreening({ ...screening, dealership: e.target.value })}
                 value={scheduling?.dealership.name}
                 disabled
-                // value={screening?.dealership}
-                // disabled={!screening?.checkIn || !!screening?.checkOut}
+              // value={screening?.dealership}
+              // disabled={!screening?.checkIn || !!screening?.checkOut}
               />
             </div>
 
@@ -62,7 +62,7 @@ const ScreeningDiagnosis = ({ ticketId, screening, setCheckOut, scheduling }: IS
                   className="form-control"
                   type="text"
                   placeholder="CNPJ"
-                  onChange={(e) => screening!.corporateTaxId = e.target.value}
+                  onChange={(e) => setScreening({ ...screening, corporateTaxId: e.target.value })}
                   value={screening?.corporateTaxId}
                   disabled={!screening?.checkIn || !!screening?.checkOut}
                 />
@@ -77,11 +77,11 @@ const ScreeningDiagnosis = ({ ticketId, screening, setCheckOut, scheduling }: IS
                 id="local"
                 className="form-control"
                 type="text"
-                onChange={(e) => screening!.location = e.target.value}
+                onChange={(e) => setScreening({ ...screening, location: e.target.value })}
                 value={`${scheduling?.dealership.address} ${scheduling?.dealership.city} - ${scheduling?.dealership.state}`}
                 disabled
-                // value={screening?.location}
-                // disabled={!screening?.checkIn || !!screening?.checkOut}
+              // value={screening?.location}
+              // disabled={!screening?.checkIn || !!screening?.checkOut}
               />
             </div>
 
@@ -92,11 +92,11 @@ const ScreeningDiagnosis = ({ ticketId, screening, setCheckOut, scheduling }: IS
                   id="representante"
                   className="form-control"
                   type="text"
-                  onChange={(e) => screening!.agentName = e.target.value}
+                  onChange={(e) => setScreening({ ...screening, agentName: e.target.value })}
                   value={scheduling?.consultant}
                   disabled
-                  // value={screening?.agentName}
-                  // disabled={!screening?.checkIn || !!screening?.checkOut}
+                // value={screening?.agentName}
+                // disabled={!screening?.checkIn || !!screening?.checkOut}
                 />
               </div>
             </div>
@@ -185,7 +185,7 @@ const ScreeningDiagnosis = ({ ticketId, screening, setCheckOut, scheduling }: IS
                   type="text"
                   placeholder="Localização"
                   value={screening?.checkInDriverLocation}
-                  onChange={(e) => screening!.checkInDriverLocation = e.target.value}
+                  onChange={(e) => setScreening({ ...screening, checkInDriverLocation: e.target.value })}
                   disabled={!screening?.checkIn || !!screening?.checkOut}
                 />
               </div>
@@ -199,24 +199,21 @@ const ScreeningDiagnosis = ({ ticketId, screening, setCheckOut, scheduling }: IS
                 type="text"
                 placeholder="Número"
                 value={screening?.serviceOrder}
-                onChange={(e) => screening!.serviceOrder = e.target.value}
+                onChange={(e) => setScreening({ ...screening, serviceOrder: e.target.value })}
                 disabled={!screening?.checkIn || !!screening?.checkOut}
               />
             </div>
 
             <div className="form-group form-group-lg w-1/3">
               <label htmlFor="dataHoraOs">Data de abertura</label>
-                <DatePicker
-                  id='dataHoraOs'
-                  dateFormat='DD-MM-YYYY'
-                  timeFormat='HH:mm'
-                  // locale="pt-BR"
-                  value={screening?.serviceOrderDate}
-                  onChange={(result: Moment | string) => {
-                    screening!.serviceOrderDate = new Date(result.toString())
-                    setState((prevState) => prevState + 1);
-                  }}
-                />
+              <DatePicker
+                id='dataHoraOs'
+                dateFormat='DD-MM-YYYY'
+                timeFormat='HH:mm'
+                // locale="pt-BR"
+                value={screening?.serviceOrderDate}
+                onChange={(result: Moment | string) => setScreening({ ...screening, serviceOrderDate: new Date(result.toString()) })}
+              />
             </div>
           </div>
 
@@ -228,7 +225,7 @@ const ScreeningDiagnosis = ({ ticketId, screening, setCheckOut, scheduling }: IS
                 className="form-control"
                 type="text"
                 value={screening?.failIndication}
-                onChange={(e) => screening!.failIndication = e.target.value}
+                onChange={(e) => setScreening({ ...screening, failIndication: e.target.value })}
                 disabled={!screening?.checkIn || !!screening?.checkOut}
               />
             </div>
@@ -241,7 +238,7 @@ const ScreeningDiagnosis = ({ ticketId, screening, setCheckOut, scheduling }: IS
                   className="form-control"
                   type="text"
                   value={screening?.failCode}
-                  onChange={(e) => screening!.failCode = e.target.value}
+                  onChange={(e) => setScreening({ ...screening, failCode: e.target.value })}
                   disabled={!screening?.checkIn || !!screening?.checkOut}
                 />
               </div>
@@ -256,7 +253,7 @@ const ScreeningDiagnosis = ({ ticketId, screening, setCheckOut, scheduling }: IS
                 className="form-control"
                 type="text"
                 value={screening?.diagnosisTool}
-                onChange={(e) => screening!.diagnosisTool = e.target.value}
+                onChange={(e) => setScreening({ ...screening, diagnosisTool: e.target.value })}
                 disabled={!screening?.checkIn || !!screening?.checkOut}
               />
             </div>
@@ -269,7 +266,7 @@ const ScreeningDiagnosis = ({ ticketId, screening, setCheckOut, scheduling }: IS
                   className="form-control"
                   type="text"
                   value={screening?.diagnosisReport}
-                  onChange={(e) => screening!.diagnosisReport = e.target.value}
+                  onChange={(e) => setScreening({ ...screening, diagnosisReport: e.target.value })}
                   disabled={!screening?.checkIn || !!screening?.checkOut}
                 />
               </div>
@@ -286,7 +283,7 @@ const ScreeningDiagnosis = ({ ticketId, screening, setCheckOut, scheduling }: IS
                 className="form-control"
                 type="text"
                 value={screening?.troubleshootingDoc}
-                onChange={(e) => screening!.troubleshootingDoc = e.target.value}
+                onChange={(e) => setScreening({ ...screening, troubleshootingDoc: e.target.value })}
                 disabled={!screening?.checkIn || !!screening?.checkOut}
               />
             </div>
@@ -306,8 +303,7 @@ const ScreeningDiagnosis = ({ ticketId, screening, setCheckOut, scheduling }: IS
                   onChange={(e) => {
                     const value = e.target.value.replace(/\D/g, '').slice(0, 4);
                     const formattedValue = value.replace(/(\d{2})(\d{2})/, '$1:$2');
-                    screening!.estimatedTimeTroubleshooting = formattedValue;
-                    setState((prevState) => prevState + 1);
+                    setScreening({ ...screening, estimatedTimeTroubleshooting: formattedValue });
                   }}
                   disabled={!screening?.checkIn || !!screening?.checkOut}
                 />
@@ -333,8 +329,7 @@ const ScreeningDiagnosis = ({ ticketId, screening, setCheckOut, scheduling }: IS
                   onChange={(e) => {
                     const value = e.target.value.replace(/\D/g, '').slice(0, 4);
                     const formattedValue = value.replace(/(\d{2})(\d{2})/, '$1:$2');
-                    screening!.estimatedTimeBoxEntry = formattedValue;
-                    setState((prevState) => prevState + 1);
+                    setScreening({ ...screening, estimatedTimeBoxEntry: formattedValue });
                   }}
                   disabled={!screening?.checkIn || !!screening?.checkOut}
                 />
@@ -358,8 +353,7 @@ const ScreeningDiagnosis = ({ ticketId, screening, setCheckOut, scheduling }: IS
                   onChange={(e) => {
                     const value = e.target.value.replace(/\D/g, '').slice(0, 4);
                     const formattedValue = value.replace(/(\d{2})(\d{2})/, '$1:$2');
-                    screening!.estimatedTimeRepair = formattedValue;
-                    setState((prevState) => prevState + 1);
+                    setScreening({ ...screening, estimatedTimeRepair: formattedValue });
                   }}
                   disabled={!screening?.checkIn || !!screening?.checkOut}
                 />
@@ -388,7 +382,7 @@ const ScreeningDiagnosis = ({ ticketId, screening, setCheckOut, scheduling }: IS
                 id="relato"
                 placeholder="Descritivo"
                 value={screening?.report}
-                onChange={(e) => screening!.report = e.target.value}
+                onChange={(e) => setScreening({ ...screening, report: e.target.value })}
                 disabled={!screening?.checkIn || !!screening?.checkOut}
               ></textarea>
             </div>
@@ -399,7 +393,7 @@ const ScreeningDiagnosis = ({ ticketId, screening, setCheckOut, scheduling }: IS
               <label htmlFor="relato">Inspeção visual</label>
               <div>
                 {
-                  !!!screening?.checkOut && 
+                  !!!screening?.checkOut &&
                   !file &&
                   !(!screening?.checkIn || !!screening?.checkOut) &&
                   <FilePicker
@@ -409,15 +403,15 @@ const ScreeningDiagnosis = ({ ticketId, screening, setCheckOut, scheduling }: IS
                       const filePicked = acceptedFiles?.[0];
                       setFile(
                         filePicked ?
-                        { 
-                          name: filePicked.name, 
-                          updatedAt: new Date(filePicked.lastModified).toLocaleDateString('pt-BR'), 
-                          contentType: filePicked.type, 
-                          contentSize: filePicked.size 
-                        }
-                        : undefined
+                          {
+                            name: filePicked.name,
+                            updatedAt: new Date(filePicked.lastModified).toLocaleDateString('pt-BR'),
+                            contentType: filePicked.type,
+                            contentSize: filePicked.size
+                          }
+                          : undefined
                       );
-                      if(acceptedFiles?.[0] && ticketId) uploadTicketImage({ ticketId: ticketId, imageFile: acceptedFiles[0], step: 'SCREENING' });
+                      if (acceptedFiles?.[0] && ticketId) uploadTicketImage({ ticketId: ticketId, imageFile: acceptedFiles[0], step: 'SCREENING' });
                     }}
                     multiple={false}
                     accept={accept}
@@ -425,7 +419,7 @@ const ScreeningDiagnosis = ({ ticketId, screening, setCheckOut, scheduling }: IS
                     {dropArea}
                   </FilePicker>
                 }
-                <FilePreview file={file} />
+                <FilePreview file={file} ticketId={ticketId} />
               </div>
             </div>
           </div>
@@ -460,8 +454,22 @@ const dropArea = ({ isDragActive }: { isDragActive: boolean }) => (
   </div>
 );
 
-const FilePreview = ({ file }: { file: ITicketFile | undefined }) => (
-  <div className='panel panel-default margin-top-20'>
+const FilePreview = ({ file, ticketId }: { file: ITicketFile | undefined, ticketId: string | undefined }) => (
+  <div
+    className='panel panel-default margin-top-20 cursor-pointer'
+    onClick={async () => {
+      if (ticketId && file) {
+        const response = await downloadTicketImage({ ticketId: ticketId, step: 'SCREENING', filename: file.name });
+        const url = window.URL.createObjectURL(new Blob([response]));
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', file.name);
+        document.body.appendChild(link);
+        link.click();
+        link.parentNode?.removeChild(link);
+      }
+    }}
+  >
     <div className='panel-body'>
       {file && (
         <>

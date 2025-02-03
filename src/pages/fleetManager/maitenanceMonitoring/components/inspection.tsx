@@ -4,7 +4,7 @@ import FilePicker from '@rio-cloud/rio-uikit/FilePicker';
 import { Asset } from "../../../../models/dealership/asset";
 import { InspectionChecklistDialog } from "../dialogs/inspectionChecklistDialog";
 import { TicketInspection, TicketRequest } from "../../../../models/ticket";
-import { fetchTicketImages, ITicketFile, uploadTicketImage } from "../../../../api/ticket";
+import { downloadTicketImage, fetchTicketImages, ITicketFile, uploadTicketImage } from "../../../../api/ticket";
 import { Scheduling } from "../../../../models/dealership/schedule";
 
 interface IInspectionProps {
@@ -18,7 +18,7 @@ const Inspection = ({ ticketId, inspection, scheduling, request }: IInspectionPr
 
     const [file, setFile] = useState<ITicketFile | undefined>();
     const [, setState] = useState<number>(0);
-    
+
     useEffect(() => {
         const fetchData = async () => {
             if (inspection && ticketId) {
@@ -145,7 +145,7 @@ const Inspection = ({ ticketId, inspection, scheduling, request }: IInspectionPr
             <div>
                 <label>Inspeção Visual</label>
                 <div>
-                    <FilePreview file={file} />
+                    <FilePreview file={file} ticketId={ticketId} />
                 </div>
             </div>
 
@@ -159,8 +159,22 @@ const Inspection = ({ ticketId, inspection, scheduling, request }: IInspectionPr
     )
 }
 
-const FilePreview = ({ file }: { file: ITicketFile | undefined }) => (
-    <div className='panel panel-default margin-top-20'>
+const FilePreview = ({ file, ticketId }: { file: ITicketFile | undefined, ticketId: string | undefined }) => (
+    <div
+        className='panel panel-default margin-top-20 cursor-pointer'
+        onClick={async () => {
+            if (ticketId && file) {
+                const response = await downloadTicketImage({ ticketId: ticketId, step: 'INSPECTION', filename: file.name });
+                const url = window.URL.createObjectURL(new Blob([response]));
+                const link = document.createElement('a');
+                link.href = url;
+                link.setAttribute('download', file.name);
+                document.body.appendChild(link);
+                link.click();
+                link.parentNode?.removeChild(link);
+            }
+        }}
+    >
         <div className='panel-body'>
             {file && (
                 <>

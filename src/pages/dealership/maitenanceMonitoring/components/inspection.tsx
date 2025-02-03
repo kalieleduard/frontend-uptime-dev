@@ -4,7 +4,7 @@ import FilePicker from '@rio-cloud/rio-uikit/FilePicker';
 import { Asset } from "../../../../models/dealership/asset";
 import { InspectionChecklistDialog } from "../dialogs/inspectionChecklistDialog";
 import { TicketInspection, TicketRequest } from "../../../../models/ticket";
-import { fetchTicketImages, ITicketFile, uploadTicketImage } from "../../../../api/ticket";
+import { downloadTicketImage, fetchTicketImages, ITicketFile, uploadTicketImage } from "../../../../api/ticket";
 import { Scheduling } from "../../../../models/dealership/schedule";
 
 const accept = {
@@ -16,15 +16,15 @@ const accept = {
 interface IInspectionProps {
     ticketId?: string | undefined;
     inspection?: TicketInspection | undefined;
+    setInspection: (inspection: TicketInspection) => void;
     scheduling?: Scheduling | undefined;
     request: TicketRequest | undefined;
 }
 
-const Inspection = ({ ticketId, inspection, scheduling, request }: IInspectionProps) => {
+const Inspection = ({ ticketId, inspection, setInspection, scheduling, request }: IInspectionProps) => {
 
     const [file, setFile] = useState<ITicketFile | undefined>();
-    const [, setState] = useState<number>(0);
-    
+
     useEffect(() => {
         const fetchData = async () => {
             if (inspection && ticketId) {
@@ -95,13 +95,13 @@ const Inspection = ({ ticketId, inspection, scheduling, request }: IInspectionPr
                             <RadioButton
                                 name='isServiceValid' inline
                                 checked={inspection?.serviceValidation}
-                                onChange={() => inspection!.serviceValidation = true}
+                                onChange={() => setInspection({ ...inspection, serviceValidation: true })}
                                 disabled={!inspection?.checkIn || !!inspection?.checkOut}
                             >Sim</RadioButton>
                             <RadioButton
                                 name='isServiceValid' inline
                                 checked={!inspection?.serviceValidation}
-                                onChange={() => inspection!.serviceValidation = false}
+                                onChange={() => setInspection({ ...inspection, serviceValidation: false })}
                                 disabled={!inspection?.checkIn || !!inspection?.checkOut}
                             >Não</RadioButton>
                         </div>
@@ -128,8 +128,7 @@ const Inspection = ({ ticketId, inspection, scheduling, request }: IInspectionPr
                             onChange={(e) => {
                                 const value = e.target.value.replace(/\D/g, '').slice(0, 4);
                                 const formattedValue = value.replace(/(\d{2})(\d{2})/, '$1:$2');
-                                inspection!.estimatedTime = formattedValue;
-                                setState((prevState) => prevState + 1);
+                                setInspection({ ...inspection, estimatedTime: formattedValue });
                             }}
                             disabled={!inspection?.checkIn || !!inspection?.checkOut}
                         />
@@ -143,7 +142,7 @@ const Inspection = ({ ticketId, inspection, scheduling, request }: IInspectionPr
                     className="form-control"
                     rows={3} id="textArea" placeholder="Descritivo"
                     value={inspection?.report}
-                    onChange={(e) => inspection!.report = e.target.value}
+                    onChange={(e) => setInspection({ ...inspection, report: e.target.value })}
                     disabled={!inspection?.checkIn || !!inspection?.checkOut}
                 />
             </div>
@@ -178,7 +177,7 @@ const Inspection = ({ ticketId, inspection, scheduling, request }: IInspectionPr
                             {dropArea}
                         </FilePicker>
                     }
-                    <FilePreview file={file} />
+                    <FilePreview file={file} ticketId={ticketId} />
                 </div>
             </div>
 
@@ -206,8 +205,22 @@ const dropArea = ({ isDragActive }: { isDragActive: boolean }) => (
     </div>
 );
 
-const FilePreview = ({ file }: { file: ITicketFile | undefined }) => (
-    <div className='panel panel-default margin-top-20'>
+const FilePreview = ({ file, ticketId }: { file: ITicketFile | undefined, ticketId: string | undefined }) => (
+    <div
+        className='panel panel-default margin-top-20 cursor-pointer'
+        onClick={async () => {
+            if (ticketId && file) {
+                const response = await downloadTicketImage({ ticketId: ticketId, step: 'INSPECTION', filename: file.name });
+                const url = window.URL.createObjectURL(new Blob([response]));
+                const link = document.createElement('a');
+                link.href = url;
+                link.setAttribute('download', file.name);
+                document.body.appendChild(link);
+                link.click();
+                link.parentNode?.removeChild(link);
+            }
+        }}
+    >
         <div className='panel-body'>
             {file && (
                 <>

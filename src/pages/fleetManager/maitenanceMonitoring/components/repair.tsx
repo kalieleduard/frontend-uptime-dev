@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import DatePicker from "@rio-cloud/rio-uikit/DatePicker";
 import type { Moment } from "moment";
 import { TicketRepair } from "../../../../models/ticket";
-import { fetchTicketImages, ITicketFile, uploadTicketImage } from "../../../../api/ticket";
+import { downloadTicketImage, fetchTicketImages, ITicketFile, uploadTicketImage } from "../../../../api/ticket";
 import { FilePicker } from "@rio-cloud/rio-uikit";
 
 interface IRepairProps {
@@ -31,20 +31,17 @@ const Repair = ({ ticketId, repair }: IRepairProps) => {
           <div className="flex justify-between w-full gap-6">
             <div className="form-group form-group-lg w-full">
               <label htmlFor="data">Data</label>
-              <DatePicker
-                id="data"
-                inputProps={{ placeholder: "--/--/----" }}
-                dateFormat="YYYY-MM-DD"
-                timeFormat={false}
-                onChange={(result: Moment | string) => {
-                  if (typeof result === "string") {
-                    repair!.repairDate = new Date(result);
-                  } else {
-                    repair!.repairDate = result.toDate();
-                  }
-                }}
-                className="margin-bottom-0"
-              />
+              <div className="input-group">
+                <span className="input-group-addon"><span className="rioglyph rioglyph-calendar"></span></span>
+                <input
+                  id="data"
+                  className="form-control"
+                  type="text"
+                  placeholder="--/--/----"
+                  disabled
+                  value={repair?.repairDate?.toLocaleDateString('pt-BR')}
+                />
+              </div>
             </div>
           </div>
 
@@ -172,7 +169,7 @@ const Repair = ({ ticketId, repair }: IRepairProps) => {
           <div className="flex justify-between w-full gap-6">
             <div className="form-group form-group-lg w-full">
               <label htmlFor="relato">Inspeção visual</label>
-                <FilePreview file={file} />
+                <FilePreview file={file} ticketId={ticketId} />
             </div>
           </div>
         </div>
@@ -181,8 +178,22 @@ const Repair = ({ ticketId, repair }: IRepairProps) => {
   );
 };
 
-const FilePreview = ({ file }: { file: ITicketFile | undefined }) => (
-  <div className='panel panel-default margin-top-20'>
+const FilePreview = ({ file, ticketId }: { file: ITicketFile | undefined, ticketId: string | undefined }) => (
+  <div 
+    className='panel panel-default margin-top-20 cursor-pointer'
+    onClick={async () => {
+          if (ticketId && file) {
+            const response = await downloadTicketImage({ ticketId: ticketId, step: 'REPAIR', filename: file.name });
+            const url = window.URL.createObjectURL(new Blob([response]));
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', file.name);
+            document.body.appendChild(link);
+            link.click();
+            link.parentNode?.removeChild(link);
+          }
+        }}
+  >
     <div className='panel-body'>
       {file && (
         <>

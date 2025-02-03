@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { TicketScreening } from "../../../../models/ticket";
-import { fetchTicketImages, ITicketFile } from "../../../../api/ticket";
+import { downloadTicketImage, fetchTicketImages, ITicketFile } from "../../../../api/ticket";
 import { Scheduling } from "../../../../models/dealership/schedule";
 import { DatePicker } from "@rio-cloud/rio-uikit";
 import type { Moment } from 'moment';
@@ -17,15 +17,15 @@ const ScreeningDiagnosis = ({ ticketId, screening, scheduling }: IScreeningDiagn
   const [, setState] = useState<number>(0);
 
   useEffect(() => {
-      const fetchData = async () => {
-        if (screening && ticketId) {
-          const images = await fetchTicketImages({ ticketId: ticketId, step: 'SCREENING' })
-          setFile(images[0]);
-        };
-      }
-  
-      fetchData();
-    }, [screening]);
+    const fetchData = async () => {
+      if (screening && ticketId) {
+        const images = await fetchTicketImages({ ticketId: ticketId, step: 'SCREENING' })
+        setFile(images[0]);
+      };
+    }
+
+    fetchData();
+  }, [screening]);
 
   return (
     <div>
@@ -196,16 +196,16 @@ const ScreeningDiagnosis = ({ ticketId, screening, scheduling }: IScreeningDiagn
             <div className="form-group form-group-lg w-1/3">
               <label htmlFor="dataHoraOs">Data de abertura</label>
               <DatePicker
-                  id='dataHoraOs'
-                  dateFormat='DD-MM-YYYY'
-                  timeFormat='HH:mm'
-                  // locale="pt-BR"
-                  value={screening?.serviceOrderDate}
-                  onChange={(result: Moment | string) => {
-                    screening!.serviceOrderDate = new Date(result.toString())
-                    setState((prevState) => prevState + 1);
-                  }}
-                />
+                id='dataHoraOs'
+                dateFormat='DD-MM-YYYY'
+                timeFormat='HH:mm'
+                // locale="pt-BR"
+                value={screening?.serviceOrderDate}
+                onChange={(result: Moment | string) => {
+                  screening!.serviceOrderDate = new Date(result.toString())
+                  setState((prevState) => prevState + 1);
+                }}
+              />
             </div>
           </div>
 
@@ -388,7 +388,7 @@ const ScreeningDiagnosis = ({ ticketId, screening, scheduling }: IScreeningDiagn
               <label htmlFor="relato">Inspeção visual</label>
               <div>
                 <div className="display-grid">
-                  <FilePreview file={file} />
+                  <FilePreview file={file} ticketId={ticketId} />
                 </div>
               </div>
             </div>
@@ -399,8 +399,22 @@ const ScreeningDiagnosis = ({ ticketId, screening, scheduling }: IScreeningDiagn
   );
 };
 
-const FilePreview = ({ file }: { file: ITicketFile | undefined }) => (
-  <div className='panel panel-default margin-top-20'>
+const FilePreview = ({ file, ticketId }: { file: ITicketFile | undefined, ticketId: string | undefined }) => (
+  <div
+    className='panel panel-default margin-top-20 cursor-pointer'
+    onClick={async () => {
+      if (ticketId && file) {
+        const response = await downloadTicketImage({ ticketId: ticketId, step: 'SCREENING', filename: file.name });
+        const url = window.URL.createObjectURL(new Blob([response]));
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', file.name);
+        document.body.appendChild(link);
+        link.click();
+        link.parentNode?.removeChild(link);
+      }
+    }}
+  >
     <div className='panel-body'>
       {file && (
         <>

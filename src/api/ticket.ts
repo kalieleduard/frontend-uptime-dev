@@ -242,3 +242,13 @@ export const fetchTicketImages = async ({ ticketId, step }: { ticketId: string, 
     return [];
   }
 }
+
+export const downloadTicketImage = async ({ ticketId, step, filename }: { ticketId?: string, step: string, filename?: string }): Promise<any> => {
+  if(!filename || !ticketId) return;
+  const apiService = new ApiService();
+  try {
+    return await apiService.get<any>(`/attachment/ticket/${ticketId}/${step}/${filename}/download`);
+  } catch (error) {
+    console.error("Error fetching ticket images:", error);
+  }
+}

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { TicketRelease } from "../../../../models/ticket";
-import { fetchTicketImages, ITicketFile } from "../../../../api/ticket";
+import { downloadTicketImage, fetchTicketImages, ITicketFile } from "../../../../api/ticket";
 
 interface IReleaseProps {
     ticketId?: string | undefined;
@@ -76,7 +76,7 @@ const Release = ({ ticketId, release }: IReleaseProps) => {
             <div>
                 <label>Inspeção Visual</label>
                 <div>
-                    <FilePreview file={file} />
+                    <FilePreview file={file} ticketId={ticketId} />
                 </div>
             </div>
 
@@ -101,8 +101,22 @@ const Release = ({ ticketId, release }: IReleaseProps) => {
     )
 }
 
-const FilePreview = ({ file }: { file: ITicketFile | undefined }) => (
-    <div className='panel panel-default margin-top-20'>
+const FilePreview = ({ file, ticketId }: { file: ITicketFile | undefined, ticketId: string | undefined }) => (
+    <div
+        className='panel panel-default margin-top-20 cursor-pointer'
+        onClick={async () => {
+            if (ticketId && file) {
+                const response = await downloadTicketImage({ ticketId: ticketId, step: 'RELEASE', filename: file.name });
+                const url = window.URL.createObjectURL(new Blob([response]));
+                const link = document.createElement('a');
+                link.href = url;
+                link.setAttribute('download', file.name);
+                document.body.appendChild(link);
+                link.click();
+                link.parentNode?.removeChild(link);
+            }
+        }}
+    >
         <div className='panel-body'>
             {file && (
                 <>

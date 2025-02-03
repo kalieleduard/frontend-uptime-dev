@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import DatePicker from "@rio-cloud/rio-uikit/DatePicker";
 import type { Moment } from "moment";
 import { TicketRepair } from "../../../../models/ticket";
-import { fetchTicketImages, ITicketFile, uploadTicketImage } from "../../../../api/ticket";
+import { downloadTicketImage, fetchTicketImages, ITicketFile, uploadTicketImage } from "../../../../api/ticket";
 import { FilePicker } from "@rio-cloud/rio-uikit";
 
 const accept = {
@@ -14,21 +14,22 @@ const accept = {
 interface IRepairProps {
   ticketId: string | undefined;
   repair: TicketRepair | undefined;
+  setRepair: (repair: TicketRepair) => void;
 }
 
-const Repair = ({ ticketId, repair }: IRepairProps) => {
+const Repair = ({ ticketId, repair, setRepair }: IRepairProps) => {
   const [file, setFile] = useState<ITicketFile | undefined>();
-  
-    useEffect(() => {
-      const fetchData = async () => {
-        if (repair && ticketId) {
-          const images = await fetchTicketImages({ ticketId: ticketId, step: 'REPAIR' })
-          setFile(images[0]);
-        };
-      }
-  
-      fetchData();
-    }, [repair]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      if (repair && ticketId) {
+        const images = await fetchTicketImages({ ticketId: ticketId, step: 'REPAIR' })
+        setFile(images[0]);
+      };
+    }
+
+    fetchData();
+  }, [repair]);
 
   return (
     <div>
@@ -42,11 +43,12 @@ const Repair = ({ ticketId, repair }: IRepairProps) => {
                 inputProps={{ placeholder: "--/--/----" }}
                 dateFormat="YYYY-MM-DD"
                 timeFormat={false}
+                value={repair?.repairDate}
                 onChange={(result: Moment | string) => {
                   if (typeof result === "string") {
-                    repair!.repairDate = new Date(result);
+                    setRepair({ ...repair, repairDate: new Date(result) });
                   } else {
-                    repair!.repairDate = result.toDate();
+                    setRepair({ ...repair, repairDate: result.toDate() });
                   }
                 }}
                 className="margin-bottom-0"
@@ -119,7 +121,7 @@ const Repair = ({ ticketId, repair }: IRepairProps) => {
                   className="form-control"
                   type="text"
                   value={repair?.awaitingParts}
-                  onChange={(e) => repair!.awaitingParts = e.target.value}
+                  onChange={(e) => setRepair({ ...repair, awaitingParts: e.target.value })}
                   disabled={!repair?.checkIn || !!repair?.checkOut}
                 />
               </div>
@@ -141,7 +143,11 @@ const Repair = ({ ticketId, repair }: IRepairProps) => {
                   type="text"
                   placeholder="--:--"
                   value={repair?.estimatedTime}
-                  onChange={(e) => repair!.estimatedTime = e.target.value}
+                  onChange={(e) => {
+                    const value = e.target.value.replace(/\D/g, '').slice(0, 4);
+                    const formattedValue = value.replace(/(\d{2})(\d{2})/, '$1:$2');
+                    setRepair({ ...repair, estimatedTime: formattedValue });
+                  }}
                   disabled={!repair?.checkIn || !!repair?.checkOut}
                 />
               </div>
@@ -156,7 +162,7 @@ const Repair = ({ ticketId, repair }: IRepairProps) => {
                 className="form-control"
                 type="text"
                 value={repair?.estimatedTroubleshooting}
-                onChange={(e) => repair!.estimatedTroubleshooting = e.target.value}
+                onChange={(e) => setRepair({ ...repair, estimatedTroubleshooting: e.target.value })}
                 disabled={!repair?.checkIn || !!repair?.checkOut}
               />
             </div>
@@ -170,7 +176,7 @@ const Repair = ({ ticketId, repair }: IRepairProps) => {
                 id="relato"
                 placeholder="Descritivo"
                 value={repair?.report}
-                onChange={(e) => repair!.report = e.target.value}
+                onChange={(e) => setRepair({ ...repair, report: e.target.value })}
                 disabled={!repair?.checkIn || !!repair?.checkOut}
               ></textarea>
             </div>
@@ -179,33 +185,33 @@ const Repair = ({ ticketId, repair }: IRepairProps) => {
             <div className="form-group form-group-lg w-full">
               <label htmlFor="relato">Inspeção visual</label>
               {
-                  !!!repair?.checkOut && 
-                  !file &&
-                  !(!repair?.checkIn || !!repair?.checkOut) &&
-                  <FilePicker
-                    displayMode='dropzone'
-                    className='margin-bottom-20'
-                    onPick={(acceptedFiles: FileList | null) => {
-                      const filePicked = acceptedFiles?.[0];
-                      setFile(
-                        filePicked ?
-                        { 
-                          name: filePicked.name, 
-                          updatedAt: new Date(filePicked.lastModified).toLocaleDateString('pt-BR'), 
-                          contentType: filePicked.type, 
-                          contentSize: filePicked.size 
+                !!!repair?.checkOut &&
+                !file &&
+                !(!repair?.checkIn || !!repair?.checkOut) &&
+                <FilePicker
+                  displayMode='dropzone'
+                  className='margin-bottom-20'
+                  onPick={(acceptedFiles: FileList | null) => {
+                    const filePicked = acceptedFiles?.[0];
+                    setFile(
+                      filePicked ?
+                        {
+                          name: filePicked.name,
+                          updatedAt: new Date(filePicked.lastModified).toLocaleDateString('pt-BR'),
+                          contentType: filePicked.type,
+                          contentSize: filePicked.size
                         }
                         : undefined
-                      );
-                      if(acceptedFiles?.[0] && ticketId) uploadTicketImage({ ticketId: ticketId, imageFile: acceptedFiles[0], step: 'REPAIR' });
-                    }}
-                    multiple={false}
-                    accept={accept}
-                  >
-                    {dropArea}
-                  </FilePicker>
-                }
-                <FilePreview file={file} />
+                    );
+                    if (acceptedFiles?.[0] && ticketId) uploadTicketImage({ ticketId: ticketId, imageFile: acceptedFiles[0], step: 'REPAIR' });
+                  }}
+                  multiple={false}
+                  accept={accept}
+                >
+                  {dropArea}
+                </FilePicker>
+              }
+              <FilePreview file={file} ticketId={ticketId} />
             </div>
           </div>
         </div>
@@ -228,8 +234,22 @@ const dropArea = ({ isDragActive }: { isDragActive: boolean }) => (
   </div>
 );
 
-const FilePreview = ({ file }: { file: ITicketFile | undefined }) => (
-  <div className='panel panel-default margin-top-20'>
+const FilePreview = ({ file, ticketId }: { file: ITicketFile | undefined, ticketId: string | undefined }) => (
+  <div
+    className='panel panel-default margin-top-20 cursor-pointer'
+    onClick={async () => {
+      if (ticketId && file) {
+        const response = await downloadTicketImage({ ticketId: ticketId, step: 'REPAIR', filename: file.name });
+        const url = window.URL.createObjectURL(new Blob([response]));
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', file.name);
+        document.body.appendChild(link);
+        link.click();
+        link.parentNode?.removeChild(link);
+      }
+    }}
+  >
     <div className='panel-body'>
       {file && (
         <>
