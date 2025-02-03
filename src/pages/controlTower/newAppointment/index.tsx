@@ -86,6 +86,7 @@ export const NewAppointments = () => {
                       assets={assets}
                       drivers={drivers}
                       form={appointmentForm?.assetsAndDrivers}
+                      setForm={(form: IAssetAndDriverForm) => setAppointmentForm({ ...appointmentForm, assetsAndDrivers: form })}
                     />
                   }
 
@@ -109,6 +110,7 @@ export const NewAppointments = () => {
                       dealership={appointmentForm?.dealership}
                       setStep={setStep}
                       form={appointmentForm?.dateAndConsultant}
+                      setForm={(form: IDateAndConsultantForm) => setAppointmentForm({ ...appointmentForm, dateAndConsultant: form })}
                       isReschedule={!!appointmentId}
                     />
                   )}

@@ -13,11 +13,12 @@ export interface IDateAndConsultantForm {
 export interface IDateAndConsultantFormProps {
     dealership?: Dealership;
     setStep: (step: number) => void;
-    form?: IDateAndConsultantForm;
     isReschedule?: boolean;
+    form?: IDateAndConsultantForm;
+    setForm: (form: IDateAndConsultantForm) => void;
 }
 
-const DateAndConsultantForm = ({dealership, setStep, form, isReschedule}: IDateAndConsultantFormProps) => {
+const DateAndConsultantForm = ({dealership, setStep, form, isReschedule, setForm}: IDateAndConsultantFormProps) => {
     const [consultantloading, setConsultantLoading] = useState<boolean>(false);
     const [consultants, setConsultants] = useState<DealershipConsultant[]>([]);
     const [date, setDate] = useState<Date | undefined>();
@@ -123,9 +124,7 @@ const DateAndConsultantForm = ({dealership, setStep, form, isReschedule}: IDateA
                                         }`}
                                     onClick={async () => {
                                         setConsultantLoading(true);
-                                        if(!form) return setConsultantLoading(false);
-                                        form.consultant = undefined;
-                                        form.scheduleDate = undefined;
+                                        setForm({ ...form, scheduleDate: undefined, consultant: undefined });
                                         setDate(weekDay.date);
                                         const consultants = await fetchConsultants(weekDay.date, dealership?.id ?? '');
                                         setConsultants([
@@ -199,8 +198,11 @@ const DateAndConsultantForm = ({dealership, setStep, form, isReschedule}: IDateA
                                                             disabled={!date || consultant.scheduleDates?.includes(new Date(date.setHours(hour + 7, 0, 0, 0)))}
                                                             onChange={() => {
                                                                 if(date && form){
-                                                                    form.consultant = consultant.id ? consultant : undefined;
-                                                                    form.scheduleDate = new Date(date.getFullYear(), date.getMonth(), date.getDate(), hour + 7, 0, 0, 0);
+                                                                    setForm({ 
+                                                                        ...form, 
+                                                                        consultant: consultant.id ? consultant : undefined, 
+                                                                        scheduleDate: new Date(date.getFullYear(), date.getMonth(), date.getDate(), hour + 7, 0, 0, 0) 
+                                                                    });
                                                                 }
                                                             }}
                                                         />

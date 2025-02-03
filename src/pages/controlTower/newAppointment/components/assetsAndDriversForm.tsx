@@ -30,7 +30,7 @@ interface IAssetsAndDriversProps {
   assets: Asset[];
   drivers: Driver[];
   form?: IAssetAndDriverForm;
-  // setAppointmentForm: (form: IAssetAndDriverForm) => void;
+  setForm: (form: IAssetAndDriverForm) => void;
 }
 
 const AssetsAndDriversForm = ({
@@ -38,12 +38,12 @@ const AssetsAndDriversForm = ({
   assets,
   drivers,
   form,
-}: // setAppointmentForm,
+  setForm,
+}:
   IAssetsAndDriversProps) => {
   const userProfile = useSelector(getUserProfile);
 
   const [showComments, setShowComments] = useState(false);
-  const [, setState] = useState<number>(0);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -62,13 +62,12 @@ const AssetsAndDriversForm = ({
   };
 
   const chooseCheckup = async (asset: Asset | undefined) => {
-    if (!asset?.nextCheckup?.checkup) return setState(new Date().getTime());
     const checkup = await fetchCheckup(asset?.nextCheckup?.checkup.id ?? "");
-    if (form) {
-      form.checkup = checkup;
-      form.asset = asset;
-    }
-    return setState(new Date().getTime());
+    setForm({
+      ...form,
+      checkup,
+      asset,
+    });
   };
 
   const chooseCheckupByMetric = async (odometer: number, hourmeter: number) => {
@@ -76,23 +75,26 @@ const AssetsAndDriversForm = ({
       odometer,
       hourmeter
     );
-    if (!checkup || !form) return;
-    form.checkup = checkup;
-    return setState(new Date().getTime());
+    setForm({
+      ...form,
+      checkup,
+    });
   }
 
   const chooseDriver = (driverId: string, drivers: Driver[]) => {
     const driver = drivers.find((driver) => driver.id === driverId);
     if (form) {
-      form.driver = {
-        id: driver?.id ?? form.driver?.id ?? "",
-        name: driver?.name ?? form.driver?.name ?? "",
-        license: driver?.license ?? form.driver?.license ?? "",
-        email: driver?.email ?? form.driver?.email ?? "",
-        phone: driver?.phone ?? form.driver?.phone ?? "",
-      };
+      setForm({
+        ...form,
+        driver: {
+          id: driver?.id ?? "",
+          name: driver?.name ?? "",
+          license: driver?.license ?? "",
+          email: driver?.email ?? "",
+          phone: driver?.phone ?? "",
+        },
+      });
     }
-    return setState(new Date().getTime());
   };
 
   const formIsValid = (): boolean => {
@@ -230,13 +232,13 @@ const AssetsAndDriversForm = ({
                   type="number"
                   value={form?.asset?.hourmeter}
                   onChange={(e) => {
-                    if (!form) return;
-                    form.asset = form?.asset
-                      ? {
-                        ...form?.asset,
+                    setForm({
+                      ...form,
+                      asset: form?.asset ? {
+                        ...form.asset,
                         hourmeter: Number(e.target.value),
-                      }
-                      : undefined;
+                      }: undefined,
+                    });
                   }}
                   onBlur={(e) => chooseCheckupByMetric(form?.asset?.odometer ?? 0, Number(e.target.value))}
                 />
@@ -252,13 +254,13 @@ const AssetsAndDriversForm = ({
                   type="text"
                   value={form?.asset?.odometer}
                   onChange={(e) => {
-                    if (!form) return;
-                    form.asset = form?.asset
-                      ? {
-                        ...form?.asset,
+                    setForm({
+                      ...form,
+                      asset: form?.asset ? {
+                        ...form.asset,
                         odometer: Number(e.target.value),
-                      }
-                      : undefined;
+                      }: undefined,
+                    });
                   }}
                   onBlur={(e) => chooseCheckupByMetric(Number(e.target.value), form?.asset?.hourmeter ?? 0)}
                 />
@@ -276,9 +278,11 @@ const AssetsAndDriversForm = ({
                   const driver = drivers.find(
                     (driver) => driver.id === driverId
                   );
-                  if (!form) return;
-                  form.scheduleByDriver = !form.scheduleByDriver;
-                  form.driver = !form.scheduleByDriver ? driver : form.driver;
+                  setForm({
+                    ...form,
+                    scheduleByDriver: !form?.scheduleByDriver,
+                    driver: !form?.scheduleByDriver ? driver : form.driver,
+                  });
                 }}
               >
                 Eu sou o motorista
@@ -313,16 +317,13 @@ const AssetsAndDriversForm = ({
                     maxLength={9}
                     value={form?.driver?.license ?? ""}
                     onChange={(e) => {
-                      if (!form) return;
-                      form.driver = {
-                        ...form.driver,
-                        license: e.target.value, // Permite edição manual
-                        id: form.driver?.id ?? "", // Ensure id is defined
-                        name: form.driver?.name ?? "", // Ensure name is defined
-                        email: form.driver?.email ?? "", // Ensure email is defined
-                        phone: form.driver?.phone ?? "", // Ensure phone is defined
-                      };
-                      setState(new Date().getTime()); // Atualiza o estado para refletir a mudança
+                      setForm({
+                        ...form,
+                        driver: form?.driver ? {
+                          ...form.driver,
+                          license: e.target.value,
+                        }: undefined,
+                      });
                     }}
                   />
                 </div>
@@ -343,13 +344,13 @@ const AssetsAndDriversForm = ({
                     placeholder="E-mail do motorista"
                     value={form?.driver?.email}
                     onChange={(e) => {
-                      if (!form) return;
-                      form.driver = form?.driver
-                        ? {
-                          ...form?.driver,
+                      setForm({
+                        ...form,
+                        driver: form?.driver ? {
+                          ...form.driver,
                           email: e.target.value,
-                        }
-                        : undefined;
+                        }: undefined,
+                      });
                     }}
                     disabled={form?.scheduleByDriver}
                   />
@@ -371,13 +372,13 @@ const AssetsAndDriversForm = ({
                     placeholder="Telefone do motorista"
                     value={form?.driver?.phone}
                     onChange={(e) => {
-                      if (!form) return;
-                      form.driver = form?.driver
-                        ? {
-                          ...form?.driver,
+                      setForm({
+                        ...form,
+                        driver: form?.driver ? {
+                          ...form.driver,
                           phone: e.target.value,
-                        }
-                        : undefined;
+                        }: undefined,
+                      });
                     }}
                     disabled={form?.scheduleByDriver}
                   />
@@ -405,16 +406,16 @@ const AssetsAndDriversForm = ({
                 <div className="avalilable-revisions border rounded">
                   <Checkbox
                     onChange={() => {
-                      if (!form) return;
-                      form.schedulingTypes = form?.schedulingTypes?.includes(
-                        option.id
-                      )
-                        ? form?.schedulingTypes.filter(
-                          (type) => type !== option.id
+                      setForm({
+                        ...form,
+                        schedulingTypes: form?.schedulingTypes?.includes(
+                          option.id
                         )
-                        : [...(form?.schedulingTypes ?? []), option.id];
-
-                      setState(new Date().getTime());
+                          ? form?.schedulingTypes.filter(
+                            (type) => type !== option.id
+                          )
+                          : [...(form?.schedulingTypes ?? []), option.id],
+                      });
                     }}
                     checked={form?.schedulingTypes?.includes(option.id)}
                     custom
@@ -487,11 +488,12 @@ const AssetsAndDriversForm = ({
                 }))}
                 className="select-icon"
                 onChange={(response: any) => {
-                  if (!form) return;
-                  form.aditionalServices = aditionalServices.filter((service) =>
-                    response.includes(service.id)
-                  );
-                  setState(new Date().getTime());
+                  setForm({
+                    ...form,
+                    aditionalServices: aditionalServices.filter((service) =>
+                      response.includes(service.id)
+                    ),
+                  });
                 }}
                 value={form?.aditionalServices?.map((service) => service.id)}
                 noItemMessage="Nenhum serviço adicional encontrado para essa revisão"
@@ -510,9 +512,10 @@ const AssetsAndDriversForm = ({
                 <Switch
                   onChange={() => {
                     setShowComments(!showComments);
-                    if (!form) return;
-                    form.comments = null;
-                    setState(new Date().getTime());
+                    setForm({
+                      ...form,
+                      comments: null,
+                    });
                   }}
                   checked={showComments || !!form?.comments}
                   labelPosition="right"
@@ -530,8 +533,10 @@ const AssetsAndDriversForm = ({
                     placeholder="Comentário..."
                     value={form?.comments ?? undefined}
                     onChange={(e) => {
-                      if (!form) return;
-                      form.comments = e.target.value;
+                      setForm({
+                        ...form,
+                        comments: e.target.value,
+                      });
                     }}
                   />
                 </div>
@@ -579,8 +584,10 @@ const AssetsAndDriversForm = ({
                   placeholder="Detalhe o que está acontecendo com o veículo..."
                   value={form?.obs}
                   onChange={(e) => {
-                    if (!form) return;
-                    form.obs = e.target.value;
+                    setForm({
+                      ...form,
+                      obs: e.target.value,
+                    });
                   }}
                 ></textarea>
               </div>
