@@ -11,7 +11,7 @@ import {
   CheckupAdicionalService,
   CheckupService,
 } from "../../../../models/fleetManager/checkup";
-import { fetchCheckup } from "../../../../api/fleetManager/fetchCheckup";
+import { fetchCheckup, fetchCheckupByMetric } from "../../../../api/fleetManager/fetchCheckup";
 import { getUserProfile } from "../../../../configuration/login/loginSlice";
 
 export interface IAssetAndDriverForm {
@@ -65,6 +65,15 @@ const AssetsAndDriversForm = ({
     const checkup = await fetchCheckup(asset?.nextCheckup?.checkup.id ?? "");
     setAppointmentForm({ ...form, checkup, asset });
   };
+
+  const chooseCheckupByMetric = async (odometer: number, hourmeter: number) => {
+    const checkup = await fetchCheckupByMetric(
+      odometer,
+      hourmeter
+    );
+    if(!checkup) return;
+    setAppointmentForm({ ...form, checkup });
+  }
 
   const chooseDriver = (driverId: string, drivers: Driver[]) => {
     const driver = drivers.find((driver) => driver.id === driverId);
@@ -205,17 +214,16 @@ const AssetsAndDriversForm = ({
                   className="form-control no-controls"
                   type="number"
                   value={form?.asset?.hourmeter}
-                  onChange={(e) =>
-                    setAppointmentForm({
-                      ...form,
-                      asset: form?.asset
-                        ? {
-                            ...form?.asset,
-                            hourmeter: Number(e.target.value),
-                          }
-                        : undefined,
-                    })
-                  }
+                  onChange={(e) => setAppointmentForm({
+                    ...form,
+                    asset: form?.asset
+                      ? {
+                          ...form?.asset,
+                          hourmeter: Number(e.target.value),
+                        }
+                      : undefined,
+                  })}
+                  onBlur={(e) => chooseCheckupByMetric(form?.asset?.odometer ?? 0, Number(e.target.value))}
                 />
               </div>
             </div>
@@ -228,17 +236,16 @@ const AssetsAndDriversForm = ({
                   className="form-control"
                   type="text"
                   value={form?.asset?.odometer}
-                  onChange={(e) =>
-                    setAppointmentForm({
-                      ...form,
-                      asset: form?.asset
-                        ? {
-                            ...form?.asset,
-                            odometer: Number(e.target.value),
-                          }
-                        : undefined,
-                    })
-                  }
+                  onChange={(e) => setAppointmentForm({
+                    ...form,
+                    asset: form?.asset
+                      ? {
+                          ...form?.asset,
+                          odometer: Number(e.target.value),
+                        }
+                      : undefined,
+                  })}
+                  onBlur={(e) => chooseCheckupByMetric(Number(e.target.value), form?.asset?.hourmeter ?? 0)}
                 />
               </div>
             </div>
@@ -385,32 +392,35 @@ const AssetsAndDriversForm = ({
               {[
                 { id: "preventive", label: "Preventiva" },
                 { id: "workshopActions", label: "Campanhas de Campo" },
-              ].map((option) => (
-                <div className="avalilable-revisions border rounded">
-                  <Checkbox
-                    onChange={() =>
-                      setAppointmentForm({
-                        ...form,
-                        schedulingTypes: form?.schedulingTypes?.includes(
-                          option.id
-                        )
-                          ? form?.schedulingTypes.filter(
-                              (type) => type !== option.id
-                            )
-                          : [...(form?.schedulingTypes ?? []), option.id],
-                      })
-                    }
-                    checked={form?.schedulingTypes?.includes(option.id)}
-                    custom
-                    className="padding-y-5 padding-x-10"
-                  >
-                    <div className="checkbox-text-wrapper display-flex gap-10">
-                      <div className="checkbox-text" />
-                      <div className="flex-1-1">{option.label}</div>
-                    </div>
-                  </Checkbox>
-                </div>
-              ))}
+              ]
+                .filter((option) => option.id === "workshopActions" || form?.checkup)
+                .map((option) => (
+                  <div className="avalilable-revisions border rounded">
+                    <Checkbox
+                      onChange={() =>
+                        setAppointmentForm({
+                          ...form,
+                          schedulingTypes: form?.schedulingTypes?.includes(
+                            option.id
+                          )
+                            ? form?.schedulingTypes.filter(
+                                (type) => type !== option.id
+                              )
+                            : [...(form?.schedulingTypes ?? []), option.id],
+                        })
+                      }
+                      checked={form?.schedulingTypes?.includes(option.id)}
+                      custom
+                      className="padding-y-5 padding-x-10"
+                    >
+                      <div className="checkbox-text-wrapper display-flex gap-10">
+                        <div className="checkbox-text" />
+                        <div className="flex-1-1">{option.label}</div>
+                      </div>
+                    </Checkbox>
+                  </div>
+                ))
+              }
             </div>
           </div>
 

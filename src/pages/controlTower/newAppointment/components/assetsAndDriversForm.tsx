@@ -11,7 +11,7 @@ import {
   CheckupAdicionalService,
   CheckupService,
 } from "../../../../models/controlTower/checkup";
-import { fetchCheckup } from "../../../../api/controlTower/fetchCheckup";
+import { fetchCheckup, fetchCheckupByMetric } from "../../../../api/controlTower/fetchCheckup";
 import { getUserProfile } from "../../../../configuration/login/loginSlice";
 
 export interface IAssetAndDriverForm {
@@ -39,7 +39,7 @@ const AssetsAndDriversForm = ({
   drivers,
   form,
 }: // setAppointmentForm,
-IAssetsAndDriversProps) => {
+  IAssetsAndDriversProps) => {
   const userProfile = useSelector(getUserProfile);
 
   const [showComments, setShowComments] = useState(false);
@@ -70,6 +70,16 @@ IAssetsAndDriversProps) => {
     }
     return setState(new Date().getTime());
   };
+
+  const chooseCheckupByMetric = async (odometer: number, hourmeter: number) => {
+    const checkup = await fetchCheckupByMetric(
+      odometer,
+      hourmeter
+    );
+    if (!checkup || !form) return;
+    form.checkup = checkup;
+    return setState(new Date().getTime());
+  }
 
   const chooseDriver = (driverId: string, drivers: Driver[]) => {
     const driver = drivers.find((driver) => driver.id === driverId);
@@ -223,11 +233,12 @@ IAssetsAndDriversProps) => {
                     if (!form) return;
                     form.asset = form?.asset
                       ? {
-                          ...form?.asset,
-                          hourmeter: Number(e.target.value),
-                        }
+                        ...form?.asset,
+                        hourmeter: Number(e.target.value),
+                      }
                       : undefined;
                   }}
+                  onBlur={(e) => chooseCheckupByMetric(form?.asset?.odometer ?? 0, Number(e.target.value))}
                 />
               </div>
             </div>
@@ -244,11 +255,12 @@ IAssetsAndDriversProps) => {
                     if (!form) return;
                     form.asset = form?.asset
                       ? {
-                          ...form?.asset,
-                          odometer: Number(e.target.value),
-                        }
+                        ...form?.asset,
+                        odometer: Number(e.target.value),
+                      }
                       : undefined;
                   }}
+                  onBlur={(e) => chooseCheckupByMetric(Number(e.target.value), form?.asset?.hourmeter ?? 0)}
                 />
               </div>
             </div>
@@ -334,9 +346,9 @@ IAssetsAndDriversProps) => {
                       if (!form) return;
                       form.driver = form?.driver
                         ? {
-                            ...form?.driver,
-                            email: e.target.value,
-                          }
+                          ...form?.driver,
+                          email: e.target.value,
+                        }
                         : undefined;
                     }}
                     disabled={form?.scheduleByDriver}
@@ -362,9 +374,9 @@ IAssetsAndDriversProps) => {
                       if (!form) return;
                       form.driver = form?.driver
                         ? {
-                            ...form?.driver,
-                            phone: e.target.value,
-                          }
+                          ...form?.driver,
+                          phone: e.target.value,
+                        }
                         : undefined;
                     }}
                     disabled={form?.scheduleByDriver}
@@ -398,8 +410,8 @@ IAssetsAndDriversProps) => {
                         option.id
                       )
                         ? form?.schedulingTypes.filter(
-                            (type) => type !== option.id
-                          )
+                          (type) => type !== option.id
+                        )
                         : [...(form?.schedulingTypes ?? []), option.id];
 
                       setState(new Date().getTime());
