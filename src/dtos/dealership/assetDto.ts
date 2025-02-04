@@ -1,4 +1,6 @@
 import { Asset } from "../../models/dealership/asset";
+import { AssetPlanDto } from "./assetPlanDto";
+import { ScheduleCheckupDto } from "./scheduleCheckupDto";
 
 export const assetDto = (data: any): Asset => {
     return {
@@ -12,8 +14,9 @@ export const assetDto = (data: any): Asset => {
         hourmeter: data.hourMeter,
         tags: data.tags,
         model: data.vehicleModel,
-        plans: data.plans,
-        madeCheckups: [],
+        plans: data.vehiclePlan.map(AssetPlanDto),
+        madeCheckups: data.madeCheckups.map(ScheduleCheckupDto),
+        madeOilChangeCheckups: data.madeOilCheckups.map(ScheduleCheckupDto),
         nextCheckups: [data.checkup],
         nextCheckup: {
             id: data.checkup.checkupType.id,
@@ -40,6 +43,15 @@ export const assetDto = (data: any): Asset => {
             status: data.schedule.state,
             isSigned: false,
         },
+        nextOilChangeCheckups: data.nextOilCheckups.map(ScheduleCheckupDto),
+        lastCheckup: data.lastVehicleCheckup
+            ? ScheduleCheckupDto(data.lastVehicleCheckup)
+            : undefined,
         year: data.vehicleYear,
+        groups: data.groups,
+        warrantyStatus: data.warrantyStatus,
+        status: data.status,
+        geoLocation: data.geoLocation,
+        campaigns: data.campaigns,
     };
 }
