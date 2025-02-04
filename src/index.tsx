@@ -1,6 +1,6 @@
 import { createRoot } from "react-dom/client";
 import { Provider } from "react-redux";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { IntlProvider } from "react-intl";
 
 import { config } from "./config";
@@ -11,8 +11,8 @@ import { ErrorBoundary } from "./components/ErrorBoundary";
 import { useDisplayMessages, useLocale } from "./configuration/lang/langSlice";
 import { DEFAULT_LOCALE } from "./configuration/lang/lang";
 import ErrorFallback from "./components/ErrorFallback";
-import PreventiveMaintenance from "./pages/fleetManager/preventiveMaintenance";
 
+import { Main } from "./pages";
 import DealershipRoutes from "./pages/dealership/routes";
 import FleetManagerRoutes from "./pages/fleetManager/routes";
 import ControlTowerRoutes from "./pages/controlTower/routes";
@@ -37,7 +37,7 @@ const App = () => {
       <ErrorBoundary fallback={<ErrorFallback />}>
         <BrowserRouter>
           <Routes>
-            <Route path="/" index element={<PreventiveMaintenance />} />
+            <Route path="/" index element={<Main />} />
             <Route path="/fleet-manager/*" index element={<FleetManagerRoutes />} />
             <Route path="/dealership/*" index element={<DealershipRoutes />} />
             <Route path="/control-tower/*" index element={<ControlTowerRoutes />} />

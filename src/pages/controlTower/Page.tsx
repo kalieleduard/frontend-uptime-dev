@@ -1,4 +1,4 @@
-import { ReactNode, useRef, useState } from "react";
+import { ReactNode, useEffect, useRef, useState } from "react";
 import ApplicationLayout from "@rio-cloud/rio-uikit/ApplicationLayout";
 import ApplicationLayoutBodyNavigation from "@rio-cloud/rio-uikit/ApplicationLayoutBodyNavigation";
 import SubNavigation from "@rio-cloud/rio-uikit/SubNavigation";
@@ -6,12 +6,19 @@ import { NavLink } from "react-router-dom";
 import { AppContext } from "../../layout/AppContext";
 import AppHeader from "../../features/header/AppHeader";
 import LeftSidebar from "./LeftSidebar";
+import { UserRoleEnum } from "../../enums/role";
+import { checkRole } from "../../services/roleService";
 
 interface ISubnavitationHeaderProps {
   children: ReactNode;
 }
 
 const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
+
+  useEffect(() => {
+    checkRole(UserRoleEnum.TOWER);
+  }, []);
+
   const navItems = [
     { key: "control-tower/maintenance-control", value: "Monitoramento" },
     // { key: "dealership/maintenance-control", value: "Controle de manutenções" },

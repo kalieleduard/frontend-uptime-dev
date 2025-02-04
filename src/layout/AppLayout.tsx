@@ -1,4 +1,4 @@
-import { ReactNode, useRef, useState } from "react";
+import { ReactNode, useEffect, useRef, useState } from "react";
 import ApplicationLayout from "@rio-cloud/rio-uikit/ApplicationLayout";
 import AppHeader from "../features/header/AppHeader";
 import { AppContext } from "./AppContext";
@@ -7,12 +7,19 @@ import SubnavigationHeader from "../features/header/SubnavigationHeader";
 import "./App.css";
 import LeftSidebar from "../features/header/LeftSidebar";
 import React from "react";
+import { checkRole } from "../services/roleService";
+import { UserRoleEnum } from "../enums/role";
 
 interface IHeaderProps {
   children: ReactNode;
 }
 
 const AppLayout = ({ children }: IHeaderProps) => {
+
+  useEffect(() => {
+    checkRole(UserRoleEnum.MANAGER);
+  }, []);
+
   const sidebarRef = useRef<HTMLDivElement>(null);
   const [assetIds, setAssetIds] = useState<string[]>([]);
   const [groupIds, setGroupIds] = useState<string[]>([]);
