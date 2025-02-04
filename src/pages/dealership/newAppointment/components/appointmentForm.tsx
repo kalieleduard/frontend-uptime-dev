@@ -166,10 +166,6 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
     const formIsValid = (): boolean => {
         return !!(
             form?.assetsAndDrivers?.asset &&
-            form?.assetsAndDrivers?.driver &&
-            form?.assetsAndDrivers?.driver?.email &&
-            form?.assetsAndDrivers?.driver?.license &&
-            form?.assetsAndDrivers?.driver?.phone &&
             form?.assetsAndDrivers?.checkup &&
             form?.dateAndConsultant?.scheduleDate
         );
@@ -258,29 +254,7 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
                                 </div>
 
                                 <div className="flex justify-between w-full gap-6">
-                                    <div className="form-group form-group-lg w-1/2">
-                                        <label htmlFor="placa">Horímetro</label>
-                                        <input
-                                            id="placa"
-                                            className="form-control"
-                                            type="text"
-                                            placeholder="Horímetro"
-                                            value={form?.assetsAndDrivers?.asset?.hourmeter}
-                                            onChange={(e) => setForm({
-                                                ...form,
-                                                assetsAndDrivers: {
-                                                    ...form?.assetsAndDrivers,
-                                                    asset: form?.assetsAndDrivers?.asset ? {
-                                                        ...form?.assetsAndDrivers?.asset,
-                                                        hourmeter: Number(e.target.value),
-                                                    } : undefined,
-                                                }
-                                            })}
-                                            onBlur={(e) => chooseCheckupByMetric(form?.assetsAndDrivers?.asset?.odometer ?? 0, Number(e.target.value))}
-                                        />
-                                    </div>
-
-                                    <div className="form-group form-group-lg w-1/2">
+                                    <div className="form-group form-group-lg w-1/3">
                                         <label htmlFor="placa">Odômetro</label>
                                         <div className="input-group">
                                             <input
@@ -303,30 +277,31 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
                                             />
                                         </div>
                                     </div>
-                                </div>
 
-                                <div className="flex justify-between w-full gap-6 mt-5">
-                                    <div className="form-group form-group-lg w-1/2">
-                                        <label htmlFor="motorista">Nome do motorista</label>
-                                        <Select
-                                            placeholder="Buscar ou inserir nome"
-                                            options={drivers.map((driver: Driver) => ({
-                                                id: driver.id,
-                                                label: driver.name,
-                                            }))}
-                                            value={form?.assetsAndDrivers?.driver ? [form?.assetsAndDrivers?.driver.id] : []}
-                                            useFilter
-                                            noItemMessage="Nenhum motorista encontrado"
-                                            onChange={(e) => chooseDriver(e?.id ?? "", drivers)}
-                                            inputAddon="rioglyph rioglyph-search"
+                                    <div className="form-group form-group-lg w-1/3">
+                                        <label htmlFor="placa">Horímetro</label>
+                                        <input
+                                            id="placa"
+                                            className="form-control"
+                                            type="text"
+                                            placeholder="Horímetro"
+                                            value={form?.assetsAndDrivers?.asset?.hourmeter}
+                                            onChange={(e) => setForm({
+                                                ...form,
+                                                assetsAndDrivers: {
+                                                    ...form?.assetsAndDrivers,
+                                                    asset: form?.assetsAndDrivers?.asset ? {
+                                                        ...form?.assetsAndDrivers?.asset,
+                                                        hourmeter: Number(e.target.value),
+                                                    } : undefined,
+                                                }
+                                            })}
+                                            onBlur={(e) => chooseCheckupByMetric(form?.assetsAndDrivers?.asset?.odometer ?? 0, Number(e.target.value))}
                                         />
                                     </div>
-
-                                    <div className="form-group form-group-lg w-1/2">
-                                        <label htmlFor="cnh">
-                                            CNH do motorista
-                                            <span className="asterisk-color">*</span>
-                                        </label>
+                                
+                                    <div className="form-group form-group-lg w-1/3">
+                                        <label htmlFor="cnh">CNH do motorista</label>
                                         <div className="input-group">
                                             <input
                                                 id="cnh"
@@ -342,66 +317,6 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
                                                         driver: form?.assetsAndDrivers?.driver ? {
                                                             ...form?.assetsAndDrivers?.driver,
                                                             license: e.target.value,
-                                                        } : undefined,
-                                                    }
-                                                })}
-                                            />
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="flex justify-between w-full gap-6">
-                                    <div className="form-group form-group-lg w-1/2">
-                                        <label htmlFor="emailMotorista">
-                                            E-mail do motorista
-                                            <span className="asterisk-color">*</span>
-                                        </label>
-                                        <div className="input-group">
-                                            <span className="input-group-addon">
-                                                <span className="rioglyph rioglyph-envelope text-color-black"></span>
-                                            </span>
-                                            <input
-                                                id="emailMotorista"
-                                                className="form-control"
-                                                type="text"
-                                                placeholder="Inserir email"
-                                                value={form?.assetsAndDrivers?.driver?.email}
-                                                onChange={(e) => setForm({
-                                                    ...form,
-                                                    assetsAndDrivers: {
-                                                        ...form?.assetsAndDrivers,
-                                                        driver: form?.assetsAndDrivers?.driver ? {
-                                                            ...form?.assetsAndDrivers?.driver,
-                                                            email: e.target.value,
-                                                        } : undefined,
-                                                    }
-                                                })}
-                                            />
-                                        </div>
-                                    </div>
-
-                                    <div className="form-group form-group-lg w-1/2">
-                                        <label htmlFor="telefoneMotorista">
-                                            Telefone do motorista
-                                            <span className="asterisk-color">*</span>
-                                        </label>
-                                        <div className="input-group">
-                                            <span className="input-group-addon">
-                                                <span className="rioglyph rioglyph-earphone text-color-black"></span>
-                                            </span>
-                                            <input
-                                                id="telefoneMotorista"
-                                                className="form-control"
-                                                type="text"
-                                                placeholder="Inserir telefone"
-                                                value={form?.assetsAndDrivers?.driver?.phone}
-                                                onChange={(e) => setForm({
-                                                    ...form,
-                                                    assetsAndDrivers: {
-                                                        ...form?.assetsAndDrivers,
-                                                        driver: form?.assetsAndDrivers?.driver ? {
-                                                            ...form?.assetsAndDrivers?.driver,
-                                                            phone: e.target.value,
                                                         } : undefined,
                                                     }
                                                 })}

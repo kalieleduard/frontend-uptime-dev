@@ -25,7 +25,7 @@ const NewAppointment = () => {
 
 	const [appointment, setAppointment] = useState<IAppointmentForm | undefined>({
 		assetsAndDrivers: {
-			driver: { id: "", name: "-", license: "", phone: "", email: "" }
+			driver: { id: "-", name: "-", license: "", phone: "-", email: "-" }
 		},
 		dealership: { id: "", name: "", address: "", geoLocation: { lat: 0, lng: 0 } },
 		dateAndConsultant: {},
