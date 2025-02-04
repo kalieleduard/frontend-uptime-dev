@@ -16,9 +16,9 @@ export const dealershipMockData = [
         ]
     },
     {
-        id: '4763',
-        name: 'Transrio',
-        address: 'Rodovia Presidente Dutra, 1450, Pavuna, Rio De Janeiro - RJ',
+        id: '182739',
+        name: 'Concessionaria VWCO',
+        address: 'Av. Dr. Luis Rocha Miranda 341, Jabaquara, São Paulo - SP',
         consultants: [
             '38193adf-ab52-441d-a240-c2275f500d30'// Tiano
         ]
