@@ -1,16 +1,16 @@
 import { useState } from "react";
 import { BigNumberFilterEnum } from "../../../../enums/controlTower/bigNumberFilter";
-import { Asset } from "../../../../models/dealership/asset";
+import { BigTableAsset } from "../../../../models/dealership/asset";
 
 export interface IBigNumberProps {
-    assets: Asset[];
-    setFilteredAssets: (assets: Asset[]) => void;
+    assets: BigTableAsset[];
+    setFilteredAssets: (assets: BigTableAsset[]) => void;
 }
 
 export const BigNumbers = ({ assets, setFilteredAssets }: IBigNumberProps) => {
     const [bigNumberFilter, setBigNumberFilter] = useState<BigNumberFilterEnum | undefined>();
 
-    const checkupScheduleInfo = (asset: Asset) => asset.nextCheckups[0];
+    const checkupScheduleInfo = (asset: BigTableAsset) => asset.nextCheckups[0];
 
     return (
         <div className="overflow-x-auto padding-20 w-full">

@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { Asset } from "../../../../models/dealership/asset"
+import { BigTableAsset } from "../../../../models/dealership/asset"
 
 import ToScheduleDialog from "../dialogs/toScheduleDialog";
 
 interface IToScheduleProps {
-    asset: Asset;
+    asset: BigTableAsset;
 }
 const ToSchedule = ({asset}: IToScheduleProps) => {
     
@@ -18,7 +18,7 @@ const ToSchedule = ({asset}: IToScheduleProps) => {
             <button 
                 type="button" 
                 onClick={() => {
-                    if(asset?.volksTotalPlan) navigate(`/control-tower/new-appointment?asset=${asset.id}`)
+                    if(asset?.volksTotalPlan) navigate(`/dealership/new-appointment?asset=${asset.id}`)
                     else setShowScheduleModal(true)
                 }}
             >

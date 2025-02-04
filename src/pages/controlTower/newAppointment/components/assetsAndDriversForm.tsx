@@ -105,7 +105,6 @@ const AssetsAndDriversForm = ({
       form?.driver &&
       form?.driver.email &&
       form?.driver.license &&
-      form?.driver.name &&
       form?.driver.phone &&
       form?.checkup &&
       form?.schedulingTypes &&
@@ -290,7 +289,7 @@ const AssetsAndDriversForm = ({
             )}
             <div className="flex justify-between w-full gap-6 mt-5">
               <div className="form-group form-group-lg w-1/2">
-                <label htmlFor="motorista">Nome do motorista*</label>
+                <label htmlFor="motorista">Nome do motorista</label>
                 <Select
                   placeholder="Informe o nome do motorista"
                   options={drivers.map((driver: Driver) => ({

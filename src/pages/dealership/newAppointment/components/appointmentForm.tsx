@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Multiselect, Select } from "@rio-cloud/rio-uikit";
+import { useSearchParams } from "react-router-dom";
+import { Select } from "@rio-cloud/rio-uikit";
 import Page from "../../Page";
 import Dialog from "@rio-cloud/rio-uikit/Dialog";
 import {
@@ -10,27 +11,52 @@ import {
 } from "../../../../utils/dateUtils";
 import { IAppointmentForm } from "../../../fleetManager/newAppointment";
 
-import { Asset } from "../../../../models/fleetManager/asset";
-import { Driver } from "../../../../models/fleetManager/driver";
-import { fetchCheckup } from "../../../../api/fleetManager/fetchCheckup";
+import { BigTableAsset } from "../../../../models/dealership/asset";
+import { Driver } from "../../../../models/dealership/driver";
+import { Checkup, CheckupAdicionalService } from "../../../../models/dealership/checkup";
+import { fetchCheckupByMetric, fetchCheckup } from "../../../../api/dealership/fetchCheckup";
+import { DealershipConsultant } from "../../../../models/dealership/dealership";
 
 import "../styles.scss";
+
+export interface IAssetAndDriverForm {
+  asset?: BigTableAsset;
+  scheduleByDriver?: boolean;
+  checkup?: Checkup;
+  driver?: Driver;
+  schedulingTypes?: string[];
+  aditionalServices?: CheckupAdicionalService[];
+  comments?: string | null;
+  obs?: string;
+}
+
+export interface IDateAndConsultantForm {
+    scheduleDate?: Date;
+    consultant?: DealershipConsultant;
+}
 
 interface IAppointmentFormProps {
     goToSummary: () => void;
     form: IAppointmentForm | undefined;
     setForm: (form: IAppointmentForm) => void;
-    assets: Asset[];
+    assets: BigTableAsset[];
     drivers: Driver[];
 }
 
 const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppointmentFormProps) => {
+
+    const [searchParams] = useSearchParams();
 
     const [firstWeekDay, setFirstWeekDay] = useState<Date>(getFirstDayOfWeek(new Date()));
     const [weekDays, setWeekDays] = useState<any[]>([]);
     const [choosedDate, setChoosedDate] = useState<Date | null>(null);
 
     const [showDialog, setShowDialog] = useState(false);
+
+    useEffect(() => {
+        const assetId = searchParams.get("asset");
+        if (assetId) chooseAsset(assetId, assets)
+    }, [assets])
 
     useEffect(() => {
         setWeekDays(
@@ -86,7 +112,7 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
         setShowDialog(false);
     };
 
-    const chooseAsset = (assetId: string, assets: Asset[]) => {
+    const chooseAsset = (assetId: string, assets: BigTableAsset[]) => {
         const asset = assets.find((asset) => asset.id === assetId);
         setForm({
             ...form,
@@ -98,7 +124,7 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
         chooseCheckup(asset);
     };
 
-    const chooseCheckup = async (asset: Asset | undefined) => {
+    const chooseCheckup = async (asset: BigTableAsset | undefined) => {
         if (!asset?.nextCheckup?.checkup) return;
         const checkup = await fetchCheckup(asset?.nextCheckup?.checkup.id ?? "");
         setForm({
@@ -110,6 +136,21 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
             }
         });
     };
+
+    const chooseCheckupByMetric = async (odometer: number, hourmeter: number) => {
+        const checkup = await fetchCheckupByMetric(
+            odometer,
+            hourmeter
+        );
+        if (!checkup) return;
+        setForm({
+            ...form,
+            assetsAndDrivers: {
+                ...form?.assetsAndDrivers,
+                checkup,
+            }
+        });
+    }
 
     const chooseDriver = (driverId: string, drivers: Driver[]) => {
         const driver = drivers.find((driver) => driver.id === driverId);
@@ -126,10 +167,9 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
         return !!(
             form?.assetsAndDrivers?.asset &&
             form?.assetsAndDrivers?.driver &&
-            form?.assetsAndDrivers?.driver.email &&
-            form?.assetsAndDrivers?.driver.license &&
-            form?.assetsAndDrivers?.driver.name &&
-            form?.assetsAndDrivers?.driver.phone &&
+            form?.assetsAndDrivers?.driver?.email &&
+            form?.assetsAndDrivers?.driver?.license &&
+            form?.assetsAndDrivers?.driver?.phone &&
             form?.assetsAndDrivers?.checkup &&
             form?.dateAndConsultant?.scheduleDate
         );
@@ -162,7 +202,7 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
                                         </label>
                                         <Select
                                             placeholder="Buscar veículo pelo chassi..."
-                                            options={assets.map((asset: Asset) => ({
+                                            options={assets.map((asset: BigTableAsset) => ({
                                                 id: asset.id,
                                                 label: `${asset.name} (chassi: ${asset.chassis})`,
                                             }))}
@@ -226,7 +266,17 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
                                             type="text"
                                             placeholder="Horímetro"
                                             value={form?.assetsAndDrivers?.asset?.hourmeter}
-                                            disabled
+                                            onChange={(e) => setForm({
+                                                ...form,
+                                                assetsAndDrivers: {
+                                                    ...form?.assetsAndDrivers,
+                                                    asset: form?.assetsAndDrivers?.asset ? {
+                                                        ...form?.assetsAndDrivers?.asset,
+                                                        hourmeter: Number(e.target.value),
+                                                    } : undefined,
+                                                }
+                                            })}
+                                            onBlur={(e) => chooseCheckupByMetric(form?.assetsAndDrivers?.asset?.odometer ?? 0, Number(e.target.value))}
                                         />
                                     </div>
 
@@ -239,7 +289,17 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
                                                 type="text"
                                                 placeholder="Odômetro"
                                                 value={form?.assetsAndDrivers?.asset?.odometer}
-                                                disabled
+                                                onChange={(e) => setForm({
+                                                    ...form,
+                                                    assetsAndDrivers: {
+                                                        ...form?.assetsAndDrivers,
+                                                        asset: form?.assetsAndDrivers?.asset ? {
+                                                            ...form?.assetsAndDrivers?.asset,
+                                                            odometer: Number(e.target.value),
+                                                        } : undefined,
+                                                    }
+                                                })}
+                                                onBlur={(e) => chooseCheckupByMetric(Number(e.target.value), form?.assetsAndDrivers?.asset?.hourmeter ?? 0)}
                                             />
                                         </div>
                                     </div>
@@ -247,10 +307,7 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
 
                                 <div className="flex justify-between w-full gap-6 mt-5">
                                     <div className="form-group form-group-lg w-1/2">
-                                        <label htmlFor="motorista">
-                                            Nome do motorista
-                                            <span className="asterisk-color">*</span>
-                                        </label>
+                                        <label htmlFor="motorista">Nome do motorista</label>
                                         <Select
                                             placeholder="Buscar ou inserir nome"
                                             options={drivers.map((driver: Driver) => ({

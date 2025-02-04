@@ -10,12 +10,13 @@ import VehicleAlerts from "../../../../components/vehicleAlerts";
 import PeriodicReviews from "../../../../components/periodicReviews";
 import Inspections from "../../../../components/inspections";
 
-import { Asset } from "../../../../models/dealership/asset";
+import { BigTableAsset } from "../../../../models/dealership/asset";
 
 import CheckupInfo from "./checkupInfo";
 import ToSchedule from "./toSchedule";
 
 import ToScheduleDialog from "../dialogs/toScheduleDialog";
+import { ManualDialog } from "../dialogs/manualDialog";
 
 import { fetchAlerts } from "../../../../api/dealership/fetchAlerts";
 import { fetchManuals } from "../../../../api/dealership/fetchManuals";
@@ -25,7 +26,6 @@ import { Loading } from "../../../../utils/loading";
 // import { IAssetFilter } from "../../../../services/fleetManager/maintenanceTableService";
 
 import "../styles.scss";
-import { ManualDialog } from "../dialogs/manualDialog";
 
 type ColumnLabel = { [key: string]: string };
 type ColumnDetails = { [key: string]: number };
@@ -74,7 +74,7 @@ const secondTableColumnsDetails: ColumnDetailsMap = {
 };
 
 interface ITableCommonDemoProps {
-  assets: Asset[];
+  assets: BigTableAsset[];
 }
 
 const MaintenanceTable = ({ assets }: ITableCommonDemoProps) => {
@@ -93,7 +93,7 @@ const MaintenanceTable = ({ assets }: ITableCommonDemoProps) => {
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [vehicleAlert, setVehicleAlert] = useState<any>(null);
-  const [asset, setAsset] = useState<Asset | null>(null);
+  const [asset, setAsset] = useState<BigTableAsset | null>(null);
   const [selectedCampaigns, setSelectedCampaigns] = useState<any[]>([]);
   const [manuals, setManuals] = useState<{
     chassis?: string;
@@ -467,11 +467,11 @@ const MaintenanceTable = ({ assets }: ITableCommonDemoProps) => {
                 //   bigNumberAssetFilter(assetFilter, item)
                 // )
                 .filter(
-                  (item: Asset) =>
+                  (item: BigTableAsset) =>
                     searchValue === "" ||
                     item.name.toLowerCase().includes(searchValue.toLowerCase())
                 )
-                .map((asset: Asset, assetIndex: number) => (
+                .map((asset: BigTableAsset, assetIndex: number) => (
                   <tr key={assetIndex}>
                     {columns.map((col, colIndex) => (
                       <td
@@ -527,7 +527,7 @@ const MaintenanceTable = ({ assets }: ITableCommonDemoProps) => {
                               : "-"}
                           </div>
                         ) : (
-                          (asset[col as keyof Asset] as React.ReactNode)
+                          (asset[col as keyof BigTableAsset] as React.ReactNode)
                         )}
                       </td>
                     ))}
@@ -561,11 +561,11 @@ const MaintenanceTable = ({ assets }: ITableCommonDemoProps) => {
                 //   bigNumberAssetFilter(assetFilter, item)
                 // )
                 .filter(
-                  (item: Asset) =>
+                  (item: BigTableAsset) =>
                     searchValue === "" ||
                     item.name.toLowerCase().includes(searchValue.toLowerCase())
                 )
-                .map((asset: Asset, assetIndex: number) => (
+                .map((asset: BigTableAsset, assetIndex: number) => (
                   <tr key={assetIndex}>
                     {secondTableColumnOrder.map((col) => (
                       <td key={col}>

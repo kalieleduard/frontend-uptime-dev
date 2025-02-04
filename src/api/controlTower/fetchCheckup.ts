@@ -10,7 +10,6 @@ export const fetchCheckup = async (
   try {
     const response = await apiService.get<any>(`/checkups/${checkupId}`);
     if (response.status === 200) {
-      console.log("Checkup fetched", response.data);
       return CheckupDto(response.data);
     } else return undefined;
   } catch (error) {

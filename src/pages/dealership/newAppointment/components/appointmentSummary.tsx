@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { makeAnAppointment } from "../../../../api/fleetManager/appointments";
-import { IAppointmentForm } from "../../../fleetManager/newAppointment";
-import Page from "../../Page";
 import { useSelector } from "react-redux";
+import Page from "../../Page";
 import { getUserProfile } from "../../../../configuration/login/loginSlice";
-import SuccessDialog from "../../../fleetManager/newAppointment/dialogs/successDialog";
+import { makeAnAppointment } from "../../../../api/fleetManager/appointments";
+import { IAppointmentForm } from "../../../dealership/newAppointment";
+import SuccessDialog from "../dialogs/successDialog";
 import ErrorDialog from "../../../../components/ErrorDialog";
 import { AppointmentCreatedByEnum } from "../../../../enums/appointmentCreatedBy";
 

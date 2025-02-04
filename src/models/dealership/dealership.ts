@@ -11,3 +11,9 @@ export interface Dealership {
     state?: string;
     neighborhood?: string;
 }
+
+export interface DealershipConsultant {
+    id: string | null;
+    name: string;
+    scheduleDates?: Date[];
+}

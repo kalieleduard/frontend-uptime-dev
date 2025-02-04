@@ -1,11 +1,11 @@
 import Button from "@rio-cloud/rio-uikit/Button";
 import Dialog from "@rio-cloud/rio-uikit/Dialog";
 
-import { Asset } from "../../../../models/dealership/asset";
+import { BigTableAsset } from "../../../../models/dealership/asset";
 import { Checkup } from "../../../../models/dealership/checkup";
 
 interface ICheckupDetailDialogProps {
-    asset?: Asset;
+    asset?: BigTableAsset;
     showCheckupDetailDialog: boolean;
     setShowCheckupDetailDialog: (show: boolean) => void;
     checkup: Checkup;

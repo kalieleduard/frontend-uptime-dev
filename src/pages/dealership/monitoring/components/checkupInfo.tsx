@@ -4,13 +4,13 @@ import Tooltip from "@rio-cloud/rio-uikit/Tooltip";
 
 import { fetchCheckup } from "../../../../api/dealership/fetchCheckup";
 
-import { Asset } from "../../../../models/dealership/asset";
+import { BigTableAsset } from "../../../../models/dealership/asset";
 import { Checkup } from "../../../../models/dealership/checkup";
 
 import CheckupDetailDialog from "../dialogs/checkupDetailDialog";
 
 interface ICheckupInfoProps {
-    asset?: Asset;
+    asset?: BigTableAsset;
 }
 
 const CheckupInfo = ({ asset }: ICheckupInfoProps) => {

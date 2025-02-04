@@ -1,4 +1,4 @@
-import { Asset } from "../../models/dealership/asset";
+import { Asset, BigTableAsset } from "../../models/dealership/asset";
 import { AssetPlanDto } from "./assetPlanDto";
 import { ScheduleCheckupDto } from "./scheduleCheckupDto";
 
@@ -14,9 +14,8 @@ export const assetDto = (data: any): Asset => {
         hourmeter: data.hourMeter,
         tags: data.tags,
         model: data.vehicleModel,
-        plans: data.vehiclePlan.map(AssetPlanDto),
-        madeCheckups: data.madeCheckups.map(ScheduleCheckupDto),
-        madeOilChangeCheckups: data.madeOilCheckups.map(ScheduleCheckupDto),
+        plans: data.plans,
+        madeCheckups: [],
         nextCheckups: [data.checkup],
         nextCheckup: {
             id: data.checkup.checkupType.id,
@@ -43,15 +42,42 @@ export const assetDto = (data: any): Asset => {
             status: data.schedule.state,
             isSigned: false,
         },
-        nextOilChangeCheckups: data.nextOilCheckups.map(ScheduleCheckupDto),
-        lastCheckup: data.lastVehicleCheckup
-            ? ScheduleCheckupDto(data.lastVehicleCheckup)
-            : undefined,
         year: data.vehicleYear,
-        groups: data.groups,
-        warrantyStatus: data.warrantyStatus,
-        status: data.status,
-        geoLocation: data.geoLocation,
-        campaigns: data.campaigns,
     };
 }
+
+export const BigTableAssetDto = (data: any): BigTableAsset => {
+  return {
+    id: data.vehicle.assetId,
+    name: data.vehicle.name,
+    model: data.vehicle.vehicleModel,
+    chassis: data.vehicle.chassis,
+    odometer: data.vehicle.odometer,
+    hourmeter: data.vehicle.hourMeter,
+    year: data.vehicle.vehicleYear,
+    licensePlate: data.vehicle.plate,
+    plans: data.vehiclePlan.map(AssetPlanDto),
+    volksTotalPlan: data.volksTotal,
+    madeCheckups: data.madeCheckups.map(ScheduleCheckupDto),
+    madeOilChangeCheckups: data.madeOilCheckups.map(ScheduleCheckupDto),
+    lastCheckup: data.lastVehicleCheckup
+      ? ScheduleCheckupDto(data.lastVehicleCheckup)
+      : undefined,
+    nextCheckups: data.nextCheckups.map(ScheduleCheckupDto),
+    nextOilChangeCheckups: data.nextOilCheckups.map(ScheduleCheckupDto),
+    nextCheckup:data.nextVehicleCheckup
+        ? ScheduleCheckupDto({
+          ...data.nextVehicleCheckup,
+          scheduleMaintenanceInfo: data.nextVehicleCheckup.schedule,
+        })
+        : undefined,
+    checkupActions: data.autoWorkshopActivitiesAmount ?? 0,
+    score: data.vehicleScore ?? "-",
+    groupName: data.vehicle.vehicleGroup,
+    groups: data.groups,
+    warrantyStatus: data.warrantyStatus,
+    status: data.status,
+    geoLocation: data.geoLocation,
+    campaigns: data.campaigns,
+  };
+};

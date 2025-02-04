@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import Page from "../Page";
 import { Loading } from "../../../utils/loading";
 
-import { Asset } from "../../../models/dealership/asset";
+import { BigTableAsset } from "../../../models/dealership/asset";
 
 import { fetchMaintenance } from "../../../api/dealership/fetchMaintenance";
 
@@ -12,8 +12,8 @@ import MaintenanceTable from "./components/maintenanceTable";
 const Monitoring = (props: any) => {
     const [loading, setLoading] = useState<boolean>(true);
 
-    const [assets, setAssets] = useState<Asset[]>([]);
-    const [filteredAssets, setFilteredAssets] = useState<Asset[]>([]);
+    const [assets, setAssets] = useState<BigTableAsset[]>([]);
+    const [filteredAssets, setFilteredAssets] = useState<BigTableAsset[]>([]);
 
     useEffect(() => {
         const fetchData = async () => {
@@ -27,7 +27,7 @@ const Monitoring = (props: any) => {
             setLoading(false);
         };
 
-        const filterAssets = (defaultAssets?: Asset[]) => {
+        const filterAssets = (defaultAssets?: BigTableAsset[]) => {
             if (defaultAssets) {
                 setFilteredAssets(defaultAssets);
             } else {

@@ -31,7 +31,9 @@ export const NewAppointments = () => {
 
   const [step, setStep] = useState(1);
   const [appointmentForm, setAppointmentForm] = useState<IAppointmentForm>({
-    assetsAndDrivers: {},
+    assetsAndDrivers: {
+      driver: { id: "", name: "-", license: "", phone: "", email: "" }
+    },
     dealership: { id: "", name: "", address: "", geoLocation: { lat: 0, lng: 0 } },
     dateAndConsultant: {},
   });
