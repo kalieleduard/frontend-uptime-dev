@@ -3,8 +3,8 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import PreventiveMaintenance from "./preventiveMaintenance";
 import MyAppointments from "./myAppointments";
 import { NewAppointments } from "./newAppointment";
-import FleetManagerMaintenanceMonitoringRoutes from "./maitenanceMonitoring/routes";
 import MonitoringMaintenance from "./monitoringMaintenance";
+import FleetManagerMaintenanceMonitoringRoutes from "./maitenanceMonitoring/routes";
 
 const FleetManagerRoutes = () => (
   <Routes>
@@ -12,12 +12,12 @@ const FleetManagerRoutes = () => (
       path="/"
       element={<Navigate to="/fleet-manager/preventive-maintenance" />}
     />
+    <Route path="/preventive-maintenance" element={<PreventiveMaintenance />} />
     <Route
       path="/maintenance-monitoring"
       index
       element={<MonitoringMaintenance scheduling={undefined} />}
     />
-    <Route path="/preventive-maintenance" element={<PreventiveMaintenance />} />
     <Route
       path="/maintenance-monitoring/*"
       index
