@@ -35,28 +35,28 @@ export const BigNumbers = ({ assetIds, assets, setFilteredAssets }: IBigNumberPr
                             color: 'danger',
                             choosed: bigNumberFilter === BigNumberFilterEnum.CRITICAL,
                             onFilter: () => {
-                                if (bigNumberFilter === BigNumberFilterEnum.CRITICAL) {
-                                    setFilteredAssets(assets);
-                                    setBigNumberFilter(undefined);
-                                } else {
-                                    setBigNumberFilter(BigNumberFilterEnum.CRITICAL);
-                                    setFilteredAssets([]);
-                                }
+                                // if (bigNumberFilter === BigNumberFilterEnum.CRITICAL) {
+                                //     setFilteredAssets(assets);
+                                //     setBigNumberFilter(undefined);
+                                // } else {
+                                //     setBigNumberFilter(BigNumberFilterEnum.CRITICAL);
+                                //     setFilteredAssets([]);
+                                // }
                             }
                         },
                         {
                             title: 'VEÍCULOS EM ATENÇÃO BÁSICA',
-                            value: attentionScores[0],
+                            value: attentionScores[1],
                             color: 'warning',
                             choosed: bigNumberFilter === BigNumberFilterEnum.PRIMARY,
                             onFilter: () => {
-                                if (bigNumberFilter === BigNumberFilterEnum.PRIMARY) {
-                                    setFilteredAssets(assets);
-                                    setBigNumberFilter(undefined);
-                                } else {
-                                    setBigNumberFilter(BigNumberFilterEnum.PRIMARY);
-                                    setFilteredAssets([]);
-                                }
+                                // if (bigNumberFilter === BigNumberFilterEnum.PRIMARY) {
+                                //     setFilteredAssets(assets);
+                                //     setBigNumberFilter(undefined);
+                                // } else {
+                                //     setBigNumberFilter(BigNumberFilterEnum.PRIMARY);
+                                //     setFilteredAssets([]);
+                                // }
                             }
                         },
                         {
