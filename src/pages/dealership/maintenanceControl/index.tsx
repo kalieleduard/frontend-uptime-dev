@@ -126,17 +126,18 @@ const MaintenanceControl = () => {
               </div>
             </div>
           </div>
+          
+          {showNewConsultantSchedule && (
+            <NewSchedulingDetailDialog
+              show={!!showNewConsultantSchedule}
+              onClose={handleDialogClose}
+              scheduling={scheduling}
+              newConsultantSchedule={newConsultantScheduleData}
+            />
+          )}
+
         </>
       }
-      
-      {showNewConsultantSchedule && (
-        <NewSchedulingDetailDialog
-          show={!!showNewConsultantSchedule}
-          onClose={handleDialogClose}
-          scheduling={scheduling}
-          newConsultantSchedule={newConsultantScheduleData}
-        />
-      )}
     </Page>
   );
 };
