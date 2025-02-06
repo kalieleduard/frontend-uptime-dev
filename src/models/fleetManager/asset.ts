@@ -60,6 +60,7 @@ export interface AssetGroup {
 export interface AssetSummary {
   id: string;
   name: string;
+  type: string;
   groupIds: string[];
 }
 

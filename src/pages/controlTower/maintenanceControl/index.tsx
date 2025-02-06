@@ -8,8 +8,9 @@ import { fetchMaintenance } from "../../../api/controlTower/fetchMaintenance";
 
 import { BigNumbers } from "./components/bigNumbers";
 import MaintenanceTable from "./components/maintenanceTable";
+import { LoadMoreButton } from "@rio-cloud/rio-uikit";
 
-export const MaintenanceControl = (props: any) => {
+const MaintenanceControlContent = (props: any) => {
     const [loading, setLoading] = useState<boolean>(true);
 
     const [assets, setAssets] = useState<Asset[]>([]);
@@ -48,21 +49,39 @@ export const MaintenanceControl = (props: any) => {
         else filterAssets();
     }, [props.assetIds, props.groupIds]);
 
+    const fetchTableData = async () => {
+        const [assetsFetched,] = await fetchMaintenance({ ...props, limit: 500, lastAssetId: assets?.[assets.length - 1]?.id });
+        setAssets([...assets, ...assetsFetched]);
+        setFilteredAssets([...assets, ...assetsFetched]);
+    };
+
     return (
-        <Page>
+        <>
             {loading ? (
                 <Loading label="Carregando..." />
             ) : (
                 <>
-                    <BigNumbers 
+                    <BigNumbers
+                        assetIds={props.assetIds}
                         assets={assets}
                         setFilteredAssets={setFilteredAssets}
                     />
                     <div style={{ marginTop: 30 }}>
                         <MaintenanceTable assets={filteredAssets} />
+                        <LoadMoreButton loaded={assets.length} total={assets.length} onLoadMore={fetchTableData} loadMoreMessage='Carregar mais' noMoreMessage='Tudo carregado' />
                     </div>
                 </>
             )}
-        </Page>
+        </>
     );
 };
+
+const MaintenanceControl = () => {
+    return (
+        <Page>
+            <MaintenanceControlContent />
+        </Page>
+    );
+}
+
+export default MaintenanceControl;
