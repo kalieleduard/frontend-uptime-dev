@@ -26,12 +26,13 @@ import { Loading } from "../../../../utils/loading";
 
 import "../styles.scss";
 import { ManualDialog } from "../dialogs/manualDialog";
+import { useNavigate } from "react-router-dom";
 
 type ColumnLabel = { [key: string]: string };
 type ColumnDetails = { [key: string]: number };
 type ColumnDetailsMap = { [key: string]: ColumnDetails };
 
-const defaultColumnOrder = [ "agendamento", "veiculo", "chassi", "odometro", "horimetro" ];
+const defaultColumnOrder = ["agendamento", "veiculo", "chassi", "odometro", "horimetro"];
 const defaultColumnLabels: ColumnLabel = {
   agendamento: "Agendamento",
   veiculo: "Veículo",
@@ -47,7 +48,7 @@ const defaultColumnsDetails: ColumnDetailsMap = {
   horimetro: { width: 0, defaultWidth: 0, maxWidth: 350 },
 };
 
-const secondTableColumnOrder = [ "acoes", "revisoes", "score", "grupoManutencao", "statusGarantia", "rio", "status", "volksTotal", "ultimaRevisao", "proximaRevisao" ];
+const secondTableColumnOrder = ["acoes", "revisoes", "score", "grupoManutencao", "statusGarantia", "rio", "status", "volksTotal", "ultimaRevisao", "proximaRevisao"];
 const secondTableColumnLabels: ColumnLabel = {
   acoes: "Campanhas de Campo",
   revisoes: "Revisões Periódicas",
@@ -78,6 +79,7 @@ interface ITableCommonDemoProps {
 }
 
 const MaintenanceTable = ({ assets }: ITableCommonDemoProps) => {
+  const navigate = useNavigate();
   const [searchValue, setSearchValue] = useState("");
   const [sortBy] = useState<string>("veiculo");
   const [showTableSettingsDialog, setShowTableSettingsDialog] = useState(false);
@@ -249,7 +251,7 @@ const MaintenanceTable = ({ assets }: ITableCommonDemoProps) => {
     setColumnsDetails(updatedColumnsDetails);
   };
 
-  const handleSortChange = (event: React.MouseEvent<HTMLElement>) => {};
+  const handleSortChange = (event: React.MouseEvent<HTMLElement>) => { };
 
   const renderTableHead = (
     column: string,
@@ -279,9 +281,9 @@ const MaintenanceTable = ({ assets }: ITableCommonDemoProps) => {
   const renderTableCaption = (column: string, columnDetails: ColumnDetails) => {
     const style = columnDetails?.width
       ? {
-          minWidth: columnDetails.width,
-          width: columnDetails.width,
-        }
+        minWidth: columnDetails.width,
+        width: columnDetails.width,
+      }
       : {};
 
     return <col key={column} style={style} />;
@@ -409,7 +411,12 @@ const MaintenanceTable = ({ assets }: ITableCommonDemoProps) => {
             />
           </div>
           <div className="table-toolbar-group-right">
-            <div className="table-toolbar-column table-toolbar-column-spacer"></div>
+            <div className="table-toolbar-column table-toolbar-column-spacer">
+              <button type="button" className="btn bg-highlight-darker padding-7" onClick={() => navigate(`/control-tower/new-appointment`)}>
+                <span className="text-capitalize padding-right-5">Criar agendamento</span>
+                <span className="rioglyph rioglyph-plus-sign" aria-hidden="true" />
+              </button>
+            </div>
           </div>
           {showTableSettingsDialog && (
             <TableSettingsDialog
@@ -636,8 +643,8 @@ const MaintenanceTable = ({ assets }: ITableCommonDemoProps) => {
                                     asset.status === "Online"
                                       ? "rioglyph rioglyph-wifi text-color-status-available padding-right-5"
                                       : asset.status === "Offline"
-                                      ? "rioglyph rioglyph-wifi-off padding-right-5"
-                                      : undefined
+                                        ? "rioglyph rioglyph-wifi-off padding-right-5"
+                                        : undefined
                                   }
                                 ></span>
                                 {asset.status}
@@ -723,7 +730,7 @@ const MaintenanceTable = ({ assets }: ITableCommonDemoProps) => {
                                       <span
                                         className={
                                           asset.lastCheckup.status ===
-                                          "Realizada"
+                                            "Realizada"
                                             ? "rioglyph-ok-circle text-color-status-available"
                                             : ""
                                         }
@@ -762,24 +769,24 @@ const MaintenanceTable = ({ assets }: ITableCommonDemoProps) => {
                                     <span
                                       className={
                                         asset.nextCheckup.status ===
-                                        "Disponível para agendar"
+                                          "Disponível para agendar"
                                           ? "text-color-success cursor-pointer"
                                           : "text-color-black"
                                       }
                                       onClick={
                                         asset.nextCheckup.status ===
-                                        "Disponível para agendar"
+                                          "Disponível para agendar"
                                           ? () =>
-                                              handleShowScheduleModal(asset.id)
+                                            handleShowScheduleModal(asset.id)
                                           : undefined
                                       }
                                     >
                                       {asset.nextCheckup.status ===
-                                      "Disponível para agendar"
+                                        "Disponível para agendar"
                                         ? "Disponível para agendar"
                                         : `Agendada para ${asset.nextCheckup.date?.toLocaleDateString(
-                                            "pt-BR"
-                                          )}`}
+                                          "pt-BR"
+                                        )}`}
                                     </span>
                                   </div>
                                 )}
@@ -804,12 +811,12 @@ const MaintenanceTable = ({ assets }: ITableCommonDemoProps) => {
           <Loading label="Carregando..." />
         </div>
       ) : (
-        <ManualDialog 
-          showManualModal={showManualModal} 
-          setShowManualModal={setShowManualModal} 
-          manuals={manuals} 
-          setManuals={setManuals} 
-          setChassisSearch={setChassisSearch} 
+        <ManualDialog
+          showManualModal={showManualModal}
+          setShowManualModal={setShowManualModal}
+          manuals={manuals}
+          setManuals={setManuals}
+          setChassisSearch={setChassisSearch}
           isLoading={isLoading}
         />
       )}

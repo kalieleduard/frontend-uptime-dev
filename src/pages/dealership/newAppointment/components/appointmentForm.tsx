@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Select } from "@rio-cloud/rio-uikit";
+import { Select, Spinner } from "@rio-cloud/rio-uikit";
 import Page from "../../Page";
 import Dialog from "@rio-cloud/rio-uikit/Dialog";
 import {
@@ -13,7 +13,7 @@ import { IAppointmentForm } from "../../../fleetManager/newAppointment";
 
 import { BigTableAsset } from "../../../../models/dealership/asset";
 import { Driver } from "../../../../models/dealership/driver";
-import { Checkup, CheckupAdicionalService } from "../../../../models/dealership/checkup";
+import { Checkup, CheckupAdicionalService, CheckupService } from "../../../../models/dealership/checkup";
 import { fetchCheckupByMetric, fetchCheckup } from "../../../../api/dealership/fetchCheckup";
 import { DealershipConsultant } from "../../../../models/dealership/dealership";
 
@@ -40,10 +40,9 @@ interface IAppointmentFormProps {
     form: IAppointmentForm | undefined;
     setForm: (form: IAppointmentForm) => void;
     assets: BigTableAsset[];
-    drivers: Driver[];
 }
 
-const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppointmentFormProps) => {
+const AppointmentForm = ({ goToSummary, form, setForm, assets }: IAppointmentFormProps) => {
 
     const [searchParams] = useSearchParams();
 
@@ -52,6 +51,8 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
     const [choosedDate, setChoosedDate] = useState<Date | null>(null);
 
     const [showDialog, setShowDialog] = useState(false);
+
+    const [loading, setLoading] = useState(false);
 
     useEffect(() => {
         const assetId = searchParams.get("asset");
@@ -66,7 +67,8 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
                 day: date.split(" ")[1],
             }))
         );
-    }, [firstWeekDay]);
+        if(form?.dateAndConsultant?.scheduleDate) setChoosedDate(form?.dateAndConsultant?.scheduleDate);
+    }, [assets]);
 
     const previousWeek = () => {
         const lastDayOfPreviousWeek = addDays(firstWeekDay, -1);
@@ -151,17 +153,6 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
             }
         });
     }
-
-    const chooseDriver = (driverId: string, drivers: Driver[]) => {
-        const driver = drivers.find((driver) => driver.id === driverId);
-        setForm({
-            ...form,
-            assetsAndDrivers: {
-                ...form?.assetsAndDrivers,
-                driver,
-            }
-        });
-    };
 
     const formIsValid = (): boolean => {
         return !!(
@@ -263,6 +254,7 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
                                                 type="text"
                                                 placeholder="Odômetro"
                                                 value={form?.assetsAndDrivers?.asset?.odometer}
+                                                disabled={loading}
                                                 onChange={(e) => setForm({
                                                     ...form,
                                                     assetsAndDrivers: {
@@ -273,7 +265,11 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
                                                         } : undefined,
                                                     }
                                                 })}
-                                                onBlur={(e) => chooseCheckupByMetric(Number(e.target.value), form?.assetsAndDrivers?.asset?.hourmeter ?? 0)}
+                                                onBlur={async (e) => {
+                                                    setLoading(true);
+                                                    await chooseCheckupByMetric(Number(e.target.value), form?.assetsAndDrivers?.asset?.hourmeter ?? 0);
+                                                    setLoading(false);
+                                                }}
                                             />
                                         </div>
                                     </div>
@@ -285,6 +281,7 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
                                             className="form-control"
                                             type="text"
                                             placeholder="Horímetro"
+                                            disabled={loading}
                                             value={form?.assetsAndDrivers?.asset?.hourmeter}
                                             onChange={(e) => setForm({
                                                 ...form,
@@ -296,7 +293,11 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
                                                     } : undefined,
                                                 }
                                             })}
-                                            onBlur={(e) => chooseCheckupByMetric(form?.assetsAndDrivers?.asset?.odometer ?? 0, Number(e.target.value))}
+                                            onBlur={async (e) => {
+                                                setLoading(true);
+                                                await chooseCheckupByMetric(form?.assetsAndDrivers?.asset?.odometer ?? 0, Number(e.target.value));
+                                                setLoading(false);
+                                            }}
                                         />
                                     </div>
                                 
@@ -308,7 +309,8 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
                                                 className="form-control"
                                                 type="text"
                                                 placeholder="00000000000"
-                                                maxLength={9}
+                                                maxLength={11}
+                                                disabled={loading}
                                                 value={form?.assetsAndDrivers?.driver?.license}
                                                 onChange={(e) => setForm({
                                                     ...form,
@@ -350,6 +352,26 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
                                         value={form?.assetsAndDrivers?.checkup ? [form?.assetsAndDrivers?.checkup?.id] : []}
                                     />
                                 </div>
+
+                                {form?.assetsAndDrivers?.checkup && <div
+                                    style={{
+                                        backgroundColor: "#ECFDF3",
+                                        color: "#067647",
+                                        borderColor: "#ABEFC6",
+                                    }}
+                                    className="border rounded padding-15 margin-top-20"
+                                >
+                                    <div className="text-bold">
+                                        Revisão {form?.assetsAndDrivers?.checkup?.description} ({form?.assetsAndDrivers?.checkup?.odometer} km)
+                                        </div>
+                                        {(form?.assetsAndDrivers?.checkup?.services ?? []).map(
+                                            (service: CheckupService) => (
+                                                <div className="padding-left-10 padding-top-10">
+                                                    {service.name}
+                                                </div>
+                                            )
+                                        )}
+                                </div>}
                             </div>
 
                             <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
@@ -407,13 +429,16 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
                                                 key={`${weekDay.weekDay}_${weekDay.day}`}
                                                 className={`
                                                     flex flex-col items-center gap-5 p-2 w-12 h-16 rounded-lg text-sm transition-all 
-                                                    ${choosedDate?.getTime() === weekDay.date.getTime()
+                                                    ${
+                                                        choosedDate?.getDay() === weekDay.date.getDay() &&
+                                                        choosedDate?.getMonth() === weekDay.date.getMonth() &&
+                                                        choosedDate?.getFullYear() === weekDay.date.getFullYear()
                                                         ? "active-date text-white"
                                                         : "hover:bg-gray-200"
                                                     }
                                                 `}
                                                 onClick={() => [setChoosedDate(weekDay.date)]}
-                                                disabled={weekDay.date.setHours(0, 0, 0, 0) < new Date().setHours(0, 0, 0, 0)}
+                                                disabled={weekDay.date.setHours(0, 0, 0, 0) < new Date()}
                                             >
                                                 <span className="text-size-12 text-gray-600 text-lowercase">
                                                     {weekDay.weekDay}
@@ -421,7 +446,7 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
                                                 <span
                                                     className={`
                                                         font-medium flex items-center justify-center text-size-14 day-card
-                                                        ${weekDay.date.setHours(0, 0, 0, 0) < new Date().setHours(0, 0, 0, 0) ? "bg-lighter" : ""}
+                                                        ${weekDay.date.setHours(0, 0, 0, 0) < new Date() ? "bg-lighter" : "bg-white"}
                                                     `}
                                                 >
                                                     {weekDay.day}
@@ -484,6 +509,7 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
                         </div>
                     </div>
                 </div>
+                <Spinner show={loading} text='Buscando revisão...' isFullSized />
             </Page>
             <Dialog
                 show={showDialog}

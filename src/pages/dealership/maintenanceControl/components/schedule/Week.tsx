@@ -44,7 +44,7 @@ const Week = ({ firstWeekDay, currentDate, consultantMonthSchedule, handleCreate
     }
 
     return (
-        <table className="width-100pct">
+        <table className="width-100pct table-fixed">
             <thead>
                 <tr>
                     <th className="width-60 height-20"></th>

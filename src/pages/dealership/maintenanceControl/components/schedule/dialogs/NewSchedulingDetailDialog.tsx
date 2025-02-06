@@ -161,7 +161,7 @@ const NewSchedulingDetailDialog = ({
                   <div key={index}>
                     <p>{item}</p>
                   </div>
-                ))}
+                )) ?? '-'}
               </div>
             </div>
 
@@ -175,7 +175,7 @@ const NewSchedulingDetailDialog = ({
               <div className="p-4 bg-white border">
                 <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
                   <li className="flex justify-between">
-                    <span>{item?.observation}</span>
+                    <span>{item?.observation ?? '-'}</span>
                   </li>
                 </ul>
               </div>
