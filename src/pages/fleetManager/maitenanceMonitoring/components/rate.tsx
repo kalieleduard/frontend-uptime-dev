@@ -20,12 +20,7 @@ interface ITimelineProps {
 }
 
 const Rate = ({
-  step,
   setStep,
-  doneTime,
-  progressTime,
-  totalTime,
-  overTime,
   timeline: initialTimeline,
   ticketId,
 }: ITimelineProps) => {
@@ -85,7 +80,6 @@ const Rate = ({
 
     try {
       setIsLoading(true);
-      const response = await sendAssessment(ticketId, body);
       setTimeline((prevTimeline) => {
         const newTimeline = [...prevTimeline];
         const currentStepIndex = newTimeline.findIndex(

@@ -18,14 +18,14 @@ const Submenu = () => {
           //     key: 'report',
           //     route: <NavLink to='/fleet-manager/maintenance-monitoring/report'>Reportar</NavLink>,
           // },
-          {
-            key: "assessment",
-            route: (
-              <NavLink to="/fleet-manager/maintenance-monitoring/assessment">
-                Avaliação
-              </NavLink>
-            ),
-          },
+          // {
+          //   key: "assessment",
+          //   route: (
+          //     <NavLink to="/fleet-manager/maintenance-monitoring/assessment">
+          //       Avaliação
+          //     </NavLink>
+          //   ),
+          // },
         ]}
       />
     </div>
