@@ -4,12 +4,18 @@ import PreventiveMaintenance from "./preventiveMaintenance";
 import MyAppointments from "./myAppointments";
 import { NewAppointments } from "./newAppointment";
 import FleetManagerMaintenanceMonitoringRoutes from "./maitenanceMonitoring/routes";
+import MonitoringMaintenance from "./monitoringMaintenance";
 
 const FleetManagerRoutes = () => (
   <Routes>
     <Route
       path="/"
       element={<Navigate to="/fleet-manager/preventive-maintenance" />}
+    />
+    <Route
+      path="/maintenance-monitoring"
+      index
+      element={<MonitoringMaintenance scheduling={undefined} />}
     />
     <Route path="/preventive-maintenance" element={<PreventiveMaintenance />} />
     <Route
