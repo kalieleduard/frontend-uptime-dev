@@ -1,16 +1,28 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BigNumberFilterEnum } from "../../../../enums/controlTower/bigNumberFilter";
 import { Asset } from "../../../../models/controlTower/asset";
+import { fetchAttentionScores } from "../../../../api/controlTower/fetchBigNumbers";
 
 export interface IBigNumberProps {
+    assetIds: string[];
     assets: Asset[];
     setFilteredAssets: (assets: Asset[]) => void;
 }
 
-export const BigNumbers = ({ assets, setFilteredAssets }: IBigNumberProps) => {
+export const BigNumbers = ({ assetIds, assets, setFilteredAssets }: IBigNumberProps) => {
     const [bigNumberFilter, setBigNumberFilter] = useState<BigNumberFilterEnum | undefined>();
+    const [attentionScores, setAttentionScores] = useState<number[]>([0, 0]);
 
     const checkupScheduleInfo = (asset: Asset) => asset.nextCheckups[0];
+
+    useEffect(() => {
+        const fetchData = async () => {
+            const attentionScores = await fetchAttentionScores(assetIds);
+            setAttentionScores(attentionScores);
+        }
+
+        fetchData();
+    }, [assetIds]);
 
     return (
         <div className="overflow-x-auto padding-20 w-full">
@@ -19,7 +31,7 @@ export const BigNumbers = ({ assets, setFilteredAssets }: IBigNumberProps) => {
                     [
                         {
                             title: 'VEÍCULOS EM ATENÇÃO CRÍTICA',
-                            value: 0,
+                            value: attentionScores[0],
                             color: 'danger',
                             choosed: bigNumberFilter === BigNumberFilterEnum.CRITICAL,
                             onFilter: () => {
@@ -34,7 +46,7 @@ export const BigNumbers = ({ assets, setFilteredAssets }: IBigNumberProps) => {
                         },
                         {
                             title: 'VEÍCULOS EM ATENÇÃO BÁSICA',
-                            value: 0,
+                            value: attentionScores[0],
                             color: 'warning',
                             choosed: bigNumberFilter === BigNumberFilterEnum.PRIMARY,
                             onFilter: () => {
@@ -108,16 +120,16 @@ export const BigNumbers = ({ assets, setFilteredAssets }: IBigNumberProps) => {
                             }
                         },
                     ].map((bigNumber, index) => (
-                        <div 
-                            key={index} 
-                            style={{ width: '280px', height: '120px' }} 
+                        <div
+                            key={index}
+                            style={{ width: '280px', height: '120px' }}
                             className="flex items-center justify-center shadow-smooth rounded bg-white cursor-pointer"
                             onClick={bigNumber.onFilter}
                         >
                             <div className="flex w-full justify-between" style={{ height: '80px' }}>
-                                <div 
+                                <div
                                     className={`border-color-${bigNumber.color} ${bigNumber.choosed === true ? 'border-l-8' : 'border-l-4'} text-size-h5 padding-left-25 text-color-dark flex items-center`}
-                                    
+
                                 >
                                     {bigNumber.title}
                                 </div>

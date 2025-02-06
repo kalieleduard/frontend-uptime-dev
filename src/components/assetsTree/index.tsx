@@ -21,9 +21,6 @@ interface IAssetsTreeProps {
 const AssetTreeSidebar = (props: IAssetsTreeProps) => {
   const [assets, setAssets] = useState<AssetSummary[]>([]);
   const [assetGroups, setAssetGroups] = useState<AssetGroup[]>([]);
-  const [expandedAssetGroups, setExpandedAssetGroups] = useState<string[]>([]);
-  const [, setSearchValue] = useState<string>("");
-  const [showEmptyGroups, ] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, ] = useState<string | null>(null);
 
@@ -61,11 +58,6 @@ const AssetTreeSidebar = (props: IAssetsTreeProps) => {
       );
     }
   };
-
-  const handleExpandAssetGroups = (newExpandedAssetGroups: string[]) =>
-    setExpandedAssetGroups(newExpandedAssetGroups);
-
-  const handleUpdateSearch = (value: string) => setSearchValue(value);
 
   if (loading) {
     return <div className="loading-indicator">Carregando...</div>;
@@ -108,24 +100,10 @@ const AssetTreeSidebar = (props: IAssetsTreeProps) => {
                 groupIds: asset.groupIds,
               })) as Asset[]
             } 
-            selectedTags={[]} 
-            selectedAssets={[]} 
-            onSelectionChange={(selection: { groups: string[]; items: string[]; }): void => {
-              throw new Error("Function not implemented.");
-            }}          
-          />
-          {/* <Tree
-            groups={assetGroups}
-            items={assets as TreeItem[]}
-            expandedGroups={expandedAssetGroups}
-            onExpandGroupsChange={handleExpandAssetGroups}
-            selectedGroups={props.groupIds}
-            selectedItems={props.assetIds}
+            selectedTags={props.groupIds} 
+            selectedAssets={props.assetIds} 
             onSelectionChange={handleSelectAsset}
-            searchPlaceholder="Buscar veículo"
-            onSearchChange={handleUpdateSearch}
-            showEmptyGroups={showEmptyGroups}
-          /> */}
+          />
         </TreeCategory>
       </div>
     </div>

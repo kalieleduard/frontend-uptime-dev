@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useRef, useState } from "react";
+import { cloneElement, ReactNode, useEffect, useRef, useState } from "react";
 import ApplicationLayout from "@rio-cloud/rio-uikit/ApplicationLayout";
 import ApplicationLayoutBodyNavigation from "@rio-cloud/rio-uikit/ApplicationLayoutBodyNavigation";
 import SubNavigation from "@rio-cloud/rio-uikit/SubNavigation";
@@ -68,7 +68,10 @@ const Page = ({ children }: IHeaderProps) => {
           setGroupIds={setGroupIds}
         />
         <ApplicationLayout.Sidebar className="right" ref={sidebarRef} />
-        <SubNavigationHeader>{children}</SubNavigationHeader>
+        <SubNavigationHeader>{cloneElement(
+          children as React.ReactElement,
+          { assetIds, groupIds }
+        )}</SubNavigationHeader>
       </ApplicationLayout>
     </AppContext.Provider>
   );

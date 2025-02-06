@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes } from "react-router-dom";
-import { MaintenanceControl } from "./maintenanceControl";
+import MaintenanceControl from "./maintenanceControl";
 import { MyAppointmens } from "./myAppointments";
 import { NewAppointments } from "./newAppointment";
 

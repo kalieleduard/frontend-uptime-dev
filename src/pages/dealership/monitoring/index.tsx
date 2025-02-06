@@ -10,7 +10,7 @@ import { BigNumbers } from "./components/bigNumbers";
 import MaintenanceTable from "./components/maintenanceTable";
 import { LoadMoreButton } from "@rio-cloud/rio-uikit";
 
-const Monitoring = (props: any) => {
+const MonitoringContent = (props: any) => {
     const [loading, setLoading] = useState<boolean>(true);
 
     const [assets, setAssets] = useState<BigTableAsset[]>([]);
@@ -56,12 +56,13 @@ const Monitoring = (props: any) => {
     };
 
     return (
-        <Page>
+        <>
             {loading ? (
                 <Loading label="Carregando..." />
             ) : (
                 <>
                     <BigNumbers
+                        assetIds={props.assetIds}
                         assets={assets}
                         setFilteredAssets={setFilteredAssets}
                     />
@@ -71,8 +72,16 @@ const Monitoring = (props: any) => {
                     </div>
                 </>
             )}
-        </Page>
+        </>
     );
 };
+
+const Monitoring = () => {
+    return (
+        <Page>
+            <MonitoringContent />
+        </Page>
+    );
+}
 
 export default Monitoring;

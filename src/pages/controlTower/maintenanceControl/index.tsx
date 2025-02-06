@@ -10,7 +10,7 @@ import { BigNumbers } from "./components/bigNumbers";
 import MaintenanceTable from "./components/maintenanceTable";
 import { LoadMoreButton } from "@rio-cloud/rio-uikit";
 
-export const MaintenanceControl = (props: any) => {
+const MaintenanceControlContent = (props: any) => {
     const [loading, setLoading] = useState<boolean>(true);
 
     const [assets, setAssets] = useState<Asset[]>([]);
@@ -56,12 +56,13 @@ export const MaintenanceControl = (props: any) => {
     };
 
     return (
-        <Page>
+        <>
             {loading ? (
                 <Loading label="Carregando..." />
             ) : (
                 <>
                     <BigNumbers
+                        assetIds={props.assetIds}
                         assets={assets}
                         setFilteredAssets={setFilteredAssets}
                     />
@@ -71,6 +72,16 @@ export const MaintenanceControl = (props: any) => {
                     </div>
                 </>
             )}
-        </Page>
+        </>
     );
 };
+
+const MaintenanceControl = () => {
+    return (
+        <Page>
+            <MaintenanceControlContent />
+        </Page>
+    );
+}
+
+export default MaintenanceControl;

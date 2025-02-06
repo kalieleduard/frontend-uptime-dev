@@ -1,16 +1,28 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BigNumberFilterEnum } from "../../../../enums/controlTower/bigNumberFilter";
 import { BigTableAsset } from "../../../../models/dealership/asset";
+import { fetchAttentionScores } from "../../../../api/dealership/fetchBigNumbers";
 
 export interface IBigNumberProps {
+    assetIds: string[];
     assets: BigTableAsset[];
     setFilteredAssets: (assets: BigTableAsset[]) => void;
 }
 
-export const BigNumbers = ({ assets, setFilteredAssets }: IBigNumberProps) => {
+export const BigNumbers = ({ assetIds, assets, setFilteredAssets }: IBigNumberProps) => {
     const [bigNumberFilter, setBigNumberFilter] = useState<BigNumberFilterEnum | undefined>();
+    const [attentionScores, setAttentionScores] = useState<number[]>([0, 0]);
 
     const checkupScheduleInfo = (asset: BigTableAsset) => asset.nextCheckups[0];
+
+    useEffect(() => {
+        const fetchData = async () => {
+            const attentionScores = await fetchAttentionScores(assetIds);
+            setAttentionScores(attentionScores);
+        }
+
+        fetchData();
+    }, [assetIds]);
 
     return (
         <div className="overflow-x-auto padding-20 w-full">
@@ -19,7 +31,7 @@ export const BigNumbers = ({ assets, setFilteredAssets }: IBigNumberProps) => {
                     [
                         {
                             title: 'VEÍCULOS EM ATENÇÃO CRÍTICA',
-                            value: 0,
+                            value: attentionScores[0],
                             color: 'danger',
                             choosed: bigNumberFilter === BigNumberFilterEnum.CRITICAL,
                             onFilter: () => {
@@ -34,7 +46,7 @@ export const BigNumbers = ({ assets, setFilteredAssets }: IBigNumberProps) => {
                         },
                         {
                             title: 'VEÍCULOS EM ATENÇÃO BÁSICA',
-                            value: 0,
+                            value: attentionScores[1],
                             color: 'warning',
                             choosed: bigNumberFilter === BigNumberFilterEnum.PRIMARY,
                             onFilter: () => {
