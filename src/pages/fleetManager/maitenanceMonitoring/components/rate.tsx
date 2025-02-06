@@ -1,13 +1,16 @@
 import React, { useState } from "react";
 import RadioButton from "@rio-cloud/rio-uikit/RadioButton";
+import Dialog from "@rio-cloud/rio-uikit/Dialog";
 import {
   MaintenanceMonitoringStepsEnum,
   MaintenanceMonitoringStatusEnum,
 } from "../../../../enums/maintenanceMonitoring";
 import { MaintenanceMonitoringTimelineStep } from "../../../../models/ticket";
+import { sendAssessment } from "../../../../api/fleetManager/assessment";
+import { useNavigate } from "react-router-dom";
 interface ITimelineProps {
   step: number;
-  setStep: React.Dispatch<React.SetStateAction<number>>; // Aceita números ou funções que retornam números
+  setStep: React.Dispatch<React.SetStateAction<number>>;
   doneTime: number;
   progressTime: number;
   totalTime: number;
@@ -36,9 +39,10 @@ const Rate = ({
             : MaintenanceMonitoringStatusEnum.PENDING,
       }))
   );
-  const [rating, setRating] = useState<number>(0); // Avaliação do usuário
-  const [description, setDescription] = useState<string>(""); // Comentário do usuário
+  const [rating, setRating] = useState<number>(0);
+  const [description, setDescription] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
 
   const stepNames: Record<MaintenanceMonitoringStepsEnum, string> = {
     [MaintenanceMonitoringStepsEnum.TICKET]: "Chamado",
@@ -48,53 +52,74 @@ const Rate = ({
     [MaintenanceMonitoringStepsEnum.RELEASE]: "Liberação",
   };
 
+  const originalStepNames: Record<MaintenanceMonitoringStepsEnum, string> = {
+    [MaintenanceMonitoringStepsEnum.TICKET]: "TICKET",
+    [MaintenanceMonitoringStepsEnum.SCREENING]: "SCREENING",
+    [MaintenanceMonitoringStepsEnum.REPAIR]: "REPAIR",
+    [MaintenanceMonitoringStepsEnum.INSPECTION]: "INSPECTION",
+    [MaintenanceMonitoringStepsEnum.RELEASE]: "RELEASE",
+  };
+
   const handleNextStep = async () => {
     if (!ticketId) {
       console.error("Erro: ticketId não encontrado.");
       return;
     }
 
-    const currentStepIndex = timeline.findIndex(
+    const currentStep = timeline.find(
       (step) => step.status === MaintenanceMonitoringStatusEnum.VALIDATION
     );
 
-    if (currentStepIndex === -1) {
+    if (!currentStep) {
       console.error("Nenhuma etapa atual encontrada.");
       return;
     }
 
-    const currentStep = timeline[currentStepIndex];
-
     const body = {
-      step: currentStep.step,
+      step:
+        originalStepNames[currentStep.step as keyof typeof originalStepNames] ??
+        currentStep.step,
       description,
+      rating,
     };
 
     try {
       setIsLoading(true);
-
       const response = await sendAssessment(ticketId, body);
-      setTimeline((prevTimeline) =>
-        prevTimeline.map((step, index) => {
-          if (index === currentStepIndex) {
-            return { ...step, status: MaintenanceMonitoringStatusEnum.DONE };
-          }
-          if (index === currentStepIndex + 1) {
-            return {
-              ...step,
-              status: MaintenanceMonitoringStatusEnum.VALIDATION,
-            };
-          }
-          return step;
-        })
-      );
+      setTimeline((prevTimeline) => {
+        const newTimeline = [...prevTimeline];
+        const currentStepIndex = newTimeline.findIndex(
+          (step) => step.step === currentStep.step
+        );
 
-      // Avança para a próxima etapa
+        if (currentStepIndex !== -1) {
+          newTimeline[currentStepIndex].status =
+            MaintenanceMonitoringStatusEnum.DONE;
+          if (
+            currentStepIndex + 1 < newTimeline.length &&
+            newTimeline[currentStepIndex + 1].status ===
+              MaintenanceMonitoringStatusEnum.PENDING
+          ) {
+            newTimeline[currentStepIndex + 1].status =
+              MaintenanceMonitoringStatusEnum.VALIDATION;
+          }
+        }
+        return newTimeline;
+      });
+
       setStep((prevStep) => prevStep + 1);
-
-      // Reseta a avaliação
       setRating(0);
       setDescription("");
+
+      if (
+        timeline.every(
+          (step) =>
+            step.status === MaintenanceMonitoringStatusEnum.DONE ||
+            step.status === MaintenanceMonitoringStatusEnum.VALIDATION
+        )
+      ) {
+        setIsModalOpen(true);
+      }
     } catch (error) {
       console.error("Erro ao enviar avaliação:", error);
     } finally {
@@ -117,16 +142,6 @@ const Rate = ({
       default:
         return "";
     }
-  };
-
-  const getFormattedTime = (time: number): string => {
-    return `${
-      time < 60
-        ? `${time} min`
-        : `${Math.floor(time / 60)
-            .toString()
-            .padStart(2, "0")} h ${(time % 60).toString().padStart(2, "0")} min`
-    }`;
   };
 
   return (
@@ -245,7 +260,15 @@ const Rate = ({
       <div className="margin-top-20 margin-bottom-10">
         <span style={{ color: "#707F8F" }} className="text-size-16 font-bold">
           Avalie como foi a etapa de{" "}
-          {stepNames[timeline[step]?.step] ?? "Chamado"} do seu veículo
+          {
+            stepNames[
+              timeline.find(
+                (item) =>
+                  item.status === MaintenanceMonitoringStatusEnum.VALIDATION
+              )?.step ?? MaintenanceMonitoringStepsEnum.TICKET
+            ]
+          }{" "}
+          do seu veículo
         </span>
         <div className="height-10 w-full margin-top-20 rate-bar"></div>
         <div className="margin-top-20 w-full flex space-between">
@@ -279,20 +302,43 @@ const Rate = ({
             type="button"
             className="btn btn-lg btn-primary"
             onClick={handleNextStep}
-            disabled={isLoading || rating === 0} // Desabilita o botão se a avaliação não foi selecionada
+            disabled={isLoading || rating === 0}
           >
             {isLoading ? "Enviando..." : "Avançar"}
+          </button>
+        </div>
+      </div>
+      <Dialog
+        show={isModalOpen}
+        title="Progresso de avaliação"
+        body={<ModalContent />}
+        bsSize={Dialog.SIZE_SM}
+        onClose={() => setIsModalOpen(false)}
+        className="exampleDialog"
+        showCloseButton
+      />
+    </div>
+  );
+};
+
+export default Rate;
+
+const ModalContent = () => {
+  const navigate = useNavigate();
+  return (
+    <div>
+      <p className="text-size-16">Avaliação concluída com sucesso</p>
+      <div className="flex justify-end padding-top-10">
+        <div className="modal-footer padding-top-20 margin-top-20 w-full">
+          <button
+            type="button"
+            className="btn btn-primary margin-top-15 padding-left-20 padding-right-20"
+            onClick={() => navigate(`/fleet-manager/my-appointments`)}
+          >
+            Fechar
           </button>
         </div>
       </div>
     </div>
   );
 };
-
-export default Rate;
-function sendAssessment(
-  ticketId: string,
-  body: { step: MaintenanceMonitoringStepsEnum; description: string }
-) {
-  throw new Error("Function not implemented.");
-}
