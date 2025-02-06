@@ -25,26 +25,20 @@ const NewAppointment = () => {
 
 	const [appointment, setAppointment] = useState<IAppointmentForm | undefined>({
 		assetsAndDrivers: {
-			driver: { id: "", name: "-", license: "", phone: "", email: "" }
+			driver: { id: "-", name: "-", license: "", phone: "-", email: "-" }
 		},
 		dealership: { id: "", name: "", address: "", geoLocation: { lat: 0, lng: 0 } },
 		dateAndConsultant: {},
 	  });
 
 	const [assets, setAssets] = useState<BigTableAsset[]>([]);
-	const [drivers, setDrivers] = useState<Driver[]>([]);
 
 	useEffect(() => {
 		const fetchData = async () => {
 			setLoading(true);
 
-			const [
-				[assets,],
-				drivers
-			] = await Promise.all([fetchMaintenance(), fetchDrivers()]);
-
+			const [assets,] = await fetchMaintenance({});
 			setAssets(assets);
-			setDrivers(drivers);
 
 			const dealership = dealershipMockData.find(d => d.consultants.includes(userProfile?.sub?.split(':')[1] || ''));
 			setAppointment({
@@ -76,7 +70,6 @@ const NewAppointment = () => {
 			goToSummary={() => setStep(1)}
 			form={appointment}
 			setForm={setAppointment}
-			drivers={drivers}
 			assets={assets}
 		/>
 		:

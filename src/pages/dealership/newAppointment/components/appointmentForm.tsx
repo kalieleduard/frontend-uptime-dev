@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Select } from "@rio-cloud/rio-uikit";
+import { Select, Spinner } from "@rio-cloud/rio-uikit";
 import Page from "../../Page";
 import Dialog from "@rio-cloud/rio-uikit/Dialog";
 import {
@@ -13,7 +13,7 @@ import { IAppointmentForm } from "../../../fleetManager/newAppointment";
 
 import { BigTableAsset } from "../../../../models/dealership/asset";
 import { Driver } from "../../../../models/dealership/driver";
-import { Checkup, CheckupAdicionalService } from "../../../../models/dealership/checkup";
+import { Checkup, CheckupAdicionalService, CheckupService } from "../../../../models/dealership/checkup";
 import { fetchCheckupByMetric, fetchCheckup } from "../../../../api/dealership/fetchCheckup";
 import { DealershipConsultant } from "../../../../models/dealership/dealership";
 
@@ -40,10 +40,9 @@ interface IAppointmentFormProps {
     form: IAppointmentForm | undefined;
     setForm: (form: IAppointmentForm) => void;
     assets: BigTableAsset[];
-    drivers: Driver[];
 }
 
-const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppointmentFormProps) => {
+const AppointmentForm = ({ goToSummary, form, setForm, assets }: IAppointmentFormProps) => {
 
     const [searchParams] = useSearchParams();
 
@@ -52,6 +51,8 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
     const [choosedDate, setChoosedDate] = useState<Date | null>(null);
 
     const [showDialog, setShowDialog] = useState(false);
+
+    const [loading, setLoading] = useState(false);
 
     useEffect(() => {
         const assetId = searchParams.get("asset");
@@ -66,7 +67,8 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
                 day: date.split(" ")[1],
             }))
         );
-    }, [firstWeekDay]);
+        if(form?.dateAndConsultant?.scheduleDate) setChoosedDate(form?.dateAndConsultant?.scheduleDate);
+    }, [assets]);
 
     const previousWeek = () => {
         const lastDayOfPreviousWeek = addDays(firstWeekDay, -1);
@@ -152,24 +154,9 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
         });
     }
 
-    const chooseDriver = (driverId: string, drivers: Driver[]) => {
-        const driver = drivers.find((driver) => driver.id === driverId);
-        setForm({
-            ...form,
-            assetsAndDrivers: {
-                ...form?.assetsAndDrivers,
-                driver,
-            }
-        });
-    };
-
     const formIsValid = (): boolean => {
         return !!(
             form?.assetsAndDrivers?.asset &&
-            form?.assetsAndDrivers?.driver &&
-            form?.assetsAndDrivers?.driver?.email &&
-            form?.assetsAndDrivers?.driver?.license &&
-            form?.assetsAndDrivers?.driver?.phone &&
             form?.assetsAndDrivers?.checkup &&
             form?.dateAndConsultant?.scheduleDate
         );
@@ -258,13 +245,43 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
                                 </div>
 
                                 <div className="flex justify-between w-full gap-6">
-                                    <div className="form-group form-group-lg w-1/2">
+                                    <div className="form-group form-group-lg w-1/3">
+                                        <label htmlFor="placa">Odômetro</label>
+                                        <div className="input-group">
+                                            <input
+                                                id="placa"
+                                                className="form-control"
+                                                type="text"
+                                                placeholder="Odômetro"
+                                                value={form?.assetsAndDrivers?.asset?.odometer}
+                                                disabled={loading}
+                                                onChange={(e) => setForm({
+                                                    ...form,
+                                                    assetsAndDrivers: {
+                                                        ...form?.assetsAndDrivers,
+                                                        asset: form?.assetsAndDrivers?.asset ? {
+                                                            ...form?.assetsAndDrivers?.asset,
+                                                            odometer: Number(e.target.value),
+                                                        } : undefined,
+                                                    }
+                                                })}
+                                                onBlur={async (e) => {
+                                                    setLoading(true);
+                                                    await chooseCheckupByMetric(Number(e.target.value), form?.assetsAndDrivers?.asset?.hourmeter ?? 0);
+                                                    setLoading(false);
+                                                }}
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className="form-group form-group-lg w-1/3">
                                         <label htmlFor="placa">Horímetro</label>
                                         <input
                                             id="placa"
                                             className="form-control"
                                             type="text"
                                             placeholder="Horímetro"
+                                            disabled={loading}
                                             value={form?.assetsAndDrivers?.asset?.hourmeter}
                                             onChange={(e) => setForm({
                                                 ...form,
@@ -276,64 +293,24 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
                                                     } : undefined,
                                                 }
                                             })}
-                                            onBlur={(e) => chooseCheckupByMetric(form?.assetsAndDrivers?.asset?.odometer ?? 0, Number(e.target.value))}
+                                            onBlur={async (e) => {
+                                                setLoading(true);
+                                                await chooseCheckupByMetric(form?.assetsAndDrivers?.asset?.odometer ?? 0, Number(e.target.value));
+                                                setLoading(false);
+                                            }}
                                         />
                                     </div>
-
-                                    <div className="form-group form-group-lg w-1/2">
-                                        <label htmlFor="placa">Odômetro</label>
-                                        <div className="input-group">
-                                            <input
-                                                id="placa"
-                                                className="form-control"
-                                                type="text"
-                                                placeholder="Odômetro"
-                                                value={form?.assetsAndDrivers?.asset?.odometer}
-                                                onChange={(e) => setForm({
-                                                    ...form,
-                                                    assetsAndDrivers: {
-                                                        ...form?.assetsAndDrivers,
-                                                        asset: form?.assetsAndDrivers?.asset ? {
-                                                            ...form?.assetsAndDrivers?.asset,
-                                                            odometer: Number(e.target.value),
-                                                        } : undefined,
-                                                    }
-                                                })}
-                                                onBlur={(e) => chooseCheckupByMetric(Number(e.target.value), form?.assetsAndDrivers?.asset?.hourmeter ?? 0)}
-                                            />
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="flex justify-between w-full gap-6 mt-5">
-                                    <div className="form-group form-group-lg w-1/2">
-                                        <label htmlFor="motorista">Nome do motorista</label>
-                                        <Select
-                                            placeholder="Buscar ou inserir nome"
-                                            options={drivers.map((driver: Driver) => ({
-                                                id: driver.id,
-                                                label: driver.name,
-                                            }))}
-                                            value={form?.assetsAndDrivers?.driver ? [form?.assetsAndDrivers?.driver.id] : []}
-                                            useFilter
-                                            noItemMessage="Nenhum motorista encontrado"
-                                            onChange={(e) => chooseDriver(e?.id ?? "", drivers)}
-                                            inputAddon="rioglyph rioglyph-search"
-                                        />
-                                    </div>
-
-                                    <div className="form-group form-group-lg w-1/2">
-                                        <label htmlFor="cnh">
-                                            CNH do motorista
-                                            <span className="asterisk-color">*</span>
-                                        </label>
+                                
+                                    <div className="form-group form-group-lg w-1/3">
+                                        <label htmlFor="cnh">CNH do motorista</label>
                                         <div className="input-group">
                                             <input
                                                 id="cnh"
                                                 className="form-control"
                                                 type="text"
                                                 placeholder="00000000000"
-                                                maxLength={9}
+                                                maxLength={11}
+                                                disabled={loading}
                                                 value={form?.assetsAndDrivers?.driver?.license}
                                                 onChange={(e) => setForm({
                                                     ...form,
@@ -342,66 +319,6 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
                                                         driver: form?.assetsAndDrivers?.driver ? {
                                                             ...form?.assetsAndDrivers?.driver,
                                                             license: e.target.value,
-                                                        } : undefined,
-                                                    }
-                                                })}
-                                            />
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="flex justify-between w-full gap-6">
-                                    <div className="form-group form-group-lg w-1/2">
-                                        <label htmlFor="emailMotorista">
-                                            E-mail do motorista
-                                            <span className="asterisk-color">*</span>
-                                        </label>
-                                        <div className="input-group">
-                                            <span className="input-group-addon">
-                                                <span className="rioglyph rioglyph-envelope text-color-black"></span>
-                                            </span>
-                                            <input
-                                                id="emailMotorista"
-                                                className="form-control"
-                                                type="text"
-                                                placeholder="Inserir email"
-                                                value={form?.assetsAndDrivers?.driver?.email}
-                                                onChange={(e) => setForm({
-                                                    ...form,
-                                                    assetsAndDrivers: {
-                                                        ...form?.assetsAndDrivers,
-                                                        driver: form?.assetsAndDrivers?.driver ? {
-                                                            ...form?.assetsAndDrivers?.driver,
-                                                            email: e.target.value,
-                                                        } : undefined,
-                                                    }
-                                                })}
-                                            />
-                                        </div>
-                                    </div>
-
-                                    <div className="form-group form-group-lg w-1/2">
-                                        <label htmlFor="telefoneMotorista">
-                                            Telefone do motorista
-                                            <span className="asterisk-color">*</span>
-                                        </label>
-                                        <div className="input-group">
-                                            <span className="input-group-addon">
-                                                <span className="rioglyph rioglyph-earphone text-color-black"></span>
-                                            </span>
-                                            <input
-                                                id="telefoneMotorista"
-                                                className="form-control"
-                                                type="text"
-                                                placeholder="Inserir telefone"
-                                                value={form?.assetsAndDrivers?.driver?.phone}
-                                                onChange={(e) => setForm({
-                                                    ...form,
-                                                    assetsAndDrivers: {
-                                                        ...form?.assetsAndDrivers,
-                                                        driver: form?.assetsAndDrivers?.driver ? {
-                                                            ...form?.assetsAndDrivers?.driver,
-                                                            phone: e.target.value,
                                                         } : undefined,
                                                     }
                                                 })}
@@ -435,6 +352,26 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
                                         value={form?.assetsAndDrivers?.checkup ? [form?.assetsAndDrivers?.checkup?.id] : []}
                                     />
                                 </div>
+
+                                {form?.assetsAndDrivers?.checkup && <div
+                                    style={{
+                                        backgroundColor: "#ECFDF3",
+                                        color: "#067647",
+                                        borderColor: "#ABEFC6",
+                                    }}
+                                    className="border rounded padding-15 margin-top-20"
+                                >
+                                    <div className="text-bold">
+                                        Revisão {form?.assetsAndDrivers?.checkup?.description} ({form?.assetsAndDrivers?.checkup?.odometer} km)
+                                        </div>
+                                        {(form?.assetsAndDrivers?.checkup?.services ?? []).map(
+                                            (service: CheckupService) => (
+                                                <div className="padding-left-10 padding-top-10">
+                                                    {service.name}
+                                                </div>
+                                            )
+                                        )}
+                                </div>}
                             </div>
 
                             <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
@@ -492,13 +429,16 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
                                                 key={`${weekDay.weekDay}_${weekDay.day}`}
                                                 className={`
                                                     flex flex-col items-center gap-5 p-2 w-12 h-16 rounded-lg text-sm transition-all 
-                                                    ${choosedDate?.getTime() === weekDay.date.getTime()
+                                                    ${
+                                                        choosedDate?.getDay() === weekDay.date.getDay() &&
+                                                        choosedDate?.getMonth() === weekDay.date.getMonth() &&
+                                                        choosedDate?.getFullYear() === weekDay.date.getFullYear()
                                                         ? "active-date text-white"
                                                         : "hover:bg-gray-200"
                                                     }
                                                 `}
                                                 onClick={() => [setChoosedDate(weekDay.date)]}
-                                                disabled={weekDay.date.setHours(0, 0, 0, 0) < new Date().setHours(0, 0, 0, 0)}
+                                                disabled={weekDay.date.setHours(0, 0, 0, 0) < new Date()}
                                             >
                                                 <span className="text-size-12 text-gray-600 text-lowercase">
                                                     {weekDay.weekDay}
@@ -506,7 +446,7 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
                                                 <span
                                                     className={`
                                                         font-medium flex items-center justify-center text-size-14 day-card
-                                                        ${weekDay.date.setHours(0, 0, 0, 0) < new Date().setHours(0, 0, 0, 0) ? "bg-lighter" : ""}
+                                                        ${weekDay.date.setHours(0, 0, 0, 0) < new Date() ? "bg-lighter" : "bg-white"}
                                                     `}
                                                 >
                                                     {weekDay.day}
@@ -569,6 +509,7 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets, drivers }: IAppoi
                         </div>
                     </div>
                 </div>
+                <Spinner show={loading} text='Buscando revisão...' isFullSized />
             </Page>
             <Dialog
                 show={showDialog}

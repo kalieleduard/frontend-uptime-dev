@@ -4,16 +4,25 @@ import { Asset } from "../../models/fleetManager/asset";
 import { BigNumber } from "../../models/fleetManager/bigNumbers";
 import ApiService from "../../services/api";
 
-export const fetchMaintenance = async (
+export const fetchMaintenance = async ({
+    ids,
+    groupIds,
+    limit,
+    lastAssetId,
+} : {
     ids?: string[], 
-    groupIds?: string[]
-): Promise<[Asset[], BigNumber?]> => {
+    groupIds?: string[],
+    limit?: number,
+    lastAssetId?: string
+}): Promise<[Asset[], BigNumber?]> => {
     const apiService = new ApiService();
     
     try {
         const query: string[] = [
             ids?.length ? `assetIds=${ids.join(',')}` : '',
-            groupIds?.length ? `groupIds=${groupIds.join(',')}` : ''
+            groupIds?.length ? `groupIds=${groupIds.join(',')}` : '',
+            limit ? `limit=${limit}` : '',
+            lastAssetId ? `after=${lastAssetId}` : ''
         ].filter(Boolean);
         
         const response = await apiService.get<any>(`/maintenance?${query.join('&')}`);

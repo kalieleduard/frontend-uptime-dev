@@ -18,10 +18,10 @@ export const MaintenanceControl = (props: any) => {
     useEffect(() => {
         const fetchData = async () => {
             setLoading(true);
-            const [assets,] = await fetchMaintenance(
-                props.assetIds,
-                props.groupIds
-            );
+            const [assets,] = await fetchMaintenance({
+                ...props,
+                limit: 500,
+            });
             setAssets(assets);
             setFilteredAssets(assets);
             setLoading(false);

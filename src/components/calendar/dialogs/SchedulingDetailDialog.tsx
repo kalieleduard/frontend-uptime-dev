@@ -165,7 +165,7 @@ const SchedulingDetailDialog = ({
               <div key={index}>
                 <p>{item}</p>
               </div>
-            ))}
+            )) ?? '-'}
           </ul>
         </div>
       </div>

@@ -15,7 +15,7 @@ const Month = ({ currentDate, consultantMonthSchedule, setCurrentDate, setSchedu
     console.log('days', days);
 
     return (
-        <table className="width-100pct">
+        <table className="width-100pct table-fixed">
             <thead>
                 <tr>
                     {

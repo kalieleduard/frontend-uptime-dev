@@ -51,7 +51,7 @@ export const NewAppointments = () => {
       const [
         [assets,],
         drivers
-      ] = await Promise.all([fetchMaintenance(), fetchDrivers()]);
+      ] = await Promise.all([fetchMaintenance({}), fetchDrivers()]);
       
       setAssets(assets);
       setDrivers(drivers);

@@ -31,41 +31,6 @@ const AppointmentSummary = ({ goBackToForm, appointment }: IAppointmentSummaryPr
             AGD 001574
           </h5>
 
-          <div className="row schedule-data">
-            <div className="col-4">
-              <label className="block text-sm text-size-20 text-color-black font-bold margin-bottom-10">
-                Motorista
-              </label>
-              <div className="mt-1 p-2 border schedule-data__info">
-                {appointment?.assetsAndDrivers?.driver?.name}
-              </div>
-            </div>
-            <div className="col-2">
-              <label className="block text-sm text-size-20 text-color-black font-bold margin-bottom-10">
-                CNH
-              </label>
-              <div className="mt-1 p-2 border schedule-data__info">
-                {appointment?.assetsAndDrivers?.driver?.license}
-              </div>
-            </div>
-            <div className="col-3">
-              <label className="block text-sm text-size-20 text-color-black font-bold margin-bottom-10">
-                Telefone
-              </label>
-              <div className="mt-1 p-2 border schedule-data__info margin-bottom-10">
-                {appointment?.assetsAndDrivers?.driver?.phone}
-              </div>
-            </div>
-            <div className="col-3">
-              <label className="block text-sm text-size-20 text-color-black font-bold margin-bottom-10">
-                E-mail
-              </label>
-              <div className="mt-1 p-2 border schedule-data__info">
-                {appointment?.assetsAndDrivers?.driver?.email}
-              </div>
-            </div>
-          </div>
-
           <div className="p-4 bg-lighter margin-top-20 vehicle-detais">
             <div className="flex items-start gap-4">
               <img
@@ -172,7 +137,7 @@ const AppointmentSummary = ({ goBackToForm, appointment }: IAppointmentSummaryPr
             <div className="p-4 bg-white border">
               <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
                 <li className="flex justify-between">
-                  <span>{appointment?.assetsAndDrivers?.obs}</span>
+                  <span>{appointment?.assetsAndDrivers?.obs ?? '-'}</span>
                 </li>
               </ul>
             </div>

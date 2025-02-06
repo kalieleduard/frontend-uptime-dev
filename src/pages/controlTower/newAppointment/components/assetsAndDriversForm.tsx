@@ -13,6 +13,7 @@ import {
 } from "../../../../models/controlTower/checkup";
 import { fetchCheckup, fetchCheckupByMetric } from "../../../../api/controlTower/fetchCheckup";
 import { getUserProfile } from "../../../../configuration/login/loginSlice";
+import { Spinner } from "@rio-cloud/rio-uikit";
 
 export interface IAssetAndDriverForm {
   asset?: Asset;
@@ -41,15 +42,22 @@ const AssetsAndDriversForm = ({
   setForm,
 }:
   IAssetsAndDriversProps) => {
+  const [loading, setLoading] = useState(false);
+  const [assetId, setAssetId] = useState("");
   const userProfile = useSelector(getUserProfile);
 
   const [showComments, setShowComments] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
+      setLoading(true);
       const queryParams = new URLSearchParams(window.location.search);
       const assetId = queryParams.get("asset");
-      if (assetId) chooseAsset(assetId, assets);
+      if (assetId) {
+        chooseAsset(assetId, assets);
+        setAssetId(assetId);
+      }
+      setLoading(false);
     };
 
     if (!form?.asset) fetchData();
@@ -102,19 +110,10 @@ const AssetsAndDriversForm = ({
       form?.asset &&
       form?.asset.hourmeter &&
       form?.asset.odometer &&
-      form?.driver &&
-      form?.driver.email &&
-      form?.driver.license &&
-      form?.driver.phone &&
       form?.checkup &&
       form?.schedulingTypes &&
       form?.schedulingTypes.length > 0
     );
-  };
-
-  const checkIfUserIsDriver = (): boolean => {
-    const driverId = userProfile?.sub?.split(":")[1];
-    return drivers.some((driver) => driver.id === driverId);
   };
 
   const aditionalServices = [
@@ -154,7 +153,28 @@ const AssetsAndDriversForm = ({
 
         <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
           <h6 className="text-bold text-size-16">Informações do veículo</h6>
-          {form?.asset && (
+          
+          {!assetId && <div className="flex justify-between w-full gap-6 mt-5">
+            <div className="form-group form-group-lg w-full">
+              <label htmlFor="placa">
+                Buscar veículo<span className="asterisk-color">*</span>
+              </label>
+              <Select
+                placeholder="Buscar veículo pelo chassi..."
+                options={assets.map((asset: Asset) => ({
+                  id: asset.id,
+                  label: `${asset.name} (chassi: ${asset.chassis})`,
+                }))}
+                value={form?.asset ? [form?.asset.id] : []}
+                useFilter
+                noItemMessage="Nenhum veículo encontrado"
+                onChange={(e) => chooseAsset(e?.id ?? "", assets)}
+                inputAddon="rioglyph rioglyph-search"
+              />
+            </div>
+          </div>}
+
+          {form?.asset && assetId && (
             <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
               <div className="flex items-center gap-4">
                 <img
@@ -223,28 +243,6 @@ const AssetsAndDriversForm = ({
 
           <div className="flex justify-between w-full gap-6">
             <div className="form-group form-group-lg w-1/2">
-              <label htmlFor="hourmeter">Horímetro*</label>
-              <div className="input-group">
-                <input
-                  id="hourmeter"
-                  className="form-control no-controls"
-                  type="number"
-                  value={form?.asset?.hourmeter}
-                  onChange={(e) => {
-                    setForm({
-                      ...form,
-                      asset: form?.asset ? {
-                        ...form.asset,
-                        hourmeter: Number(e.target.value),
-                      }: undefined,
-                    });
-                  }}
-                  onBlur={(e) => chooseCheckupByMetric(form?.asset?.odometer ?? 0, Number(e.target.value))}
-                />
-              </div>
-            </div>
-
-            <div className="form-group form-group-lg w-1/2">
               <label htmlFor="odometer">Odômetro*</label>
               <div className="input-group">
                 <input
@@ -252,68 +250,84 @@ const AssetsAndDriversForm = ({
                   className="form-control"
                   type="text"
                   value={form?.asset?.odometer}
+                  disabled={loading}
                   onChange={(e) => {
                     setForm({
                       ...form,
                       asset: form?.asset ? {
                         ...form.asset,
                         odometer: Number(e.target.value),
-                      }: undefined,
+                      } : undefined,
                     });
                   }}
-                  onBlur={(e) => chooseCheckupByMetric(Number(e.target.value), form?.asset?.hourmeter ?? 0)}
+                  onBlur={async (e) => {
+                    setLoading(true);
+                    await chooseCheckupByMetric(Number(e.target.value), form?.asset?.hourmeter ?? 0);
+                    setLoading(false);
+                  }}
+                />
+              </div>
+            </div>
+
+            <div className="form-group form-group-lg w-1/2">
+              <label htmlFor="hourmeter">Horímetro*</label>
+              <div className="input-group">
+                <input
+                  id="hourmeter"
+                  className="form-control no-controls"
+                  type="number"
+                  value={form?.asset?.hourmeter}
+                  disabled={loading}
+                  onChange={(e) => {
+                    setForm({
+                      ...form,
+                      asset: form?.asset ? {
+                        ...form.asset,
+                        hourmeter: Number(e.target.value),
+                      } : undefined,
+                    });
+                  }}
+                  onBlur={async (e) => {
+                    setLoading(true);
+                    await chooseCheckupByMetric(form?.asset?.odometer ?? 0, Number(e.target.value));
+                    setLoading(false);
+                  }}
                 />
               </div>
             </div>
           </div>
 
           <div className="flex flex-column">
-            {checkIfUserIsDriver() && (
-              <Checkbox
-                id="checkbox-motorista"
-                checked={form?.scheduleByDriver}
-                onChange={() => {
-                  const driverId = userProfile?.sub?.split(":")[1];
-                  const driver = drivers.find(
-                    (driver) => driver.id === driverId
-                  );
-                  setForm({
-                    ...form,
-                    scheduleByDriver: !form?.scheduleByDriver,
-                    driver: !form?.scheduleByDriver ? driver : form.driver,
-                  });
-                }}
-              >
-                Eu sou o motorista
-              </Checkbox>
-            )}
             <div className="flex justify-between w-full gap-6 mt-5">
               <div className="form-group form-group-lg w-1/2">
                 <label htmlFor="motorista">Nome do motorista</label>
-                <Select
-                  placeholder="Informe o nome do motorista"
-                  options={drivers.map((driver: Driver) => ({
-                    id: driver.id,
-                    label: driver.name,
-                  }))}
-                  value={form?.driver ? [form?.driver.id] : []}
-                  useFilter
-                  noItemMessage="Nenhum motorista encontrado"
-                  onChange={(e) => chooseDriver(e?.id ?? "", drivers)}
-                  inputAddon="rioglyph rioglyph-search"
-                  disabled={form?.scheduleByDriver}
-                />
+                <input
+                    id="motorista"
+                    className="form-control"
+                    type="text"
+                    placeholder="Nome do motorista"
+                    value={form?.driver?.name ?? ""}
+                    onChange={(e) => {
+                      setForm({
+                        ...form,
+                        driver: form?.driver ? {
+                          ...form.driver,
+                          name: e.target.value,
+                        } : undefined,
+                      });
+                    }}
+                  />
               </div>
 
               <div className="form-group form-group-lg w-1/2">
-                <label htmlFor="cnh">CNH do motorista*</label>
+                <label htmlFor="cnh">CNH do motorista</label>
                 <div className="input-group">
                   <input
                     id="cnh"
                     className="form-control"
                     type="text"
                     placeholder="CNH do motorista"
-                    maxLength={9}
+                    maxLength={11}
                     value={form?.driver?.license ?? ""}
                     onChange={(e) => {
                       setForm({
@@ -321,7 +335,7 @@ const AssetsAndDriversForm = ({
                         driver: form?.driver ? {
                           ...form.driver,
                           license: e.target.value,
-                        }: undefined,
+                        } : undefined,
                       });
                     }}
                   />
@@ -331,7 +345,7 @@ const AssetsAndDriversForm = ({
 
             <div className="flex justify-between w-full gap-6">
               <div className="form-group form-group-lg w-1/2">
-                <label htmlFor="emailMotorista">E-mail do motorista*</label>
+                <label htmlFor="emailMotorista">E-mail do motorista</label>
                 <div className="input-group">
                   <span className="input-group-addon">
                     <span className="rioglyph rioglyph-envelope text-color-black"></span>
@@ -348,7 +362,7 @@ const AssetsAndDriversForm = ({
                         driver: form?.driver ? {
                           ...form.driver,
                           email: e.target.value,
-                        }: undefined,
+                        } : undefined,
                       });
                     }}
                     disabled={form?.scheduleByDriver}
@@ -358,7 +372,7 @@ const AssetsAndDriversForm = ({
 
               <div className="form-group form-group-lg w-1/2">
                 <label htmlFor="telefoneMotorista">
-                  Telefone do motorista*
+                  Telefone do motorista
                 </label>
                 <div className="input-group">
                   <span className="input-group-addon">
@@ -376,7 +390,7 @@ const AssetsAndDriversForm = ({
                         driver: form?.driver ? {
                           ...form.driver,
                           phone: e.target.value,
-                        }: undefined,
+                        } : undefined,
                       });
                     }}
                     disabled={form?.scheduleByDriver}
@@ -618,6 +632,8 @@ const AssetsAndDriversForm = ({
           Próxima etapa
         </button>
       </div>
+
+      <Spinner show={loading} text="Carregando..." isFullSized />
     </>
   );
 };

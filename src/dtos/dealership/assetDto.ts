@@ -58,13 +58,13 @@ export const BigTableAssetDto = (data: any): BigTableAsset => {
     licensePlate: data.vehicle.plate,
     plans: data.vehiclePlan.map(AssetPlanDto),
     volksTotalPlan: data.volksTotal,
-    madeCheckups: data.madeCheckups.map(ScheduleCheckupDto),
-    madeOilChangeCheckups: data.madeOilCheckups.map(ScheduleCheckupDto),
+    madeCheckups: data.madeCheckups?.map(ScheduleCheckupDto) ?? [],
+    madeOilChangeCheckups: data.madeOilCheckups?.map(ScheduleCheckupDto) ?? [],
     lastCheckup: data.lastVehicleCheckup
       ? ScheduleCheckupDto(data.lastVehicleCheckup)
       : undefined,
-    nextCheckups: data.nextCheckups.map(ScheduleCheckupDto),
-    nextOilChangeCheckups: data.nextOilCheckups.map(ScheduleCheckupDto),
+    nextCheckups: data.nextCheckups?.map(ScheduleCheckupDto) ?? [],
+    nextOilChangeCheckups: data.nextOilCheckups?.map(ScheduleCheckupDto) ?? [],
     nextCheckup:data.nextVehicleCheckup
         ? ScheduleCheckupDto({
           ...data.nextVehicleCheckup,

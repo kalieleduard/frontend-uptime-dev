@@ -32,10 +32,10 @@ const PreventiveMaintenanceContent = (props: any) => {
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
-      const [assets, bigNumbers] = await fetchMaintenance(
-        props.assetIds,
-        props.groupIds
-      );
+      const [assets, bigNumbers] = await fetchMaintenance({
+        ...props,
+        limit: 500,
+      });
       setAssets(assets);
       setFilteredAssets(assets);
       setBigNumbers(bigNumbers);
