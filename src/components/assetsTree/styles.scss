@@ -27,3 +27,31 @@
 .TreeRoot .TreeNodeContainer.open .TreeNode .TreeLabelExpander {
   transform: translateY(-15%) rotate(180deg) !important;
 }
+
+.TreeNodeContainer,
+.TreeLabelNameText,
+.TreeLabelName,
+.TreeLabelNameTextHeadline {
+	white-space: nowrap !important;
+	text-overflow: ellipsis !important;
+	overflow: hidden !important;
+}
+
+.TreeNode {
+	padding-right: 0px !important;
+}
+
+.TreeNodeContainer .TreeLeaf {
+	padding: 0 15px 0 30px !important;
+}
+
+.TreeNodeContainer .TreeLeaf.form-group.margin-bottom-0.search {
+	padding: 0 10px 0 15px !important;
+}
+
+.scrollbar-fly-in,
+.Tree,
+.AssetTreeBody,
+.smooth-scrollbar-wrapper {
+	overflow: hidden !important;
+}

@@ -8,6 +8,7 @@ import { BigNumber } from "../../../models/fleetManager/bigNumbers";
 import { Loading } from "../../../utils/loading";
 import AppLayout from "../../../layout/AppLayout";
 import { BigNumberDto } from "../../../dtos/fleetManager/bigNumberDto";
+import { LoadMoreButton } from "@rio-cloud/rio-uikit";
 
 const PreventiveMaintenanceContent = (props: any) => {
   const [loading, setLoading] = useState<boolean>(true);
@@ -65,6 +66,12 @@ const PreventiveMaintenanceContent = (props: any) => {
     else filterAssets();
   }, [props.assetIds, props.groupIds]);
 
+  const fetchTableData = async () => {
+    const [assetsFetched, ] = await fetchMaintenance({ ...props, limit: 500, lastAssetId: assets?.[assets.length - 1]?.id });
+    setAssets([...assets, ...assetsFetched]);
+    setFilteredAssets([...assets, ...assetsFetched]);
+  };
+
   return loading ? (
     <Loading label="Carregando..." />
   ) : (
@@ -76,6 +83,7 @@ const PreventiveMaintenanceContent = (props: any) => {
       />
       <div style={{ marginTop: 50 }}>
         <TableCommonDemo assets={filteredAssets} assetFilter={assetFilter} />
+        <LoadMoreButton loaded={assets.length} total={assets.length} onLoadMore={fetchTableData} loadMoreMessage='Carregar mais' noMoreMessage='Tudo carregado' />
       </div>
     </div>
   );

@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
 import isEmpty from "lodash/fp/isEmpty";
 import TreeCategory from "@rio-cloud/rio-uikit/TreeCategory";
-import Tree, { TreeItem } from "@rio-cloud/rio-uikit/Tree";
 import { AssetGroup, AssetSummary } from "../../models/fleetManager/asset";
 import { fetchAssets } from "../../api/fleetManager/fetchAssets";
 import { fetchAssetGroups } from "../../api/fleetManager/fetchAssetGroups";
+import AtosSidebar, { Asset } from "./AtosSidebar";
 
 import "./styles.scss";
 
@@ -77,7 +77,7 @@ const AssetTreeSidebar = (props: IAssetsTreeProps) => {
 
   return (
     <div className="display-flex flex-wrap gap-25 overflow-auto">
-      <div className="w-full">
+      <div className="w-full" style={{ height: 'calc(100vh - 50px)' }}>
         <TreeCategory
           key={CATEGORY_FILTER}
           id={CATEGORY_FILTER}
@@ -92,7 +92,29 @@ const AssetTreeSidebar = (props: IAssetsTreeProps) => {
           icon="rioglyph-truck"
           hasSelection={!isEmpty([]) || !isEmpty([])}
         >
-          <Tree
+          <AtosSidebar 
+            tags={
+              assetGroups.map(group => ({
+                id: group.id,
+                name: group.name,
+                count: assets.filter(asset => asset.groupIds.includes(group.id)).length,
+              }))
+            } 
+            assets={
+              assets.map(asset => ({
+                id: asset.id,
+                name: asset.name,
+                type: asset.type,
+                groupIds: asset.groupIds,
+              })) as Asset[]
+            } 
+            selectedTags={[]} 
+            selectedAssets={[]} 
+            onSelectionChange={(selection: { groups: string[]; items: string[]; }): void => {
+              throw new Error("Function not implemented.");
+            }}          
+          />
+          {/* <Tree
             groups={assetGroups}
             items={assets as TreeItem[]}
             expandedGroups={expandedAssetGroups}
@@ -103,7 +125,7 @@ const AssetTreeSidebar = (props: IAssetsTreeProps) => {
             searchPlaceholder="Buscar veículo"
             onSearchChange={handleUpdateSearch}
             showEmptyGroups={showEmptyGroups}
-          />
+          /> */}
         </TreeCategory>
       </div>
     </div>

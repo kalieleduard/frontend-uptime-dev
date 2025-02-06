@@ -14,7 +14,7 @@ interface ISubnavitationHeaderProps {
 }
 
 const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
-  
+
   useEffect(() => {
     checkRole(UserRoleEnum.CONSULTANT);
   }, []);
@@ -55,13 +55,21 @@ interface IHeaderProps {
 const Page = ({ children }: IHeaderProps) => {
   const sidebarRef = useRef<HTMLDivElement>(null);
 
+  const [assetIds, setAssetIds] = useState<string[]>([]);
+  const [groupIds, setGroupIds] = useState<string[]>([]);
+
   return (
     <AppContext.Provider value={{ sidebarRef }}>
       <ApplicationLayout className="MyServiceLayout bg-lighter height-500">
         <ApplicationLayout.Header>
           <AppHeader />
         </ApplicationLayout.Header>
-        <LeftSidebar />
+        <LeftSidebar
+          assetIds={assetIds}
+          setAssetIds={setAssetIds}
+          groupIds={groupIds}
+          setGroupIds={setGroupIds}
+        />
         <ApplicationLayout.Sidebar className="right" ref={sidebarRef} />
         <SubNavigationHeader>{children}</SubNavigationHeader>
       </ApplicationLayout>

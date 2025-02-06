@@ -57,7 +57,8 @@ const LeftSidebar = (props: SidebarDemosProps) => {
 
       <Sidebar
         closed={!showSidebarLeft}
-        width={300}
+        minWidth={300}
+        maxWidth={450}
         fly
         className="sidebar-left"
       >

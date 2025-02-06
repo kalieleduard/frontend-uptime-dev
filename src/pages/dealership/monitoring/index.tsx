@@ -8,6 +8,7 @@ import { fetchMaintenance } from "../../../api/dealership/fetchMaintenance";
 
 import { BigNumbers } from "./components/bigNumbers";
 import MaintenanceTable from "./components/maintenanceTable";
+import { LoadMoreButton } from "@rio-cloud/rio-uikit";
 
 const Monitoring = (props: any) => {
     const [loading, setLoading] = useState<boolean>(true);
@@ -48,18 +49,25 @@ const Monitoring = (props: any) => {
         else filterAssets();
     }, [props.assetIds, props.groupIds]);
 
+    const fetchTableData = async () => {
+        const [assetsFetched,] = await fetchMaintenance({ ...props, limit: 500, lastAssetId: assets?.[assets.length - 1]?.id });
+        setAssets([...assets, ...assetsFetched]);
+        setFilteredAssets([...assets, ...assetsFetched]);
+    };
+
     return (
         <Page>
             {loading ? (
                 <Loading label="Carregando..." />
             ) : (
                 <>
-                    <BigNumbers 
+                    <BigNumbers
                         assets={assets}
                         setFilteredAssets={setFilteredAssets}
                     />
                     <div style={{ marginTop: 30 }}>
                         <MaintenanceTable assets={filteredAssets} />
+                        <LoadMoreButton loaded={assets.length} total={assets.length} onLoadMore={fetchTableData} loadMoreMessage='Carregar mais' noMoreMessage='Tudo carregado' />
                     </div>
                 </>
             )}
