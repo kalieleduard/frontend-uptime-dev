@@ -30,31 +30,31 @@ const NextScheduling = ({ asset, schedulings, handleShowScheduleModal }: IToSche
         <>
             <div className="flex items-center justify-between padding-bottom-10">
                 <span>
-                    {scheduling?.shortDescription || ''}
+                    {scheduling?.shortDescription || asset?.nextCheckup?.checkup?.description || ''}
                 </span>
                 {scheduling && <CheckupInfo scheduling={scheduling} />}
             </div>
             <span
                 className={
                     asset.nextCheckup?.status ===
-                        "Disponível para agendar"
+                        "Disponível para agendar" && !scheduling
                         ? "text-color-success cursor-pointer"
                         : "text-color-black"
                 }
                 onClick={
                     asset.nextCheckup?.status ===
-                        "Disponível para agendar"
+                        "Disponível para agendar" && !scheduling
                         ? () =>
                             handleShowScheduleModal(asset.id)
                         : undefined
                 }
             >
                 {asset.nextCheckup?.status ===
-                    "Disponível para agendar"
+                    "Disponível para agendar" && !scheduling
                     ? "Disponível para agendar"
                     : ``}
 
-                {asset.nextCheckup?.status !== "Disponível para agendar" && scheduling
+                {scheduling
                     ? `Agendada para ${scheduling.scheduleTime.toLocaleDateString("pt-BR")}`
                     : ``}
             </span>
