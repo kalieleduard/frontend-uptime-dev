@@ -30,7 +30,10 @@ const LeftSidebar = (props: SidebarDemosProps) => {
   return (
     <ApplicationLayout.Sidebar>
       <div className="icons-col">
-        <span className="rioglyph rioglyph-truck"></span>
+        <span 
+          className="rioglyph rioglyph-truck"
+          onClick={toggleSidebarLeft}
+        ></span>
 
         <div className="display-flex flex-column align-items-center icons-col__bottom">
           <ChatMessages />

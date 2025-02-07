@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import BigNumbers from "../../../components/bigNumbers";
-import TableCommonDemo from "../../../components/maintenanceTable";
+import BigNumbers from "./components/bigNumbers";
+import MaintenanceTable from "./components/maintenanceTable";
 import { Asset } from "../../../models/fleetManager/asset";
 import { fetchMaintenance } from "../../../api/fleetManager/fetchMaintenance";
 import { IAssetFilter } from "../../../services/fleetManager/maintenanceTableService";
@@ -9,9 +9,12 @@ import { Loading } from "../../../utils/loading";
 import AppLayout from "../../../layout/AppLayout";
 import { BigNumberDto } from "../../../dtos/fleetManager/bigNumberDto";
 import { LoadMoreButton } from "@rio-cloud/rio-uikit";
+import SkeletonTable from "./components/skeletonTable";
+import EmptyTable from "./components/emptyTable";
 
 const PreventiveMaintenanceContent = (props: any) => {
   const [loading, setLoading] = useState<boolean>(true);
+  const [loadMoreLoading, setLoadMoreLoading] = useState<boolean>(false);
 
   const [assets, setAssets] = useState<Asset[]>([]);
   const [filteredAssets, setFilteredAssets] = useState<Asset[]>([]);
@@ -30,62 +33,78 @@ const PreventiveMaintenanceContent = (props: any) => {
     volksTotalPlan: undefined,
   });
 
+  const [page, setPage] = useState<number>(0);
+  const [assetIdsPaged, setAssetIdsPaged] = useState<string[][]>([]);
+
   useEffect(() => {
-    const fetchData = async () => {
+    const fetchData = async (pagedIds: string[][]) => {
       setLoading(true);
       const [assets, bigNumbers] = await fetchMaintenance({
-        ...props,
+        ids: pagedIds[page],
+        // groupIds: props.groupIds,
         limit: 500,
       });
       setAssets(assets);
       setFilteredAssets(assets);
       setBigNumbers(bigNumbers);
+      setAssetIdsPaged(pagedIds);
       setLoading(false);
     };
 
-    const filterAssets = (defaultAssets?: Asset[]) => {
-      if (defaultAssets) {
-        setFilteredAssets(defaultAssets);
-        setBigNumbers(BigNumberDto({}, defaultAssets));
-      } else {
-        const childFilteredAssets = assets.filter(
-          (asset) =>
-            props.assetIds.includes(asset.id) ||
-            props.groupIds.some((group: string) =>
-              (asset.groups ?? ["ungruped"]).includes(group)
-            )
-        );
-        setFilteredAssets(childFilteredAssets);
-        setBigNumbers(BigNumberDto({}, childFilteredAssets));
+    if (props.assetIds.length > 0) {
+      const chunkSize = 50;
+      const pagedIds = [];
+      for (let i = 0; i < props.assetIds.length; i += chunkSize) {
+        pagedIds.push(props.assetIds.slice(i, i + chunkSize));
       }
-    };
-    if ((!props.assetIds && !props.groupIds) || assets.length === 0)
-      fetchData();
-    else if (props.assetIds.length === 0 && props.groupIds.length === 0)
-      filterAssets(assets);
-    else filterAssets();
+      fetchData(pagedIds);
+    } else {
+      setAssets([]);
+      setFilteredAssets([]);
+      setPage(0);
+      setAssetIdsPaged([]);
+    }
   }, [props.assetIds, props.groupIds]);
 
   const fetchTableData = async () => {
-    const [assetsFetched, ] = await fetchMaintenance({ ...props, limit: 500, lastAssetId: assets?.[assets.length - 1]?.id });
+    setLoadMoreLoading(true);
+    const [assetsFetched, bigNumbers] = await fetchMaintenance({
+      ids: assetIdsPaged[page + 1],
+      // groupIds: props.groupIds,
+      limit: 500,
+      lastAssetId: assets?.[assets.length - 1]?.id
+    });
+    setPage(page + 1);
     setAssets([...assets, ...assetsFetched]);
     setFilteredAssets([...assets, ...assetsFetched]);
+    setBigNumbers(bigNumbers);
+    setLoadMoreLoading(false);
   };
 
-  return loading ? (
-    <Loading label="Carregando..." />
-  ) : (
-    <div>
+  return (
+    <>
       <BigNumbers
         setAssetFilter={setAssetFilter}
         assetFilter={assetFilter}
         bigNumbers={bigNumbers}
       />
       <div style={{ marginTop: 50 }}>
-        <TableCommonDemo assets={filteredAssets} assetFilter={assetFilter} />
-        <LoadMoreButton loaded={assets.length} total={assets.length} onLoadMore={fetchTableData} loadMoreMessage='Carregar mais' noMoreMessage='Tudo carregado' />
+        {
+          loading ?
+            <SkeletonTable /> :
+            <>
+              <MaintenanceTable assets={filteredAssets} assetFilter={assetFilter} />
+              {
+                (assets.length > 0) && (loadMoreLoading ?
+                  <SkeletonTable onlyRows /> :
+                  <LoadMoreButton loaded={assets.length} total={props.assetIds.length} onLoadMore={fetchTableData} loadMoreMessage='Carregar mais' noMoreMessage='Tudo carregado' />)
+              }
+
+              {assets.length === 0 && <EmptyTable />}
+            </>
+        }
       </div>
-    </div>
+    </>
   );
 };
 

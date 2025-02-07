@@ -11,14 +11,18 @@ export interface IBigNumberProps {
 
 export const BigNumbers = ({ assetIds, assets, setFilteredAssets }: IBigNumberProps) => {
     const [bigNumberFilter, setBigNumberFilter] = useState<BigNumberFilterEnum | undefined>();
+
     const [attentionScores, setAttentionScores] = useState<number[]>([0, 0]);
+    const [attencionScoresLoading, setAttentionScoresLoading] = useState<boolean>(true);
 
     const checkupScheduleInfo = (asset: Asset) => asset.nextCheckups[0];
 
     useEffect(() => {
         const fetchData = async () => {
+            setAttentionScoresLoading(true);
             const attentionScores = await fetchAttentionScores(assetIds);
             setAttentionScores(attentionScores);
+            setAttentionScoresLoading(false);
         }
 
         fetchData();
@@ -34,6 +38,7 @@ export const BigNumbers = ({ assetIds, assets, setFilteredAssets }: IBigNumberPr
                             value: attentionScores[0],
                             color: 'danger',
                             choosed: bigNumberFilter === BigNumberFilterEnum.CRITICAL,
+                            isLoading: attencionScoresLoading,
                             onFilter: () => {
                                 // if (bigNumberFilter === BigNumberFilterEnum.CRITICAL) {
                                 //     setFilteredAssets(assets);
@@ -49,6 +54,7 @@ export const BigNumbers = ({ assetIds, assets, setFilteredAssets }: IBigNumberPr
                             value: attentionScores[1],
                             color: 'warning',
                             choosed: bigNumberFilter === BigNumberFilterEnum.PRIMARY,
+                            isLoading: attencionScoresLoading,
                             onFilter: () => {
                                 // if (bigNumberFilter === BigNumberFilterEnum.PRIMARY) {
                                 //     setFilteredAssets(assets);
@@ -64,6 +70,7 @@ export const BigNumbers = ({ assetIds, assets, setFilteredAssets }: IBigNumberPr
                             value: assets.reduce((acc, asset) => acc += (checkupScheduleInfo(asset)?.status === "Em manutenção" ? 1 : 0), 0),
                             color: 'highlight',
                             choosed: bigNumberFilter === BigNumberFilterEnum.MAINTENANCE,
+                            isLoading: false,
                             onFilter: () => {
                                 if (bigNumberFilter === BigNumberFilterEnum.MAINTENANCE) {
                                     setFilteredAssets(assets);
@@ -79,6 +86,7 @@ export const BigNumbers = ({ assetIds, assets, setFilteredAssets }: IBigNumberPr
                             value: assets.reduce((acc, asset) => acc += ((checkupScheduleInfo(asset)?.date != null) && (checkupScheduleInfo(asset)?.date! < new Date()) && checkupScheduleInfo(asset)?.status !== "Em manutenção" ? 1 : 0), 0),
                             color: 'danger',
                             choosed: bigNumberFilter === BigNumberFilterEnum.MAINTENANCE_DUE,
+                            isLoading: false,
                             onFilter: () => {
                                 if (bigNumberFilter === BigNumberFilterEnum.MAINTENANCE_DUE) {
                                     setFilteredAssets(assets);
@@ -94,6 +102,7 @@ export const BigNumbers = ({ assetIds, assets, setFilteredAssets }: IBigNumberPr
                             value: 0,
                             color: 'highlight',
                             choosed: bigNumberFilter === BigNumberFilterEnum.SOS,
+                            isLoading: false,
                             onFilter: () => {
                                 if (bigNumberFilter === BigNumberFilterEnum.SOS) {
                                     setFilteredAssets(assets);
@@ -109,6 +118,7 @@ export const BigNumbers = ({ assetIds, assets, setFilteredAssets }: IBigNumberPr
                             value: assets.reduce((acc, asset) => acc += (checkupScheduleInfo(asset)?.date == null ? 1 : 0), 0),
                             color: 'highlight',
                             choosed: bigNumberFilter === BigNumberFilterEnum.SCHEDULING,
+                            isLoading: false,
                             onFilter: () => {
                                 if (bigNumberFilter === BigNumberFilterEnum.SCHEDULING) {
                                     setFilteredAssets(assets);
@@ -120,24 +130,41 @@ export const BigNumbers = ({ assetIds, assets, setFilteredAssets }: IBigNumberPr
                             }
                         },
                     ].map((bigNumber, index) => (
-                        <div
-                            key={index}
-                            style={{ width: '280px', height: '120px' }}
-                            className="flex items-center justify-center shadow-smooth rounded bg-white cursor-pointer"
-                            onClick={bigNumber.onFilter}
-                        >
-                            <div className="flex w-full justify-between" style={{ height: '80px' }}>
-                                <div
-                                    className={`border-color-${bigNumber.color} ${bigNumber.choosed === true ? 'border-l-8' : 'border-l-4'} text-size-h5 padding-left-25 text-color-dark flex items-center`}
-
-                                >
-                                    {bigNumber.title}
+                        bigNumber.isLoading ?
+                            <div
+                                key={index}
+                                style={{ width: '280px', height: '120px', paddingTop: '35px' }}
+                                className={`items-center justify-center shadow-smooth rounded bg-white`}
+                            >
+                                <div className={`padding-left-15  flex flex-col animate-pulse border-color-${bigNumber.color} ${bigNumber.choosed === true ? 'border-l-8' : 'border-l-4'} `}>
+                                    <div className="grid grid-cols-3">
+                                        <div className="col-span-2">
+                                            <div className="w-3/4 h-8 bg-gray-300 mb-2 rounded"></div>
+                                            <div className="w-1/2 h-8 bg-gray-300 rounded"></div>
+                                        </div>
+                                        <div className="w-3/4 h-16 bg-gray-300 mb-2 rounded"></div>
+                                    </div>
                                 </div>
-                                <div className="text-size-h2 text-bold padding-right-25 text-color-highlight flex items-center">
-                                    {bigNumber.value}
+                            </div> :
+                            <div
+                                key={index}
+                                style={{ width: '280px', height: '120px' }}
+                                className={`flex items-center justify-center shadow-smooth rounded bg-white cursor-pointer`}
+                                onClick={bigNumber.onFilter}
+                            >
+                                <div className="flex w-full justify-between" style={{ height: '80px' }}>
+                                    <div
+                                        className={`border-color-${bigNumber.color} ${bigNumber.choosed === true ? 'border-l-8' : 'border-l-4'} text-size-h5 padding-left-25 text-color-dark flex items-center`}
+
+                                    >
+                                        {bigNumber.title}
+                                    </div>
+                                    <div className="text-size-h2 text-bold padding-right-25 text-color-highlight flex items-center">
+                                        {bigNumber.value}
+                                    </div>
                                 </div>
                             </div>
-                        </div>
+
                     ))
                 }
             </div>

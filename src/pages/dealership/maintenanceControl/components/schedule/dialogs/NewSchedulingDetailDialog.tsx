@@ -151,7 +151,7 @@ const NewSchedulingDetailDialog = ({
             <div className="revision-itens">
               <h5 className="text-size-20 text-bold margin-bottom-0">
                 Descrição dos Serviços Contratados
-              </h5>
+              </h5> 
               <div className="text-size-14 margin-bottom-10">
                 Espaço para descrever informações importantes sobre “Serviços
                 Contratados”, adicionados no agendamento.
@@ -161,7 +161,8 @@ const NewSchedulingDetailDialog = ({
                   <div key={index}>
                     <p>{item}</p>
                   </div>
-                )) ?? '-'}
+                ))}
+                {(item?.otherServices ?? []).length === 0 && <p>-</p>}
               </div>
             </div>
 
@@ -175,7 +176,7 @@ const NewSchedulingDetailDialog = ({
               <div className="p-4 bg-white border">
                 <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
                   <li className="flex justify-between">
-                    <span>{item?.observation ?? '-'}</span>
+                    <span>{item?.observation || '-'}</span>
                   </li>
                 </ul>
               </div>

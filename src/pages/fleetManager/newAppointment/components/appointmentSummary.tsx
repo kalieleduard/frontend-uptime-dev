@@ -195,7 +195,8 @@ const AppointmentSummary = ({
                     <p>{item.name}</p>
                   </div>
                 )
-              ) ?? '-'}
+              )}
+              {(appointmentForm?.assetsAndDrivers?.aditionalServices ?? []).length === 0 && <p>-</p>}
             </ul>
           </div>
         </div>
@@ -207,7 +208,7 @@ const AppointmentSummary = ({
           <div className="p-4 bg-white border">
             <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
               <li className="flex justify-between">
-                <span>{appointmentForm?.assetsAndDrivers?.obs ?? '-'}</span>
+                <span>{appointmentForm?.assetsAndDrivers?.obs || '-'}</span>
               </li>
             </ul>
           </div>

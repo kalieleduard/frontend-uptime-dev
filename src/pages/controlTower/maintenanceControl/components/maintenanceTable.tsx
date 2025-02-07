@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import classNames from "classnames";
 import TableToolbar from "@rio-cloud/rio-uikit/TableToolbar";
 import TableSearch from "@rio-cloud/rio-uikit/TableSearch";
@@ -16,6 +17,7 @@ import CheckupInfo from "./checkupInfo";
 import ToSchedule from "./toSchedule";
 
 import ToScheduleDialog from "../dialogs/toScheduleDialog";
+import { ManualDialog } from "../dialogs/manualDialog";
 
 import { fetchAlerts } from "../../../../api/controlTower/fetchAlerts";
 import { fetchManuals } from "../../../../api/controlTower/fetchManuals";
@@ -25,8 +27,6 @@ import { Loading } from "../../../../utils/loading";
 // import { IAssetFilter } from "../../../../services/fleetManager/maintenanceTableService";
 
 import "../styles.scss";
-import { ManualDialog } from "../dialogs/manualDialog";
-import { useNavigate } from "react-router-dom";
 
 type ColumnLabel = { [key: string]: string };
 type ColumnDetails = { [key: string]: number };

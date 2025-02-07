@@ -4,25 +4,26 @@ import TableToolbar from "@rio-cloud/rio-uikit/TableToolbar";
 import TableSearch from "@rio-cloud/rio-uikit/TableSearch";
 import TableSettingsDialog from "@rio-cloud/rio-uikit/TableSettingsDialog";
 import SortArrows from "@rio-cloud/rio-uikit/SortArrows";
-import VehicleAlerts from "../vehicleAlerts";
-import PeriodicReviews from "../periodicReviews";
-import Inspections from "../inspections";
-import { Asset } from "../../models/fleetManager/asset";
+import VehicleAlerts from "../../../../components/vehicleAlerts";
+import PeriodicReviews from "../../../../components/periodicReviews";
+import Inspections from "../../../../components/inspections";
+import { Asset } from "../../../../models/fleetManager/asset";
 import {
   bigNumberAssetFilter,
   IAssetFilter,
-} from "../../services/fleetManager/maintenanceTableService";
+} from "../../../../services/fleetManager/maintenanceTableService";
 
-import CheckupInfo from "./components/checkupInfo";
-import ToSchedule from "./components/toSchedule";
-import "./styles.scss";
-import ToScheduleDialog from "./dialogs/toScheduleDialog";
-import { fetchAlerts } from "../../api/fleetManager/fetchAlerts";
-import { fetchManuals } from "../../api/fleetManager/fetchManuals";
+import CheckupInfo from "./checkupInfo";
+import ToSchedule from "./toSchedule";
+import ToScheduleDialog from "../dialogs/toScheduleDialog";
+import { fetchAlerts } from "../../../../api/fleetManager/fetchAlerts";
+import { fetchManuals } from "../../../../api/fleetManager/fetchManuals";
 import Dialog from "@rio-cloud/rio-uikit/Dialog";
 import ClearableInput from "@rio-cloud/rio-uikit/ClearableInput";
-import { Loading } from "../../utils/loading";
+import { Loading } from "../../../../utils/loading";
 import useEsc from "@rio-cloud/rio-uikit/useEsc";
+
+import "../styles.scss";
 
 const disabledColumns = ["vin"];
 
@@ -171,7 +172,7 @@ interface Alert {
   message: string;
 }
 
-const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
+const MaintenanceTable = ({ assets, assetFilter }: ITableCommonDemoProps) => {
   const [searchValue, setSearchValue] = useState("");
   const [sortBy] = useState</*keyof Vehicle*/ string>("veiculo");
   const [showTableSettingsDialog, setShowTableSettingsDialog] = useState(false);
@@ -990,4 +991,4 @@ const TableCommonDemo = ({ assets, assetFilter }: ITableCommonDemoProps) => {
   );
 };
 
-export default TableCommonDemo;
+export default MaintenanceTable;

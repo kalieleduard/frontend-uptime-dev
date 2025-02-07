@@ -166,7 +166,8 @@ const SchedulingDetailDialog = ({
             <div key={index}>
               <p>{item}</p>
             </div>
-          )) ?? '-'}
+          ))}
+          {(scheduling?.otherServices ?? []).length === 0 && <p>-</p>}
         </div>
       </div>
 
@@ -178,7 +179,7 @@ const SchedulingDetailDialog = ({
         <div className="p-4 bg-white border">
           <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
             <li className="flex justify-between">
-              <span>{scheduling?.observation ?? '-'}</span>
+              <span>{scheduling?.observation || '-'}</span>
             </li>
           </ul>
         </div>
