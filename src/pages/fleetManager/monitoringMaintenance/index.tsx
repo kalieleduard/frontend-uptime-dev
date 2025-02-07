@@ -58,8 +58,9 @@ export const MonitoringMaintenance = ({
 
   useEffect(() => {
     const fetchAllTickets = async () => {
+      const consultantUser = false;
       try {
-        const tickets = await fetchTickets();
+        const tickets = await fetchTickets({ consultantUser });
         setAllTickets(tickets);
         console.log("Tickets:", tickets);
       } catch (error) {

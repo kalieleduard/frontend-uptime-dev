@@ -14,7 +14,6 @@ interface ISubnavitationHeaderProps {
 }
 
 const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
-  
   useEffect(() => {
     checkRole(UserRoleEnum.CONSULTANT);
   }, []);
@@ -23,7 +22,7 @@ const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
     { key: "dealership/monitoring", value: "Monitoramento" },
     { key: "dealership/maintenance-control", value: "Controle de manutenções" },
     {
-      key: "dealership/maintenance-monitoring",
+      key: "dealership/monitoring-management",
       value: "Acompanhamento da manutenção",
     },
     { key: "dealership/my-appointments", value: "Meus agendamentos" },

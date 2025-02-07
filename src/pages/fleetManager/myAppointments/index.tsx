@@ -100,8 +100,9 @@ export const MyAppointments = ({
 
   useEffect(() => {
     const fetchAllTickets = async () => {
+      const consultantUser = false;
       try {
-        const tickets = await fetchTickets();
+        const tickets = await fetchTickets({ consultantUser });
         setAllTickets(tickets);
       } catch (error) {
         console.error("Erro ao buscar tickets:", error);
