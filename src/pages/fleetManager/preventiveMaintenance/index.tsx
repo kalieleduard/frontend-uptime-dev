@@ -11,6 +11,8 @@ import { BigNumberDto } from "../../../dtos/fleetManager/bigNumberDto";
 import { LoadMoreButton } from "@rio-cloud/rio-uikit";
 import SkeletonTable from "./components/skeletonTable";
 import EmptyTable from "./components/emptyTable";
+import { fetchScheduleListByChassisList } from "../../../api/fleetManager/fetchScheduleList";
+import { MainSchedule } from "../../../models/fleetManager/scheduleList";
 
 const PreventiveMaintenanceContent = (props: any) => {
   const [loading, setLoading] = useState<boolean>(true);
@@ -18,6 +20,7 @@ const PreventiveMaintenanceContent = (props: any) => {
 
   const [assets, setAssets] = useState<Asset[]>([]);
   const [filteredAssets, setFilteredAssets] = useState<Asset[]>([]);
+  const [schedulings, setSchedulings] = useState<MainSchedule[]>([]);
 
   const [bigNumbers, setBigNumbers] = useState<BigNumber>();
   const [assetFilter, setAssetFilter] = useState<IAssetFilter>({
@@ -49,6 +52,10 @@ const PreventiveMaintenanceContent = (props: any) => {
       setBigNumbers(bigNumbers);
       setAssetIdsPaged(pagedIds);
       setLoading(false);
+
+      // Get schedulings
+      const newSchedulings = await fetchScheduleListByChassisList(assets.map(asset => asset.chassis));
+      setSchedulings([...schedulings, ...newSchedulings]);
     };
 
     if (props.assetIds.length > 0) {
@@ -79,6 +86,10 @@ const PreventiveMaintenanceContent = (props: any) => {
     setFilteredAssets([...assets, ...assetsFetched]);
     setBigNumbers(bigNumbers);
     setLoadMoreLoading(false);
+
+    // Get schedulings
+    const newSchedulings = await fetchScheduleListByChassisList(assetsFetched.map(asset => asset.chassis));
+    setSchedulings([...schedulings, ...newSchedulings]);
   };
 
   return (
@@ -93,7 +104,7 @@ const PreventiveMaintenanceContent = (props: any) => {
           loading ?
             <SkeletonTable /> :
             <>
-              <MaintenanceTable assets={filteredAssets} assetFilter={assetFilter} />
+              <MaintenanceTable assets={filteredAssets} assetFilter={assetFilter} schedulings={schedulings} />
               {
                 (assets.length > 0) && (loadMoreLoading ?
                   <SkeletonTable onlyRows /> :

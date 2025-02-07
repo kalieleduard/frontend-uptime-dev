@@ -1,0 +1,37 @@
+import { SchedulingType } from "../../enums/dealership/taskType";
+import { Asset } from "./asset";
+import { Dealership } from "./dealership";
+import { Driver } from "./driver";
+
+export interface Scheduling {
+  id: string;
+  type: SchedulingType;
+  description: string;
+  shortDescription: string;
+  asset: Asset;
+  driver: Driver;
+  scheduleTime: Date;
+  services: CheckupService[];
+  otherServices?: string[];
+  observation: string;
+  comments: string;
+  consultant: string;
+  dealership: Dealership;
+  totalPrice: string;
+}
+
+export interface DaySchedule {
+  date: Date;
+  schedulings: Scheduling[];
+}
+
+export interface WeekSchedule {
+  firstWeekDay: Date;
+  lastWeekDay: Date;
+  days: DaySchedule[];
+}
+
+export interface CheckupService {
+  title: string;
+  items: string[];
+}

@@ -9,7 +9,7 @@ export const SchedulingDto = (data: any): Scheduling => {
         type: SchedulingType.PREVENTIVA, //data.checkup.checkupType.name,
         description: `${data.checkup.desc ?? ''}  (${data.checkup?.range?.end} km)`,
         shortDescription: data.checkup.desc ?? '',
-        asset: AssetDto(data.vehicleSchedule.vehicle),
+        asset: AssetDto(data.vehicleSchedule),
         driver: driverDto(data.vehicleSchedule.driver),
         observation: data.vehicleSchedule.generalObservations,
         comments: data.vehicleSchedule.comments,

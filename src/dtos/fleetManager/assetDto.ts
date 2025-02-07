@@ -12,7 +12,7 @@ export const AssetDto = (data: any): Asset => {
     hourmeter: data.vehicle.hourMeter,
     year: data.vehicle.vehicleYear,
     licensePlate: data.vehicle.plate,
-    plans: data.vehiclePlan.map(AssetPlanDto),
+    plans: data.plans?.map(AssetPlanDto),
     volksTotalPlan: data.volksTotal,
     madeCheckups: data.madeCheckups?.map(ScheduleCheckupDto) ?? [],
     madeOilChangeCheckups: data.madeOilCheckups?.map(ScheduleCheckupDto) ?? [],

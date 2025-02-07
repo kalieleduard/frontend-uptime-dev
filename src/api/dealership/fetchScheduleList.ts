@@ -60,3 +60,21 @@ export const fetchAllScheduleList = async (): Promise<MainSchedule[]> => {
     return [];
   }
 };
+
+export const fetchScheduleListByChassisList = async (chassisList: string[]): Promise<MainSchedule[]> => {
+  const apiService = new ApiService();
+  try {
+    const response = await apiService.get<MainSchedule[]>(
+      `/schedules/checkups/by-vehicle-chassis?chassisList=${chassisList.filter(el => el).join(",")}`
+    );
+    if (response.status === 200) {
+      return response.data;
+    } else {
+      console.warn("Unexpected status code:", response.status);
+      return [];
+    }
+  } catch (error) {
+    console.error("Error fetching schedule list:", error);
+    return [];
+  }
+};

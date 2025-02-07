@@ -8,14 +8,22 @@ import AppHeader from "../../features/header/AppHeader";
 import LeftSidebar from "./LeftSidebar";
 import { UserRoleEnum } from "../../enums/role";
 import { checkRole } from "../../services/roleService";
+import { Loading } from "../../utils/loading";
 
 interface ISubnavitationHeaderProps {
   children: ReactNode;
 }
 
 const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
+  const [loading, setLoading] = useState(true);
+
   useEffect(() => {
-    checkRole(UserRoleEnum.CONSULTANT);
+    const checkUserRole = async () => {
+      await checkRole(UserRoleEnum.CONSULTANT);
+      setLoading(false);
+    }
+    
+    checkUserRole();
   }, []);
 
   const navItems = [
@@ -28,7 +36,8 @@ const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
     { key: "dealership/my-appointments", value: "Meus agendamentos" },
   ];
 
-  return (
+  return loading ?
+    <Loading label="Carregando..." /> :
     <ApplicationLayout.Body
       className="uikitDemo"
       navigation={
@@ -43,8 +52,7 @@ const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
       }
     >
       {children}
-    </ApplicationLayout.Body>
-  );
+    </ApplicationLayout.Body>;
 };
 
 interface IHeaderProps {
