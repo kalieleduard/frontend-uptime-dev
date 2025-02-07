@@ -1,12 +1,12 @@
 import StatsWidgets from "@rio-cloud/rio-uikit/StatsWidgets";
-import { IAssetFilter } from "../../services/fleetManager/maintenanceTableService";
+import { IAssetFilter } from "../../../../../services/fleetManager/maintenanceTableService";
 
 import MaintenanceBigNumbers from "./maintenanceBigNumbers";
 import RioPlanBigNumbers from "./rioPlanBigNumbers";
 import VolksTotalPlanBigNumbers from "./volksTotalPlanBigNumbers";
 
 import "./styles.scss";
-import { BigNumber, BigNumberMaintenance, BigNumberRioPlan, BigNumberVolksTotal } from "../../models/fleetManager/bigNumbers";
+import { BigNumber, BigNumberMaintenance, BigNumberRioPlan, BigNumberVolksTotal } from "../../../../../models/fleetManager/bigNumbers";
 
 interface IBigNumbersProps {
   assetFilter: IAssetFilter;

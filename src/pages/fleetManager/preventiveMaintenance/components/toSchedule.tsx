@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Asset } from "../../../models/fleetManager/asset"
+import { Asset } from "../../../../models/fleetManager/asset"
 import ToScheduleDialog from "../dialogs/toScheduleDialog";
 import { useNavigate } from "react-router-dom";
 

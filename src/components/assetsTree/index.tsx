@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
 import isEmpty from "lodash/fp/isEmpty";
 import TreeCategory from "@rio-cloud/rio-uikit/TreeCategory";
-import Tree, { TreeItem } from "@rio-cloud/rio-uikit/Tree";
 import { AssetGroup, AssetSummary } from "../../models/fleetManager/asset";
 import { fetchAssets } from "../../api/fleetManager/fetchAssets";
 import { fetchAssetGroups } from "../../api/fleetManager/fetchAssetGroups";
+import AtosSidebar, { Asset } from "./AtosSidebar";
 
 import "./styles.scss";
 
@@ -21,9 +21,6 @@ interface IAssetsTreeProps {
 const AssetTreeSidebar = (props: IAssetsTreeProps) => {
   const [assets, setAssets] = useState<AssetSummary[]>([]);
   const [assetGroups, setAssetGroups] = useState<AssetGroup[]>([]);
-  const [expandedAssetGroups, setExpandedAssetGroups] = useState<string[]>([]);
-  const [, setSearchValue] = useState<string>("");
-  const [showEmptyGroups, ] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, ] = useState<string | null>(null);
 
@@ -44,7 +41,10 @@ const AssetTreeSidebar = (props: IAssetsTreeProps) => {
               ['ungruped'] : asset.groupIds,
         }))
       );
+      props.setAssetIds(assets.map(asset => asset.id));
+
       setAssetGroups([...groups, { id: "ungruped", name: "Desagrupadas" }]);
+      
       setLoading(false);
     };
 
@@ -62,11 +62,6 @@ const AssetTreeSidebar = (props: IAssetsTreeProps) => {
     }
   };
 
-  const handleExpandAssetGroups = (newExpandedAssetGroups: string[]) =>
-    setExpandedAssetGroups(newExpandedAssetGroups);
-
-  const handleUpdateSearch = (value: string) => setSearchValue(value);
-
   if (loading) {
     return <div className="loading-indicator">Carregando...</div>;
   }
@@ -77,7 +72,7 @@ const AssetTreeSidebar = (props: IAssetsTreeProps) => {
 
   return (
     <div className="display-flex flex-wrap gap-25 overflow-auto">
-      <div className="w-full">
+      <div className="w-full" style={{ height: 'calc(100vh - 50px)' }}>
         <TreeCategory
           key={CATEGORY_FILTER}
           id={CATEGORY_FILTER}
@@ -92,17 +87,25 @@ const AssetTreeSidebar = (props: IAssetsTreeProps) => {
           icon="rioglyph-truck"
           hasSelection={!isEmpty([]) || !isEmpty([])}
         >
-          <Tree
-            groups={assetGroups}
-            items={assets as TreeItem[]}
-            expandedGroups={expandedAssetGroups}
-            onExpandGroupsChange={handleExpandAssetGroups}
-            selectedGroups={props.groupIds}
-            selectedItems={props.assetIds}
+          <AtosSidebar 
+            tags={
+              assetGroups.map(group => ({
+                id: group.id,
+                name: group.name,
+                count: assets.filter(asset => asset.groupIds.includes(group.id)).length,
+              }))
+            } 
+            assets={
+              assets.map(asset => ({
+                id: asset.id,
+                name: asset.name,
+                type: asset.type,
+                groupIds: asset.groupIds,
+              })) as Asset[]
+            } 
+            selectedTags={props.groupIds} 
+            selectedAssets={props.assetIds} 
             onSelectionChange={handleSelectAsset}
-            searchPlaceholder="Buscar veículo"
-            onSearchChange={handleUpdateSearch}
-            showEmptyGroups={showEmptyGroups}
           />
         </TreeCategory>
       </div>

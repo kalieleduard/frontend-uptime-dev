@@ -194,26 +194,26 @@ const MaintenanceMonitoring = () => {
                         </>
                     )
                 }
+
+                <FinishStepDialog
+                    open={finishStepDialog}
+                    onClose={() => setFinishStepDialog(false)}
+                    loading={finishStepDialogLoading}
+                    onFinish={async () => {
+                        setFinishStepDialogLoading(true);
+                        await finishStep(currentStatusStep!);
+                        setFinishStepDialogLoading(false);
+                        setFinishStepDialog(false);
+                    }}
+                />
+
+                <ErrorDialog
+                    show={errorDialog.show}
+                    title={errorDialog.title}
+                    body={errorDialog.body}
+                    onClose={() => setErrorDialog({ show: false, title: '', body: '' })}
+                />
             </>
-
-            <FinishStepDialog
-                open={finishStepDialog}
-                onClose={() => setFinishStepDialog(false)}
-                loading={finishStepDialogLoading}
-                onFinish={async () => {
-                    setFinishStepDialogLoading(true);
-                    await finishStep(currentStatusStep!);
-                    setFinishStepDialogLoading(false);
-                    setFinishStepDialog(false);
-                }}
-            />
-
-            <ErrorDialog
-                show={errorDialog.show}
-                title={errorDialog.title}
-                body={errorDialog.body}
-                onClose={() => setErrorDialog({ show: false, title: '', body: '' })}
-            />
         </Page>
     );
 }

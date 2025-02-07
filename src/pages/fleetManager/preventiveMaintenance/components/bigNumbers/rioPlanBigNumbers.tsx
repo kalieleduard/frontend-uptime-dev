@@ -2,7 +2,7 @@ import StatsWidget from "@rio-cloud/rio-uikit/StatsWidget";
 import { ICardBigNumberProps } from ".";
 import StatsWidgetNumber from "@rio-cloud/rio-uikit/StatsWidgetNumber";
 import StatsWidgetSpacer from "@rio-cloud/rio-uikit/StatsWidgetSpacer";
-import { isRioPlanFilterDisabled } from "../../services/fleetManager/maintenanceTableService";
+import { isRioPlanFilterDisabled } from "../../../../../services/fleetManager/maintenanceTableService";
 
 const RioPlanBigNumbers = ({
     assetFilter,

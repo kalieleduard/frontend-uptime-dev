@@ -16,6 +16,7 @@ import {
   fetchCheckupByMetric,
 } from "../../../../api/fleetManager/fetchCheckup";
 import { getUserProfile } from "../../../../configuration/login/loginSlice";
+import { Spinner } from "@rio-cloud/rio-uikit";
 
 export interface IAssetAndDriverForm {
   asset?: Asset;
@@ -46,6 +47,7 @@ const AssetsAndDriversForm = ({
   const userProfile = useSelector(getUserProfile);
 
   const [showComments, setShowComments] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -209,6 +211,7 @@ const AssetsAndDriversForm = ({
                   className="form-control"
                   type="text"
                   value={form?.asset?.odometer}
+                  disabled={loading}
                   onChange={(e) =>
                     setAppointmentForm({
                       ...form,
@@ -220,12 +223,11 @@ const AssetsAndDriversForm = ({
                         : undefined,
                     })
                   }
-                  onBlur={(e) =>
-                    chooseCheckupByMetric(
-                      Number(e.target.value),
-                      form?.asset?.hourmeter ?? 0
-                    )
-                  }
+                  onBlur={async (e) => {
+                    setLoading(true);
+                    await chooseCheckupByMetric(Number(e.target.value), form?.asset?.hourmeter ?? 0);
+                    setLoading(false);
+                  }}
                 />
               </div>
             </div>
@@ -238,6 +240,7 @@ const AssetsAndDriversForm = ({
                   className="form-control no-controls"
                   type="number"
                   value={form?.asset?.hourmeter}
+                  disabled={loading}
                   onChange={(e) =>
                     setAppointmentForm({
                       ...form,
@@ -249,12 +252,11 @@ const AssetsAndDriversForm = ({
                         : undefined,
                     })
                   }
-                  onBlur={(e) =>
-                    chooseCheckupByMetric(
-                      form?.asset?.odometer ?? 0,
-                      Number(e.target.value)
-                    )
-                  }
+                  onBlur={async (e) => {
+                    setLoading(true);
+                    await chooseCheckupByMetric(form?.asset?.odometer ?? 0, Number(e.target.value));
+                    setLoading(false);
+                  }}
                 />
               </div>
             </div>
@@ -305,7 +307,7 @@ const AssetsAndDriversForm = ({
                     className="form-control"
                     type="text"
                     placeholder="CNH do motorista"
-                    maxLength={11}
+                    maxLength={12}
                     value={form?.driver?.license}
                     onChange={(e) =>
                       setAppointmentForm({
@@ -617,6 +619,8 @@ const AssetsAndDriversForm = ({
           Próxima etapa
         </button>
       </div>
+
+      <Spinner show={loading} text="Carregando..." isFullSized />
     </>
   );
 };

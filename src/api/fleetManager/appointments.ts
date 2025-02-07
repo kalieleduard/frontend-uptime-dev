@@ -37,10 +37,10 @@ export const makeAnAppointment = async (appointmentData: IAppointmentForm, userP
                         "vehicleGroup": appointmentData.assetsAndDrivers?.asset?.groupName,
                     },
                     "driver": {
-                        "name": appointmentData.assetsAndDrivers?.driver?.name,
-                        "cnh": appointmentData.assetsAndDrivers?.driver?.license,
-                        "email": appointmentData.assetsAndDrivers?.driver?.email,
-                        "phone": appointmentData.assetsAndDrivers?.driver?.phone,
+                        "name": appointmentData.assetsAndDrivers?.driver?.name || '-',
+                        "cnh": appointmentData.assetsAndDrivers?.driver?.license || '-',
+                        "email": appointmentData.assetsAndDrivers?.driver?.email || '-',
+                        "phone": appointmentData.assetsAndDrivers?.driver?.phone || '-',
                     },
                     "dealerShip": {
                         "id": appointmentData.dealership?.id,
@@ -101,10 +101,10 @@ export const updateAnAppointment = async (appointmentData: IAppointmentForm, use
                         "vehicleGroup": appointmentData.assetsAndDrivers?.asset?.groupName,
                     },
                     "driver": {
-                        "name": appointmentData.assetsAndDrivers?.driver?.name,
-                        "cnh": appointmentData.assetsAndDrivers?.driver?.license,
-                        "email": appointmentData.assetsAndDrivers?.driver?.email,
-                        "phone": appointmentData.assetsAndDrivers?.driver?.phone,
+                        "name": appointmentData.assetsAndDrivers?.driver?.name || '-',
+                        "cnh": appointmentData.assetsAndDrivers?.driver?.license || '-',
+                        "email": appointmentData.assetsAndDrivers?.driver?.email || '-',
+                        "phone": appointmentData.assetsAndDrivers?.driver?.phone || '-',
                     },
                     "dealerShip": {
                         "id": appointmentData.dealership?.id,

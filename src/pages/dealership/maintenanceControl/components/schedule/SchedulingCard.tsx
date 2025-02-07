@@ -22,7 +22,7 @@ const SchedulingCard = ({task, handleScheduling}: ISchedulingCardProps) => {
     }
 
     return (
-        <div className="padding-x-3 width-100pct height-100pct">
+        <div className="padding-x-3 height-100pct">
             <div 
                 className={`
                     container width-100pct height-100pct rounded border display-flex align-items-center cursor-pointer
@@ -33,11 +33,11 @@ const SchedulingCard = ({task, handleScheduling}: ISchedulingCardProps) => {
                 <div className="text-size-10 width-100pct">
                     <div 
                         className={`
-                            text-bold padding-bottom-5 text-capitalize
+                            text-bold padding-bottom-5 text-capitalize truncate
                             text-color-${primaryColor()}
                         `}
                     >Revisão {task.type}</div>
-                    <div className="display-grid grid-cols-2-1fr-max-content">
+                    <div className="display-grid grid-cols-2-1fr-max-content truncate">
                         <div className="text-bold">{task.asset.name}</div>
                         <div className="text-medium">{new Date(task.scheduleTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
                     </div>

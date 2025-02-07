@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import Page from "../Page";
-import { Loading } from "../../../utils/loading";
+import { LoadMoreButton } from "@rio-cloud/rio-uikit";
 
 import { Asset } from "../../../models/controlTower/asset";
 
@@ -8,61 +8,96 @@ import { fetchMaintenance } from "../../../api/controlTower/fetchMaintenance";
 
 import { BigNumbers } from "./components/bigNumbers";
 import MaintenanceTable from "./components/maintenanceTable";
+import SkeletonTable from "./components/skeletonTable";
+import EmptyTable from "./components/emptyTable";
 
-export const MaintenanceControl = (props: any) => {
+const MaintenanceControlContent = (props: any) => {
     const [loading, setLoading] = useState<boolean>(true);
+    const [loadMoreLoading, setLoadMoreLoading] = useState<boolean>(false);
 
     const [assets, setAssets] = useState<Asset[]>([]);
     const [filteredAssets, setFilteredAssets] = useState<Asset[]>([]);
 
+    const [page, setPage] = useState<number>(0);
+    const [assetIdsPaged, setAssetIdsPaged] = useState<string[][]>([]);
+
     useEffect(() => {
-        const fetchData = async () => {
+        const fetchData = async (pagedIds: string[][]) => {
             setLoading(true);
             const [assets,] = await fetchMaintenance({
-                ...props,
+                ids: pagedIds[page],
+                // groupIds: props.groupIds,
                 limit: 500,
             });
             setAssets(assets);
             setFilteredAssets(assets);
+            setAssetIdsPaged(pagedIds);
             setLoading(false);
         };
 
-        const filterAssets = (defaultAssets?: Asset[]) => {
-            if (defaultAssets) {
-                setFilteredAssets(defaultAssets);
-            } else {
-                const childFilteredAssets = assets.filter(
-                    (asset) =>
-                        props.assetIds.includes(asset.id) ||
-                        props.groupIds.some((group: string) =>
-                            (asset.groups ?? ["ungruped"]).includes(group)
-                        )
-                );
-                setFilteredAssets(childFilteredAssets);
+        if (props.assetIds.length > 0) {
+            const chunkSize = 50;
+            const pagedIds = [];
+            for (let i = 0; i < props.assetIds.length; i += chunkSize) {
+                pagedIds.push(props.assetIds.slice(i, i + chunkSize));
             }
-        };
-        if ((!props.assetIds && !props.groupIds) || assets.length === 0)
-            fetchData();
-        else if (props.assetIds.length === 0 && props.groupIds.length === 0)
-            filterAssets(assets);
-        else filterAssets();
+            fetchData(pagedIds);
+        } else {
+            setAssets([]);
+            setFilteredAssets([]);
+            setPage(0);
+            setAssetIdsPaged([]);
+        }
+
     }, [props.assetIds, props.groupIds]);
 
+    const fetchTableData = async () => {
+        setLoadMoreLoading(true);
+        const [assetsFetched,] = await fetchMaintenance({
+            ids: assetIdsPaged[page + 1],
+            // groupIds: props.groupIds,
+            limit: 500,
+            lastAssetId: assets?.[assets.length - 1]?.id
+        });
+        setPage(page + 1);
+        setAssets([...assets, ...assetsFetched]);
+        setFilteredAssets([...assets, ...assetsFetched]);
+        setLoadMoreLoading(false);
+    };
+
     return (
-        <Page>
-            {loading ? (
-                <Loading label="Carregando..." />
-            ) : (
-                <>
-                    <BigNumbers 
-                        assets={assets}
-                        setFilteredAssets={setFilteredAssets}
-                    />
-                    <div style={{ marginTop: 30 }}>
-                        <MaintenanceTable assets={filteredAssets} />
-                    </div>
-                </>
-            )}
-        </Page>
+        <>
+            <BigNumbers
+                assetIds={props.assetIds}
+                assets={assets}
+                setFilteredAssets={setFilteredAssets}
+            />
+            <div style={{ marginTop: 30 }}>
+                {
+                    loading ?
+                        <SkeletonTable /> :
+                        <>
+                            <MaintenanceTable assets={filteredAssets} />
+                            {
+                                (assets.length > 0) && (loadMoreLoading ?
+                                    <SkeletonTable onlyRows /> :
+                                    <LoadMoreButton loaded={assets.length} total={props.assetIds.length} onLoadMore={fetchTableData} loadMoreMessage='Carregar mais' noMoreMessage='Tudo carregado' />)
+                            }
+
+                            {assets.length === 0 && <EmptyTable />}
+                        </>
+                }
+            </div>
+        </>
     );
 };
+
+const MaintenanceControl = () => {
+    return (
+        <Page>
+            <MaintenanceControlContent />
+        </Page>
+    );
+}
+
+export default MaintenanceControl;

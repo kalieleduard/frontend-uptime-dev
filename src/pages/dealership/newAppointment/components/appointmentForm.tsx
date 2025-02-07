@@ -20,14 +20,14 @@ import { DealershipConsultant } from "../../../../models/dealership/dealership";
 import "../styles.scss";
 
 export interface IAssetAndDriverForm {
-  asset?: BigTableAsset;
-  scheduleByDriver?: boolean;
-  checkup?: Checkup;
-  driver?: Driver;
-  schedulingTypes?: string[];
-  aditionalServices?: CheckupAdicionalService[];
-  comments?: string | null;
-  obs?: string;
+    asset?: BigTableAsset;
+    scheduleByDriver?: boolean;
+    checkup?: Checkup;
+    driver?: Driver;
+    schedulingTypes?: string[];
+    aditionalServices?: CheckupAdicionalService[];
+    comments?: string | null;
+    obs?: string;
 }
 
 export interface IDateAndConsultantForm {
@@ -67,7 +67,7 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets }: IAppointmentFor
                 day: date.split(" ")[1],
             }))
         );
-        if(form?.dateAndConsultant?.scheduleDate) setChoosedDate(form?.dateAndConsultant?.scheduleDate);
+        if (form?.dateAndConsultant?.scheduleDate) setChoosedDate(form?.dateAndConsultant?.scheduleDate);
     }, [assets]);
 
     const previousWeek = () => {
@@ -163,8 +163,8 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets }: IAppointmentFor
     };
 
     return (
-        <>
-            <Page>
+        <Page>
+            <>
                 <div className="schedule-consultant">
                     <div className="schedule-consultant overflow-auto bg-white flex">
                         <div className="w-2/3">
@@ -300,7 +300,7 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets }: IAppointmentFor
                                             }}
                                         />
                                     </div>
-                                
+
                                     <div className="form-group form-group-lg w-1/3">
                                         <label htmlFor="cnh">CNH do motorista</label>
                                         <div className="input-group">
@@ -309,7 +309,7 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets }: IAppointmentFor
                                                 className="form-control"
                                                 type="text"
                                                 placeholder="00000000000"
-                                                maxLength={11}
+                                                maxLength={12}
                                                 disabled={loading}
                                                 value={form?.assetsAndDrivers?.driver?.license}
                                                 onChange={(e) => setForm({
@@ -363,14 +363,14 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets }: IAppointmentFor
                                 >
                                     <div className="text-bold">
                                         Revisão {form?.assetsAndDrivers?.checkup?.description} ({form?.assetsAndDrivers?.checkup?.odometer} km)
-                                        </div>
-                                        {(form?.assetsAndDrivers?.checkup?.services ?? []).map(
-                                            (service: CheckupService) => (
-                                                <div className="padding-left-10 padding-top-10">
-                                                    {service.name}
-                                                </div>
-                                            )
-                                        )}
+                                    </div>
+                                    {(form?.assetsAndDrivers?.checkup?.services ?? []).map(
+                                        (service: CheckupService) => (
+                                            <div className="padding-left-10 padding-top-10">
+                                                {service.name}
+                                            </div>
+                                        )
+                                    )}
                                 </div>}
                             </div>
 
@@ -428,15 +428,14 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets }: IAppointmentFor
                                             <button
                                                 key={`${weekDay.weekDay}_${weekDay.day}`}
                                                 className={`
-                                                    flex flex-col items-center gap-5 p-2 w-12 h-16 rounded-lg text-sm transition-all 
-                                                    ${
-                                                        choosedDate?.getDay() === weekDay.date.getDay() &&
+                                                flex flex-col items-center gap-5 p-2 w-12 h-16 rounded-lg text-sm transition-all 
+                                                ${choosedDate?.getDay() === weekDay.date.getDay() &&
                                                         choosedDate?.getMonth() === weekDay.date.getMonth() &&
                                                         choosedDate?.getFullYear() === weekDay.date.getFullYear()
                                                         ? "active-date text-white"
                                                         : "hover:bg-gray-200"
                                                     }
-                                                `}
+                                            `}
                                                 onClick={() => [setChoosedDate(weekDay.date)]}
                                                 disabled={weekDay.date.setHours(0, 0, 0, 0) < new Date()}
                                             >
@@ -445,9 +444,9 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets }: IAppointmentFor
                                                 </span>
                                                 <span
                                                     className={`
-                                                        font-medium flex items-center justify-center text-size-14 day-card
-                                                        ${weekDay.date.setHours(0, 0, 0, 0) < new Date() ? "bg-lighter" : "bg-white"}
-                                                    `}
+                                                    font-medium flex items-center justify-center text-size-14 day-card
+                                                    ${weekDay.date.setHours(0, 0, 0, 0) < new Date() ? "bg-lighter" : "bg-white"}
+                                                `}
                                                 >
                                                     {weekDay.day}
                                                 </span>
@@ -510,50 +509,50 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets }: IAppointmentFor
                     </div>
                 </div>
                 <Spinner show={loading} text='Buscando revisão...' isFullSized />
-            </Page>
-            <Dialog
-                show={showDialog}
-                onClose={handleClose}
-                showCloseButton
-                bsSize={Dialog.SIZE_SM}
-            >
-                <Dialog.Title title={"Sair do agendamento"} />
-                <Dialog.Body>
-                    <div className="cancel-content flex flex-col">
-                        <span className="text-color-darker text-size-16 text-normal">
-                            Você está prestes a sair do agendamento, se continuar, todos os
-                            dados serão perdidos.
-                            <br />
-                            <br />
-                            Deseja continuar mesmo assim?
-                        </span>
-                    </div>
-                </Dialog.Body>
-                <Dialog.Footer>
-                    <div className="flex items-center justify-end">
-                        <div className="flex items-center gap-6">
-                            <span
-                                className="text-medium text-size-14 cursor-pointer text-color-primary"
-                                onClick={handleClose}
-                            >
-                                Voltar
+                <Dialog
+                    show={showDialog}
+                    onClose={handleClose}
+                    showCloseButton
+                    bsSize={Dialog.SIZE_SM}
+                >
+                    <Dialog.Title title={"Sair do agendamento"} />
+                    <Dialog.Body>
+                        <div className="cancel-content flex flex-col">
+                            <span className="text-color-darker text-size-16 text-normal">
+                                Você está prestes a sair do agendamento, se continuar, todos os
+                                dados serão perdidos.
+                                <br />
+                                <br />
+                                Deseja continuar mesmo assim?
                             </span>
-
-                            <button
-                                type="button"
-                                className="btn btn-primary"
-                                onClick={() => {
-                                    setShowDialog(false);
-                                    window.history.back();
-                                }}
-                            >
-                                Continuar
-                            </button>
                         </div>
-                    </div>
-                </Dialog.Footer>
-            </Dialog>
-        </>
+                    </Dialog.Body>
+                    <Dialog.Footer>
+                        <div className="flex items-center justify-end">
+                            <div className="flex items-center gap-6">
+                                <span
+                                    className="text-medium text-size-14 cursor-pointer text-color-primary"
+                                    onClick={handleClose}
+                                >
+                                    Voltar
+                                </span>
+
+                                <button
+                                    type="button"
+                                    className="btn btn-primary"
+                                    onClick={() => {
+                                        setShowDialog(false);
+                                        window.history.back();
+                                    }}
+                                >
+                                    Continuar
+                                </button>
+                            </div>
+                        </div>
+                    </Dialog.Footer>
+                </Dialog>
+            </>
+        </Page>
     );
 }
 

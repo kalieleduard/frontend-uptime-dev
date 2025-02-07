@@ -2,9 +2,9 @@ import OverlayTrigger from "@rio-cloud/rio-uikit/OverlayTrigger";
 import Tooltip from "@rio-cloud/rio-uikit/Tooltip";
 import CheckupDetailDialog from "../dialogs/checkupDetailDialog";
 import { useEffect, useState } from "react";
-import { Asset } from "../../../models/fleetManager/asset";
-import { Checkup } from "../../../models/fleetManager/checkup";
-import { fetchCheckup } from "../../../api/fleetManager/fetchCheckup";
+import { Asset } from "../../../../models/fleetManager/asset";
+import { Checkup } from "../../../../models/fleetManager/checkup";
+import { fetchCheckup } from "../../../../api/fleetManager/fetchCheckup";
 
 interface ICheckupInfoProps {
     asset?: Asset;

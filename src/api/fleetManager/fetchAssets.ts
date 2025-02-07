@@ -6,7 +6,7 @@ export const fetchAssets = async (): Promise<AssetSummary[]> => {
     const apiService = new ApiService();
     
     try {
-        const response = await apiService.get<any>(`/assets?account_id=`);
+        const response = await apiService.get<any>(`/assets/group/all`);
         if (response.status === 200) {
             return response.data.map(AssetSummaryDto);
         } else return [];

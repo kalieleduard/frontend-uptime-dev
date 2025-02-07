@@ -156,7 +156,8 @@ const Appointment = ({ appointment, goBack }: IAppointmentProps) => {
                 <div key={index}>
                   <p>{item}</p>
                 </div>
-              )) ?? "-"}
+              ))}
+              {(appointment?.otherServices ?? []).length === 0 && <p>-</p>}
             </ul>
           </div>
         </div>
@@ -168,7 +169,7 @@ const Appointment = ({ appointment, goBack }: IAppointmentProps) => {
           <div className="p-4 bg-white border">
             <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
               <li className="flex justify-between">
-                <span>{appointment.observation ?? '-'}</span>
+                <span>{appointment.observation || '-'}</span>
               </li>
             </ul>
           </div>
