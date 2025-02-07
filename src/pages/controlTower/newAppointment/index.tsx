@@ -3,18 +3,18 @@ import { useSearchParams } from "react-router-dom";
 import Page from "../Page";
 
 import { Loading } from "../../../utils/loading";
-import { Asset } from "../../../models/controlTower/asset";
-import { Driver } from "../../../models/controlTower/driver";
+import { Asset, AssetSummary } from "../../../models/controlTower/asset";
 import { Dealership } from "../../../models/controlTower/dealership";
 
-import { fetchMaintenance } from "../../../api/controlTower/fetchMaintenance";
-import { fetchDrivers } from "../../../api/controlTower/fetchDrivers";
 import { fetchScheduling } from "../../../api/controlTower/fetchScheduling";
 
 import AssetsAndDriversForm, { IAssetAndDriverForm } from "./components/assetsAndDriversForm";
 import DealershipForm from "./components/dealershipForm";
 import DateAndConsultantForm, { IDateAndConsultantForm } from "./components/dateAndConsultantForm";
 import AppointmentSummary from "./components/appointmentSummary";
+
+import { fetchAssets } from "../../../api/fleetManager/fetchAssets";
+import { fetchScheduleList } from "../../../api/controlTower/fetchScheduleList";
 
 import { createAppointmentFormFromScheduling } from "../../../services/controlTower/schedulingService";
 
@@ -39,28 +39,23 @@ export const NewAppointments = () => {
   });
   const [appointmentId, setAppointmentId] = useState<string | null>(null);
 
-  const [assets, setAssets] = useState<Asset[]>([]);
-  const [drivers, setDrivers] = useState<Driver[]>([]);
+  const [assets, setAssets] = useState<AssetSummary[]>([]);
 
   const [searchParams] = useSearchParams();
 
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
+      
+      const schedulings = await fetchScheduleList();
+      const assets = await fetchAssets();
+      setAssets(assets.filter(asset => !schedulings.find(scheduling => scheduling.vehicleSchedule.vehicle.assetId === asset.id)));
 
-      const [
-        [assets,],
-        drivers
-      ] = await Promise.all([fetchMaintenance({}), fetchDrivers()]);
-      
-      setAssets(assets);
-      setDrivers(drivers);
-      
       const schedulingId = searchParams.get("scheduling-id");
       if (schedulingId) {
         const appointment = await fetchScheduling(schedulingId);
         if(appointment) {
-          setAppointmentForm(createAppointmentFormFromScheduling(appointment, drivers));
+          setAppointmentForm(createAppointmentFormFromScheduling(appointment));
           setStep(3);
           setAppointmentId(schedulingId);
         }
@@ -86,7 +81,6 @@ export const NewAppointments = () => {
                     <AssetsAndDriversForm
                       setStep={setStep}
                       assets={assets}
-                      drivers={drivers}
                       form={appointmentForm?.assetsAndDrivers}
                       setForm={(form: IAssetAndDriverForm) => setAppointmentForm({ ...appointmentForm, assetsAndDrivers: form })}
                     />

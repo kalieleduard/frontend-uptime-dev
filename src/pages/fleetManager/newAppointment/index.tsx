@@ -1,18 +1,18 @@
+import { useSearchParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import AppLayout from "../../../layout/AppLayout";
 import AssetsAndDriversForm, { IAssetAndDriverForm } from "./components/assetsAndDriversForm";
 import DealershipForm from "./components/dealershipForm";
-import { Asset } from "../../../models/fleetManager/asset";
+import { Asset, AssetSummary } from "../../../models/fleetManager/asset";
 import { Driver } from "../../../models/fleetManager/driver";
-import { fetchMaintenance } from "../../../api/fleetManager/fetchMaintenance";
 import { fetchDrivers } from "../../../api/fleetManager/fetchDrivers";
 import { Loading } from "../../../utils/loading";
 import { Dealership } from "../../../models/fleetManager/dealership";
 import DateAndConsultantForm, { IDateAndConsultantForm } from "./components/dateAndConsultantForm";
 import AppointmentSummary from "./components/appointmentSummary";
 
-import { useSearchParams } from "react-router-dom";
 import { fetchScheduling } from "../../../api/fleetManager/fetchScheduling";
+import { fetchAssets } from "../../../api/fleetManager/fetchAssets";
 import { createAppointmentFormFromScheduling } from "../../../services/fleetManager/schedulingService";
 
 import "./styles.scss";
@@ -30,7 +30,7 @@ export const NewAppointments = () => {
   const [appointmentForm, setAppointmentForm] = useState<IAppointmentForm>();
   const [appointmentId, setAppointmentId] = useState<string | null>(null);
 
-  const [assets, setAssets] = useState<Asset[]>([]);
+  const [assets, setAssets] = useState<AssetSummary[]>([]);
   const [drivers, setDrivers] = useState<Driver[]>([]);
 
   const [searchParams] = useSearchParams();
@@ -40,9 +40,9 @@ export const NewAppointments = () => {
       setLoading(true);
 
       const [
-        [assets,],
+        assets,
         drivers
-      ] = await Promise.all([fetchMaintenance({}), fetchDrivers()]);
+      ] = await Promise.all([fetchAssets(), fetchDrivers()]);
       
       setAssets(assets);
       setDrivers(drivers);
@@ -76,7 +76,6 @@ export const NewAppointments = () => {
                   {step === 1 &&
                     <AssetsAndDriversForm
                       setStep={setStep}
-                      assets={assets}
                       drivers={drivers}
                       form={appointmentForm?.assetsAndDrivers}
                       setAppointmentForm={

@@ -11,11 +11,12 @@ import {
 } from "../../../../utils/dateUtils";
 import { IAppointmentForm } from "../../../fleetManager/newAppointment";
 
-import { BigTableAsset } from "../../../../models/dealership/asset";
+import { AssetSummary, BigTableAsset } from "../../../../models/dealership/asset";
 import { Driver } from "../../../../models/dealership/driver";
 import { Checkup, CheckupAdicionalService, CheckupService } from "../../../../models/dealership/checkup";
 import { fetchCheckupByMetric, fetchCheckup } from "../../../../api/dealership/fetchCheckup";
 import { DealershipConsultant } from "../../../../models/dealership/dealership";
+import { fetchMaintenance } from "../../../../api/dealership/fetchMaintenance";
 
 import "../styles.scss";
 
@@ -39,7 +40,7 @@ interface IAppointmentFormProps {
     goToSummary: () => void;
     form: IAppointmentForm | undefined;
     setForm: (form: IAppointmentForm) => void;
-    assets: BigTableAsset[];
+    assets: AssetSummary[];
 }
 
 const AppointmentForm = ({ goToSummary, form, setForm, assets }: IAppointmentFormProps) => {
@@ -55,8 +56,12 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets }: IAppointmentFor
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
-        const assetId = searchParams.get("asset");
-        if (assetId) chooseAsset(assetId, assets)
+        const fetchData = async () => {
+            const assetId = searchParams.get("asset");
+            if (assetId) await chooseAsset(assetId)
+        }
+
+        fetchData();
     }, [assets])
 
     useEffect(() => {
@@ -114,16 +119,18 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets }: IAppointmentFor
         setShowDialog(false);
     };
 
-    const chooseAsset = (assetId: string, assets: BigTableAsset[]) => {
-        const asset = assets.find((asset) => asset.id === assetId);
-        setForm({
-            ...form,
-            assetsAndDrivers: {
-                ...form?.assetsAndDrivers,
-                asset,
-            }
-        })
-        chooseCheckup(asset);
+    const chooseAsset = async (assetId: string) => {
+        const [assetsFetched,] = await fetchMaintenance({ ids: [assetId] });
+            if (!assetsFetched.length) return;
+            setForm({
+                ...form,
+                assetsAndDrivers: {
+                    ...form?.assetsAndDrivers,
+                    asset: assetsFetched[0],
+                }
+            })
+            chooseCheckup(assetsFetched[0]);
+
     };
 
     const chooseCheckup = async (asset: BigTableAsset | undefined) => {
@@ -189,14 +196,14 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets }: IAppointmentFor
                                         </label>
                                         <Select
                                             placeholder="Buscar veículo pelo chassi..."
-                                            options={assets.map((asset: BigTableAsset) => ({
+                                            options={assets.map((asset: AssetSummary) => ({
                                                 id: asset.id,
-                                                label: `${asset.name} (chassi: ${asset.chassis})`,
+                                                label: asset.name,
                                             }))}
                                             value={form?.assetsAndDrivers?.asset ? [form?.assetsAndDrivers?.asset.id] : []}
                                             useFilter
                                             noItemMessage="Nenhum veículo encontrado"
-                                            onChange={(e) => chooseAsset(e?.id ?? "", assets)}
+                                            onChange={(e) => chooseAsset(e?.id ?? "")}
                                             inputAddon="rioglyph rioglyph-search"
                                         />
                                     </div>

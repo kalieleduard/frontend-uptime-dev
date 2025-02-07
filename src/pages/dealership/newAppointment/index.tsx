@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
 import AppointmentForm, { IAssetAndDriverForm, IDateAndConsultantForm } from "./components/appointmentForm";
 import AppointmentSummary from "./components/appointmentSummary";
-import { BigTableAsset } from "../../../models/dealership/asset";
+import { AssetSummary, BigTableAsset } from "../../../models/dealership/asset";
 import { Driver } from "../../../models/dealership/driver";
 import { Loading } from "../../../utils/loading";
 import { dealershipMockData } from "./mock-data";
 import { useSelector } from "react-redux";
 import { getUserProfile } from "../../../configuration/login/loginSlice";
-import { fetchMaintenance } from "../../../api/dealership/fetchMaintenance";
-import { fetchDrivers } from "../../../api/dealership/fetchDrivers";
 import { Dealership } from "../../../models/dealership/dealership";
+import { fetchAssets } from "../../../api/fleetManager/fetchAssets";
+import { fetchScheduleList } from "../../../api/dealership/fetchScheduleList";
 
 export interface IAppointmentForm {
   assetsAndDrivers?: IAssetAndDriverForm;
@@ -31,14 +31,16 @@ const NewAppointment = () => {
 		dateAndConsultant: {},
 	  });
 
-	const [assets, setAssets] = useState<BigTableAsset[]>([]);
+	const [assets, setAssets] = useState<AssetSummary[]>([]);
 
 	useEffect(() => {
 		const fetchData = async () => {
 			setLoading(true);
 
-			const [assets,] = await fetchMaintenance({});
-			setAssets(assets);
+			const schedulings = await fetchScheduleList();
+			const assets = await fetchAssets();
+			
+			setAssets(assets.filter(asset => !schedulings.find(scheduling => scheduling.vehicleSchedule.vehicle.assetId === asset.id)));
 
 			const dealership = dealershipMockData.find(d => d.consultants.includes(userProfile?.sub?.split(':')[1] || ''));
 			setAppointment({

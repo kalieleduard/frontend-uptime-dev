@@ -45,6 +45,7 @@ const Rate = ({
     [MaintenanceMonitoringStepsEnum.REPAIR]: "Reparo",
     [MaintenanceMonitoringStepsEnum.INSPECTION]: "Inspeção",
     [MaintenanceMonitoringStepsEnum.RELEASE]: "Liberação",
+    [MaintenanceMonitoringStepsEnum.FINISHED]: ""
   };
 
   const originalStepNames: Record<MaintenanceMonitoringStepsEnum, string> = {
@@ -53,6 +54,7 @@ const Rate = ({
     [MaintenanceMonitoringStepsEnum.REPAIR]: "REPAIR",
     [MaintenanceMonitoringStepsEnum.INSPECTION]: "INSPECTION",
     [MaintenanceMonitoringStepsEnum.RELEASE]: "RELEASE",
+    [MaintenanceMonitoringStepsEnum.FINISHED]: ""
   };
 
   const handleNextStep = async () => {
