@@ -309,7 +309,7 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets }: IAppointmentFor
                                                 className="form-control"
                                                 type="text"
                                                 placeholder="00000000000"
-                                                maxLength={11}
+                                                maxLength={12}
                                                 disabled={loading}
                                                 value={form?.assetsAndDrivers?.driver?.license}
                                                 onChange={(e) => setForm({
