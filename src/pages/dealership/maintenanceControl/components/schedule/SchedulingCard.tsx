@@ -38,7 +38,7 @@ const SchedulingCard = ({task, handleScheduling}: ISchedulingCardProps) => {
                         `}
                     >Revisão {task.type}</div>
                     <div className="display-grid grid-cols-2-1fr-max-content truncate">
-                        <div className="text-bold">{task.asset.name}</div>
+                        <div className="text-bold truncate">{task.asset.name}</div>
                         <div className="text-medium">{new Date(task.scheduleTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
                     </div>
                     <div className="display-grid grid-cols-2-1fr-max-content">
