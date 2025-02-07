@@ -29,7 +29,7 @@ const ToSchedule = ({asset, schedulings}: IToScheduleProps) => {
                 type="button" 
                 disabled={!enable}
                 onClick={() => {
-                    if(asset?.volksTotalPlan) navigate(`/control-tower/new-appointment?asset=${asset.id}`)
+                    if(asset?.volksTotalPlan) navigate(`/fleet-manager/new-appointment?asset=${asset.id}`)
                     else setShowScheduleModal(true)
                 }}
             >
