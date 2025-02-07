@@ -4,9 +4,10 @@ import { useNavigate } from 'react-router-dom';
 interface ICreateSchedulingDialogProps {
     show: boolean;
     onClose: () => void;
+    date?: Date;
 }
 
-const CreateSchedulingDialog = ({show, onClose}: ICreateSchedulingDialogProps) => {
+const CreateSchedulingDialog = ({show, onClose, date}: ICreateSchedulingDialogProps) => {
     const navigate = useNavigate();
 
     const dialogContent = (
@@ -24,7 +25,7 @@ const CreateSchedulingDialog = ({show, onClose}: ICreateSchedulingDialogProps) =
                     <span>Revisão Preventiva</span>
                     <div 
                         className='display-flex align-items-center cursor-pointer'
-                        onClick={() => navigate('/dealership/new-appointment')}
+                        onClick={() => navigate(`/dealership/new-appointment${date ? `?date=${date.toISOString()}` : ''}`)}
                     >
                         <img src="/assets/images/right-arrow.svg" alt="Seta" />
                     </div>

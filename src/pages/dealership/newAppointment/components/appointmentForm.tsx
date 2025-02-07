@@ -18,6 +18,7 @@ import { fetchCheckupByMetric, fetchCheckup } from "../../../../api/dealership/f
 import { DealershipConsultant } from "../../../../models/dealership/dealership";
 import { fetchMaintenance } from "../../../../api/dealership/fetchMaintenance";
 import { fetchConsultants } from "../../../../api/dealership/fetchConsultants";
+import { addHours } from "date-fns";
 
 import "../styles.scss";
 
@@ -61,6 +62,14 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets }: IAppointmentFor
         const fetchData = async () => {
             const assetId = searchParams.get("asset");
             if (assetId) await chooseAsset(assetId)
+        }
+
+        const date = searchParams.get("date");
+        if(date) {
+            const localeDate = addHours(new Date(date), 3);
+            setChoosedDate(localeDate);
+            selectDate(localeDate);
+            getConsultantAvailability(localeDate);
         }
 
         fetchData();
