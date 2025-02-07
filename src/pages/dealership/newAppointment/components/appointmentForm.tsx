@@ -17,6 +17,7 @@ import { Checkup, CheckupAdicionalService, CheckupService } from "../../../../mo
 import { fetchCheckupByMetric, fetchCheckup } from "../../../../api/dealership/fetchCheckup";
 import { DealershipConsultant } from "../../../../models/dealership/dealership";
 import { fetchMaintenance } from "../../../../api/dealership/fetchMaintenance";
+import { fetchConsultants } from "../../../../api/dealership/fetchConsultants";
 
 import "../styles.scss";
 
@@ -49,6 +50,7 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets }: IAppointmentFor
 
     const [firstWeekDay, setFirstWeekDay] = useState<Date>(getFirstDayOfWeek(new Date()));
     const [weekDays, setWeekDays] = useState<any[]>([]);
+    const [consultantScheduleDates, setConsultantScheduleDates] = useState<Date[]>([]);
     const [choosedDate, setChoosedDate] = useState<Date | null>(null);
 
     const [showDialog, setShowDialog] = useState(false);
@@ -121,15 +123,15 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets }: IAppointmentFor
 
     const chooseAsset = async (assetId: string) => {
         const [assetsFetched,] = await fetchMaintenance({ ids: [assetId] });
-            if (!assetsFetched.length) return;
-            setForm({
-                ...form,
-                assetsAndDrivers: {
-                    ...form?.assetsAndDrivers,
-                    asset: assetsFetched[0],
-                }
-            })
-            chooseCheckup(assetsFetched[0]);
+        if (!assetsFetched.length) return;
+        setForm({
+            ...form,
+            assetsAndDrivers: {
+                ...form?.assetsAndDrivers,
+                asset: assetsFetched[0],
+            }
+        })
+        chooseCheckup(assetsFetched[0]);
 
     };
 
@@ -168,6 +170,14 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets }: IAppointmentFor
             form?.dateAndConsultant?.scheduleDate
         );
     };
+
+    const getConsultantAvailability = async (date: Date) => {
+        if (form?.dealership?.id) {
+            const consultants = await fetchConsultants(date, form.dealership.id);
+            const consultant = consultants.find((el) => el.id === form?.dateAndConsultant?.consultant?.id);
+            if (consultant && consultant.scheduleDates) setConsultantScheduleDates(consultant.scheduleDates);
+        }
+    }
 
     return (
         <Page>
@@ -443,7 +453,7 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets }: IAppointmentFor
                                                         : "hover:bg-gray-200"
                                                     }
                                             `}
-                                                onClick={() => [setChoosedDate(weekDay.date)]}
+                                                onClick={() => [setChoosedDate(weekDay.date), getConsultantAvailability(weekDay.date)]}
                                                 disabled={weekDay.date.setHours(0, 0, 0, 0) < new Date()}
                                             >
                                                 <span className="text-size-12 text-gray-600 text-lowercase">
@@ -473,18 +483,27 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets }: IAppointmentFor
                                                 return currentDate.getTime() >= new Date().getTime();
                                             })
                                             .map((hour) => (
-                                                <div
-                                                    key={hour}
-                                                    className={`hour-row flex gap-6 ${form?.dateAndConsultant?.scheduleDate?.getTime() === new Date(choosedDate).setHours(hour, 0, 0, 0) ? "active" : ""}`}
-                                                    onClick={() => selectDate(new Date(choosedDate.setHours(hour, 0, 0, 0)))}
-                                                >
-                                                    <span className="hour-slot">{hour}:00</span>
-                                                    <span className="hour-select">
-                                                        {form?.dateAndConsultant?.scheduleDate?.getTime() === new Date(choosedDate).setHours(hour, 0, 0, 0)
-                                                            ? "Selecionado"
-                                                            : "Selecionar"}
-                                                    </span>
-                                                </div>
+                                                consultantScheduleDates.map(scheduleDate => scheduleDate.toLocaleString('pt-Br'))
+                                                    ?.includes(new Date(new Date(choosedDate).setHours(hour, 0, 0, 0)).toLocaleString('pt-Br')) ?
+                                                    <div
+                                                        key={hour}
+                                                        className={`hour-row flex gap-6`}
+                                                    >
+                                                        <span className="hour-slot">{hour}:00</span>
+                                                        <span className="hour-select bg-lighter">Horário indisponível</span>
+                                                    </div> :
+                                                    <div
+                                                        key={hour}
+                                                        className={`hour-row flex gap-6 ${form?.dateAndConsultant?.scheduleDate?.getTime() === new Date(choosedDate).setHours(hour, 0, 0, 0) ? "active" : ""}`}
+                                                        onClick={() => selectDate(new Date(choosedDate.setHours(hour, 0, 0, 0)))}
+                                                    >
+                                                        <span className="hour-slot">{hour}:00</span>
+                                                        <span className="hour-select">
+                                                            {form?.dateAndConsultant?.scheduleDate?.getTime() === new Date(choosedDate).setHours(hour, 0, 0, 0)
+                                                                ? "Selecionado"
+                                                                : "Selecionar"}
+                                                        </span>
+                                                    </div>
                                             ))}
                                     </div>
                                 </div>}
