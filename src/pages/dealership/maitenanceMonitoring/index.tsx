@@ -6,7 +6,7 @@ import Timeline from "./components/timeline";
 import MaintenanceRequest from "./components/maintenanceRequest";
 import Inspection from "./components/inspection";
 import { Scheduling } from "../../../models/dealership/schedule";
-import { fetchScheduling } from "../../../api/fleetManager/fetchScheduling";
+import { fetchScheduling } from "../../../api/dealership/fetchScheduling";
 import { useSearchParams } from "react-router-dom";
 import { Loading } from "../../../utils/loading";
 import { MaintenanceMonitoringTimelineStep, Ticket, TicketInspection, TicketRelease, TicketRepair, TicketScreening } from "../../../models/ticket";

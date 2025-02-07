@@ -1,4 +1,4 @@
-import { Scheduling } from "../../models/dealership/schedule";
+import { Scheduling } from "../../models/controlTower/schedule";
 import { Driver } from "../../models/controlTower/driver";
 import { IAppointmentForm } from "../../pages/controlTower/newAppointment";
 import { cities, states } from "../../utils/locationUtils";
