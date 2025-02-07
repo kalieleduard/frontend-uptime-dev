@@ -1,18 +1,16 @@
 import Button from "@rio-cloud/rio-uikit/Button";
 import Dialog from "@rio-cloud/rio-uikit/Dialog";
 
-import { Asset } from "../../../../models/controlTower/asset";
-import { Checkup } from "../../../../models/controlTower/checkup";
+import { Scheduling } from "../../../../models/controlTower/schedule";
 
 interface ICheckupDetailDialogProps {
-    asset?: Asset;
+    scheduling?: Scheduling;
     showCheckupDetailDialog: boolean;
     setShowCheckupDetailDialog: (show: boolean) => void;
-    checkup: Checkup;
 }
 
-const CheckupDetailDialog = ({ asset, showCheckupDetailDialog, setShowCheckupDetailDialog, checkup }: ICheckupDetailDialogProps) => {
-    if (!asset || (asset.nextCheckups.length === 0)) return null;
+const CheckupDetailDialog = ({ scheduling, showCheckupDetailDialog, setShowCheckupDetailDialog }: ICheckupDetailDialogProps) => {
+    if (!scheduling) return null;
 
     return (
         <Dialog
@@ -34,13 +32,13 @@ const CheckupDetailDialog = ({ asset, showCheckupDetailDialog, setShowCheckupDet
 
                     <section className="margin-bottom-20">
                         <h2 className="text-size-16 font-semibold mb-2">
-                            Revisão {asset.nextCheckup?.checkup.description || asset.nextCheckup?.checkup.name} {checkup.odometer} km
+                            Revisão {scheduling?.shortDescription} {scheduling?.asset?.odometer?.toLocaleString('pt-Br')} km
                         </h2>
                         <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
-                            {checkup.services.map(
+                            {scheduling?.services.map(
                                 (item, index) => (
                                     <div key={index} className="padding-bottom-10">
-                                        <p className="text-bold">{item.name}</p>
+                                        <p className="text-bold">{item.title}</p>
                                         {item.items.map((subItem, subIndex) => (
                                             <p key={subIndex} className="padding-left-20">
                                                 {subItem}
@@ -52,7 +50,9 @@ const CheckupDetailDialog = ({ asset, showCheckupDetailDialog, setShowCheckupDet
                         </ul>
                     </section>
 
-                    {asset.nextOilChangeCheckups && (asset.nextOilChangeCheckups.length > 0) &&
+                    {/*
+                    TODO: implementar revisão de lubrificação
+                    asset.nextOilChangeCheckups && (asset.nextOilChangeCheckups.length > 0) &&
                         <section className="margin-bottom-20">
                             <h2 className="text-size-16 font-semibold mb-2">
                                 Revisão de Lubrificação
@@ -66,7 +66,7 @@ const CheckupDetailDialog = ({ asset, showCheckupDetailDialog, setShowCheckupDet
                                 }
                             </ul>
                         </section>
-                    }
+                    */}
                 </div>
             }
             onCloseValidation={() => {

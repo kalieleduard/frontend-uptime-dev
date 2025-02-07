@@ -12,7 +12,6 @@ import Inspections from "../../../../components/inspections";
 
 import { BigTableAsset } from "../../../../models/dealership/asset";
 
-import CheckupInfo from "./checkupInfo";
 import ToSchedule from "./toSchedule";
 
 import ToScheduleDialog from "../dialogs/toScheduleDialog";
@@ -26,6 +25,8 @@ import { Loading } from "../../../../utils/loading";
 // import { IAssetFilter } from "../../../../services/fleetManager/maintenanceTableService";
 
 import "../styles.scss";
+import { MainSchedule } from "../../../../models/dealership/scheduleList";
+import NextScheduling from "./nextScheduling";
 
 type ColumnLabel = { [key: string]: string };
 type ColumnDetails = { [key: string]: number };
@@ -75,9 +76,10 @@ const secondTableColumnsDetails: ColumnDetailsMap = {
 
 interface ITableCommonDemoProps {
   assets: BigTableAsset[];
+  schedulings: MainSchedule[];
 }
 
-const MaintenanceTable = ({ assets }: ITableCommonDemoProps) => {
+const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
   const [searchValue, setSearchValue] = useState("");
   const [sortBy] = useState<string>("veiculo");
   const [showTableSettingsDialog, setShowTableSettingsDialog] = useState(false);
@@ -480,11 +482,7 @@ const MaintenanceTable = ({ assets }: ITableCommonDemoProps) => {
                         style={col !== "veiculo" ? preventBreakRow : {}}
                       >
                         {col === "agendamento" ? (
-                          asset.nextCheckups[0]?.date ? (
-                            <span className="rioglyph rioglyph-calendar" />
-                          ) : (
-                            <ToSchedule asset={asset} />
-                          )
+                          <ToSchedule asset={asset} schedulings={schedulings} />
                         ) : col === "veiculo" ? (
                           asset.name || asset.model ? (
                             <div className="warning-vehicle">
@@ -746,43 +744,7 @@ const MaintenanceTable = ({ assets }: ITableCommonDemoProps) => {
                           if (col === "proximaRevisao") {
                             return (
                               <div className="proxima-revisao">
-                                {asset.nextCheckup && (
-                                  <div
-                                    className="display-flex flex-column"
-                                    key={assetIndex}
-                                  >
-                                    <div className="flex items-center justify-between">
-                                      <span>
-                                        {asset.nextCheckup.checkup
-                                          .description ||
-                                          asset.nextCheckup.checkup.name}
-                                      </span>
-                                      <CheckupInfo asset={asset} />
-                                    </div>
-                                    <span
-                                      className={
-                                        asset.nextCheckup.status ===
-                                        "Disponível para agendar"
-                                          ? "text-color-success cursor-pointer"
-                                          : "text-color-black"
-                                      }
-                                      onClick={
-                                        asset.nextCheckup.status ===
-                                        "Disponível para agendar"
-                                          ? () =>
-                                              handleShowScheduleModal(asset.id)
-                                          : undefined
-                                      }
-                                    >
-                                      {asset.nextCheckup.status ===
-                                      "Disponível para agendar"
-                                        ? "Disponível para agendar"
-                                        : `Agendada para ${asset.nextCheckup.date?.toLocaleDateString(
-                                            "pt-BR"
-                                          )}`}
-                                    </span>
-                                  </div>
-                                )}
+                                <NextScheduling schedulings={schedulings} asset={asset} handleShowScheduleModal={handleShowScheduleModal}/>
                               </div>
                             );
                           }

@@ -3,6 +3,7 @@ import Page from "../Page";
 import { LoadMoreButton } from "@rio-cloud/rio-uikit";
 
 import { Asset } from "../../../models/controlTower/asset";
+import { MainSchedule } from "../../../models/controlTower/scheduleList";
 
 import { fetchMaintenance } from "../../../api/controlTower/fetchMaintenance";
 
@@ -10,6 +11,7 @@ import { BigNumbers } from "./components/bigNumbers";
 import MaintenanceTable from "./components/maintenanceTable";
 import SkeletonTable from "./components/skeletonTable";
 import EmptyTable from "./components/emptyTable";
+import { fetchScheduleListByChassisList } from "../../../api/controlTower/fetchScheduleList";
 
 const MaintenanceControlContent = (props: any) => {
     const [loading, setLoading] = useState<boolean>(true);
@@ -17,6 +19,7 @@ const MaintenanceControlContent = (props: any) => {
 
     const [assets, setAssets] = useState<Asset[]>([]);
     const [filteredAssets, setFilteredAssets] = useState<Asset[]>([]);
+    const [schedulings, setSchedulings] = useState<MainSchedule[]>([]);
 
     const [page, setPage] = useState<number>(0);
     const [assetIdsPaged, setAssetIdsPaged] = useState<string[][]>([]);
@@ -33,6 +36,10 @@ const MaintenanceControlContent = (props: any) => {
             setFilteredAssets(assets);
             setAssetIdsPaged(pagedIds);
             setLoading(false);
+
+            // Get schedulings
+            const newSchedulings = await fetchScheduleListByChassisList(assets.map(asset => asset.chassis));
+            setSchedulings([...schedulings, ...newSchedulings]);
         };
 
         if (props.assetIds.length > 0) {
@@ -63,6 +70,10 @@ const MaintenanceControlContent = (props: any) => {
         setAssets([...assets, ...assetsFetched]);
         setFilteredAssets([...assets, ...assetsFetched]);
         setLoadMoreLoading(false);
+
+        // Get schedulings
+        const newSchedulings = await fetchScheduleListByChassisList(assetsFetched.map(asset => asset.chassis));
+        setSchedulings([...schedulings, ...newSchedulings]);
     };
 
     return (
@@ -77,7 +88,7 @@ const MaintenanceControlContent = (props: any) => {
                     loading ?
                         <SkeletonTable /> :
                         <>
-                            <MaintenanceTable assets={filteredAssets} />
+                            <MaintenanceTable assets={filteredAssets} schedulings={schedulings} />
                             {
                                 (assets.length > 0) && (loadMoreLoading ?
                                     <SkeletonTable onlyRows /> :

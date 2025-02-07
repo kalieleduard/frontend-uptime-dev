@@ -3,30 +3,18 @@ import Tooltip from "@rio-cloud/rio-uikit/Tooltip";
 import CheckupDetailDialog from "../dialogs/checkupDetailDialog";
 import { useEffect, useState } from "react";
 import { Asset } from "../../../../models/fleetManager/asset";
-import { Checkup } from "../../../../models/fleetManager/checkup";
+import { Checkup, Scheduling } from "../../../../models/fleetManager/checkup";
 import { fetchCheckup } from "../../../../api/fleetManager/fetchCheckup";
 
 interface ICheckupInfoProps {
-    asset?: Asset;
+    scheduling?: Scheduling;
 }
 
-const CheckupInfo = ({ asset }: ICheckupInfoProps) => {
+const CheckupInfo = ({ scheduling }: ICheckupInfoProps) => {
     const [checkupDetailDialog, setCheckupDetailDialog] = useState<boolean>(false);
-    const [checkup, setCheckup] = useState<Checkup | undefined>(undefined);
-
-    useEffect(() => {
-        const fetchData = async () => {
-            if(asset?.nextCheckups && asset.nextCheckups.length > 0) {
-                const checkup = await fetchCheckup(asset?.nextCheckup?.checkup.id ?? "");
-                setCheckup(checkup);
-            }
-        }
-
-        fetchData();
-    }, [asset]);
 
     return (
-        checkup ?
+        scheduling ?
             <div>
                 <OverlayTrigger
                     key={crypto.randomUUID()}
@@ -36,14 +24,14 @@ const CheckupInfo = ({ asset }: ICheckupInfoProps) => {
                         <Tooltip id="tooltip" allowOnTouch>
                             <div className="tooltip-card flex flex-column padding-10 gap-6">
                                 <h3 className="flex flex-column text-size-18 font-bold items-start text-left">
-                                    Revisão {checkup.description || checkup.name}
+                                    Revisão {scheduling?.shortDescription}
                                     <span className="text-size-12 font-normal">
-                                        {[asset?.nextCheckup?.date?.toLocaleDateString('pt-BR'), `${checkup.odometer} km`].filter(Boolean).join(' ou ')}
+                                        {[scheduling?.scheduleTime?.toLocaleDateString('pt-BR'), `${scheduling?.asset?.odometer?.toLocaleString('pt-Br')} km`].filter(Boolean).join(' ou ')}
                                     </span>
                                 </h3>
                                 <ul className="text-left">
                                     {
-                                        checkup.services
+                                        scheduling?.services
                                             .slice(0, 4)
                                             .map((service, index) => (
                                                 <li key={index}>{service.name}</li>
@@ -64,8 +52,7 @@ const CheckupInfo = ({ asset }: ICheckupInfoProps) => {
                 </OverlayTrigger>
 
                 <CheckupDetailDialog
-                    asset={asset}
-                    checkup={checkup}
+                    scheduling={scheduling}
                     showCheckupDetailDialog={checkupDetailDialog} 
                     setShowCheckupDetailDialog={(e:boolean) => setCheckupDetailDialog(e)} 
                 />

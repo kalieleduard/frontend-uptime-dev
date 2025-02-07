@@ -10,6 +10,8 @@ import MaintenanceTable from "./components/maintenanceTable";
 import { LoadMoreButton } from "@rio-cloud/rio-uikit";
 import SkeletonTable from "./components/skeletonTable";
 import EmptyTable from "./components/emptyTable";
+import { fetchScheduleListByChassisList } from "../../../api/dealership/fetchScheduleList";
+import { MainSchedule } from "../../../models/dealership/scheduleList";
 
 const MonitoringContent = (props: any) => {
     const [loading, setLoading] = useState<boolean>(true);
@@ -17,6 +19,7 @@ const MonitoringContent = (props: any) => {
 
     const [assets, setAssets] = useState<BigTableAsset[]>([]);
     const [filteredAssets, setFilteredAssets] = useState<BigTableAsset[]>([]);
+    const [schedulings, setSchedulings] = useState<MainSchedule[]>([]);
 
     const [page, setPage] = useState<number>(0);
     const [assetIdsPaged, setAssetIdsPaged] = useState<string[][]>([]);
@@ -33,6 +36,10 @@ const MonitoringContent = (props: any) => {
             setFilteredAssets(assets);
             setAssetIdsPaged(pagedIds);
             setLoading(false);
+
+            // Get schedulings
+            const newSchedulings = await fetchScheduleListByChassisList(assets.map(asset => asset.chassis));
+            setSchedulings([...schedulings, ...newSchedulings]);
         };
 
         if (props.assetIds.length > 0) {
@@ -62,6 +69,10 @@ const MonitoringContent = (props: any) => {
         setAssets([...assets, ...assetsFetched]);
         setFilteredAssets([...assets, ...assetsFetched]);
         setLoadMoreLoading(false);
+
+        // Get schedulings
+        const newSchedulings = await fetchScheduleListByChassisList(assets.map(asset => asset.chassis));
+        setSchedulings([...schedulings, ...newSchedulings]);
     };
 
     return (
@@ -76,7 +87,7 @@ const MonitoringContent = (props: any) => {
                     loading ?
                         <SkeletonTable /> :
                         <>
-                            <MaintenanceTable assets={filteredAssets} />
+                            <MaintenanceTable assets={filteredAssets} schedulings={schedulings} />
                             {
                                 (assets.length > 0) && (loadMoreLoading ?
                                     <SkeletonTable onlyRows /> :

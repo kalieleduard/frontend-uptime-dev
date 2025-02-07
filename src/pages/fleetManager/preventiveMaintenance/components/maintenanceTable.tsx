@@ -24,6 +24,8 @@ import { Loading } from "../../../../utils/loading";
 import useEsc from "@rio-cloud/rio-uikit/useEsc";
 
 import "../styles.scss";
+import { MainSchedule } from "../../../../models/fleetManager/scheduleList";
+import NextScheduling from "./nextScheduling";
 
 const disabledColumns = ["vin"];
 
@@ -165,6 +167,7 @@ const secondTableColumnsDetails: ColumnDetailsMap = {
 interface ITableCommonDemoProps {
   assets: Asset[];
   assetFilter: IAssetFilter;
+  schedulings: MainSchedule[];
 }
 
 interface Alert {
@@ -172,7 +175,7 @@ interface Alert {
   message: string;
 }
 
-const MaintenanceTable = ({ assets, assetFilter }: ITableCommonDemoProps) => {
+const MaintenanceTable = ({ assets, assetFilter, schedulings }: ITableCommonDemoProps) => {
   const [searchValue, setSearchValue] = useState("");
   const [sortBy] = useState</*keyof Vehicle*/ string>("veiculo");
   const [showTableSettingsDialog, setShowTableSettingsDialog] = useState(false);
@@ -577,11 +580,7 @@ const MaintenanceTable = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                         style={col !== "veiculo" ? preventBreakRow : {}}
                       >
                         {col === "agendamento" ? (
-                          asset.nextCheckups[0]?.date ? (
-                            <span className="rioglyph rioglyph-calendar" />
-                          ) : (
-                            <ToSchedule asset={asset} />
-                          )
+                            <ToSchedule asset={asset} schedulings={schedulings}/>
                         ) : col === "veiculo" ? (
                           asset.name || asset.model ? (
                             <div className="warning-vehicle">
@@ -843,43 +842,12 @@ const MaintenanceTable = ({ assets, assetFilter }: ITableCommonDemoProps) => {
                           if (col === "proximaRevisao") {
                             return (
                               <div className="proxima-revisao">
-                                {asset.nextCheckup && (
-                                  <div
-                                    className="display-flex flex-column"
-                                    key={assetIndex}
-                                  >
-                                    <div className="flex items-center justify-between">
-                                      <span>
-                                        {asset.nextCheckup.checkup
-                                          .description ||
-                                          asset.nextCheckup.checkup.name}
-                                      </span>
-                                      <CheckupInfo asset={asset} />
-                                    </div>
-                                    <span
-                                      className={
-                                        asset.nextCheckup.status ===
-                                        "Disponível para agendar"
-                                          ? "text-color-success cursor-pointer"
-                                          : "text-color-black"
-                                      }
-                                      onClick={
-                                        asset.nextCheckup.status ===
-                                        "Disponível para agendar"
-                                          ? () =>
-                                              handleShowScheduleModal(asset.id)
-                                          : undefined
-                                      }
-                                    >
-                                      {asset.nextCheckup.status ===
-                                      "Disponível para agendar"
-                                        ? "Disponível para agendar"
-                                        : `Agendada para ${asset.nextCheckup.date?.toLocaleDateString(
-                                            "pt-BR"
-                                          )}`}
-                                    </span>
-                                  </div>
-                                )}
+                                <div
+                                  className="display-flex flex-column"
+                                  key={assetIndex}
+                                >
+                                  <NextScheduling schedulings={schedulings} asset={asset} handleShowScheduleModal={handleShowScheduleModal} />
+                                </div>
                               </div>
                             );
                           }

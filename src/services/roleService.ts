@@ -6,17 +6,14 @@ export const checkRole = async (roleToCheck: UserRoleEnum) => {
     if (role === roleToCheck) return;
 
     if (role === UserRoleEnum.CONSULTANT) {
-        window.location.href = "/dealership";
-        return;
+        return window.location.href = "/dealership";
     }
 
     if (role === UserRoleEnum.MANAGER) {
-        window.location.href = "/fleet-manager";
-        return;
+        return window.location.href = "/fleet-manager";
     }
 
     if (role === UserRoleEnum.TOWER) {
-        window.location.href = "/control-tower";
-        return;
+        return window.location.href = "/control-tower";
     }
 }

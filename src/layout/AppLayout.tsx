@@ -9,22 +9,30 @@ import LeftSidebar from "../features/header/LeftSidebar";
 import React from "react";
 import { checkRole } from "../services/roleService";
 import { UserRoleEnum } from "../enums/role";
+import { Loading } from "../utils/loading";
 
 interface IHeaderProps {
   children: ReactNode;
 }
 
 const AppLayout = ({ children }: IHeaderProps) => {
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    checkRole(UserRoleEnum.MANAGER);
+    const checkUserRole = async () => {
+      await checkRole(UserRoleEnum.MANAGER)
+      setLoading(false);
+    }
+    
+    checkUserRole();
   }, []);
 
   const sidebarRef = useRef<HTMLDivElement>(null);
   const [assetIds, setAssetIds] = useState<string[]>([]);
   const [groupIds, setGroupIds] = useState<string[]>([]);
 
-  return (
+  return loading ?
+    <Loading label="Carregando..." /> :
     <AppContext.Provider value={{ sidebarRef }}>
       <ApplicationLayout data-testid="app-layout">
         <ApplicationLayout.Header>
@@ -38,12 +46,11 @@ const AppLayout = ({ children }: IHeaderProps) => {
         />
         <ApplicationLayout.Sidebar className="right" ref={sidebarRef} />
         <SubnavigationHeader>{React.cloneElement(
-          children as React.ReactElement, 
+          children as React.ReactElement,
           { assetIds, groupIds }
         )}</SubnavigationHeader>
       </ApplicationLayout>
-    </AppContext.Provider>
-  );
+    </AppContext.Provider>;
 };
 
 export default AppLayout;
