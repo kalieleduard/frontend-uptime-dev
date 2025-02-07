@@ -4,6 +4,7 @@ export enum MaintenanceMonitoringStepsEnum {
   REPAIR = "Reparo",
   INSPECTION = "Inspeção",
   RELEASE = "Liberação",
+  FINISHED = "Finalizado",
 }
 
 export enum MaintenanceMonitoringStatusEnum {

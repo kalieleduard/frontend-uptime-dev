@@ -80,6 +80,8 @@ const Rate = ({
 
     try {
       setIsLoading(true);
+
+      await sendAssessment(ticketId, body);
       setTimeline((prevTimeline) => {
         const newTimeline = [...prevTimeline];
         const currentStepIndex = newTimeline.findIndex(
@@ -272,6 +274,7 @@ const Rate = ({
               name="radiosInline"
               id={`rating-${index + 1}`}
               inline
+              checked={rating === index + 1} // Adicionado para refletir a seleção corretamente
               onChange={() => setRating(index + 1)}
             >
               {index + 1}

@@ -14,7 +14,7 @@ const FleetManagerRoutes = () => (
     />
     <Route path="/preventive-maintenance" element={<PreventiveMaintenance />} />
     <Route
-      path="/monitoring-management"
+      path="/maintenance-monitoring/monitoring"
       index
       element={<MonitoringMaintenance scheduling={undefined} />}
     />

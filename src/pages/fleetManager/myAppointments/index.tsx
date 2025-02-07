@@ -412,6 +412,7 @@ export const MyAppointments = ({
                       >
                         Acompanhar manutenção
                       </button>
+
                       <button
                         type="button"
                         className="btn btn-primary width-250"
@@ -427,7 +428,12 @@ export const MyAppointments = ({
                           )
                         }
                       >
-                        Avaliar Manutenção
+                        {allTickets.find(
+                          (ticket) =>
+                            ticket.maintenanceScheduleId === schedule?.id
+                        )?.status === "FINISHED"
+                          ? "Avaliação Concluída"
+                          : "Avaliar Manutenção"}
                       </button>
                     </div>
                   </div>

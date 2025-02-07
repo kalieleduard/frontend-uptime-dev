@@ -272,7 +272,12 @@ export const MonitoringMaintenance = ({
                         )
                       }
                     >
-                      Avaliar Manutenção
+                      {allTickets.find(
+                        (ticket) =>
+                          ticket.maintenanceScheduleId === schedule?.id
+                      )?.status === "FINISHED"
+                        ? "Avaliação Concluída"
+                        : "Avaliar Manutenção"}
                     </button>
                   </div>
                 </div>
