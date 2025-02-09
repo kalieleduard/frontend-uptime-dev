@@ -1,57 +1,79 @@
+import { useEffect, useState } from "react";
 import StatsWidget from "@rio-cloud/rio-uikit/StatsWidget";
-import { ICardBigNumberProps } from ".";
 import StatsWidgetNumber from "@rio-cloud/rio-uikit/StatsWidgetNumber";
-import { isRioPlanFilterDisabled } from "../../../../../services/fleetManager/maintenanceTableService";
 import StatsWidgetSpacer from "@rio-cloud/rio-uikit/StatsWidgetSpacer";
 
-const VolksTotalPlanBigNumbers = ({
-    assetFilter,
-    setAssetFilter,
-    getDisabledColor,
-    bigNumberVolksTotal
-}: ICardBigNumberProps) => {
+import { isRioPlanFilterDisabled } from "../../../../../services/fleetManager/maintenanceTableService";
+import { fetchVolksTotalAssets } from "../../../../../api/fleetManager/fetchBigNumbers";
+
+const VolksTotalPlanBigNumbers = ({ assetIds }: { assetIds: string[] }) => {
+    const [withVolksTotalPlan, setWithVolksTotalPlan] = useState<number>(0);
+        const [withVolksTotalPlanLoading, setWithVolksTotalPlanLoading] = useState<boolean>(true);
+    
+        const [withoutVolksTotalPlan, setWithoutVolksTotalPlan] = useState<number>(0);
+        const [withoutVolksTotalPlanLoading, setWithoutVolksTotalPlanLoading] = useState<boolean>(true);
+        
+        useEffect(() => {
+            const fetchData = async () => {
+                setWithVolksTotalPlanLoading(true);
+                setWithoutVolksTotalPlanLoading(true);
+    
+                const fetchWithRioPlanPromise = fetchVolksTotalAssets(assetIds);
+    
+                fetchWithRioPlanPromise.then((withRioPlan) => {
+                    setWithVolksTotalPlan(withRioPlan);
+                    setWithoutVolksTotalPlan(assetIds.length - withRioPlan);
+    
+                    setWithVolksTotalPlanLoading(false);
+                    setWithoutVolksTotalPlanLoading(false);
+                });
+            }
+    
+            if(assetIds.length) fetchData();
+        }, [assetIds]);
+        
     return (
         <StatsWidget className="card">
             <StatsWidget.Header>VolksTotal</StatsWidget.Header>
-            <StatsWidget.Body>
+            <StatsWidget.Body className="mt-4">
                 <StatsWidgetNumber
-                    className={`
-                        ${getDisabledColor(
-                            (assetFilter.hasVolksTotalPlanFilter === undefined || assetFilter.hasVolksTotalPlanFilter === false) && !isRioPlanFilterDisabled(assetFilter.hasVolksTotalPlanFilter, assetFilter.volksTotalPlan),
-                            'text-color-status-driving'
-                        )} 
-                        cursor-pointer
-                        `}
-                    value={bigNumberVolksTotal?.volksTotal}
-                    label="Com VolksTotal"
-                    onClick={() =>
-                        setAssetFilter({
-                            ...assetFilter,
-                            hasVolksTotalPlanFilter: assetFilter.hasVolksTotalPlanFilter === true ? undefined : true,
-                        })
+                    className={withVolksTotalPlanLoading ? `animate-pulse` : `cursor-pointer text-color-status-driving`}
+                    value={withVolksTotalPlanLoading ?
+                        <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
+                        withVolksTotalPlan
                     }
+                    label={withVolksTotalPlanLoading ?
+                        <div className="width-70 h-8 bg-gray-300 rounded"></div> :
+                        <span>Com VolksTotal</span>
+                    }
+                    onClick={() => {
+                        // setAssetFilter({
+                        //     ...assetFilter,
+                        //     hasVolksTotalPlanFilter: assetFilter.hasVolksTotalPlanFilter === true ? undefined : true,
+                        // })
+                    }}
                 />
                 <StatsWidgetSpacer />
                 <StatsWidgetNumber
-                    className={`
-                        ${getDisabledColor(
-                                (assetFilter.hasVolksTotalPlanFilter === undefined || assetFilter.hasVolksTotalPlanFilter === true) && !isRioPlanFilterDisabled(assetFilter.hasVolksTotalPlanFilter, assetFilter.volksTotalPlan),
-                                'text-color-danger'
-                            )} 
-                        cursor-pointer
-                        `}
-                    value={bigNumberVolksTotal?.withoutVolksTotal}
-                    label="Sem VolksTotal"
-                    onClick={() =>
-                        setAssetFilter({
-                            ...assetFilter,
-                            hasVolksTotalPlanFilter: assetFilter.hasVolksTotalPlanFilter === false ? undefined : false,
-                            volksTotalPlan: undefined,
-                        })
+                    className={withoutVolksTotalPlanLoading ? `animate-pulse` : `cursor-pointer text-color-danger`}
+                    value={withoutVolksTotalPlanLoading ?
+                        <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
+                        withoutVolksTotalPlan
                     }
+                    label={withoutVolksTotalPlanLoading ?
+                        <div className="width-70 h-8 bg-gray-300 rounded"></div> :
+                        <span>Sem VolksTotal</span>
+                    }
+                    onClick={() => {
+                        // setAssetFilter({
+                        //     ...assetFilter,
+                        //     hasVolksTotalPlanFilter: assetFilter.hasVolksTotalPlanFilter === false ? undefined : false,
+                        //     volksTotalPlan: undefined,
+                        // })
+                    }}
                 />
             </StatsWidget.Body>
-            <StatsWidget.Body>
+            {/* <StatsWidget.Body>
                 <StatsWidgetNumber
                     className={`
                         ${getDisabledColor(
@@ -105,7 +127,7 @@ const VolksTotalPlanBigNumbers = ({
                         })
                     }
                 />
-            </StatsWidget.Body>
+            </StatsWidget.Body> */}
         </StatsWidget>
     )
 }

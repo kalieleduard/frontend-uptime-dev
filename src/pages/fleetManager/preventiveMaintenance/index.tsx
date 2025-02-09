@@ -1,18 +1,19 @@
 import { useEffect, useState } from "react";
+import { LoadMoreButton } from "@rio-cloud/rio-uikit";
+import AppLayout from "../../../layout/AppLayout";
+
+import { fetchScheduleListByChassisList } from "../../../api/fleetManager/fetchScheduleList";
+import { fetchMaintenance } from "../../../api/fleetManager/fetchMaintenance";
+
+import { Asset } from "../../../models/fleetManager/asset";
+import { MainSchedule } from "../../../models/fleetManager/scheduleList";
+
+import { IAssetFilter } from "../../../services/fleetManager/maintenanceTableService";
+
 import BigNumbers from "./components/bigNumbers";
 import MaintenanceTable from "./components/maintenanceTable";
-import { Asset } from "../../../models/fleetManager/asset";
-import { fetchMaintenance } from "../../../api/fleetManager/fetchMaintenance";
-import { IAssetFilter } from "../../../services/fleetManager/maintenanceTableService";
-import { BigNumber } from "../../../models/fleetManager/bigNumbers";
-import { Loading } from "../../../utils/loading";
-import AppLayout from "../../../layout/AppLayout";
-import { BigNumberDto } from "../../../dtos/fleetManager/bigNumberDto";
-import { LoadMoreButton } from "@rio-cloud/rio-uikit";
-import SkeletonTable from "./components/skeletonTable";
 import EmptyTable from "./components/emptyTable";
-import { fetchScheduleListByChassisList } from "../../../api/fleetManager/fetchScheduleList";
-import { MainSchedule } from "../../../models/fleetManager/scheduleList";
+import SkeletonTable from "./components/skeletonTable";
 
 const PreventiveMaintenanceContent = (props: any) => {
   const [loading, setLoading] = useState<boolean>(true);
@@ -22,7 +23,6 @@ const PreventiveMaintenanceContent = (props: any) => {
   const [filteredAssets, setFilteredAssets] = useState<Asset[]>([]);
   const [schedulings, setSchedulings] = useState<MainSchedule[]>([]);
 
-  const [bigNumbers, setBigNumbers] = useState<BigNumber>();
   const [assetFilter, setAssetFilter] = useState<IAssetFilter>({
     maintenanceFilters: {
       toSchedule: undefined,
@@ -42,14 +42,13 @@ const PreventiveMaintenanceContent = (props: any) => {
   useEffect(() => {
     const fetchData = async (pagedIds: string[][]) => {
       setLoading(true);
-      const [assets, bigNumbers] = await fetchMaintenance({
+      const [assets,] = await fetchMaintenance({
         ids: pagedIds[page],
         // groupIds: props.groupIds,
         limit: 500,
       });
       setAssets(assets);
       setFilteredAssets(assets);
-      setBigNumbers(bigNumbers);
       setAssetIdsPaged(pagedIds);
       setLoading(false);
 
@@ -75,7 +74,7 @@ const PreventiveMaintenanceContent = (props: any) => {
 
   const fetchTableData = async () => {
     setLoadMoreLoading(true);
-    const [assetsFetched, bigNumbers] = await fetchMaintenance({
+    const [assetsFetched, ] = await fetchMaintenance({
       ids: assetIdsPaged[page + 1],
       // groupIds: props.groupIds,
       limit: 500,
@@ -84,7 +83,6 @@ const PreventiveMaintenanceContent = (props: any) => {
     setPage(page + 1);
     setAssets([...assets, ...assetsFetched]);
     setFilteredAssets([...assets, ...assetsFetched]);
-    setBigNumbers(bigNumbers);
     setLoadMoreLoading(false);
 
     // Get schedulings
@@ -95,9 +93,9 @@ const PreventiveMaintenanceContent = (props: any) => {
   return (
     <>
       <BigNumbers
+        assetIds={props.assetIds}
         setAssetFilter={setAssetFilter}
         assetFilter={assetFilter}
-        bigNumbers={bigNumbers}
       />
       <div style={{ marginTop: 50 }}>
         {

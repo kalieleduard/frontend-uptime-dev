@@ -59,7 +59,7 @@ export const BigNumbers = ({ assetIds, assets, setFilteredAssets }: IBigNumberPr
                 });
             }
     
-            fetchData();
+            if(assetIds.length) fetchData();
         }, [assetIds]);
     
         return (

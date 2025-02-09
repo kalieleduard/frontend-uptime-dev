@@ -69,10 +69,10 @@ export const fetchAvailableToSchedule = async (assetIds: string[]): Promise<numb
     try {
         let total = 0;
 
-        const chunkSize = 50;
+        const chunkSize = 5000;
         for (let i = 0; i < assetIds.length; i += chunkSize) {
             const chunk = assetIds.slice(i, i + chunkSize);
-            const response = await apiService.get<any>(`/big-numbers/available-to-schedule?assetIds=${chunk.filter(el => el).join(',')}`);
+            const response = await apiService.post<any>(`/big-numbers/available-to-schedule`, { assetIds: chunk.filter(el => el) });
             if (response.status === 200) total += response.data.total ?? 0;
         }
 
