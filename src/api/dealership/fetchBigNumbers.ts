@@ -4,15 +4,81 @@ export const fetchAttentionScores = async (assetIds: string[]): Promise<number[]
     const apiService = new ApiService();
     
     try {
-        const response = await apiService.post<any>(`/maintenance/status/vehicle/notice`, { assetIds });
-        if (response.status === 200) {
-            return [
-                response.data.scores?.find((score: any) => score.id === 'CRITICAL_ERRORS')?.score ?? 0,
-                response.data.scores?.find((score: any) => score.id === 'ATTENTION_ERRORS')?.score ?? 0,
-            ] as number[];
-        } else return [0, 0];
+        let totalScores = [0, 0];
+
+        const chunkSize = 5000;
+        for (let i = 0; i < assetIds.length; i += chunkSize) {
+            const chunk = assetIds.slice(i, i + chunkSize);
+            const response = await apiService.post<any>(`/big-numbers/vehicle/notice`, { assetIds: chunk });
+            if (response.status === 200) {
+                totalScores[0] += response.data.scores?.find((score: any) => score.id === 'CRITICAL_ERRORS')?.score ?? 0;
+                totalScores[1] += response.data.scores?.find((score: any) => score.id === 'ATTENTION_ERRORS')?.score ?? 0;
+            }
+        }
+
+        return totalScores;
     } catch (error) {
         console.error(error);
         return [0, 0];
+    }
+}
+
+export const fetchPastDueMaintenance = async (assetIds: string[]): Promise<number> => {
+    const apiService = new ApiService();
+    
+    try {
+        let total = 0;
+
+        const chunkSize = 5000;
+        for (let i = 0; i < assetIds.length; i += chunkSize) {
+            const chunk = assetIds.slice(i, i + chunkSize);
+            const response = await apiService.post<any>(`/big-numbers/vehicle/past-due-maintenance`, { assetIds: chunk });
+            if (response.status === 200) total += response.data.total ?? 0;
+        }
+
+        return total;
+    } catch (error) {
+        console.error(error);
+        return 0;
+    }
+}
+
+export const fetchInProgress = async (assetIds: string[]): Promise<number> => {
+    const apiService = new ApiService();
+    
+    try {
+        let total = 0;
+
+        const chunkSize = 5000;
+        for (let i = 0; i < assetIds.length; i += chunkSize) {
+            const chunk = assetIds.slice(i, i + chunkSize);
+            const response = await apiService.post<any>(`/big-numbers/vehicle/in-progress`, { assetIds: chunk });
+            if (response.status === 200) total += response.data.total ?? 0;
+        }
+
+        return total;
+    } catch (error) {
+        console.error(error);
+        return 0;
+    }
+}
+
+export const fetchAvailableToSchedule = async (assetIds: string[]): Promise<number> => {
+    const apiService = new ApiService();
+    
+    try {
+        let total = 0;
+
+        const chunkSize = 50;
+        for (let i = 0; i < assetIds.length; i += chunkSize) {
+            const chunk = assetIds.slice(i, i + chunkSize);
+            const response = await apiService.get<any>(`/big-numbers/available-to-schedule?assetIds=${chunk.filter(el => el).join(',')}`);
+            if (response.status === 200) total += response.data.total ?? 0;
+        }
+
+        return total;
+    } catch (error) {
+        console.error(error);
+        return 0;
     }
 }

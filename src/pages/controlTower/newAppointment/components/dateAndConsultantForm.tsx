@@ -30,7 +30,7 @@ const DateAndConsultantForm = ({dealership, setStep, form, isReschedule, setForm
     useEffect(() => {
         const fetchData = async () => {
             setConsultantLoading(true);
-            const consultants = await fetchConsultants(firstWeekDay, dealership?.id ?? '');
+            const consultants = await fetchConsultants(addDays(new Date(), 1), dealership?.id ?? '');
             setConsultants([
                 { id: null, name: "Sem preferência", scheduleDates: [] as Date[] },
                 ...consultants

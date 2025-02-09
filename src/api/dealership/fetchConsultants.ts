@@ -6,7 +6,8 @@ export const fetchConsultants = async (date: Date, dealershipId: string): Promis
     const apiService = new ApiService();
     
     try {
-        const response = await apiService.get<any>(`/users/consultants?date=${date.toISOString().split('T')[0]}&dn=${dealershipId}`);
+        const formattedDate = date.toLocaleDateString('pt-BR').split('/').reverse().join('-');
+        const response = await apiService.get<any>(`/users/consultants?date=${formattedDate}&dn=${dealershipId}`);
         if (response.status === 200) {
             return response.data.map(dealershipConsultantDto);
         } else return [];
