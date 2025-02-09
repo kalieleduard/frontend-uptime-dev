@@ -14,6 +14,7 @@ import {
 import { fetchCheckup, fetchCheckupByMetric } from "../../../../api/controlTower/fetchCheckup";
 import { Spinner } from "@rio-cloud/rio-uikit";
 import { fetchMaintenance } from "../../../../api/controlTower/fetchMaintenance";
+import { formatPhoneNumber } from "../../../../utils/phoneUtils";
 
 export interface IAssetAndDriverForm {
   asset?: Asset;
@@ -367,11 +368,12 @@ const AssetsAndDriversForm = ({
                     placeholder="Telefone do motorista"
                     value={form?.driver?.phone}
                     onChange={(e) => {
+                      const formattedPhoneNumber = formatPhoneNumber(e.target.value);
                       setForm({
                         ...form,
                         driver: form?.driver ? {
                           ...form.driver,
-                          phone: e.target.value,
+                          phone: formattedPhoneNumber,
                         } : undefined,
                       });
                     }}

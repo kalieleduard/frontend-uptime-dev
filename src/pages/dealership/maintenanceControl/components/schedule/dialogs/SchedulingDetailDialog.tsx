@@ -30,7 +30,9 @@ const SchedulingDetailDialog = ({
             Motorista
           </label>
           <div className="mt-1 p-2 border schedule-data__info">
-            {scheduling?.driver.name}
+            <div className="truncate">
+              {scheduling?.driver.name}
+            </div>
           </div>
         </div>
         <div className="col-2">
@@ -38,15 +40,19 @@ const SchedulingDetailDialog = ({
             CNH
           </label>
           <div className="mt-1 p-2 border schedule-data__info">
-            {scheduling?.driver.license}
+            <div className="truncate">
+              {scheduling?.driver.license}
+            </div>
           </div>
         </div>
         <div className="col-3">
           <label className="block text-color-black text-size-20 text-bold margin-bottom-10">
             Telefone
           </label>
-          <div className="mt-1 p-2 border schedule-data__info margin-bottom-10">
-            {scheduling?.driver.phone}
+          <div className="mt-1 p-2 border schedule-data__info">
+            <div className="truncate">
+              {scheduling?.driver.phone}
+            </div>
           </div>
         </div>
         <div className="col-3">
@@ -54,7 +60,9 @@ const SchedulingDetailDialog = ({
             E-mail
           </label>
           <div className="mt-1 p-2 border schedule-data__info">
-            {scheduling?.driver.email}
+            <div className="truncate">
+              {scheduling?.driver.email}
+            </div>
           </div>
         </div>
       </div>

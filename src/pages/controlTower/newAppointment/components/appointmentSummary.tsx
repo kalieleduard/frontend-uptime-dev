@@ -46,7 +46,9 @@ const AppointmentSummary = ({
               Motorista
             </label>
             <div className="mt-1 p-2 border schedule-data__info">
-              {appointmentForm?.assetsAndDrivers?.driver?.name}
+              <div className="truncate">
+                {appointmentForm?.assetsAndDrivers?.driver?.name}
+              </div>
             </div>
           </div>
           <div className="col-2">
@@ -54,15 +56,19 @@ const AppointmentSummary = ({
               CNH
             </label>
             <div className="mt-1 p-2 border schedule-data__info">
-              {appointmentForm?.assetsAndDrivers?.driver?.license}
+              <div className="truncate">
+                {appointmentForm?.assetsAndDrivers?.driver?.license}
+              </div>
             </div>
           </div>
           <div className="col-3">
             <label className="block text-sm text-size-20 text-color-black font-bold margin-bottom-10">
               Telefone
             </label>
-            <div className="mt-1 p-2 border schedule-data__info margin-bottom-10">
-              {appointmentForm?.assetsAndDrivers?.driver?.phone}
+            <div className="mt-1 p-2 border schedule-data__info">
+              <div className="truncate">
+                {appointmentForm?.assetsAndDrivers?.driver?.phone}
+              </div>
             </div>
           </div>
           <div className="col-3">
@@ -70,7 +76,9 @@ const AppointmentSummary = ({
               E-mail
             </label>
             <div className="mt-1 p-2 border schedule-data__info">
-              {appointmentForm?.assetsAndDrivers?.driver?.email}
+              <div className="truncate">
+                {appointmentForm?.assetsAndDrivers?.driver?.email}
+              </div>
             </div>
           </div>
         </div>

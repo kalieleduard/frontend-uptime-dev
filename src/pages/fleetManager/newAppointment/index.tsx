@@ -27,7 +27,17 @@ export const NewAppointments = () => {
   const [loading, setLoading] = useState(true);
 
   const [step, setStep] = useState(1);
-  const [appointmentForm, setAppointmentForm] = useState<IAppointmentForm>();
+  const [appointmentForm, setAppointmentForm] = useState<IAppointmentForm>({
+    assetsAndDrivers: {
+      driver: {
+        id: "",
+        name: "",
+        phone: "",
+        email: "",
+        license: ""
+      }
+    },
+  });
   const [appointmentId, setAppointmentId] = useState<string | null>(null);
 
   const [assets, setAssets] = useState<AssetSummary[]>([]);

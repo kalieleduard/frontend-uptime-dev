@@ -24,7 +24,9 @@ const Appointment = ({ appointment, goBack }: IAppointmentProps) => {
               Motorista
             </label>
             <div className="mt-1 p-2 border schedule-data__info">
-              {appointment.driver.name}
+              <div className="truncate">
+                {appointment.driver.name}
+              </div>
             </div>
           </div>
           <div className="col-2">
@@ -32,15 +34,19 @@ const Appointment = ({ appointment, goBack }: IAppointmentProps) => {
               CNH
             </label>
             <div className="mt-1 p-2 border schedule-data__info">
-              {appointment.driver.license}
+              <div className="truncate">
+                {appointment.driver.license}
+              </div>
             </div>
           </div>
           <div className="col-3">
             <label className="block text-sm text-size-20 text-color-black font-bold margin-bottom-10">
               Telefone
             </label>
-            <div className="mt-1 p-2 border schedule-data__info margin-bottom-10">
-              {appointment.driver.phone}
+            <div className="mt-1 p-2 border schedule-data__info">
+              <div className="truncate">
+                {appointment.driver.phone}
+              </div>
             </div>
           </div>
           <div className="col-3">
@@ -48,7 +54,9 @@ const Appointment = ({ appointment, goBack }: IAppointmentProps) => {
               E-mail
             </label>
             <div className="mt-1 p-2 border schedule-data__info">
-              {appointment.driver.email}
+              <div className="truncate">
+                {appointment.driver.email}
+              </div>
             </div>
           </div>
         </div>

@@ -18,6 +18,7 @@ import {
 import { getUserProfile } from "../../../../configuration/login/loginSlice";
 import { Spinner } from "@rio-cloud/rio-uikit";
 import { fetchMaintenance } from "../../../../api/fleetManager/fetchMaintenance";
+import { formatPhoneNumber } from "../../../../utils/phoneUtils";
 
 export interface IAssetAndDriverForm {
   asset?: Asset;
@@ -365,17 +366,18 @@ const AssetsAndDriversForm = ({
                     type="text"
                     placeholder="Telefone do motorista"
                     value={form?.driver?.phone}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      const formattedPhoneNumber = formatPhoneNumber(e.target.value);
                       setAppointmentForm({
                         ...form,
                         driver: form?.driver
                           ? {
                               ...form?.driver,
-                              phone: e.target.value,
+                              phone: formattedPhoneNumber,
                             }
                           : undefined,
                       })
-                    }
+                    }}
                   />
                 </div>
               </div>

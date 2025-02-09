@@ -31,7 +31,7 @@ const AppointmentCard = ({
       >
         <div className="flex padding-top-10 justify-between items-center mb-4">
           <div className="flex items-center space-x-2 w-10/12">
-            <span className="text-size-18 font-semibold text-color-map-marker-asset flex items-center w-3/12">
+            <span className="text-size-18 font-semibold text-color-map-marker-asset flex items-center w-3/12 truncate">
               <span className="rioglyph rioglyph-calendar text-color-map-marker-asset"></span>
               {appointment.scheduleTime.toLocaleDateString("pt-BR", {
                 day: "2-digit",
@@ -50,19 +50,19 @@ const AppointmentCard = ({
                 </span>
               </div>
 
-              <div className="flex items-center justify-center gap-5 schedule-tags__card">
+              <div className="flex items-center justify-center gap-5 schedule-tags__card truncate">
                 <span className="rioglyph rioglyph-workshop"></span>
                 <span>{appointment.dealership.name}</span>
               </div>
 
-              <div className="flex items-center justify-center gap-5 schedule-tags__card">
+              <div className="flex items-center justify-center gap-5 schedule-tags__card truncate">
                 <span className="rioglyph rioglyph-pin"></span>
                 <span>{appointment.dealership.address}</span>
               </div>
             </div>
           </div>
           <div className="w-2/12 flex items-center gap-6 justify-end">
-            <span className="flex items-center justify-center rounded-full payment-info">
+            <span className="flex items-center justify-center rounded-full payment-info text-center">
               Pagamento na concessionária
             </span>
             <OverlayTrigger
@@ -117,8 +117,8 @@ const AppointmentCard = ({
         <hr className="border-gray-200 my-2" />
 
         <div className="flex items-start justify-between mb-4 padding-top-25">
-          <div className="flex space-x-2 w-10/12">
-            <div className="w-3/12 flex flex-col">
+          <div className="flex space-x-2 w-8/12">
+            <div className="flex flex-col margin-right-10">
               <div className="flex items-center justify-center gap-6 payment-method">
                 <span className="text-size-16 font-bold text-color-map-marker-asset">
                   Valor a ser pago
@@ -141,7 +141,7 @@ const AppointmentCard = ({
                 ) : null}
               </div>
             </div>
-            <div className="flex flex-col w-9/12">
+            <div className="flex flex-col">
               <span className="text-size-14 font-semibold text-color-highlight-darkest">
                 Solicitante
               </span>
@@ -150,7 +150,7 @@ const AppointmentCard = ({
               </span>
             </div>
           </div>
-          <div className="w-2/12 flex items-center justify-end">
+          <div className="w-4/12 flex items-center justify-end">
             <div className="flex gap-6 items-center">
               <img
                 src="/assets/images/vehicle-thumb.png"
