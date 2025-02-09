@@ -2,7 +2,7 @@ import Checkbox from "@rio-cloud/rio-uikit/Checkbox";
 import { IAppointmentForm } from "..";
 import {
   makeAnAppointment,
-  updateAnAppointment,
+  rescheduleAnAppointment,
 } from "../../../../api/controlTower/appointments";
 import { useState } from "react";
 import { useSelector } from "react-redux";
@@ -295,11 +295,7 @@ const AppointmentSummary = ({
 
               try {
                 schedulingId
-                  ? await updateAnAppointment(
-                    appointmentForm!,
-                    userProfile,
-                    schedulingId
-                  )
+                  ? await rescheduleAnAppointment(appointmentForm!, schedulingId, AppointmentCreatedByEnum.MANAGER)
                   : await makeAnAppointment(appointmentForm!, userProfile, AppointmentCreatedByEnum.MANAGER);
                 setSuccessDialogOpen(true);
                 setLoading(false);
