@@ -101,7 +101,7 @@ const MaintenanceBigNumbers = (
                 />
             </StatsWidget.Body>
             <StatsWidget.Body>
-                <StatsWidgetNumber
+                {/* <StatsWidgetNumber
                     className={`${scheduledLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== 'scheduled' ? `` : 'cursor-pointer'}`}
                     value={scheduledLoading ?
                         <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
@@ -117,7 +117,7 @@ const MaintenanceBigNumbers = (
                         else setAssetIds(initialAssetIds), setFilter('');
                     }}
                 />
-                <StatsWidgetSpacer />
+                <StatsWidgetSpacer /> */}
                 <StatsWidgetNumber
                     className={`${underMaintenanceLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== 'underMaintenance' ? `` : 'cursor-pointer'}`}
                     value={underMaintenanceLoading ?
