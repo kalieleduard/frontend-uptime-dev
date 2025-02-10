@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { BigNumberFilterEnum } from "../../../../enums/controlTower/bigNumberFilter";
 import { fetchAttentionScores, fetchAvailableToSchedule, fetchInProgress, fetchPastDueMaintenance } from "../../../../api/dealership/fetchBigNumbers";
 import { fetchAssets } from "../../../../api/fleetManager/fetchAssets";
+import { AssetSummary } from "../../../../models/dealership/asset";
 
 export interface IBigNumberProps {
     assetIds: string[];
@@ -9,7 +10,7 @@ export interface IBigNumberProps {
 }
 
 export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
-    const [initialAssetIds, setInitialAssetIds] = useState<string[]>([]);
+    const [initialAssetIds, setInitialAssetIds] = useState<AssetSummary[]>([]);
 
     const [bigNumberFilter, setBigNumberFilter] = useState<BigNumberFilterEnum | undefined>();
 
@@ -37,10 +38,13 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
             setDueMaintenanceLoading(true);
             setToScheduleLoading(true);
 
+            const initialAssetIds = await fetchAssets();
+            setInitialAssetIds(initialAssetIds);
+
             const fetchAttentionScoresPromise = fetchAttentionScores(assetIds);
             const fetchInProgressPromise = fetchInProgress(assetIds);
             const fetchPastDueMaintenancePromise = fetchPastDueMaintenance(assetIds);
-            const fetchAvailableToSchedulePromise = fetchAvailableToSchedule(assetIds);
+            const fetchAvailableToSchedulePromise = fetchAvailableToSchedule(assetIds, initialAssetIds);
 
             fetchAttentionScoresPromise.then(attentionScores => {
                 setAttentionScores(attentionScores);
@@ -64,9 +68,6 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
                 setToScheduleAssetIds(availableToScheduleAssetIds);
                 setToScheduleLoading(false);
             });
-
-            const initialAssetIds = await fetchAssets();
-            setInitialAssetIds(initialAssetIds.map(asset => asset.id));
         }
 
         if(assetIds.length) fetchData();
@@ -121,7 +122,7 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
                             onFilter: () => {
                                 if(bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE && bigNumberFilter !== undefined) return;
                                 if(bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE) [setBigNumberFilter(BigNumberFilterEnum.MAINTENANCE), setAssetIds(inProgressAssetIds)];
-                                else setAssetIds(initialAssetIds), setBigNumberFilter(undefined);
+                                else setAssetIds(initialAssetIds.map(el => el.id)), setBigNumberFilter(undefined);
                             }
                         },
                         {
@@ -134,7 +135,7 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
                             onFilter: () => {
                                 if(bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE_DUE && bigNumberFilter !== undefined) return;
                                 if(bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE_DUE) [setBigNumberFilter(BigNumberFilterEnum.MAINTENANCE_DUE), setAssetIds(dueMaintenanceAssetIds)];
-                                else setAssetIds(initialAssetIds), setBigNumberFilter(undefined);
+                                else setAssetIds(initialAssetIds.map(el => el.id)), setBigNumberFilter(undefined);
                             }
                         },
                         {
@@ -164,7 +165,7 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
                             onFilter: () => {
                                 if(bigNumberFilter !== BigNumberFilterEnum.SCHEDULING && bigNumberFilter !== undefined) return;
                                 if(bigNumberFilter !== BigNumberFilterEnum.SCHEDULING) [setBigNumberFilter(BigNumberFilterEnum.SCHEDULING), setAssetIds(toScheduleAssetIds)];
-                                else setAssetIds(initialAssetIds), setBigNumberFilter(undefined);
+                                else setAssetIds(initialAssetIds.map(el => el.id)), setBigNumberFilter(undefined);
                             }
                         },
                     ].map((bigNumber, index) => (

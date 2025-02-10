@@ -1,3 +1,4 @@
+import { AssetSummary } from "../../models/controlTower/asset";
 import ApiService from "../../services/api";
 
 export const fetchAttentionScores = async (assetIds: string[]): Promise<number[]> => {
@@ -71,7 +72,7 @@ export const fetchInProgress = async (assetIds: string[]): Promise<[number, stri
     }
 }
 
-export const fetchAvailableToSchedule = async (assetIds: string[]): Promise<[number, string[]]> => {
+export const fetchAvailableToSchedule = async (assetIds: string[], assets: AssetSummary[]): Promise<[number, string[]]> => {
     const apiService = new ApiService();
     
     try {
@@ -81,7 +82,10 @@ export const fetchAvailableToSchedule = async (assetIds: string[]): Promise<[num
         const chunkSize = 5000;
         for (let i = 0; i < assetIds.length; i += chunkSize) {
             const chunk = assetIds.slice(i, i + chunkSize);
-            const response = await apiService.post<any>(`/big-numbers/available-to-schedule`, { assetIds: chunk.filter(el => el) });
+            const response = await apiService.post<any>(
+                `/big-numbers/available-to-schedule`, 
+                { assets: assets.filter(el => el && chunk.includes(el.id)).map(el => ({ id: el.id, identification: el.chassis })) }
+            );
             if (response.status === 200) {
                 total += response.data.total ?? 0;
                 availableToScheduleAssetIds = [...availableToScheduleAssetIds, ...response.data.assetIds];

@@ -252,3 +252,19 @@ export const downloadTicketImage = async ({ ticketId, step, filename }: { ticket
     console.error("Error fetching ticket images:", error);
   }
 }
+
+export const removeTicketImage = async ({ ticketId, step, filename }: { ticketId: string, step: string, filename: string }): Promise<boolean> => {
+  const apiService = new ApiService();
+  try {
+    const response = await apiService.delete<void>(`/attachment/ticket/${ticketId}/${step}/${filename}`);
+    if (response.status < 400) {
+      return true;
+    } else {
+      console.warn("Unexpected status code:", response.status);
+      return false;
+    }
+  } catch (error) {
+    console.error("Error removing ticket image:", error);
+    return false;
+  }
+}

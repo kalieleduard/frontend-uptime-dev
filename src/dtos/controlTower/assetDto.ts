@@ -44,5 +44,6 @@ export const AssetSummaryDto = (data: any): AssetSummary => {
     name: data.name,
     groupIds: data.groupIds,
     chassis: data.identification,
+    assetSummary: true,
   };
 };

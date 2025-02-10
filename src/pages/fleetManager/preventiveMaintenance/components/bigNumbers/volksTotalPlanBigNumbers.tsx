@@ -2,12 +2,12 @@ import { useEffect, useState } from "react";
 import StatsWidget from "@rio-cloud/rio-uikit/StatsWidget";
 import StatsWidgetNumber from "@rio-cloud/rio-uikit/StatsWidgetNumber";
 import StatsWidgetSpacer from "@rio-cloud/rio-uikit/StatsWidgetSpacer";
-
 import { fetchVolksTotalAssets } from "../../../../../api/fleetManager/fetchBigNumbers";
+import { AssetSummary } from "../../../../../models/fleetManager/asset";
 
 const VolksTotalPlanBigNumbers = (
     { initialAssetIds, assetIds, setAssetIds, filter, setFilter }: 
-    { initialAssetIds: string[], assetIds: string[], setAssetIds: (e: string[]) => void, filter: string, setFilter: (e: string) => void }
+    { initialAssetIds: AssetSummary[], assetIds: string[], setAssetIds: (e: string[]) => void, filter: string, setFilter: (e: string) => void }
 ) => {
 
     const [withVolksTotalPlan, setWithVolksTotalPlan] = useState<number>(0);
@@ -56,7 +56,7 @@ const VolksTotalPlanBigNumbers = (
                     onClick={() => {
                         if(filter !== 'withVolksTotalPlan' && filter !== '') return;
                         if(filter !== 'withVolksTotalPlan') [setFilter('withVolksTotalPlan'), setAssetIds(withVolksTotalPlanAssetIds)];
-                        else setAssetIds(initialAssetIds), setFilter('');
+                        else setAssetIds(initialAssetIds.map(el => el.id)), setFilter('');
                     }}
                 />
                 <StatsWidgetSpacer />
@@ -73,7 +73,7 @@ const VolksTotalPlanBigNumbers = (
                     onClick={() => {
                         if(filter !== 'withoutVolksTotalPlan' && filter !== '') return;
                         if(filter !== 'withoutVolksTotalPlan') [setFilter('withoutVolksTotalPlan'), setAssetIds(withoutVolksTotalPlanAssetIds)];
-                        else setAssetIds(initialAssetIds), setFilter('');
+                        else setAssetIds(initialAssetIds.map(el => el.id)), setFilter('');
                     }}
                 />
             </StatsWidget.Body>
