@@ -55,7 +55,6 @@ export const MonitoringMaintenance = () => {
       try {
         const tickets = await fetchTickets({ consultantUser });
         setAllTickets(tickets);
-        console.log("Tickets:", tickets);
       } catch (error) {
         console.error("Erro ao buscar tickets:", error);
       }

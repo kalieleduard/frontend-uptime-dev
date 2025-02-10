@@ -33,7 +33,6 @@ export const MonitoringMaintenance = ({
       setScheduleList(schedules);
       setLoading(false);
     };
-    console.log("setScheduleList:", scheduleList);
     fetchAllSchedules();
   }, []);
 
@@ -62,7 +61,6 @@ export const MonitoringMaintenance = ({
       try {
         const tickets = await fetchTickets({ consultantUser });
         setAllTickets(tickets);
-        console.log("Tickets recebidos:", tickets);
       } catch (error) {
         console.error("Erro ao buscar tickets:", error);
       }
@@ -70,11 +68,6 @@ export const MonitoringMaintenance = ({
 
     fetchAllTickets();
   }, []);
-
-  useEffect(() => {
-    console.log("Lista de agendamentos:", sortedList);
-    console.log("Lista de tickets carregados:", allTickets);
-  }, [sortedList, allTickets]);
 
   const formatDate = (dateString: string): string => {
     const date = new Date(dateString);
