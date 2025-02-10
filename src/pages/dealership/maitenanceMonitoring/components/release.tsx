@@ -69,7 +69,7 @@ const Release = ({
           />
         </div>
         <div className="form-group">
-          <label htmlFor="fanceInHour">Tempo Estimado</label>
+          <label htmlFor="fanceInHour">Tempo Estimado*</label>
           <div className="input-group">
             <span className="input-group-addon">
               <span className="rioglyph rioglyph-time"></span>
