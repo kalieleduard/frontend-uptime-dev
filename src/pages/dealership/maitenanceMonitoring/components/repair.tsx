@@ -232,8 +232,11 @@ const Repair = ({ ticketId, repair, setRepair }: IRepairProps) => {
                 overlay={
                   <Tooltip id="tooltip" allowOnTouch>
                     <div className="flex flex-col padding-10">
-                      <p>Arquivos permitidos: .jpg, .jpeg e .png</p>
-                      <p>Tamanho máximo permitido: 2MB</p>
+                      <p>
+                        Arquivos permitidos: .jpg, .jpeg e .png
+                        <br />
+                        Tamanho máximo permitido: 2MB
+                      </p>
                     </div>
                   </Tooltip>
                 }
