@@ -6,8 +6,16 @@
 .tables-row__fixed {
   width: 45%;
   position: absolute;
-  z-index: 10;
+  z-index: 5;
   box-shadow: 5px 0px 20px #0c0c0d66;
+
+  @media (max-width: 1366px) {
+    width: 50%;
+  }
+
+  @media (max-width: 1280px) {
+    width: 55%;
+  }
 }
 
 .tables-row__fixed tbody tr {
@@ -62,6 +70,14 @@
 
   .table-rotation {
     transform: rotateX(180deg);
+  }
+
+  @media (max-width: 1366px) {
+    margin-left: 52.7%;
+  }
+
+  @media (max-width: 1280px) {
+    margin-left: 57.9%;
   }
 }
 

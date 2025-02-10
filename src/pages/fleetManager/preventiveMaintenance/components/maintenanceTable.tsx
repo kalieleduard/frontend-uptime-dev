@@ -70,14 +70,14 @@ const defaultColumnsDetails: ColumnDetailsMap = {
     maxWidth: 350,
   },
   odometro: {
-    width: 0,
+    width: 120,
     defaultWidth: 0,
-    maxWidth: 350,
+    maxWidth: 120,
   },
   horimetro: {
-    width: 0,
+    width: 120,
     defaultWidth: 0,
-    maxWidth: 350,
+    maxWidth: 120,
   },
 };
 
@@ -572,7 +572,7 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
                         style={col !== "veiculo" ? preventBreakRow : {}}
                       >
                         {col === "agendamento" ? (
-                            <ToSchedule asset={asset} schedulings={schedulings}/>
+                          <ToSchedule asset={asset} schedulings={schedulings} />
                         ) : col === "veiculo" ? (
                           asset.name || asset.model ? (
                             <div className="warning-vehicle">
@@ -835,7 +835,13 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
                                   className="display-flex flex-column"
                                   key={assetIndex}
                                 >
-                                  <NextScheduling schedulings={schedulings} asset={asset} handleShowScheduleModal={handleShowScheduleModal} />
+                                  <NextScheduling
+                                    schedulings={schedulings}
+                                    asset={asset}
+                                    handleShowScheduleModal={
+                                      handleShowScheduleModal
+                                    }
+                                  />
                                 </div>
                               </div>
                             );
