@@ -20,6 +20,7 @@ interface IWeekCalendarProps {
 
 const Schedule = (props: IWeekCalendarProps) => {
     const [createSchedulingDialog, setCreateSchedulingDialog] = useState(false);
+    const [date, setDate] = useState<Date | undefined>();
     const handleCreateSchedulingDialog = () => setCreateSchedulingDialog(!createSchedulingDialog)
 
     const [scheduling, setScheduling] = useState<Scheduling | undefined>();
@@ -43,19 +44,26 @@ const Schedule = (props: IWeekCalendarProps) => {
 
             {props.scheduleViewType === 'week' && <Week 
                 {...props} 
-                handleCreateSchedulingDialog={handleCreateSchedulingDialog} 
+                handleCreateSchedulingDialog={(date: Date) => {
+                    setDate(date);
+                    handleCreateSchedulingDialog();
+                }} 
                 handleScheduling={handleScheduling}
             />}
             
             {props.scheduleViewType === 'day' && <Day
                 {...props} 
-                handleCreateSchedulingDialog={handleCreateSchedulingDialog} 
+                handleCreateSchedulingDialog={(date: Date) => {
+                    setDate(date);
+                    handleCreateSchedulingDialog();
+                }}
                 handleScheduling={handleScheduling}
             />}
 
             <CreateSchedulingDialog 
                 show={createSchedulingDialog} 
                 onClose={() => setCreateSchedulingDialog(false)}
+                date={date}
             />
 
             <SchedulingDetailDialog

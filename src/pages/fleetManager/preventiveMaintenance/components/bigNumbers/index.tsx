@@ -1,58 +1,53 @@
+import { useEffect, useState } from "react";
 import StatsWidgets from "@rio-cloud/rio-uikit/StatsWidgets";
-import { IAssetFilter } from "../../../../../services/fleetManager/maintenanceTableService";
 
 import MaintenanceBigNumbers from "./maintenanceBigNumbers";
 import RioPlanBigNumbers from "./rioPlanBigNumbers";
 import VolksTotalPlanBigNumbers from "./volksTotalPlanBigNumbers";
 
 import "./styles.scss";
-import { BigNumber, BigNumberMaintenance, BigNumberRioPlan, BigNumberVolksTotal } from "../../../../../models/fleetManager/bigNumbers";
+import { fetchAssets } from "../../../../../api/fleetManager/fetchAssets";
 
 interface IBigNumbersProps {
-  assetFilter: IAssetFilter;
-  setAssetFilter: (e: IAssetFilter) => void;
-  bigNumbers?: BigNumber;
+  assetIds: string[];
+  setAssetIds: (e: string[]) => void;
 }
 
-export interface ICardBigNumberProps {
-  assetFilter: IAssetFilter;
-  setAssetFilter: (e: IAssetFilter) => void;
-  getDisabledColor: (isDisabled: boolean, defaultColor: string) => void;
-  bigNumberMaintenance?: BigNumberMaintenance;
-  bigNumberRioPlans?: BigNumberRioPlan[];
-  bigNumberVolksTotal?: BigNumberVolksTotal;
-  withoutRioPlan?: number;
-  withRioPlan?: number;
-}
+const BigNumbers = ({ assetIds, setAssetIds }: IBigNumbersProps) => {
+  const [filter, setFilter] = useState<string>("");
+  const [initialAssetIds, setInitialAssetIds] = useState<string[]>([]);
 
-const BigNumbers = ({ assetFilter, setAssetFilter, bigNumbers }: IBigNumbersProps) => {
-  const getDisabledColor = (isDisabled: boolean, defaultColor: string): string => {
-    return isDisabled ? "text-color-light" : defaultColor;
-  }
+  useEffect(() => {
+    const fetchData = async () => {
+      const initialAssetIds = await fetchAssets();
+      setInitialAssetIds(initialAssetIds.map(asset => asset.id));
+    }
+
+    fetchData();
+  }, [assetIds]);
 
   return <>
     <StatsWidgets className="big-numbers">
-      <MaintenanceBigNumbers
-        assetFilter={assetFilter}
-        setAssetFilter={setAssetFilter}
-        getDisabledColor={getDisabledColor}
-        bigNumberMaintenance={bigNumbers?.maintenance}
+      <MaintenanceBigNumbers 
+        initialAssetIds={initialAssetIds}
+        assetIds={assetIds} 
+        setAssetIds={setAssetIds} 
+        filter={filter} 
+        setFilter={setFilter}
       />
-      
-      <RioPlanBigNumbers
-        assetFilter={assetFilter}
-        setAssetFilter={setAssetFilter}
-        getDisabledColor={getDisabledColor}
-        bigNumberRioPlans={bigNumbers?.rioPlans}
-        withoutRioPlan={bigNumbers?.withoutRioPlan}
-        withRioPlan={bigNumbers?.withRioPlan}
+      <RioPlanBigNumbers 
+        initialAssetIds={initialAssetIds}
+        assetIds={assetIds} 
+        setAssetIds={setAssetIds} 
+        filter={filter} 
+        setFilter={setFilter} 
       />
-
       <VolksTotalPlanBigNumbers 
-        assetFilter={assetFilter}
-        setAssetFilter={setAssetFilter}
-        getDisabledColor={getDisabledColor}
-        bigNumberVolksTotal={bigNumbers?.volksTotal}
+        initialAssetIds={initialAssetIds}
+        assetIds={assetIds} 
+        setAssetIds={setAssetIds} 
+        filter={filter} 
+        setFilter={setFilter} 
       />
     </StatsWidgets>
   </>

@@ -17,6 +17,8 @@ import {
 } from "../../../../api/fleetManager/fetchCheckup";
 import { getUserProfile } from "../../../../configuration/login/loginSlice";
 import { Spinner } from "@rio-cloud/rio-uikit";
+import { fetchMaintenance } from "../../../../api/fleetManager/fetchMaintenance";
+import { formatPhoneNumber } from "../../../../utils/phoneUtils";
 
 export interface IAssetAndDriverForm {
   asset?: Asset;
@@ -31,7 +33,6 @@ export interface IAssetAndDriverForm {
 
 interface IAssetsAndDriversProps {
   setStep: (step: number) => void;
-  assets: Asset[];
   drivers: Driver[];
   form?: IAssetAndDriverForm;
   setAppointmentForm: (form: IAssetAndDriverForm) => void;
@@ -39,7 +40,6 @@ interface IAssetsAndDriversProps {
 
 const AssetsAndDriversForm = ({
   setStep,
-  assets,
   drivers,
   form,
   setAppointmentForm,
@@ -53,16 +53,17 @@ const AssetsAndDriversForm = ({
     const fetchData = async () => {
       const queryParams = new URLSearchParams(window.location.search);
       const assetId = queryParams.get("asset");
-      if (assetId) chooseAsset(assetId, assets);
+      if (assetId) await chooseAsset(assetId);
     };
 
     if (!form?.asset) fetchData();
   }, []);
 
-  const chooseAsset = (assetId: string, assets: Asset[]) => {
-    const asset = assets.find((asset) => asset.id === assetId);
-    setAppointmentForm({ ...form, asset });
-    chooseCheckup(asset);
+  const chooseAsset = async (assetId: string) => {
+    const [assetsFetched, ] = await fetchMaintenance({ ids: [assetId] });
+    if(!assetsFetched.length) return;
+    setAppointmentForm({ ...form, asset: assetsFetched[0] });
+    chooseCheckup(assetsFetched[0]);
   };
 
   const chooseCheckup = async (asset: Asset | undefined) => {
@@ -365,17 +366,18 @@ const AssetsAndDriversForm = ({
                     type="text"
                     placeholder="Telefone do motorista"
                     value={form?.driver?.phone}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      const formattedPhoneNumber = formatPhoneNumber(e.target.value);
                       setAppointmentForm({
                         ...form,
                         driver: form?.driver
                           ? {
                               ...form?.driver,
-                              phone: e.target.value,
+                              phone: formattedPhoneNumber,
                             }
                           : undefined,
                       })
-                    }
+                    }}
                   />
                 </div>
               </div>

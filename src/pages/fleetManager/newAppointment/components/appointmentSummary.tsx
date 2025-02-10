@@ -3,7 +3,7 @@ import Notification from "@rio-cloud/rio-uikit/Notification";
 import { IAppointmentForm } from "..";
 import {
   makeAnAppointment,
-  updateAnAppointment,
+  rescheduleAnAppointment,
 } from "../../../../api/fleetManager/appointments";
 import { useState } from "react";
 import { useSelector } from "react-redux";
@@ -47,7 +47,9 @@ const AppointmentSummary = ({
               Motorista
             </label>
             <div className="mt-1 p-2 border schedule-data__info">
-              {appointmentForm?.assetsAndDrivers?.driver?.name}
+              <div className="truncate">
+                {appointmentForm?.assetsAndDrivers?.driver?.name}
+              </div>
             </div>
           </div>
           <div className="col-2">
@@ -55,15 +57,19 @@ const AppointmentSummary = ({
               CNH
             </label>
             <div className="mt-1 p-2 border schedule-data__info">
-              {appointmentForm?.assetsAndDrivers?.driver?.license}
+              <div className="truncate">
+                {appointmentForm?.assetsAndDrivers?.driver?.license}
+              </div>
             </div>
           </div>
           <div className="col-3">
             <label className="block text-sm text-size-20 text-color-black font-bold margin-bottom-10">
               Telefone
             </label>
-            <div className="mt-1 p-2 border schedule-data__info margin-bottom-10">
-              {appointmentForm?.assetsAndDrivers?.driver?.phone}
+            <div className="mt-1 p-2 border schedule-data__info">
+              <div className="truncate">
+                {appointmentForm?.assetsAndDrivers?.driver?.phone}
+              </div>
             </div>
           </div>
           <div className="col-3">
@@ -71,7 +77,9 @@ const AppointmentSummary = ({
               E-mail
             </label>
             <div className="mt-1 p-2 border schedule-data__info">
-              {appointmentForm?.assetsAndDrivers?.driver?.email}
+              <div className="truncate">
+                {appointmentForm?.assetsAndDrivers?.driver?.email}
+              </div>
             </div>
           </div>
         </div>
@@ -288,11 +296,7 @@ const AppointmentSummary = ({
 
               try {
                 schedulingId
-                  ? await updateAnAppointment(
-                    appointmentForm!,
-                    userProfile,
-                    schedulingId
-                  )
+                  ? await rescheduleAnAppointment(appointmentForm!, schedulingId, AppointmentCreatedByEnum.MANAGER)
                   : await makeAnAppointment(appointmentForm!, userProfile, AppointmentCreatedByEnum.MANAGER);
                 setSuccessDialogOpen(true);
                 setLoading(false);

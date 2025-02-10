@@ -1,19 +1,22 @@
+import { useEffect, useState } from "react";
+
 import Checkbox from "@rio-cloud/rio-uikit/Checkbox";
 import Multiselect from "@rio-cloud/rio-uikit/Multiselect";
 import Switch from "@rio-cloud/rio-uikit/Switch";
-import { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
-import { Asset } from "../../../../models/controlTower/asset";
-import Select from "@rio-cloud/rio-uikit/Select";
+import { Spinner } from "@rio-cloud/rio-uikit";
+
+import { Asset, AssetSummary } from "../../../../models/controlTower/asset";
 import { Driver } from "../../../../models/controlTower/driver";
 import {
   Checkup,
   CheckupAdicionalService,
   CheckupService,
 } from "../../../../models/controlTower/checkup";
+
 import { fetchCheckup, fetchCheckupByMetric } from "../../../../api/controlTower/fetchCheckup";
-import { getUserProfile } from "../../../../configuration/login/loginSlice";
-import { Spinner } from "@rio-cloud/rio-uikit";
+import { fetchMaintenance } from "../../../../api/controlTower/fetchMaintenance";
+
+import { formatPhoneNumber } from "../../../../utils/phoneUtils";
 
 export interface IAssetAndDriverForm {
   asset?: Asset;
@@ -28,8 +31,7 @@ export interface IAssetAndDriverForm {
 
 interface IAssetsAndDriversProps {
   setStep: (step: number) => void;
-  assets: Asset[];
-  drivers: Driver[];
+  assets: AssetSummary[];
   form?: IAssetAndDriverForm;
   setForm: (form: IAssetAndDriverForm) => void;
 }
@@ -37,16 +39,16 @@ interface IAssetsAndDriversProps {
 const AssetsAndDriversForm = ({
   setStep,
   assets,
-  drivers,
   form,
   setForm,
 }:
   IAssetsAndDriversProps) => {
   const [loading, setLoading] = useState(false);
   const [assetId, setAssetId] = useState("");
-  const userProfile = useSelector(getUserProfile);
 
   const [showComments, setShowComments] = useState(false);
+
+  const [filteredAssets, setFilteredAssets] = useState<AssetSummary[]>([]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -54,7 +56,7 @@ const AssetsAndDriversForm = ({
       const queryParams = new URLSearchParams(window.location.search);
       const assetId = queryParams.get("asset");
       if (assetId) {
-        chooseAsset(assetId, assets);
+        await chooseAsset(assetId);
         setAssetId(assetId);
       }
       setLoading(false);
@@ -63,10 +65,13 @@ const AssetsAndDriversForm = ({
     if (!form?.asset) fetchData();
   }, [form]);
 
-  const chooseAsset = (assetId: string, assets: Asset[]) => {
-    const asset = assets.find((asset) => asset.id === assetId);
-    if (form) form.asset = asset;
-    chooseCheckup(asset);
+  const chooseAsset = async (assetId: string) => {
+    setLoading(true);
+    const [assetsFetched,] = await fetchMaintenance({ ids: [assetId] });
+    if (!assetsFetched.length) return;
+    if (form) form.asset = assetsFetched[0];
+    chooseCheckup(assetsFetched[0]);
+    setLoading(false);
   };
 
   const chooseCheckup = async (asset: Asset | undefined) => {
@@ -88,22 +93,6 @@ const AssetsAndDriversForm = ({
       checkup,
     });
   }
-
-  const chooseDriver = (driverId: string, drivers: Driver[]) => {
-    const driver = drivers.find((driver) => driver.id === driverId);
-    if (form) {
-      setForm({
-        ...form,
-        driver: {
-          id: driver?.id ?? "",
-          name: driver?.name ?? "",
-          license: driver?.license ?? "",
-          email: driver?.email ?? "",
-          phone: driver?.phone ?? "",
-        },
-      });
-    }
-  };
 
   const formIsValid = (): boolean => {
     return !!(
@@ -153,24 +142,43 @@ const AssetsAndDriversForm = ({
 
         <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
           <h6 className="text-bold text-size-16">Informações do veículo</h6>
-          
+
           {!assetId && <div className="flex justify-between w-full gap-6 mt-5">
             <div className="form-group form-group-lg w-full">
               <label htmlFor="placa">
                 Buscar veículo<span className="asterisk-color">*</span>
               </label>
-              <Select
-                placeholder="Buscar veículo pelo chassi..."
-                options={assets.map((asset: Asset) => ({
-                  id: asset.id,
-                  label: `${asset.name} (chassi: ${asset.chassis})`,
-                }))}
-                value={form?.asset ? [form?.asset.id] : []}
-                useFilter
-                noItemMessage="Nenhum veículo encontrado"
-                onChange={(e) => chooseAsset(e?.id ?? "", assets)}
-                inputAddon="rioglyph rioglyph-search"
+              <input
+                type="text"
+                className="form-control"
+                placeholder="Buscar veículo pelo nome..."
+                onChange={(e) => {
+                  if(!e) setFilteredAssets([]);
+                  else {
+                    const filteredAssets = assets.filter((asset) =>
+                      asset.name.toLowerCase().includes(e.target.value.toLowerCase())
+                    ).slice(0,20);
+                    setFilteredAssets(filteredAssets);
+                  }
+                }}
               />
+              {filteredAssets.length > 0 && (
+                <div className="absolute bg-white rounded shadow p-2 mt-2 z-10 w-[98%] max-h-80 overflow-y-auto">
+                  {filteredAssets.map((asset) => (
+                    <div
+                      key={asset.id}
+                      className="p-2 mb-2 cursor-pointer"
+                      onClick={async () => {
+                        await chooseAsset(asset.id);
+                        setAssetId(asset.id);
+                        setFilteredAssets([])
+                      }}
+                    >
+                      {asset.name} (chassi: {asset.chassis})
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>}
 
@@ -302,21 +310,21 @@ const AssetsAndDriversForm = ({
               <div className="form-group form-group-lg w-1/2">
                 <label htmlFor="motorista">Nome do motorista</label>
                 <input
-                    id="motorista"
-                    className="form-control"
-                    type="text"
-                    placeholder="Nome do motorista"
-                    value={form?.driver?.name ?? ""}
-                    onChange={(e) => {
-                      setForm({
-                        ...form,
-                        driver: form?.driver ? {
-                          ...form.driver,
-                          name: e.target.value,
-                        } : undefined,
-                      });
-                    }}
-                  />
+                  id="motorista"
+                  className="form-control"
+                  type="text"
+                  placeholder="Nome do motorista"
+                  value={form?.driver?.name ?? ""}
+                  onChange={(e) => {
+                    setForm({
+                      ...form,
+                      driver: form?.driver ? {
+                        ...form.driver,
+                        name: e.target.value,
+                      } : undefined,
+                    });
+                  }}
+                />
               </div>
 
               <div className="form-group form-group-lg w-1/2">
@@ -385,11 +393,12 @@ const AssetsAndDriversForm = ({
                     placeholder="Telefone do motorista"
                     value={form?.driver?.phone}
                     onChange={(e) => {
+                      const formattedPhoneNumber = formatPhoneNumber(e.target.value);
                       setForm({
                         ...form,
                         driver: form?.driver ? {
                           ...form.driver,
-                          phone: e.target.value,
+                          phone: formattedPhoneNumber,
                         } : undefined,
                       });
                     }}

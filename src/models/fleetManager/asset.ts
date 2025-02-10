@@ -62,6 +62,7 @@ export interface AssetSummary {
   name: string;
   type: string;
   groupIds: string[];
+  chassis: string;
 }
 
 export interface AssetGeoLocation {

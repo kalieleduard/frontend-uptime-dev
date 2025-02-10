@@ -12,7 +12,8 @@ const getStatus = (hasCheckIn: boolean, hasCheckOut: boolean): MaintenanceMonito
 }
 
 const getTime = (checkIn: Date, checkOut: Date): number => {
-    return (checkOut.getTime() - checkIn.getTime()) / 60000;
+    const timeDifference = (checkOut.getTime() - checkIn.getTime()) / 60000;
+    return timeDifference < 0 ? 0 : timeDifference;
 }
 
 export const initialTimeline: MaintenanceMonitoringTimelineStep[] = [

@@ -4,6 +4,7 @@ import { addDays, getFirstDayOfWeek, getLastDayOfWeek, getStringWeekDaysStarting
 import { Loading } from "../../../../utils/loading";
 import { Dealership, DealershipConsultant } from "../../../../models/controlTower/dealership";
 import { fetchConsultants } from "../../../../api/controlTower/fetchConsultants";
+import { OverlayTrigger, Tooltip } from "@rio-cloud/rio-uikit";
 
 export interface IDateAndConsultantForm {
     scheduleDate?: Date;
@@ -29,7 +30,7 @@ const DateAndConsultantForm = ({dealership, setStep, form, isReschedule, setForm
     useEffect(() => {
         const fetchData = async () => {
             setConsultantLoading(true);
-            const consultants = await fetchConsultants(firstWeekDay, dealership?.id ?? '');
+            const consultants = await fetchConsultants(addDays(new Date(), 1), dealership?.id ?? '');
             setConsultants([
                 { id: null, name: "Sem preferência", scheduleDates: [] as Date[] },
                 ...consultants
@@ -192,20 +193,33 @@ const DateAndConsultantForm = ({dealership, setStep, form, isReschedule, setForm
                                                         key={hour + 7}
                                                         className="p-1 border-b text-center"
                                                     >
-                                                        <RadioButton
-                                                            className="form-radio"
-                                                            name="time-slot"
-                                                            disabled={!date || consultant.scheduleDates?.includes(new Date(date.setHours(hour + 7, 0, 0, 0)))}
-                                                            onChange={() => {
-                                                                if(date && form){
-                                                                    setForm({ 
-                                                                        ...form, 
-                                                                        consultant: consultant.id ? consultant : undefined, 
-                                                                        scheduleDate: new Date(date.getFullYear(), date.getMonth(), date.getDate(), hour + 7, 0, 0, 0) 
-                                                                    });
-                                                                }
-                                                            }}
-                                                        />
+                                                        {
+                                                            (
+                                                                !date || 
+                                                                consultant.scheduleDates
+                                                                    ?.map(scheduleDate => scheduleDate.toLocaleString('pt-Br'))
+                                                                    ?.includes(new Date(date.setHours(hour + 7, 0, 0, 0)).toLocaleString('pt-Br'))
+                                                            ) ?
+                                                                <OverlayTrigger 
+                                                                    placement='top'
+                                                                    overlay={<Tooltip id='tooltip' allowOnTouch>Horário indisponível</Tooltip>}
+                                                                >
+                                                                    <div className="ml-[-7px]"><div className="rounded-circle w-[14px] h-[14px] bg-light margin-auto" /></div> 
+                                                                </OverlayTrigger> :
+                                                                <RadioButton
+                                                                    className="form-radio"
+                                                                    name="time-slot"
+                                                                    onChange={() => {
+                                                                        if(date && form){
+                                                                            setForm({ 
+                                                                                ...form, 
+                                                                                consultant: consultant.id ? consultant : undefined, 
+                                                                                scheduleDate: new Date(date.getFullYear(), date.getMonth(), date.getDate(), hour + 7, 0, 0, 0) 
+                                                                            });
+                                                                        }
+                                                                    }}
+                                                                />
+                                                        }
                                                     </td>
                                                 ))}
                                             </tr>

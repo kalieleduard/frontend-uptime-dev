@@ -11,11 +11,14 @@ import {
 } from "../../../../utils/dateUtils";
 import { IAppointmentForm } from "../../../fleetManager/newAppointment";
 
-import { BigTableAsset } from "../../../../models/dealership/asset";
+import { AssetSummary, BigTableAsset } from "../../../../models/dealership/asset";
 import { Driver } from "../../../../models/dealership/driver";
 import { Checkup, CheckupAdicionalService, CheckupService } from "../../../../models/dealership/checkup";
 import { fetchCheckupByMetric, fetchCheckup } from "../../../../api/dealership/fetchCheckup";
 import { DealershipConsultant } from "../../../../models/dealership/dealership";
+import { fetchMaintenance } from "../../../../api/dealership/fetchMaintenance";
+import { fetchConsultants } from "../../../../api/dealership/fetchConsultants";
+import { addHours } from "date-fns";
 
 import "../styles.scss";
 
@@ -39,7 +42,7 @@ interface IAppointmentFormProps {
     goToSummary: () => void;
     form: IAppointmentForm | undefined;
     setForm: (form: IAppointmentForm) => void;
-    assets: BigTableAsset[];
+    assets: AssetSummary[];
 }
 
 const AppointmentForm = ({ goToSummary, form, setForm, assets }: IAppointmentFormProps) => {
@@ -48,6 +51,7 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets }: IAppointmentFor
 
     const [firstWeekDay, setFirstWeekDay] = useState<Date>(getFirstDayOfWeek(new Date()));
     const [weekDays, setWeekDays] = useState<any[]>([]);
+    const [consultantScheduleDates, setConsultantScheduleDates] = useState<Date[]>([]);
     const [choosedDate, setChoosedDate] = useState<Date | null>(null);
 
     const [showDialog, setShowDialog] = useState(false);
@@ -55,8 +59,20 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets }: IAppointmentFor
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
-        const assetId = searchParams.get("asset");
-        if (assetId) chooseAsset(assetId, assets)
+        const fetchData = async () => {
+            const assetId = searchParams.get("asset");
+            if (assetId) await chooseAsset(assetId)
+        }
+
+        const date = searchParams.get("date");
+        if(date) {
+            const localeDate = addHours(new Date(date), 3);
+            setChoosedDate(localeDate);
+            selectDate(localeDate);
+            getConsultantAvailability(localeDate);
+        }
+
+        fetchData();
     }, [assets])
 
     useEffect(() => {
@@ -114,16 +130,18 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets }: IAppointmentFor
         setShowDialog(false);
     };
 
-    const chooseAsset = (assetId: string, assets: BigTableAsset[]) => {
-        const asset = assets.find((asset) => asset.id === assetId);
+    const chooseAsset = async (assetId: string) => {
+        const [assetsFetched,] = await fetchMaintenance({ ids: [assetId] });
+        if (!assetsFetched.length) return;
         setForm({
             ...form,
             assetsAndDrivers: {
                 ...form?.assetsAndDrivers,
-                asset,
+                asset: assetsFetched[0],
             }
         })
-        chooseCheckup(asset);
+        chooseCheckup(assetsFetched[0]);
+
     };
 
     const chooseCheckup = async (asset: BigTableAsset | undefined) => {
@@ -162,6 +180,14 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets }: IAppointmentFor
         );
     };
 
+    const getConsultantAvailability = async (date: Date) => {
+        if (form?.dealership?.id) {
+            const consultants = await fetchConsultants(date, form.dealership.id);
+            const consultant = consultants.find((el) => el.id === form?.dateAndConsultant?.consultant?.id);
+            if (consultant && consultant.scheduleDates) setConsultantScheduleDates(consultant.scheduleDates);
+        }
+    }
+
     return (
         <Page>
             <>
@@ -189,14 +215,14 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets }: IAppointmentFor
                                         </label>
                                         <Select
                                             placeholder="Buscar veículo pelo chassi..."
-                                            options={assets.map((asset: BigTableAsset) => ({
+                                            options={assets.map((asset: AssetSummary) => ({
                                                 id: asset.id,
-                                                label: `${asset.name} (chassi: ${asset.chassis})`,
+                                                label: asset.name,
                                             }))}
                                             value={form?.assetsAndDrivers?.asset ? [form?.assetsAndDrivers?.asset.id] : []}
                                             useFilter
                                             noItemMessage="Nenhum veículo encontrado"
-                                            onChange={(e) => chooseAsset(e?.id ?? "", assets)}
+                                            onChange={(e) => chooseAsset(e?.id ?? "")}
                                             inputAddon="rioglyph rioglyph-search"
                                         />
                                     </div>
@@ -436,7 +462,7 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets }: IAppointmentFor
                                                         : "hover:bg-gray-200"
                                                     }
                                             `}
-                                                onClick={() => [setChoosedDate(weekDay.date)]}
+                                                onClick={() => [setChoosedDate(weekDay.date), getConsultantAvailability(weekDay.date)]}
                                                 disabled={weekDay.date.setHours(0, 0, 0, 0) < new Date()}
                                             >
                                                 <span className="text-size-12 text-gray-600 text-lowercase">
@@ -466,18 +492,27 @@ const AppointmentForm = ({ goToSummary, form, setForm, assets }: IAppointmentFor
                                                 return currentDate.getTime() >= new Date().getTime();
                                             })
                                             .map((hour) => (
-                                                <div
-                                                    key={hour}
-                                                    className={`hour-row flex gap-6 ${form?.dateAndConsultant?.scheduleDate?.getTime() === new Date(choosedDate).setHours(hour, 0, 0, 0) ? "active" : ""}`}
-                                                    onClick={() => selectDate(new Date(choosedDate.setHours(hour, 0, 0, 0)))}
-                                                >
-                                                    <span className="hour-slot">{hour}:00</span>
-                                                    <span className="hour-select">
-                                                        {form?.dateAndConsultant?.scheduleDate?.getTime() === new Date(choosedDate).setHours(hour, 0, 0, 0)
-                                                            ? "Selecionado"
-                                                            : "Selecionar"}
-                                                    </span>
-                                                </div>
+                                                consultantScheduleDates.map(scheduleDate => scheduleDate.toLocaleString('pt-Br'))
+                                                    ?.includes(new Date(new Date(choosedDate).setHours(hour, 0, 0, 0)).toLocaleString('pt-Br')) ?
+                                                    <div
+                                                        key={hour}
+                                                        className={`hour-row flex gap-6`}
+                                                    >
+                                                        <span className="hour-slot">{hour}:00</span>
+                                                        <span className="hour-select bg-lighter">Horário indisponível</span>
+                                                    </div> :
+                                                    <div
+                                                        key={hour}
+                                                        className={`hour-row flex gap-6 ${form?.dateAndConsultant?.scheduleDate?.getTime() === new Date(choosedDate).setHours(hour, 0, 0, 0) ? "active" : ""}`}
+                                                        onClick={() => selectDate(new Date(choosedDate.setHours(hour, 0, 0, 0)))}
+                                                    >
+                                                        <span className="hour-slot">{hour}:00</span>
+                                                        <span className="hour-select">
+                                                            {form?.dateAndConsultant?.scheduleDate?.getTime() === new Date(choosedDate).setHours(hour, 0, 0, 0)
+                                                                ? "Selecionado"
+                                                                : "Selecionar"}
+                                                        </span>
+                                                    </div>
                                             ))}
                                     </div>
                                 </div>}

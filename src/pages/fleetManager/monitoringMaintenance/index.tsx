@@ -7,17 +7,10 @@ import { useNavigate } from "react-router-dom";
 import { Loading } from "../../../utils/loading";
 import Appointment from "./appointment";
 import { SchedulingDto } from "../../../dtos/dealership/schedulingDto";
-import { Scheduling } from "../../../models/dealership/schedule";
 import { fetchTickets } from "../../../api/fetchMaintenance";
 import { MaintenanceMonitoringStepsEnum } from "../../../enums/maintenanceMonitoring";
 
-interface ISchedulingDetailDialogProps {
-  scheduling: Scheduling | undefined;
-}
-
-export const MonitoringMaintenance = ({
-  scheduling,
-}: ISchedulingDetailDialogProps) => {
+export const MonitoringMaintenance = () => {
   const navigate = useNavigate();
   const [scheduleList, setScheduleList] = useState<MainSchedule[]>([]);
   const [loading, setLoading] = useState(true);
@@ -122,16 +115,7 @@ export const MonitoringMaintenance = ({
           />
         ) : (
           <div className="min-h-screen w-full flex flex-column">
-            <h1 className="font-semibold">Acompanhamento da manutenção</h1>
-            <div className="display-flex gap-20 margin-top-25 margin-bottom-15">
-              <button
-                type="button"
-                className="btn btn-default"
-                onClick={() => navigate(`/fleet-manager/my-appointments`)}
-              >
-                Voltar para Agendamentos
-              </button>
-            </div>
+            {/* <h1 className="font-semibold">Acompanhamento da manutenção</h1> */}
 
             {filteredSchedules.length > 0 ? (
               filteredSchedules.map((schedule) => (
@@ -141,7 +125,7 @@ export const MonitoringMaintenance = ({
                 >
                   <div className="flex padding-top-10 justify-between items-center mb-4">
                     <div className="flex items-center space-x-2 w-10/12">
-                      <span className="text-size-18 font-semibold text-color-map-marker-asset flex items-center w-3/12">
+                      <span className="text-size-18 font-semibold text-color-map-marker-asset flex items-center w-3/12 truncate">
                         <span className="rioglyph rioglyph-calendar text-color-map-marker-asset"></span>
                         {formatDate(schedule?.schedule?.scheduledDate)}
                       </span>
@@ -153,14 +137,14 @@ export const MonitoringMaintenance = ({
                           </span>
                         </div>
 
-                        <div className="flex items-center justify-center gap-5 schedule-tags__card">
+                        <div className="flex items-center justify-center gap-5 schedule-tags__card truncate">
                           <span className="rioglyph rioglyph-workshop"></span>
                           <span>
                             {schedule?.vehicleSchedule?.dealership?.fantasyName}
                           </span>
                         </div>
 
-                        <div className="flex items-center justify-center gap-5 schedule-tags__card">
+                        <div className="flex items-center justify-center gap-5 schedule-tags__card truncate">
                           <span className="rioglyph rioglyph-pin"></span>
                           <span>
                             {schedule?.vehicleSchedule?.dealership?.city},{" "}
@@ -170,7 +154,7 @@ export const MonitoringMaintenance = ({
                       </div>
                     </div>
                     <div className="w-2/12 flex items-center gap-6 justify-end">
-                      <span className="flex items-center justify-center rounded-full payment-info">
+                      <span className="flex items-center justify-center rounded-full payment-info text-center">
                         Pagamento na concessionária
                       </span>
                     </div>
@@ -179,8 +163,8 @@ export const MonitoringMaintenance = ({
                   <hr className="border-gray-200 my-2" />
 
                   <div className="flex items-start justify-between mb-4 padding-top-25">
-                    <div className="flex space-x-2 w-10/12">
-                      <div className="w-3/12 flex flex-col">
+                    <div className="flex space-x-2 w-8/12">
+                      <div className="flex flex-col margin-right-10">
                         <div className="flex items-center justify-center gap-6 payment-method">
                           <span className="text-size-16 font-bold text-color-map-marker-asset">
                             Valor a ser pago
@@ -203,7 +187,7 @@ export const MonitoringMaintenance = ({
                           ) : null}
                         </div>
                       </div>
-                      <div className="flex flex-col w-2/12">
+                      <div className="flex flex-col padding-right-10">
                         <span className="text-size-14 font-semibold text-color-highlight-darkest">
                           Solicitante
                         </span>
@@ -211,7 +195,7 @@ export const MonitoringMaintenance = ({
                           {schedule?.createdBy}
                         </span>
                       </div>
-                      <div className="flex flex-col w-3/12">
+                      <div className="flex flex-col">
                         <span className="text-size-14 font-semibold text-color-highlight-darkest">
                           Status da Manutenção
                         </span>
@@ -226,7 +210,7 @@ export const MonitoringMaintenance = ({
                         </span>
                       </div>
                     </div>
-                    <div className="w-2/12 flex items-center justify-end">
+                    <div className="w-4/12 flex items-center justify-end">
                       <div className="flex gap-6 items-center">
                         <img
                           src="/assets/images/vehicle-thumb.png"

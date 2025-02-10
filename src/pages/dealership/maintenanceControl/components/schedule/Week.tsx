@@ -8,7 +8,7 @@ interface IWeekProps {
     firstWeekDay: Date;
     currentDate: Date;
     consultantMonthSchedule: Scheduling[];
-    handleCreateSchedulingDialog: () => void;
+    handleCreateSchedulingDialog: (date: Date) => void;
     handleScheduling: (scheduling: Scheduling) => void;
 }
 
@@ -40,7 +40,7 @@ const Week = ({ firstWeekDay, currentDate, consultantMonthSchedule, handleCreate
         });
         return task ? 
             <SchedulingCard task={task} handleScheduling={handleScheduling} /> : 
-            <div className="width-100pct height-100pct" />;
+            <div className="width-100pct height-100pct cursor-pointer" onClick={() => handleCreateSchedulingDialog(new Date(date.setHours(hour - 3, 0, 0, 0)))} />;
     }
 
     return (

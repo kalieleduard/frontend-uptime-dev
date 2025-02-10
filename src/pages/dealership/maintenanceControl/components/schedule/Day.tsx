@@ -7,7 +7,7 @@ interface IDayProps {
     firstWeekDay: Date;
     currentDate: Date;
     consultantMonthSchedule: Scheduling[];
-    handleCreateSchedulingDialog: () => void;
+    handleCreateSchedulingDialog: (date: Date) => void;
     handleScheduling: (scheduling: Scheduling) => void;
 }
 
@@ -39,7 +39,7 @@ const Day = ({ firstWeekDay, currentDate, consultantMonthSchedule, handleCreateS
         });
         return task ? 
             <SchedulingCard task={task} handleScheduling={handleScheduling} /> : 
-            <div className="width-100pct height-100pct" />;
+            <div className="width-100pct height-100pct cursor-pointer" onClick={() => handleCreateSchedulingDialog(new Date(date.setHours(hour - 3, 0, 0, 0)))} />;
     }
 
     return (

@@ -1,57 +1,83 @@
+import { useEffect, useState } from "react";
 import StatsWidget from "@rio-cloud/rio-uikit/StatsWidget";
-import { ICardBigNumberProps } from ".";
 import StatsWidgetNumber from "@rio-cloud/rio-uikit/StatsWidgetNumber";
-import { isRioPlanFilterDisabled } from "../../../../../services/fleetManager/maintenanceTableService";
 import StatsWidgetSpacer from "@rio-cloud/rio-uikit/StatsWidgetSpacer";
 
-const VolksTotalPlanBigNumbers = ({
-    assetFilter,
-    setAssetFilter,
-    getDisabledColor,
-    bigNumberVolksTotal
-}: ICardBigNumberProps) => {
+import { fetchVolksTotalAssets } from "../../../../../api/fleetManager/fetchBigNumbers";
+
+const VolksTotalPlanBigNumbers = (
+    { initialAssetIds, assetIds, setAssetIds, filter, setFilter }: 
+    { initialAssetIds: string[], assetIds: string[], setAssetIds: (e: string[]) => void, filter: string, setFilter: (e: string) => void }
+) => {
+
+    const [withVolksTotalPlan, setWithVolksTotalPlan] = useState<number>(0);
+    const [withVolksTotalPlanLoading, setWithVolksTotalPlanLoading] = useState<boolean>(true);
+    const [withVolksTotalPlanAssetIds, setWithVolksTotalPlanAssetIds] = useState<string[]>([]);
+
+    const [withoutVolksTotalPlan, setWithoutVolksTotalPlan] = useState<number>(0);
+    const [withoutVolksTotalPlanLoading, setWithoutVolksTotalPlanLoading] = useState<boolean>(true);
+    const [withoutVolksTotalPlanAssetIds, setWithoutVolksTotalPlanAssetIds] = useState<string[]>([]);
+
+    useEffect(() => {
+        const fetchData = async () => {
+            setWithVolksTotalPlanLoading(true);
+            setWithoutVolksTotalPlanLoading(true);
+
+            const fetchWithVolksTotalPlanPromise = fetchVolksTotalAssets(assetIds);
+
+            fetchWithVolksTotalPlanPromise.then(([withRioPlan, volksTotalAssetIds]) => {
+                setWithVolksTotalPlan(withRioPlan);
+                setWithVolksTotalPlanAssetIds(volksTotalAssetIds);
+                setWithoutVolksTotalPlan(assetIds.length - withRioPlan);
+                setWithoutVolksTotalPlanAssetIds(assetIds.filter(id => !volksTotalAssetIds.includes(id)));
+
+                setWithVolksTotalPlanLoading(false);
+                setWithoutVolksTotalPlanLoading(false);
+            });
+        }
+
+        if (assetIds.length) fetchData();
+    }, [assetIds]);
+
     return (
         <StatsWidget className="card">
             <StatsWidget.Header>VolksTotal</StatsWidget.Header>
-            <StatsWidget.Body>
+            <StatsWidget.Body className="mt-4">
                 <StatsWidgetNumber
-                    className={`
-                        ${getDisabledColor(
-                            (assetFilter.hasVolksTotalPlanFilter === undefined || assetFilter.hasVolksTotalPlanFilter === false) && !isRioPlanFilterDisabled(assetFilter.hasVolksTotalPlanFilter, assetFilter.volksTotalPlan),
-                            'text-color-status-driving'
-                        )} 
-                        cursor-pointer
-                        `}
-                    value={bigNumberVolksTotal?.volksTotal}
-                    label="Com VolksTotal"
-                    onClick={() =>
-                        setAssetFilter({
-                            ...assetFilter,
-                            hasVolksTotalPlanFilter: assetFilter.hasVolksTotalPlanFilter === true ? undefined : true,
-                        })
+                    className={`${withVolksTotalPlanLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== 'withVolksTotalPlan' ? `` : 'cursor-pointer'}`}
+                    value={withVolksTotalPlanLoading ?
+                        <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
+                        <span className={filter !== '' && filter !== 'withVolksTotalPlan' ? `text-light` : 'text-color-status-driving'}>{withVolksTotalPlan}</span>
                     }
+                    label={withVolksTotalPlanLoading ?
+                        <div className="width-70 h-8 bg-gray-300 rounded"></div> :
+                        <span className={filter !== '' && filter !== 'withVolksTotalPlan' ? `text-light` : ''}>Com VolksTotal</span>
+                    }
+                    onClick={() => {
+                        if(filter !== 'withVolksTotalPlan' && filter !== '') return;
+                        if(filter !== 'withVolksTotalPlan') [setFilter('withVolksTotalPlan'), setAssetIds(withVolksTotalPlanAssetIds)];
+                        else setAssetIds(initialAssetIds), setFilter('');
+                    }}
                 />
                 <StatsWidgetSpacer />
                 <StatsWidgetNumber
-                    className={`
-                        ${getDisabledColor(
-                                (assetFilter.hasVolksTotalPlanFilter === undefined || assetFilter.hasVolksTotalPlanFilter === true) && !isRioPlanFilterDisabled(assetFilter.hasVolksTotalPlanFilter, assetFilter.volksTotalPlan),
-                                'text-color-danger'
-                            )} 
-                        cursor-pointer
-                        `}
-                    value={bigNumberVolksTotal?.withoutVolksTotal}
-                    label="Sem VolksTotal"
-                    onClick={() =>
-                        setAssetFilter({
-                            ...assetFilter,
-                            hasVolksTotalPlanFilter: assetFilter.hasVolksTotalPlanFilter === false ? undefined : false,
-                            volksTotalPlan: undefined,
-                        })
+                    className={`${withoutVolksTotalPlanLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== 'withoutVolksTotalPlan' ? `` : 'cursor-pointer'}`}
+                    value={withoutVolksTotalPlanLoading ?
+                        <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
+                        <span className={filter !== '' && filter !== 'withoutVolksTotalPlan' ? `text-light` : 'text-color-status-driving'}>{withoutVolksTotalPlan}</span>
                     }
+                    label={withoutVolksTotalPlanLoading ?
+                        <div className="width-70 h-8 bg-gray-300 rounded"></div> :
+                        <span className={filter !== '' && filter !== 'withoutVolksTotalPlan' ? `text-light` : ''}>Sem VolksTotal</span>
+                    }
+                    onClick={() => {
+                        if(filter !== 'withoutVolksTotalPlan' && filter !== '') return;
+                        if(filter !== 'withoutVolksTotalPlan') [setFilter('withoutVolksTotalPlan'), setAssetIds(withoutVolksTotalPlanAssetIds)];
+                        else setAssetIds(initialAssetIds), setFilter('');
+                    }}
                 />
             </StatsWidget.Body>
-            <StatsWidget.Body>
+            {/* <StatsWidget.Body>
                 <StatsWidgetNumber
                     className={`
                         ${getDisabledColor(
@@ -105,7 +131,7 @@ const VolksTotalPlanBigNumbers = ({
                         })
                     }
                 />
-            </StatsWidget.Body>
+            </StatsWidget.Body> */}
         </StatsWidget>
     )
 }

@@ -79,8 +79,7 @@ const MonitoringContent = (props: any) => {
         <>
             <BigNumbers
                 assetIds={props.assetIds}
-                assets={assets}
-                setFilteredAssets={setFilteredAssets}
+                setAssetIds={props.setAssetIds}
             />
             <div style={{ marginTop: 30 }}>
                 {

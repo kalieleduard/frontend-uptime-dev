@@ -1,9 +1,8 @@
 import { Scheduling } from "../../models/controlTower/schedule";
-import { Driver } from "../../models/controlTower/driver";
 import { IAppointmentForm } from "../../pages/controlTower/newAppointment";
 import { cities, states } from "../../utils/locationUtils";
 
-export const createAppointmentFormFromScheduling = (scheduling: Scheduling, drivers: Driver[]): IAppointmentForm => {
+export const createAppointmentFormFromScheduling = (scheduling: Scheduling): IAppointmentForm => {
     const dealershipState = scheduling.dealership.state ? states.find((state: any) => state.state === scheduling.dealership.state) : null;
 
     return {
@@ -13,7 +12,6 @@ export const createAppointmentFormFromScheduling = (scheduling: Scheduling, driv
             checkup: scheduling.asset.nextCheckup?.checkup,
             driver: {
                 ...scheduling.driver,
-                id: (drivers.find((driver: Driver) => driver.email === scheduling.driver.email))?.id ?? '',
             },
             schedulingTypes: ['preventive'],
             aditionalServices: scheduling.asset.nextCheckup?.checkup.aditionalServices,

@@ -1,4 +1,4 @@
-import { Dealership } from "../../models/dealership/dealership";
+import { Dealership, DealershipConsultant } from "../../models/dealership/dealership";
 
 export const dealershipDto = (data: any): Dealership => {
     return {
@@ -14,4 +14,12 @@ export const dealershipDto = (data: any): Dealership => {
         state: data?.state,
         neighborhood: data?.neighborhood,
     };
+}
+
+export const dealershipConsultantDto = (data: any): DealershipConsultant => {
+    return {
+        id: data.consultant.id,
+        name: `${data.consultant.firstName} ${data.consultant.lastName}`,
+        scheduleDates: data.scheduleDates.map((el: any) => new Date(el)),
+    }
 }

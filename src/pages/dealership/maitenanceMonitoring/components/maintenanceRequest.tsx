@@ -24,7 +24,9 @@ const MaintenanceRequest = ({ scheduling }: IMaintenanceRequestProps) => {
                                 Motorista
                             </label>
                             <div className="mt-1 p-2 border schedule-data__info">
-                                {scheduling?.driver?.name}
+                                <div className="truncate">
+                                    {scheduling?.driver?.name}
+                                </div>
                             </div>
                         </div>
                         <div className="col-2">
@@ -32,15 +34,19 @@ const MaintenanceRequest = ({ scheduling }: IMaintenanceRequestProps) => {
                                 CNH
                             </label>
                             <div className="mt-1 p-2 border schedule-data__info">
-                                {scheduling?.driver?.license}
+                                <div className="truncate">
+                                    {scheduling?.driver?.license}
+                                </div>
                             </div>
                         </div>
                         <div className="col-3">
                             <label className="block text-sm text-size-20 text-color-black font-bold margin-bottom-10">
                                 Telefone
                             </label>
-                            <div className="mt-1 p-2 border schedule-data__info margin-bottom-10">
-                                {scheduling?.driver?.phone}
+                            <div className="mt-1 p-2 border schedule-data__info">
+                                <div className="truncate">
+                                    {scheduling?.driver?.phone}
+                                </div>
                             </div>
                         </div>
                         <div className="col-3">
@@ -48,7 +54,9 @@ const MaintenanceRequest = ({ scheduling }: IMaintenanceRequestProps) => {
                                 E-mail
                             </label>
                             <div className="mt-1 p-2 border schedule-data__info">
-                                {scheduling?.driver?.email}
+                                <div className="truncate">
+                                    {scheduling?.driver?.email}
+                                </div>
                             </div>
                         </div>
                     </div>
