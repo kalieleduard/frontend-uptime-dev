@@ -6,6 +6,7 @@ import { InspectionChecklistDialog } from "../dialogs/inspectionChecklistDialog"
 import { TicketInspection, TicketRequest } from "../../../../models/ticket";
 import { downloadTicketImage, fetchTicketImages, ITicketFile, uploadTicketImage } from "../../../../api/ticket";
 import { Scheduling } from "../../../../models/dealership/schedule";
+import ErrorDialog from "../../../../components/ErrorDialog";
 
 const accept = {
     "image/jpeg": [".jpg", ".jpeg"],
@@ -24,6 +25,7 @@ interface IInspectionProps {
 const Inspection = ({ ticketId, inspection, setInspection, scheduling, request }: IInspectionProps) => {
 
     const [file, setFile] = useState<ITicketFile | undefined>();
+    const [uploadErrorMessage, setUploadErrorMessage] = useState<string | undefined>();
 
     useEffect(() => {
         const fetchData = async () => {
@@ -34,7 +36,7 @@ const Inspection = ({ ticketId, inspection, setInspection, scheduling, request }
         }
 
         fetchData();
-    }, [inspection]);
+    }, [ticketId]);
 
     const [checklistDialog, setChecklistDialog] = useState(false);
 
@@ -157,19 +159,22 @@ const Inspection = ({ ticketId, inspection, setInspection, scheduling, request }
                         <FilePicker
                             displayMode='dropzone'
                             className='margin-bottom-20'
-                            onPick={(acceptedFiles: FileList | null) => {
+                            onPick={async (acceptedFiles: FileList | null) => {
                                 const filePicked = acceptedFiles?.[0];
-                                setFile(
-                                    filePicked ?
-                                        {
-                                            name: filePicked.name,
-                                            updatedAt: new Date(filePicked.lastModified).toLocaleDateString('pt-BR'),
-                                            contentType: filePicked.type,
-                                            contentSize: filePicked.size
-                                        }
-                                        : undefined
-                                );
-                                if (acceptedFiles?.[0] && ticketId) uploadTicketImage({ ticketId: ticketId, imageFile: acceptedFiles[0], step: 'INSPECTION' });
+                                if (acceptedFiles?.[0] && ticketId) {
+                                    const uploaded = await uploadTicketImage({ ticketId: ticketId, imageFile: acceptedFiles[0], step: 'INSPECTION' });
+                                    if (!uploaded) return setUploadErrorMessage('Arquivo invalido. Erro ao realizar o upload, verifique o arquivo e tente novamente.');
+                                    setFile(
+                                        filePicked ?
+                                            {
+                                                name: filePicked.name,
+                                                updatedAt: new Date(filePicked.lastModified).toLocaleDateString('pt-BR'),
+                                                contentType: filePicked.type,
+                                                contentSize: filePicked.size
+                                            }
+                                            : undefined
+                                    );
+                                }
                             }}
                             multiple={false}
                             accept={accept}
@@ -179,6 +184,13 @@ const Inspection = ({ ticketId, inspection, setInspection, scheduling, request }
                     }
                     <FilePreview file={file} ticketId={ticketId} />
                 </div>
+
+                <ErrorDialog
+                    show={!!uploadErrorMessage}
+                    title={"Erro ao fazer upload"}
+                    body={uploadErrorMessage ?? ''}
+                    onClose={() => setUploadErrorMessage(undefined)}
+                />
             </div>
 
             <InspectionChecklistDialog
@@ -211,7 +223,7 @@ const FilePreview = ({ file, ticketId }: { file: ITicketFile | undefined, ticket
         onClick={async () => {
             if (ticketId && file) {
                 const response = await downloadTicketImage({ ticketId: ticketId, step: 'INSPECTION', filename: file.name });
-                const url = window.URL.createObjectURL(new Blob([response]));
+                const url = window.URL.createObjectURL(new Blob([response.data]));
                 const link = document.createElement('a');
                 link.href = url;
                 link.setAttribute('download', file.name);

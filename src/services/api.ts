@@ -68,6 +68,10 @@ class ApiService {
   ): Promise<AxiosResponse<T>> {
     return this.axiosInstance.delete<T>(url, config);
   }
+
+  public getAndDownloadFile(url: string): Promise<any> {
+    return this.axiosInstance.get(url, { responseType: "blob" });
+  }
 }
 
 export default ApiService;

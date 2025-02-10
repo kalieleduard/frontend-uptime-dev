@@ -172,7 +172,7 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
                             <div
                                 key={index}
                                 style={{ width: '280px', height: '120px', paddingTop: '35px' }}
-                                className={`items-center justify-center shadow-smooth rounded bg-white`}
+                                className={`items-center justify-center shadow-smooth rounded ${bigNumberFilter && !bigNumber.choosed ? 'bg-lighter' : `bg-white`}`}
                             >
                                 <div className={`padding-left-15  flex flex-col animate-pulse border-color-${bigNumber.color} ${bigNumber.choosed === true ? 'border-l-8' : 'border-l-4'} `}>
                                     <div className="grid grid-cols-3">
@@ -187,7 +187,7 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
                             <div
                                 key={index}
                                 style={{ width: '280px', height: '120px' }}
-                                className={`flex items-center justify-center shadow-smooth rounded ${bigNumberFilter && !bigNumber.choosed ? 'bg-lighter' : 'bg-white cursor-pointer'}`}
+                                className={`flex items-center justify-center shadow-smooth rounded ${bigNumberFilter && !bigNumber.choosed ? 'bg-lighter' : `bg-white ${[0,1, 4].includes(index) ? '' : 'cursor-pointer'}`}`}
                                 onClick={bigNumber.onFilter}
                             >
                                 <div className="flex w-full justify-between" style={{ height: '80px' }}>

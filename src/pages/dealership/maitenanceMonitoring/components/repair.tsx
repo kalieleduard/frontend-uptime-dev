@@ -4,6 +4,7 @@ import type { Moment } from "moment";
 import { TicketRepair } from "../../../../models/ticket";
 import { downloadTicketImage, fetchTicketImages, ITicketFile, uploadTicketImage } from "../../../../api/ticket";
 import { FilePicker } from "@rio-cloud/rio-uikit";
+import ErrorDialog from "../../../../components/ErrorDialog";
 
 const accept = {
   "image/jpeg": [".jpg", ".jpeg"],
@@ -19,6 +20,7 @@ interface IRepairProps {
 
 const Repair = ({ ticketId, repair, setRepair }: IRepairProps) => {
   const [file, setFile] = useState<ITicketFile | undefined>();
+  const [uploadErrorMessage, setUploadErrorMessage] = useState<string | undefined>();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -29,7 +31,7 @@ const Repair = ({ ticketId, repair, setRepair }: IRepairProps) => {
     }
 
     fetchData();
-  }, [repair]);
+  }, [ticketId]);
 
   return (
     <div>
@@ -181,9 +183,10 @@ const Repair = ({ ticketId, repair, setRepair }: IRepairProps) => {
               ></textarea>
             </div>
           </div>
-          <div className="flex justify-between w-full gap-6">
-            <div className="form-group form-group-lg w-full">
-              <label htmlFor="relato">Inspeção visual</label>
+          
+          <div>
+            <label>Inspeção visual</label>
+            <div>
               {
                 !!!repair?.checkOut &&
                 !file &&
@@ -191,19 +194,22 @@ const Repair = ({ ticketId, repair, setRepair }: IRepairProps) => {
                 <FilePicker
                   displayMode='dropzone'
                   className='margin-bottom-20'
-                  onPick={(acceptedFiles: FileList | null) => {
+                  onPick={async (acceptedFiles: FileList | null) => {
                     const filePicked = acceptedFiles?.[0];
-                    setFile(
-                      filePicked ?
-                        {
-                          name: filePicked.name,
-                          updatedAt: new Date(filePicked.lastModified).toLocaleDateString('pt-BR'),
-                          contentType: filePicked.type,
-                          contentSize: filePicked.size
-                        }
-                        : undefined
-                    );
-                    if (acceptedFiles?.[0] && ticketId) uploadTicketImage({ ticketId: ticketId, imageFile: acceptedFiles[0], step: 'REPAIR' });
+                    if (acceptedFiles?.[0] && ticketId) {
+                      const uploaded = await uploadTicketImage({ ticketId: ticketId, imageFile: acceptedFiles[0], step: 'REPAIR' });
+                      if(!uploaded) return setUploadErrorMessage('Arquivo invalido. Erro ao realizar o upload, verifique o arquivo e tente novamente.');
+                      setFile(
+                        filePicked ?
+                          {
+                            name: filePicked.name,
+                            updatedAt: new Date(filePicked.lastModified).toLocaleDateString('pt-BR'),
+                            contentType: filePicked.type,
+                            contentSize: filePicked.size
+                          }
+                          : undefined
+                      );
+                    }
                   }}
                   multiple={false}
                   accept={accept}
@@ -213,7 +219,15 @@ const Repair = ({ ticketId, repair, setRepair }: IRepairProps) => {
               }
               <FilePreview file={file} ticketId={ticketId} />
             </div>
+
+            <ErrorDialog 
+              show={!!uploadErrorMessage} 
+              title={"Erro ao fazer upload"} 
+              body={uploadErrorMessage ?? ''} 
+              onClose={() => setUploadErrorMessage(undefined)}
+            />
           </div>
+
         </div>
       </div>
     </div>
@@ -240,7 +254,7 @@ const FilePreview = ({ file, ticketId }: { file: ITicketFile | undefined, ticket
     onClick={async () => {
       if (ticketId && file) {
         const response = await downloadTicketImage({ ticketId: ticketId, step: 'REPAIR', filename: file.name });
-        const url = window.URL.createObjectURL(new Blob([response]));
+        const url = window.URL.createObjectURL(new Blob([response.data]));
         const link = document.createElement('a');
         link.href = url;
         link.setAttribute('download', file.name);
