@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import FilePicker from '@rio-cloud/rio-uikit/FilePicker';
 import { TicketRelease } from "../../../../models/ticket";
 import { downloadTicketImage, fetchTicketImages, ITicketFile, uploadTicketImage } from "../../../../api/ticket";
+import ErrorDialog from "../../../../components/ErrorDialog";
 
 const accept = {
     "image/jpeg": [".jpg", ".jpeg"],
@@ -19,6 +20,7 @@ interface IReleaseProps {
 const Release = ({ ticketId, release, setRelease, setCheckOut }: IReleaseProps) => {
 
     const [file, setFile] = useState<ITicketFile | undefined>();
+    const [uploadErrorMessage, setUploadErrorMessage] = useState<string | undefined>();
 
     useEffect(() => {
         const fetchData = async () => {
@@ -90,19 +92,22 @@ const Release = ({ ticketId, release, setRelease, setCheckOut }: IReleaseProps) 
                         <FilePicker
                             displayMode='dropzone'
                             className='margin-bottom-20'
-                            onPick={(acceptedFiles: FileList | null) => {
+                            onPick={async (acceptedFiles: FileList | null) => {
                                 const filePicked = acceptedFiles?.[0];
-                                setFile(
-                                    filePicked ?
-                                        {
-                                            name: filePicked.name,
-                                            updatedAt: new Date(filePicked.lastModified).toLocaleDateString('pt-BR'),
-                                            contentType: filePicked.type,
-                                            contentSize: filePicked.size
-                                        }
-                                        : undefined
-                                );
-                                if (acceptedFiles?.[0] && ticketId) uploadTicketImage({ ticketId: ticketId, imageFile: acceptedFiles[0], step: 'RELEASE' });
+                                if (acceptedFiles?.[0] && ticketId) {
+                                    const uploaded = await uploadTicketImage({ ticketId: ticketId, imageFile: acceptedFiles[0], step: 'RELEASE' });
+                                    if (!uploaded) return setUploadErrorMessage('Arquivo invalido. Erro ao realizar o upload, verifique o arquivo e tente novamente.');
+                                    setFile(
+                                        filePicked ?
+                                            {
+                                                name: filePicked.name,
+                                                updatedAt: new Date(filePicked.lastModified).toLocaleDateString('pt-BR'),
+                                                contentType: filePicked.type,
+                                                contentSize: filePicked.size
+                                            }
+                                            : undefined
+                                    );
+                                }
                             }}
                             multiple={false}
                             accept={accept}
@@ -112,6 +117,13 @@ const Release = ({ ticketId, release, setRelease, setCheckOut }: IReleaseProps) 
                     }
                     <FilePreview file={file} ticketId={ticketId} />
                 </div>
+
+                <ErrorDialog
+                    show={!!uploadErrorMessage}
+                    title={"Erro ao fazer upload"}
+                    body={uploadErrorMessage ?? ''}
+                    onClose={() => setUploadErrorMessage(undefined)}
+                />
             </div>
 
             <div className="display-grid gap-20 grid-cols-3 padding-y-50">
@@ -182,7 +194,7 @@ const FilePreview = ({ file, ticketId }: { file: ITicketFile | undefined, ticket
         onClick={async () => {
             if (ticketId && file) {
                 const response = await downloadTicketImage({ ticketId: ticketId, step: 'RELEASE', filename: file.name });
-                const url = window.URL.createObjectURL(new Blob([response]));
+                const url = window.URL.createObjectURL(new Blob([response.data]));
                 const link = document.createElement('a');
                 link.href = url;
                 link.setAttribute('download', file.name);

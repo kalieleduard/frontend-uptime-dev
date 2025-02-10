@@ -247,7 +247,7 @@ export const downloadTicketImage = async ({ ticketId, step, filename }: { ticket
   if(!filename || !ticketId) return;
   const apiService = new ApiService();
   try {
-    return await apiService.get<any>(`/attachment/ticket/${ticketId}/${step}/${filename}/download`);
+    return await apiService.getAndDownloadFile(`/attachment/ticket/${ticketId}/${step}/${filename}/download`);
   } catch (error) {
     console.error("Error fetching ticket images:", error);
   }
