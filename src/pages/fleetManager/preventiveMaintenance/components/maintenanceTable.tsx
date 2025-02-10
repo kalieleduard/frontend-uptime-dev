@@ -8,12 +8,8 @@ import VehicleAlerts from "../../../../components/vehicleAlerts";
 import PeriodicReviews from "../../../../components/periodicReviews";
 import Inspections from "../../../../components/inspections";
 import { Asset } from "../../../../models/fleetManager/asset";
-import {
-  bigNumberAssetFilter,
-  IAssetFilter,
-} from "../../../../services/fleetManager/maintenanceTableService";
+import { bigNumberAssetFilter } from "../../../../services/fleetManager/maintenanceTableService";
 
-import CheckupInfo from "./checkupInfo";
 import ToSchedule from "./toSchedule";
 import ToScheduleDialog from "../dialogs/toScheduleDialog";
 import { fetchAlerts } from "../../../../api/fleetManager/fetchAlerts";
@@ -166,7 +162,6 @@ const secondTableColumnsDetails: ColumnDetailsMap = {
 
 interface ITableCommonDemoProps {
   assets: Asset[];
-  assetFilter: IAssetFilter;
   schedulings: MainSchedule[];
 }
 
@@ -175,7 +170,7 @@ interface Alert {
   message: string;
 }
 
-const MaintenanceTable = ({ assets, assetFilter, schedulings }: ITableCommonDemoProps) => {
+const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
   const [searchValue, setSearchValue] = useState("");
   const [sortBy] = useState</*keyof Vehicle*/ string>("veiculo");
   const [showTableSettingsDialog, setShowTableSettingsDialog] = useState(false);
@@ -563,9 +558,6 @@ const MaintenanceTable = ({ assets, assetFilter, schedulings }: ITableCommonDemo
             </thead>
             <tbody>
               {assets
-                .filter((item: Asset) =>
-                  bigNumberAssetFilter(assetFilter, item)
-                )
                 .filter(
                   (item: Asset) =>
                     searchValue === "" ||
@@ -653,9 +645,6 @@ const MaintenanceTable = ({ assets, assetFilter, schedulings }: ITableCommonDemo
             </thead>
             <tbody>
               {assets
-                .filter((item: Asset) =>
-                  bigNumberAssetFilter(assetFilter, item)
-                )
                 .filter(
                   (item: Asset) =>
                     searchValue === "" ||

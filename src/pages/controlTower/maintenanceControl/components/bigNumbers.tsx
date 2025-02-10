@@ -1,15 +1,16 @@
 import { useEffect, useState } from "react";
 import { BigNumberFilterEnum } from "../../../../enums/controlTower/bigNumberFilter";
-import { Asset } from "../../../../models/controlTower/asset";
 import { fetchAttentionScores, fetchAvailableToSchedule, fetchInProgress, fetchPastDueMaintenance } from "../../../../api/controlTower/fetchBigNumbers";
+import { fetchAssets } from "../../../../api/fleetManager/fetchAssets";
 
 export interface IBigNumberProps {
     assetIds: string[];
-    assets: Asset[];
-    setFilteredAssets: (assets: Asset[]) => void;
+    setAssetIds: (e: string[]) => void;
 }
 
-export const BigNumbers = ({ assetIds, assets, setFilteredAssets }: IBigNumberProps) => {
+export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
+    const [initialAssetIds, setInitialAssetIds] = useState<string[]>([]);
+
     const [bigNumberFilter, setBigNumberFilter] = useState<BigNumberFilterEnum | undefined>();
 
     const [attentionScores, setAttentionScores] = useState<number[]>([0, 0]);
@@ -17,14 +18,17 @@ export const BigNumbers = ({ assetIds, assets, setFilteredAssets }: IBigNumberPr
     
     const [inProgress, setInProgress] = useState<number>(0);
     const [inProgressLoading, setInProgressLoading] = useState<boolean>(true);
+    const [inProgressAssetIds, setInProgressAssetIds] = useState<string[]>([]);
     
     const [dueMaintenance, setDueMaintenance] = useState<number>(0);
     const [dueMaintenanceLoading, setDueMaintenanceLoading] = useState<boolean>(true);
+    const [dueMaintenanceAssetIds, setDueMaintenanceAssetIds] = useState<string[]>([]);
     
     const [toSchedule, setToSchedule] = useState<number>(0);
     const [toScheduleLoading, setToScheduleLoading] = useState<boolean>(true);
+    const [toScheduleAssetIds, setToScheduleAssetIds] = useState<string[]>([]);
 
-    const checkupScheduleInfo = (asset: Asset) => asset.nextCheckups[0];
+    // const checkupScheduleInfo = (asset: Asset) => asset.nextCheckups[0];
 
     useEffect(() => {
         const fetchData = async () => {
@@ -43,20 +47,26 @@ export const BigNumbers = ({ assetIds, assets, setFilteredAssets }: IBigNumberPr
                 setAttentionScoresLoading(false);
             });
 
-            fetchInProgressPromise.then(inProgress => {
+            fetchInProgressPromise.then(([inProgress, inProgressAssetIds]) => {
                 setInProgress(inProgress);
+                setInProgressAssetIds(inProgressAssetIds);
                 setInProgressLoading(false);
             });
 
-            fetchPastDueMaintenancePromise.then(dueMaintenance => {
+            fetchPastDueMaintenancePromise.then(([dueMaintenance, pastDueMaintenanceAssetIds]) => {
                 setDueMaintenance(dueMaintenance);
+                setDueMaintenanceAssetIds(pastDueMaintenanceAssetIds);
                 setDueMaintenanceLoading(false);
             });
 
-            fetchAvailableToSchedulePromise.then(toSchedule => {
+            fetchAvailableToSchedulePromise.then(([toSchedule, availableToScheduleAssetIds]) => {
                 setToSchedule(toSchedule);
+                setToScheduleAssetIds(availableToScheduleAssetIds);
                 setToScheduleLoading(false);
             });
+
+            const initialAssetIds = await fetchAssets();
+            setInitialAssetIds(initialAssetIds.map(asset => asset.id));
         }
 
         if(assetIds.length) fetchData();
@@ -73,6 +83,7 @@ export const BigNumbers = ({ assetIds, assets, setFilteredAssets }: IBigNumberPr
                             color: 'danger',
                             choosed: bigNumberFilter === BigNumberFilterEnum.CRITICAL,
                             isLoading: attencionScoresLoading,
+                            enableToFilter: false,
                             onFilter: () => {
                                 // if (bigNumberFilter === BigNumberFilterEnum.CRITICAL) {
                                 //     setFilteredAssets(assets);
@@ -89,6 +100,7 @@ export const BigNumbers = ({ assetIds, assets, setFilteredAssets }: IBigNumberPr
                             color: 'warning',
                             choosed: bigNumberFilter === BigNumberFilterEnum.PRIMARY,
                             isLoading: attencionScoresLoading,
+                            enableToFilter: false,
                             onFilter: () => {
                                 // if (bigNumberFilter === BigNumberFilterEnum.PRIMARY) {
                                 //     setFilteredAssets(assets);
@@ -105,14 +117,11 @@ export const BigNumbers = ({ assetIds, assets, setFilteredAssets }: IBigNumberPr
                             color: 'highlight',
                             choosed: bigNumberFilter === BigNumberFilterEnum.MAINTENANCE,
                             isLoading: inProgressLoading,
+                            enableToFilter: true,
                             onFilter: () => {
-                                // if (bigNumberFilter === BigNumberFilterEnum.MAINTENANCE) {
-                                //     setFilteredAssets(assets);
-                                //     setBigNumberFilter(undefined);
-                                // } else {
-                                //     setBigNumberFilter(BigNumberFilterEnum.MAINTENANCE);
-                                //     setFilteredAssets(assets.filter(asset => checkupScheduleInfo(asset)?.status === "Em manutenção"));
-                                // }
+                                if(bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE && bigNumberFilter !== undefined) return;
+                                if(bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE) [setBigNumberFilter(BigNumberFilterEnum.MAINTENANCE), setAssetIds(inProgressAssetIds)];
+                                else setAssetIds(initialAssetIds), setBigNumberFilter(undefined);
                             }
                         },
                         {
@@ -121,14 +130,11 @@ export const BigNumbers = ({ assetIds, assets, setFilteredAssets }: IBigNumberPr
                             color: 'danger',
                             choosed: bigNumberFilter === BigNumberFilterEnum.MAINTENANCE_DUE,
                             isLoading: dueMaintenanceLoading,
+                            enableToFilter: true,
                             onFilter: () => {
-                                // if (bigNumberFilter === BigNumberFilterEnum.MAINTENANCE_DUE) {
-                                //     setFilteredAssets(assets);
-                                //     setBigNumberFilter(undefined);
-                                // } else {
-                                //     setBigNumberFilter(BigNumberFilterEnum.MAINTENANCE_DUE)
-                                //     setFilteredAssets(assets.filter(asset => (checkupScheduleInfo(asset)?.date != null) && (checkupScheduleInfo(asset)?.date! < new Date()) && checkupScheduleInfo(asset)?.status !== "Em manutenção"));
-                                // }
+                                if(bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE_DUE && bigNumberFilter !== undefined) return;
+                                if(bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE_DUE) [setBigNumberFilter(BigNumberFilterEnum.MAINTENANCE_DUE), setAssetIds(dueMaintenanceAssetIds)];
+                                else setAssetIds(initialAssetIds), setBigNumberFilter(undefined);
                             }
                         },
                         {
@@ -137,6 +143,7 @@ export const BigNumbers = ({ assetIds, assets, setFilteredAssets }: IBigNumberPr
                             color: 'highlight',
                             choosed: bigNumberFilter === BigNumberFilterEnum.SOS,
                             isLoading: false,
+                            enableToFilter: false,
                             onFilter: () => {
                                 // if (bigNumberFilter === BigNumberFilterEnum.SOS) {
                                 //     setFilteredAssets(assets);
@@ -153,14 +160,11 @@ export const BigNumbers = ({ assetIds, assets, setFilteredAssets }: IBigNumberPr
                             color: 'highlight',
                             choosed: bigNumberFilter === BigNumberFilterEnum.SCHEDULING,
                             isLoading: toScheduleLoading,
+                            enableToFilter: true,
                             onFilter: () => {
-                                // if (bigNumberFilter === BigNumberFilterEnum.SCHEDULING) {
-                                //     setFilteredAssets(assets);
-                                //     setBigNumberFilter(undefined);
-                                // } else {
-                                //     setBigNumberFilter(BigNumberFilterEnum.SCHEDULING);
-                                //     setFilteredAssets(assets.filter(asset => checkupScheduleInfo(asset)?.date == null));
-                                // }
+                                if(bigNumberFilter !== BigNumberFilterEnum.SCHEDULING && bigNumberFilter !== undefined) return;
+                                if(bigNumberFilter !== BigNumberFilterEnum.SCHEDULING) [setBigNumberFilter(BigNumberFilterEnum.SCHEDULING), setAssetIds(toScheduleAssetIds)];
+                                else setAssetIds(initialAssetIds), setBigNumberFilter(undefined);
                             }
                         },
                     ].map((bigNumber, index) => (
@@ -183,7 +187,7 @@ export const BigNumbers = ({ assetIds, assets, setFilteredAssets }: IBigNumberPr
                             <div
                                 key={index}
                                 style={{ width: '280px', height: '120px' }}
-                                className={`flex items-center justify-center shadow-smooth rounded bg-white cursor-pointer`}
+                                className={`flex items-center justify-center shadow-smooth rounded ${bigNumberFilter && !bigNumber.choosed ? 'bg-lighter' : 'bg-white cursor-pointer'}`}
                                 onClick={bigNumber.onFilter}
                             >
                                 <div className="flex w-full justify-between" style={{ height: '80px' }}>

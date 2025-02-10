@@ -12,7 +12,7 @@ export const AssetDto = (data: any): Asset => {
     hourmeter: data.vehicle.hourMeter,
     year: data.vehicle.vehicleYear,
     licensePlate: data.vehicle.plate,
-    plans: data.plans?.map(AssetPlanDto),
+    plans: (data.plans || data.vehiclePlan)?.map(AssetPlanDto),
     volksTotalPlan: data.volksTotal,
     madeCheckups: data.madeCheckups?.map(ScheduleCheckupDto) ?? [],
     madeOilChangeCheckups: data.madeOilCheckups?.map(ScheduleCheckupDto) ?? [],
@@ -44,5 +44,6 @@ export const AssetSummaryDto = (data: any): AssetSummary => {
     name: data.name,
     type: data.type,
     groupIds: data.groupIds,
+    chassis: data.identification,
   };
 };

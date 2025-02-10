@@ -80,6 +80,8 @@ export const rescheduleAnAppointment = async (appointmentData: IAppointmentForm,
                 "id": schedulingId,
                 "rescheduleDate": scheduleDate,
                 "rescheduledBy": updatedBy,
+                "consultantId": appointmentData.dateAndConsultant?.consultant?.id,
+                "dealershipId": appointmentData.dealership?.id,
             }
         );
     } catch (error: any) {

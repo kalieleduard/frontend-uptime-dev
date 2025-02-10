@@ -79,7 +79,7 @@ const Page = ({ children }: IHeaderProps) => {
         />
         <ApplicationLayout.Sidebar className="right" ref={sidebarRef} />
         <SubNavigationHeader>
-          {cloneElement(children as React.ReactElement, { assetIds, groupIds })}
+          {cloneElement(children as React.ReactElement, { assetIds, setAssetIds, groupIds })}
         </SubNavigationHeader>
       </ApplicationLayout>
     </AppContext.Provider>

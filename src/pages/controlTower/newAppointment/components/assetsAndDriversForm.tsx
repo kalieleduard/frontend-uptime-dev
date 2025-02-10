@@ -1,19 +1,21 @@
+import { useEffect, useState } from "react";
+
 import Checkbox from "@rio-cloud/rio-uikit/Checkbox";
 import Multiselect from "@rio-cloud/rio-uikit/Multiselect";
 import Switch from "@rio-cloud/rio-uikit/Switch";
-import { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
+import { Spinner } from "@rio-cloud/rio-uikit";
+
 import { Asset, AssetSummary } from "../../../../models/controlTower/asset";
-import Select from "@rio-cloud/rio-uikit/Select";
 import { Driver } from "../../../../models/controlTower/driver";
 import {
   Checkup,
   CheckupAdicionalService,
   CheckupService,
 } from "../../../../models/controlTower/checkup";
+
 import { fetchCheckup, fetchCheckupByMetric } from "../../../../api/controlTower/fetchCheckup";
-import { Spinner } from "@rio-cloud/rio-uikit";
 import { fetchMaintenance } from "../../../../api/controlTower/fetchMaintenance";
+
 import { formatPhoneNumber } from "../../../../utils/phoneUtils";
 
 export interface IAssetAndDriverForm {
@@ -46,6 +48,8 @@ const AssetsAndDriversForm = ({
 
   const [showComments, setShowComments] = useState(false);
 
+  const [filteredAssets, setFilteredAssets] = useState<AssetSummary[]>([]);
+
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
@@ -62,10 +66,12 @@ const AssetsAndDriversForm = ({
   }, [form]);
 
   const chooseAsset = async (assetId: string) => {
+    setLoading(true);
     const [assetsFetched,] = await fetchMaintenance({ ids: [assetId] });
     if (!assetsFetched.length) return;
     if (form) form.asset = assetsFetched[0];
     chooseCheckup(assetsFetched[0]);
+    setLoading(false);
   };
 
   const chooseCheckup = async (asset: Asset | undefined) => {
@@ -142,18 +148,37 @@ const AssetsAndDriversForm = ({
               <label htmlFor="placa">
                 Buscar veículo<span className="asterisk-color">*</span>
               </label>
-              <Select
-                placeholder="Buscar veículo pelo chassi..."
-                options={assets.map((asset: AssetSummary) => ({
-                  id: asset.id,
-                  label: asset.name,
-                }))}
-                value={form?.asset ? [form?.asset.id] : []}
-                useFilter
-                noItemMessage="Nenhum veículo encontrado"
-                onChange={(e) => chooseAsset(e?.id ?? "")}
-                inputAddon="rioglyph rioglyph-search"
+              <input
+                type="text"
+                className="form-control"
+                placeholder="Buscar veículo pelo nome..."
+                onChange={(e) => {
+                  if(!e) setFilteredAssets([]);
+                  else {
+                    const filteredAssets = assets.filter((asset) =>
+                      asset.name.toLowerCase().includes(e.target.value.toLowerCase())
+                    ).slice(0,20);
+                    setFilteredAssets(filteredAssets);
+                  }
+                }}
               />
+              {filteredAssets.length > 0 && (
+                <div className="absolute bg-white rounded shadow p-2 mt-2 z-10 w-[98%] max-h-80 overflow-y-auto">
+                  {filteredAssets.map((asset) => (
+                    <div
+                      key={asset.id}
+                      className="p-2 mb-2 cursor-pointer"
+                      onClick={async () => {
+                        await chooseAsset(asset.id);
+                        setAssetId(asset.id);
+                        setFilteredAssets([])
+                      }}
+                    >
+                      {asset.name} (chassi: {asset.chassis})
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>}
 

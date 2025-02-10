@@ -1,24 +1,54 @@
+import { useEffect, useState } from "react";
 import StatsWidgets from "@rio-cloud/rio-uikit/StatsWidgets";
-import { IAssetFilter } from "../../../../../services/fleetManager/maintenanceTableService";
 
 import MaintenanceBigNumbers from "./maintenanceBigNumbers";
 import RioPlanBigNumbers from "./rioPlanBigNumbers";
 import VolksTotalPlanBigNumbers from "./volksTotalPlanBigNumbers";
 
 import "./styles.scss";
+import { fetchAssets } from "../../../../../api/fleetManager/fetchAssets";
 
 interface IBigNumbersProps {
   assetIds: string[];
-  assetFilter: IAssetFilter;
-  setAssetFilter: (e: IAssetFilter) => void;
+  setAssetIds: (e: string[]) => void;
 }
 
-const BigNumbers = ({ assetIds, assetFilter, setAssetFilter }: IBigNumbersProps) => {
+const BigNumbers = ({ assetIds, setAssetIds }: IBigNumbersProps) => {
+  const [filter, setFilter] = useState<string>("");
+  const [initialAssetIds, setInitialAssetIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      const initialAssetIds = await fetchAssets();
+      setInitialAssetIds(initialAssetIds.map(asset => asset.id));
+    }
+
+    fetchData();
+  }, [assetIds]);
+
   return <>
     <StatsWidgets className="big-numbers">
-      <MaintenanceBigNumbers assetIds={assetIds}/>
-      <RioPlanBigNumbers assetIds={assetIds} />
-      <VolksTotalPlanBigNumbers assetIds={assetIds} />
+      <MaintenanceBigNumbers 
+        initialAssetIds={initialAssetIds}
+        assetIds={assetIds} 
+        setAssetIds={setAssetIds} 
+        filter={filter} 
+        setFilter={setFilter}
+      />
+      <RioPlanBigNumbers 
+        initialAssetIds={initialAssetIds}
+        assetIds={assetIds} 
+        setAssetIds={setAssetIds} 
+        filter={filter} 
+        setFilter={setFilter} 
+      />
+      <VolksTotalPlanBigNumbers 
+        initialAssetIds={initialAssetIds}
+        assetIds={assetIds} 
+        setAssetIds={setAssetIds} 
+        filter={filter} 
+        setFilter={setFilter} 
+      />
     </StatsWidgets>
   </>
 };

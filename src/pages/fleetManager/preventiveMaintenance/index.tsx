@@ -94,15 +94,14 @@ const PreventiveMaintenanceContent = (props: any) => {
     <>
       <BigNumbers
         assetIds={props.assetIds}
-        setAssetFilter={setAssetFilter}
-        assetFilter={assetFilter}
+        setAssetIds={props.setAssetIds}
       />
       <div style={{ marginTop: 50 }}>
         {
           loading ?
             <SkeletonTable /> :
             <>
-              <MaintenanceTable assets={filteredAssets} assetFilter={assetFilter} schedulings={schedulings} />
+              <MaintenanceTable assets={filteredAssets} schedulings={schedulings} />
               {
                 (assets.length > 0) && (loadMoreLoading ?
                   <SkeletonTable onlyRows /> :
