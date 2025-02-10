@@ -55,7 +55,7 @@ const Release = ({
     <div>
       <div className="display-grid gap-20 grid-cols-2">
         <div className="form-group">
-          <label htmlFor="serviceOrder">Fechamento da OS</label>
+          <label htmlFor="serviceOrder">Fechamento da OS*</label>
           <input
             id="serviceOrder"
             className="form-control"
