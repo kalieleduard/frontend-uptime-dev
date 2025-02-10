@@ -7,17 +7,10 @@ import { useNavigate } from "react-router-dom";
 import { Loading } from "../../../utils/loading";
 import Appointment from "./appointment";
 import { SchedulingDto } from "../../../dtos/dealership/schedulingDto";
-import { Scheduling } from "../../../models/dealership/schedule";
 import { fetchTickets } from "../../../api/fetchMaintenance";
 import { MaintenanceMonitoringStepsEnum } from "../../../enums/maintenanceMonitoring";
 
-interface ISchedulingDetailDialogProps {
-  scheduling: Scheduling | undefined;
-}
-
-export const MonitoringMaintenance = ({
-  scheduling,
-}: ISchedulingDetailDialogProps) => {
+export const MonitoringMaintenance = () => {
   const navigate = useNavigate();
   const [scheduleList, setScheduleList] = useState<MainSchedule[]>([]);
   const [loading, setLoading] = useState(true);
@@ -122,16 +115,7 @@ export const MonitoringMaintenance = ({
           />
         ) : (
           <div className="min-h-screen w-full flex flex-column">
-            <h1 className="font-semibold">Acompanhamento da manutenção</h1>
-            <div className="display-flex gap-20 margin-top-25 margin-bottom-15">
-              <button
-                type="button"
-                className="btn btn-default"
-                onClick={() => navigate(`/fleet-manager/my-appointments`)}
-              >
-                Voltar para Agendamentos
-              </button>
-            </div>
+            {/* <h1 className="font-semibold">Acompanhamento da manutenção</h1> */}
 
             {filteredSchedules.length > 0 ? (
               filteredSchedules.map((schedule) => (

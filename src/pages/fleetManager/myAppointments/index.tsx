@@ -198,7 +198,6 @@ export const MyAppointments = ({
           />
         ) : (
           <div className="min-h-screen w-full flex flex-column">
-            <h1 className="font-semibold">Meus agendamentos</h1>
             {sortedList.length > 0 && (
               <div className="flex gap-6 margin-top-15 search-filter">
                 <div className="form-group search-group">
