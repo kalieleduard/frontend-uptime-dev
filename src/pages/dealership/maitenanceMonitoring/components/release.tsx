@@ -29,7 +29,7 @@ const Release = ({ ticketId, release, setRelease, setCheckOut }: IReleaseProps) 
         }
 
         fetchData();
-    }, [release]);
+    }, [ticketId]);
 
     return (
         <div>

@@ -34,7 +34,7 @@ const Inspection = ({ ticketId, inspection, setInspection, scheduling, request }
         }
 
         fetchData();
-    }, [inspection]);
+    }, [ticketId]);
 
     const [checklistDialog, setChecklistDialog] = useState(false);
 

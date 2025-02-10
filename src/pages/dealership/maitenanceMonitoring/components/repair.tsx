@@ -29,7 +29,7 @@ const Repair = ({ ticketId, repair, setRepair }: IRepairProps) => {
     }
 
     fetchData();
-  }, [repair]);
+  }, [ticketId]);
 
   return (
     <div>
@@ -181,9 +181,10 @@ const Repair = ({ ticketId, repair, setRepair }: IRepairProps) => {
               ></textarea>
             </div>
           </div>
-          <div className="flex justify-between w-full gap-6">
-            <div className="form-group form-group-lg w-full">
-              <label htmlFor="relato">Inspeção visual</label>
+          
+          <div>
+            <label>Inspeção visual</label>
+            <div>
               {
                 !!!repair?.checkOut &&
                 !file &&
@@ -214,6 +215,7 @@ const Repair = ({ ticketId, repair, setRepair }: IRepairProps) => {
               <FilePreview file={file} ticketId={ticketId} />
             </div>
           </div>
+
         </div>
       </div>
     </div>
