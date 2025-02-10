@@ -25,9 +25,7 @@ const Appointment = ({ appointment, goBack }: IAppointmentProps) => {
               Motorista
             </label>
             <div className="mt-1 p-2 border schedule-data__info">
-              <div className="truncate">
-                {appointment.driver.name}
-              </div>
+              <div className="truncate">{appointment.driver.name}</div>
             </div>
           </div>
           <div className="col-2">
@@ -35,9 +33,7 @@ const Appointment = ({ appointment, goBack }: IAppointmentProps) => {
               CNH
             </label>
             <div className="mt-1 p-2 border schedule-data__info">
-              <div className="truncate">
-                {appointment.driver.license}
-              </div>
+              <div className="truncate">{appointment.driver.license}</div>
             </div>
           </div>
           <div className="col-3">
@@ -45,9 +41,7 @@ const Appointment = ({ appointment, goBack }: IAppointmentProps) => {
               Telefone
             </label>
             <div className="mt-1 p-2 border schedule-data__info">
-              <div className="truncate">
-                {appointment.driver.phone}
-              </div>
+              <div className="truncate">{appointment.driver.phone}</div>
             </div>
           </div>
           <div className="col-3">
@@ -55,9 +49,7 @@ const Appointment = ({ appointment, goBack }: IAppointmentProps) => {
               E-mail
             </label>
             <div className="mt-1 p-2 border schedule-data__info">
-              <div className="truncate">
-                {appointment.driver.email}
-              </div>
+              <div className="truncate">{appointment.driver.email}</div>
             </div>
           </div>
         </div>
@@ -224,14 +216,14 @@ const Appointment = ({ appointment, goBack }: IAppointmentProps) => {
           </div>
         </div>
 
-        <div className="warning-row">
+        {/* <div className="warning-row">
           <h5 className="text-color-status-resting">Atenção!</h5>
           <p className="text-color-warning text-size-18 font-semibold">
             Os itens de cobertura do seu plano de contrato de manutenção estão
             sujeitas a análise técnica de garantia, podendo a garantia ser
             indeferida por violação e ou mau uso.
           </p>
-          {/* <p className="margin-top-20">
+          <p className="margin-top-20">
                         <Checkbox 
                             indeterminate
                             checked={true}
@@ -239,8 +231,8 @@ const Appointment = ({ appointment, goBack }: IAppointmentProps) => {
                         >
                             Estou ciente sobre as regras da garantia
                         </Checkbox>
-                    </p> */}
-        </div>
+                    </p>
+        </div> */}
         <div className="flex justify-between navigation-buttons step-4">
           <button className="back-btn" onClick={goBack}>
             Voltar

@@ -81,3 +81,10 @@ code {
   background: linear-gradient(270deg, #4E914F 22%, #FD8E46 60.5%, #D70915 100%);
   border-radius: 50px;
 }
+
+.vehicle-name {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

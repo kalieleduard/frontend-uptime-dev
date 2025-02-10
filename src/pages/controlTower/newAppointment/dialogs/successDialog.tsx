@@ -114,7 +114,7 @@ const SuccessDialog = ({
 
           <hr />
 
-          <div className="flex items-start gap-4">
+          <div className="flex items-start gap-4 padding-top-10 padding-bottom-10">
             <img
               src="/assets/images/vehicle-thumb.png"
               alt="Vehicle"

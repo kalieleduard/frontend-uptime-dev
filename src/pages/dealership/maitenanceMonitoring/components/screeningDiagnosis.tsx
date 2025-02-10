@@ -1,12 +1,19 @@
 import FilePicker from "@rio-cloud/rio-uikit/FilePicker";
 import { useEffect, useState } from "react";
 import { TicketScreening } from "../../../../models/ticket";
-import { downloadTicketImage, fetchTicketImages, ITicketFile, uploadTicketImage } from "../../../../api/ticket";
+import {
+  downloadTicketImage,
+  fetchTicketImages,
+  ITicketFile,
+  uploadTicketImage,
+} from "../../../../api/ticket";
 import { Scheduling } from "../../../../models/dealership/schedule";
 import { DatePicker } from "@rio-cloud/rio-uikit";
-import type { Moment } from 'moment';
+import type { Moment } from "moment";
 import ErrorDialog from "../../../../components/ErrorDialog";
 // import 'moment/dist/locale/pt-BR';
+import Tooltip from "@rio-cloud/rio-uikit/Tooltip";
+import OverlayTrigger from "@rio-cloud/rio-uikit/OverlayTrigger";
 
 const accept = {
   "image/jpeg": [".jpg", ".jpeg"],
@@ -22,17 +29,28 @@ interface IScreeningDiagnosisProps {
   scheduling: Scheduling | undefined;
 }
 
-const ScreeningDiagnosis = ({ ticketId, screening, setScreening, setCheckOut, scheduling }: IScreeningDiagnosisProps) => {
+const ScreeningDiagnosis = ({
+  ticketId,
+  screening,
+  setScreening,
+  setCheckOut,
+  scheduling,
+}: IScreeningDiagnosisProps) => {
   const [file, setFile] = useState<ITicketFile | undefined>();
-  const [uploadErrorMessage, setUploadErrorMessage] = useState<string | undefined>();
+  const [uploadErrorMessage, setUploadErrorMessage] = useState<
+    string | undefined
+  >();
 
   useEffect(() => {
     const fetchData = async () => {
       if (screening && ticketId) {
-        const images = await fetchTicketImages({ ticketId: ticketId, step: 'SCREENING' })
+        const images = await fetchTicketImages({
+          ticketId: ticketId,
+          step: "SCREENING",
+        });
         setFile(images[0]);
-      };
-    }
+      }
+    };
 
     fetchData();
   }, [ticketId]);
@@ -48,11 +66,13 @@ const ScreeningDiagnosis = ({ ticketId, screening, setScreening, setCheckOut, sc
                 id="concessionaria"
                 className="form-control"
                 type="text"
-                onChange={(e) => setScreening({ ...screening, dealership: e.target.value })}
+                onChange={(e) =>
+                  setScreening({ ...screening, dealership: e.target.value })
+                }
                 value={scheduling?.dealership.name}
                 disabled
-              // value={screening?.dealership}
-              // disabled={!screening?.checkIn || !!screening?.checkOut}
+                // value={screening?.dealership}
+                // disabled={!screening?.checkIn || !!screening?.checkOut}
               />
             </div>
 
@@ -64,7 +84,12 @@ const ScreeningDiagnosis = ({ ticketId, screening, setScreening, setCheckOut, sc
                   className="form-control"
                   type="text"
                   placeholder="CNPJ"
-                  onChange={(e) => setScreening({ ...screening, corporateTaxId: e.target.value })}
+                  onChange={(e) =>
+                    setScreening({
+                      ...screening,
+                      corporateTaxId: e.target.value,
+                    })
+                  }
                   value={screening?.corporateTaxId}
                   disabled={!screening?.checkIn || !!screening?.checkOut}
                 />
@@ -79,11 +104,13 @@ const ScreeningDiagnosis = ({ ticketId, screening, setScreening, setCheckOut, sc
                 id="local"
                 className="form-control"
                 type="text"
-                onChange={(e) => setScreening({ ...screening, location: e.target.value })}
+                onChange={(e) =>
+                  setScreening({ ...screening, location: e.target.value })
+                }
                 value={`${scheduling?.dealership.address} ${scheduling?.dealership.city} - ${scheduling?.dealership.state}`}
                 disabled
-              // value={screening?.location}
-              // disabled={!screening?.checkIn || !!screening?.checkOut}
+                // value={screening?.location}
+                // disabled={!screening?.checkIn || !!screening?.checkOut}
               />
             </div>
 
@@ -94,11 +121,13 @@ const ScreeningDiagnosis = ({ ticketId, screening, setScreening, setCheckOut, sc
                   id="representante"
                   className="form-control"
                   type="text"
-                  onChange={(e) => setScreening({ ...screening, agentName: e.target.value })}
+                  onChange={(e) =>
+                    setScreening({ ...screening, agentName: e.target.value })
+                  }
                   value={scheduling?.consultant}
                   disabled
-                // value={screening?.agentName}
-                // disabled={!screening?.checkIn || !!screening?.checkOut}
+                  // value={screening?.agentName}
+                  // disabled={!screening?.checkIn || !!screening?.checkOut}
                 />
               </div>
             </div>
@@ -117,13 +146,15 @@ const ScreeningDiagnosis = ({ ticketId, screening, setScreening, setCheckOut, sc
                   type="text"
                   placeholder="--/--/----"
                   disabled
-                  value={screening?.checkIn?.toLocaleDateString('pt-BR')}
+                  value={screening?.checkIn?.toLocaleDateString("pt-BR")}
                 />
               </div>
             </div>
 
             <div className="form-group form-group-lg w-1/4">
-              <label htmlFor="hora-checkin" className="opacity-0">Hora</label>
+              <label htmlFor="hora-checkin" className="opacity-0">
+                Hora
+              </label>
               <div className="input-group">
                 <span className="input-group-addon">
                   <span className="rioglyph rioglyph-time"></span>
@@ -134,7 +165,10 @@ const ScreeningDiagnosis = ({ ticketId, screening, setScreening, setCheckOut, sc
                   type="text"
                   placeholder="--:--"
                   disabled
-                  value={screening?.checkIn?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  value={screening?.checkIn?.toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
                 />
               </div>
             </div>
@@ -151,13 +185,15 @@ const ScreeningDiagnosis = ({ ticketId, screening, setScreening, setCheckOut, sc
                   type="text"
                   placeholder="--/--/----"
                   disabled
-                  value={screening?.checkOut?.toLocaleDateString('pt-BR')}
+                  value={screening?.checkOut?.toLocaleDateString("pt-BR")}
                 />
               </div>
             </div>
 
             <div className="form-group form-group-lg w-1/4">
-              <label htmlFor="hora-checkout" className="opacity-0">Hora</label>
+              <label htmlFor="hora-checkout" className="opacity-0">
+                Hora
+              </label>
               <div className="input-group">
                 <span className="input-group-addon">
                   <span className="rioglyph rioglyph-time"></span>
@@ -168,7 +204,10 @@ const ScreeningDiagnosis = ({ ticketId, screening, setScreening, setCheckOut, sc
                   type="text"
                   placeholder="--:--"
                   disabled
-                  value={screening?.checkOut?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  value={screening?.checkOut?.toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
                 />
               </div>
             </div>
@@ -187,7 +226,12 @@ const ScreeningDiagnosis = ({ ticketId, screening, setScreening, setCheckOut, sc
                   type="text"
                   placeholder="Localização"
                   value={screening?.checkInDriverLocation}
-                  onChange={(e) => setScreening({ ...screening, checkInDriverLocation: e.target.value })}
+                  onChange={(e) =>
+                    setScreening({
+                      ...screening,
+                      checkInDriverLocation: e.target.value,
+                    })
+                  }
                   disabled={!screening?.checkIn || !!screening?.checkOut}
                 />
               </div>
@@ -201,7 +245,9 @@ const ScreeningDiagnosis = ({ ticketId, screening, setScreening, setCheckOut, sc
                 type="text"
                 placeholder="Número"
                 value={screening?.serviceOrder}
-                onChange={(e) => setScreening({ ...screening, serviceOrder: e.target.value })}
+                onChange={(e) =>
+                  setScreening({ ...screening, serviceOrder: e.target.value })
+                }
                 disabled={!screening?.checkIn || !!screening?.checkOut}
               />
             </div>
@@ -209,12 +255,17 @@ const ScreeningDiagnosis = ({ ticketId, screening, setScreening, setCheckOut, sc
             <div className="form-group form-group-lg w-1/3">
               <label htmlFor="dataHoraOs">Data de abertura</label>
               <DatePicker
-                id='dataHoraOs'
-                dateFormat='DD-MM-YYYY'
-                timeFormat='HH:mm'
+                id="dataHoraOs"
+                dateFormat="DD-MM-YYYY"
+                timeFormat="HH:mm"
                 // locale="pt-BR"
                 value={screening?.serviceOrderDate}
-                onChange={(result: Moment | string) => setScreening({ ...screening, serviceOrderDate: new Date(result.toString()) })}
+                onChange={(result: Moment | string) =>
+                  setScreening({
+                    ...screening,
+                    serviceOrderDate: new Date(result.toString()),
+                  })
+                }
               />
             </div>
           </div>
@@ -227,7 +278,9 @@ const ScreeningDiagnosis = ({ ticketId, screening, setScreening, setCheckOut, sc
                 className="form-control"
                 type="text"
                 value={screening?.failIndication}
-                onChange={(e) => setScreening({ ...screening, failIndication: e.target.value })}
+                onChange={(e) =>
+                  setScreening({ ...screening, failIndication: e.target.value })
+                }
                 disabled={!screening?.checkIn || !!screening?.checkOut}
               />
             </div>
@@ -240,7 +293,9 @@ const ScreeningDiagnosis = ({ ticketId, screening, setScreening, setCheckOut, sc
                   className="form-control"
                   type="text"
                   value={screening?.failCode}
-                  onChange={(e) => setScreening({ ...screening, failCode: e.target.value })}
+                  onChange={(e) =>
+                    setScreening({ ...screening, failCode: e.target.value })
+                  }
                   disabled={!screening?.checkIn || !!screening?.checkOut}
                 />
               </div>
@@ -255,7 +310,9 @@ const ScreeningDiagnosis = ({ ticketId, screening, setScreening, setCheckOut, sc
                 className="form-control"
                 type="text"
                 value={screening?.diagnosisTool}
-                onChange={(e) => setScreening({ ...screening, diagnosisTool: e.target.value })}
+                onChange={(e) =>
+                  setScreening({ ...screening, diagnosisTool: e.target.value })
+                }
                 disabled={!screening?.checkIn || !!screening?.checkOut}
               />
             </div>
@@ -268,7 +325,12 @@ const ScreeningDiagnosis = ({ ticketId, screening, setScreening, setCheckOut, sc
                   className="form-control"
                   type="text"
                   value={screening?.diagnosisReport}
-                  onChange={(e) => setScreening({ ...screening, diagnosisReport: e.target.value })}
+                  onChange={(e) =>
+                    setScreening({
+                      ...screening,
+                      diagnosisReport: e.target.value,
+                    })
+                  }
                   disabled={!screening?.checkIn || !!screening?.checkOut}
                 />
               </div>
@@ -285,7 +347,12 @@ const ScreeningDiagnosis = ({ ticketId, screening, setScreening, setCheckOut, sc
                 className="form-control"
                 type="text"
                 value={screening?.troubleshootingDoc}
-                onChange={(e) => setScreening({ ...screening, troubleshootingDoc: e.target.value })}
+                onChange={(e) =>
+                  setScreening({
+                    ...screening,
+                    troubleshootingDoc: e.target.value,
+                  })
+                }
                 disabled={!screening?.checkIn || !!screening?.checkOut}
               />
             </div>
@@ -303,9 +370,15 @@ const ScreeningDiagnosis = ({ ticketId, screening, setScreening, setCheckOut, sc
                   placeholder="--:--"
                   value={screening?.estimatedTimeTroubleshooting}
                   onChange={(e) => {
-                    const value = e.target.value.replace(/\D/g, '').slice(0, 4);
-                    const formattedValue = value.replace(/(\d{2})(\d{2})/, '$1:$2');
-                    setScreening({ ...screening, estimatedTimeTroubleshooting: formattedValue });
+                    const value = e.target.value.replace(/\D/g, "").slice(0, 4);
+                    const formattedValue = value.replace(
+                      /(\d{2})(\d{2})/,
+                      "$1:$2"
+                    );
+                    setScreening({
+                      ...screening,
+                      estimatedTimeTroubleshooting: formattedValue,
+                    });
                   }}
                   disabled={!screening?.checkIn || !!screening?.checkOut}
                 />
@@ -329,9 +402,15 @@ const ScreeningDiagnosis = ({ ticketId, screening, setScreening, setCheckOut, sc
                   placeholder="--:--"
                   value={screening?.estimatedTimeBoxEntry}
                   onChange={(e) => {
-                    const value = e.target.value.replace(/\D/g, '').slice(0, 4);
-                    const formattedValue = value.replace(/(\d{2})(\d{2})/, '$1:$2');
-                    setScreening({ ...screening, estimatedTimeBoxEntry: formattedValue });
+                    const value = e.target.value.replace(/\D/g, "").slice(0, 4);
+                    const formattedValue = value.replace(
+                      /(\d{2})(\d{2})/,
+                      "$1:$2"
+                    );
+                    setScreening({
+                      ...screening,
+                      estimatedTimeBoxEntry: formattedValue,
+                    });
                   }}
                   disabled={!screening?.checkIn || !!screening?.checkOut}
                 />
@@ -353,9 +432,15 @@ const ScreeningDiagnosis = ({ ticketId, screening, setScreening, setCheckOut, sc
                   placeholder="--:--"
                   value={screening?.estimatedTimeRepair}
                   onChange={(e) => {
-                    const value = e.target.value.replace(/\D/g, '').slice(0, 4);
-                    const formattedValue = value.replace(/(\d{2})(\d{2})/, '$1:$2');
-                    setScreening({ ...screening, estimatedTimeRepair: formattedValue });
+                    const value = e.target.value.replace(/\D/g, "").slice(0, 4);
+                    const formattedValue = value.replace(
+                      /(\d{2})(\d{2})/,
+                      "$1:$2"
+                    );
+                    setScreening({
+                      ...screening,
+                      estimatedTimeRepair: formattedValue,
+                    });
                   }}
                   disabled={!screening?.checkIn || !!screening?.checkOut}
                 />
@@ -384,7 +469,9 @@ const ScreeningDiagnosis = ({ ticketId, screening, setScreening, setCheckOut, sc
                 id="relato"
                 placeholder="Descritivo"
                 value={screening?.report}
-                onChange={(e) => setScreening({ ...screening, report: e.target.value })}
+                onChange={(e) =>
+                  setScreening({ ...screening, report: e.target.value })
+                }
                 disabled={!screening?.checkIn || !!screening?.checkOut}
               ></textarea>
             </div>
@@ -392,45 +479,68 @@ const ScreeningDiagnosis = ({ ticketId, screening, setScreening, setCheckOut, sc
 
           <div className="flex justify-between w-full gap-6">
             <div className="form-group form-group-lg w-full">
-              <label htmlFor="relato">Inspeção visual</label>
+              <div className="infoFiles">
+                <label htmlFor="relato">Inspeção visual</label>
+                <OverlayTrigger
+                  placement={"top"}
+                  overlay={
+                    <Tooltip id="tooltip" allowOnTouch>
+                      <div className="flex flex-col padding-10">
+                        <p>Arquivos permitidos: .jpg, .jpeg e .png</p>
+                        <p>Tamanho máximo permitido: 2MB</p>
+                      </div>
+                    </Tooltip>
+                  }
+                >
+                  <span className="rioglyph rioglyph-question-sign margin-left-10 cursor-pointer text-color-gray" />
+                </OverlayTrigger>
+              </div>
               <div>
-                {
-                  !!!screening?.checkOut &&
+                {!!!screening?.checkOut &&
                   !file &&
-                  !(!screening?.checkIn || !!screening?.checkOut) &&
-                  <FilePicker
-                    displayMode='dropzone'
-                    className='margin-bottom-20'
-                    onPick={async (acceptedFiles: FileList | null) => {
-                      const filePicked = acceptedFiles?.[0];
-                      if (acceptedFiles?.[0] && ticketId) {
-                        const uploaded = await uploadTicketImage({ ticketId: ticketId, imageFile: acceptedFiles[0], step: 'SCREENING' });
-                        if (!uploaded) return setUploadErrorMessage('Arquivo invalido. Erro ao realizar o upload, verifique o arquivo e tente novamente.');
-                        setFile(
-                          filePicked ?
-                            {
-                              name: filePicked.name,
-                              updatedAt: new Date(filePicked.lastModified).toLocaleDateString('pt-BR'),
-                              contentType: filePicked.type,
-                              contentSize: filePicked.size
-                            }
-                            : undefined
-                        );
-                      }
-                    }}
-                    multiple={false}
-                    accept={accept}
-                  >
-                    {dropArea}
-                  </FilePicker>
-                }
+                  !(!screening?.checkIn || !!screening?.checkOut) && (
+                    <FilePicker
+                      displayMode="dropzone"
+                      className="margin-bottom-20"
+                      onPick={async (acceptedFiles: FileList | null) => {
+                        const filePicked = acceptedFiles?.[0];
+                        if (acceptedFiles?.[0] && ticketId) {
+                          const uploaded = await uploadTicketImage({
+                            ticketId: ticketId,
+                            imageFile: acceptedFiles[0],
+                            step: "SCREENING",
+                          });
+                          if (!uploaded)
+                            return setUploadErrorMessage(
+                              "Arquivo invalido. Erro ao realizar o upload, verifique o arquivo e tente novamente."
+                            );
+                          setFile(
+                            filePicked
+                              ? {
+                                  name: filePicked.name,
+                                  updatedAt: new Date(
+                                    filePicked.lastModified
+                                  ).toLocaleDateString("pt-BR"),
+                                  contentType: filePicked.type,
+                                  contentSize: filePicked.size,
+                                }
+                              : undefined
+                          );
+                        }
+                      }}
+                      multiple={false}
+                      accept={accept}
+                    >
+                      {dropArea}
+                    </FilePicker>
+                  )}
                 <FilePreview file={file} ticketId={ticketId} />
               </div>
 
               <ErrorDialog
                 show={!!uploadErrorMessage}
                 title={"Erro ao fazer upload"}
-                body={uploadErrorMessage ?? ''}
+                body={uploadErrorMessage ?? ""}
                 onClose={() => setUploadErrorMessage(undefined)}
               />
             </div>
@@ -459,30 +569,47 @@ const dropArea = ({ isDragActive }: { isDragActive: boolean }) => (
           text-center text-color-darker opacity-50 padding-25 cursor-pointer
       `}
   >
-    <span className='rioglyph rioglyph-files text-size-200pct opacity-50 margin-top-20' />
-    <div className='margin-top-10'>
-      {isDragActive ? 'Jogue os arquivos aqui ...' : 'Arraste arquivos de imagem para cá ou clique para selecionar no computador'}
+    <span className="rioglyph rioglyph-files text-size-200pct opacity-50 margin-top-20" />
+    <div className="margin-top-10">
+      {isDragActive ? (
+        "Jogue os arquivos aqui ..."
+      ) : (
+        <p>
+          Arraste arquivos de imagem para cá ou clique para selecionar no
+          computador
+        </p>
+      )}
     </div>
   </div>
 );
 
-const FilePreview = ({ file, ticketId }: { file: ITicketFile | undefined, ticketId: string | undefined }) => (
+const FilePreview = ({
+  file,
+  ticketId,
+}: {
+  file: ITicketFile | undefined;
+  ticketId: string | undefined;
+}) => (
   <div
-    className='panel panel-default margin-top-20 cursor-pointer'
+    className="panel panel-default margin-top-20 cursor-pointer"
     onClick={async () => {
       if (ticketId && file) {
-        const response = await downloadTicketImage({ ticketId: ticketId, step: 'SCREENING', filename: file.name });
+        const response = await downloadTicketImage({
+          ticketId: ticketId,
+          step: "SCREENING",
+          filename: file.name,
+        });
         const url = window.URL.createObjectURL(new Blob([response.data]));
-        const link = document.createElement('a');
+        const link = document.createElement("a");
         link.href = url;
-        link.setAttribute('download', file.name);
+        link.setAttribute("download", file.name);
         document.body.appendChild(link);
         link.click();
         link.parentNode?.removeChild(link);
       }
     }}
   >
-    <div className='panel-body'>
+    <div className="panel-body">
       {file && (
         <>
           <div>
@@ -494,7 +621,9 @@ const FilePreview = ({ file, ticketId }: { file: ITicketFile | undefined, ticket
           <div>caminho: {`${file?.name}`}</div>
         </>
       )}
-      {!file && <div className='text-color-dark text-italic'>Nenhum arquivo</div>}
+      {!file && (
+        <div className="text-color-dark text-italic">Nenhum arquivo</div>
+      )}
     </div>
   </div>
 );

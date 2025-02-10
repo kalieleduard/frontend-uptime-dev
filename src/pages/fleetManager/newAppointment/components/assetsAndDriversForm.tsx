@@ -60,8 +60,8 @@ const AssetsAndDriversForm = ({
   }, []);
 
   const chooseAsset = async (assetId: string) => {
-    const [assetsFetched, ] = await fetchMaintenance({ ids: [assetId] });
-    if(!assetsFetched.length) return;
+    const [assetsFetched] = await fetchMaintenance({ ids: [assetId] });
+    if (!assetsFetched.length) return;
     setAppointmentForm({ ...form, asset: assetsFetched[0] });
     chooseCheckup(assetsFetched[0]);
   };
@@ -165,7 +165,7 @@ const AssetsAndDriversForm = ({
           )}
 
           <div className="flex justify-between w-full gap-6 mt-5">
-            <div className="form-group form-group-lg w-1/3">
+            <div className="form-group form-group-lg w-1/2">
               <label htmlFor="placa">Placa do veículo</label>
               <input
                 id="placa"
@@ -176,7 +176,7 @@ const AssetsAndDriversForm = ({
               />
             </div>
 
-            <div className="form-group form-group-lg w-1/3">
+            <div className="form-group form-group-lg w-1/2">
               <label htmlFor="model">Modelo do veículo</label>
               <div className="input-group">
                 <input
@@ -189,7 +189,7 @@ const AssetsAndDriversForm = ({
               </div>
             </div>
 
-            <div className="form-group form-group-lg w-1/3">
+            {/* <div className="form-group form-group-lg w-1/3">
               <label htmlFor="year">Ano do veículo</label>
               <div className="input-group">
                 <input
@@ -200,7 +200,7 @@ const AssetsAndDriversForm = ({
                   disabled
                 />
               </div>
-            </div>
+            </div> */}
           </div>
 
           <div className="flex justify-between w-full gap-6">
@@ -226,7 +226,10 @@ const AssetsAndDriversForm = ({
                   }
                   onBlur={async (e) => {
                     setLoading(true);
-                    await chooseCheckupByMetric(Number(e.target.value), form?.asset?.hourmeter ?? 0);
+                    await chooseCheckupByMetric(
+                      Number(e.target.value),
+                      form?.asset?.hourmeter ?? 0
+                    );
                     setLoading(false);
                   }}
                 />
@@ -255,7 +258,10 @@ const AssetsAndDriversForm = ({
                   }
                   onBlur={async (e) => {
                     setLoading(true);
-                    await chooseCheckupByMetric(form?.asset?.odometer ?? 0, Number(e.target.value));
+                    await chooseCheckupByMetric(
+                      form?.asset?.odometer ?? 0,
+                      Number(e.target.value)
+                    );
                     setLoading(false);
                   }}
                 />
@@ -367,7 +373,9 @@ const AssetsAndDriversForm = ({
                     placeholder="Telefone do motorista"
                     value={form?.driver?.phone}
                     onChange={(e) => {
-                      const formattedPhoneNumber = formatPhoneNumber(e.target.value);
+                      const formattedPhoneNumber = formatPhoneNumber(
+                        e.target.value
+                      );
                       setAppointmentForm({
                         ...form,
                         driver: form?.driver
@@ -376,7 +384,7 @@ const AssetsAndDriversForm = ({
                               phone: formattedPhoneNumber,
                             }
                           : undefined,
-                      })
+                      });
                     }}
                   />
                 </div>

@@ -30,9 +30,7 @@ const SchedulingDetailDialog = ({
             Motorista
           </label>
           <div className="mt-1 p-2 border schedule-data__info">
-            <div className="truncate">
-              {scheduling?.driver.name}
-            </div>
+            <div className="truncate">{scheduling?.driver.name}</div>
           </div>
         </div>
         <div className="col-2">
@@ -40,9 +38,7 @@ const SchedulingDetailDialog = ({
             CNH
           </label>
           <div className="mt-1 p-2 border schedule-data__info">
-            <div className="truncate">
-              {scheduling?.driver.license}
-            </div>
+            <div className="truncate">{scheduling?.driver.license}</div>
           </div>
         </div>
         <div className="col-3">
@@ -50,9 +46,7 @@ const SchedulingDetailDialog = ({
             Telefone
           </label>
           <div className="mt-1 p-2 border schedule-data__info">
-            <div className="truncate">
-              {scheduling?.driver.phone}
-            </div>
+            <div className="truncate">{scheduling?.driver.phone}</div>
           </div>
         </div>
         <div className="col-3">
@@ -60,9 +54,7 @@ const SchedulingDetailDialog = ({
             E-mail
           </label>
           <div className="mt-1 p-2 border schedule-data__info">
-            <div className="truncate">
-              {scheduling?.driver.email}
-            </div>
+            <div className="truncate">{scheduling?.driver.email}</div>
           </div>
         </div>
       </div>
@@ -187,7 +179,7 @@ const SchedulingDetailDialog = ({
         <div className="p-4 bg-white border">
           <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
             <li className="flex justify-between">
-              <span>{scheduling?.observation || '-'}</span>
+              <span>{scheduling?.observation || "-"}</span>
             </li>
           </ul>
         </div>
@@ -237,7 +229,7 @@ const SchedulingDetailDialog = ({
         </div>
       </div>
 
-      <div className="warning-row">
+      {/* <div className="warning-row">
         <h5 className="text-color-status-resting">Atenção!</h5>
         <p className="text-color-warning text-size-18 font-semibold">
           Os itens de cobertura do seu plano de contrato de manutenção estão
@@ -249,7 +241,7 @@ const SchedulingDetailDialog = ({
             Estou ciente sobre as regras da garantia
           </Checkbox>
         </p>
-      </div>
+      </div> */}
     </div>
   );
 
@@ -262,11 +254,15 @@ const SchedulingDetailDialog = ({
       >
         Fechar
       </button>
-      
+
       <button
         type="button"
         className="btn btn-secondary width-250"
-        onClick={() => navigate(`/dealership/maintenance-monitoring/monitoring?scheduling-id=${scheduling?.id}`)}
+        onClick={() =>
+          navigate(
+            `/dealership/maintenance-monitoring/monitoring?scheduling-id=${scheduling?.id}`
+          )
+        }
       >
         Acompanhar manutenção
       </button>

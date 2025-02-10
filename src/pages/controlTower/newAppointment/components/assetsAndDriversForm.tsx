@@ -13,7 +13,10 @@ import {
   CheckupService,
 } from "../../../../models/controlTower/checkup";
 
-import { fetchCheckup, fetchCheckupByMetric } from "../../../../api/controlTower/fetchCheckup";
+import {
+  fetchCheckup,
+  fetchCheckupByMetric,
+} from "../../../../api/controlTower/fetchCheckup";
 import { fetchMaintenance } from "../../../../api/controlTower/fetchMaintenance";
 
 import { formatPhoneNumber } from "../../../../utils/phoneUtils";
@@ -41,8 +44,7 @@ const AssetsAndDriversForm = ({
   assets,
   form,
   setForm,
-}:
-  IAssetsAndDriversProps) => {
+}: IAssetsAndDriversProps) => {
   const [loading, setLoading] = useState(false);
   const [assetId, setAssetId] = useState("");
 
@@ -67,7 +69,7 @@ const AssetsAndDriversForm = ({
 
   const chooseAsset = async (assetId: string) => {
     setLoading(true);
-    const [assetsFetched,] = await fetchMaintenance({ ids: [assetId] });
+    const [assetsFetched] = await fetchMaintenance({ ids: [assetId] });
     if (!assetsFetched.length) return;
     if (form) form.asset = assetsFetched[0];
     chooseCheckup(assetsFetched[0]);
@@ -84,15 +86,12 @@ const AssetsAndDriversForm = ({
   };
 
   const chooseCheckupByMetric = async (odometer: number, hourmeter: number) => {
-    const checkup = await fetchCheckupByMetric(
-      odometer,
-      hourmeter
-    );
+    const checkup = await fetchCheckupByMetric(odometer, hourmeter);
     setForm({
       ...form,
       checkup,
     });
-  }
+  };
 
   const formIsValid = (): boolean => {
     return !!(
@@ -143,44 +142,50 @@ const AssetsAndDriversForm = ({
         <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
           <h6 className="text-bold text-size-16">Informações do veículo</h6>
 
-          {!assetId && <div className="flex justify-between w-full gap-6 mt-5">
-            <div className="form-group form-group-lg w-full">
-              <label htmlFor="placa">
-                Buscar veículo<span className="asterisk-color">*</span>
-              </label>
-              <input
-                type="text"
-                className="form-control"
-                placeholder="Buscar veículo pelo nome..."
-                onChange={(e) => {
-                  if(!e) setFilteredAssets([]);
-                  else {
-                    const filteredAssets = assets.filter((asset) =>
-                      asset.name.toLowerCase().includes(e.target.value.toLowerCase())
-                    ).slice(0,20);
-                    setFilteredAssets(filteredAssets);
-                  }
-                }}
-              />
-              {filteredAssets.length > 0 && (
-                <div className="absolute bg-white rounded shadow p-2 mt-2 z-10 w-[98%] max-h-80 overflow-y-auto">
-                  {filteredAssets.map((asset) => (
-                    <div
-                      key={asset.id}
-                      className="p-2 mb-2 cursor-pointer"
-                      onClick={async () => {
-                        await chooseAsset(asset.id);
-                        setAssetId(asset.id);
-                        setFilteredAssets([])
-                      }}
-                    >
-                      {asset.name} (chassi: {asset.chassis})
-                    </div>
-                  ))}
-                </div>
-              )}
+          {!assetId && (
+            <div className="flex justify-between w-full gap-6 mt-5">
+              <div className="form-group form-group-lg w-full">
+                <label htmlFor="placa">
+                  Buscar veículo<span className="asterisk-color">*</span>
+                </label>
+                <input
+                  type="text"
+                  className="form-control"
+                  placeholder="Buscar veículo pelo nome..."
+                  onChange={(e) => {
+                    if (!e) setFilteredAssets([]);
+                    else {
+                      const filteredAssets = assets
+                        .filter((asset) =>
+                          asset.name
+                            .toLowerCase()
+                            .includes(e.target.value.toLowerCase())
+                        )
+                        .slice(0, 20);
+                      setFilteredAssets(filteredAssets);
+                    }
+                  }}
+                />
+                {filteredAssets.length > 0 && (
+                  <div className="absolute bg-white rounded shadow p-2 mt-2 z-10 w-[98%] max-h-80 overflow-y-auto">
+                    {filteredAssets.map((asset) => (
+                      <div
+                        key={asset.id}
+                        className="p-2 mb-2 cursor-pointer"
+                        onClick={async () => {
+                          await chooseAsset(asset.id);
+                          setAssetId(asset.id);
+                          setFilteredAssets([]);
+                        }}
+                      >
+                        {asset.name} (chassi: {asset.chassis})
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
-          </div>}
+          )}
 
           {form?.asset && assetId && (
             <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
@@ -211,7 +216,7 @@ const AssetsAndDriversForm = ({
           )}
 
           <div className="flex justify-between w-full gap-6 mt-5">
-            <div className="form-group form-group-lg w-1/3">
+            <div className="form-group form-group-lg w-1/2">
               <label htmlFor="placa">Placa do veículo</label>
               <input
                 id="placa"
@@ -222,7 +227,7 @@ const AssetsAndDriversForm = ({
               />
             </div>
 
-            <div className="form-group form-group-lg w-1/3">
+            <div className="form-group form-group-lg w-1/2">
               <label htmlFor="model">Modelo do veículo</label>
               <div className="input-group">
                 <input
@@ -235,7 +240,7 @@ const AssetsAndDriversForm = ({
               </div>
             </div>
 
-            <div className="form-group form-group-lg w-1/3">
+            {/* <div className="form-group form-group-lg w-1/3">
               <label htmlFor="year">Ano do veículo</label>
               <div className="input-group">
                 <input
@@ -246,7 +251,7 @@ const AssetsAndDriversForm = ({
                   disabled
                 />
               </div>
-            </div>
+            </div> */}
           </div>
 
           <div className="flex justify-between w-full gap-6">
@@ -262,15 +267,20 @@ const AssetsAndDriversForm = ({
                   onChange={(e) => {
                     setForm({
                       ...form,
-                      asset: form?.asset ? {
-                        ...form.asset,
-                        odometer: Number(e.target.value),
-                      } : undefined,
+                      asset: form?.asset
+                        ? {
+                            ...form.asset,
+                            odometer: Number(e.target.value),
+                          }
+                        : undefined,
                     });
                   }}
                   onBlur={async (e) => {
                     setLoading(true);
-                    await chooseCheckupByMetric(Number(e.target.value), form?.asset?.hourmeter ?? 0);
+                    await chooseCheckupByMetric(
+                      Number(e.target.value),
+                      form?.asset?.hourmeter ?? 0
+                    );
                     setLoading(false);
                   }}
                 />
@@ -289,15 +299,20 @@ const AssetsAndDriversForm = ({
                   onChange={(e) => {
                     setForm({
                       ...form,
-                      asset: form?.asset ? {
-                        ...form.asset,
-                        hourmeter: Number(e.target.value),
-                      } : undefined,
+                      asset: form?.asset
+                        ? {
+                            ...form.asset,
+                            hourmeter: Number(e.target.value),
+                          }
+                        : undefined,
                     });
                   }}
                   onBlur={async (e) => {
                     setLoading(true);
-                    await chooseCheckupByMetric(form?.asset?.odometer ?? 0, Number(e.target.value));
+                    await chooseCheckupByMetric(
+                      form?.asset?.odometer ?? 0,
+                      Number(e.target.value)
+                    );
                     setLoading(false);
                   }}
                 />
@@ -318,10 +333,12 @@ const AssetsAndDriversForm = ({
                   onChange={(e) => {
                     setForm({
                       ...form,
-                      driver: form?.driver ? {
-                        ...form.driver,
-                        name: e.target.value,
-                      } : undefined,
+                      driver: form?.driver
+                        ? {
+                            ...form.driver,
+                            name: e.target.value,
+                          }
+                        : undefined,
                     });
                   }}
                 />
@@ -340,10 +357,12 @@ const AssetsAndDriversForm = ({
                     onChange={(e) => {
                       setForm({
                         ...form,
-                        driver: form?.driver ? {
-                          ...form.driver,
-                          license: e.target.value,
-                        } : undefined,
+                        driver: form?.driver
+                          ? {
+                              ...form.driver,
+                              license: e.target.value,
+                            }
+                          : undefined,
                       });
                     }}
                   />
@@ -367,10 +386,12 @@ const AssetsAndDriversForm = ({
                     onChange={(e) => {
                       setForm({
                         ...form,
-                        driver: form?.driver ? {
-                          ...form.driver,
-                          email: e.target.value,
-                        } : undefined,
+                        driver: form?.driver
+                          ? {
+                              ...form.driver,
+                              email: e.target.value,
+                            }
+                          : undefined,
                       });
                     }}
                     disabled={form?.scheduleByDriver}
@@ -379,9 +400,7 @@ const AssetsAndDriversForm = ({
               </div>
 
               <div className="form-group form-group-lg w-1/2">
-                <label htmlFor="telefoneMotorista">
-                  Telefone do motorista
-                </label>
+                <label htmlFor="telefoneMotorista">Telefone do motorista</label>
                 <div className="input-group">
                   <span className="input-group-addon">
                     <span className="rioglyph rioglyph-earphone text-color-black"></span>
@@ -393,13 +412,17 @@ const AssetsAndDriversForm = ({
                     placeholder="Telefone do motorista"
                     value={form?.driver?.phone}
                     onChange={(e) => {
-                      const formattedPhoneNumber = formatPhoneNumber(e.target.value);
+                      const formattedPhoneNumber = formatPhoneNumber(
+                        e.target.value
+                      );
                       setForm({
                         ...form,
-                        driver: form?.driver ? {
-                          ...form.driver,
-                          phone: formattedPhoneNumber,
-                        } : undefined,
+                        driver: form?.driver
+                          ? {
+                              ...form.driver,
+                              phone: formattedPhoneNumber,
+                            }
+                          : undefined,
                       });
                     }}
                     disabled={form?.scheduleByDriver}
@@ -434,8 +457,8 @@ const AssetsAndDriversForm = ({
                           option.id
                         )
                           ? form?.schedulingTypes.filter(
-                            (type) => type !== option.id
-                          )
+                              (type) => type !== option.id
+                            )
                           : [...(form?.schedulingTypes ?? []), option.id],
                       });
                     }}
