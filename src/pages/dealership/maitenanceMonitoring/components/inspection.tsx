@@ -8,10 +8,12 @@ import {
   downloadTicketImage,
   fetchTicketImages,
   ITicketFile,
+  removeTicketImage,
   uploadTicketImage,
 } from "../../../../api/ticket";
 import { Scheduling } from "../../../../models/dealership/schedule";
 import ErrorDialog from "../../../../components/ErrorDialog";
+import ConfirmDialog from "../../../../components/ConfirmDialog";
 import Tooltip from "@rio-cloud/rio-uikit/Tooltip";
 import OverlayTrigger from "@rio-cloud/rio-uikit/OverlayTrigger";
 
@@ -247,7 +249,12 @@ const Inspection = ({
                 {dropArea}
               </FilePicker>
             )}
-          <FilePreview file={file} ticketId={ticketId} />
+          <FilePreview
+            file={file}
+            ticketId={ticketId}
+            removeFile={() => setFile(undefined)}
+            disabled={!inspection?.checkIn || !!inspection?.checkOut}
+          />
         </div>
 
         <ErrorDialog
@@ -280,14 +287,9 @@ const dropArea = ({ isDragActive }: { isDragActive: boolean }) => (
   >
     <span className="rioglyph rioglyph-files text-size-200pct opacity-50 margin-top-20" />
     <div className="margin-top-10">
-      {isDragActive ? (
-        "Jogue os arquivos aqui ..."
-      ) : (
-        <p>
-          Arraste arquivos de imagem para cá ou clique para selecionar no
-          computador
-        </p>
-      )}
+      {isDragActive
+        ? "Jogue os arquivos aqui ..."
+        : "Arraste arquivos de imagem para cá ou clique para selecionar no computador"}
     </div>
   </div>
 );
@@ -295,46 +297,87 @@ const dropArea = ({ isDragActive }: { isDragActive: boolean }) => (
 const FilePreview = ({
   file,
   ticketId,
+  removeFile,
+  disabled,
 }: {
   file: ITicketFile | undefined;
   ticketId: string | undefined;
-}) => (
-  <div
-    className="panel panel-default margin-top-20 cursor-pointer"
-    onClick={async () => {
-      if (ticketId && file) {
-        const response = await downloadTicketImage({
-          ticketId: ticketId,
-          step: "INSPECTION",
-          filename: file.name,
-        });
-        const url = window.URL.createObjectURL(new Blob([response.data]));
-        const link = document.createElement("a");
-        link.href = url;
-        link.setAttribute("download", file.name);
-        document.body.appendChild(link);
-        link.click();
-        link.parentNode?.removeChild(link);
-      }
-    }}
-  >
-    <div className="panel-body">
-      {file && (
-        <>
-          <div>
-            <b>{`${file?.name}`}</b>
-          </div>
-          <div>tipo: {`${file?.contentType}`}</div>
-          <div>tamanho: {`${file?.contentSize}`}</div>
-          <div>data da última modificação: {`${file?.updatedAt}`}</div>
-          <div>caminho: {`${file?.name}`}</div>
-        </>
-      )}
-      {!file && (
-        <div className="text-color-dark text-italic">Nenhum arquivo</div>
-      )}
-    </div>
-  </div>
-);
+  removeFile: () => void;
+  disabled: boolean;
+}) => {
+  const [deleteFileDialog, setDeleteFileDialog] = useState<boolean>(false);
+
+  return (
+    <>
+      <div
+        className="panel panel-default margin-top-20 cursor-pointer"
+        onClick={async () => {
+          if (ticketId && file) {
+            const response = await downloadTicketImage({
+              ticketId: ticketId,
+              step: "INSPECTION",
+              filename: file.name,
+            });
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement("a");
+            link.href = url;
+            link.setAttribute("download", file.name);
+            document.body.appendChild(link);
+            link.click();
+            link.parentNode?.removeChild(link);
+          }
+        }}
+      >
+        <div className="panel-body">
+          {file && (
+            <div className="flex justify-between">
+              <div>
+                <div>
+                  <b>{`${file?.name}`}</b>
+                </div>
+                <div>tipo: {`${file?.contentType}`}</div>
+                <div>tamanho: {`${file?.contentSize}`}</div>
+                <div>data da última modificação: {`${file?.updatedAt}`}</div>
+                <div>caminho: {`${file?.name}`}</div>
+              </div>
+              {!disabled && (
+                <div
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setDeleteFileDialog(true);
+                  }}
+                >
+                  <span className="rioglyph rioglyph-remove" />
+                </div>
+              )}
+            </div>
+          )}
+          {!file && (
+            <div className="text-color-dark text-italic">Nenhum arquivo</div>
+          )}
+        </div>
+      </div>
+      <ConfirmDialog
+        show={deleteFileDialog}
+        title="Remover arquivo"
+        body="Deseja realmente remover o arquivo?"
+        onClose={() => setDeleteFileDialog(false)}
+        onConfirm={async () => {
+          if (ticketId && file) {
+            const response = await removeTicketImage({
+              ticketId: ticketId,
+              step: "INSPECTION",
+              filename: file.name,
+            });
+            if (response) {
+              removeFile();
+              setDeleteFileDialog(false);
+            }
+          }
+        }}
+      />
+    </>
+  );
+};
 
 export default Inspection;

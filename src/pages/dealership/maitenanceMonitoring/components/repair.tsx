@@ -310,14 +310,9 @@ const dropArea = ({ isDragActive }: { isDragActive: boolean }) => (
   >
     <span className="rioglyph rioglyph-files text-size-200pct opacity-50 margin-top-20" />
     <div className="margin-top-10">
-      {isDragActive ? (
-        "Jogue os arquivos aqui ..."
-      ) : (
-        <p>
-          Arraste arquivos de imagem para cá ou clique para selecionar no
-          computador
-        </p>
-      )}
+      {isDragActive
+        ? "Jogue os arquivos aqui ..."
+        : "Arraste arquivos de imagem para cá ou clique para selecionar no computador"}
     </div>
   </div>
 );
