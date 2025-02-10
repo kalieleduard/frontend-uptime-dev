@@ -234,7 +234,7 @@ const dropArea = ({ isDragActive }: { isDragActive: boolean }) => (
       ) : (
         <p>
           Arraste arquivos de imagem para cá ou clique para selecionar no
-          computador <span>Arquivos permitidos: .jpg, .jpeg e .png</span>
+          computador
         </p>
       )}
     </div>

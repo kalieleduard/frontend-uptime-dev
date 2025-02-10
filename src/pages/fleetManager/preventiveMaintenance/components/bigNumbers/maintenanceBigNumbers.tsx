@@ -3,10 +3,11 @@ import StatsWidget from "@rio-cloud/rio-uikit/StatsWidget";
 import StatsWidgetNumber from "@rio-cloud/rio-uikit/StatsWidgetNumber";
 import StatsWidgetSpacer from "@rio-cloud/rio-uikit/StatsWidgetSpacer";
 import { fetchAvailableToSchedule, fetchInProgress, fetchPastDueMaintenance } from "../../../../../api/fleetManager/fetchBigNumbers";
+import { AssetSummary } from "../../../../../models/fleetManager/asset";
 
 const MaintenanceBigNumbers = (
     { initialAssetIds, assetIds, setAssetIds, filter, setFilter }: 
-    { initialAssetIds: string[], assetIds: string[], setAssetIds: (e: string[]) => void, filter: string, setFilter: (e: string) => void }
+    { initialAssetIds: AssetSummary[], assetIds: string[], setAssetIds: (e: string[]) => void, filter: string, setFilter: (e: string) => void }
 ) => {
 
     const [toSchedule, setToSchedule] = useState<number>(0);
@@ -32,7 +33,7 @@ const MaintenanceBigNumbers = (
             setScheduledLoading(true);
             setUnderMaintenanceLoading(true);
             
-            const fetchToSchedulePromise = fetchAvailableToSchedule(assetIds);
+            const fetchToSchedulePromise = fetchAvailableToSchedule(assetIds, initialAssetIds);
             const fetchUndeMaintenancePromise = fetchInProgress(assetIds);
             const fetchOverduePromise = fetchPastDueMaintenance(assetIds);
 
@@ -79,7 +80,7 @@ const MaintenanceBigNumbers = (
                     onClick={() => {
                         if(filter !== 'toSchedule' && filter !== '') return;
                         if(filter !== 'toSchedule') [setFilter('toSchedule'), setAssetIds(toScheduleAssetIds)];
-                        else setAssetIds(initialAssetIds), setFilter('');
+                        else setAssetIds(initialAssetIds.map(el => el.id)), setFilter('');
                     }}
                 />
                 <StatsWidgetSpacer />
@@ -96,7 +97,7 @@ const MaintenanceBigNumbers = (
                     onClick={() => {
                         if(filter !== 'overdue' && filter !== '') return;
                         if(filter !== 'overdue') [setFilter('overdue'), setAssetIds(overdueAssetIds)]
-                        else setAssetIds(initialAssetIds), setFilter('');
+                        else setAssetIds(initialAssetIds.map(el => el.id)), setFilter('');
                     }}
                 />
             </StatsWidget.Body>
@@ -131,7 +132,7 @@ const MaintenanceBigNumbers = (
                     onClick={() => {
                         if(filter !== 'underMaintenance' && filter !== '') return;
                         if(filter !== 'underMaintenance') [setFilter('underMaintenance'), setAssetIds(underMaintenanceAssetIds)]
-                        else setAssetIds(initialAssetIds), setFilter('');
+                        else setAssetIds(initialAssetIds.map(el => el.id)), setFilter('');
                     }}
                 />
             </StatsWidget.Body>

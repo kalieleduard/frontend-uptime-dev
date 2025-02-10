@@ -4,9 +4,10 @@ import StatsWidgets from "@rio-cloud/rio-uikit/StatsWidgets";
 import MaintenanceBigNumbers from "./maintenanceBigNumbers";
 import RioPlanBigNumbers from "./rioPlanBigNumbers";
 import VolksTotalPlanBigNumbers from "./volksTotalPlanBigNumbers";
+import { fetchAssets } from "../../../../../api/fleetManager/fetchAssets";
+import { AssetSummary } from "../../../../../models/fleetManager/asset";
 
 import "./styles.scss";
-import { fetchAssets } from "../../../../../api/fleetManager/fetchAssets";
 
 interface IBigNumbersProps {
   assetIds: string[];
@@ -15,12 +16,12 @@ interface IBigNumbersProps {
 
 const BigNumbers = ({ assetIds, setAssetIds }: IBigNumbersProps) => {
   const [filter, setFilter] = useState<string>("");
-  const [initialAssetIds, setInitialAssetIds] = useState<string[]>([]);
+  const [initialAssetIds, setInitialAssetIds] = useState<AssetSummary[]>([]);
 
   useEffect(() => {
     const fetchData = async () => {
       const initialAssetIds = await fetchAssets();
-      setInitialAssetIds(initialAssetIds.map(asset => asset.id));
+      setInitialAssetIds(initialAssetIds);
     }
 
     fetchData();

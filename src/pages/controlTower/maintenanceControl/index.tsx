@@ -18,7 +18,6 @@ const MaintenanceControlContent = (props: any) => {
     const [loadMoreLoading, setLoadMoreLoading] = useState<boolean>(false);
 
     const [assets, setAssets] = useState<Asset[]>([]);
-    const [filteredAssets, setFilteredAssets] = useState<Asset[]>([]);
     const [schedulings, setSchedulings] = useState<MainSchedule[]>([]);
 
     const [page, setPage] = useState<number>(0);
@@ -33,7 +32,6 @@ const MaintenanceControlContent = (props: any) => {
                 limit: 500,
             });
             setAssets(assets);
-            setFilteredAssets(assets);
             setAssetIdsPaged(pagedIds);
             setLoading(false);
 
@@ -51,7 +49,6 @@ const MaintenanceControlContent = (props: any) => {
             fetchData(pagedIds);
         } else {
             setAssets([]);
-            setFilteredAssets([]);
             setPage(0);
             setAssetIdsPaged([]);
         }
@@ -68,7 +65,6 @@ const MaintenanceControlContent = (props: any) => {
         });
         setPage(page + 1);
         setAssets([...assets, ...assetsFetched]);
-        setFilteredAssets([...assets, ...assetsFetched]);
         setLoadMoreLoading(false);
 
         // Get schedulings
@@ -87,7 +83,7 @@ const MaintenanceControlContent = (props: any) => {
                     loading ?
                         <SkeletonTable /> :
                         <>
-                            <MaintenanceTable assets={filteredAssets} schedulings={schedulings} />
+                            <MaintenanceTable assets={assets} schedulings={schedulings} />
                             {
                                 (assets.length > 0) && (loadMoreLoading ?
                                     <SkeletonTable onlyRows /> :

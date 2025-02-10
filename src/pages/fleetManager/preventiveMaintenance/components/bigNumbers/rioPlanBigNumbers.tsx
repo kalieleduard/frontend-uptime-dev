@@ -3,10 +3,11 @@ import StatsWidget from "@rio-cloud/rio-uikit/StatsWidget";
 import StatsWidgetNumber from "@rio-cloud/rio-uikit/StatsWidgetNumber";
 import StatsWidgetSpacer from "@rio-cloud/rio-uikit/StatsWidgetSpacer";
 import { fetchRioAssets } from "../../../../../api/fleetManager/fetchBigNumbers";
+import { AssetSummary } from "../../../../../models/fleetManager/asset";
 
 const RioPlanBigNumbers = (
     { initialAssetIds, assetIds, setAssetIds, filter, setFilter }: 
-    { initialAssetIds: string[], assetIds: string[], setAssetIds: (e: string[]) => void, filter: string, setFilter: (e: string) => void }
+    { initialAssetIds: AssetSummary[], assetIds: string[], setAssetIds: (e: string[]) => void, filter: string, setFilter: (e: string) => void }
 ) => {
 
     const [withRioPlan, setWithRioPlan] = useState<number>(0);
@@ -55,7 +56,7 @@ const RioPlanBigNumbers = (
                     onClick={() => {
                         if(filter !== 'withRioPlan' && filter !== '') return;
                         if(filter !== 'withRioPlan') [setFilter('withRioPlan'), setAssetIds(withRioPlanAssetIds)];
-                        else setAssetIds(initialAssetIds), setFilter('');
+                        else setAssetIds(initialAssetIds.map(el => el.id)), setFilter('');
                     }}
                 />
                 <StatsWidgetSpacer />
@@ -72,7 +73,7 @@ const RioPlanBigNumbers = (
                     onClick={() => {
                         if(filter !== 'withoutRioPlan' && filter !== '') return;
                         if(filter !== 'withoutRioPlan') [setFilter('withoutRioPlan'), setAssetIds(withoutRioPlanAssetIds)];
-                        else setAssetIds(initialAssetIds), setFilter('');
+                        else setAssetIds(initialAssetIds.map(el => el.id)), setFilter('');
                     }}
                 />
             </StatsWidget.Body>
