@@ -33,7 +33,13 @@ type ColumnLabel = { [key: string]: string };
 type ColumnDetails = { [key: string]: number };
 type ColumnDetailsMap = { [key: string]: ColumnDetails };
 
-const defaultColumnOrder = ["agendamento", "veiculo", "chassi", "odometro", "horimetro"];
+const defaultColumnOrder = [
+  "agendamento",
+  "veiculo",
+  "chassi",
+  "odometro",
+  "horimetro",
+];
 const defaultColumnLabels: ColumnLabel = {
   agendamento: "Agendamento",
   veiculo: "Veículo",
@@ -49,28 +55,39 @@ const defaultColumnsDetails: ColumnDetailsMap = {
   horimetro: { width: 0, defaultWidth: 0, maxWidth: 350 },
 };
 
-const secondTableColumnOrder = ["acoes", "revisoes", "score", "grupoManutencao", "statusGarantia", /*"rio",*/ "status", "volksTotal", "ultimaRevisao", "proximaRevisao"];
+const secondTableColumnOrder = [
+  "acoes",
+  "revisoes",
+  // "score",
+  // "grupoManutencao",
+  // "statusGarantia",
+  /*"rio",*/
+  "status",
+  // "volksTotal",
+  "ultimaRevisao",
+  "proximaRevisao",
+];
 const secondTableColumnLabels: ColumnLabel = {
   acoes: "Campanhas de Campo",
   revisoes: "Revisões Periódicas",
-  score: "Vehicle score",
-  grupoManutencao: "Grupo Manutencao",
-  statusGarantia: "Status Garantia",
+  // score: "Vehicle score",
+  // grupoManutencao: "Grupo Manutencao",
+  // statusGarantia: "Status Garantia",
   rio: "RIO",
   status: "Status",
-  volksTotal: "Volks Total",
+  // volksTotal: "Volks Total",
   ultimaRevisao: "Última Revisão",
   proximaRevisao: "Próxima Revisão",
 };
 const secondTableColumnsDetails: ColumnDetailsMap = {
   acoes: { width: 150, defaultWidth: 150, maxWidth: 150 },
   revisoes: { width: 120, defaultWidth: 120, maxWidth: 150 },
-  score: { width: 100, defaultWidth: 100, maxWidth: 150 },
-  grupoManutencao: { width: 130, defaultWidth: 130, maxWidth: 150 },
-  statusGarantia: { width: 100, defaultWidth: 100, maxWidth: 100 },
+  // score: { width: 100, defaultWidth: 100, maxWidth: 150 },
+  // grupoManutencao: { width: 130, defaultWidth: 130, maxWidth: 150 },
+  // statusGarantia: { width: 100, defaultWidth: 100, maxWidth: 100 },
   rio: { width: 200, defaultWidth: 200, maxWidth: 200 },
   status: { width: 80, defaultWidth: 80, maxWidth: 100 },
-  volksTotal: { width: 100, defaultWidth: 100, maxWidth: 120 },
+  // volksTotal: { width: 100, defaultWidth: 100, maxWidth: 120 },
   ultimaRevisao: { width: 140, defaultWidth: 140, maxWidth: 160 },
   proximaRevisao: { width: 140, defaultWidth: 140, maxWidth: 160 },
 };
@@ -88,7 +105,9 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
   const [columnOrder, setColumnOrder] = useState<string[]>(defaultColumnOrder);
   const [hiddenColumns, setHiddenColumns] = useState<string[]>([]);
   const [columnsDetails, setColumnsDetails] = useState(defaultColumnsDetails);
-  const [secondTableColumns, setSecondTableColumns] = useState(secondTableColumnsDetails);
+  const [secondTableColumns, setSecondTableColumns] = useState(
+    secondTableColumnsDetails
+  );
   const [isSidebarVisible, setSidebarVisible] = useState(false);
   const [sidebarContent, setSidebarContent] = useState<string | null>(null);
   const [showManualModal, setShowManualModal] = useState(false);
@@ -253,7 +272,7 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
     setColumnsDetails(updatedColumnsDetails);
   };
 
-  const handleSortChange = (event: React.MouseEvent<HTMLElement>) => { };
+  const handleSortChange = (event: React.MouseEvent<HTMLElement>) => {};
 
   const renderTableHead = (
     column: string,
@@ -283,9 +302,9 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
   const renderTableCaption = (column: string, columnDetails: ColumnDetails) => {
     const style = columnDetails?.width
       ? {
-        minWidth: columnDetails.width,
-        width: columnDetails.width,
-      }
+          minWidth: columnDetails.width,
+          width: columnDetails.width,
+        }
       : {};
 
     return <col key={column} style={style} />;
@@ -414,9 +433,18 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
           </div>
           <div className="table-toolbar-group-right">
             <div className="table-toolbar-column table-toolbar-column-spacer">
-              <button type="button" className="btn bg-highlight-darker padding-7" onClick={() => navigate(`/control-tower/new-appointment`)}>
-                <span className="text-capitalize padding-right-5">Criar agendamento</span>
-                <span className="rioglyph rioglyph-plus-sign" aria-hidden="true" />
+              <button
+                type="button"
+                className="btn bg-highlight-darker padding-7"
+                onClick={() => navigate(`/control-tower/new-appointment`)}
+              >
+                <span className="text-capitalize padding-right-5">
+                  Criar agendamento
+                </span>
+                <span
+                  className="rioglyph rioglyph-plus-sign"
+                  aria-hidden="true"
+                />
               </button>
             </div>
           </div>
@@ -619,19 +647,19 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
                             );
                           }
 
-                          if (col === "score") {
-                            return (
-                              <div className="text-center">{asset.score}</div>
-                            );
-                          }
+                          // if (col === "score") {
+                          //   return (
+                          //     <div className="text-center">{asset.score}</div>
+                          //   );
+                          // }
 
-                          if (col === "grupoManutencao") {
-                            return (
-                              <div className="text-center">
-                                {asset.groupName}
-                              </div>
-                            );
-                          }
+                          // if (col === "grupoManutencao") {
+                          //   return (
+                          //     <div className="text-center">
+                          //       {asset.groupName}
+                          //     </div>
+                          //   );
+                          // }
 
                           if (col === "status") {
                             return (
@@ -641,8 +669,8 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
                                     asset.status === "Online"
                                       ? "rioglyph rioglyph-wifi text-color-status-available padding-right-5"
                                       : asset.status === "Offline"
-                                        ? "rioglyph rioglyph-wifi-off padding-right-5"
-                                        : undefined
+                                      ? "rioglyph rioglyph-wifi-off padding-right-5"
+                                      : undefined
                                   }
                                 ></span>
                                 {asset.status}
@@ -677,43 +705,43 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
                             );
                           }
 
-                          if (col === "statusGarantia") {
-                            return (
-                              <div className="status-garantia display-grid place-items-center">
-                                <span
-                                  className={
-                                    asset.warrantyStatus === "Em Garantia"
-                                      ? "text-color-garantia"
-                                      : "text-color-expirada"
-                                  }
-                                >
-                                  {asset.warrantyStatus}
-                                </span>
-                              </div>
-                            );
-                          }
+                          // if (col === "statusGarantia") {
+                          //   return (
+                          //     <div className="status-garantia display-grid place-items-center">
+                          //       <span
+                          //         className={
+                          //           asset.warrantyStatus === "Em Garantia"
+                          //             ? "text-color-garantia"
+                          //             : "text-color-expirada"
+                          //         }
+                          //       >
+                          //         {asset.warrantyStatus}
+                          //       </span>
+                          //     </div>
+                          //   );
+                          // }
 
-                          if (col === "volksTotal") {
-                            return (
-                              <div className="volks-total text-center">
-                                {asset.volksTotalPlan !== "" ? (
-                                  asset.volksTotalPlan
-                                ) : (
-                                  <a
-                                    type="button"
-                                    className="btn btn-primary"
-                                    target="_blank"
-                                    href="https://latam-marketplace.rio.cloud/customerCenter/services"
-                                  >
-                                    <span
-                                      className="rioglyph rioglyph-shopping-cart"
-                                      aria-hidden="true"
-                                    ></span>
-                                  </a>
-                                )}
-                              </div>
-                            );
-                          }
+                          // if (col === "volksTotal") {
+                          //   return (
+                          //     <div className="volks-total text-center">
+                          //       {asset.volksTotalPlan !== "" ? (
+                          //         asset.volksTotalPlan
+                          //       ) : (
+                          //         <a
+                          //           type="button"
+                          //           className="btn btn-primary"
+                          //           target="_blank"
+                          //           href="https://latam-marketplace.rio.cloud/customerCenter/services"
+                          //         >
+                          //           <span
+                          //             className="rioglyph rioglyph-shopping-cart"
+                          //             aria-hidden="true"
+                          //           ></span>
+                          //         </a>
+                          //       )}
+                          //     </div>
+                          //   );
+                          // }
 
                           if (col === "ultimaRevisao") {
                             return (
@@ -728,7 +756,7 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
                                       <span
                                         className={
                                           asset.lastCheckup.status ===
-                                            "Realizada"
+                                          "Realizada"
                                             ? "rioglyph-ok-circle text-color-status-available"
                                             : ""
                                         }
@@ -755,8 +783,13 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
                                   className="display-flex flex-column"
                                   key={assetIndex}
                                 >
-                                  
-                                  <NextScheduling schedulings={schedulings} asset={asset} handleShowScheduleModal={handleShowScheduleModal} />
+                                  <NextScheduling
+                                    schedulings={schedulings}
+                                    asset={asset}
+                                    handleShowScheduleModal={
+                                      handleShowScheduleModal
+                                    }
+                                  />
                                 </div>
                               </div>
                             );
