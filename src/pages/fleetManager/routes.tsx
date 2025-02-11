@@ -19,7 +19,7 @@ const FleetManagerRoutes = () => (
     />
     <Route
       path="/my-appointments"
-      element={<MyAppointments scheduling={undefined} />}
+      element={<MyAppointments />}
     />
     <Route path="/new-appointment" element={<NewAppointments />} />
   </Routes>

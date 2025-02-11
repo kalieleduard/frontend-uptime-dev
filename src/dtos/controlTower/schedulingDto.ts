@@ -5,11 +5,12 @@ import { dealershipDto } from "./dealershipDto";
 import { driverDto } from "./driverDto";
 
 export const SchedulingDto = (data: any): Scheduling => {
+    console.log(data);
     return {
         id: data.id,
         type: SchedulingType.PREVENTIVA, //data.checkup.checkupType.name,
-        description: `${data.checkup.desc ?? ''}  (${data.checkup?.range?.end} km)`,
-        shortDescription: data.checkup.desc ?? '',
+        description: `${data.checkup?.desc ?? ''}  (${data.checkup?.range?.end} km)`,
+        shortDescription: data.checkup?.desc ?? '',
         asset: assetDto({
             ...data.vehicleSchedule.vehicle, 
             plans: data.vehicleSchedule.plans, 
@@ -23,7 +24,7 @@ export const SchedulingDto = (data: any): Scheduling => {
         consultant: `${data.consultant?.firstName ?? ''} ${data.consultant?.lastName ?? ''}`,
         dealership: dealershipDto(data.vehicleSchedule.dealership),
         scheduleTime: new Date(data.schedule.scheduledDate),
-        services: data.checkup.checkupType.services
+        services: data.checkup?.checkupType?.services
             .map((service:any) => ({title: service.name, items: service.items})),
         otherServices: data.vehicleSchedule.otherServices?.services?.map((service:any) => service.name),
         totalPrice: data.vehicleSchedule.otherServices.total,

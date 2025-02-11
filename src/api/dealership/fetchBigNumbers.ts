@@ -1,26 +1,33 @@
 import ApiService from "../../services/api";
 import { AssetSummary } from "../../models/dealership/asset";
 
-export const fetchAttentionScores = async (assetIds: string[]): Promise<number[]> => {
+export const fetchAttentionScores = async (assetIds: string[]): Promise<[number, string[]][]> => {
     const apiService = new ApiService();
     
     try {
-        let totalScores = [0, 0];
+        let totalScores: [number, string[]][] = [[0, []], [0, []]];
 
         const chunkSize = 5000;
         for (let i = 0; i < assetIds.length; i += chunkSize) {
             const chunk = assetIds.slice(i, i + chunkSize);
-            const response = await apiService.post<any>(`/big-numbers/vehicle/notice`, { assetIds: chunk });
-            if (response.status === 200) {
-                totalScores[0] += response.data.scores?.find((score: any) => score.id === 'CRITICAL_ERRORS')?.score ?? 0;
-                totalScores[1] += response.data.scores?.find((score: any) => score.id === 'ATTENTION_ERRORS')?.score ?? 0;
+            const date = new Date().toISOString();
+            const [attentionResponse, criticalResponse] = await Promise.all([
+                apiService.post<any>(`/big-numbers/vehicle/status`, { assetIds: chunk, filterType: 'ATTENTION_ERRORS', "page": 0, "pageSize": chunkSize, startAt: date, endAt: date }),
+                apiService.post<any>(`/big-numbers/vehicle/status`, { assetIds: chunk, filterType: 'CRITICAL_ERRORS', "page": 0, "pageSize": chunkSize, startAt: date, endAt: date }),
+            ]);
+            if (attentionResponse.status === 200 && criticalResponse.status === 200) {
+                totalScores[0][0] += attentionResponse.data.total ?? 0;
+                totalScores[0][1] = [...totalScores[0][1], ...attentionResponse.data.data.map((el: any) => el.vehicleId)];
+                
+                totalScores[1][0] += criticalResponse.data.total ?? 0;
+                totalScores[1][1] = [...totalScores[1][1], ...criticalResponse.data.data.map((el: any) => el.vehicleId)];
             }
         }
 
         return totalScores;
     } catch (error) {
         console.error(error);
-        return [0, 0];
+        return [[0, []], [0, []]];
     }
 }
 

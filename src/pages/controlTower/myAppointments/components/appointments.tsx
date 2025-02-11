@@ -5,12 +5,15 @@ import { Scheduling } from "../../../../models/controlTower/schedule";
 import AppointmentCard from "./appointmentCard";
 
 import { fetchAllConsultantSchedule } from "../../../../api/controlTower/fetchConsultantSchedule";
+import { fetchSchedulingByChassisList } from "../../../../api/controlTower/fetchScheduleList";
+import { fetchAssets } from "../../../../api/fleetManager/fetchAssets";
+
 import { Loading } from "../../../../utils/loading";
 import Appointment from "./appointment";
 
 import '../styles.scss';
 
-const Appointmens = () => {
+const Appointmens = (props: any) => {
     const [sortType, setSortType] = useState<string | undefined>('desc');
     const [appointmens, setAppointmens] = useState<Scheduling[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
@@ -19,13 +22,27 @@ const Appointmens = () => {
     useEffect(() => {
         const fetchAppointmens = async () => {
             setLoading(true);
-            const appointments = await fetchAllConsultantSchedule();
+            const assets = await fetchAssets();
+            let appointments: Scheduling[] = [];
+            
+            const chunkSize = 50;
+            for (let i = 0; i < props.assetIds.length; i += chunkSize) {
+                setLoading(true);
+                const chunk = props.assetIds.slice(i, i + chunkSize);
+                const response = await fetchSchedulingByChassisList(
+                    assets.filter((asset) => chunk.includes(asset.id)).map((asset) => asset.chassis)
+                );
+                appointments = [...appointments, ...response];
+            }
+            
+            setAppointmens(appointments);
+
             setAppointmens(appointments);
             setLoading(false);
         }
 
         fetchAppointmens();
-    }, []);
+    }, [props.assetIds]);
 
     const fetchAppointmens = async () => {
         setLoading(true);

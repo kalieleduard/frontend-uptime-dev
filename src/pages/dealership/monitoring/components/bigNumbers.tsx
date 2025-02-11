@@ -16,6 +16,7 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
 
     const [attentionScores, setAttentionScores] = useState<number[]>([0, 0]);
     const [attencionScoresLoading, setAttentionScoresLoading] = useState<boolean>(true);
+    const [attencionScoresAssetIds, setAttentionScoresAssetIds] = useState<string[][]>([[], []]);
     
     const [inProgress, setInProgress] = useState<number>(0);
     const [inProgressLoading, setInProgressLoading] = useState<boolean>(true);
@@ -46,8 +47,9 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
             const fetchPastDueMaintenancePromise = fetchPastDueMaintenance(assetIds);
             const fetchAvailableToSchedulePromise = fetchAvailableToSchedule(assetIds, initialAssetIds);
 
-            fetchAttentionScoresPromise.then(attentionScores => {
-                setAttentionScores(attentionScores);
+            fetchAttentionScoresPromise.then(([attentionScores, criticalScores]) => {
+                setAttentionScores([attentionScores[0], criticalScores[0]]);
+                setAttentionScoresAssetIds([attentionScores[1], criticalScores[1]]);
                 setAttentionScoresLoading(false);
             });
 
@@ -84,15 +86,11 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
                             color: 'danger',
                             choosed: bigNumberFilter === BigNumberFilterEnum.CRITICAL,
                             isLoading: attencionScoresLoading,
-                            enableToFilter: false,
+                            enableToFilter: true,
                             onFilter: () => {
-                                // if (bigNumberFilter === BigNumberFilterEnum.CRITICAL) {
-                                //     setFilteredAssets(assets);
-                                //     setBigNumberFilter(undefined);
-                                // } else {
-                                //     setBigNumberFilter(BigNumberFilterEnum.CRITICAL);
-                                //     setFilteredAssets([]);
-                                // }
+                                if(bigNumberFilter !== BigNumberFilterEnum.CRITICAL && bigNumberFilter !== undefined) return;
+                                if(bigNumberFilter !== BigNumberFilterEnum.CRITICAL) [setBigNumberFilter(BigNumberFilterEnum.CRITICAL), setAssetIds(attencionScoresAssetIds[0])];
+                                else setAssetIds(initialAssetIds.map(el => el.id)), setBigNumberFilter(undefined);
                             }
                         },
                         {
@@ -101,15 +99,11 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
                             color: 'warning',
                             choosed: bigNumberFilter === BigNumberFilterEnum.PRIMARY,
                             isLoading: attencionScoresLoading,
-                            enableToFilter: false,
+                            enableToFilter: true,
                             onFilter: () => {
-                                // if (bigNumberFilter === BigNumberFilterEnum.PRIMARY) {
-                                //     setFilteredAssets(assets);
-                                //     setBigNumberFilter(undefined);
-                                // } else {
-                                //     setBigNumberFilter(BigNumberFilterEnum.PRIMARY);
-                                //     setFilteredAssets([]);
-                                // }
+                                if(bigNumberFilter !== BigNumberFilterEnum.PRIMARY && bigNumberFilter !== undefined) return;
+                                if(bigNumberFilter !== BigNumberFilterEnum.PRIMARY) [setBigNumberFilter(BigNumberFilterEnum.PRIMARY), setAssetIds(attencionScoresAssetIds[1])];
+                                else setAssetIds(initialAssetIds.map(el => el.id)), setBigNumberFilter(undefined);
                             }
                         },
                         {
@@ -188,7 +182,7 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
                             <div
                                 key={index}
                                 style={{ width: '280px', height: '120px' }}
-                                className={`flex items-center justify-center shadow-smooth rounded ${bigNumberFilter && !bigNumber.choosed ? 'bg-lighter' : `bg-white ${[0,1, 4].includes(index) ? '' : 'cursor-pointer'}`}`}
+                                className={`flex items-center justify-center shadow-smooth rounded ${bigNumberFilter && !bigNumber.choosed ? 'bg-lighter' : `bg-white ${[4].includes(index) ? '' : 'cursor-pointer'}`}`}
                                 onClick={bigNumber.onFilter}
                             >
                                 <div className="flex w-full justify-between" style={{ height: '80px' }}>

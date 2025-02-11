@@ -1,3 +1,5 @@
+import { SchedulingDto } from "../../dtos/dealership/schedulingDto";
+import { Scheduling } from "../../models/dealership/schedule";
 import { MainSchedule } from "../../models/controlTower/scheduleList";
 import ApiService from "../../services/api";
 
@@ -46,11 +48,31 @@ export const fetchDeletedSchedule = async (id: string): Promise<any[]> => {
 export const fetchScheduleListByChassisList = async (chassisList: string[]): Promise<MainSchedule[]> => {
   const apiService = new ApiService();
   try {
-    const response = await apiService.get<MainSchedule[]>(
-      `/schedules/checkups/by-vehicle-chassis?chassisList=${chassisList.filter(el => el).join(",")}`
+    const response = await apiService.post<MainSchedule[]>(
+      `/schedules/checkups/by-vehicle-chassis`,
+      { chassisList: chassisList.filter(el => el) }
     );
     if (response.status === 200) {
       return response.data;
+    } else {
+      console.warn("Unexpected status code:", response.status);
+      return [];
+    }
+  } catch (error) {
+    console.error("Error fetching schedule list:", error);
+    return [];
+  }
+};
+
+export const fetchSchedulingByChassisList = async (chassisList: string[]): Promise<Scheduling[]> => {
+  const apiService = new ApiService();
+  try {
+    const response = await apiService.post<MainSchedule[]>(
+      `/schedules/checkups/by-vehicle-chassis`,
+      { chassisList: chassisList.filter(el => el) }
+    );
+    if (response.status === 200) {
+      return response.data.map(SchedulingDto);
     } else {
       console.warn("Unexpected status code:", response.status);
       return [];

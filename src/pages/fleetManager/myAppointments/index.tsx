@@ -6,8 +6,8 @@ import Select from "@rio-cloud/rio-uikit/Select";
 import Popover from "@rio-cloud/rio-uikit/Popover";
 import OverlayTrigger from "@rio-cloud/rio-uikit/OverlayTrigger";
 import {
-  fetchScheduleList,
   fetchDeletedSchedule,
+  fetchScheduleListByChassisList,
 } from "../../../api/dealership/fetchScheduleList";
 import { MainSchedule } from "../../../models/fleetManager/scheduleList";
 import { useNavigate } from "react-router-dom";
@@ -17,6 +17,7 @@ import Appointment from "./appointment";
 import { SchedulingDto } from "../../../dtos/dealership/schedulingDto";
 import { Scheduling } from "../../../models/dealership/schedule";
 import { fetchTickets } from "../../../api/fetchMaintenance";
+import { fetchAssets } from "../../../api/fleetManager/fetchAssets";
 
 const options = [
   {
@@ -33,13 +34,7 @@ const options = [
 
 const placements = ["left"] as const;
 
-interface ISchedulingDetailDialogProps {
-  scheduling: Scheduling | undefined;
-}
-
-export const MyAppointments = ({
-  scheduling,
-}: ISchedulingDetailDialogProps) => {
+const MyAppointmentsContent = (props: any) => {
   const navigate = useNavigate();
   const [scheduleList, setScheduleList] = useState<MainSchedule[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -69,15 +64,27 @@ export const MyAppointments = ({
   });
 
   useEffect(() => {
-    setLoading(true);
     const fetchAllSchedules = async () => {
-      const schedules = await fetchScheduleList();
+      setLoading(true);
+      const assets = await fetchAssets();
+      let schedules: MainSchedule[] = [];
+
+      const chunkSize = 50;
+      for (let i = 0; i < props.assetIds.length; i += chunkSize) {
+        setLoading(true);
+        const chunk = props.assetIds.slice(i, i + chunkSize);
+        const response = await fetchScheduleListByChassisList(
+          assets.filter((asset) => chunk.includes(asset.id)).map((asset) => asset.chassis)
+        );
+        schedules = [...schedules, ...response];
+      }
+
       setScheduleList(schedules);
       setLoading(false);
     };
 
     fetchAllSchedules();
-  }, []);
+  }, [props.assetIds]);
 
   useEffect(() => {
     const sorted = [...scheduleList].sort((a, b) => {
@@ -188,7 +195,7 @@ export const MyAppointments = ({
 
   return (
     <div className="mySchedule">
-      <AppLayout>
+      <div>
         {loading ? (
           <Loading label="Carregando..." />
         ) : appointment ? (
@@ -440,7 +447,7 @@ export const MyAppointments = ({
             )}
           </div>
         )}
-      </AppLayout>
+      </div>
 
       <Dialog
         show={showDialog}
@@ -532,5 +539,13 @@ export const MyAppointments = ({
     </div>
   );
 };
+
+const MyAppointments = () => {
+  return (
+    <AppLayout>
+      <MyAppointmentsContent />
+    </AppLayout>
+  )
+}
 
 export default MyAppointments;
