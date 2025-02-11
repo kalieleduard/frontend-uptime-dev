@@ -70,7 +70,7 @@ export const makeAnAppointment = async (appointmentData: IAppointmentForm, userP
 export const rescheduleAnAppointment = async (appointmentData: IAppointmentForm, schedulingId: string, updatedBy: AppointmentCreatedByEnum): Promise<void> => {
     const apiService = new ApiService();
 
-    const scheduleDate = appointmentData.dateAndConsultant?.scheduleDate;
+    const scheduleDate = new Date(appointmentData.dateAndConsultant?.scheduleDate?.getTime() ?? 0);
     scheduleDate?.setHours(scheduleDate.getHours() - 3);
 
     try {
