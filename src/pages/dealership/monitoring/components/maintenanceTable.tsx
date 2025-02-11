@@ -48,7 +48,7 @@ const defaultColumnsDetails: ColumnDetailsMap = {
   horimetro: { width: 0, defaultWidth: 0, maxWidth: 350 },
 };
 
-const secondTableColumnOrder = [ "acoes", "revisoes", "score", "grupoManutencao", "statusGarantia", "rio", "status", "volksTotal", "ultimaRevisao", "proximaRevisao" ];
+const secondTableColumnOrder = [ "acoes", "revisoes", "score", "grupoManutencao", "statusGarantia", /*"rio",*/ "status", "volksTotal", "ultimaRevisao", "proximaRevisao" ];
 const secondTableColumnLabels: ColumnLabel = {
   acoes: "Campanhas de Campo",
   revisoes: "Revisões Periódicas",
