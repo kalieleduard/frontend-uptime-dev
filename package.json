@@ -6,7 +6,10 @@
   "type": "module",
   "scripts": {
     "start": "vite",
+    "start:non-production": "env-cmd -f .env.non-production vite",
     "build": "tsc && vite build && rimraf ./build/mockServiceWorker.js",
+    "build:production": "env-cmd -f .env.production vite build",
+    "build:non-production": "env-cmd -f .env.non-production vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "test-dev": "vitest",
@@ -34,6 +37,7 @@
     "@sentry/browser": "8.43.0",
     "axios": "^1.7.9",
     "date-fns": "^4.1.0",
+    "env-cmd": "^10.1.0",
     "events": "3.3.0",
     "iframe-resizer-react": "1.1.0",
     "lodash": "4.17.21",

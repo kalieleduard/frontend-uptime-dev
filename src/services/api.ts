@@ -6,7 +6,9 @@ class ApiService {
   private axiosInstance: AxiosInstance;
 
   constructor() {
-    const baseURL = "https://api.latam-uptime-gateway.rio.cloud/v1";
+    const baseURL =
+      import.meta.env.VITE_API_BASE_URL ||
+      "https://api.latam-uptime-gateway.rio.cloud/v1";
     const token = accessToken.getAccessToken() as AccessToken;
 
     this.axiosInstance = axios.create({
@@ -16,6 +18,9 @@ class ApiService {
         "Content-Type": "application/json",
       },
     });
+
+    const environment = import.meta.env.VITE_ENV;
+    console.log(`API Service inicializado no ambiente: ${environment}`);
 
     this.axiosInstance.interceptors.response.use(
       this.handleResponse,
