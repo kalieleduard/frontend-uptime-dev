@@ -82,57 +82,57 @@ const defaultColumnsDetails: ColumnDetailsMap = {
 };
 
 const secondTableColumnOrder = [
-  "acoes",
+  // "acoes",
   "revisoes",
-  "score",
-  "grupoManutencao",
-  "statusGarantia",
+  // "score",
+  // "grupoManutencao",
+  // "statusGarantia",
   "rio",
   "status",
-  "volksTotal",
+  // "volksTotal",
   "ultimaRevisao",
   "proximaRevisao",
 ];
 
 const secondTableColumnLabels: ColumnLabel = {
-  acoes: "Campanhas de Campo",
+  // acoes: "Campanhas de Campo",
   revisoes: "Revisões Periódicas",
-  score: "Vehicle score",
-  grupoManutencao: "Grupo Manutencao",
-  statusGarantia: "Status Garantia",
+  // score: "Vehicle score",
+  // grupoManutencao: "Grupo Manutencao",
+  // statusGarantia: "Status Garantia",
   rio: "RIO",
   status: "Status",
-  volksTotal: "Volks Total",
+  // volksTotal: "Volks Total",
   ultimaRevisao: "Última Revisão",
   proximaRevisao: "Próxima Revisão",
 };
 
 const secondTableColumnsDetails: ColumnDetailsMap = {
-  acoes: {
-    width: 150,
-    defaultWidth: 150,
-    maxWidth: 150,
-  },
+  // acoes: {
+  //   width: 150,
+  //   defaultWidth: 150,
+  //   maxWidth: 150,
+  // },
   revisoes: {
     width: 120,
     defaultWidth: 120,
     maxWidth: 150,
   },
-  score: {
-    width: 100,
-    defaultWidth: 100,
-    maxWidth: 150,
-  },
-  grupoManutencao: {
-    width: 130,
-    defaultWidth: 130,
-    maxWidth: 150,
-  },
-  statusGarantia: {
-    width: 100,
-    defaultWidth: 100,
-    maxWidth: 100,
-  },
+  // score: {
+  //   width: 100,
+  //   defaultWidth: 100,
+  //   maxWidth: 150,
+  // },
+  // grupoManutencao: {
+  //   width: 130,
+  //   defaultWidth: 130,
+  //   maxWidth: 150,
+  // },
+  // statusGarantia: {
+  //   width: 100,
+  //   defaultWidth: 100,
+  //   maxWidth: 100,
+  // },
   rio: {
     width: 200,
     defaultWidth: 200,
@@ -143,11 +143,11 @@ const secondTableColumnsDetails: ColumnDetailsMap = {
     defaultWidth: 80,
     maxWidth: 100,
   },
-  volksTotal: {
-    width: 100,
-    defaultWidth: 100,
-    maxWidth: 120,
-  },
+  // volksTotal: {
+  //   width: 100,
+  //   defaultWidth: 100,
+  //   maxWidth: 120,
+  // },
   ultimaRevisao: {
     width: 140,
     defaultWidth: 140,
@@ -258,29 +258,29 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
       setVehicleAlert({ vehicleId: assetId, alerts: vehicleAlerts });
     }
 
-    if (type === "acoes-oficina") {
-      if (!selectedAsset.campaigns) {
-        console.error("No campaigns found for asset ID:", assetId);
-        return;
-      }
+    // if (type === "acoes-oficina") {
+    //   if (!selectedAsset.campaigns) {
+    //     console.error("No campaigns found for asset ID:", assetId);
+    //     return;
+    //   }
 
-      if (
-        !selectedAsset.campaigns.list ||
-        selectedAsset.campaigns.list.length === 0
-      ) {
-        console.warn(
-          "Campaigns exist but the list is empty for asset ID:",
-          assetId
-        );
-      } else {
-        setSelectedCampaigns(selectedAsset.campaigns.list);
-      }
-    }
+    //   if (
+    //     !selectedAsset.campaigns.list ||
+    //     selectedAsset.campaigns.list.length === 0
+    //   ) {
+    //     console.warn(
+    //       "Campaigns exist but the list is empty for asset ID:",
+    //       assetId
+    //     );
+    //   } else {
+    //     setSelectedCampaigns(selectedAsset.campaigns.list);
+    //   }
+    // }
 
     const sidebarMapping: Record<string, string> = {
       "warning-vehicle": "warning-vehicle",
       "revisoes-periodicas": "revisoes-periodicas",
-      "acoes-oficina": "acoes-oficina",
+      // "acoes-oficina": "acoes-oficina",
     };
 
     const newSidebarContent = sidebarMapping[type] || null;
@@ -310,13 +310,13 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
       );
     } else if (sidebarContent === "revisoes-periodicas") {
       return <PeriodicReviews asset={asset} closeSidebar={hideSidebar} />;
-    } else if (sidebarContent === "acoes-oficina") {
-      return (
-        <Inspections
-          inspectionsData={{ list: selectedCampaigns }}
-          closeSidebar={hideSidebar}
-        />
-      );
+      // } else if (sidebarContent === "acoes-oficina") {
+      //   return (
+      //     <Inspections
+      //       inspectionsData={{ list: selectedCampaigns }}
+      //       closeSidebar={hideSidebar}
+      //     />
+      //   );
     }
     return null;
   };
@@ -655,28 +655,28 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
                     {secondTableColumnOrder.map((col) => (
                       <td key={col}>
                         {(() => {
-                          if (col === "acoes") {
-                            return asset?.campaigns &&
-                              asset?.campaigns?.number > 0 ? (
-                              <div
-                                className="acoes-oficina cursor-pointer"
-                                onClick={() =>
-                                  handleItemClick("acoes-oficina", asset.id)
-                                }
-                              >
-                                <span className="rioglyph rioglyph-calendar-today" />
-                                {asset?.campaigns?.number > 0 && (
-                                  <span className="alert-info">
-                                    {asset?.campaigns?.number}
-                                  </span>
-                                )}
-                              </div>
-                            ) : (
-                              <div className="acoes-oficina cursor-pointer">
-                                <span className="rioglyph rioglyph-calendar-today" />
-                              </div>
-                            );
-                          }
+                          // if (col === "acoes") {
+                          //   return asset?.campaigns &&
+                          //     asset?.campaigns?.number > 0 ? (
+                          //     <div
+                          //       className="acoes-oficina cursor-pointer"
+                          //       onClick={() =>
+                          //         handleItemClick("acoes-oficina", asset.id)
+                          //       }
+                          //     >
+                          //       <span className="rioglyph rioglyph-calendar-today" />
+                          //       {asset?.campaigns?.number > 0 && (
+                          //         <span className="alert-info">
+                          //           {asset?.campaigns?.number}
+                          //         </span>
+                          //       )}
+                          //     </div>
+                          //   ) : (
+                          //     <div className="acoes-oficina cursor-pointer">
+                          //       <span className="rioglyph rioglyph-calendar-today" />
+                          //     </div>
+                          //   );
+                          // }
                           if (col === "revisoes") {
                             return (
                               <div className="revisoes-periodicas">
@@ -699,19 +699,19 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
                             );
                           }
 
-                          if (col === "score") {
-                            return (
-                              <div className="text-center">{asset.score}</div>
-                            );
-                          }
+                          // if (col === "score") {
+                          //   return (
+                          //     <div className="text-center">{asset.score}</div>
+                          //   );
+                          // }
 
-                          if (col === "grupoManutencao") {
-                            return (
-                              <div className="text-center">
-                                {asset.groupName}
-                              </div>
-                            );
-                          }
+                          // if (col === "grupoManutencao") {
+                          //   return (
+                          //     <div className="text-center">
+                          //       {asset.groupName}
+                          //     </div>
+                          //   );
+                          // }
 
                           if (col === "status") {
                             return (
@@ -757,43 +757,43 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
                             );
                           }
 
-                          if (col === "statusGarantia") {
-                            return (
-                              <div className="status-garantia display-grid place-items-center">
-                                <span
-                                  className={
-                                    asset.warrantyStatus === "Em Garantia"
-                                      ? "text-color-garantia"
-                                      : "text-color-expirada"
-                                  }
-                                >
-                                  {asset.warrantyStatus}
-                                </span>
-                              </div>
-                            );
-                          }
+                          // if (col === "statusGarantia") {
+                          //   return (
+                          //     <div className="status-garantia display-grid place-items-center">
+                          //       <span
+                          //         className={
+                          //           asset.warrantyStatus === "Em Garantia"
+                          //             ? "text-color-garantia"
+                          //             : "text-color-expirada"
+                          //         }
+                          //       >
+                          //         {asset.warrantyStatus}
+                          //       </span>
+                          //     </div>
+                          //   );
+                          // }
 
-                          if (col === "volksTotal") {
-                            return (
-                              <div className="volks-total text-center">
-                                {asset.volksTotalPlan !== "" ? (
-                                  asset.volksTotalPlan
-                                ) : (
-                                  <a
-                                    type="button"
-                                    className="btn btn-primary"
-                                    target="_blank"
-                                    href="https://latam-marketplace.rio.cloud/customerCenter/services"
-                                  >
-                                    <span
-                                      className="rioglyph rioglyph-shopping-cart"
-                                      aria-hidden="true"
-                                    ></span>
-                                  </a>
-                                )}
-                              </div>
-                            );
-                          }
+                          // if (col === "volksTotal") {
+                          //   return (
+                          //     <div className="volks-total text-center">
+                          //       {asset.volksTotalPlan !== "" ? (
+                          //         asset.volksTotalPlan
+                          //       ) : (
+                          //         <a
+                          //           type="button"
+                          //           className="btn btn-primary"
+                          //           target="_blank"
+                          //           href="https://latam-marketplace.rio.cloud/customerCenter/services"
+                          //         >
+                          //           <span
+                          //             className="rioglyph rioglyph-shopping-cart"
+                          //             aria-hidden="true"
+                          //           ></span>
+                          //         </a>
+                          //       )}
+                          //     </div>
+                          //   );
+                          // }
 
                           if (col === "ultimaRevisao") {
                             return (

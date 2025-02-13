@@ -32,7 +32,13 @@ type ColumnLabel = { [key: string]: string };
 type ColumnDetails = { [key: string]: number };
 type ColumnDetailsMap = { [key: string]: ColumnDetails };
 
-const defaultColumnOrder = [ "agendamento", "veiculo", "chassi", "odometro", "horimetro" ];
+const defaultColumnOrder = [
+  "agendamento",
+  "veiculo",
+  "chassi",
+  "odometro",
+  "horimetro",
+];
 const defaultColumnLabels: ColumnLabel = {
   agendamento: "Agendamento",
   veiculo: "Veículo",
@@ -48,28 +54,34 @@ const defaultColumnsDetails: ColumnDetailsMap = {
   horimetro: { width: 0, defaultWidth: 0, maxWidth: 350 },
 };
 
-const secondTableColumnOrder = [ "acoes", "revisoes", "score", "grupoManutencao", "statusGarantia", /*"rio",*/ "status", "volksTotal", "ultimaRevisao", "proximaRevisao" ];
+const secondTableColumnOrder = [
+  "acoes",
+  "revisoes",
+  /* "score", "grupoManutencao", "statusGarantia", "rio", */ "status",
+  /* "volksTotal",*/ "ultimaRevisao",
+  "proximaRevisao",
+];
 const secondTableColumnLabels: ColumnLabel = {
   acoes: "Campanhas de Campo",
   revisoes: "Revisões Periódicas",
-  score: "Vehicle score",
-  grupoManutencao: "Grupo Manutencao",
-  statusGarantia: "Status Garantia",
+  // score: "Vehicle score",
+  // grupoManutencao: "Grupo Manutencao",
+  // statusGarantia: "Status Garantia",
   rio: "RIO",
   status: "Status",
-  volksTotal: "Volks Total",
+  // volksTotal: "Volks Total",
   ultimaRevisao: "Última Revisão",
   proximaRevisao: "Próxima Revisão",
 };
 const secondTableColumnsDetails: ColumnDetailsMap = {
   acoes: { width: 150, defaultWidth: 150, maxWidth: 150 },
   revisoes: { width: 120, defaultWidth: 120, maxWidth: 150 },
-  score: { width: 100, defaultWidth: 100, maxWidth: 150 },
-  grupoManutencao: { width: 130, defaultWidth: 130, maxWidth: 150 },
-  statusGarantia: { width: 100, defaultWidth: 100, maxWidth: 100 },
+  // score: { width: 100, defaultWidth: 100, maxWidth: 150 },
+  // grupoManutencao: { width: 130, defaultWidth: 130, maxWidth: 150 },
+  // statusGarantia: { width: 100, defaultWidth: 100, maxWidth: 100 },
   rio: { width: 200, defaultWidth: 200, maxWidth: 200 },
   status: { width: 80, defaultWidth: 80, maxWidth: 100 },
-  volksTotal: { width: 100, defaultWidth: 100, maxWidth: 120 },
+  // volksTotal: { width: 100, defaultWidth: 100, maxWidth: 120 },
   ultimaRevisao: { width: 140, defaultWidth: 140, maxWidth: 160 },
   proximaRevisao: { width: 140, defaultWidth: 140, maxWidth: 160 },
 };
@@ -86,7 +98,9 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
   const [columnOrder, setColumnOrder] = useState<string[]>(defaultColumnOrder);
   const [hiddenColumns, setHiddenColumns] = useState<string[]>([]);
   const [columnsDetails, setColumnsDetails] = useState(defaultColumnsDetails);
-  const [secondTableColumns, setSecondTableColumns] = useState(secondTableColumnsDetails);
+  const [secondTableColumns, setSecondTableColumns] = useState(
+    secondTableColumnsDetails
+  );
   const [isSidebarVisible, setSidebarVisible] = useState(false);
   const [sidebarContent, setSidebarContent] = useState<string | null>(null);
   const [showManualModal, setShowManualModal] = useState(false);
@@ -744,7 +758,13 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
                           if (col === "proximaRevisao") {
                             return (
                               <div className="proxima-revisao">
-                                <NextScheduling schedulings={schedulings} asset={asset} handleShowScheduleModal={handleShowScheduleModal}/>
+                                <NextScheduling
+                                  schedulings={schedulings}
+                                  asset={asset}
+                                  handleShowScheduleModal={
+                                    handleShowScheduleModal
+                                  }
+                                />
                               </div>
                             );
                           }
@@ -766,12 +786,12 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
           <Loading label="Carregando..." />
         </div>
       ) : (
-        <ManualDialog 
-          showManualModal={showManualModal} 
-          setShowManualModal={setShowManualModal} 
-          manuals={manuals} 
-          setManuals={setManuals} 
-          setChassisSearch={setChassisSearch} 
+        <ManualDialog
+          showManualModal={showManualModal}
+          setShowManualModal={setShowManualModal}
+          manuals={manuals}
+          setManuals={setManuals}
+          setChassisSearch={setChassisSearch}
           isLoading={isLoading}
         />
       )}

@@ -22,36 +22,38 @@ const BigNumbers = ({ assetIds, setAssetIds }: IBigNumbersProps) => {
     const fetchData = async () => {
       const initialAssetIds = await fetchAssets();
       setInitialAssetIds(initialAssetIds);
-    }
+    };
 
     fetchData();
   }, [assetIds]);
 
-  return <>
-    <StatsWidgets className="big-numbers">
-      <MaintenanceBigNumbers 
-        initialAssetIds={initialAssetIds}
-        assetIds={assetIds} 
-        setAssetIds={setAssetIds} 
-        filter={filter} 
-        setFilter={setFilter}
-      />
-      <RioPlanBigNumbers 
+  return (
+    <>
+      <StatsWidgets className="big-numbers">
+        <MaintenanceBigNumbers
+          initialAssetIds={initialAssetIds}
+          assetIds={assetIds}
+          setAssetIds={setAssetIds}
+          filter={filter}
+          setFilter={setFilter}
+        />
+        <RioPlanBigNumbers
+          initialAssetIds={initialAssetIds}
+          assetIds={assetIds}
+          setAssetIds={setAssetIds}
+          filter={filter}
+          setFilter={setFilter}
+        />
+        {/* <VolksTotalPlanBigNumbers 
         initialAssetIds={initialAssetIds}
         assetIds={assetIds} 
         setAssetIds={setAssetIds} 
         filter={filter} 
         setFilter={setFilter} 
-      />
-      <VolksTotalPlanBigNumbers 
-        initialAssetIds={initialAssetIds}
-        assetIds={assetIds} 
-        setAssetIds={setAssetIds} 
-        filter={filter} 
-        setFilter={setFilter} 
-      />
-    </StatsWidgets>
-  </>
+      /> */}
+      </StatsWidgets>
+    </>
+  );
 };
 
 export default BigNumbers;
