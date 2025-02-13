@@ -73,8 +73,8 @@ const ScreeningDiagnosis = ({
                 }
                 value={scheduling?.dealership.name}
                 disabled
-                // value={screening?.dealership}
-                // disabled={!screening?.checkIn || !!screening?.checkOut}
+              // value={screening?.dealership}
+              // disabled={!screening?.checkIn || !!screening?.checkOut}
               />
             </div>
 
@@ -111,8 +111,8 @@ const ScreeningDiagnosis = ({
                 }
                 value={`${scheduling?.dealership.address} ${scheduling?.dealership.city} - ${scheduling?.dealership.state}`}
                 disabled
-                // value={screening?.location}
-                // disabled={!screening?.checkIn || !!screening?.checkOut}
+              // value={screening?.location}
+              // disabled={!screening?.checkIn || !!screening?.checkOut}
               />
             </div>
 
@@ -128,8 +128,8 @@ const ScreeningDiagnosis = ({
                   }
                   value={scheduling?.consultant}
                   disabled
-                  // value={screening?.agentName}
-                  // disabled={!screening?.checkIn || !!screening?.checkOut}
+                // value={screening?.agentName}
+                // disabled={!screening?.checkIn || !!screening?.checkOut}
                 />
               </div>
             </div>
@@ -522,13 +522,14 @@ const ScreeningDiagnosis = ({
                           setFile(
                             filePicked
                               ? {
-                                  name: filePicked.name,
-                                  updatedAt: new Date(
-                                    filePicked.lastModified
-                                  ).toLocaleDateString("pt-BR"),
-                                  contentType: filePicked.type,
-                                  contentSize: filePicked.size,
-                                }
+                                name: filePicked.name,
+                                updatedAt: new Date(
+                                  filePicked.lastModified
+                                ).toLocaleDateString("pt-BR"),
+                                contentType: filePicked.type,
+                                contentSize: filePicked.size,
+                                link: URL.createObjectURL(filePicked),
+                              }
                               : undefined
                           );
                         }
@@ -624,26 +625,36 @@ const FilePreview = ({
       >
         <div className="panel-body">
           {file && (
-            <div className="flex justify-between">
-              <div>
-                <div>
-                  <b>{`${file?.name}`}</b>
-                </div>
-                <div>tipo: {`${file?.contentType}`}</div>
-                <div>tamanho: {`${file?.contentSize}`}</div>
-                <div>data da última modificação: {`${file?.updatedAt}`}</div>
-                <div>caminho: {`${file?.name}`}</div>
-              </div>
-              {!disabled && (
-                <div
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setDeleteFileDialog(true);
-                  }}
-                >
-                  <span className="rioglyph rioglyph-remove" />
+            <div className="flex">
+              {file.link && (
+                <div className="thumbnail margin-right-10">
+                  <img
+                    src={file.link}
+                    alt={file.name} style={{ width: '100px', objectFit: 'cover' }}
+                  />
                 </div>
               )}
+              <div className="flex justify-between w-full">
+                <div>
+                  <div>
+                    <b>{`${file?.name}`}</b>
+                  </div>
+                  <div>tipo: {`${file?.contentType}`}</div>
+                  <div>tamanho: {`${file?.contentSize}`}</div>
+                  <div>data da última modificação: {`${file?.updatedAt}`}</div>
+                  <div>caminho: {`${file?.name}`}</div>
+                </div>
+                {!disabled && (
+                  <div
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setDeleteFileDialog(true);
+                    }}
+                  >
+                    <span className="rioglyph rioglyph-remove" />
+                  </div>
+                )}
+              </div>
             </div>
           )}
           {!file && (

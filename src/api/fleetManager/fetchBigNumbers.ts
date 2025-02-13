@@ -72,6 +72,30 @@ export const fetchInProgress = async (assetIds: string[]): Promise<[number, stri
     }
 }
 
+export const fetchScheduled = async (assetIds: string[]): Promise<[number, string[]]> => {
+    const apiService = new ApiService();
+    
+    try {
+        let total = 0;
+        let scheduledAssetIds: string[] = [];
+
+        const chunkSize = 5000;
+        for (let i = 0; i < assetIds.length; i += chunkSize) {
+            const chunk = assetIds.slice(i, i + chunkSize);
+            const response = await apiService.post<any>(`/big-numbers/vehicle/finished`, { assetIds: chunk });
+            if (response.status === 200) {
+                total += response.data.total ?? 0;
+                scheduledAssetIds = [...scheduledAssetIds, ...response.data.assetIds];
+            }
+        }
+
+        return [total, scheduledAssetIds];
+    } catch (error) {
+        console.error(error);
+        return [0, []];
+    }
+}
+
 export const fetchAvailableToSchedule = async (assetIds: string[], assets: AssetSummary[]): Promise<[number, string[]]> => {
     const apiService = new ApiService();
     
@@ -120,6 +144,30 @@ export const fetchRioAssets = async (assetIds: string[]): Promise<[number, strin
     } catch (error) {
         console.error(error);
         return [0, []];
+    }
+}
+
+export const fetchAssetsByRioPlans = async (assetIds: string[]): Promise<{ [key: string]: string[] }> => {
+    const apiService = new ApiService();
+    
+    try {
+        let assetIdsByPlans: { [key: string]: string[] } = {};
+
+        const chunkSize = 5000;
+        for (let i = 0; i < assetIds.length; i += chunkSize) {
+            const chunk = assetIds.slice(i, i + chunkSize);
+            const response = await apiService.post<any>(`/big-numbers/rio`, { assetIds: chunk });
+            if (response.status === 200) {
+                response.data.plans.forEach((plan: any) => {
+                    assetIdsByPlans[plan.name] = Array.from(new Set([...(assetIdsByPlans[plan.name] ?? []), ...plan.assetIds]));
+                });
+            }
+        }
+
+        return assetIdsByPlans;
+    } catch (error) {
+        console.error(error);
+        return {};
     }
 }
 

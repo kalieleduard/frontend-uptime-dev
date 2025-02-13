@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import StatsWidget from "@rio-cloud/rio-uikit/StatsWidget";
 import StatsWidgetNumber from "@rio-cloud/rio-uikit/StatsWidgetNumber";
 import StatsWidgetSpacer from "@rio-cloud/rio-uikit/StatsWidgetSpacer";
-import { fetchAvailableToSchedule, fetchInProgress, fetchPastDueMaintenance } from "../../../../../api/fleetManager/fetchBigNumbers";
+import { fetchAvailableToSchedule, fetchInProgress, fetchPastDueMaintenance, fetchScheduled } from "../../../../../api/fleetManager/fetchBigNumbers";
 import { AssetSummary } from "../../../../../models/fleetManager/asset";
 
 const MaintenanceBigNumbers = (
@@ -33,6 +33,7 @@ const MaintenanceBigNumbers = (
             setScheduledLoading(true);
             setUnderMaintenanceLoading(true);
             
+            const fetchScheduledPromise = fetchScheduled(assetIds);
             const fetchToSchedulePromise = fetchAvailableToSchedule(assetIds, initialAssetIds);
             const fetchUndeMaintenancePromise = fetchInProgress(assetIds);
             const fetchOverduePromise = fetchPastDueMaintenance(assetIds);
@@ -57,6 +58,12 @@ const MaintenanceBigNumbers = (
                 setOverdue(overdue);
                 setOverdueAssetIds(assetIds);
                 setOverdueLoading(false);
+            });
+            
+            fetchScheduledPromise.then(([scheduled, assetIds]) => {
+                setScheduled(scheduled);
+                setScheduledAssetIds(assetIds);
+                setScheduledLoading(false);
             });
         }
 
@@ -102,7 +109,7 @@ const MaintenanceBigNumbers = (
                 />
             </StatsWidget.Body>
             <StatsWidget.Body>
-                {/* <StatsWidgetNumber
+                <StatsWidgetNumber
                     className={`${scheduledLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== 'scheduled' ? `` : 'cursor-pointer'}`}
                     value={scheduledLoading ?
                         <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
@@ -115,10 +122,10 @@ const MaintenanceBigNumbers = (
                     onClick={() => {
                         if(filter !== 'scheduled' && filter !== '') return;
                         if(filter !== 'scheduled') [setFilter('scheduled'), setAssetIds(scheduledAssetIds)]
-                        else setAssetIds(initialAssetIds), setFilter('');
+                        else setAssetIds(initialAssetIds.map(el => el.id)), setFilter('');
                     }}
                 />
-                <StatsWidgetSpacer /> */}
+                <StatsWidgetSpacer />
                 <StatsWidgetNumber
                     className={`${underMaintenanceLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== 'underMaintenance' ? `` : 'cursor-pointer'}`}
                     value={underMaintenanceLoading ?

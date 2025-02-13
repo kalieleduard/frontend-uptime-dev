@@ -216,15 +216,27 @@ const FilePreview = ({
   >
     <div className="panel-body">
       {file && (
-        <>
-          <div>
-            <b>{`${file?.name}`}</b>
+        <div className="flex">
+          {file.link && (
+            <div className="thumbnail margin-right-10">
+              <img
+                src={file.link}
+                alt={file.name} style={{ width: '100px', objectFit: 'cover' }}
+              />
+            </div>
+          )}
+          <div className="flex justify-between w-full">
+            <div>
+              <div>
+                <b>{`${file?.name}`}</b>
+              </div>
+              <div>tipo: {`${file?.contentType}`}</div>
+              <div>tamanho: {`${file?.contentSize}`}</div>
+              <div>data da última modificação: {`${file?.updatedAt}`}</div>
+              <div>caminho: {`${file?.name}`}</div>
+            </div>
           </div>
-          <div>tipo: {`${file?.contentType}`}</div>
-          <div>tamanho: {`${file?.contentSize}`}</div>
-          <div>data da última modificação: {`${file?.updatedAt}`}</div>
-          <div>caminho: {`${file?.name}`}</div>
-        </>
+        </div>
       )}
       {!file && (
         <div className="text-color-dark text-italic">Nenhum arquivo</div>

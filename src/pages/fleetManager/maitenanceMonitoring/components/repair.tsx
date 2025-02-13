@@ -12,17 +12,17 @@ interface IRepairProps {
 
 const Repair = ({ ticketId, repair }: IRepairProps) => {
   const [file, setFile] = useState<ITicketFile | undefined>();
-  
-    useEffect(() => {
-      const fetchData = async () => {
-        if (repair && ticketId) {
-          const images = await fetchTicketImages({ ticketId: ticketId, step: 'REPAIR' })
-          setFile(images[0]);
-        };
-      }
-  
-      fetchData();
-    }, [repair]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      if (repair && ticketId) {
+        const images = await fetchTicketImages({ ticketId: ticketId, step: 'REPAIR' })
+        setFile(images[0]);
+      };
+    }
+
+    fetchData();
+  }, [repair]);
 
   return (
     <div>
@@ -169,7 +169,7 @@ const Repair = ({ ticketId, repair }: IRepairProps) => {
           <div className="flex justify-between w-full gap-6">
             <div className="form-group form-group-lg w-full">
               <label htmlFor="relato">Inspeção visual</label>
-                <FilePreview file={file} ticketId={ticketId} />
+              <FilePreview file={file} ticketId={ticketId} />
             </div>
           </div>
         </div>
@@ -179,32 +179,44 @@ const Repair = ({ ticketId, repair }: IRepairProps) => {
 };
 
 const FilePreview = ({ file, ticketId }: { file: ITicketFile | undefined, ticketId: string | undefined }) => (
-  <div 
+  <div
     className='panel panel-default margin-top-20 cursor-pointer'
     onClick={async () => {
-          if (ticketId && file) {
-            const response = await downloadTicketImage({ ticketId: ticketId, step: 'REPAIR', filename: file.name });
-            const url = window.URL.createObjectURL(new Blob([response.data]));
-            const link = document.createElement('a');
-            link.href = url;
-            link.setAttribute('download', file.name);
-            document.body.appendChild(link);
-            link.click();
-            link.parentNode?.removeChild(link);
-          }
-        }}
+      if (ticketId && file) {
+        const response = await downloadTicketImage({ ticketId: ticketId, step: 'REPAIR', filename: file.name });
+        const url = window.URL.createObjectURL(new Blob([response.data]));
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', file.name);
+        document.body.appendChild(link);
+        link.click();
+        link.parentNode?.removeChild(link);
+      }
+    }}
   >
     <div className='panel-body'>
       {file && (
-        <>
-          <div>
-            <b>{`${file?.name}`}</b>
+        <div className="flex">
+          {file.link && (
+            <div className="thumbnail margin-right-10">
+              <img
+                src={file.link}
+                alt={file.name} style={{ width: '100px', objectFit: 'cover' }}
+              />
+            </div>
+          )}
+          <div className="flex justify-between w-full">
+            <div>
+              <div>
+                <b>{`${file?.name}`}</b>
+              </div>
+              <div>tipo: {`${file?.contentType}`}</div>
+              <div>tamanho: {`${file?.contentSize}`}</div>
+              <div>data da última modificação: {`${file?.updatedAt}`}</div>
+              <div>caminho: {`${file?.name}`}</div>
+            </div>
           </div>
-          <div>tipo: {`${file?.contentType}`}</div>
-          <div>tamanho: {`${file?.contentSize}`}</div>
-          <div>data da última modificação: {`${file?.updatedAt}`}</div>
-          <div>caminho: {`${file?.name}`}</div>
-        </>
+        </div>
       )}
       {!file && <div className='text-color-dark text-italic'>Nenhum arquivo</div>}
     </div>

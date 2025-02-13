@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import StatsWidget from "@rio-cloud/rio-uikit/StatsWidget";
 import StatsWidgetNumber from "@rio-cloud/rio-uikit/StatsWidgetNumber";
 import StatsWidgetSpacer from "@rio-cloud/rio-uikit/StatsWidgetSpacer";
-import { fetchRioAssets } from "../../../../../api/fleetManager/fetchBigNumbers";
+import { fetchAssetsByRioPlans, fetchRioAssets } from "../../../../../api/fleetManager/fetchBigNumbers";
 import { AssetSummary } from "../../../../../models/fleetManager/asset";
 
 const RioPlanBigNumbers = (
@@ -13,17 +13,22 @@ const RioPlanBigNumbers = (
     const [withRioPlan, setWithRioPlan] = useState<number>(0);
     const [withRioPlanLoading, setWithRioPlanLoading] = useState<boolean>(true);
     const [withRioPlanAssetIds, setWithRioPlanAssetIds] = useState<string[]>([]);
-
+    
     const [withoutRioPlan, setWithoutRioPlan] = useState<number>(0);
     const [withoutRioPlanLoading, setWithoutRioPlanLoading] = useState<boolean>(true);
     const [withoutRioPlanAssetIds, setWithoutRioPlanAssetIds] = useState<string[]>([]);
+    
+    const [byRioPlan, setByRioPlan] = useState<{ [key: string]: string[] }>({});
+    const [byRioPlanLoading, setByRioPlanLoading] = useState<boolean>(true);
     
     useEffect(() => {
         const fetchData = async () => {
             setWithRioPlanLoading(true);
             setWithoutRioPlanLoading(true);
+            setByRioPlanLoading(true);
 
             const fetchWithRioPlanPromise = fetchRioAssets(assetIds);
+            const fetchByRioPlanPromise = fetchAssetsByRioPlans(assetIds);
 
             fetchWithRioPlanPromise.then(([withRioPlan, rioAssetIds]) => {
                 setWithRioPlan(withRioPlan);
@@ -34,6 +39,11 @@ const RioPlanBigNumbers = (
                 setWithRioPlanLoading(false);
                 setWithoutRioPlanLoading(false);
             });
+
+            fetchByRioPlanPromise.then((byRioPlan) => {
+                setByRioPlan(byRioPlan);
+                setByRioPlanLoading(false);
+            })
         }
 
         if(assetIds.length) fetchData();
@@ -77,32 +87,31 @@ const RioPlanBigNumbers = (
                     }}
                 />
             </StatsWidget.Body>
-            {/* <StatsWidget.Body>
+            <StatsWidget.Body>
                 {
-                    bigNumberRioPlans?.map((rioPlan, index) => (
+                    Object.keys(byRioPlan).map((key, index) => (
                         <>
                             <StatsWidgetNumber
-                                className={`
-                                    ${getDisabledColor(
-                                            (assetFilter.hasRioPlanFilter === false || assetFilter.planId !== rioPlan.productId) && !isRioPlanFilterDisabled(assetFilter.hasRioPlanFilter, assetFilter.planId),
-                                            ''
-                                        )} 
-                                    cursor-pointer
-                                    `}
-                                value={rioPlan.amount}
-                                label={rioPlan.productName}
-                                onClick={() =>
-                                    assetFilter.hasRioPlanFilter && setAssetFilter({
-                                        ...assetFilter,
-                                        planId: assetFilter.planId === rioPlan.productId ? undefined : rioPlan.productId,
-                                    })
+                                className={`${byRioPlanLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== `rioPlan_${key}` ? `` : 'cursor-pointer'}`}
+                                value={byRioPlanLoading ?
+                                    <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
+                                    <span className={filter !== '' && filter !== `rioPlan_${key}` ? `text-light` : ''}>{byRioPlan[key].length}</span>
                                 }
+                                label={byRioPlanLoading ?
+                                    <div className="width-70 h-8 bg-gray-300 rounded"></div> :
+                                    <span className={filter !== '' && filter !== `rioPlan_${key}` ? `text-light` : ''}>{key}</span>
+                                }
+                                onClick={() => {
+                                    if(filter !== `rioPlan_${key}` && filter !== '') return;
+                                    if(filter !== `rioPlan_${key}`) [setFilter(`rioPlan_${key}`), setAssetIds(byRioPlan[key])];
+                                    else setAssetIds(initialAssetIds.map(el => el.id)), setFilter('');
+                                }}
                             />
-                            {index !== (bigNumberRioPlans.length - 1) && <StatsWidgetSpacer />}
+                            {index !== (Object.keys(byRioPlan).length - 1) && <StatsWidgetSpacer />}
                         </>
                     ))
                 }
-            </StatsWidget.Body> */}
+            </StatsWidget.Body>
         </StatsWidget>
     )
 }

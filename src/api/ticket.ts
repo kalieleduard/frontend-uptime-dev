@@ -202,6 +202,7 @@ export interface ITicketFile {
   updatedAt: string;
   contentType: string;
   contentSize: number;
+  link: string;
 }
 
 export const uploadTicketImage = async ({ ticketId, imageFile, step }: { ticketId: string, imageFile: File, step: string }): Promise<boolean> => {
