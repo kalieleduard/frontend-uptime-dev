@@ -2,7 +2,7 @@ AWSTemplateFormatVersion: '2010-09-09'
 Parameters: #
   BucketName:
     Type: String
-    Default: 'frontend-uptime'
+    Default: 'frontend-uptime-non-prod'
   CertRegion:
     Type: String
     Default: us-east-1
@@ -10,7 +10,7 @@ Parameters: #
 Mappings:
   Config:
     Service:
-      Name: frontend-uptime
+      Name: frontend-uptime-non-prod
 
 Resources:
   frontEndS3:
@@ -53,7 +53,7 @@ Resources:
       DistributionConfig:
         Enabled: true
         Aliases:
-          - latam-uptime-gateway.rio.cloud
+          - non-prod.latam-uptime-gateway.rio.cloud
         WebACLId: 'arn:aws:wafv2:us-east-1:443370685172:global/webacl/uptime-gateway-latam-cf-acl/b3ee0aa2-9c37-41b2-ada3-87e0c2828ce9'
         CustomErrorResponses:
           - ErrorCode: 403
@@ -80,7 +80,7 @@ Resources:
           OriginAccessControlId: !GetAtt CloudFrontOriginAccessControl.Id
           ConnectionAttempts: 2
           ConnectionTimeout: 10
-          DomainName:  frontend-uptime.s3.eu-west-1.amazonaws.com
+          DomainName:  frontend-uptime-non-prod.s3.eu-west-1.amazonaws.com
           Id: !Ref frontEndS3
           OriginCustomHeaders:
             - HeaderName: Referer
@@ -96,7 +96,7 @@ Resources:
       Region: !Ref CertRegion
       ServiceToken: !ImportValue custom-resource-certificate-function-arn
       DomainName: !Sub
-      - latam-uptime-gateway.rio.cloud
+      - non-prod.latam-uptime-gateway.rio.cloud
       - HostedZoneName: latam-uptime-gateway.rio.cloud
       HostedZoneId: Z02772942W9EI5UWV3S5O
 
@@ -109,7 +109,7 @@ Resources:
       HostedZoneId: Z02772942W9EI5UWV3S5O
       Comment: CNAME records for cloudfront distribution.
       Name: !Sub
-      - latam-uptime-gateway.rio.cloud
+      - non-prod.latam-uptime-gateway.rio.cloud
       - HostedZoneName: latam-uptime-gateway.rio.cloud
       Type: A
   
@@ -117,7 +117,7 @@ Resources:
     Type: AWS::CloudFront::ResponseHeadersPolicy
     Properties: 
       ResponseHeadersPolicyConfig:
-        Name: SecurityHeaders-Uptime
+        Name: SecurityHeaders-Uptime-NonProd
         SecurityHeadersConfig: 
           StrictTransportSecurity: 
             AccessControlMaxAgeSec: 31536000
