@@ -7,12 +7,12 @@ class ApiService {
 
   constructor() {
     const baseURL =
-      import.meta.env.VITE_API_BASE_URL ||
-      "https://api.latam-uptime-gateway.rio.cloud/v1";
+      import.meta.env.VITE_API_URL ||
+      "https://api.latam-uptime-gateway.rio.cloud";
     const token = accessToken.getAccessToken() as AccessToken;
 
     this.axiosInstance = axios.create({
-      baseURL,
+      baseURL: `${baseURL}/v1`,
       headers: {
         Authorization: "Bearer " + token,
         "Content-Type": "application/json",

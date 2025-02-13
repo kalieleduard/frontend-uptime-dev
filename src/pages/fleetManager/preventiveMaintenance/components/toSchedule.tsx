@@ -28,10 +28,12 @@ const ToSchedule = ({asset, schedulings}: IToScheduleProps) => {
             <button 
                 type="button" 
                 disabled={!enable}
-                onClick={() => {
-                    if(asset?.volksTotalPlan) navigate(`/fleet-manager/new-appointment?asset=${asset.id}`)
-                    else setShowScheduleModal(true)
-                }}
+                onClick={() => navigate(`/fleet-manager/new-appointment?asset=${asset.id}`)}
+                // Hide the button if the asset has no volksTotalPlan (back after the volkstotal info is available)
+                // onClick={() => {
+                //     if(asset?.volksTotalPlan) navigate(`/fleet-manager/new-appointment?asset=${asset.id}`)
+                //     else setShowScheduleModal(true)
+                // }}
             >
                 <span className={`rioglyph rioglyph-calendar ${enable ? 'active' : ''}`} />
             </button>

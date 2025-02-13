@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import { Asset } from "../../../../models/controlTower/asset"
 
@@ -10,9 +11,9 @@ import { Scheduling } from "../../../../models/controlTower/schedule";
 interface IToScheduleProps {
     asset: Asset;
     schedulings: MainSchedule[];
-    handleShowScheduleModal: (id: string) => void;
 }
-const NextScheduling = ({ asset, schedulings, handleShowScheduleModal }: IToScheduleProps) => {
+const NextScheduling = ({ asset, schedulings }: IToScheduleProps) => {
+    const navigate = useNavigate();
     const [scheduling, setScheduling] = useState<Scheduling | undefined>(undefined);
 
     useEffect(() => {
@@ -44,8 +45,7 @@ const NextScheduling = ({ asset, schedulings, handleShowScheduleModal }: IToSche
                 onClick={
                     asset.nextCheckup?.status ===
                         "Disponível para agendar" && !scheduling
-                        ? () =>
-                            handleShowScheduleModal(asset.id)
+                        ? () => navigate(`/control-tower/new-appointment?asset=${asset.id}`)
                         : undefined
                 }
             >

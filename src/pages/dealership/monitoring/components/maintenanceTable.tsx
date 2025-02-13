@@ -104,8 +104,6 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
   const [isSidebarVisible, setSidebarVisible] = useState(false);
   const [sidebarContent, setSidebarContent] = useState<string | null>(null);
   const [showManualModal, setShowManualModal] = useState(false);
-  const [selectedAssetId, setSelectedAssetId] = useState<string | null>(null);
-  const [showScheduleModal, setShowScheduleModal] = useState(false);
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [vehicleAlert, setVehicleAlert] = useState<any>(null);
@@ -217,11 +215,6 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
     } else {
       console.error("Invalid type for sidebar content:", type);
     }
-  };
-
-  const handleShowScheduleModal = (assetId: string) => {
-    setSelectedAssetId(assetId);
-    setShowScheduleModal(true);
   };
 
   const renderSidebarContent = (assetId: string) => {
@@ -761,9 +754,6 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
                                 <NextScheduling
                                   schedulings={schedulings}
                                   asset={asset}
-                                  handleShowScheduleModal={
-                                    handleShowScheduleModal
-                                  }
                                 />
                               </div>
                             );
@@ -793,17 +783,6 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
           setManuals={setManuals}
           setChassisSearch={setChassisSearch}
           isLoading={isLoading}
-        />
-      )}
-
-      {showScheduleModal && selectedAssetId && (
-        <ToScheduleDialog
-          asset={assets.find((asset) => asset.id === selectedAssetId) ?? null}
-          isOpen={true}
-          onClose={() => {
-            setShowScheduleModal(false);
-            setSelectedAssetId(null);
-          }}
         />
       )}
     </div>
