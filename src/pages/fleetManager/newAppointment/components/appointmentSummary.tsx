@@ -126,10 +126,13 @@ const AppointmentSummary = ({
           <div className="padding-top-10">
             <div className="car-workshop">
               <ul className="flex flex-column gap-5 m-0">
-                <li className="flex justify-between">
-                  <div className="text-color-black">Campanhas de campo</div>
-                  <div className="text-color-black font-bold">Grátis</div>
-                </li>
+                {
+                  (appointmentForm?.assetsAndDrivers?.schedulingTypes ?? []).includes('workshopActions') &&
+                  <li className="flex justify-between">
+                    <div className="text-color-black">Campanhas de campo</div>
+                    <div className="text-color-black font-bold">Grátis</div>
+                  </li>
+                }
 
                 <li className="flex justify-between">
                   <div className="text-color-black">

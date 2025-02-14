@@ -65,10 +65,10 @@ const AppointmentSummary = ({ goBackToForm, appointment }: IAppointmentSummaryPr
               <div className="padding-top-10">
                 <div className="car-workshop">
                   <ul className="flex flex-column gap-5 m-0">
-                    <li className="flex justify-between">
+                    {/* <li className="flex justify-between">
                       <div className="text-color-black">Ação de oficina</div>
                       <div className="text-color-black font-bold">Grátis</div>
-                    </li>
+                    </li> */}
 
                     <li className="flex justify-between">
                       <div className="text-color-black">
