@@ -50,6 +50,7 @@ const Checkups = ({ asset }: ICheckupsProps) => {
             <div className="grid grid-cols-2 gap-6 scrollable">
                 {
                     asset?.nextCheckups
+                        ?.sort((a, b) => order === 'down' ? b.checkup.odometer - a.checkup.odometer : a.checkup.odometer - b.checkup.odometer)
                         .map((scheduleCheckup: ScheduleCheckup) => (
                             <Card scheduleCheckup={scheduleCheckup} isOilChange={false} />
                         ))

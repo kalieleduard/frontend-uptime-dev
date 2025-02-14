@@ -4,7 +4,6 @@ import { ClearableInput, Select } from "@rio-cloud/rio-uikit";
 import { Scheduling } from "../../../../models/controlTower/schedule";
 import AppointmentCard from "./appointmentCard";
 
-import { fetchAllConsultantSchedule } from "../../../../api/controlTower/fetchConsultantSchedule";
 import { fetchSchedulingByChassisList } from "../../../../api/controlTower/fetchScheduleList";
 import { fetchAssets } from "../../../../api/fleetManager/fetchAssets";
 

@@ -9,7 +9,7 @@ import { fetchAllConsultantSchedule } from "../../../../api/dealership/fetchCons
 import { Loading } from "../../../../utils/loading";
 import Appointment from "./appointment";
 
-const Appointmens = () => {
+const Appointmens = (props: any) => {
   const [sortType, setSortType] = useState<string | undefined>("desc");
   const [appointmens, setAppointmens] = useState<Scheduling[]>([]);
   const [filteredAppointmens, setFilteredAppointmens] = useState<Scheduling[]>([]);
@@ -17,21 +17,14 @@ const Appointmens = () => {
   const [scheduling, setScheduling] = useState<Scheduling | null>(null);
 
   useEffect(() => {
-    const fetchAppointmens = async () => {
-      setLoading(true);
-      const appointments = await fetchAllConsultantSchedule();
-      setAppointmens(appointments);
-      setFilteredAppointmens(appointmens);
-      setLoading(false);
-    };
-
     fetchAppointmens();
-  }, []);
+  }, [props.assetIds]);
 
   const fetchAppointmens = async () => {
     setLoading(true);
     const appointments = await fetchAllConsultantSchedule();
     setAppointmens(appointments);
+    setFilteredAppointmens(appointments);
     setLoading(false);
   };
 
@@ -83,7 +76,7 @@ const Appointmens = () => {
       {filteredAppointmens.length === 0 && (
         <div className="flex justify-center padding-top-10">
           <span className="text-color-gray">
-            Não existem agendamentos realizados.
+            Não existem agendamentos realizados. {filteredAppointmens.length}
           </span>
         </div>
       )}
