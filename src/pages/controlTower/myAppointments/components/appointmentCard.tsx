@@ -168,6 +168,19 @@ const AppointmentCard = ({
             </div>
           </div>
         </div>
+        <div className="display-flex gap-20 margin-top-25 margin-bottom-15">
+          <button
+            type="button"
+            className="btn btn-secondary width-250"
+            onClick={() =>
+              navigate(
+                `/control-tower/maintenance-monitoring/monitoring?scheduling-id=${appointment?.id}`
+              )
+            }
+          >
+            Acompanhar manutenção
+          </button>
+        </div>
       </div>
 
       <DeleteDialog

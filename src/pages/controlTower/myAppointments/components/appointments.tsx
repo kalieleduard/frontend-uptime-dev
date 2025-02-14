@@ -19,37 +19,42 @@ const Appointmens = (props: any) => {
     const [loading, setLoading] = useState<boolean>(true);
     const [scheduling, setScheduling] = useState<Scheduling | null>(null);
 
-    useEffect(() => {
-        const fetchAppointmens = async () => {
-            setLoading(true);
-            const assets = await fetchAssets();
-            let appointments: Scheduling[] = [];
-            
-            const chunkSize = 50;
-            for (let i = 0; i < props.assetIds.length; i += chunkSize) {
-                setLoading(true);
-                const chunk = props.assetIds.slice(i, i + chunkSize);
-                const response = await fetchSchedulingByChassisList(
-                    assets.filter((asset) => chunk.includes(asset.id)).map((asset) => asset.chassis)
-                );
-                appointments = [...appointments, ...response];
-            }
-            
-            setAppointmens(appointments);
-
-            setAppointmens(appointments);
-            setLoading(false);
-        }
-
-        fetchAppointmens();
-    }, [props.assetIds]);
-
     const fetchAppointmens = async () => {
         setLoading(true);
-        const appointments = await fetchAllConsultantSchedule();
+        const assets = await fetchAssets();
+        let appointments: Scheduling[] = [];
+
+        const chunkSize = 50;
+        const chunks = [];
+        for (let i = 0; i < props.assetIds.length; i += chunkSize) {
+            const chunk = props.assetIds.slice(i, i + chunkSize);
+            chunks.push(chunk);
+        }
+        
+        const promisesLength = chunks.length / 10;
+        let promises = [];
+        for (let i = 0; i < promisesLength; i++) {
+            promises.push([]);
+            promises[i] = chunks.slice(i * 10, (i + 1) * 10).map((chunk) => fetchSchedulingByChassisList(
+                assets.filter((asset) => chunk.includes(asset.id)).map((asset) => asset.chassis)
+            ));
+        }
+
+        for (const promise of promises) {
+            const responses = await Promise.all(promise);
+            responses.forEach(response => {
+                appointments = [...appointments, ...response];
+            });
+        }
+        setLoading(false);
+
         setAppointmens(appointments);
         setLoading(false);
     }
+
+    useEffect(() => {
+        fetchAppointmens();
+    }, [props.assetIds]);
 
     return (
         loading ?
@@ -57,7 +62,6 @@ const Appointmens = (props: any) => {
             scheduling ?
                 <Appointment appointment={scheduling} goBack={() => setScheduling(null)} /> :
                 <>
-                    <h1>Meus agendamentos</h1>
                     <div className="flex gap-6 margin-top-15 search-filter">
                         <div className="form-group search-group">
                             <div className="input-group">
