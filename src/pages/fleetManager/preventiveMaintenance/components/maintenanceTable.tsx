@@ -708,7 +708,7 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
 
                           if (col === "status") {
                             return (
-                              <div>
+                              <div className="truncate">
                                 <span
                                   className={
                                     asset.status === "Online"
@@ -718,7 +718,7 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
                                       : undefined
                                   }
                                 ></span>
-                                {asset.status}
+                                {['Online', 'Conectado'].includes(asset.status ?? '') ? 'Conectado' : 'Não conectado'}
                               </div>
                             );
                           }
