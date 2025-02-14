@@ -89,7 +89,7 @@ const secondTableColumnOrder = [
   "statusGarantia",
   "rio",
   "status",
-  // "volksTotal",
+  "volksTotal",
   "ultimaRevisao",
   "proximaRevisao",
 ];
@@ -102,7 +102,7 @@ const secondTableColumnLabels: ColumnLabel = {
   statusGarantia: "Status Garantia",
   rio: "RIO",
   status: "Status",
-  // volksTotal: "Volks Total",
+  volksTotal: "Volks Total",
   ultimaRevisao: "Última Revisão",
   proximaRevisao: "Próxima Revisão",
 };
@@ -767,19 +767,20 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
                             return (
                               <div className="volks-total text-center">
                                 {asset.volksTotalPlan !== "" ? (
-                                  asset.volksTotalPlan
+                                  <span className="text-color-gray">
+                                    {asset.volksTotalPlan}
+                                  </span>
                                 ) : (
-                                  <a
+                                  <button
                                     type="button"
                                     className="btn btn-primary"
-                                    target="_blank"
-                                    href="https://latam-marketplace.rio.cloud/customerCenter/services"
+                                    disabled
                                   >
                                     <span
                                       className="rioglyph rioglyph-shopping-cart"
                                       aria-hidden="true"
                                     ></span>
-                                  </a>
+                                  </button>
                                 )}
                               </div>
                             );

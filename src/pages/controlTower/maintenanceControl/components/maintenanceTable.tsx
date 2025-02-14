@@ -63,7 +63,7 @@ const secondTableColumnOrder = [
   "statusGarantia",
   "rio",
   "status",
-  // "volksTotal",
+  "volksTotal",
   "ultimaRevisao",
   "proximaRevisao",
 ];
@@ -75,7 +75,7 @@ const secondTableColumnLabels: ColumnLabel = {
   statusGarantia: "Status Garantia",
   rio: "RIO",
   status: "Status",
-  // volksTotal: "Volks Total",
+  volksTotal: "Volks Total",
   ultimaRevisao: "Última Revisão",
   proximaRevisao: "Próxima Revisão",
 };
@@ -87,7 +87,7 @@ const secondTableColumnsDetails: ColumnDetailsMap = {
   statusGarantia: { width: 100, defaultWidth: 100, maxWidth: 100 },
   rio: { width: 200, defaultWidth: 200, maxWidth: 200 },
   status: { width: 80, defaultWidth: 80, maxWidth: 100 },
-  // volksTotal: { width: 100, defaultWidth: 100, maxWidth: 120 },
+  volksTotal: { width: 100, defaultWidth: 100, maxWidth: 120 },
   ultimaRevisao: { width: 140, defaultWidth: 140, maxWidth: 160 },
   proximaRevisao: { width: 140, defaultWidth: 140, maxWidth: 160 },
 };
@@ -711,19 +711,20 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
                             return (
                               <div className="volks-total text-center">
                                 {asset.volksTotalPlan !== "" ? (
-                                  asset.volksTotalPlan
+                                  <span className="text-color-gray">
+                                    {asset.volksTotalPlan}
+                                  </span>
                                 ) : (
-                                  <a
+                                  <button
                                     type="button"
                                     className="btn btn-primary"
-                                    target="_blank"
-                                    href="https://latam-marketplace.rio.cloud/customerCenter/services"
+                                    disabled
                                   >
                                     <span
                                       className="rioglyph rioglyph-shopping-cart"
                                       aria-hidden="true"
                                     ></span>
-                                  </a>
+                                  </button>
                                 )}
                               </div>
                             );
