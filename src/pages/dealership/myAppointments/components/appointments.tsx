@@ -12,6 +12,7 @@ import Appointment from "./appointment";
 const Appointmens = () => {
   const [sortType, setSortType] = useState<string | undefined>("desc");
   const [appointmens, setAppointmens] = useState<Scheduling[]>([]);
+  const [filteredAppointmens, setFilteredAppointmens] = useState<Scheduling[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [scheduling, setScheduling] = useState<Scheduling | null>(null);
 
@@ -20,6 +21,7 @@ const Appointmens = () => {
       setLoading(true);
       const appointments = await fetchAllConsultantSchedule();
       setAppointmens(appointments);
+      setFilteredAppointmens(appointmens);
       setLoading(false);
     };
 
@@ -32,6 +34,18 @@ const Appointmens = () => {
     setAppointmens(appointments);
     setLoading(false);
   };
+
+  const filterAppointment = (search: string) => {
+    if (search === '') {
+      setFilteredAppointmens(appointmens);
+      return;
+    }
+
+    const filtered = appointmens.filter((appointment) => (
+      appointment.asset.chassis.includes(search)
+    ));
+    setFilteredAppointmens(filtered);
+  }
 
   return loading ? (
     <Loading label="Carregando agendamentos..." />
@@ -48,8 +62,8 @@ const Appointmens = () => {
             </span>
             <ClearableInput
               id="search-button"
-              placeholder="Busque"
-              onChange={(value: string) => console.log(value)}
+              placeholder="Busque por chassi"
+              onChange={(value: string) => filterAppointment(value)}
             />
           </div>
         </div>
@@ -66,7 +80,7 @@ const Appointmens = () => {
         </div>
       </div>
 
-      {appointmens.length === 0 && (
+      {filteredAppointmens.length === 0 && (
         <div className="flex justify-center padding-top-10">
           <span className="text-color-gray">
             Não existem agendamentos realizados.
@@ -74,7 +88,7 @@ const Appointmens = () => {
         </div>
       )}
 
-      {appointmens
+      {filteredAppointmens
         .sort((a, b) =>
           sortType === "asc"
             ? a.scheduleTime.getTime() - b.scheduleTime.getTime()

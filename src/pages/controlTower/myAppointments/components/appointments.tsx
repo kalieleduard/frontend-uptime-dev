@@ -16,6 +16,7 @@ import '../styles.scss';
 const Appointmens = (props: any) => {
     const [sortType, setSortType] = useState<string | undefined>('desc');
     const [appointmens, setAppointmens] = useState<Scheduling[]>([]);
+    const [filteredAppointmens, setFilteredAppointmens] = useState<Scheduling[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [scheduling, setScheduling] = useState<Scheduling | null>(null);
 
@@ -49,12 +50,25 @@ const Appointmens = (props: any) => {
         setLoading(false);
 
         setAppointmens(appointments);
+        setFilteredAppointmens(appointments);
         setLoading(false);
     }
 
     useEffect(() => {
         fetchAppointmens();
     }, [props.assetIds]);
+
+    const filterAppointment = (search: string) => {
+        if (search === '') {
+            setFilteredAppointmens(appointmens);
+            return;
+        }
+
+        const filtered = appointmens.filter((appointment) => (
+            appointment.asset.chassis.includes(search)
+        ));
+        setFilteredAppointmens(filtered);
+    }
 
     return (
         loading ?
@@ -70,8 +84,8 @@ const Appointmens = (props: any) => {
                                 </span>
                                 <ClearableInput
                                     id="search-button"
-                                    placeholder="Busque"
-                                    onChange={(value: string) => console.log(value)}
+                                    placeholder="Busque por chassi"
+                                    onChange={(value: string) => filterAppointment(value)}
                                 />
                             </div>
                         </div>
@@ -89,7 +103,7 @@ const Appointmens = (props: any) => {
                     </div>
 
                     {
-                        appointmens.length === 0 && (
+                        filteredAppointmens.length === 0 && (
                             <div className="flex justify-center padding-top-10">
                                 <span className="text-color-gray">
                                     Não existem agendamentos realizados.
@@ -99,7 +113,7 @@ const Appointmens = (props: any) => {
                     }
 
                     {
-                        appointmens
+                        filteredAppointmens
                             .sort((a, b) => (
                                 sortType === 'asc'
                                     ? a.scheduleTime.getTime() - b.scheduleTime.getTime()
