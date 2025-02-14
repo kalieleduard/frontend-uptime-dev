@@ -81,12 +81,16 @@ const Calendar = ({ closeSidebar }: IICalendarProps) => {
         month === currentDate.getMonth() &&
         year === currentDate.getFullYear();
 
+      const hasScheduling = monthSchedule
+      .filter(
+        (scheduling) => 
+          scheduling.scheduleTime.getDate() === new Date(year, month, date).getDate()
+      ).length > 0;
+
       days.push(
         <div
           key={date}
-          className={`text-size-14 font-weight-normal text-color-map-marker-asset calendar-day ${
-            isToday ? "today" : ""
-          }`}
+          className={`text-size-14 font-weight-normal calendar-day ${isToday ? "today" : ""} ${hasScheduling ? "bg-highlight" : ""}`}
           onClick={() => {
             setCurrentDate(new Date(year, month, date));
           }}
@@ -157,7 +161,7 @@ const Calendar = ({ closeSidebar }: IICalendarProps) => {
             {loading && <Loading label="Carregando agendamentos..." />}
             {monthSchedule
               .filter(
-                (scheduling) =>
+                (scheduling) => 
                   scheduling.scheduleTime.getDate() === currentDate.getDate()
               )
               .map((scheduling, index) => (
