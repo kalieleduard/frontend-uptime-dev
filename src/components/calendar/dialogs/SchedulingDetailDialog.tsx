@@ -18,7 +18,7 @@ const SchedulingDetailDialog = ({
 }: ISchedulingDetailDialogProps) => {
   const dialogContent = (
     <div className="padding-25">
-      <div className="text-size-20 text-bold padding-bottom-25">
+      <div className="text-size-20 text-bold padding-bottom-25 text-color-gray">
         Protocolo AGD 001574
       </div>
 

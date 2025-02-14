@@ -36,16 +36,16 @@ const defaultColumnsDetails: ColumnDetailsMap = {
 const secondTableColumnOrder = [
   "acoes",
   "revisoes",
-  /* "score", "grupoManutencao", "statusGarantia", "rio",*/ "status",
-  /* "volksTotal",*/ "ultimaRevisao",
+  "score", "grupoManutencao", "statusGarantia", "status",
+  /* "rio", "volksTotal",*/ "ultimaRevisao",
   "proximaRevisao",
 ];
 const secondTableColumnLabels: ColumnLabel = {
   acoes: "Campanhas de Campo",
   revisoes: "Revisões Periódicas",
-  // score: "Vehicle score",
-  // grupoManutencao: "Grupo Manutencao",
-  // statusGarantia: "Status Garantia",
+  score: "Vehicle score",
+  grupoManutencao: "Grupo Manutencao",
+  statusGarantia: "Status Garantia",
   rio: "RIO",
   status: "Status",
   // volksTotal: "Volks Total",
@@ -181,7 +181,7 @@ const SkeletonTable = ({ onlyRows }: { onlyRows?: boolean | undefined }) => {
         </div>
 
         <div className="scrollabe-table">
-          <table className={tableClassNames}>
+          <table className={tableClassNames} style={{ minWidth: '1650px' }}>
             <colgroup>
               {secondTableColumnOrder.map((column) =>
                 renderTableCaption(column, secondTableColumns[column])

@@ -36,16 +36,16 @@ const defaultColumnsDetails: ColumnDetailsMap = {
 const secondTableColumnOrder = [
   "acoes",
   "revisoes",
-  /*"score", "grupoManutencao", "statusGarantia", "rio",*/ "status",
-  /*"volksTotal",*/ "ultimaRevisao",
+  "score", "grupoManutencao", "statusGarantia", "status",
+  /*"rio", "volksTotal",*/ "ultimaRevisao",
   "proximaRevisao",
 ];
 const secondTableColumnLabels: ColumnLabel = {
   acoes: "Campanhas de Campo",
   revisoes: "Revisões Periódicas",
-  // score: "Vehicle score",
-  // grupoManutencao: "Grupo Manutencao",
-  // statusGarantia: "Status Garantia",
+  score: "Vehicle score",
+  grupoManutencao: "Grupo Manutencao",
+  statusGarantia: "Status Garantia",
   rio: "RIO",
   status: "Status",
   // volksTotal: "Volks Total",
@@ -55,9 +55,9 @@ const secondTableColumnLabels: ColumnLabel = {
 const secondTableColumnsDetails: ColumnDetailsMap = {
   acoes: { width: 150, defaultWidth: 150, maxWidth: 150 },
   revisoes: { width: 120, defaultWidth: 120, maxWidth: 150 },
-  // score: { width: 100, defaultWidth: 100, maxWidth: 150 },
-  // grupoManutencao: { width: 130, defaultWidth: 130, maxWidth: 150 },
-  // statusGarantia: { width: 100, defaultWidth: 100, maxWidth: 100 },
+  score: { width: 100, defaultWidth: 100, maxWidth: 150 },
+  grupoManutencao: { width: 130, defaultWidth: 130, maxWidth: 150 },
+  statusGarantia: { width: 100, defaultWidth: 100, maxWidth: 100 },
   rio: { width: 200, defaultWidth: 200, maxWidth: 200 },
   status: { width: 80, defaultWidth: 80, maxWidth: 100 },
   // volksTotal: { width: 100, defaultWidth: 100, maxWidth: 120 },
@@ -195,7 +195,7 @@ const SkeletonTable = ({ onlyRows }: { onlyRows?: boolean | undefined }) => {
         </div>
 
         <div className="scrollabe-table">
-          <table className={tableClassNames}>
+          <table className={tableClassNames} style={{ minWidth: '1650px' }}>
             <colgroup>
               {secondTableColumnOrder.map((column) =>
                 renderTableCaption(column, secondTableColumns[column])

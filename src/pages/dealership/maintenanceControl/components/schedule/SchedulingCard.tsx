@@ -43,7 +43,7 @@ const SchedulingCard = ({task, handleScheduling}: ISchedulingCardProps) => {
                     </div>
                     <div className="display-grid grid-cols-2-1fr-max-content">
                         <div
-                            className={`text-color-${primaryColor()}`}
+                            className={`text-color-gray`}
                         >{task.asset.group}</div>
                         <div>-</div>
                     </div>

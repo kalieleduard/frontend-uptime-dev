@@ -57,16 +57,18 @@ const defaultColumnsDetails: ColumnDetailsMap = {
 const secondTableColumnOrder = [
   "acoes",
   "revisoes",
-  /* "score", "grupoManutencao", "statusGarantia", "rio", */ "status",
-  /* "volksTotal",*/ "ultimaRevisao",
+  "score", "grupoManutencao", "statusGarantia", "status",
+  "rio", 
+  // "volksTotal",
+  "ultimaRevisao",
   "proximaRevisao",
 ];
 const secondTableColumnLabels: ColumnLabel = {
   acoes: "Campanhas de Campo",
   revisoes: "Revisões Periódicas",
-  // score: "Vehicle score",
-  // grupoManutencao: "Grupo Manutencao",
-  // statusGarantia: "Status Garantia",
+  score: "Vehicle score",
+  grupoManutencao: "Grupo Manutencao",
+  statusGarantia: "Status Garantia",
   rio: "RIO",
   status: "Status",
   // volksTotal: "Volks Total",
@@ -76,9 +78,9 @@ const secondTableColumnLabels: ColumnLabel = {
 const secondTableColumnsDetails: ColumnDetailsMap = {
   acoes: { width: 150, defaultWidth: 150, maxWidth: 150 },
   revisoes: { width: 120, defaultWidth: 120, maxWidth: 150 },
-  // score: { width: 100, defaultWidth: 100, maxWidth: 150 },
-  // grupoManutencao: { width: 130, defaultWidth: 130, maxWidth: 150 },
-  // statusGarantia: { width: 100, defaultWidth: 100, maxWidth: 100 },
+  score: { width: 100, defaultWidth: 100, maxWidth: 150 },
+  grupoManutencao: { width: 130, defaultWidth: 130, maxWidth: 150 },
+  statusGarantia: { width: 100, defaultWidth: 100, maxWidth: 100 },
   rio: { width: 200, defaultWidth: 200, maxWidth: 200 },
   status: { width: 80, defaultWidth: 80, maxWidth: 100 },
   // volksTotal: { width: 100, defaultWidth: 100, maxWidth: 120 },
@@ -472,9 +474,6 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
             </thead>
             <tbody>
               {assets
-                // .filter((item: Asset) =>
-                //   bigNumberAssetFilter(assetFilter, item)
-                // )
                 .filter(
                   (item: BigTableAsset) =>
                     searchValue === "" ||
@@ -543,7 +542,7 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
         </div>
 
         <div className="scrollabe-table">
-          <table className={tableClassNames}>
+          <table className={tableClassNames} style={{ minWidth: '1650px' }}>
             <colgroup>
               {secondTableColumnOrder.map((column) =>
                 renderTableCaption(column, secondTableColumns[column])
@@ -562,9 +561,6 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
             </thead>
             <tbody>
               {assets
-                // .filter((item: Asset) =>
-                //   bigNumberAssetFilter(assetFilter, item)
-                // )
                 .filter(
                   (item: BigTableAsset) =>
                     searchValue === "" ||
@@ -621,13 +617,13 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
 
                           if (col === "score") {
                             return (
-                              <div className="text-center">{asset.score}</div>
+                              <div className="text-center text-color-gray">{asset.score}</div>
                             );
                           }
 
                           if (col === "grupoManutencao") {
                             return (
-                              <div className="text-center">
+                              <div className="text-center text-color-gray">
                                 {asset.groupName}
                               </div>
                             );
@@ -657,21 +653,23 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
                                 style={preventBreakRow}
                               >
                                 {asset?.plans?.length > 0 ? (
-                                  asset.plans
+                                <span className="text-color-gray">
+                                  {asset.plans
                                     ?.map((plan) => plan.name)
-                                    .join(", ")
+                                    .join(", ")}
+                                </span>
                                 ) : (
-                                  <a
+                                  <button
                                     type="button"
                                     className="btn btn-primary"
-                                    target="_blank"
-                                    href="https://latam-marketplace.rio.cloud/customerCenter/services"
+                                    disabled
+                                    // onClick={() => navigate("https://latam-marketplace.rio.cloud/customerCenter/services")}
                                   >
                                     <span
                                       className="rioglyph rioglyph-shopping-cart"
                                       aria-hidden="true"
                                     ></span>
-                                  </a>
+                                  </button>
                                 )}
                               </div>
                             );
@@ -681,11 +679,8 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
                             return (
                               <div className="status-garantia display-grid place-items-center">
                                 <span
-                                  className={
-                                    asset.warrantyStatus === "Em Garantia"
-                                      ? "text-color-garantia"
-                                      : "text-color-expirada"
-                                  }
+                                  className={asset.warrantyStatus === "Em Garantia" ? "text-color-garantia" : "text-color-expirada"}
+                                  style={{ color: 'gray', backgroundColor: '#F5F5F5', borderColor: 'lightgray' }}
                                 >
                                   {asset.warrantyStatus}
                                 </span>

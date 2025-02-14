@@ -12,7 +12,7 @@ const ScheduleDetails = () => {
   return (
     <div className="foo">
       <div className="">
-        <h5 className="text-size-20 text-color-black font-bold margin-bottom-20">
+        <h5 className="text-size-20 text-color-black font-bold margin-bottom-20 text-color-gray">
           AGD 001574
         </h5>
 
