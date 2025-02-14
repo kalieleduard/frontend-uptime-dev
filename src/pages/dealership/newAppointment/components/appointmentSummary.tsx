@@ -72,7 +72,7 @@ const AppointmentSummary = ({ goBackToForm, appointment }: IAppointmentSummaryPr
 
                     <li className="flex justify-between">
                       <div className="text-color-black">
-                        Revisão {appointment?.assetsAndDrivers?.checkup?.description} ({appointment?.assetsAndDrivers?.checkup?.odometer} km)
+                        Revisão {appointment?.assetsAndDrivers?.checkup?.description} {appointment?.assetsAndDrivers?.checkup?.odometer ? `(${appointment?.assetsAndDrivers?.checkup?.odometer} km)` : ''}
                       </div>
                       <div className="text-color-darkest font-bold">Grátis</div>
                     </li>

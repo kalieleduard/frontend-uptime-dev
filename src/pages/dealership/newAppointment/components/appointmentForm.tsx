@@ -436,8 +436,7 @@ const AppointmentForm = ({
                     className="border rounded padding-15 margin-top-20"
                   >
                     <div className="text-bold">
-                      Revisão {form?.assetsAndDrivers?.checkup?.description} (
-                      {form?.assetsAndDrivers?.checkup?.odometer} km)
+                      Revisão {form?.assetsAndDrivers?.checkup?.description} {form?.assetsAndDrivers?.checkup?.odometer ? `(${form?.assetsAndDrivers?.checkup?.odometer} km)` : ''}
                     </div>
                     {(form?.assetsAndDrivers?.checkup?.services ?? []).map(
                       (service: CheckupService) => (
