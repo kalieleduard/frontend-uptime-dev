@@ -44,13 +44,13 @@ const BigNumbers = ({ assetIds, setAssetIds }: IBigNumbersProps) => {
           filter={filter}
           setFilter={setFilter}
         />
-        {/* <VolksTotalPlanBigNumbers 
-        initialAssetIds={initialAssetIds}
-        assetIds={assetIds} 
-        setAssetIds={setAssetIds} 
-        filter={filter} 
-        setFilter={setFilter} 
-      /> */}
+        <VolksTotalPlanBigNumbers 
+          initialAssetIds={initialAssetIds}
+          assetIds={assetIds} 
+          setAssetIds={setAssetIds} 
+          filter={filter} 
+          setFilter={setFilter} 
+        />
       </StatsWidgets>
     </>
   );
