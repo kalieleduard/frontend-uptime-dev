@@ -34,14 +34,14 @@ export default ({
         </div>
       </div>
 
-      <button
+      {/* <button
         type="button"
         className="btn btn-secondary"
         onClick={markAllInspectionsAsViewed}
       >
         <span className="rioglyph rioglyph-ok" aria-hidden="true"></span>
         <span className="text-capitalize">Marcar todos como lidos</span>
-      </button>
+      </button> */}
 
       <div className="margin-top-15">
         {inspections.map((inspection) => (
