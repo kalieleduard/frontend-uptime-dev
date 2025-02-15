@@ -137,7 +137,7 @@ const AppointmentSummary = ({
                 <li className="flex justify-between">
                   <div className="text-color-black">
                     Revisão{" "}
-                    {appointmentForm?.assetsAndDrivers?.checkup?.description} {appointmentForm?.assetsAndDrivers?.checkup?.odometer ?  `(${appointmentForm?.assetsAndDrivers?.checkup?.odometer} km)` : ''}
+                    {appointmentForm?.assetsAndDrivers?.checkup?.description} {appointmentForm?.assetsAndDrivers?.checkup?.odometer ? `(${appointmentForm?.assetsAndDrivers?.checkup?.odometer} km)` : ''}
                   </div>
                   <div className="text-color-black font-bold">Grátis</div>
                 </li>
@@ -185,6 +185,18 @@ const AppointmentSummary = ({
                   </div>
                 )
               )}
+
+              {(appointmentForm?.assetsAndDrivers?.schedulingTypes ?? []).includes('workshopActions') &&
+                <div className="padding-bottom-10">
+                  <p className="text-bold">Campanhas de Campo</p>
+                  {
+                    (appointmentForm?.assetsAndDrivers?.asset?.campaigns?.list ?? [])
+                      .map((subItem, subIndex) => (
+                        <p key={subIndex} className="padding-left-20">
+                          {subItem.name}
+                        </p>
+                      ))}
+                </div>}
             </ul>
           </div>
         </div>

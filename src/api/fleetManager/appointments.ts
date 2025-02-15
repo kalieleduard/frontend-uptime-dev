@@ -24,6 +24,8 @@ export const makeAnAppointment = async (appointmentData: IAppointmentForm, userP
                     "destinationAccountId": "33", 
                     "destinationUserId": "44"
                 },
+                "fieldCampaignNumbers": (appointmentData.assetsAndDrivers?.schedulingTypes ?? []).includes('workshopActions') ?
+                    (appointmentData.assetsAndDrivers?.asset?.campaigns?.list ?? []).map(campaign => campaign.number) : [],
                 "vehicleSchedule": {
                     "vehicle": {
                         "assetId": appointmentData.assetsAndDrivers?.asset?.id,

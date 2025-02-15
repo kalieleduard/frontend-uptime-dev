@@ -184,6 +184,18 @@ const AppointmentSummary = ({
                   </div>
                 )
               )}
+
+              {(appointmentForm?.assetsAndDrivers?.schedulingTypes ?? []).includes('workshopActions') &&
+                <div className="padding-bottom-10">
+                  <p className="text-bold">Campanhas de Campo</p>
+                  {
+                    (appointmentForm?.assetsAndDrivers?.asset?.campaigns?.list ?? [])
+                      .map((subItem, subIndex) => (
+                        <p key={subIndex} className="padding-left-20">
+                          {subItem.name}
+                        </p>
+                      ))}
+                </div>}
             </ul>
           </div>
         </div>

@@ -5,7 +5,7 @@ import Multiselect from "@rio-cloud/rio-uikit/Multiselect";
 import Switch from "@rio-cloud/rio-uikit/Switch";
 import { Spinner } from "@rio-cloud/rio-uikit";
 
-import { Asset, AssetSummary } from "../../../../models/controlTower/asset";
+import { Asset, AssetSummary, CampaignsDetails } from "../../../../models/controlTower/asset";
 import { Driver } from "../../../../models/controlTower/driver";
 import {
   Checkup,
@@ -269,9 +269,9 @@ const AssetsAndDriversForm = ({
                       ...form,
                       asset: form?.asset
                         ? {
-                            ...form.asset,
-                            odometer: Number(e.target.value),
-                          }
+                          ...form.asset,
+                          odometer: Number(e.target.value),
+                        }
                         : undefined,
                     });
                   }}
@@ -301,9 +301,9 @@ const AssetsAndDriversForm = ({
                       ...form,
                       asset: form?.asset
                         ? {
-                            ...form.asset,
-                            hourmeter: Number(e.target.value),
-                          }
+                          ...form.asset,
+                          hourmeter: Number(e.target.value),
+                        }
                         : undefined,
                     });
                   }}
@@ -335,9 +335,9 @@ const AssetsAndDriversForm = ({
                       ...form,
                       driver: form?.driver
                         ? {
-                            ...form.driver,
-                            name: e.target.value,
-                          }
+                          ...form.driver,
+                          name: e.target.value,
+                        }
                         : undefined,
                     });
                   }}
@@ -359,9 +359,9 @@ const AssetsAndDriversForm = ({
                         ...form,
                         driver: form?.driver
                           ? {
-                              ...form.driver,
-                              license: e.target.value,
-                            }
+                            ...form.driver,
+                            license: e.target.value,
+                          }
                           : undefined,
                       });
                     }}
@@ -388,9 +388,9 @@ const AssetsAndDriversForm = ({
                         ...form,
                         driver: form?.driver
                           ? {
-                              ...form.driver,
-                              email: e.target.value,
-                            }
+                            ...form.driver,
+                            email: e.target.value,
+                          }
                           : undefined,
                       });
                     }}
@@ -419,9 +419,9 @@ const AssetsAndDriversForm = ({
                         ...form,
                         driver: form?.driver
                           ? {
-                              ...form.driver,
-                              phone: formattedPhoneNumber,
-                            }
+                            ...form.driver,
+                            phone: formattedPhoneNumber,
+                          }
                           : undefined,
                       });
                     }}
@@ -447,8 +447,10 @@ const AssetsAndDriversForm = ({
               {[
                 { id: "preventive", label: "Preventiva" },
                 { id: "workshopActions", label: "Campanhas de Campo" },
-              ].map((option) => (
-                <div className="avalilable-revisions border rounded">
+              ].map((option) => {
+                if (option.id === "preventive" && !form?.checkup) return null;
+                if (option.id === "workshopActions" && !form?.asset?.campaigns?.list?.length) return null;
+                return <div className="avalilable-revisions border rounded">
                   <Checkbox
                     onChange={() => {
                       setForm({
@@ -457,8 +459,8 @@ const AssetsAndDriversForm = ({
                           option.id
                         )
                           ? form?.schedulingTypes.filter(
-                              (type) => type !== option.id
-                            )
+                            (type) => type !== option.id
+                          )
                           : [...(form?.schedulingTypes ?? []), option.id],
                       });
                     }}
@@ -472,11 +474,11 @@ const AssetsAndDriversForm = ({
                     </div>
                   </Checkbox>
                 </div>
-              ))}
+              })}
             </div>
           </div>
 
-          {form?.asset && form?.schedulingTypes?.includes("preventive") && (
+          {form?.asset && form?.schedulingTypes?.length && (
             <div
               style={{
                 backgroundColor: "#ECFDF3",
@@ -485,16 +487,37 @@ const AssetsAndDriversForm = ({
               }}
               className="border rounded padding-15 margin-top-20"
             >
-              <div className="text-bold">
-                Revisão {form?.checkup?.description} {form?.checkup?.odometer ? `(${form?.checkup?.odometer} km)` : ''}
-              </div>
-              {(form?.checkup?.services ?? []).map(
-                (service: CheckupService) => (
-                  <div className="padding-left-10 padding-top-10">
-                    {service.name}
+              {
+                form?.schedulingTypes?.includes("preventive") && form?.checkup &&
+                <div className="margin-bottom-20">
+                  <div className="text-bold">
+                    Revisão {form?.checkup?.description} {form?.checkup?.odometer ? `(${form?.checkup?.odometer} km)` : ''}
                   </div>
-                )
-              )}
+                  {(form?.checkup?.services ?? []).map(
+                    (service: CheckupService) => (
+                      <div className="padding-left-10 padding-top-10">
+                        {service.name}
+                      </div>
+                    )
+                  )}
+                </div>
+              }
+
+              {
+                form?.schedulingTypes?.includes("workshopActions") &&
+                <>
+                  <div className="text-bold">
+                    Campanhas de campo
+                  </div>
+                  {(form?.asset?.campaigns?.list ?? []).map(
+                    (campaign: CampaignsDetails) => (
+                      <div className="padding-left-10 padding-top-10">
+                        {campaign.name}
+                      </div>
+                    )
+                  )}
+                </>
+              }
             </div>
           )}
         </div>
