@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { IInspection } from "../../services/fleetManager/inspectionsService";
 
 interface IInspectionListProps {
@@ -17,9 +18,12 @@ export default ({
   markAllInspectionsAsViewed,
   chooseInspection,
 }: IInspectionListProps) => {
+  const [order, setOrder] = useState<string>('down');
+  const handleOrderChange = () => setOrder(order === 'down' ? 'up' : 'down');
+
   return (
     <div>
-      <div className="form-group">
+      {/* <div className="form-group">
         <div className="input-group">
           <span className="input-group-addon">
             <span className="rioglyph rioglyph-search"></span>
@@ -31,6 +35,16 @@ export default ({
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
+        </div>
+      </div> */}
+      <div className="form-group">
+        <div className="display-flex gap-10 align-items-end">
+          <div className="form-group width-100pct">
+            <button type="button" className="btn btn-default width-100pct" onClick={handleOrderChange}>
+              {order === 'down' ? 'Antigo para o atual' : 'Atual para o antigo'}
+              <span className={`rioglyph rioglyph-chevron-${order} padding-left-10`} aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </div>
 
@@ -44,7 +58,9 @@ export default ({
       </button> */}
 
       <div className="margin-top-15">
-        {inspections.map((inspection) => (
+        {inspections
+        ?.sort((a, b) => order === 'down' ? new Date(b.validityFrom).getTime() - new Date(a.validityFrom).getTime() : new Date(a.validityFrom).getTime() - new Date(b.validityFrom).getTime())
+        .map((inspection) => (
           <div
             key={inspection.number}
             className="border margin-bottom-15 rounded padding-15 cursor-pointer"
