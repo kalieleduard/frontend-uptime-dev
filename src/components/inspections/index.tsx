@@ -12,12 +12,14 @@ interface IInspectionProps {
   closeSidebar: () => void;
   inspectionsData: any;
   assetId: string;
+  userRole: string;
 }
 
 export default ({
   closeSidebar,
   inspectionsData = { list: [] },
   assetId,
+  userRole,
 }: IInspectionProps) => {
   const [inspections, setInspections] = useState<IInspection[]>(
     inspectionsData.list || []
@@ -101,6 +103,7 @@ export default ({
           inspection={inspection}
           setInspection={() => setInspection(null)}
           assetId={assetId}
+          userRole={userRole}
         />
       )}
     </div>
