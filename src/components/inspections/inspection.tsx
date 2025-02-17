@@ -1,27 +1,20 @@
 import { IInspection } from "../../services/fleetManager/inspectionsService";
-import { useState } from "react";
-import ScheduleModal from "./schedule-modal";
+import { useNavigate } from "react-router-dom";
 
 interface IInspectionProps {
   inspection: IInspection;
   setInspection: () => void;
-  closeSidebar: () => void;
+  assetId: string;
 }
 
 const Inspection = ({
   inspection,
   setInspection,
-  closeSidebar,
+  assetId,
 }: IInspectionProps) => {
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [selectedVehicle, setSelectedVehicle] = useState<IInspection | null>(
-    null
-  );
+  const navigate = useNavigate();
 
-  const handleScheduleImmediately = () => {
-    setSelectedVehicle(inspection);
-    setIsModalOpen(true);
-  };
+  const handleScheduleImmediately = () => navigate(`/control-tower/new-appointment?asset=${assetId}`);
 
   return (
     <div className="border rounded">
@@ -67,12 +60,6 @@ const Inspection = ({
           </div>
         </div>
       </div>
-
-      <ScheduleModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        vehicle={selectedVehicle}
-      />
     </div>
   );
 };

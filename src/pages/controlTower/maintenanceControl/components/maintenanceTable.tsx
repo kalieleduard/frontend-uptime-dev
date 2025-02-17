@@ -16,7 +16,6 @@ import { MainSchedule } from "../../../../models/controlTower/scheduleList";
 
 import ToSchedule from "./toSchedule";
 
-import ToScheduleDialog from "../dialogs/toScheduleDialog";
 import { ManualDialog } from "../dialogs/manualDialog";
 
 import { fetchAlerts } from "../../../../api/controlTower/fetchAlerts";
@@ -236,6 +235,7 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
         <Inspections
           inspectionsData={{ list: selectedCampaigns }}
           closeSidebar={hideSidebar}
+          assetId={assetId}
         />
       );
     }
@@ -789,7 +789,7 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
         </div>
       </div>
       {isSidebarVisible && (
-        <div className="sidebar">{renderSidebarContent("")}</div>
+        <div className="sidebar">{renderSidebarContent((asset as Asset).id)}</div>
       )}
       {loading ? (
         <div className="absolut-search">

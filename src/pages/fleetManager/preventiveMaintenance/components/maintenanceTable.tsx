@@ -6,12 +6,9 @@ import TableSettingsDialog from "@rio-cloud/rio-uikit/TableSettingsDialog";
 import SortArrows from "@rio-cloud/rio-uikit/SortArrows";
 import VehicleAlerts from "../../../../components/vehicleAlerts";
 import PeriodicReviews from "../../../../components/periodicReviews";
-import Inspections from "../../../../components/inspections";
 import { Asset } from "../../../../models/fleetManager/asset";
-import { bigNumberAssetFilter } from "../../../../services/fleetManager/maintenanceTableService";
 
 import ToSchedule from "./toSchedule";
-import ToScheduleDialog from "../dialogs/toScheduleDialog";
 import { fetchAlerts } from "../../../../api/fleetManager/fetchAlerts";
 import { fetchManuals } from "../../../../api/fleetManager/fetchManuals";
 import Dialog from "@rio-cloud/rio-uikit/Dialog";

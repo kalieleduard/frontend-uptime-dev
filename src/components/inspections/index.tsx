@@ -11,11 +11,13 @@ import Inspection from "./inspection";
 interface IInspectionProps {
   closeSidebar: () => void;
   inspectionsData: any;
+  assetId: string;
 }
 
 export default ({
   closeSidebar,
   inspectionsData = { list: [] },
+  assetId,
 }: IInspectionProps) => {
   const [inspections, setInspections] = useState<IInspection[]>(
     inspectionsData.list || []
@@ -98,7 +100,7 @@ export default ({
         <Inspection
           inspection={inspection}
           setInspection={() => setInspection(null)}
-          closeSidebar={closeSidebar}
+          assetId={assetId}
         />
       )}
     </div>
