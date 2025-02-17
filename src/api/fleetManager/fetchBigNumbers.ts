@@ -50,6 +50,7 @@ export const fetchPastDueMaintenance = async (assetIds: string[]): Promise<[numb
 }
 
 export const fetchInProgress = async (assetIds: string[], assets: AssetSummary[]): Promise<[number, string[]]> => {
+    if(!assetIds.length) return [0, []];
     const apiService = new ApiService();
     
     try {
@@ -100,6 +101,8 @@ export const fetchScheduled = async (assetIds: string[], assets: AssetSummary[])
 }
 
 export const fetchAvailableToSchedule = async (assetIds: string[], assets: AssetSummary[]): Promise<[number, string[]]> => {
+    if(!assetIds.length) return [0, []];
+
     const apiService = new ApiService();
     
     try {
