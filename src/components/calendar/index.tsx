@@ -25,32 +25,19 @@ const Calendar = ({ closeSidebar }: IICalendarProps) => {
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
-      try {
-        const role = await fetchUserRole();
-        const month = currentDate.getMonth() + 1;
-        const year = currentDate.getFullYear();
-        let schedules: Scheduling[] = [];
-
-        if (role === UserRoleEnum.CONSULTANT || role === UserRoleEnum.TOWER) {
-          schedules = await fetchNewConsultantSchedule(
-            currentDate.getDate(),
-            month,
-            year
-          );
-        } else if (role === UserRoleEnum.MANAGER) {
-          schedules = await fetchSchedule(month, year);
-        }
-
-        setMonthSchedule(schedules);
-      } catch (error) {
-        console.error("Erro ao buscar agendamentos:", error);
-      } finally {
-        setLoading(false);
-      }
+      const month = currentDate.getMonth() + 1;
+      const year = currentDate.getFullYear();
+      const schedules = await fetchNewConsultantSchedule(
+        currentDate.getDate(),
+        month,
+        year
+      );
+      setMonthSchedule(schedules);
     };
 
     fetchData();
-  }, [currentDate]);
+    setLoading(false);
+  }, []);
 
   const daysOfWeek = ["S", "T", "Q", "Q", "S", "S", "D"];
   const monthNames = [
