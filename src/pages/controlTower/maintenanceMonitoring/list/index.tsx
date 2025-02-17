@@ -234,7 +234,7 @@ export const MonitoringList = () => {
                       className="btn btn-secondary width-250"
                       onClick={() =>
                         navigate(
-                          `/fleet-manager/maintenance-monitoring/monitoring?scheduling-id=${schedule?.id}`
+                          `/control-tower/maintenance-monitoring/monitoring?scheduling-id=${schedule?.id}`
                         )
                       }
                     >
@@ -251,7 +251,7 @@ export const MonitoringList = () => {
                       }
                       onClick={() =>
                         navigate(
-                          `/fleet-manager/maintenance-monitoring/assessment?scheduling-id=${schedule?.id}`
+                          `/control-tower/maintenance-monitoring/assessment?scheduling-id=${schedule?.id}`
                         )
                       }
                     >
