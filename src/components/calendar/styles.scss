@@ -149,6 +149,20 @@
       height: 300px;
     }
   }
+
+  .bg-scheduling {
+    position: relative;
+    &::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      top: 2px;
+      right: 2px;
+      position: absolute;
+      background-color: #e22837;
+      border-radius: 100%;
+    }
+  }
 }
 
 .dialog-agendamento {

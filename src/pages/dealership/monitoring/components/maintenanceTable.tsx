@@ -56,8 +56,11 @@ const defaultColumnsDetails: ColumnDetailsMap = {
 const secondTableColumnOrder = [
   "acoes",
   "revisoes",
-  "score", "grupoManutencao", "statusGarantia", "status",
-  "rio", 
+  "score",
+  "grupoManutencao",
+  "statusGarantia",
+  "status",
+  "rio",
   "volksTotal",
   "ultimaRevisao",
   "proximaRevisao",
@@ -542,7 +545,7 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
         </div>
 
         <div className="scrollabe-table">
-          <table className={tableClassNames} style={{ minWidth: '1650px' }}>
+          <table className={tableClassNames} style={{ minWidth: "1650px" }}>
             <colgroup>
               {secondTableColumnOrder.map((column) =>
                 renderTableCaption(column, secondTableColumns[column])
@@ -617,7 +620,9 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
 
                           if (col === "score") {
                             return (
-                              <div className="text-center text-color-gray">{asset.score}</div>
+                              <div className="text-center text-color-gray">
+                                {asset.score}
+                              </div>
                             );
                           }
 
@@ -641,7 +646,11 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
                                       : undefined
                                   }
                                 ></span>
-                                {['Online', 'Conectado'].includes(asset.status ?? '') ? 'Conectado' : 'Não conectado'}
+                                {["Online", "Conectado"].includes(
+                                  asset.status ?? ""
+                                )
+                                  ? "Conectado"
+                                  : "Não conectado"}
                               </div>
                             );
                           }
@@ -653,11 +662,11 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
                                 style={preventBreakRow}
                               >
                                 {asset?.plans?.length > 0 ? (
-                                <span className="text-color-gray">
-                                  {asset.plans
-                                    ?.map((plan) => plan.name)
-                                    .join(", ")}
-                                </span>
+                                  <span className="text-color-gray">
+                                    {asset.plans
+                                      ?.map((plan) => plan.name)
+                                      .join(", ")}
+                                  </span>
                                 ) : (
                                   <button
                                     type="button"
@@ -679,8 +688,16 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
                             return (
                               <div className="status-garantia display-grid place-items-center">
                                 <span
-                                  className={asset.warrantyStatus === "Em Garantia" ? "text-color-garantia" : "text-color-expirada"}
-                                  style={{ color: 'gray', backgroundColor: '#F5F5F5', borderColor: 'lightgray' }}
+                                  className={
+                                    asset.warrantyStatus === "Em Garantia"
+                                      ? "text-color-garantia"
+                                      : "text-color-expirada"
+                                  }
+                                  style={{
+                                    color: "gray",
+                                    backgroundColor: "#F5F5F5",
+                                    borderColor: "lightgray",
+                                  }}
                                 >
                                   {asset.warrantyStatus}
                                 </span>
@@ -765,7 +782,9 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
         </div>
       </div>
       {isSidebarVisible && (
-        <div className="sidebar">{renderSidebarContent((asset as BigTableAsset).id)}</div>
+        <div className="sidebar">
+          {renderSidebarContent((asset as BigTableAsset).id)}
+        </div>
       )}
       {loading ? (
         <div className="absolut-search">

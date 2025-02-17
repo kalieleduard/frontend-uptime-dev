@@ -13,6 +13,15 @@ export interface ScheduleCheckup {
   done: boolean;
   status?: string;
   isSigned: boolean;
+  scheduleMaintenanceInfo?: ScheduleMaintenanceInfo;
+}
+
+export interface ScheduleMaintenanceInfo {
+  id: string;
+  state: string;
+  hourmeter: number;
+  scheduledDate: Date | null;
+  odometer: number;
 }
 
 export interface Checkup {

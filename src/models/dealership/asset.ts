@@ -1,22 +1,23 @@
 import { ScheduleCheckup } from "../fleetManager/checkup";
 
 export interface Asset {
-    id: string;
-    name: string;
-    imageUrl: string;
-    group: string;
-    licensePlate: string;
-    chassis: string;
-    odometer: number;
-    hourmeter: number;
-    tags: string[];
-    plans: AssetPlan[];
-    volksTotalPlan?: string;
-    madeCheckups: ScheduleCheckup[];
-    nextCheckup?: ScheduleCheckup;
-    nextCheckups: ScheduleCheckup[];
-    model: string;
-    year: number;
+  id: string;
+  name: string;
+  imageUrl: string;
+  group: string;
+  licensePlate: string;
+  chassis: string;
+  odometer: number;
+  hourmeter: number;
+  tags: string[];
+  plans: AssetPlan[];
+  volksTotalPlan?: string;
+  madeCheckups: ScheduleCheckup[];
+  previousCheckups: ScheduleCheckup[];
+  nextCheckup?: ScheduleCheckup;
+  nextCheckups: ScheduleCheckup[];
+  model: string;
+  year: number;
 }
 
 export interface BigTableAsset {
@@ -31,6 +32,7 @@ export interface BigTableAsset {
   plans: AssetPlan[];
   volksTotalPlan?: string;
   madeCheckups: ScheduleCheckup[];
+  previousCheckups: ScheduleCheckup[];
   madeOilChangeCheckups?: ScheduleCheckup[];
   lastCheckup?: ScheduleCheckup;
   nextCheckups: ScheduleCheckup[];

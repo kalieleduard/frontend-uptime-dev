@@ -12,6 +12,7 @@ export interface Asset {
   plans: AssetPlan[];
   volksTotalPlan?: string;
   madeCheckups: ScheduleCheckup[];
+  previousCheckups: ScheduleCheckup[];
   madeOilChangeCheckups?: ScheduleCheckup[];
   lastCheckup?: ScheduleCheckup;
   nextCheckups: ScheduleCheckup[];

@@ -15,18 +15,19 @@ export const AssetDto = (data: any): Asset => {
     plans: data.vehiclePlan.map(AssetPlanDto),
     volksTotalPlan: data.volksTotal,
     madeCheckups: data.madeCheckups?.map(ScheduleCheckupDto) ?? [],
+    previousCheckups: data.previousCheckups?.map(ScheduleCheckupDto) ?? [],
     madeOilChangeCheckups: data.madeOilCheckups?.map(ScheduleCheckupDto) ?? [],
     lastCheckup: data.lastVehicleCheckup
       ? ScheduleCheckupDto(data.lastVehicleCheckup)
       : undefined,
     nextCheckups: data.nextCheckups?.map(ScheduleCheckupDto) ?? [],
     nextOilChangeCheckups: data.nextOilCheckups?.map(ScheduleCheckupDto) ?? [],
-    nextCheckup:data.nextVehicleCheckup
-        ? ScheduleCheckupDto({
+    nextCheckup: data.nextVehicleCheckup
+      ? ScheduleCheckupDto({
           ...data.nextVehicleCheckup,
           scheduleMaintenanceInfo: data.nextVehicleCheckup.schedule,
         })
-        : undefined,
+      : undefined,
     checkupActions: data.autoWorkshopActivitiesAmount ?? 0,
     score: data.vehicleScore ?? "-",
     groupName: data.vehicle.vehicleGroup,

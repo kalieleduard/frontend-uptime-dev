@@ -5,6 +5,9 @@ import { Scheduling } from "../../models/dealership/schedule";
 import { fetchSchedule } from "../../api/fleetManager/fetchSchedule";
 import Card from "./card";
 import SchedulingDetailDialog from "./dialogs/SchedulingDetailDialog";
+import { fetchNewConsultantSchedule } from "../../api/dealership/fetchConsultantSchedule";
+import { fetchUserRole } from "../../api/fetchUser";
+import { UserRoleEnum } from "../../enums/role";
 
 interface IICalendarProps {
   closeSidebar: () => void;
@@ -22,15 +25,32 @@ const Calendar = ({ closeSidebar }: IICalendarProps) => {
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
-      const month = currentDate.getMonth() + 1;
-      const year = currentDate.getFullYear();
-      const schedules = await fetchSchedule(month, year);
-      setMonthSchedule(schedules);
+      try {
+        const role = await fetchUserRole();
+        const month = currentDate.getMonth() + 1;
+        const year = currentDate.getFullYear();
+        let schedules: Scheduling[] = [];
+
+        if (role === UserRoleEnum.CONSULTANT || role === UserRoleEnum.TOWER) {
+          schedules = await fetchNewConsultantSchedule(
+            currentDate.getDate(),
+            month,
+            year
+          );
+        } else if (role === UserRoleEnum.MANAGER) {
+          schedules = await fetchSchedule(month, year);
+        }
+
+        setMonthSchedule(schedules);
+      } catch (error) {
+        console.error("Erro ao buscar agendamentos:", error);
+      } finally {
+        setLoading(false);
+      }
     };
 
     fetchData();
-    setLoading(false);
-  }, []);
+  }, [currentDate]);
 
   const daysOfWeek = ["S", "T", "Q", "Q", "S", "S", "D"];
   const monthNames = [
@@ -81,16 +101,19 @@ const Calendar = ({ closeSidebar }: IICalendarProps) => {
         month === currentDate.getMonth() &&
         year === currentDate.getFullYear();
 
-      const hasScheduling = monthSchedule
-      .filter(
-        (scheduling) => 
-          scheduling.scheduleTime.getDate() === new Date(year, month, date).getDate()
-      ).length > 0;
+      const hasScheduling =
+        monthSchedule.filter(
+          (scheduling) =>
+            scheduling.scheduleTime.getDate() ===
+            new Date(year, month, date).getDate()
+        ).length > 0;
 
       days.push(
         <div
           key={date}
-          className={`text-size-14 font-weight-normal calendar-day ${isToday ? "today" : ""} ${hasScheduling ? "bg-highlight" : ""}`}
+          className={`text-size-14 font-weight-normal calendar-day ${
+            isToday ? "today" : ""
+          } ${hasScheduling ? "bg-scheduling" : ""}`}
           onClick={() => {
             setCurrentDate(new Date(year, month, date));
           }}
@@ -161,7 +184,7 @@ const Calendar = ({ closeSidebar }: IICalendarProps) => {
             {loading && <Loading label="Carregando agendamentos..." />}
             {monthSchedule
               .filter(
-                (scheduling) => 
+                (scheduling) =>
                   scheduling.scheduleTime.getDate() === currentDate.getDate()
               )
               .map((scheduling, index) => (
