@@ -1,5 +1,6 @@
 import { AssetSummary } from "../../models/fleetManager/asset";
 import ApiService from "../../services/api";
+import { getAssetIdsByChassisList } from "../../utils/assetUtils";
 
 export const fetchAttentionScores = async (assetIds: string[]): Promise<number[]> => {
     const apiService = new ApiService();
@@ -48,7 +49,7 @@ export const fetchPastDueMaintenance = async (assetIds: string[]): Promise<[numb
     }
 }
 
-export const fetchInProgress = async (assetIds: string[]): Promise<[number, string[]]> => {
+export const fetchInProgress = async (assetIds: string[], assets: AssetSummary[]): Promise<[number, string[]]> => {
     const apiService = new ApiService();
     
     try {
@@ -57,11 +58,12 @@ export const fetchInProgress = async (assetIds: string[]): Promise<[number, stri
 
         const chunkSize = 5000;
         for (let i = 0; i < assetIds.length; i += chunkSize) {
-            const chunk = assetIds.slice(i, i + chunkSize);
-            const response = await apiService.post<any>(`/big-numbers/vehicle/in-progress`, { assetIds: chunk });
+            const chunkAssetIds = assetIds.slice(i, i + chunkSize);
+            const chunkChassisList = assets.filter(el => el && chunkAssetIds.includes(el.id)).map(el => el.chassis);
+            const response = await apiService.post<any>(`/big-numbers/vehicle/in-progress`, { chassisList: chunkChassisList });
             if (response.status === 200) {
                 total += response.data.total ?? 0;
-                inProgressAssetIds = [...inProgressAssetIds, ...response.data.assetIds];
+                inProgressAssetIds = [...inProgressAssetIds, ...getAssetIdsByChassisList(assets, response.data.chassisList)];
             }
         }
 
@@ -72,7 +74,7 @@ export const fetchInProgress = async (assetIds: string[]): Promise<[number, stri
     }
 }
 
-export const fetchScheduled = async (assetIds: string[]): Promise<[number, string[]]> => {
+export const fetchScheduled = async (assetIds: string[], assets: AssetSummary[]): Promise<[number, string[]]> => {
     const apiService = new ApiService();
     
     try {
@@ -81,11 +83,12 @@ export const fetchScheduled = async (assetIds: string[]): Promise<[number, strin
 
         const chunkSize = 5000;
         for (let i = 0; i < assetIds.length; i += chunkSize) {
-            const chunk = assetIds.slice(i, i + chunkSize);
-            const response = await apiService.post<any>(`/big-numbers/vehicle/finished`, { assetIds: chunk });
+            const chunkAssetIds = assetIds.slice(i, i + chunkSize);
+            const chunkChassisList = assets.filter(el => el && chunkAssetIds.includes(el.id)).map(el => el.chassis);
+            const response = await apiService.post<any>(`/big-numbers/vehicle/finished`, { chassisList: chunkChassisList });
             if (response.status === 200) {
                 total += response.data.total ?? 0;
-                scheduledAssetIds = [...scheduledAssetIds, ...response.data.assetIds];
+                scheduledAssetIds = [...scheduledAssetIds, ...getAssetIdsByChassisList(assets, response.data.chassisList)];
             }
         }
 
@@ -113,6 +116,7 @@ export const fetchAvailableToSchedule = async (assetIds: string[], assets: Asset
             if (response.status === 200) {
                 total += response.data.total ?? 0;
                 toScheduleAssetIds = [...toScheduleAssetIds, ...response.data.assetIds];
+                // toScheduleAssetIds = [...toScheduleAssetIds, ...getAssetIdsByChassisList(assets, response.data.chassisList)];
             }
         }
 

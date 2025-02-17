@@ -43,7 +43,7 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
             setInitialAssetIds(initialAssetIds);
 
             const fetchAttentionScoresPromise = fetchAttentionScores(assetIds);
-            const fetchInProgressPromise = fetchInProgress(assetIds);
+            const fetchInProgressPromise = fetchInProgress(assetIds, initialAssetIds);
             const fetchPastDueMaintenancePromise = fetchPastDueMaintenance(assetIds);
             const fetchAvailableToSchedulePromise = fetchAvailableToSchedule(assetIds, initialAssetIds);
 

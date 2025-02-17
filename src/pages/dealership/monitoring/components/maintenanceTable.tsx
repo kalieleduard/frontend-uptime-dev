@@ -640,16 +640,14 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
                               <div className="truncate">
                                 <span
                                   className={
-                                    asset.status === "Online"
+                                    ["Online", "Conectado"].includes(asset.status ?? "")
                                       ? "rioglyph rioglyph-wifi text-color-status-available padding-right-5"
                                       : asset.status === "Offline"
                                       ? "rioglyph rioglyph-wifi-off padding-right-5"
                                       : undefined
                                   }
                                 ></span>
-                                {["Online", "Conectado"].includes(
-                                  asset.status ?? ""
-                                )
+                                {["Online", "Conectado"].includes(asset.status ?? "")
                                   ? "Conectado"
                                   : "Não conectado"}
                               </div>

@@ -33,9 +33,9 @@ const MaintenanceBigNumbers = (
             setScheduledLoading(true);
             setUnderMaintenanceLoading(true);
             
-            const fetchScheduledPromise = fetchScheduled(assetIds);
+            const fetchScheduledPromise = fetchScheduled(assetIds, initialAssetIds);
             const fetchToSchedulePromise = fetchAvailableToSchedule(assetIds, initialAssetIds);
-            const fetchUndeMaintenancePromise = fetchInProgress(assetIds);
+            const fetchUndeMaintenancePromise = fetchInProgress(assetIds, initialAssetIds);
             const fetchOverduePromise = fetchPastDueMaintenance(assetIds);
 
             fetchToSchedulePromise.then(([toSchedule, toScheduleassetIds]) => {
