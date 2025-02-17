@@ -236,6 +236,7 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
           inspectionsData={{ list: selectedCampaigns }}
           closeSidebar={hideSidebar}
           assetId={assetId}
+          userRole="control-tower"
         />
       );
     }

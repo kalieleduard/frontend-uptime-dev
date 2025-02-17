@@ -305,6 +305,7 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
       //     <Inspections
       //       inspectionsData={{ list: selectedCampaigns }}
       //       closeSidebar={hideSidebar}
+      //       userRole="fleet-manager"
       //     />
       //   );
     }

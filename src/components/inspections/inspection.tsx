@@ -5,16 +5,18 @@ interface IInspectionProps {
   inspection: IInspection;
   setInspection: () => void;
   assetId: string;
+  userRole: string;
 }
 
 const Inspection = ({
   inspection,
   setInspection,
   assetId,
+  userRole,
 }: IInspectionProps) => {
   const navigate = useNavigate();
 
-  const handleScheduleImmediately = () => navigate(`/control-tower/new-appointment?asset=${assetId}`);
+  const handleScheduleImmediately = () => navigate(`/${userRole}/new-appointment?asset=${assetId}`);
 
   return (
     <div className="border rounded">
