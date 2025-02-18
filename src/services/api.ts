@@ -19,9 +19,6 @@ class ApiService {
       },
     });
 
-    const environment = import.meta.env.VITE_ENV;
-    console.log(`API Service inicializado no ambiente: ${environment}`);
-
     this.axiosInstance.interceptors.response.use(
       this.handleResponse,
       this.handleError
