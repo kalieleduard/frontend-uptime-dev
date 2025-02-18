@@ -6,8 +6,8 @@ import { fetchAvailableToSchedule, fetchInProgress, fetchPastDueMaintenance, fet
 import { AssetSummary } from "../../../../../models/fleetManager/asset";
 
 const MaintenanceBigNumbers = (
-    { initialAssetIds, assetIds, setAssetIds, filter, setFilter }: 
-    { initialAssetIds: AssetSummary[], assetIds: string[], setAssetIds: (e: string[]) => void, filter: string, setFilter: (e: string) => void }
+    { initialAssetIds, assets, assetIds, setAssetIds, filter, setFilter }: 
+    { initialAssetIds: AssetSummary[], assets: AssetSummary[], assetIds: string[], setAssetIds: (e: string[]) => void, filter: string, setFilter: (e: string) => void }
 ) => {
 
     const [toSchedule, setToSchedule] = useState<number>(0);
@@ -33,10 +33,10 @@ const MaintenanceBigNumbers = (
             setScheduledLoading(true);
             setUnderMaintenanceLoading(true);
             
-            const fetchScheduledPromise = fetchScheduled(assetIds, initialAssetIds);
-            const fetchToSchedulePromise = fetchAvailableToSchedule(assetIds, initialAssetIds);
-            const fetchUndeMaintenancePromise = fetchInProgress(assetIds, initialAssetIds);
-            const fetchOverduePromise = fetchPastDueMaintenance(assetIds);
+            const fetchScheduledPromise = fetchScheduled(assetIds, assets);
+            const fetchToSchedulePromise = fetchAvailableToSchedule(assetIds, assets);
+            const fetchUndeMaintenancePromise = fetchInProgress(assetIds, assets);
+            const fetchOverduePromise = fetchPastDueMaintenance(assetIds, assets);
 
             fetchToSchedulePromise.then(([toSchedule, toScheduleassetIds]) => {
                 setToSchedule(toSchedule);
@@ -66,9 +66,9 @@ const MaintenanceBigNumbers = (
                 setScheduledLoading(false);
             });
         }
-
+        
         if(assetIds.length) fetchData();
-    }, [assetIds]);
+    }, [assetIds, assets]);
 
     return (
         <StatsWidget className="card">

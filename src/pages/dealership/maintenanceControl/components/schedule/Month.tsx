@@ -12,8 +12,6 @@ const Month = ({ currentDate, consultantMonthSchedule, setCurrentDate, setSchedu
     const weekdays = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
     const days = getCurrentMonthDays(currentDate);
 
-    console.log('days', days);
-
     return (
         <table className="width-100pct table-fixed">
             <thead>

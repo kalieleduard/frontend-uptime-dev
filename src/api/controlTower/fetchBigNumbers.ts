@@ -2,7 +2,11 @@ import { AssetSummary } from "../../models/controlTower/asset";
 import ApiService from "../../services/api";
 import { getAssetIdsByChassisList } from "../../utils/assetUtils";
 
+let attentionScorescancelAbortController: AbortController | undefined;
 export const fetchAttentionScores = async (assetIds: string[]): Promise<[number, string[]][]> => {
+    if(attentionScorescancelAbortController) attentionScorescancelAbortController.abort();
+    attentionScorescancelAbortController = new AbortController();
+
     const apiService = new ApiService();
     
     try {
@@ -13,8 +17,8 @@ export const fetchAttentionScores = async (assetIds: string[]): Promise<[number,
             const chunk = assetIds.slice(i, i + chunkSize);
             const date = new Date().toISOString();
             const [attentionResponse, criticalResponse] = await Promise.all([
-                apiService.post<any>(`/big-numbers/vehicle/status`, { assetIds: chunk, filterType: 'ATTENTION_ERRORS', "page": 0, "pageSize": chunkSize, startAt: date, endAt: date }),
-                apiService.post<any>(`/big-numbers/vehicle/status`, { assetIds: chunk, filterType: 'CRITICAL_ERRORS', "page": 0, "pageSize": chunkSize, startAt: date, endAt: date }),
+                apiService.post<any>(`/big-numbers/vehicle/status`, { assetIds: chunk, filterType: 'ATTENTION_ERRORS', "page": 0, "pageSize": chunkSize, startAt: date, endAt: date }, { signal: attentionScorescancelAbortController.signal }),
+                apiService.post<any>(`/big-numbers/vehicle/status`, { assetIds: chunk, filterType: 'CRITICAL_ERRORS', "page": 0, "pageSize": chunkSize, startAt: date, endAt: date }, { signal: attentionScorescancelAbortController.signal }),
             ]);
             if (attentionResponse.status === 200 && criticalResponse.status === 200) {
                 totalScores[0][0] += attentionResponse.data.total ?? 0;
@@ -25,14 +29,21 @@ export const fetchAttentionScores = async (assetIds: string[]): Promise<[number,
             }
         }
 
+        attentionScorescancelAbortController = undefined;
         return totalScores;
-    } catch (error) {
+    } catch (error: any) {
+        if(error.code === "ERR_CANCELED") throw new Error("ERR_CANCELED");
+        attentionScorescancelAbortController = undefined;
         console.error(error);
         return [[0, []], [0, []]];
     }
 }
 
-export const fetchPastDueMaintenance = async (assetIds: string[]): Promise<[number, string[]]> => {
+let pastDueMaintenanceAbortController: AbortController | undefined;
+export const fetchPastDueMaintenance = async (assetIds: string[], assets: AssetSummary[]): Promise<[number, string[]]> => {
+    if(pastDueMaintenanceAbortController) pastDueMaintenanceAbortController.abort();
+    pastDueMaintenanceAbortController = new AbortController();
+
     const apiService = new ApiService();
     
     try {
@@ -41,23 +52,31 @@ export const fetchPastDueMaintenance = async (assetIds: string[]): Promise<[numb
 
         const chunkSize = 5000;
         for (let i = 0; i < assetIds.length; i += chunkSize) {
-            const chunk = assetIds.slice(i, i + chunkSize);
-            const response = await apiService.post<any>(`/big-numbers/vehicle/past-due-maintenance`, { assetIds: chunk });
+            const chunkAssetIds = assetIds.slice(i, i + chunkSize);
+            const chunkChassisList = assets.filter(el => el && chunkAssetIds.includes(el.id)).map(el => el.chassis);
+            const response = await apiService.post<any>(`/big-numbers/vehicle/past-due-maintenance`, { assetIds: chunkAssetIds.filter(el => el), chassisList: chunkChassisList.filter(el => el) }, { signal: pastDueMaintenanceAbortController.signal });
             if (response.status === 200) {
                 total += response.data.total ?? 0;
-                pasDueMaintenanceAssetIds = [...pasDueMaintenanceAssetIds, ...response.data.assetIds];
+                pasDueMaintenanceAssetIds = [...pasDueMaintenanceAssetIds, ...response.data.chassisList];
             }
         }
-
+        
+        pastDueMaintenanceAbortController = undefined;
         return [total, pasDueMaintenanceAssetIds];
-    } catch (error) {
+    } catch (error: any) {
+        if(error.code === "ERR_CANCELED") throw new Error("ERR_CANCELED");
+        pastDueMaintenanceAbortController = undefined;
         console.error(error);
         return [0, []];
     }
 }
 
+let maintenanceInProgressAbortController: AbortController | undefined;
 export const fetchInProgress = async (assetIds: string[], assets: AssetSummary[]): Promise<[number, string[]]> => {
-    if(!assetIds.length) return [0, []];
+    if(maintenanceInProgressAbortController) maintenanceInProgressAbortController.abort();
+    maintenanceInProgressAbortController = new AbortController();
+
+    if(!assetIds.length || !assets.length) return [0, []];
     const apiService = new ApiService();
     
     try {
@@ -68,23 +87,30 @@ export const fetchInProgress = async (assetIds: string[], assets: AssetSummary[]
         for (let i = 0; i < assetIds.length; i += chunkSize) {
             const chunkAssetIds = assetIds.slice(i, i + chunkSize);
             const chunkChassisList = assets.filter(el => el && chunkAssetIds.includes(el.id)).map(el => el.chassis);
-            const response = await apiService.post<any>(`/big-numbers/vehicle/in-progress`, { chassisList: chunkChassisList });
+            const response = await apiService.post<any>(`/big-numbers/vehicle/in-progress`, { assetIds: chunkAssetIds.filter(el => el), chassisList: chunkChassisList.filter(el => el) }, { signal: maintenanceInProgressAbortController.signal });
             if (response.status === 200) {
                 total += response.data.total ?? 0;
                 inProgressAssetIds = [...inProgressAssetIds, ...getAssetIdsByChassisList(assets, response.data.chassisList)];
             }
         }
 
+        maintenanceInProgressAbortController = undefined;
         return [total, inProgressAssetIds];
-    } catch (error) {
+    } catch (error: any) {
+        if(error.code === "ERR_CANCELED") throw new Error("ERR_CANCELED");
+        maintenanceInProgressAbortController = undefined;
         console.error(error);
         return [0, []];
     }
 }
 
+let availableToScheduleAbortController: AbortController | undefined;
 export const fetchAvailableToSchedule = async (assetIds: string[], assets: AssetSummary[]): Promise<[number, string[]]> => {
-    if(!assetIds.length) return [0, []];
+    if(availableToScheduleAbortController) availableToScheduleAbortController.abort();
+    availableToScheduleAbortController = new AbortController();
 
+    if(!assetIds.length || !assets.length) return [0, []];
+    
     const apiService = new ApiService();
     
     try {
@@ -96,7 +122,8 @@ export const fetchAvailableToSchedule = async (assetIds: string[], assets: Asset
             const chunk = assetIds.slice(i, i + chunkSize);
             const response = await apiService.post<any>(
                 `/big-numbers/available-to-schedule`, 
-                { assets: assets.filter(el => el && chunk.includes(el.id)).map(el => ({ id: el.id, identification: el.chassis })) }
+                { assets: assets.filter(el => el && chunk.includes(el.id)).map(el => ({ id: el.id, identification: el.chassis })).filter(el => el.id && el.identification) },
+                { signal: availableToScheduleAbortController.signal }
             );
             if (response.status === 200) {
                 total += response.data.total ?? 0;
@@ -105,8 +132,11 @@ export const fetchAvailableToSchedule = async (assetIds: string[], assets: Asset
             }
         }
 
+        availableToScheduleAbortController = undefined;
         return [total, availableToScheduleAssetIds];
-    } catch (error) {
+    } catch (error: any) {
+        if(error.code === "ERR_CANCELED") throw new Error("ERR_CANCELED");
+        availableToScheduleAbortController = undefined;
         console.error(error);
         return [0, []];
     }

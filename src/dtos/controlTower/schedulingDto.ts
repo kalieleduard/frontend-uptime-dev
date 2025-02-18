@@ -5,7 +5,6 @@ import { dealershipDto } from "./dealershipDto";
 import { driverDto } from "./driverDto";
 
 export const SchedulingDto = (data: any): Scheduling => {
-    console.log(data);
     return {
         id: data.id,
         type: SchedulingType.PREVENTIVA, //data.checkup.checkupType.name,

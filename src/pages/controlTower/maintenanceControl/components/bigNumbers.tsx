@@ -12,68 +12,106 @@ export interface IBigNumberProps {
 export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
     const [initialAssetIds, setInitialAssetIds] = useState<AssetSummary[]>([]);
 
+    const [previousStateFlag, setPreviousStateFlag] = useState<boolean>(false);
+    const [previousAssetIds, setPreviousAssetIds] = useState<string[]>([]);
+    const [previousCriticalAtentionScoresAssetIds, setPreviousCriticalAtentionScoresAssetIds] = useState<string[]>([]);
+    const [previousPrimaryAtentionScoresAssetIds, setPreviousPrimaryAtentionScoresAssetIds] = useState<string[]>([]);
+    const [previousInProgressAssetIds, setPreviousInProgressAssetIds] = useState<string[]>([]);
+    const [previousDueMaintenanceAssetIds, setPreviousDueMaintenanceAssetIds] = useState<string[]>([]);
+    const [previousToScheduleAssetIds, setPreviousToScheduleAssetIds] = useState<string[]>([]);
+
     const [bigNumberFilter, setBigNumberFilter] = useState<BigNumberFilterEnum | undefined>();
 
-    const [attentionScores, setAttentionScores] = useState<number[]>([0, 0]);
-    const [attencionScoresLoading, setAttentionScoresLoading] = useState<boolean>(true);
-    const [attencionScoresAssetIds, setAttentionScoresAssetIds] = useState<string[][]>([[], []]);
+    const [criticalAttencionScoresLoading, setCriticalAttentionScoresLoading] = useState<boolean>(true);
+    const [criticalAttencionScoresAssetIds, setCriticalAttentionScoresAssetIds] = useState<string[]>([]);
+    
+    const [primaryAttencionScoresLoading, setPrimaryAttentionScoresLoading] = useState<boolean>(true);
+    const [primaryAttencionScoresAssetIds, setPrimaryAttentionScoresAssetIds] = useState<string[]>([]);
 
-    const [inProgress, setInProgress] = useState<number>(0);
     const [inProgressLoading, setInProgressLoading] = useState<boolean>(true);
     const [inProgressAssetIds, setInProgressAssetIds] = useState<string[]>([]);
 
-    const [dueMaintenance, setDueMaintenance] = useState<number>(0);
     const [dueMaintenanceLoading, setDueMaintenanceLoading] = useState<boolean>(true);
     const [dueMaintenanceAssetIds, setDueMaintenanceAssetIds] = useState<string[]>([]);
 
-    const [toSchedule, setToSchedule] = useState<number>(0);
     const [toScheduleLoading, setToScheduleLoading] = useState<boolean>(true);
     const [toScheduleAssetIds, setToScheduleAssetIds] = useState<string[]>([]);
 
-    // const checkupScheduleInfo = (asset: Asset) => asset.nextCheckups[0];
-
     useEffect(() => {
         const fetchData = async () => {
-            setAttentionScoresLoading(true);
-            setInProgressLoading(true);
-            setDueMaintenanceLoading(true);
-            setToScheduleLoading(true);
+            if(bigNumberFilter !== BigNumberFilterEnum.CRITICAL) setCriticalAttentionScoresLoading(true);
+            if(bigNumberFilter !== BigNumberFilterEnum.PRIMARY) setPrimaryAttentionScoresLoading(true);
+            if(bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE) setInProgressLoading(true);
+            if(bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE_DUE) setDueMaintenanceLoading(true);
+            if(bigNumberFilter !== BigNumberFilterEnum.SCHEDULING) setToScheduleLoading(true);
 
-            const initialAssetIds = await fetchAssets();
-            setInitialAssetIds(initialAssetIds);
+            const assets = await fetchAssets();
+            setInitialAssetIds(assets.filter(asset => assetIds.includes(asset.id)));
 
             const fetchAttentionScoresPromise = fetchAttentionScores(assetIds);
-            const fetchInProgressPromise = fetchInProgress(assetIds, initialAssetIds);
-            const fetchPastDueMaintenancePromise = fetchPastDueMaintenance(assetIds);
-            const fetchAvailableToSchedulePromise = fetchAvailableToSchedule(assetIds, initialAssetIds);
+            const fetchInProgressPromise = fetchInProgress(assetIds, assets);
+            const fetchPastDueMaintenancePromise = fetchPastDueMaintenance(assetIds, assets);
+            const fetchAvailableToSchedulePromise = fetchAvailableToSchedule(assetIds, assets);
 
-            fetchAttentionScoresPromise.then(([attentionScores, criticalScores]) => {
-                setAttentionScores([attentionScores[0], criticalScores[0]]);
-                setAttentionScoresAssetIds([attentionScores[1], criticalScores[1]]);
-                setAttentionScoresLoading(false);
+            
+            fetchAttentionScoresPromise.then(([primaryScores, criticalScores]) => {
+                if(bigNumberFilter !== BigNumberFilterEnum.CRITICAL) {
+                    setCriticalAttentionScoresAssetIds(criticalScores[1]);
+                    setCriticalAttentionScoresLoading(false);
+                }
+                
+                if(bigNumberFilter !== BigNumberFilterEnum.PRIMARY) {
+                    setPrimaryAttentionScoresAssetIds(primaryScores[1]);
+                    setPrimaryAttentionScoresLoading(false);
+                }
             });
+            
 
-            fetchInProgressPromise.then(([inProgress, inProgressAssetIds]) => {
-                setInProgress(inProgress);
-                setInProgressAssetIds(inProgressAssetIds);
-                setInProgressLoading(false);
-            });
+            if(bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE) {
+                fetchInProgressPromise.then(([, inProgressAssetIds]) => {
+                    setInProgressAssetIds(inProgressAssetIds);
+                    setInProgressLoading(false);
+                });
+            }
 
-            fetchPastDueMaintenancePromise.then(([dueMaintenance, pastDueMaintenanceAssetIds]) => {
-                setDueMaintenance(dueMaintenance);
-                setDueMaintenanceAssetIds(pastDueMaintenanceAssetIds);
-                setDueMaintenanceLoading(false);
-            });
+            if(bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE_DUE) {
+                fetchPastDueMaintenancePromise.then(([, pastDueMaintenanceAssetIds]) => {
+                    setDueMaintenanceAssetIds(pastDueMaintenanceAssetIds);
+                    setDueMaintenanceLoading(false);
+                });
+            }
 
-            fetchAvailableToSchedulePromise.then(([toSchedule, availableToScheduleAssetIds]) => {
-                setToSchedule(toSchedule);
-                setToScheduleAssetIds(availableToScheduleAssetIds);
-                setToScheduleLoading(false);
-            });
+            if(bigNumberFilter !== BigNumberFilterEnum.SCHEDULING) {
+                fetchAvailableToSchedulePromise.then(([, availableToScheduleAssetIds]) => {
+                    setToScheduleAssetIds(availableToScheduleAssetIds);
+                    setToScheduleLoading(false);
+                });
+            }
         }
 
-        if (assetIds.length) fetchData();
+        if (assetIds.length && !previousStateFlag) fetchData();
+        
+        setPreviousStateFlag(false);
     }, [assetIds]);
+
+    const setPreviousData = () => {
+        setPreviousAssetIds(initialAssetIds.map(el => el.id));
+        setPreviousCriticalAtentionScoresAssetIds(criticalAttencionScoresAssetIds);
+        setPreviousPrimaryAtentionScoresAssetIds(primaryAttencionScoresAssetIds);
+        setPreviousInProgressAssetIds(inProgressAssetIds);
+        setPreviousDueMaintenanceAssetIds(dueMaintenanceAssetIds);
+        setPreviousToScheduleAssetIds(toScheduleAssetIds);
+    }
+
+    const setToPreviousData = () => {
+        setPreviousStateFlag(true);
+        setAssetIds(previousAssetIds);
+        setCriticalAttentionScoresAssetIds(previousCriticalAtentionScoresAssetIds);
+        setPrimaryAttentionScoresAssetIds(previousPrimaryAtentionScoresAssetIds);
+        setInProgressAssetIds(previousInProgressAssetIds);
+        setDueMaintenanceAssetIds(previousDueMaintenanceAssetIds);
+        setToScheduleAssetIds(previousToScheduleAssetIds);
+    };
 
     return (
         <div className="overflow-x-auto padding-20 w-full">
@@ -82,54 +120,54 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
                     [
                         {
                             title: 'VEÍCULOS EM ATENÇÃO CRÍTICA',
-                            value: attentionScores[0],
+                            value: criticalAttencionScoresAssetIds.length,
                             color: 'danger',
                             choosed: bigNumberFilter === BigNumberFilterEnum.CRITICAL,
-                            isLoading: attencionScoresLoading,
+                            isLoading: criticalAttencionScoresLoading,
                             enableToFilter: true,
                             onFilter: () => {
                                 if (bigNumberFilter !== BigNumberFilterEnum.CRITICAL && bigNumberFilter !== undefined) return;
-                                if (bigNumberFilter !== BigNumberFilterEnum.CRITICAL) [setBigNumberFilter(BigNumberFilterEnum.CRITICAL), setAssetIds(attencionScoresAssetIds[0])];
-                                else setAssetIds(initialAssetIds.map(el => el.id)), setBigNumberFilter(undefined);
+                                if (bigNumberFilter !== BigNumberFilterEnum.CRITICAL) [setBigNumberFilter(BigNumberFilterEnum.CRITICAL), setPreviousData(), setAssetIds(criticalAttencionScoresAssetIds)];
+                                else setToPreviousData(), setBigNumberFilter(undefined);
                             }
                         },
                         {
                             title: 'VEÍCULOS EM ATENÇÃO BÁSICA',
-                            value: attentionScores[1],
+                            value: primaryAttencionScoresAssetIds.length,
                             color: 'warning',
                             choosed: bigNumberFilter === BigNumberFilterEnum.PRIMARY,
-                            isLoading: attencionScoresLoading,
+                            isLoading: primaryAttencionScoresLoading,
                             enableToFilter: true,
                             onFilter: () => {
                                 if (bigNumberFilter !== BigNumberFilterEnum.PRIMARY && bigNumberFilter !== undefined) return;
-                                if (bigNumberFilter !== BigNumberFilterEnum.PRIMARY) [setBigNumberFilter(BigNumberFilterEnum.PRIMARY), setAssetIds(attencionScoresAssetIds[1])];
-                                else setAssetIds(initialAssetIds.map(el => el.id)), setBigNumberFilter(undefined);
+                                if (bigNumberFilter !== BigNumberFilterEnum.PRIMARY) [setBigNumberFilter(BigNumberFilterEnum.PRIMARY), setPreviousData(), setAssetIds(primaryAttencionScoresAssetIds)];
+                                else setToPreviousData(), setBigNumberFilter(undefined);
                             }
                         },
                         {
                             title: 'VEÍCULOS EM MANUTENÇÃO',
-                            value: inProgress,
+                            value: inProgressAssetIds.length,
                             color: 'highlight',
                             choosed: bigNumberFilter === BigNumberFilterEnum.MAINTENANCE,
                             isLoading: inProgressLoading,
                             enableToFilter: true,
                             onFilter: () => {
                                 if (bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE && bigNumberFilter !== undefined) return;
-                                if (bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE) [setBigNumberFilter(BigNumberFilterEnum.MAINTENANCE), setAssetIds(inProgressAssetIds)];
-                                else setAssetIds(initialAssetIds.map(el => el.id)), setBigNumberFilter(undefined);
+                                if (bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE) [setBigNumberFilter(BigNumberFilterEnum.MAINTENANCE), setPreviousData(), setAssetIds(inProgressAssetIds)];
+                                else setToPreviousData(), setBigNumberFilter(undefined);
                             }
                         },
                         {
                             title: 'VEÍCULOS COM MANUTENÇÃO VENCIDA',
-                            value: dueMaintenance,
+                            value: dueMaintenanceAssetIds.length,
                             color: 'danger',
                             choosed: bigNumberFilter === BigNumberFilterEnum.MAINTENANCE_DUE,
                             isLoading: dueMaintenanceLoading,
                             enableToFilter: true,
                             onFilter: () => {
                                 if (bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE_DUE && bigNumberFilter !== undefined) return;
-                                if (bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE_DUE) [setBigNumberFilter(BigNumberFilterEnum.MAINTENANCE_DUE), setAssetIds(dueMaintenanceAssetIds)];
-                                else setAssetIds(initialAssetIds.map(el => el.id)), setBigNumberFilter(undefined);
+                                if (bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE_DUE) [setBigNumberFilter(BigNumberFilterEnum.MAINTENANCE_DUE), setPreviousData(), setAssetIds(dueMaintenanceAssetIds)];
+                                else setToPreviousData(), setBigNumberFilter(undefined);
                             }
                         },
                         {
@@ -151,15 +189,15 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
                         },
                         {
                             title: 'VEÍCULOS COM AGENDAMENTO DISPONÍVEL',
-                            value: toSchedule,
+                            value: toScheduleAssetIds.length,
                             color: 'highlight',
                             choosed: bigNumberFilter === BigNumberFilterEnum.SCHEDULING,
                             isLoading: toScheduleLoading,
                             enableToFilter: true,
                             onFilter: () => {
                                 if (bigNumberFilter !== BigNumberFilterEnum.SCHEDULING && bigNumberFilter !== undefined) return;
-                                if (bigNumberFilter !== BigNumberFilterEnum.SCHEDULING) [setBigNumberFilter(BigNumberFilterEnum.SCHEDULING), setAssetIds(toScheduleAssetIds)];
-                                else setAssetIds(initialAssetIds.map(el => el.id)), setBigNumberFilter(undefined);
+                                if (bigNumberFilter !== BigNumberFilterEnum.SCHEDULING) [setBigNumberFilter(BigNumberFilterEnum.SCHEDULING), setPreviousData(), setAssetIds(toScheduleAssetIds)];
+                                else setToPreviousData(), setBigNumberFilter(undefined);
                             }
                         },
                     ].map((bigNumber, index) => (

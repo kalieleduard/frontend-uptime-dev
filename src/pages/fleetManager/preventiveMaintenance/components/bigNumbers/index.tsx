@@ -16,15 +16,18 @@ interface IBigNumbersProps {
 
 const BigNumbers = ({ assetIds, setAssetIds }: IBigNumbersProps) => {
   const [filter, setFilter] = useState<string>("");
+  const [assets, setAssets] = useState<AssetSummary[]>([]);
   const [initialAssetIds, setInitialAssetIds] = useState<AssetSummary[]>([]);
 
   useEffect(() => {
     const fetchData = async () => {
-      const initialAssetIds = await fetchAssets();
+      const assets = await fetchAssets();
+      const initialAssetIds = assets.filter((asset) => assetIds.includes(asset.id));
+      setAssets(assets);
       setInitialAssetIds(initialAssetIds);
     };
-
-    fetchData();
+    
+    if(assetIds.length) fetchData();
   }, [assetIds]);
 
   return (
@@ -32,6 +35,7 @@ const BigNumbers = ({ assetIds, setAssetIds }: IBigNumbersProps) => {
       <StatsWidgets className="big-numbers">
         <MaintenanceBigNumbers
           initialAssetIds={initialAssetIds}
+          assets={assets}
           assetIds={assetIds}
           setAssetIds={setAssetIds}
           filter={filter}
