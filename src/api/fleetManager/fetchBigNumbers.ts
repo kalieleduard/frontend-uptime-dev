@@ -119,7 +119,7 @@ export const fetchAvailableToSchedule = async (assetIds: string[], assets: Asset
             );
             if (response.status === 200) {
                 total += response.data.total ?? 0;
-                toScheduleAssetIds = [...toScheduleAssetIds, ...response.data.assetIds];
+                toScheduleAssetIds = [...toScheduleAssetIds, ...getAssetIdsByChassisList(assets, response.data.chassisList)];
             }
         }
 
