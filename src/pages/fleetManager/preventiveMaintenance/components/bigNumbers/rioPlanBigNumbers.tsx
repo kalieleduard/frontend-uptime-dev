@@ -6,23 +6,44 @@ import { fetchAssetsByRioPlans, fetchRioAssets } from "../../../../../api/fleetM
 import { AssetSummary } from "../../../../../models/fleetManager/asset";
 
 const RioPlanBigNumbers = (
-    { initialAssetIds, assets, assetIds, setAssetIds, filter, setFilter }: 
-    { initialAssetIds: AssetSummary[], assets: AssetSummary[], assetIds: string[], setAssetIds: (e: string[]) => void, filter: string, setFilter: (e: string) => void }
+    { 
+        initialAssetIds, 
+        assetIds, 
+        setAssetIds, 
+        filter, 
+        setFilter,
+        previousStateFlag,
+        setPreviousStateFlag,
+        withRioPlanAssetIds,
+        setWithRioPlanAssetIds,
+        withoutRioPlanAssetIds,
+        setWithoutRioPlanAssetIds,
+        byRioPlan,
+        setByRioPlan,
+        setPreviousData,
+        setToPreviousData,
+    }: 
+    { 
+        initialAssetIds: AssetSummary[], 
+        assetIds: string[], 
+        setAssetIds: (e: string[]) => void, 
+        filter: string, 
+        setFilter: (e: string) => void,
+        previousStateFlag: boolean,
+        setPreviousStateFlag: (e: boolean) => void,
+        withRioPlanAssetIds: string[],
+        setWithRioPlanAssetIds: (e: string[]) => void,
+        withoutRioPlanAssetIds: string[],
+        setWithoutRioPlanAssetIds: (e: string[]) => void,
+        byRioPlan: { [key: string]: string[] },
+        setByRioPlan: (e: { [key: string]: string[] }) => void,
+        setPreviousData: () => void,
+        setToPreviousData: () => void,
+    }
 ) => {
 
-    const [previousStateFlag, setPreviousStateFlag] = useState<boolean>(false);
-    const [previousAssetIds, setPreviousAssetIds] = useState<string[]>([]);
-    const [previousWithRioPlanAssetIds, setPreviousWithRioPlanAssetIds] = useState<string[]>([]);
-    const [previousWithoutRioPlanAssetIds, setPreviousWithoutRioPlanAssetIds] = useState<string[]>([]);
-    const [previousByRioPlan, setPreviousByRioPlan] = useState<{ [key: string]: string[] }>({});
-
     const [withRioPlanLoading, setWithRioPlanLoading] = useState<boolean>(true);
-    const [withRioPlanAssetIds, setWithRioPlanAssetIds] = useState<string[]>([]);
-    
     const [withoutRioPlanLoading, setWithoutRioPlanLoading] = useState<boolean>(true);
-    const [withoutRioPlanAssetIds, setWithoutRioPlanAssetIds] = useState<string[]>([]);
-    
-    const [byRioPlan, setByRioPlan] = useState<{ [key: string]: string[] }>({});
     const [byRioPlanLoading, setByRioPlanLoading] = useState<boolean>(true);
     
     useEffect(() => {
@@ -51,22 +72,7 @@ const RioPlanBigNumbers = (
         if(assetIds.length && !previousStateFlag) fetchData();
 
         setPreviousStateFlag(false);
-    }, [assetIds, assets]);
-
-    const setPreviousData = () => {
-        setPreviousAssetIds(initialAssetIds.map(el => el.id));
-        setPreviousWithRioPlanAssetIds(withRioPlanAssetIds);
-        setPreviousWithoutRioPlanAssetIds(withoutRioPlanAssetIds);
-        setPreviousByRioPlan(byRioPlan);
-    }
-
-    const setToPreviousData = () => {
-        setPreviousStateFlag(true);
-        setAssetIds(previousAssetIds);
-        setWithRioPlanAssetIds(previousWithRioPlanAssetIds);
-        setWithoutRioPlanAssetIds(previousWithoutRioPlanAssetIds);
-        setByRioPlan(previousByRioPlan);
-    };
+    }, [initialAssetIds]);
 
     return (
         <StatsWidget className="card">
@@ -111,7 +117,7 @@ const RioPlanBigNumbers = (
                     Object.keys(byRioPlan).map((key, index) => (
                         <>
                             <StatsWidgetNumber
-                                className={`${byRioPlanLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== `rioPlan_${key}` ? `` : 'cursor-pointer'}`}
+                                className={`${byRioPlanLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== `rioPlan_${key}` ? `` : 'cursor-pointer'} margin-top-10`}
                                 value={byRioPlanLoading ?
                                     <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
                                     <span className={filter !== '' && filter !== `rioPlan_${key}` ? `text-light` : ''}>{byRioPlan[key].length}</span>
