@@ -11,13 +11,15 @@ interface IIPeriodicReviewsProps {
 }
 
 const PeriodicReviews = ({ closeSidebar, asset }: IIPeriodicReviewsProps) => {
-  const [activeTab, setActiveTab] = useState<"revisoes" | "trocaDeOleo">("revisoes");
+  const [activeTab, setActiveTab] = useState<"revisoes" | "trocaDeOleo">(
+    "revisoes"
+  );
 
   return (
     <div className="right-sidebar">
       <h3 className="flex gap-6 margin-bottom-20">
         <span className="rioglyph rioglyph-book"></span>
-        Revisões Periodicas
+        Revisões Periódicas
       </h3>
       <div
         className="close-sidebar cursor-pointer"
