@@ -22,9 +22,8 @@ const BigNumbers = ({ assetIds, setAssetIds }: IBigNumbersProps) => {
   useEffect(() => {
     const fetchData = async () => {
       const assets = await fetchAssets();
-      const initialAssetIds = assets.filter((asset) => assetIds.includes(asset.id));
+      setInitialAssetIds(assets.filter(asset => assetIds.includes(asset.id)));
       setAssets(assets);
-      setInitialAssetIds(initialAssetIds);
     };
     
     if(assetIds.length) fetchData();
@@ -43,13 +42,14 @@ const BigNumbers = ({ assetIds, setAssetIds }: IBigNumbersProps) => {
         />
         <RioPlanBigNumbers
           initialAssetIds={initialAssetIds}
+          assets={assets}
           assetIds={assetIds}
           setAssetIds={setAssetIds}
           filter={filter}
           setFilter={setFilter}
         />
         <VolksTotalPlanBigNumbers 
-          initialAssetIds={initialAssetIds}
+          assets={assets}
           assetIds={assetIds} 
           setAssetIds={setAssetIds} 
           filter={filter} 

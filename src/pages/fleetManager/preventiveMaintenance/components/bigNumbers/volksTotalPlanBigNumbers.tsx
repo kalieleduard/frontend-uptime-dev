@@ -8,8 +8,8 @@ import { AssetSummary } from "../../../../../models/fleetManager/asset";
 const disabled = true;
 
 const VolksTotalPlanBigNumbers = (
-    { initialAssetIds, assetIds, setAssetIds, filter, setFilter }: 
-    { initialAssetIds: AssetSummary[], assetIds: string[], setAssetIds: (e: string[]) => void, filter: string, setFilter: (e: string) => void }
+    { assets, assetIds, setAssetIds, filter, setFilter }: 
+    { assets: AssetSummary[], assetIds: string[], setAssetIds: (e: string[]) => void, filter: string, setFilter: (e: string) => void }
 ) => {
 
     const [withVolksTotalPlan, setWithVolksTotalPlan] = useState<number>(0);
@@ -59,7 +59,7 @@ const VolksTotalPlanBigNumbers = (
                         if(disabled) return;
                         if(filter !== 'withVolksTotalPlan' && filter !== '') return;
                         if(filter !== 'withVolksTotalPlan') [setFilter('withVolksTotalPlan'), setAssetIds(withVolksTotalPlanAssetIds)];
-                        else setAssetIds(initialAssetIds.map(el => el.id)), setFilter('');
+                        else setAssetIds(assets.map(el => el.id)), setFilter('');
                     }}
                 />
                 <StatsWidgetSpacer />
@@ -77,7 +77,7 @@ const VolksTotalPlanBigNumbers = (
                         if(disabled) return;
                         if(filter !== 'withoutVolksTotalPlan' && filter !== '') return;
                         if(filter !== 'withoutVolksTotalPlan') [setFilter('withoutVolksTotalPlan'), setAssetIds(withoutVolksTotalPlanAssetIds)];
-                        else setAssetIds(initialAssetIds.map(el => el.id)), setFilter('');
+                        else setAssetIds(assets.map(el => el.id)), setFilter('');
                     }}
                 />
             </StatsWidget.Body>

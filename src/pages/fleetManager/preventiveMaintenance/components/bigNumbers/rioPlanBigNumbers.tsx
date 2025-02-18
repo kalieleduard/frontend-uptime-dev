@@ -6,15 +6,19 @@ import { fetchAssetsByRioPlans, fetchRioAssets } from "../../../../../api/fleetM
 import { AssetSummary } from "../../../../../models/fleetManager/asset";
 
 const RioPlanBigNumbers = (
-    { initialAssetIds, assetIds, setAssetIds, filter, setFilter }: 
-    { initialAssetIds: AssetSummary[], assetIds: string[], setAssetIds: (e: string[]) => void, filter: string, setFilter: (e: string) => void }
+    { initialAssetIds, assets, assetIds, setAssetIds, filter, setFilter }: 
+    { initialAssetIds: AssetSummary[], assets: AssetSummary[], assetIds: string[], setAssetIds: (e: string[]) => void, filter: string, setFilter: (e: string) => void }
 ) => {
 
-    const [withRioPlan, setWithRioPlan] = useState<number>(0);
+    const [previousStateFlag, setPreviousStateFlag] = useState<boolean>(false);
+    const [previousAssetIds, setPreviousAssetIds] = useState<string[]>([]);
+    const [previousWithRioPlanAssetIds, setPreviousWithRioPlanAssetIds] = useState<string[]>([]);
+    const [previousWithoutRioPlanAssetIds, setPreviousWithoutRioPlanAssetIds] = useState<string[]>([]);
+    const [previousByRioPlan, setPreviousByRioPlan] = useState<{ [key: string]: string[] }>({});
+
     const [withRioPlanLoading, setWithRioPlanLoading] = useState<boolean>(true);
     const [withRioPlanAssetIds, setWithRioPlanAssetIds] = useState<string[]>([]);
     
-    const [withoutRioPlan, setWithoutRioPlan] = useState<number>(0);
     const [withoutRioPlanLoading, setWithoutRioPlanLoading] = useState<boolean>(true);
     const [withoutRioPlanAssetIds, setWithoutRioPlanAssetIds] = useState<string[]>([]);
     
@@ -30,10 +34,8 @@ const RioPlanBigNumbers = (
             const fetchWithRioPlanPromise = fetchRioAssets(assetIds);
             const fetchByRioPlanPromise = fetchAssetsByRioPlans(assetIds);
 
-            fetchWithRioPlanPromise.then(([withRioPlan, rioAssetIds]) => {
-                setWithRioPlan(withRioPlan);
+            fetchWithRioPlanPromise.then(([, rioAssetIds]) => {
                 setWithRioPlanAssetIds(rioAssetIds);
-                setWithoutRioPlan(assetIds.length - withRioPlan);
                 setWithoutRioPlanAssetIds(assetIds.filter(id => !rioAssetIds.includes(id)));
 
                 setWithRioPlanLoading(false);
@@ -46,8 +48,25 @@ const RioPlanBigNumbers = (
             })
         }
 
-        if(assetIds.length) fetchData();
-    }, [assetIds]);
+        if(assetIds.length && !previousStateFlag) fetchData();
+
+        setPreviousStateFlag(false);
+    }, [assetIds, assets]);
+
+    const setPreviousData = () => {
+        setPreviousAssetIds(initialAssetIds.map(el => el.id));
+        setPreviousWithRioPlanAssetIds(withRioPlanAssetIds);
+        setPreviousWithoutRioPlanAssetIds(withoutRioPlanAssetIds);
+        setPreviousByRioPlan(byRioPlan);
+    }
+
+    const setToPreviousData = () => {
+        setPreviousStateFlag(true);
+        setAssetIds(previousAssetIds);
+        setWithRioPlanAssetIds(previousWithRioPlanAssetIds);
+        setWithoutRioPlanAssetIds(previousWithoutRioPlanAssetIds);
+        setByRioPlan(previousByRioPlan);
+    };
 
     return (
         <StatsWidget className="card">
@@ -57,7 +76,7 @@ const RioPlanBigNumbers = (
                     className={`${withRioPlanLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== 'withRioPlan' ? `` : 'cursor-pointer'}`}
                     value={withRioPlanLoading ?
                         <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
-                        <span className={filter !== '' && filter !== 'withRioPlan' ? `text-light` : 'text-color-status-driving'}>{withRioPlan}</span>
+                        <span className={filter !== '' && filter !== 'withRioPlan' ? `text-light` : 'text-color-status-driving'}>{withRioPlanAssetIds.length}</span>
                     }
                     label={withRioPlanLoading ?
                         <div className="width-70 h-8 bg-gray-300 rounded"></div> :
@@ -65,8 +84,8 @@ const RioPlanBigNumbers = (
                     }
                     onClick={() => {
                         if(filter !== 'withRioPlan' && filter !== '') return;
-                        if(filter !== 'withRioPlan') [setFilter('withRioPlan'), setAssetIds(withRioPlanAssetIds)];
-                        else setAssetIds(initialAssetIds.map(el => el.id)), setFilter('');
+                        if(filter !== 'withRioPlan') [setFilter('withRioPlan'), setPreviousData(), setAssetIds(withRioPlanAssetIds)];
+                        else setToPreviousData(), setFilter('');
                     }}
                 />
                 <StatsWidgetSpacer />
@@ -74,7 +93,7 @@ const RioPlanBigNumbers = (
                     className={`${withoutRioPlanLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== 'withoutRioPlan' ? `` : 'cursor-pointer'}`}
                     value={withoutRioPlanLoading ?
                         <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
-                        <span className={filter !== '' && filter !== 'withoutRioPlan' ? `text-light` : 'text-color-danger'}>{withoutRioPlan}</span>
+                        <span className={filter !== '' && filter !== 'withoutRioPlan' ? `text-light` : 'text-color-danger'}>{withoutRioPlanAssetIds.length}</span>
                     }
                     label={withoutRioPlanLoading ?
                         <div className="width-70 h-8 bg-gray-300 rounded"></div> :
@@ -82,8 +101,8 @@ const RioPlanBigNumbers = (
                     }
                     onClick={() => {
                         if(filter !== 'withoutRioPlan' && filter !== '') return;
-                        if(filter !== 'withoutRioPlan') [setFilter('withoutRioPlan'), setAssetIds(withoutRioPlanAssetIds)];
-                        else setAssetIds(initialAssetIds.map(el => el.id)), setFilter('');
+                        if(filter !== 'withoutRioPlan') [setFilter('withoutRioPlan'), setPreviousData(), setAssetIds(withoutRioPlanAssetIds)];
+                        else setToPreviousData(), setFilter('');
                     }}
                 />
             </StatsWidget.Body>
@@ -103,8 +122,8 @@ const RioPlanBigNumbers = (
                                 }
                                 onClick={() => {
                                     if(filter !== `rioPlan_${key}` && filter !== '') return;
-                                    if(filter !== `rioPlan_${key}`) [setFilter(`rioPlan_${key}`), setAssetIds(byRioPlan[key])];
-                                    else setAssetIds(initialAssetIds.map(el => el.id)), setFilter('');
+                                    if(filter !== `rioPlan_${key}`) [setFilter(`rioPlan_${key}`), setPreviousData(), setAssetIds(byRioPlan[key])];
+                                    else setToPreviousData(), setFilter('');
                                 }}
                             />
                             {index !== (Object.keys(byRioPlan).length - 1) && <StatsWidgetSpacer />}

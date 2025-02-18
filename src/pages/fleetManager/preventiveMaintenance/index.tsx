@@ -94,7 +94,7 @@ const PreventiveMaintenanceContent = (props: any) => {
     <>
       <BigNumbers
         assetIds={props.assetIds}
-        setAssetIds={props.setAssetIds}
+        setAssetIds={(e: string[]) => [setPage(0), props.setAssetIds(e)]}
       />
       <div style={{ marginTop: 50 }}>
         {

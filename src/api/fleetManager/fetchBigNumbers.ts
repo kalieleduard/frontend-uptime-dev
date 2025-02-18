@@ -120,7 +120,6 @@ export const fetchAvailableToSchedule = async (assetIds: string[], assets: Asset
             if (response.status === 200) {
                 total += response.data.total ?? 0;
                 toScheduleAssetIds = [...toScheduleAssetIds, ...response.data.assetIds];
-                // toScheduleAssetIds = [...toScheduleAssetIds, ...getAssetIdsByChassisList(assets, response.data.chassisList)];
             }
         }
 
@@ -144,7 +143,7 @@ export const fetchRioAssets = async (assetIds: string[]): Promise<[number, strin
             const response = await apiService.post<any>(`/big-numbers/vehicle/rio`, { assetIds: chunk });
             if (response.status === 200) {
                 total += response.data.total ?? 0;
-                rioAssetIds = [...rioAssetIds, ...(response.data?.assetIds ?? [])];
+                rioAssetIds = [...rioAssetIds, ...(response.data?.chassisList ?? [])];
             }
         }
 
@@ -192,7 +191,7 @@ export const fetchVolksTotalAssets = async (assetIds: string[]): Promise<[number
             const response = await apiService.post<any>(`/big-numbers/vehicle/volks-total`, { assetIds: chunk });
             if (response.status === 200) {
                 total += response.data.total ?? 0;
-                volksTotalAssetIds = [...volksTotalAssetIds, ...(response.data?.assetIds ?? [])];
+                volksTotalAssetIds = [...volksTotalAssetIds, ...(response.data?.chassisList ?? [])];
             }
         }
 

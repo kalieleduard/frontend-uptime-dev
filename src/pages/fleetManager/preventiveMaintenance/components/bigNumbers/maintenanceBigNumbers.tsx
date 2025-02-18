@@ -10,65 +10,83 @@ const MaintenanceBigNumbers = (
     { initialAssetIds: AssetSummary[], assets: AssetSummary[], assetIds: string[], setAssetIds: (e: string[]) => void, filter: string, setFilter: (e: string) => void }
 ) => {
 
-    const [toSchedule, setToSchedule] = useState<number>(0);
+    const [previousStateFlag, setPreviousStateFlag] = useState<boolean>(false);
+    const [previousAssetIds, setPreviousAssetIds] = useState<string[]>([]);
+    const [previousToScheduleAssetIds, setPreviousToScheduleAssetIds] = useState<string[]>([]);
+    const [previousOverdueAssetIds, setPreviousOverdueAssetIds] = useState<string[]>([]);
+    const [previousScheduledAssetIds, setPreviousScheduledAssetIds] = useState<string[]>([]);
+    const [previousUnderMaintenanceAssetIds, setPreviousUnderMaintenanceAssetIds] = useState<string[]>([]);
+
     const [toScheduleLoading, setToScheduleLoading] = useState<boolean>(true);
     const [toScheduleAssetIds, setToScheduleAssetIds] = useState<string[]>([]);
 
-    const [overdue, setOverdue] = useState<number>(0);
     const [overdueLoading, setOverdueLoading] = useState<boolean>(true);
     const [overdueAssetIds, setOverdueAssetIds] = useState<string[]>([]);
 
-    const [scheduled, setScheduled] = useState<number>(0);
     const [scheduledLoading, setScheduledLoading] = useState<boolean>(true);
     const [scheduledAssetIds, setScheduledAssetIds] = useState<string[]>([]);
 
-    const [underMaintenance, setUnderMaintenance] = useState<number>(0);
     const [underMaintenanceLoading, setUnderMaintenanceLoading] = useState<boolean>(true);
     const [underMaintenanceAssetIds, setUnderMaintenanceAssetIds] = useState<string[]>([]);
 
     useEffect(() => {
         const fetchData = async () => {
-            setToScheduleLoading(true);
-            setOverdueLoading(true);
-            setScheduledLoading(true);
-            setUnderMaintenanceLoading(true);
+            if(filter !== 'toSchedule') setToScheduleLoading(true);
+            if(filter !== 'overdue') setOverdueLoading(true);
+            if(filter !== 'scheduled') setScheduledLoading(true);
+            if(filter !== 'underMaintenance') setUnderMaintenanceLoading(true);
             
             const fetchScheduledPromise = fetchScheduled(assetIds, assets);
             const fetchToSchedulePromise = fetchAvailableToSchedule(assetIds, assets);
             const fetchUndeMaintenancePromise = fetchInProgress(assetIds, assets);
             const fetchOverduePromise = fetchPastDueMaintenance(assetIds, assets);
 
-            fetchToSchedulePromise.then(([toSchedule, toScheduleassetIds]) => {
-                setToSchedule(toSchedule);
-                setToScheduleAssetIds(toScheduleassetIds);
-                setScheduled(0);
-                setScheduledAssetIds(assetIds.filter(id => !toScheduleassetIds.includes(id)));
+            if(filter !== 'toSchedule')
+                fetchToSchedulePromise.then(([, toScheduleassetIds]) => {
+                    setToScheduleAssetIds(toScheduleassetIds);
+                    setToScheduleLoading(false);
+                });
 
-                setToScheduleLoading(false);
-                setScheduledLoading(false);
-            });
-
-            fetchUndeMaintenancePromise.then(([underMaintenance, assetIds]) => {
-                setUnderMaintenance(underMaintenance);
+            if(filter !== 'underMaintenance')
+            fetchUndeMaintenancePromise.then(([, assetIds]) => {
                 setUnderMaintenanceAssetIds(assetIds);
                 setUnderMaintenanceLoading(false);
             });
 
-            fetchOverduePromise.then(([overdue, assetIds]) => {
-                setOverdue(overdue);
-                setOverdueAssetIds(assetIds);
-                setOverdueLoading(false);
-            });
+            if(filter !== 'overdue')
+                fetchOverduePromise.then(([, assetIds]) => {
+                    setOverdueAssetIds(assetIds);
+                    setOverdueLoading(false);
+                });
             
-            fetchScheduledPromise.then(([scheduled, assetIds]) => {
-                setScheduled(scheduled);
-                setScheduledAssetIds(assetIds);
-                setScheduledLoading(false);
-            });
+            if(filter !== 'underMaintenance')
+                fetchScheduledPromise.then(([, assetIds]) => {
+                    setScheduledAssetIds(assetIds);
+                    setScheduledLoading(false);
+                });
         }
         
-        if(assetIds.length) fetchData();
+        if(assetIds.length && !previousStateFlag) fetchData();
+
+        setPreviousStateFlag(false);
     }, [assetIds, assets]);
+
+    const setPreviousData = () => {
+        setPreviousAssetIds(initialAssetIds.map(el => el.id));
+        setPreviousToScheduleAssetIds(toScheduleAssetIds);
+        setPreviousOverdueAssetIds(overdueAssetIds);
+        setPreviousScheduledAssetIds(scheduledAssetIds);
+        setPreviousUnderMaintenanceAssetIds(underMaintenanceAssetIds);
+    }
+
+    const setToPreviousData = () => {
+        setPreviousStateFlag(true);
+        setAssetIds(previousAssetIds);
+        setToScheduleAssetIds(previousToScheduleAssetIds);
+        setOverdueAssetIds(previousOverdueAssetIds);
+        setScheduledAssetIds(previousScheduledAssetIds);
+        setUnderMaintenanceAssetIds(previousUnderMaintenanceAssetIds);
+    };
 
     return (
         <StatsWidget className="card">
@@ -78,7 +96,7 @@ const MaintenanceBigNumbers = (
                     className={`${toScheduleLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== 'toSchedule' ? `` : 'cursor-pointer'}`}
                     value={toScheduleLoading ?
                         <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
-                        <span className={filter !== '' && filter !== 'toSchedule' ? `text-light` : 'text-color-status-driving'}>{toSchedule}</span>
+                        <span className={filter !== '' && filter !== 'toSchedule' ? `text-light` : 'text-color-status-driving'}>{toScheduleAssetIds.length}</span>
                     }
                     label={toScheduleLoading ?
                         <div className="width-70 h-8 bg-gray-300 rounded"></div> :
@@ -86,8 +104,8 @@ const MaintenanceBigNumbers = (
                     }
                     onClick={() => {
                         if(filter !== 'toSchedule' && filter !== '') return;
-                        if(filter !== 'toSchedule') [setFilter('toSchedule'), setAssetIds(toScheduleAssetIds)];
-                        else setAssetIds(initialAssetIds.map(el => el.id)), setFilter('');
+                        if(filter !== 'toSchedule') [setFilter('toSchedule'), setPreviousData(), setAssetIds(toScheduleAssetIds)];
+                        else setToPreviousData(), setFilter('');
                     }}
                 />
                 <StatsWidgetSpacer />
@@ -95,7 +113,7 @@ const MaintenanceBigNumbers = (
                     className={`${overdueLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== 'overdue' ? `` : 'cursor-pointer'}`}
                     value={overdueLoading ?
                         <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
-                        <span className={filter !== '' && filter !== 'overdue' ? `text-light` : 'text-color-danger'}>{overdue}</span>
+                        <span className={filter !== '' && filter !== 'overdue' ? `text-light` : 'text-color-danger'}>{overdueAssetIds.length}</span>
                     }
                     label={overdueLoading ?
                         <div className="width-70 h-8 bg-gray-300 rounded"></div> :
@@ -103,8 +121,8 @@ const MaintenanceBigNumbers = (
                     }
                     onClick={() => {
                         if(filter !== 'overdue' && filter !== '') return;
-                        if(filter !== 'overdue') [setFilter('overdue'), setAssetIds(overdueAssetIds)]
-                        else setAssetIds(initialAssetIds.map(el => el.id)), setFilter('');
+                        if(filter !== 'overdue') [setFilter('overdue'), setPreviousData(), setAssetIds(overdueAssetIds)]
+                        else setToPreviousData(), setFilter('');
                     }}
                 />
             </StatsWidget.Body>
@@ -113,7 +131,7 @@ const MaintenanceBigNumbers = (
                     className={`${scheduledLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== 'scheduled' ? `` : 'cursor-pointer'}`}
                     value={scheduledLoading ?
                         <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
-                        <span className={filter !== '' && filter !== 'scheduled' ? `text-light` : ''}>{scheduled}</span>
+                        <span className={filter !== '' && filter !== 'scheduled' ? `text-light` : ''}>{scheduledAssetIds.length}</span>
                     }
                     label={scheduledLoading ?
                         <div className="width-100 h-8 bg-gray-300 rounded"></div> :
@@ -121,8 +139,8 @@ const MaintenanceBigNumbers = (
                     }
                     onClick={() => {
                         if(filter !== 'scheduled' && filter !== '') return;
-                        if(filter !== 'scheduled') [setFilter('scheduled'), setAssetIds(scheduledAssetIds)]
-                        else setAssetIds(initialAssetIds.map(el => el.id)), setFilter('');
+                        if(filter !== 'scheduled') [setFilter('scheduled'), setPreviousData(), setAssetIds(scheduledAssetIds)]
+                        else setToPreviousData(), setFilter('');
                     }}
                 />
                 <StatsWidgetSpacer />
@@ -130,7 +148,7 @@ const MaintenanceBigNumbers = (
                     className={`${underMaintenanceLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== 'underMaintenance' ? `` : 'cursor-pointer'}`}
                     value={underMaintenanceLoading ?
                         <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
-                        <span className={filter !== '' && filter !== 'underMaintenance' ? `text-light` : ''}>{underMaintenance}</span>
+                        <span className={filter !== '' && filter !== 'underMaintenance' ? `text-light` : ''}>{underMaintenanceAssetIds.length}</span>
                     }
                     label={underMaintenanceLoading ?
                         <div className="width-100 h-8 bg-gray-300 rounded"></div> :
@@ -138,8 +156,8 @@ const MaintenanceBigNumbers = (
                     }
                     onClick={() => {
                         if(filter !== 'underMaintenance' && filter !== '') return;
-                        if(filter !== 'underMaintenance') [setFilter('underMaintenance'), setAssetIds(underMaintenanceAssetIds)]
-                        else setAssetIds(initialAssetIds.map(el => el.id)), setFilter('');
+                        if(filter !== 'underMaintenance') [setFilter('underMaintenance'), setPreviousData(), setAssetIds(underMaintenanceAssetIds)]
+                        else setToPreviousData(), setFilter('');
                     }}
                 />
             </StatsWidget.Body>

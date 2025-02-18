@@ -656,7 +656,7 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
                                   className={
                                     ['Online', 'Conectado'].includes(asset.status ?? '')
                                       ? "rioglyph rioglyph-wifi text-color-status-available padding-right-5"
-                                      : asset.status === "Offline"
+                                      : ['Offline', 'Desconectado'].includes(asset.status ?? '')
                                       ? "rioglyph rioglyph-wifi-off padding-right-5"
                                       : undefined
                                   }
