@@ -6,28 +6,51 @@ import { fetchAvailableToSchedule, fetchInProgress, fetchPastDueMaintenance, fet
 import { AssetSummary } from "../../../../../models/fleetManager/asset";
 
 const MaintenanceBigNumbers = (
-    { initialAssetIds, assets, assetIds, setAssetIds, filter, setFilter }: 
-    { initialAssetIds: AssetSummary[], assets: AssetSummary[], assetIds: string[], setAssetIds: (e: string[]) => void, filter: string, setFilter: (e: string) => void }
+    { 
+        initialAssetIds, 
+        assets, 
+        assetIds, 
+        setAssetIds, 
+        filter, 
+        setFilter,
+        previousStateFlag,
+        setPreviousStateFlag,
+        toScheduleAssetIds,
+        setToScheduleAssetIds,
+        overdueAssetIds,
+        setOverdueAssetIds,
+        scheduledAssetIds,
+        setScheduledAssetIds,
+        underMaintenanceAssetIds,
+        setUnderMaintenanceAssetIds,
+        setPreviousData,
+        setToPreviousData,
+    }: 
+    { 
+        initialAssetIds: AssetSummary[], 
+        assets: AssetSummary[], 
+        assetIds: string[], 
+        setAssetIds: (e: string[]) => void, 
+        filter: string, 
+        setFilter: (e: string) => void,
+        previousStateFlag: boolean,
+        setPreviousStateFlag: (e: boolean) => void,
+        toScheduleAssetIds: string[],
+        setToScheduleAssetIds: (e: string[]) => void,
+        overdueAssetIds: string[],
+        setOverdueAssetIds: (e: string[]) => void,
+        scheduledAssetIds: string[],
+        setScheduledAssetIds: (e: string[]) => void,
+        underMaintenanceAssetIds: string[],
+        setUnderMaintenanceAssetIds: (e: string[]) => void,
+        setPreviousData: () => void,
+        setToPreviousData: () => void,
+    }
 ) => {
-
-    const [previousStateFlag, setPreviousStateFlag] = useState<boolean>(false);
-    const [previousAssetIds, setPreviousAssetIds] = useState<string[]>([]);
-    const [previousToScheduleAssetIds, setPreviousToScheduleAssetIds] = useState<string[]>([]);
-    const [previousOverdueAssetIds, setPreviousOverdueAssetIds] = useState<string[]>([]);
-    const [previousScheduledAssetIds, setPreviousScheduledAssetIds] = useState<string[]>([]);
-    const [previousUnderMaintenanceAssetIds, setPreviousUnderMaintenanceAssetIds] = useState<string[]>([]);
-
     const [toScheduleLoading, setToScheduleLoading] = useState<boolean>(true);
-    const [toScheduleAssetIds, setToScheduleAssetIds] = useState<string[]>([]);
-
     const [overdueLoading, setOverdueLoading] = useState<boolean>(true);
-    const [overdueAssetIds, setOverdueAssetIds] = useState<string[]>([]);
-
     const [scheduledLoading, setScheduledLoading] = useState<boolean>(true);
-    const [scheduledAssetIds, setScheduledAssetIds] = useState<string[]>([]);
-
     const [underMaintenanceLoading, setUnderMaintenanceLoading] = useState<boolean>(true);
-    const [underMaintenanceAssetIds, setUnderMaintenanceAssetIds] = useState<string[]>([]);
 
     useEffect(() => {
         const fetchData = async () => {
@@ -59,7 +82,7 @@ const MaintenanceBigNumbers = (
                     setOverdueLoading(false);
                 });
             
-            if(filter !== 'underMaintenance')
+            if(filter !== 'scheduled')
                 fetchScheduledPromise.then(([, assetIds]) => {
                     setScheduledAssetIds(assetIds);
                     setScheduledLoading(false);
@@ -69,24 +92,7 @@ const MaintenanceBigNumbers = (
         if(assetIds.length && !previousStateFlag) fetchData();
 
         setPreviousStateFlag(false);
-    }, [assetIds, assets]);
-
-    const setPreviousData = () => {
-        setPreviousAssetIds(initialAssetIds.map(el => el.id));
-        setPreviousToScheduleAssetIds(toScheduleAssetIds);
-        setPreviousOverdueAssetIds(overdueAssetIds);
-        setPreviousScheduledAssetIds(scheduledAssetIds);
-        setPreviousUnderMaintenanceAssetIds(underMaintenanceAssetIds);
-    }
-
-    const setToPreviousData = () => {
-        setPreviousStateFlag(true);
-        setAssetIds(previousAssetIds);
-        setToScheduleAssetIds(previousToScheduleAssetIds);
-        setOverdueAssetIds(previousOverdueAssetIds);
-        setScheduledAssetIds(previousScheduledAssetIds);
-        setUnderMaintenanceAssetIds(previousUnderMaintenanceAssetIds);
-    };
+    }, [initialAssetIds]);
 
     return (
         <StatsWidget className="card">

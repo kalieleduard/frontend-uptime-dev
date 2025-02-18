@@ -19,19 +19,68 @@ const BigNumbers = ({ assetIds, setAssetIds }: IBigNumbersProps) => {
   const [assets, setAssets] = useState<AssetSummary[]>([]);
   const [initialAssetIds, setInitialAssetIds] = useState<AssetSummary[]>([]);
 
+  const [previousStateFlag, setPreviousStateFlag] = useState<boolean>(false);
+  const [previousAssetIds, setPreviousAssetIds] = useState<string[]>([]);
+
+  // Rio big numbers 
+  const [withRioPlanAssetIds, setWithRioPlanAssetIds] = useState<string[]>([]);
+  const [withoutRioPlanAssetIds, setWithoutRioPlanAssetIds] = useState<string[]>([]);
+  const [byRioPlan, setByRioPlan] = useState<{ [key: string]: string[] }>({});
+  const [previousWithRioPlanAssetIds, setPreviousWithRioPlanAssetIds] = useState<string[]>([]);
+  const [previousWithoutRioPlanAssetIds, setPreviousWithoutRioPlanAssetIds] = useState<string[]>([]);
+  const [previousByRioPlan, setPreviousByRioPlan] = useState<{ [key: string]: string[] }>({});
+
+  // Maintenance big numbers
+  const [toScheduleAssetIds, setToScheduleAssetIds] = useState<string[]>([]);
+  const [overdueAssetIds, setOverdueAssetIds] = useState<string[]>([]);
+  const [scheduledAssetIds, setScheduledAssetIds] = useState<string[]>([]);
+  const [underMaintenanceAssetIds, setUnderMaintenanceAssetIds] = useState<string[]>([]);
+  const [previousToScheduleAssetIds, setPreviousToScheduleAssetIds] = useState<string[]>([]);
+  const [previousOverdueAssetIds, setPreviousOverdueAssetIds] = useState<string[]>([]);
+  const [previousScheduledAssetIds, setPreviousScheduledAssetIds] = useState<string[]>([]);
+  const [previousUnderMaintenanceAssetIds, setPreviousUnderMaintenanceAssetIds] = useState<string[]>([]);
+
   useEffect(() => {
     const fetchData = async () => {
       const assets = await fetchAssets();
       setInitialAssetIds(assets.filter(asset => assetIds.includes(asset.id)));
       setAssets(assets);
     };
-    
-    if(assetIds.length) fetchData();
+
+    if (assetIds.length) fetchData();
   }, [assetIds]);
+
+  const setPreviousData = () => {
+    setPreviousAssetIds(initialAssetIds.map(el => el.id));
+
+    setPreviousWithRioPlanAssetIds(withRioPlanAssetIds);
+    setPreviousWithoutRioPlanAssetIds(withoutRioPlanAssetIds);
+    setPreviousByRioPlan(byRioPlan);
+
+    setPreviousToScheduleAssetIds(toScheduleAssetIds);
+    setPreviousOverdueAssetIds(overdueAssetIds);
+    setPreviousScheduledAssetIds(scheduledAssetIds);
+    setPreviousUnderMaintenanceAssetIds(underMaintenanceAssetIds);
+  }
+
+  const setToPreviousData = () => {
+    setPreviousStateFlag(true);
+    setAssetIds(previousAssetIds);
+
+    setWithRioPlanAssetIds(previousWithRioPlanAssetIds);
+    setWithoutRioPlanAssetIds(previousWithoutRioPlanAssetIds);
+    setByRioPlan(previousByRioPlan);
+
+    setToScheduleAssetIds(previousToScheduleAssetIds);
+    setOverdueAssetIds(previousOverdueAssetIds);
+    setScheduledAssetIds(previousScheduledAssetIds);
+    setUnderMaintenanceAssetIds(previousUnderMaintenanceAssetIds);
+  };
 
   return (
     <>
       <StatsWidgets className="big-numbers">
+
         <MaintenanceBigNumbers
           initialAssetIds={initialAssetIds}
           assets={assets}
@@ -39,22 +88,46 @@ const BigNumbers = ({ assetIds, setAssetIds }: IBigNumbersProps) => {
           setAssetIds={setAssetIds}
           filter={filter}
           setFilter={setFilter}
+          previousStateFlag={previousStateFlag}
+          setPreviousStateFlag={setPreviousStateFlag}
+          toScheduleAssetIds={toScheduleAssetIds}
+          setToScheduleAssetIds={setToScheduleAssetIds}
+          overdueAssetIds={overdueAssetIds}
+          setOverdueAssetIds={setOverdueAssetIds}
+          scheduledAssetIds={scheduledAssetIds}
+          setScheduledAssetIds={setScheduledAssetIds}
+          underMaintenanceAssetIds={underMaintenanceAssetIds}
+          setUnderMaintenanceAssetIds={setUnderMaintenanceAssetIds}
+          setPreviousData={setPreviousData}
+          setToPreviousData={setToPreviousData}
         />
+
         <RioPlanBigNumbers
           initialAssetIds={initialAssetIds}
+          assetIds={assetIds}
+          setAssetIds={setAssetIds}
+          filter={filter}
+          setFilter={setFilter}
+          previousStateFlag={previousStateFlag}
+          setPreviousStateFlag={setPreviousStateFlag}
+          withRioPlanAssetIds={withRioPlanAssetIds}
+          setWithRioPlanAssetIds={setWithRioPlanAssetIds}
+          withoutRioPlanAssetIds={withoutRioPlanAssetIds}
+          setWithoutRioPlanAssetIds={setWithoutRioPlanAssetIds}
+          byRioPlan={byRioPlan}
+          setByRioPlan={setByRioPlan}
+          setPreviousData={setPreviousData}
+          setToPreviousData={setToPreviousData}
+        />
+
+        <VolksTotalPlanBigNumbers
           assets={assets}
           assetIds={assetIds}
           setAssetIds={setAssetIds}
           filter={filter}
           setFilter={setFilter}
         />
-        <VolksTotalPlanBigNumbers 
-          assets={assets}
-          assetIds={assetIds} 
-          setAssetIds={setAssetIds} 
-          filter={filter} 
-          setFilter={setFilter} 
-        />
+
       </StatsWidgets>
     </>
   );
