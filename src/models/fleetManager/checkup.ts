@@ -14,6 +14,7 @@ export interface ScheduleCheckup {
   status?: string;
   isSigned: boolean;
   scheduleMaintenanceInfo?: ScheduleMaintenanceInfo;
+  canSchedule?: boolean;
 }
 
 export interface ScheduleMaintenanceInfo {

@@ -80,23 +80,25 @@ const secondTableColumnLabels: ColumnLabel = {
 const secondTableColumnsDetails: ColumnDetailsMap = {
   acoes: { width: 150, defaultWidth: 150, maxWidth: 150 },
   revisoes: { width: 120, defaultWidth: 120, maxWidth: 150 },
-  score: { width: 100, defaultWidth: 100, maxWidth: 150 },
+  score: { width: 80, defaultWidth: 80, maxWidth: 130 },
   grupoManutencao: { width: 130, defaultWidth: 130, maxWidth: 150 },
   statusGarantia: { width: 100, defaultWidth: 100, maxWidth: 100 },
-  rio: { width: 200, defaultWidth: 200, maxWidth: 200 },
+  rio: { width: 180, defaultWidth: 180, maxWidth: 180 },
   status: { width: 80, defaultWidth: 80, maxWidth: 100 },
   volksTotal: { width: 100, defaultWidth: 100, maxWidth: 120 },
   ultimaRevisao: { width: 140, defaultWidth: 140, maxWidth: 160 },
-  proximaRevisao: { width: 140, defaultWidth: 140, maxWidth: 160 },
+  proximaRevisao: { width: 180, defaultWidth: 180, maxWidth: 200 },
 };
 
-interface ITableCommonDemoProps {
+interface IMaintenanceTableProps {
   assets: BigTableAsset[];
   schedulings: MainSchedule[];
+  handleSearchValueChange: (searchValue: string) => void;
+  setSearchValue: (searchValue: string) => void;
+  searchValue: string;
 }
 
-const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
-  const [searchValue, setSearchValue] = useState("");
+const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, searchValue, setSearchValue }: IMaintenanceTableProps) => {
   const [sortBy] = useState<string>("veiculo");
   const [showTableSettingsDialog, setShowTableSettingsDialog] = useState(false);
   const [columnOrder, setColumnOrder] = useState<string[]>(defaultColumnOrder);
@@ -240,9 +242,6 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
     }
     return null;
   };
-
-  const handleSearchValueChange = (newSearchValue: string) =>
-    setSearchValue(newSearchValue);
 
   const handleColumnChange = (
     newColumnOrder: string[],
@@ -391,27 +390,6 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
     return selectedAsset?.chassis;
   };
 
-  const handleChassisSearch = () => {
-    if (!chassisSearch.trim()) {
-      alert("Por favor, insira um valor de chassi.");
-      return;
-    }
-
-    setIsLoading(true);
-
-    fetchManuals(chassisSearch)
-      .then((manuals) => {
-        setManuals(manuals);
-      })
-      .catch((error) => {
-        console.error("Erro ao buscar manuais:", error);
-        alert("Erro ao buscar manuais. Por favor, tente novamente.");
-      })
-      .finally(() => {
-        setIsLoading(false);
-      });
-  };
-
   return (
     <div id="TableCommonDemo">
       <TableToolbar>
@@ -419,8 +397,9 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
           <div className="table-toolbar-group-left">
             <TableSearch
               value={searchValue}
-              onChange={handleSearchValueChange}
-              placeholder="Busque"
+              onChange={e => [setSearchValue(e), handleSearchValueChange(e)]}
+              placeholder="Busque por chassi"
+              onClear={() => [setSearchValue("")]}
             />
           </div>
           <div className="table-toolbar-group-right">
@@ -478,11 +457,6 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
             </thead>
             <tbody>
               {assets
-                .filter(
-                  (item: BigTableAsset) =>
-                    searchValue === "" ||
-                    item.name.toLowerCase().includes(searchValue.toLowerCase())
-                )
                 .map((asset: BigTableAsset, assetIndex: number) => (
                   <tr key={assetIndex}>
                     {columns.map((col, colIndex) => (
@@ -565,11 +539,6 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
             </thead>
             <tbody>
               {assets
-                .filter(
-                  (item: BigTableAsset) =>
-                    searchValue === "" ||
-                    item.name.toLowerCase().includes(searchValue.toLowerCase())
-                )
                 .map((asset: BigTableAsset, assetIndex: number) => (
                   <tr key={assetIndex}>
                     {secondTableColumnOrder.map((col) => (

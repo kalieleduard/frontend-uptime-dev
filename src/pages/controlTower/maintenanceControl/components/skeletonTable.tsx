@@ -37,7 +37,9 @@ const secondTableColumnOrder = [
   "acoes",
   "revisoes",
   "score", "grupoManutencao", "statusGarantia", "status",
-  /*"rio", "volksTotal",*/ "ultimaRevisao",
+  //"rio", 
+  "volksTotal", 
+  "ultimaRevisao",
   "proximaRevisao",
 ];
 const secondTableColumnLabels: ColumnLabel = {
@@ -48,24 +50,24 @@ const secondTableColumnLabels: ColumnLabel = {
   statusGarantia: "Status Garantia",
   rio: "RIO",
   status: "Status",
-  // volksTotal: "Volks Total",
+  volksTotal: "Volks Total",
   ultimaRevisao: "Última Revisão",
   proximaRevisao: "Próxima Revisão",
 };
 const secondTableColumnsDetails: ColumnDetailsMap = {
   acoes: { width: 150, defaultWidth: 150, maxWidth: 150 },
   revisoes: { width: 120, defaultWidth: 120, maxWidth: 150 },
-  score: { width: 100, defaultWidth: 100, maxWidth: 150 },
+  score: { width: 80, defaultWidth: 80, maxWidth: 130 },
   grupoManutencao: { width: 130, defaultWidth: 130, maxWidth: 150 },
   statusGarantia: { width: 100, defaultWidth: 100, maxWidth: 100 },
-  rio: { width: 200, defaultWidth: 200, maxWidth: 200 },
+  rio: { width: 180, defaultWidth: 180, maxWidth: 180 },
   status: { width: 80, defaultWidth: 80, maxWidth: 100 },
-  // volksTotal: { width: 100, defaultWidth: 100, maxWidth: 120 },
+  volksTotal: { width: 100, defaultWidth: 100, maxWidth: 120 },
   ultimaRevisao: { width: 140, defaultWidth: 140, maxWidth: 160 },
-  proximaRevisao: { width: 140, defaultWidth: 140, maxWidth: 160 },
+  proximaRevisao: { width: 180, defaultWidth: 180, maxWidth: 200 },
 };
 
-const SkeletonTable = ({ onlyRows }: { onlyRows?: boolean | undefined }) => {
+const SkeletonTable = ({ onlyRows, searchValue }: { onlyRows?: boolean | undefined, searchValue?: string | undefined }) => {
   const navigate = useNavigate();
 
   const [columnOrder] = useState<string[]>(defaultColumnOrder);
@@ -124,7 +126,7 @@ const SkeletonTable = ({ onlyRows }: { onlyRows?: boolean | undefined }) => {
         <TableToolbar>
           <div className="table-toolbar-container">
             <div className="table-toolbar-group-left">
-              <TableSearch onChange={() => {}} placeholder="Busque" />
+              <TableSearch placeholder="Busque" disabled value={searchValue} />
             </div>
             <div className="table-toolbar-group-right">
               <div className="table-toolbar-column table-toolbar-column-spacer">
