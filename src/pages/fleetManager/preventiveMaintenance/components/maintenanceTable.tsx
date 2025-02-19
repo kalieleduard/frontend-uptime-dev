@@ -4,21 +4,26 @@ import TableToolbar from "@rio-cloud/rio-uikit/TableToolbar";
 import TableSearch from "@rio-cloud/rio-uikit/TableSearch";
 import TableSettingsDialog from "@rio-cloud/rio-uikit/TableSettingsDialog";
 import SortArrows from "@rio-cloud/rio-uikit/SortArrows";
-import VehicleAlerts from "../../../../components/vehicleAlerts";
-import PeriodicReviews from "../../../../components/periodicReviews";
-import { Asset } from "../../../../models/fleetManager/asset";
-
-import ToSchedule from "./toSchedule";
-import { fetchAlerts } from "../../../../api/fleetManager/fetchAlerts";
-import { fetchManuals } from "../../../../api/fleetManager/fetchManuals";
 import Dialog from "@rio-cloud/rio-uikit/Dialog";
 import ClearableInput from "@rio-cloud/rio-uikit/ClearableInput";
-import { Loading } from "../../../../utils/loading";
 import useEsc from "@rio-cloud/rio-uikit/useEsc";
 
-import "../styles.scss";
+import VehicleAlerts from "../../../../components/vehicleAlerts";
+import PeriodicReviews from "../../../../components/periodicReviews";
+
+import { Asset } from "../../../../models/fleetManager/asset";
 import { MainSchedule } from "../../../../models/fleetManager/scheduleList";
+
+import ToSchedule from "./toSchedule";
+
+import { fetchAlerts } from "../../../../api/fleetManager/fetchAlerts";
+import { fetchManuals } from "../../../../api/fleetManager/fetchManuals";
+
+import { Loading } from "../../../../utils/loading";
+
 import NextScheduling from "./nextScheduling";
+
+import "../styles.scss";
 
 const disabledColumns = ["vin"];
 
@@ -51,31 +56,11 @@ const defaultColumnLabels: ColumnLabel = {
 };
 
 const defaultColumnsDetails: ColumnDetailsMap = {
-  agendamento: {
-    width: 60,
-    defaultWidth: 60,
-    maxWidth: 300,
-  },
-  veiculo: {
-    width: 0,
-    defaultWidth: 200,
-    maxWidth: 350,
-  },
-  chassi: {
-    width: 0,
-    defaultWidth: 0,
-    maxWidth: 350,
-  },
-  odometro: {
-    width: 120,
-    defaultWidth: 0,
-    maxWidth: 120,
-  },
-  horimetro: {
-    width: 120,
-    defaultWidth: 0,
-    maxWidth: 120,
-  },
+  agendamento: {width: 60,defaultWidth: 60,maxWidth: 300 },
+  veiculo: { width: 0, defaultWidth: 200, maxWidth: 350 },
+  chassi: { width: 0, defaultWidth: 0, maxWidth: 350 },
+  odometro: { width: 120, defaultWidth: 0, maxWidth: 120 },
+  horimetro: { width: 120, defaultWidth: 0, maxWidth: 120 },
 };
 
 const secondTableColumnOrder = [
@@ -117,9 +102,12 @@ const secondTableColumnsDetails: ColumnDetailsMap = {
   proximaRevisao: { width: 180, defaultWidth: 180, maxWidth: 200 },
 };
 
-interface ITableCommonDemoProps {
+interface IMaintenanceTableProps {
   assets: Asset[];
   schedulings: MainSchedule[];
+  handleSearchValueChange: (searchValue: string) => void;
+  setSearchValue: (searchValue: string) => void;
+  searchValue: string;
 }
 
 interface Alert {
@@ -127,8 +115,7 @@ interface Alert {
   message: string;
 }
 
-const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
-  const [searchValue, setSearchValue] = useState("");
+const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, setSearchValue, searchValue }: IMaintenanceTableProps) => {
   const [sortBy] = useState</*keyof Vehicle*/ string>("veiculo");
   const [showTableSettingsDialog, setShowTableSettingsDialog] = useState(false);
   const [columnOrder, setColumnOrder] = useState<string[]>(defaultColumnOrder);
@@ -272,9 +259,6 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
     return null;
   };
 
-  const handleSearchValueChange = (newSearchValue: string) =>
-    setSearchValue(newSearchValue);
-
   const handleColumnChange = (
     newColumnOrder: string[],
     newHiddenColumns: string[],
@@ -295,7 +279,7 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
     setColumnsDetails(updatedColumnsDetails);
   };
 
-  const handleSortChange = (event: React.MouseEvent<HTMLElement>) => {};
+  const handleSortChange = (event: React.MouseEvent<HTMLElement>) => { };
 
   const renderTableHead = (
     column: string,
@@ -325,9 +309,9 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
   const renderTableCaption = (column: string, columnDetails: ColumnDetails) => {
     const style = columnDetails?.width
       ? {
-          minWidth: columnDetails.width,
-          width: columnDetails.width,
-        }
+        minWidth: columnDetails.width,
+        width: columnDetails.width,
+      }
       : {};
 
     return <col key={column} style={style} />;
@@ -422,27 +406,6 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
     return selectedAsset?.chassis;
   };
 
-  const handleChassisSearch = () => {
-    if (!chassisSearch.trim()) {
-      alert("Por favor, insira um valor de chassi.");
-      return;
-    }
-
-    setIsLoading(true);
-
-    fetchManuals(chassisSearch)
-      .then((manuals) => {
-        setManuals(manuals);
-      })
-      .catch((error) => {
-        console.error("Erro ao buscar manuais:", error);
-        alert("Erro ao buscar manuais. Por favor, tente novamente.");
-      })
-      .finally(() => {
-        setIsLoading(false);
-      });
-  };
-
   return (
     <div id="TableCommonDemo">
       <TableToolbar>
@@ -450,8 +413,9 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
           <div className="table-toolbar-group-left">
             <TableSearch
               value={searchValue}
-              onChange={handleSearchValueChange}
-              placeholder="Busque"
+              onChange={e => [setSearchValue(e), handleSearchValueChange(e)]}
+              placeholder="Busque por chassi"
+              onClear={() => [setSearchValue("")]}
             />
           </div>
           <div className="table-toolbar-group-right">
@@ -509,11 +473,6 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
             </thead>
             <tbody>
               {assets
-                .filter(
-                  (item: Asset) =>
-                    searchValue === "" ||
-                    item.name.toLowerCase().includes(searchValue.toLowerCase())
-                )
                 .map((asset: Asset, assetIndex: number) => (
                   <tr key={assetIndex}>
                     {columns.map((col, colIndex) => (
@@ -596,11 +555,6 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
             </thead>
             <tbody>
               {assets
-                .filter(
-                  (item: Asset) =>
-                    searchValue === "" ||
-                    item.name.toLowerCase().includes(searchValue.toLowerCase())
-                )
                 .map((asset: Asset, assetIndex: number) => (
                   <tr key={assetIndex}>
                     {secondTableColumnOrder.map((col) => (
@@ -672,8 +626,8 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
                                     ['Online', 'Conectado'].includes(asset.status ?? '')
                                       ? "rioglyph rioglyph-wifi text-color-status-available padding-right-5"
                                       : ['Offline', 'Desconectado'].includes(asset.status ?? '')
-                                      ? "rioglyph rioglyph-wifi-off padding-right-5"
-                                      : undefined
+                                        ? "rioglyph rioglyph-wifi-off padding-right-5"
+                                        : undefined
                                   }
                                 ></span>
                                 {['Online', 'Conectado'].includes(asset.status ?? '') ? 'Conectado' : 'Não conectado'}
@@ -757,7 +711,7 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
                                       <span
                                         className={
                                           asset.lastCheckup.status ===
-                                          "Realizada"
+                                            "Realizada"
                                             ? "rioglyph-ok-circle text-color-status-available"
                                             : ""
                                         }

@@ -9,11 +9,13 @@ export const fetchMaintenance = async ({
     groupIds,
     limit,
     lastAssetId,
+    chassis,
 } : {
     ids?: string[], 
     groupIds?: string[],
     limit?: number,
-    lastAssetId?: string
+    lastAssetId?: string,
+    chassis?: string,
 }): Promise<[Asset[], BigNumber?]> => {
     const apiService = new ApiService();
     
@@ -22,7 +24,8 @@ export const fetchMaintenance = async ({
             ids?.length ? `assetIds=${ids.join(',')}` : '',
             groupIds?.length ? `groupIds=${groupIds.join(',')}` : '',
             limit ? `limit=${limit}` : '',
-            lastAssetId ? `after=${lastAssetId}` : ''
+            lastAssetId ? `after=${lastAssetId}` : '',
+            chassis ? `chassis=${chassis}` : '',
         ].filter(Boolean);
         
         const response = await apiService.get<any>(`/maintenance?${query.join('&')}`);

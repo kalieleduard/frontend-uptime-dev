@@ -1,4 +1,3 @@
-import { useNavigate } from "react-router";
 import { SortArrows, TableSearch, TableToolbar } from "@rio-cloud/rio-uikit";
 import classNames from "classnames";
 
@@ -67,9 +66,7 @@ const secondTableColumnsDetails: ColumnDetailsMap = {
   proximaRevisao: { width: 180, defaultWidth: 180, maxWidth: 200 },
 };
 
-const SkeletonTable = ({ onlyRows }: { onlyRows?: boolean | undefined }) => {
-  const navigate = useNavigate();
-
+const SkeletonTable = ({ onlyRows, searchValue }: { onlyRows?: boolean | undefined, searchValue?: string | undefined }) => {
   const [columnOrder] = useState<string[]>(defaultColumnOrder);
   const [columnsDetails] = useState(defaultColumnsDetails);
   const [secondTableColumns] = useState(secondTableColumnsDetails);
@@ -126,7 +123,7 @@ const SkeletonTable = ({ onlyRows }: { onlyRows?: boolean | undefined }) => {
         <TableToolbar>
           <div className="table-toolbar-container">
             <div className="table-toolbar-group-left">
-              <TableSearch onChange={() => {}} placeholder="Busque" />
+              <TableSearch placeholder="Busque por chassi" disabled value={searchValue}  />
             </div>
             <div className="table-toolbar-group-right">
               <div className="table-toolbar-column table-toolbar-column-spacer"></div>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { LoadMoreButton } from "@rio-cloud/rio-uikit";
 import AppLayout from "../../../layout/AppLayout";
 
@@ -8,12 +8,11 @@ import { fetchMaintenance } from "../../../api/fleetManager/fetchMaintenance";
 import { Asset } from "../../../models/fleetManager/asset";
 import { MainSchedule } from "../../../models/fleetManager/scheduleList";
 
-import { IAssetFilter } from "../../../services/fleetManager/maintenanceTableService";
-
 import BigNumbers from "./components/bigNumbers";
 import MaintenanceTable from "./components/maintenanceTable";
 import EmptyTable from "./components/emptyTable";
 import SkeletonTable from "./components/skeletonTable";
+import { debounce } from "lodash";
 
 const PreventiveMaintenanceContent = (props: any) => {
   const [loading, setLoading] = useState<boolean>(true);
@@ -22,19 +21,6 @@ const PreventiveMaintenanceContent = (props: any) => {
   const [assets, setAssets] = useState<Asset[]>([]);
   const [filteredAssets, setFilteredAssets] = useState<Asset[]>([]);
   const [schedulings, setSchedulings] = useState<MainSchedule[]>([]);
-
-  const [assetFilter, setAssetFilter] = useState<IAssetFilter>({
-    maintenanceFilters: {
-      toSchedule: undefined,
-      overdue: undefined,
-      scheduled: undefined,
-      inProgress: undefined,
-    },
-    hasRioPlanFilter: undefined,
-    planId: undefined,
-    hasVolksTotalPlanFilter: undefined,
-    volksTotalPlan: undefined,
-  });
 
   const [page, setPage] = useState<number>(0);
   const [assetIdsPaged, setAssetIdsPaged] = useState<string[][]>([]);
@@ -90,6 +76,27 @@ const PreventiveMaintenanceContent = (props: any) => {
     setSchedulings([...schedulings, ...newSchedulings]);
   };
 
+  const [previousAssetIds, setPreviousAssetIds] = useState<string[]>([]);
+  const [searchValue, setSearchValue] = useState('');
+  const handleSearchValueChange = useMemo(
+    () => debounce(async (chassis: string) => {
+      setLoading(true);
+      
+      if(previousAssetIds.length) setPreviousAssetIds(previousAssetIds);
+      else setPreviousAssetIds(props.assetIds);
+
+      if(chassis === '') {
+        props.setAssetIds(previousAssetIds);
+      } else {
+        const filteredAssets = await fetchMaintenance({
+          ids: assets.map((asset) => asset.id),
+          chassis: chassis,
+        });
+        props.setAssetIds(filteredAssets[0].map((asset) => asset.id));
+      }
+    }, 500), [props.assetIds],
+  );
+
   return (
     <>
       <BigNumbers
@@ -99,9 +106,15 @@ const PreventiveMaintenanceContent = (props: any) => {
       <div style={{ marginTop: 50 }}>
         {
           loading ?
-            <SkeletonTable /> :
+            <SkeletonTable searchValue={searchValue} /> :
             <>
-              <MaintenanceTable assets={filteredAssets} schedulings={schedulings} />
+              <MaintenanceTable 
+                assets={filteredAssets} 
+                schedulings={schedulings} 
+                handleSearchValueChange={handleSearchValueChange} 
+                setSearchValue={setSearchValue} 
+                searchValue={searchValue} 
+              />
               {
                 (assets.length > 0) && (loadMoreLoading ?
                   <SkeletonTable onlyRows /> :

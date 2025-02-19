@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Page from "../Page";
 
 import { BigTableAsset } from "../../../models/dealership/asset";
@@ -12,6 +12,7 @@ import SkeletonTable from "./components/skeletonTable";
 import EmptyTable from "./components/emptyTable";
 import { fetchScheduleListByChassisList } from "../../../api/dealership/fetchScheduleList";
 import { MainSchedule } from "../../../models/dealership/scheduleList";
+import { debounce } from "lodash";
 
 const MonitoringContent = (props: any) => {
     const [loading, setLoading] = useState<boolean>(true);
@@ -75,6 +76,27 @@ const MonitoringContent = (props: any) => {
         setSchedulings([...schedulings, ...newSchedulings]);
     };
 
+    const [previousAssetIds, setPreviousAssetIds] = useState<string[]>([]);
+    const [searchValue, setSearchValue] = useState('');
+    const handleSearchValueChange = useMemo(
+        () => debounce(async (chassis: string) => {
+            setLoading(true);
+
+            if (previousAssetIds.length) setPreviousAssetIds(previousAssetIds);
+            else setPreviousAssetIds(props.assetIds);
+
+            if (chassis === '') {
+                props.setAssetIds(previousAssetIds);
+            } else {
+                const filteredAssets = await fetchMaintenance({
+                    ids: assets.map((asset) => asset.id),
+                    chassis: chassis,
+                });
+                props.setAssetIds(filteredAssets[0].map((asset) => asset.id));
+            }
+        }, 500), [props.assetIds],
+    );
+
     return (
         <>
             <BigNumbers
@@ -84,9 +106,15 @@ const MonitoringContent = (props: any) => {
             <div style={{ marginTop: 30 }}>
                 {
                     loading ?
-                        <SkeletonTable /> :
+                        <SkeletonTable searchValue={searchValue} /> :
                         <>
-                            <MaintenanceTable assets={filteredAssets} schedulings={schedulings} />
+                            <MaintenanceTable
+                                assets={filteredAssets}
+                                schedulings={schedulings}
+                                handleSearchValueChange={handleSearchValueChange}
+                                setSearchValue={setSearchValue}
+                                searchValue={searchValue}
+                            />
                             {
                                 (assets.length > 0) && (loadMoreLoading ?
                                     <SkeletonTable onlyRows /> :

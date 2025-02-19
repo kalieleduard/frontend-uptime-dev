@@ -15,6 +15,7 @@ import { Asset } from "../../../../models/controlTower/asset";
 import { MainSchedule } from "../../../../models/controlTower/scheduleList";
 
 import ToSchedule from "./toSchedule";
+import NextScheduling from "./nextScheduling";
 
 import { ManualDialog } from "../dialogs/manualDialog";
 
@@ -23,8 +24,6 @@ import { fetchManuals } from "../../../../api/controlTower/fetchManuals";
 
 import { Loading } from "../../../../utils/loading";
 
-import NextScheduling from "./nextScheduling";
-// import { IAssetFilter } from "../../../../services/fleetManager/maintenanceTableService";
 
 import "../styles.scss";
 
@@ -91,14 +90,16 @@ const secondTableColumnsDetails: ColumnDetailsMap = {
   proximaRevisao: { width: 180, defaultWidth: 180, maxWidth: 200 },
 };
 
-interface ITableCommonDemoProps {
+interface IMaintenanceTableProps {
   assets: Asset[];
   schedulings: MainSchedule[];
+  handleSearchValueChange: (searchValue: string) => void;
+  setSearchValue: (searchValue: string) => void;
+  searchValue: string;
 }
 
-const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
+const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, setSearchValue, searchValue }: IMaintenanceTableProps) => {
   const navigate = useNavigate();
-  const [searchValue, setSearchValue] = useState("");
   const [sortBy] = useState<string>("veiculo");
   const [showTableSettingsDialog, setShowTableSettingsDialog] = useState(false);
   const [columnOrder, setColumnOrder] = useState<string[]>(defaultColumnOrder);
@@ -242,9 +243,6 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
     }
     return null;
   };
-
-  const handleSearchValueChange = (newSearchValue: string) =>
-    setSearchValue(newSearchValue);
 
   const handleColumnChange = (
     newColumnOrder: string[],
@@ -393,27 +391,6 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
     return selectedAsset?.chassis;
   };
 
-  const handleChassisSearch = () => {
-    if (!chassisSearch.trim()) {
-      alert("Por favor, insira um valor de chassi.");
-      return;
-    }
-
-    setIsLoading(true);
-
-    fetchManuals(chassisSearch)
-      .then((manuals) => {
-        setManuals(manuals);
-      })
-      .catch((error) => {
-        console.error("Erro ao buscar manuais:", error);
-        alert("Erro ao buscar manuais. Por favor, tente novamente.");
-      })
-      .finally(() => {
-        setIsLoading(false);
-      });
-  };
-
   return (
     <div id="TableCommonDemo">
       <TableToolbar>
@@ -421,8 +398,9 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
           <div className="table-toolbar-group-left">
             <TableSearch
               value={searchValue}
-              onChange={handleSearchValueChange}
-              placeholder="Busque"
+              onChange={e => [setSearchValue(e), handleSearchValueChange(e)]}
+              placeholder="Busque por chassi"
+              onClear={() => [setSearchValue("")]}
             />
           </div>
           <div className="table-toolbar-group-right">
@@ -494,11 +472,6 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
             </thead>
             <tbody>
               {assets
-                .filter(
-                  (item: Asset) =>
-                    searchValue === "" ||
-                    item.name.toLowerCase().includes(searchValue.toLowerCase())
-                )
                 .map((asset: Asset, assetIndex: number) => (
                   <tr key={assetIndex}>
                     {columns.map((col, colIndex) => (
@@ -581,11 +554,6 @@ const MaintenanceTable = ({ assets, schedulings }: ITableCommonDemoProps) => {
             </thead>
             <tbody>
               {assets
-                .filter(
-                  (item: Asset) =>
-                    searchValue === "" ||
-                    item.name.toLowerCase().includes(searchValue.toLowerCase())
-                )
                 .map((asset: Asset, assetIndex: number) => (
                   <tr key={assetIndex}>
                     {secondTableColumnOrder.map((col) => (
