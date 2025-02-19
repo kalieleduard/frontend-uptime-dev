@@ -505,7 +505,7 @@ const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, search
                         ) : col === "horimetro" ? (
                           <div className="text-center">
                             {asset.hourmeter
-                              ? asset.hourmeter.toLocaleString("pt-BR")
+                              ? asset.hourmeter.toLocaleString("pt-BR") + " h"
                               : "-"}
                           </div>
                         ) : (
@@ -609,14 +609,20 @@ const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, search
                               <div className="truncate">
                                 <span
                                   className={
-                                    ["Online", "Conectado"].includes(asset.status ?? "")
+                                    ["Online", "Conectado"].includes(
+                                      asset.status ?? ""
+                                    )
                                       ? "rioglyph rioglyph-wifi text-color-status-available padding-right-5"
-                                      : ['Offline', 'Desconectado'].includes(asset.status ?? '')
+                                      : ["Offline", "Desconectado"].includes(
+                                          asset.status ?? ""
+                                        )
                                       ? "rioglyph rioglyph-wifi-off padding-right-5"
                                       : undefined
                                   }
                                 ></span>
-                                {["Online", "Conectado"].includes(asset.status ?? "")
+                                {["Online", "Conectado"].includes(
+                                  asset.status ?? ""
+                                )
                                   ? "Conectado"
                                   : "Não conectado"}
                               </div>

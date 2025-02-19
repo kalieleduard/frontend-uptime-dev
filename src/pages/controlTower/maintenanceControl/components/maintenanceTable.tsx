@@ -520,7 +520,7 @@ const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, setSea
                         ) : col === "horimetro" ? (
                           <div className="text-center">
                             {asset.hourmeter
-                              ? asset.hourmeter.toLocaleString("pt-BR")
+                              ? asset.hourmeter.toLocaleString("pt-BR") + " h"
                               : "-"}
                           </div>
                         ) : (
@@ -535,7 +535,7 @@ const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, setSea
         </div>
 
         <div className="scrollabe-table">
-          <table className={tableClassNames} style={{ minWidth: '1650px' }}>
+          <table className={tableClassNames} style={{ minWidth: "1650px" }}>
             <colgroup>
               {secondTableColumnOrder.map((column) =>
                 renderTableCaption(column, secondTableColumns[column])
@@ -605,7 +605,9 @@ const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, setSea
 
                           if (col === "score") {
                             return (
-                              <div className="text-center text-color-gray">{asset.score}</div>
+                              <div className="text-center text-color-gray">
+                                {asset.score}
+                              </div>
                             );
                           }
 
@@ -622,14 +624,22 @@ const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, setSea
                               <div className="truncate">
                                 <span
                                   className={
-                                    ['Online', 'Conectado'].includes(asset.status ?? '')
+                                    ["Online", "Conectado"].includes(
+                                      asset.status ?? ""
+                                    )
                                       ? "rioglyph rioglyph-wifi text-color-status-available padding-right-5"
-                                      : ['Offline', 'Desconectado'].includes(asset.status ?? '')
+                                      : ["Offline", "Desconectado"].includes(
+                                          asset.status ?? ""
+                                        )
                                       ? "rioglyph rioglyph-wifi-off padding-right-5"
                                       : undefined
                                   }
                                 ></span>
-                                {['Online', 'Conectado'].includes(asset.status ?? '') ? 'Conectado' : 'Não conectado'}
+                                {["Online", "Conectado"].includes(
+                                  asset.status ?? ""
+                                )
+                                  ? "Conectado"
+                                  : "Não conectado"}
                               </div>
                             );
                           }
@@ -667,8 +677,16 @@ const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, setSea
                             return (
                               <div className="status-garantia display-grid place-items-center">
                                 <span
-                                  className={asset.warrantyStatus === "Em Garantia" ? "text-color-garantia" : "text-color-expirada"}
-                                  style={{ color: 'gray', backgroundColor: '#F5F5F5', borderColor: 'lightgray' }}
+                                  className={
+                                    asset.warrantyStatus === "Em Garantia"
+                                      ? "text-color-garantia"
+                                      : "text-color-expirada"
+                                  }
+                                  style={{
+                                    color: "gray",
+                                    backgroundColor: "#F5F5F5",
+                                    borderColor: "lightgray",
+                                  }}
                                 >
                                   {asset.warrantyStatus}
                                 </span>
@@ -758,7 +776,9 @@ const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, setSea
         </div>
       </div>
       {isSidebarVisible && (
-        <div className="sidebar">{renderSidebarContent((asset as Asset).id)}</div>
+        <div className="sidebar">
+          {renderSidebarContent((asset as Asset).id)}
+        </div>
       )}
       {loading ? (
         <div className="absolut-search">

@@ -56,7 +56,7 @@ const defaultColumnLabels: ColumnLabel = {
 };
 
 const defaultColumnsDetails: ColumnDetailsMap = {
-  agendamento: {width: 60,defaultWidth: 60,maxWidth: 300 },
+  agendamento: { width: 60, defaultWidth: 60, maxWidth: 300 },
   veiculo: { width: 0, defaultWidth: 200, maxWidth: 350 },
   chassi: { width: 0, defaultWidth: 0, maxWidth: 350 },
   odometro: { width: 120, defaultWidth: 0, maxWidth: 120 },
@@ -115,7 +115,13 @@ interface Alert {
   message: string;
 }
 
-const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, setSearchValue, searchValue }: IMaintenanceTableProps) => {
+const MaintenanceTable = ({
+  assets,
+  schedulings,
+  handleSearchValueChange,
+  setSearchValue,
+  searchValue,
+}: IMaintenanceTableProps) => {
   const [sortBy] = useState</*keyof Vehicle*/ string>("veiculo");
   const [showTableSettingsDialog, setShowTableSettingsDialog] = useState(false);
   const [columnOrder, setColumnOrder] = useState<string[]>(defaultColumnOrder);
@@ -279,7 +285,7 @@ const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, setSea
     setColumnsDetails(updatedColumnsDetails);
   };
 
-  const handleSortChange = (event: React.MouseEvent<HTMLElement>) => { };
+  const handleSortChange = (event: React.MouseEvent<HTMLElement>) => {};
 
   const renderTableHead = (
     column: string,
@@ -309,9 +315,9 @@ const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, setSea
   const renderTableCaption = (column: string, columnDetails: ColumnDetails) => {
     const style = columnDetails?.width
       ? {
-        minWidth: columnDetails.width,
-        width: columnDetails.width,
-      }
+          minWidth: columnDetails.width,
+          width: columnDetails.width,
+        }
       : {};
 
     return <col key={column} style={style} />;
@@ -413,7 +419,7 @@ const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, setSea
           <div className="table-toolbar-group-left">
             <TableSearch
               value={searchValue}
-              onChange={e => [setSearchValue(e), handleSearchValueChange(e)]}
+              onChange={(e) => [setSearchValue(e), handleSearchValueChange(e)]}
               placeholder="Busque por chassi"
               onClear={() => [setSearchValue("")]}
             />
@@ -472,71 +478,70 @@ const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, setSea
               </tr>
             </thead>
             <tbody>
-              {assets
-                .map((asset: Asset, assetIndex: number) => (
-                  <tr key={assetIndex}>
-                    {columns.map((col, colIndex) => (
-                      <td
-                        key={`${col}-${assetIndex}-${colIndex}`}
-                        data-field={defaultColumnLabels[col]}
-                        style={col !== "veiculo" ? preventBreakRow : {}}
-                      >
-                        {col === "agendamento" ? (
-                          <ToSchedule asset={asset} schedulings={schedulings} />
-                        ) : col === "veiculo" ? (
-                          asset.name || asset.model ? (
-                            <div className="warning-vehicle">
-                              <span className="vehicle-name" title={asset.name}>
-                                {asset.name ?? asset.model}
-                              </span>
-                              {isAlert(asset.id) ? (
-                                <button
-                                  type="button"
-                                  className="btn btn-secondary btn-action text-size-h6"
-                                  onClick={() =>
-                                    handleItemClick("warning-vehicle", asset.id)
-                                  }
-                                >
-                                  <span
-                                    className="rioglyph rioglyph-warning-sign"
-                                    aria-hidden="true"
-                                  ></span>
-                                </button>
-                              ) : null}
-                            </div>
-                          ) : null
-                        ) : col === "chassi" ? (
-                          <button
-                            type="button"
-                            onClick={() => handleItemClick("manual", asset.id)}
-                          >
-                            <span className="chassi-info">{asset.chassis}</span>
-                          </button>
-                        ) : col === "odometro" ? (
-                          <div className="text-center">
-                            {asset.odometer
-                              ? asset.odometer.toLocaleString("pt-BR") + " km"
-                              : "-"}
+              {assets.map((asset: Asset, assetIndex: number) => (
+                <tr key={assetIndex}>
+                  {columns.map((col, colIndex) => (
+                    <td
+                      key={`${col}-${assetIndex}-${colIndex}`}
+                      data-field={defaultColumnLabels[col]}
+                      style={col !== "veiculo" ? preventBreakRow : {}}
+                    >
+                      {col === "agendamento" ? (
+                        <ToSchedule asset={asset} schedulings={schedulings} />
+                      ) : col === "veiculo" ? (
+                        asset.name || asset.model ? (
+                          <div className="warning-vehicle">
+                            <span className="vehicle-name" title={asset.name}>
+                              {asset.name ?? asset.model}
+                            </span>
+                            {isAlert(asset.id) ? (
+                              <button
+                                type="button"
+                                className="btn btn-secondary btn-action text-size-h6"
+                                onClick={() =>
+                                  handleItemClick("warning-vehicle", asset.id)
+                                }
+                              >
+                                <span
+                                  className="rioglyph rioglyph-warning-sign"
+                                  aria-hidden="true"
+                                ></span>
+                              </button>
+                            ) : null}
                           </div>
-                        ) : col === "horimetro" ? (
-                          <div className="text-center">
-                            {asset.hourmeter
-                              ? asset.hourmeter.toLocaleString("pt-BR")
-                              : "-"}
-                          </div>
-                        ) : (
-                          (asset[col as keyof Asset] as React.ReactNode)
-                        )}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
+                        ) : null
+                      ) : col === "chassi" ? (
+                        <button
+                          type="button"
+                          onClick={() => handleItemClick("manual", asset.id)}
+                        >
+                          <span className="chassi-info">{asset.chassis}</span>
+                        </button>
+                      ) : col === "odometro" ? (
+                        <div className="text-center">
+                          {asset.odometer
+                            ? asset.odometer.toLocaleString("pt-BR") + " km"
+                            : "-"}
+                        </div>
+                      ) : col === "horimetro" ? (
+                        <div className="text-center">
+                          {asset.hourmeter
+                            ? asset.hourmeter.toLocaleString("pt-BR") + " h"
+                            : "-"}
+                        </div>
+                      ) : (
+                        (asset[col as keyof Asset] as React.ReactNode)
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
 
         <div className="scrollabe-table">
-          <table className={tableClassNames} style={{ minWidth: '1650px' }}>
+          <table className={tableClassNames} style={{ minWidth: "1650px" }}>
             <colgroup>
               {secondTableColumnOrder.map((column) =>
                 renderTableCaption(column, secondTableColumns[column])
@@ -554,204 +559,218 @@ const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, setSea
               </tr>
             </thead>
             <tbody>
-              {assets
-                .map((asset: Asset, assetIndex: number) => (
-                  <tr key={assetIndex}>
-                    {secondTableColumnOrder.map((col) => (
-                      <td key={col}>
-                        {(() => {
-                          // if (col === "acoes") {
-                          //   return asset?.campaigns &&
-                          //     asset?.campaigns?.number > 0 ? (
-                          //     <div
-                          //       className="acoes-oficina cursor-pointer"
-                          //       onClick={() =>
-                          //         handleItemClick("acoes-oficina", asset.id)
-                          //       }
-                          //     >
-                          //       <span className="rioglyph rioglyph-calendar-today" />
-                          //       {asset?.campaigns?.number > 0 && (
-                          //         <span className="alert-info">
-                          //           {asset?.campaigns?.number}
-                          //         </span>
-                          //       )}
-                          //     </div>
-                          //   ) : (
-                          //     <div className="acoes-oficina cursor-pointer">
-                          //       <span className="rioglyph rioglyph-calendar-today" />
-                          //     </div>
-                          //   );
-                          // }
-                          if (col === "revisoes") {
-                            return (
-                              <div className="revisoes-periodicas">
-                                <button
+              {assets.map((asset: Asset, assetIndex: number) => (
+                <tr key={assetIndex}>
+                  {secondTableColumnOrder.map((col) => (
+                    <td key={col}>
+                      {(() => {
+                        // if (col === "acoes") {
+                        //   return asset?.campaigns &&
+                        //     asset?.campaigns?.number > 0 ? (
+                        //     <div
+                        //       className="acoes-oficina cursor-pointer"
+                        //       onClick={() =>
+                        //         handleItemClick("acoes-oficina", asset.id)
+                        //       }
+                        //     >
+                        //       <span className="rioglyph rioglyph-calendar-today" />
+                        //       {asset?.campaigns?.number > 0 && (
+                        //         <span className="alert-info">
+                        //           {asset?.campaigns?.number}
+                        //         </span>
+                        //       )}
+                        //     </div>
+                        //   ) : (
+                        //     <div className="acoes-oficina cursor-pointer">
+                        //       <span className="rioglyph rioglyph-calendar-today" />
+                        //     </div>
+                        //   );
+                        // }
+                        if (col === "revisoes") {
+                          return (
+                            <div className="revisoes-periodicas">
+                              <button
+                                type="button"
+                                className="btn btn-primary btn-action text-size-22"
+                                onClick={() =>
+                                  handleItemClick(
+                                    "revisoes-periodicas",
+                                    asset.id
+                                  )
+                                }
+                              >
+                                <span
+                                  className="rioglyph rioglyph-book"
+                                  aria-hidden="true"
+                                ></span>
+                              </button>
+                            </div>
+                          );
+                        }
+
+                        if (col === "score") {
+                          return (
+                            <div className="text-center text-color-gray">
+                              {asset.score}
+                            </div>
+                          );
+                        }
+
+                        if (col === "grupoManutencao") {
+                          return (
+                            <div className="text-center text-color-gray">
+                              {asset.groupName}
+                            </div>
+                          );
+                        }
+
+                        if (col === "status") {
+                          return (
+                            <div className="truncate">
+                              <span
+                                className={
+                                  ["Online", "Conectado"].includes(
+                                    asset.status ?? ""
+                                  )
+                                    ? "rioglyph rioglyph-wifi text-color-status-available padding-right-5"
+                                    : ["Offline", "Desconectado"].includes(
+                                        asset.status ?? ""
+                                      )
+                                    ? "rioglyph rioglyph-wifi-off padding-right-5"
+                                    : undefined
+                                }
+                              ></span>
+                              {["Online", "Conectado"].includes(
+                                asset.status ?? ""
+                              )
+                                ? "Conectado"
+                                : "Não conectado"}
+                            </div>
+                          );
+                        }
+
+                        if (col === "rio") {
+                          return (
+                            <div
+                              className="rio text-center"
+                              style={preventBreakRow}
+                            >
+                              {asset?.plans?.length > 0 ? (
+                                asset.plans?.map((plan) => plan.name).join(", ")
+                              ) : (
+                                <a
                                   type="button"
-                                  className="btn btn-primary btn-action text-size-22"
-                                  onClick={() =>
-                                    handleItemClick(
-                                      "revisoes-periodicas",
-                                      asset.id
-                                    )
-                                  }
+                                  className="btn btn-primary"
+                                  target="_blank"
+                                  href="https://latam-marketplace.rio.cloud/customerCenter/services"
                                 >
                                   <span
-                                    className="rioglyph rioglyph-book"
+                                    className="rioglyph rioglyph-shopping-cart"
+                                    aria-hidden="true"
+                                  ></span>
+                                </a>
+                              )}
+                            </div>
+                          );
+                        }
+
+                        if (col === "statusGarantia") {
+                          return (
+                            <div className="status-garantia display-grid place-items-center">
+                              <span
+                                className={
+                                  asset.warrantyStatus === "Em Garantia"
+                                    ? "text-color-garantia"
+                                    : "text-color-expirada"
+                                }
+                                style={{
+                                  color: "gray",
+                                  backgroundColor: "#F5F5F5",
+                                  borderColor: "lightgray",
+                                }}
+                              >
+                                {asset.warrantyStatus}
+                              </span>
+                            </div>
+                          );
+                        }
+
+                        if (col === "volksTotal") {
+                          return (
+                            <div className="volks-total text-center">
+                              {asset.volksTotalPlan !== "" ? (
+                                <span className="text-color-gray">
+                                  {asset.volksTotalPlan}
+                                </span>
+                              ) : (
+                                <button
+                                  type="button"
+                                  className="btn btn-primary"
+                                  disabled
+                                >
+                                  <span
+                                    className="rioglyph rioglyph-shopping-cart"
                                     aria-hidden="true"
                                   ></span>
                                 </button>
-                              </div>
-                            );
-                          }
+                              )}
+                            </div>
+                          );
+                        }
 
-                          if (col === "score") {
-                            return (
-                              <div className="text-center text-color-gray">{asset.score}</div>
-                            );
-                          }
-
-                          if (col === "grupoManutencao") {
-                            return (
-                              <div className="text-center text-color-gray">
-                                {asset.groupName}
-                              </div>
-                            );
-                          }
-
-                          if (col === "status") {
-                            return (
-                              <div className="truncate">
-                                <span
-                                  className={
-                                    ['Online', 'Conectado'].includes(asset.status ?? '')
-                                      ? "rioglyph rioglyph-wifi text-color-status-available padding-right-5"
-                                      : ['Offline', 'Desconectado'].includes(asset.status ?? '')
-                                        ? "rioglyph rioglyph-wifi-off padding-right-5"
-                                        : undefined
-                                  }
-                                ></span>
-                                {['Online', 'Conectado'].includes(asset.status ?? '') ? 'Conectado' : 'Não conectado'}
-                              </div>
-                            );
-                          }
-
-                          if (col === "rio") {
-                            return (
-                              <div
-                                className="rio text-center"
-                                style={preventBreakRow}
-                              >
-                                {asset?.plans?.length > 0 ? (
-                                  asset.plans
-                                    ?.map((plan) => plan.name)
-                                    .join(", ")
-                                ) : (
-                                  <a
-                                    type="button"
-                                    className="btn btn-primary"
-                                    target="_blank"
-                                    href="https://latam-marketplace.rio.cloud/customerCenter/services"
-                                  >
-                                    <span
-                                      className="rioglyph rioglyph-shopping-cart"
-                                      aria-hidden="true"
-                                    ></span>
-                                  </a>
-                                )}
-                              </div>
-                            );
-                          }
-
-                          if (col === "statusGarantia") {
-                            return (
-                              <div className="status-garantia display-grid place-items-center">
-                                <span
-                                  className={asset.warrantyStatus === "Em Garantia" ? "text-color-garantia" : "text-color-expirada"}
-                                  style={{ color: 'gray', backgroundColor: '#F5F5F5', borderColor: 'lightgray' }}
-                                >
-                                  {asset.warrantyStatus}
-                                </span>
-                              </div>
-                            );
-                          }
-
-                          if (col === "volksTotal") {
-                            return (
-                              <div className="volks-total text-center">
-                                {asset.volksTotalPlan !== "" ? (
-                                  <span className="text-color-gray">
-                                    {asset.volksTotalPlan}
-                                  </span>
-                                ) : (
-                                  <button
-                                    type="button"
-                                    className="btn btn-primary"
-                                    disabled
-                                  >
-                                    <span
-                                      className="rioglyph rioglyph-shopping-cart"
-                                      aria-hidden="true"
-                                    ></span>
-                                  </button>
-                                )}
-                              </div>
-                            );
-                          }
-
-                          if (col === "ultimaRevisao") {
-                            return (
-                              <div className="ultima-revisao">
-                                {asset.lastCheckup && (
-                                  <div
-                                    className="display-flex flex-column"
-                                    key={assetIndex}
-                                  >
-                                    <span className="flex items-center justify-between">
-                                      {asset.lastCheckup.checkup.name}
-                                      <span
-                                        className={
-                                          asset.lastCheckup.status ===
-                                            "Realizada"
-                                            ? "rioglyph-ok-circle text-color-status-available"
-                                            : ""
-                                        }
-                                      ></span>
-                                    </span>
-                                    <span
-                                      className={
-                                        asset.lastCheckup.status === "Realizada"
-                                          ? "text-color-info"
-                                          : "text-color-secondary"
-                                      }
-                                    >
-                                      {asset.lastCheckup.status}
-                                    </span>
-                                  </div>
-                                )}
-                              </div>
-                            );
-                          }
-                          if (col === "proximaRevisao") {
-                            return (
-                              <div className="proxima-revisao">
+                        if (col === "ultimaRevisao") {
+                          return (
+                            <div className="ultima-revisao">
+                              {asset.lastCheckup && (
                                 <div
                                   className="display-flex flex-column"
                                   key={assetIndex}
                                 >
-                                  <NextScheduling
-                                    schedulings={schedulings}
-                                    asset={asset}
-                                  />
+                                  <span className="flex items-center justify-between">
+                                    {asset.lastCheckup.checkup.name}
+                                    <span
+                                      className={
+                                        asset.lastCheckup.status === "Realizada"
+                                          ? "rioglyph-ok-circle text-color-status-available"
+                                          : ""
+                                      }
+                                    ></span>
+                                  </span>
+                                  <span
+                                    className={
+                                      asset.lastCheckup.status === "Realizada"
+                                        ? "text-color-info"
+                                        : "text-color-secondary"
+                                    }
+                                  >
+                                    {asset.lastCheckup.status}
+                                  </span>
                                 </div>
+                              )}
+                            </div>
+                          );
+                        }
+                        if (col === "proximaRevisao") {
+                          return (
+                            <div className="proxima-revisao">
+                              <div
+                                className="display-flex flex-column"
+                                key={assetIndex}
+                              >
+                                <NextScheduling
+                                  schedulings={schedulings}
+                                  asset={asset}
+                                />
                               </div>
-                            );
-                          }
-                          return (asset as any)[col] as React.ReactNode;
-                        })()}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
+                            </div>
+                          );
+                        }
+                        return (asset as any)[col] as React.ReactNode;
+                      })()}
+                    </td>
+                  ))}
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
