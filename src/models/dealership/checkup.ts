@@ -13,6 +13,7 @@ export interface ScheduleCheckup {
   done: boolean;
   status?: string;
   isSigned: boolean;
+  canSchedule?: boolean;
 }
 
 export interface Checkup {

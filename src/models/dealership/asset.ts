@@ -1,4 +1,4 @@
-import { ScheduleCheckup } from "../fleetManager/checkup";
+import { ScheduleCheckup } from "./checkup";
 
 export interface Asset {
   id: string;

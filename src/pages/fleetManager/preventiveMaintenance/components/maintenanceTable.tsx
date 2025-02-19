@@ -92,7 +92,7 @@ const secondTableColumnOrder = [
 ];
 
 const secondTableColumnLabels: ColumnLabel = {
-  // acoes: "Campanhas de Campo",
+  acoes: "Campanhas de Campo",
   revisoes: "Revisões Periódicas",
   score: "Vehicle score",
   grupoManutencao: "Grupo Manutencao",
@@ -105,56 +105,16 @@ const secondTableColumnLabels: ColumnLabel = {
 };
 
 const secondTableColumnsDetails: ColumnDetailsMap = {
-  // acoes: {
-  //   width: 150,
-  //   defaultWidth: 150,
-  //   maxWidth: 150,
-  // },
-  revisoes: {
-    width: 120,
-    defaultWidth: 120,
-    maxWidth: 150,
-  },
-  score: {
-    width: 100,
-    defaultWidth: 100,
-    maxWidth: 150,
-  },
-  grupoManutencao: {
-    width: 130,
-    defaultWidth: 130,
-    maxWidth: 150,
-  },
-  statusGarantia: {
-    width: 100,
-    defaultWidth: 100,
-    maxWidth: 100,
-  },
-  rio: {
-    width: 200,
-    defaultWidth: 200,
-    maxWidth: 200,
-  },
-  status: {
-    width: 80,
-    defaultWidth: 80,
-    maxWidth: 100,
-  },
-  volksTotal: {
-    width: 100,
-    defaultWidth: 100,
-    maxWidth: 120,
-  },
-  ultimaRevisao: {
-    width: 140,
-    defaultWidth: 140,
-    maxWidth: 160,
-  },
-  proximaRevisao: {
-    width: 140,
-    defaultWidth: 140,
-    maxWidth: 160,
-  },
+  acoes: { width: 150, defaultWidth: 150, maxWidth: 150 },
+  revisoes: { width: 120, defaultWidth: 120, maxWidth: 150 },
+  score: { width: 80, defaultWidth: 80, maxWidth: 130 },
+  grupoManutencao: { width: 130, defaultWidth: 130, maxWidth: 150 },
+  statusGarantia: { width: 100, defaultWidth: 100, maxWidth: 100 },
+  rio: { width: 180, defaultWidth: 180, maxWidth: 180 },
+  status: { width: 80, defaultWidth: 80, maxWidth: 100 },
+  volksTotal: { width: 100, defaultWidth: 100, maxWidth: 120 },
+  ultimaRevisao: { width: 140, defaultWidth: 140, maxWidth: 160 },
+  proximaRevisao: { width: 180, defaultWidth: 180, maxWidth: 200 },
 };
 
 interface ITableCommonDemoProps {

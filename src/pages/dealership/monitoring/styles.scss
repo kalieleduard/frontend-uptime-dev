@@ -59,6 +59,7 @@
 .scrollabe-table {
   width: 100%;
   overflow-x: scroll;
+  scrollbar-width: none;
   overflow-y: hidden;
   margin-left: 46.7%;
   // transform: rotateX(180deg);
