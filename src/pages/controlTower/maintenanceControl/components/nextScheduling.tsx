@@ -31,26 +31,23 @@ const NextScheduling = ({ asset, schedulings }: IToScheduleProps) => {
         <>
             <div className="flex items-center justify-between padding-bottom-10">
                 <span className="truncate">
-                    {[
-                        (asset.nextCheckup?.canSchedule || scheduling ? (scheduling?.shortDescription || asset?.nextCheckup?.checkup?.description || null) : null),
-                        (asset.campaigns?.number ? 'Campanha de campo' : null)
-                    ].filter(el => el).join(' + ')}
+                    {asset.nextCheckup?.canSchedule || scheduling ? (scheduling?.shortDescription || asset?.nextCheckup?.checkup?.description || '') : ''}
                 </span>
                 {scheduling && <CheckupInfo scheduling={scheduling} />}
             </div>
             <span
                 className={
-                    (asset.nextCheckup?.canSchedule || asset.campaigns?.number) && !scheduling
+                    asset.nextCheckup?.canSchedule && !scheduling
                         ? "text-color-success cursor-pointer"
                         : "text-color-black"
                 }
                 onClick={
-                    (asset.nextCheckup?.canSchedule || asset.campaigns?.number) && !scheduling
+                    asset.nextCheckup?.canSchedule && !scheduling
                         ? () => navigate(`/control-tower/new-appointment?asset=${asset.id}`)
                         : undefined
                 }
             >
-                {(asset.nextCheckup?.canSchedule || asset.campaigns?.number) && !scheduling
+                {asset.nextCheckup?.canSchedule && !scheduling
                     ? "Disponível para agendar"
                     : ``}
 
