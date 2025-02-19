@@ -55,38 +55,27 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
 
             
             fetchAttentionScoresPromise.then(([primaryScores, criticalScores]) => {
-                if(bigNumberFilter !== BigNumberFilterEnum.CRITICAL) {
-                    setCriticalAttentionScoresAssetIds(criticalScores[1]);
-                    setCriticalAttentionScoresLoading(false);
-                }
-                
-                if(bigNumberFilter !== BigNumberFilterEnum.PRIMARY) {
-                    setPrimaryAttentionScoresAssetIds(primaryScores[1]);
-                    setPrimaryAttentionScoresLoading(false);
-                }
+                setCriticalAttentionScoresAssetIds(criticalScores[1]);
+                setCriticalAttentionScoresLoading(false);
+
+                setPrimaryAttentionScoresAssetIds(primaryScores[1]);
+                setPrimaryAttentionScoresLoading(false);
             });
             
-
-            if(bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE) {
-                fetchInProgressPromise.then(([, inProgressAssetIds]) => {
-                    setInProgressAssetIds(inProgressAssetIds);
-                    setInProgressLoading(false);
-                });
-            }
-
-            if(bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE_DUE) {
-                fetchPastDueMaintenancePromise.then(([, pastDueMaintenanceAssetIds]) => {
-                    setDueMaintenanceAssetIds(pastDueMaintenanceAssetIds);
-                    setDueMaintenanceLoading(false);
-                });
-            }
-
-            if(bigNumberFilter !== BigNumberFilterEnum.SCHEDULING) {
-                fetchAvailableToSchedulePromise.then(([, availableToScheduleAssetIds]) => {
-                    setToScheduleAssetIds(availableToScheduleAssetIds);
-                    setToScheduleLoading(false);
-                });
-            }
+            fetchInProgressPromise.then(([, inProgressAssetIds]) => {
+                setInProgressAssetIds(inProgressAssetIds);
+                setInProgressLoading(false);
+            });
+            
+            fetchPastDueMaintenancePromise.then(([, pastDueMaintenanceAssetIds]) => {
+                setDueMaintenanceAssetIds(pastDueMaintenanceAssetIds);
+                setDueMaintenanceLoading(false);
+            });
+            
+            fetchAvailableToSchedulePromise.then(([, availableToScheduleAssetIds]) => {
+                setToScheduleAssetIds(availableToScheduleAssetIds);
+                setToScheduleLoading(false);
+            });
         }
 
         if (assetIds.length && !previousStateFlag) fetchData();

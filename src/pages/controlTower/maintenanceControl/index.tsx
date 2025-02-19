@@ -78,15 +78,15 @@ const MaintenanceControlContent = (props: any) => {
         const handleSearchValueChange = useMemo(
             () => debounce(async (chassis: string) => {
                 setLoading(true);
-    
-                if (previousAssetIds.length) setPreviousAssetIds(previousAssetIds);
-                else setPreviousAssetIds(props.assetIds);
-    
                 if (chassis === '') {
                     props.setAssetIds(previousAssetIds);
+                    setPreviousAssetIds([]);
                 } else {
+                    if (previousAssetIds.length) setPreviousAssetIds(previousAssetIds);
+                    else setPreviousAssetIds(props.assetIds);
+    
                     const filteredAssets = await fetchMaintenance({
-                        ids: assets.map((asset) => asset.id),
+                        ids: props.assetIds,
                         chassis: chassis,
                     });
                     props.setAssetIds(filteredAssets[0].map((asset) => asset.id));
