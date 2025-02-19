@@ -60,4 +60,5 @@ export interface Scheduling {
   consultant: string;
   dealership: Dealership;
   totalPrice: string;
+  campaigns?: any[];
 }
