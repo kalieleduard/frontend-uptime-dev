@@ -15,7 +15,10 @@ interface IMaintenanceRequestProps {
   ticket?: Ticket | undefined;
 }
 
-const MaintenanceRequest = ({ scheduling, ticket }: IMaintenanceRequestProps) => {
+const MaintenanceRequest = ({
+  scheduling,
+  ticket,
+}: IMaintenanceRequestProps) => {
   return (
     <div>
       <div className="resume-section">
@@ -26,9 +29,7 @@ const MaintenanceRequest = ({ scheduling, ticket }: IMaintenanceRequestProps) =>
                 Motorista
               </label>
               <div className="mt-1 p-2 border schedule-data__info">
-                <div className="truncate">
-                  {scheduling?.driver?.name}
-                </div>
+                <div className="truncate">{scheduling?.driver?.name}</div>
               </div>
             </div>
             <div className="col-2">
@@ -36,9 +37,7 @@ const MaintenanceRequest = ({ scheduling, ticket }: IMaintenanceRequestProps) =>
                 CNH
               </label>
               <div className="mt-1 p-2 border schedule-data__info">
-                <div className="truncate">
-                  {scheduling?.driver?.license}
-                </div>
+                <div className="truncate">{scheduling?.driver?.license}</div>
               </div>
             </div>
             <div className="col-3">
@@ -46,9 +45,7 @@ const MaintenanceRequest = ({ scheduling, ticket }: IMaintenanceRequestProps) =>
                 Telefone
               </label>
               <div className="mt-1 p-2 border schedule-data__info">
-                <div className="truncate">
-                  {scheduling?.driver?.phone}
-                </div>
+                <div className="truncate">{scheduling?.driver?.phone}</div>
               </div>
             </div>
             <div className="col-3">
@@ -56,9 +53,7 @@ const MaintenanceRequest = ({ scheduling, ticket }: IMaintenanceRequestProps) =>
                 E-mail
               </label>
               <div className="mt-1 p-2 border schedule-data__info">
-                <div className="truncate">
-                  {scheduling?.driver?.email}
-                </div>
+                <div className="truncate">{scheduling?.driver?.email}</div>
               </div>
             </div>
           </div>
@@ -101,7 +96,7 @@ const MaintenanceRequest = ({ scheduling, ticket }: IMaintenanceRequestProps) =>
               <div className="car-workshop">
                 <ul className="flex flex-column gap-5 m-0">
                   <li className="flex justify-between">
-                    <div className="text-color-black">Ação de oficina</div>
+                    <div className="text-color-black">Campanha de campo</div>
                     <div className="text-color-black font-bold">Grátis</div>
                   </li>
 
@@ -154,7 +149,7 @@ const MaintenanceRequest = ({ scheduling, ticket }: IMaintenanceRequestProps) =>
             <div className="p-4 bg-white border">
               <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
                 <li className="flex justify-between">
-                  <span>{scheduling?.observation || '-'}</span>
+                  <span>{scheduling?.observation || "-"}</span>
                 </li>
               </ul>
             </div>
@@ -301,7 +296,7 @@ const MaintenanceRequest = ({ scheduling, ticket }: IMaintenanceRequestProps) =>
               type="text"
               placeholder="--/--/----"
               disabled
-              value={ticket?.request?.checkOut?.toLocaleDateString('pt-BR')}
+              value={ticket?.request?.checkOut?.toLocaleDateString("pt-BR")}
             />
           </div>
         </div>
@@ -318,7 +313,10 @@ const MaintenanceRequest = ({ scheduling, ticket }: IMaintenanceRequestProps) =>
               type="text"
               placeholder="--:--"
               disabled
-              value={ticket?.request?.checkOut?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+              value={ticket?.request?.checkOut?.toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+              })}
             />
           </div>
         </div>
