@@ -59,6 +59,8 @@
 
 .sidebar-left {
   left: 50px !important;
+  margin-top: -50px;
+  height: 100vh;
 }
 
 .sidebar-left .SidebarHeader {

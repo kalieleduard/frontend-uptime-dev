@@ -1,5 +1,5 @@
 import ApplicationLayout from "@rio-cloud/rio-uikit/ApplicationLayout";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import ChatMessages from "../../components/chatMessages";
 import Calendar from "../../components/calendar";
 import { Sidebar } from "@rio-cloud/rio-uikit";
@@ -19,18 +19,30 @@ const LeftSidebar = (props: SidebarProps) => {
   const [showCalendar, setShowCalendar] = useState(false);
   const [showSidebarLeft, setShowSidebarLeft] = useState(false);
 
+  const [selectAssetIds, setSelectAssetIds] = useState<string[]>([]);
+  const [selectGroupIds, setSelectGroupIds] = useState<string[]>([]);
+
   const handleCalendar = () => {
     setShowCalendar(!showCalendar);
   };
 
   const toggleSidebarLeft = () => {
-    setShowSidebarLeft(!showSidebarLeft);
+    if (showSidebarLeft) {
+      setShowSidebarLeft(false);
+      props.setAssetIds(selectAssetIds);
+      props.setGroupIds(selectGroupIds);
+    } else setShowSidebarLeft(true);
   };
+
+  useEffect(() => {
+    setSelectAssetIds(props.assetIds);
+    setSelectGroupIds(props.groupIds);
+  }, [props.assetIds, props.groupIds]);
 
   return (
     <ApplicationLayout.Sidebar>
       <div className="icons-col">
-        <span 
+        <span
           className="rioglyph rioglyph-truck"
           onClick={toggleSidebarLeft}
         ></span>
@@ -63,13 +75,16 @@ const LeftSidebar = (props: SidebarProps) => {
         minWidth={300}
         fly
         className="sidebar-left"
+        hasBackdrop={true}
+        makeBackdropVisible={true}
+        onBackdropClick={toggleSidebarLeft}
       >
         <div className="w-full">
           <AssetTreeSidebar
             assetIds={props.assetIds}
-            setAssetIds={props.setAssetIds}
+            setAssetIds={(e: string[]) => props.assetIds.length ? setSelectAssetIds(e) : props.setAssetIds(e)}
             groupIds={props.groupIds}
-            setGroupIds={props.setGroupIds}
+            setGroupIds={(e: string[]) =>  props.assetIds.length ? setSelectGroupIds(e) : props.setGroupIds(e)}
           />
         </div>
       </Sidebar>

@@ -90,3 +90,12 @@ export interface AssetGeoLocation {
   lat: number;
   lng: number;
 }
+
+export interface AssetSummary {
+  id: string;
+  name: string;
+  type: string;
+  groupIds: string[];
+  chassis: string;
+  assetSummary?: boolean;
+}
