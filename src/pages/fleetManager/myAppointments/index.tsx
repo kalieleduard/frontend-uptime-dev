@@ -415,7 +415,7 @@ const MyAppointmentsContent = (props: any) => {
                           Solicitante
                         </span>
                         <span className="text-size-14 font-normal text-color-highlight-darkest">
-                          {/* {schedule?.consultant} */}
+                          {schedule?.scheduledBy || schedule?.consultant}
                         </span>
                       </div>
                     </div>

@@ -6,6 +6,7 @@ export interface MainSchedule {
   campaign: any;
   consultant: Consultant;
   createdBy: string;
+  scheduledBy?: string;
 }
 
 export interface Schedule {

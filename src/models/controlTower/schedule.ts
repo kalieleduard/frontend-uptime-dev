@@ -19,6 +19,7 @@ export interface Scheduling {
   dealership: Dealership;
   totalPrice: string;
   campaigns?: any[];
+  scheduledBy?: string;
 }
 
 export interface DaySchedule {
