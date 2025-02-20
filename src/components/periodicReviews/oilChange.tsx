@@ -76,7 +76,7 @@ const OilChange = ({ asset }: IOilChangeProps) => {
           <div className="grid grid-cols-2 gap-6 scrollable">
             {asset?.nextOilChangeCheckups
               ?.sort((a, b) =>
-                order === "down"
+                order === "up"
                   ? b.checkup.odometer - a.checkup.odometer
                   : a.checkup.odometer - b.checkup.odometer
               )
@@ -95,7 +95,7 @@ const OilChange = ({ asset }: IOilChangeProps) => {
           <div className="grid grid-cols-2 gap-6 scrollable">
             {asset?.madeOilChangeCheckups
               ?.sort((a, b) =>
-                order === "down"
+                order === "up"
                   ? b.checkup.odometer - a.checkup.odometer
                   : a.checkup.odometer - b.checkup.odometer
               )
