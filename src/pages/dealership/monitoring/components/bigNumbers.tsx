@@ -114,6 +114,7 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
                             choosed: bigNumberFilter === BigNumberFilterEnum.CRITICAL,
                             isLoading: criticalAttencionScoresLoading,
                             enableToFilter: true,
+                            disabled: false,
                             onFilter: () => {
                                 if (bigNumberFilter !== BigNumberFilterEnum.CRITICAL && bigNumberFilter !== undefined) return;
                                 if (bigNumberFilter !== BigNumberFilterEnum.CRITICAL) [setBigNumberFilter(BigNumberFilterEnum.CRITICAL), setPreviousData(), setAssetIds(criticalAttencionScoresAssetIds)];
@@ -127,6 +128,7 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
                             choosed: bigNumberFilter === BigNumberFilterEnum.PRIMARY,
                             isLoading: primaryAttencionScoresLoading,
                             enableToFilter: true,
+                            disabled: false,
                             onFilter: () => {
                                 if (bigNumberFilter !== BigNumberFilterEnum.PRIMARY && bigNumberFilter !== undefined) return;
                                 if (bigNumberFilter !== BigNumberFilterEnum.PRIMARY) [setBigNumberFilter(BigNumberFilterEnum.PRIMARY), setPreviousData(), setAssetIds(primaryAttencionScoresAssetIds)];
@@ -140,6 +142,7 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
                             choosed: bigNumberFilter === BigNumberFilterEnum.MAINTENANCE,
                             isLoading: inProgressLoading,
                             enableToFilter: true,
+                            disabled: false,
                             onFilter: () => {
                                 if (bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE && bigNumberFilter !== undefined) return;
                                 if (bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE) [setBigNumberFilter(BigNumberFilterEnum.MAINTENANCE), setPreviousData(), setAssetIds(inProgressAssetIds)];
@@ -153,6 +156,7 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
                             choosed: bigNumberFilter === BigNumberFilterEnum.MAINTENANCE_DUE,
                             isLoading: dueMaintenanceLoading,
                             enableToFilter: true,
+                            disabled: false,
                             onFilter: () => {
                                 if (bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE_DUE && bigNumberFilter !== undefined) return;
                                 if (bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE_DUE) [setBigNumberFilter(BigNumberFilterEnum.MAINTENANCE_DUE), setPreviousData(), setAssetIds(dueMaintenanceAssetIds)];
@@ -166,6 +170,7 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
                             choosed: bigNumberFilter === BigNumberFilterEnum.SOS,
                             isLoading: false,
                             enableToFilter: false,
+                            disabled: true,
                             onFilter: () => {
                                 // if (bigNumberFilter === BigNumberFilterEnum.SOS) {
                                 //     setFilteredAssets(assets);
@@ -183,6 +188,7 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
                             choosed: bigNumberFilter === BigNumberFilterEnum.SCHEDULING,
                             isLoading: toScheduleLoading,
                             enableToFilter: true,
+                            disabled: false,
                             onFilter: () => {
                                 if (bigNumberFilter !== BigNumberFilterEnum.SCHEDULING && bigNumberFilter !== undefined) return;
                                 if (bigNumberFilter !== BigNumberFilterEnum.SCHEDULING) [setBigNumberFilter(BigNumberFilterEnum.SCHEDULING), setPreviousData(), setAssetIds(toScheduleAssetIds)];
@@ -194,9 +200,9 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
                             <div
                                 key={index}
                                 style={{ width: '280px', height: '120px', paddingTop: '35px' }}
-                                className={`items-center justify-center shadow-smooth rounded ${bigNumberFilter && !bigNumber.choosed ? 'bg-lighter' : `bg-white`}`}
+                                className={`items-center justify-center shadow-smooth rounded ${bigNumber.disabled || (bigNumberFilter && !bigNumber.choosed) ? 'bg-lighter' : `bg-white`}`}
                             >
-                                <div className={`padding-left-15  flex flex-col animate-pulse border-color-${bigNumber.color} ${bigNumber.choosed === true ? 'border-l-8' : 'border-l-4'} `}>
+                                <div className={`padding-left-15  flex flex-col animate-pulse border-color-${bigNumber.color} ${bigNumber.disabled || (bigNumber.choosed === true) ? 'border-l-8' : 'border-l-4'} `}>
                                     <div className="grid grid-cols-3">
                                         <div className="col-span-2">
                                             <div className="w-3/4 h-8 bg-gray-300 mb-2 rounded"></div>
@@ -209,12 +215,12 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
                             <div
                                 key={index}
                                 style={{ width: '280px', height: '120px' }}
-                                className={`flex items-center justify-center shadow-smooth rounded ${bigNumberFilter && !bigNumber.choosed ? 'bg-lighter' : `bg-white ${[4].includes(index) ? '' : 'cursor-pointer'}`}`}
+                                className={`flex items-center justify-center shadow-smooth rounded ${bigNumber.disabled || (bigNumberFilter && !bigNumber.choosed) ? 'bg-lighter' : `bg-white ${[4].includes(index) ? '' : 'cursor-pointer'}`}`}
                                 onClick={bigNumber.onFilter}
                             >
                                 <div className="flex w-full justify-between" style={{ height: '80px' }}>
                                     <div
-                                        className={`border-color-${bigNumber.color} ${bigNumber.choosed === true ? 'border-l-8' : 'border-l-4'} text-size-h5 padding-left-25 text-color-dark flex items-center`}
+                                        className={`border-color-${bigNumber.color} ${bigNumber.disabled || (bigNumber.choosed === true) ? 'border-l-8' : 'border-l-4'} text-size-h5 padding-left-25 text-color-dark flex items-center`}
 
                                     >
                                         {bigNumber.title}
