@@ -116,19 +116,20 @@ const MaintenanceBigNumbers = (
                 />
                 <StatsWidgetSpacer />
                 <StatsWidgetNumber
-                    className={`${overdueLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== 'overdue' ? `` : 'cursor-pointer'}`}
+                    className={`${overdueLoading ? `animate-pulse` : ``} ${(filter !== '' && filter !== 'overdue') || true ? `` : 'cursor-pointer'}`}
                     value={overdueLoading ?
                         <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
-                        <span className={filter !== '' && filter !== 'overdue' ? `text-light` : 'text-color-danger'}>{overdueAssetIds.length}</span>
+                        <span className={(filter !== '' && filter !== 'overdue') || true ? `text-light` : 'text-color-danger'}>{overdueAssetIds.length}</span>
                     }
                     label={overdueLoading ?
                         <div className="width-70 h-8 bg-gray-300 rounded"></div> :
-                        <span className={filter !== '' && filter !== 'overdue' ? `text-light` : ''}>Atrasadas</span>
+                        <span className={(filter !== '' && filter !== 'overdue') || true ? `text-light` : ''}>Atrasadas</span>
                     }
                     onClick={() => {
-                        if(filter !== 'overdue' && filter !== '') return;
-                        if(filter !== 'overdue') [setFilter('overdue'), setPreviousData(), setAssetIds(overdueAssetIds)]
-                        else setToPreviousData(), setFilter('');
+                        return;
+                        // if(filter !== 'overdue' && filter !== '') return;
+                        // if(filter !== 'overdue') [setFilter('overdue'), setPreviousData(), setAssetIds(overdueAssetIds)]
+                        // else setToPreviousData(), setFilter('');
                     }}
                 />
             </StatsWidget.Body>
@@ -158,7 +159,7 @@ const MaintenanceBigNumbers = (
                     }
                     label={underMaintenanceLoading ?
                         <div className="width-100 h-8 bg-gray-300 rounded"></div> :
-                        <span className={filter !== '' && filter !== 'underMaintenance' ? `text-light` : ''}>Em andamento</span>
+                        <span className={filter !== '' && filter !== 'underMaintenance' ? `text-light` : ''}>Em manutenção</span>
                     }
                     onClick={() => {
                         if(filter !== 'underMaintenance' && filter !== '') return;
