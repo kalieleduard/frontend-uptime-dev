@@ -55,3 +55,14 @@
 .warning-row {
   margin-top: 4rem;
 }
+
+.payment-info {
+  border: 1px solid #fedf89;
+  background-color: #fffaeb;
+  color: #b54708;
+  font-weight: 500;
+  font-size: 10px;
+  padding: 2px 8px;
+  margin-top: -15px;
+  margin-bottom: 15px;
+}
