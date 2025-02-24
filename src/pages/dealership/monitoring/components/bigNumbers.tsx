@@ -136,7 +136,7 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
                             }
                         },
                         {
-                            title: 'VEÍCULOS EM MANUTENÇÃO',
+                            title: 'MANUTENÇÕES INICIADAS',
                             value: inProgressAssetIds.length,
                             color: 'highlight',
                             choosed: bigNumberFilter === BigNumberFilterEnum.MAINTENANCE,
@@ -156,7 +156,7 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
                             choosed: bigNumberFilter === BigNumberFilterEnum.MAINTENANCE_DUE,
                             isLoading: dueMaintenanceLoading,
                             enableToFilter: true,
-                            disabled: false,
+                            disabled: true,
                             onFilter: () => {
                                 if (bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE_DUE && bigNumberFilter !== undefined) return;
                                 if (bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE_DUE) [setBigNumberFilter(BigNumberFilterEnum.MAINTENANCE_DUE), setPreviousData(), setAssetIds(dueMaintenanceAssetIds)];
