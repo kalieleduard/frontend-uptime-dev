@@ -36,7 +36,7 @@ const NextScheduling = ({ asset, schedulings }: IToScheduleProps) => {
         <>
             <div className="flex items-center justify-between padding-bottom-10">
                 <span className="truncate">
-                    {asset.nextCheckup?.canSchedule || scheduling ? (scheduling?.shortDescription || asset?.nextCheckup?.checkup?.description || '') : ''}
+                    {asset.nextCheckup || scheduling ? (scheduling?.shortDescription || asset?.nextCheckup?.checkup?.description || '') : ''}
                 </span>
                 {scheduling && <CheckupInfo scheduling={scheduling} />}
             </div>
@@ -45,7 +45,7 @@ const NextScheduling = ({ asset, schedulings }: IToScheduleProps) => {
                 className="text-color-success cursor-pointer"
                 onClick={() => navigate(`/control-tower/new-appointment?asset=${asset.id}`)}
             >
-                {asset.nextCheckup?.canSchedule && !scheduling
+                {asset.nextCheckup && !scheduling
                     ? "Disponível para agendar"
                     : ``}
             </span>
