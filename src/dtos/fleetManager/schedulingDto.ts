@@ -20,5 +20,7 @@ export const SchedulingDto = (data: any): Scheduling => {
             .map((service:any) => ({name: service.name, items: service.items})),
         otherServices: data.vehicleSchedule.otherServices?.services?.map((service:any) => service.name),
         totalPrice: data.vehicleSchedule.otherServices.total,
+        campaigns: data.campaigns,
+        scheduledBy: data.scheduledBy,
     };
 }

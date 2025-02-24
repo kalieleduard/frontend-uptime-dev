@@ -7,6 +7,7 @@ import { MainSchedule } from "../../../../models/controlTower/scheduleList";
 import CheckupInfo from "./checkupInfo";
 import { fetchScheduling } from "../../../../api/controlTower/fetchScheduling";
 import { Scheduling } from "../../../../models/controlTower/schedule";
+import { fetchTicketBySchedulingId } from "../../../../api/ticket";
 
 interface IToScheduleProps {
     asset: Asset;
@@ -15,11 +16,15 @@ interface IToScheduleProps {
 const NextScheduling = ({ asset, schedulings }: IToScheduleProps) => {
     const navigate = useNavigate();
     const [scheduling, setScheduling] = useState<Scheduling | undefined>(undefined);
+    const [underMaintenance, setUnderMaintenance] = useState<boolean>(false);
 
     useEffect(() => {
         const fetchData = async (schedulingId: string) => {
             const scheduling = await fetchScheduling(schedulingId);
             setScheduling(scheduling);
+            
+            const ticket = await fetchTicketBySchedulingId(schedulingId);
+            setUnderMaintenance(!!ticket && !ticket.release?.checkOut);
         }
         if (schedulings.length > 0) {
             const scheduling = schedulings.find(scheduling => scheduling.vehicleSchedule.vehicle.chassis === asset.chassis);
@@ -35,25 +40,24 @@ const NextScheduling = ({ asset, schedulings }: IToScheduleProps) => {
                 </span>
                 {scheduling && <CheckupInfo scheduling={scheduling} />}
             </div>
+            
             <span
-                className={
-                    asset.nextCheckup?.canSchedule && !scheduling
-                        ? "text-color-success cursor-pointer"
-                        : "text-color-black"
-                }
-                onClick={
-                    asset.nextCheckup?.canSchedule && !scheduling
-                        ? () => navigate(`/control-tower/new-appointment?asset=${asset.id}`)
-                        : undefined
-                }
+                className="text-color-success cursor-pointer"
+                onClick={() => navigate(`/control-tower/new-appointment?asset=${asset.id}`)}
             >
                 {asset.nextCheckup?.canSchedule && !scheduling
                     ? "Disponível para agendar"
                     : ``}
-
-                {scheduling
+            </span>
+            
+            <span>
+                {scheduling && !underMaintenance
                     ? `Agendada para ${scheduling.scheduleTime.toLocaleDateString("pt-BR")}`
                     : ``}
+            </span>
+            
+            <span>
+                {underMaintenance && `Em manutenção`}
             </span>
         </>
     )

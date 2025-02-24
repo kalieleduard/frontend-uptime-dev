@@ -13,6 +13,7 @@ import SkeletonTable from "./components/skeletonTable";
 import EmptyTable from "./components/emptyTable";
 import { fetchScheduleListByChassisList } from "../../../api/controlTower/fetchScheduleList";
 import { debounce } from "lodash";
+import { fetchAssets } from "../../../api/controlTower/fetchAssets";
 
 const MaintenanceControlContent = (props: any) => {
     const [loading, setLoading] = useState<boolean>(true);
@@ -24,22 +25,23 @@ const MaintenanceControlContent = (props: any) => {
     const [page, setPage] = useState<number>(0);
     const [assetIdsPaged, setAssetIdsPaged] = useState<string[][]>([]);
 
-    useEffect(() => {
-        const fetchData = async (pagedIds: string[][]) => {
-            setLoading(true);
-            const [assets,] = await fetchMaintenance({
-                ids: pagedIds[page],
-                // groupIds: props.groupIds,
-                limit: 500,
-            });
-            setAssets(assets);
-            setAssetIdsPaged(pagedIds);
-            setLoading(false);
+    const fetchAssetsData = async (pagedIds: string[][]) => {
+        setLoading(true);
+        const [assets,] = await fetchMaintenance({
+            ids: pagedIds[page],
+            // groupIds: props.groupIds,
+            limit: 500,
+        });
+        setAssets(assets);
+        setAssetIdsPaged(pagedIds);
+        setLoading(false);
 
-            // Get schedulings
-            const newSchedulings = await fetchScheduleListByChassisList(assets.map(asset => asset.chassis));
-            setSchedulings([...schedulings, ...newSchedulings]);
-        };
+        // Get schedulings
+        const newSchedulings = await fetchScheduleListByChassisList(assets.map(asset => asset.chassis));
+        setSchedulings([...schedulings, ...newSchedulings]);
+    };
+
+    useEffect(() => {
 
         if (props.assetIds.length > 0) {
             const chunkSize = 50;
@@ -47,7 +49,7 @@ const MaintenanceControlContent = (props: any) => {
             for (let i = 0; i < props.assetIds.length; i += chunkSize) {
                 pagedIds.push(props.assetIds.slice(i, i + chunkSize));
             }
-            fetchData(pagedIds);
+            fetchAssetsData(pagedIds);
         } else {
             setAssets([]);
             setPage(0);
@@ -74,25 +76,30 @@ const MaintenanceControlContent = (props: any) => {
     };
 
     const [previousAssetIds, setPreviousAssetIds] = useState<string[]>([]);
-        const [searchValue, setSearchValue] = useState('');
-        const handleSearchValueChange = useMemo(
-            () => debounce(async (chassis: string) => {
-                setLoading(true);
-    
+    const [searchValue, setSearchValue] = useState('');
+    const handleSearchValueChange = useMemo(
+        () => debounce(async (chassis: string) => {
+            setLoading(true);
+
+            if (chassis === '') {
+                props.setAssetIds(previousAssetIds);
+                setPreviousAssetIds([]);
+            } else {
                 if (previousAssetIds.length) setPreviousAssetIds(previousAssetIds);
                 else setPreviousAssetIds(props.assetIds);
-    
-                if (chassis === '') {
-                    props.setAssetIds(previousAssetIds);
-                } else {
-                    const filteredAssets = await fetchMaintenance({
-                        ids: assets.map((asset) => asset.id),
-                        chassis: chassis,
-                    });
-                    props.setAssetIds(filteredAssets[0].map((asset) => asset.id));
+
+                const allAssets = await fetchAssets();
+                const filterdAssets = allAssets.filter(asset => asset.chassis.toLowerCase().includes(chassis.trim().toLocaleLowerCase()));
+
+                const chunkSize = 50;
+                const pagedIds = [];
+                for (let i = 0; i < filterdAssets.length; i += chunkSize) {
+                    pagedIds.push(filterdAssets.slice(i, i + chunkSize).map(asset => asset.id));
                 }
-            }, 500), [props.assetIds],
-        );
+                fetchAssetsData(pagedIds);
+            }
+        }, 500), [props.assetIds],
+    );
 
     return (
         <>
@@ -105,9 +112,9 @@ const MaintenanceControlContent = (props: any) => {
                     loading ?
                         <SkeletonTable searchValue={searchValue} /> :
                         <>
-                            <MaintenanceTable   
-                                assets={assets} 
-                                schedulings={schedulings} 
+                            <MaintenanceTable
+                                assets={assets}
+                                schedulings={schedulings}
                                 handleSearchValueChange={handleSearchValueChange}
                                 setSearchValue={setSearchValue}
                                 searchValue={searchValue}

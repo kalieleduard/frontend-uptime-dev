@@ -104,10 +104,13 @@ const NewSchedulingDetailDialog = ({
               <div className="padding-10">
                 <div className="car-workshop">
                   <ul className="flex flex-column gap-15 m-0">
-                    <li className="flex justify-between">
-                      <div className="text-color-black">Campanhas de campo</div>
-                      <div className="text-bold">Grátis</div>
-                    </li>
+                    {
+                      (item?.campaigns ?? []).length ?
+                        <li className="flex justify-between">
+                          <div className="text-color-black">Campanhas de campo</div>
+                          <div className="text-bold">Grátis</div>
+                        </li> : null
+                    }
 
                     <li className="flex justify-between">
                       <div className="text-color-black">

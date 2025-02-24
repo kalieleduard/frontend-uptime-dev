@@ -1,4 +1,4 @@
-import { Asset, BigTableAsset } from "../../models/dealership/asset";
+import { Asset, BigTableAsset, AssetSummary } from "../../models/dealership/asset";
 import { AssetPlanDto } from "./assetPlanDto";
 import { ScheduleCheckupDto } from "./scheduleCheckupDto";
 
@@ -88,5 +88,16 @@ export const BigTableAssetDto = (data: any): BigTableAsset => {
     status: data.status,
     geoLocation: data.geoLocation,
     campaigns: data.campaigns,
+  };
+};
+
+export const AssetSummaryDto = (data: any): AssetSummary => {
+  return {
+    id: data.id,
+    name: data.name,
+    type: data.type,
+    groupIds: data.groupIds,
+    chassis: data.identification,
+    assetSummary: true,
   };
 };

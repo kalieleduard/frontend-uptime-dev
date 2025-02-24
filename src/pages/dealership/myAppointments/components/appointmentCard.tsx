@@ -146,7 +146,7 @@ const AppointmentCard = ({
                 Solicitante
               </span>
               <span className="text-size-14 font-normal text-color-highlight-darkest">
-                {appointment.consultant}
+                {appointment.scheduledBy || appointment.consultant}
               </span>
             </div>
           </div>

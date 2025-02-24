@@ -80,7 +80,7 @@ const Checkups = ({ asset }: ICheckupsProps) => {
           >
             {asset?.nextCheckups
               .sort((a, b) =>
-                order === "down"
+                order === "up"
                   ? b.checkup.odometer - a.checkup.odometer
                   : a.checkup.odometer - b.checkup.odometer
               )
@@ -107,7 +107,7 @@ const Checkups = ({ asset }: ICheckupsProps) => {
                   (checkup) => checkup.scheduleMaintenanceInfo?.scheduledDate
                 )
                 .sort((a, b) =>
-                  order === "down"
+                  order === "up"
                     ? b.checkup.odometer - a.checkup.odometer
                     : a.checkup.odometer - b.checkup.odometer
                 )
@@ -134,7 +134,7 @@ const Checkups = ({ asset }: ICheckupsProps) => {
                     checkup.scheduleMaintenanceInfo?.scheduledDate == null
                 )
                 .sort((a, b) =>
-                  order === "down"
+                  order === "up"
                     ? b.checkup.odometer - a.checkup.odometer
                     : a.checkup.odometer - b.checkup.odometer
                 )
@@ -153,7 +153,7 @@ const Checkups = ({ asset }: ICheckupsProps) => {
       <div className="grid grid-cols-2 gap-6">
         {asset?.madeCheckups
           .sort((a, b) =>
-            order === "down"
+            order === "up"
               ? b.checkup.odometer - a.checkup.odometer
               : a.checkup.odometer - b.checkup.odometer
           )
@@ -170,7 +170,7 @@ const Checkups = ({ asset }: ICheckupsProps) => {
       <div className="grid grid-cols-2 gap-6 scrollable">
         {asset?.nextCheckups
           ?.sort((a, b) =>
-            order === "down"
+            order === "up"
               ? b.checkup.odometer - a.checkup.odometer
               : a.checkup.odometer - b.checkup.odometer
           )

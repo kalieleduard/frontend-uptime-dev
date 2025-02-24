@@ -417,12 +417,12 @@ const MaintenanceTable = ({
       <TableToolbar>
         <div className="table-toolbar-container">
           <div className="table-toolbar-group-left">
-            <TableSearch
+            {/* <TableSearch
               value={searchValue}
               onChange={(e) => [setSearchValue(e), handleSearchValueChange(e)]}
               placeholder="Busque por chassi"
               onClear={() => [setSearchValue("")]}
-            />
+            /> */}
           </div>
           <div className="table-toolbar-group-right">
             <div className="table-toolbar-column table-toolbar-column-spacer"></div>

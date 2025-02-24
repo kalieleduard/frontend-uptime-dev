@@ -13,6 +13,7 @@ import EmptyTable from "./components/emptyTable";
 import { fetchScheduleListByChassisList } from "../../../api/dealership/fetchScheduleList";
 import { MainSchedule } from "../../../models/dealership/scheduleList";
 import { debounce } from "lodash";
+import { fetchAssets } from "../../../api/dealership/fetchAssets";
 
 const MonitoringContent = (props: any) => {
     const [loading, setLoading] = useState<boolean>(true);
@@ -25,31 +26,31 @@ const MonitoringContent = (props: any) => {
     const [page, setPage] = useState<number>(0);
     const [assetIdsPaged, setAssetIdsPaged] = useState<string[][]>([]);
 
+    const fetchAssetsData = async (pagedIds: string[][]) => {
+        setLoading(true);
+        const [assets,] = await fetchMaintenance({
+            ids: pagedIds[page],
+            // groupIds: props.groupIds,
+            limit: 500,
+        });
+        setAssets(assets);
+        setFilteredAssets(assets);
+        setAssetIdsPaged(pagedIds);
+        setLoading(false);
+
+        // Get schedulings
+        const newSchedulings = await fetchScheduleListByChassisList(assets.map(asset => asset.chassis));
+        setSchedulings([...schedulings, ...newSchedulings]);
+    };
+
     useEffect(() => {
-        const fetchData = async (pagedIds: string[][]) => {
-            setLoading(true);
-            const [assets,] = await fetchMaintenance({
-                ids: pagedIds[page],
-                // groupIds: props.groupIds,
-                limit: 500,
-            });
-            setAssets(assets);
-            setFilteredAssets(assets);
-            setAssetIdsPaged(pagedIds);
-            setLoading(false);
-
-            // Get schedulings
-            const newSchedulings = await fetchScheduleListByChassisList(assets.map(asset => asset.chassis));
-            setSchedulings([...schedulings, ...newSchedulings]);
-        };
-
         if (props.assetIds.length > 0) {
             const chunkSize = 50;
             const pagedIds = [];
             for (let i = 0; i < props.assetIds.length; i += chunkSize) {
                 pagedIds.push(props.assetIds.slice(i, i + chunkSize));
             }
-            fetchData(pagedIds);
+            fetchAssetsData(pagedIds);
         } else {
             setAssets([]);
             setFilteredAssets([]);
@@ -81,18 +82,23 @@ const MonitoringContent = (props: any) => {
     const handleSearchValueChange = useMemo(
         () => debounce(async (chassis: string) => {
             setLoading(true);
-
-            if (previousAssetIds.length) setPreviousAssetIds(previousAssetIds);
-            else setPreviousAssetIds(props.assetIds);
-
+            
             if (chassis === '') {
                 props.setAssetIds(previousAssetIds);
+                setPreviousAssetIds([]);
             } else {
-                const filteredAssets = await fetchMaintenance({
-                    ids: assets.map((asset) => asset.id),
-                    chassis: chassis,
-                });
-                props.setAssetIds(filteredAssets[0].map((asset) => asset.id));
+                if (previousAssetIds.length) setPreviousAssetIds(previousAssetIds);
+                else setPreviousAssetIds(props.assetIds);
+
+                const allAssets = await fetchAssets();
+                const filterdAssets = allAssets.filter(asset => asset.chassis.toLowerCase().includes(chassis.trim().toLocaleLowerCase()));
+
+                const chunkSize = 50;
+                const pagedIds = [];
+                for (let i = 0; i < filterdAssets.length; i += chunkSize) {
+                    pagedIds.push(filterdAssets.slice(i, i + chunkSize).map(asset => asset.id));
+                }
+                fetchAssetsData(pagedIds);
             }
         }, 500), [props.assetIds],
     );

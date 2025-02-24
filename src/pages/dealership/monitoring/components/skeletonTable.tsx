@@ -123,7 +123,7 @@ const SkeletonTable = ({ onlyRows, searchValue }: { onlyRows?: boolean | undefin
         <TableToolbar>
           <div className="table-toolbar-container">
             <div className="table-toolbar-group-left">
-              <TableSearch placeholder="Busque por chassi" disabled value={searchValue}  />
+              {/* <TableSearch placeholder="Busque por chassi" disabled value={searchValue}  /> */}
             </div>
             <div className="table-toolbar-group-right">
               <div className="table-toolbar-column table-toolbar-column-spacer"></div>

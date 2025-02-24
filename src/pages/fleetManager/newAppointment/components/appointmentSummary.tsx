@@ -1,10 +1,9 @@
 import Checkbox from "@rio-cloud/rio-uikit/Checkbox";
-import Notification from "@rio-cloud/rio-uikit/Notification";
 import { IAppointmentForm } from "..";
 import {
   makeAnAppointment,
   rescheduleAnAppointment,
-} from "../../../../api/fleetManager/appointments";
+} from "../../../../api/dealership/appointments";
 import { useState } from "react";
 import { useSelector } from "react-redux";
 import { getUserProfile } from "../../../../configuration/login/loginSlice";
