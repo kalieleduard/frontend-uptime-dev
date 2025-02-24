@@ -104,7 +104,7 @@ const Checkups = ({ asset }: ICheckupsProps) => {
             {Array.isArray(asset?.previousCheckups) &&
               asset?.previousCheckups
                 .filter(
-                  (checkup) => checkup.scheduleMaintenanceInfo?.scheduledDate
+                  (checkup) => checkup.schedule?.scheduledDate
                 )
                 .sort((a, b) =>
                   order === "up"
@@ -131,7 +131,7 @@ const Checkups = ({ asset }: ICheckupsProps) => {
               asset?.previousCheckups
                 .filter(
                   (checkup) =>
-                    checkup.scheduleMaintenanceInfo?.scheduledDate == null
+                    checkup.schedule?.scheduledDate == null
                 )
                 .sort((a, b) =>
                   order === "up"

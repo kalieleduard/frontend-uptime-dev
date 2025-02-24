@@ -3,14 +3,14 @@ import { CheckupDto } from "./checkupDto";
 
 export const ScheduleCheckupDto = (data: any): ScheduleCheckup => {
     return {
-        id: data.scheduleMaintenanceInfo.id,
+        id: data.schedule?.id,
         checkup: CheckupDto(data.checkup),
-        odometer: data.scheduleMaintenanceInfo.odometer,
-        hourmeter: data.scheduleMaintenanceInfo.hourmeter,
+        odometer: data.schedule?.odometer,
+        hourmeter: data.schedule?.hourmeter,
         os: '',
-        date: data.scheduleMaintenanceInfo.scheduledDate && new Date(data.scheduleMaintenanceInfo.scheduledDate),
-        status: data.scheduleMaintenanceInfo.state,
-        done: data.scheduleMaintenanceInfo.state === 'Finalizado',
+        date: data.schedule?.scheduledDate && new Date(data.schedule.scheduledDate),
+        status: data.schedule?.state,
+        done: data.schedule?.state === 'Finalizado',
         isSigned: true,
         canSchedule: data.canSchedule,
     };

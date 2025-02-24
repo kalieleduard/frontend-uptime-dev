@@ -77,7 +77,7 @@ export const BigTableAssetDto = (data: any): BigTableAsset => {
     nextCheckup: data.nextVehicleCheckup
       ? ScheduleCheckupDto({
           ...data.nextVehicleCheckup,
-          scheduleMaintenanceInfo: data.nextVehicleCheckup.schedule,
+          schedule: data.nextVehicleCheckup.schedule,
         })
       : undefined,
     checkupActions: data.autoWorkshopActivitiesAmount ?? 0,

@@ -13,11 +13,11 @@ export interface ScheduleCheckup {
   done: boolean;
   status?: string;
   isSigned: boolean;
-  scheduleMaintenanceInfo?: ScheduleMaintenanceInfo;
+  schedule?: CheckupSchedule;
   canSchedule?: boolean;
 }
 
-export interface ScheduleMaintenanceInfo {
+export interface CheckupSchedule {
   id: string;
   state: string;
   hourmeter: number;
