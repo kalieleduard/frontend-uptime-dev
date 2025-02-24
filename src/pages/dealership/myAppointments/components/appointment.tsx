@@ -25,9 +25,7 @@ const Appointment = ({ appointment, goBack }: IAppointmentProps) => {
               Motorista
             </label>
             <div className="mt-1 p-2 border schedule-data__info">
-              <div className="truncate">
-                {appointment.driver.name}
-              </div>
+              <div className="truncate">{appointment.driver.name}</div>
             </div>
           </div>
           <div className="col-2">
@@ -35,9 +33,7 @@ const Appointment = ({ appointment, goBack }: IAppointmentProps) => {
               CNH
             </label>
             <div className="mt-1 p-2 border schedule-data__info">
-              <div className="truncate">
-                {appointment.driver.license}
-              </div>
+              <div className="truncate">{appointment.driver.license}</div>
             </div>
           </div>
           <div className="col-3">
@@ -45,9 +41,7 @@ const Appointment = ({ appointment, goBack }: IAppointmentProps) => {
               Telefone
             </label>
             <div className="mt-1 p-2 border schedule-data__info">
-              <div className="truncate">
-                {appointment.driver.phone}
-              </div>
+              <div className="truncate">{appointment.driver.phone}</div>
             </div>
           </div>
           <div className="col-3">
@@ -55,9 +49,7 @@ const Appointment = ({ appointment, goBack }: IAppointmentProps) => {
               E-mail
             </label>
             <div className="mt-1 p-2 border schedule-data__info">
-              <div className="truncate">
-                {appointment.driver.email}
-              </div>
+              <div className="truncate">{appointment.driver.email}</div>
             </div>
           </div>
         </div>
@@ -106,7 +98,10 @@ const Appointment = ({ appointment, goBack }: IAppointmentProps) => {
 
                 <li className="flex justify-between">
                   <div className="text-color-black">
-                    Revisão {appointment.asset.nextCheckup?.checkup.description} {appointment.asset.nextCheckup?.checkup.odometer ? `(${appointment.asset.nextCheckup?.checkup.odometer} km)` : ''}
+                    Revisão {appointment.asset.nextCheckup?.checkup.description}{" "}
+                    {appointment.asset.nextCheckup?.checkup.odometer
+                      ? `(${appointment.asset.nextCheckup?.checkup.odometer} km)`
+                      : ""}
                   </div>
                   <div className="text-color-black font-bold">Grátis</div>
                 </li>
@@ -174,7 +169,8 @@ const Appointment = ({ appointment, goBack }: IAppointmentProps) => {
                   <p>{item.name}</p>
                 </div>
               ))}
-              {(appointment.asset.nextCheckup?.checkup?.aditionalServices ?? []).length === 0 && <p>-</p>}
+              {(appointment.asset.nextCheckup?.checkup?.aditionalServices ?? [])
+                .length === 0 && <p>-</p>}
             </ul>
           </div>
         </div>
@@ -186,7 +182,7 @@ const Appointment = ({ appointment, goBack }: IAppointmentProps) => {
           <div className="p-4 bg-white border">
             <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
               <li className="flex justify-between">
-                <span>{appointment.observation || '-'}</span>
+                <span>{appointment.observation || "-"}</span>
               </li>
             </ul>
           </div>

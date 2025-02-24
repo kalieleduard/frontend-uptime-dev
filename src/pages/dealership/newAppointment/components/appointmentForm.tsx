@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Select, Spinner } from "@rio-cloud/rio-uikit";
+import Checkbox from "@rio-cloud/rio-uikit/Checkbox";
 import Page from "../../Page";
 import Dialog from "@rio-cloud/rio-uikit/Dialog";
 import {
@@ -9,7 +10,7 @@ import {
   getLastDayOfWeek,
   getStringWeekDaysStartingFromDate,
 } from "../../../../utils/dateUtils";
-import { IAppointmentForm } from "../../../fleetManager/newAppointment";
+import { IAppointmentForm as BaseIAppointmentForm } from "../../../fleetManager/newAppointment";
 
 import {
   AssetSummary,
@@ -53,6 +54,25 @@ interface IAppointmentFormProps {
   form: IAppointmentForm | undefined;
   setForm: (form: IAppointmentForm) => void;
   assets: AssetSummary[];
+}
+
+export interface CampaignsDetails {
+  number: string;
+  name: string;
+  validityFrom: string;
+  validityUntil: string;
+  classification: string;
+  averagePrice: number;
+  campaignYear: string;
+  campaignStatus: string;
+  dn: string;
+  vehicle: string;
+  repairDate: any;
+  repairStatus: string;
+}
+
+interface IAppointmentForm extends BaseIAppointmentForm {
+  checkup?: Checkup;
 }
 
 const AppointmentForm = ({
@@ -191,6 +211,7 @@ const AppointmentForm = ({
     return !!(
       form?.assetsAndDrivers?.asset &&
       form?.assetsAndDrivers?.checkup &&
+      form?.schedulingTypes &&
       form?.dateAndConsultant?.scheduleDate
     );
   };
@@ -276,20 +297,6 @@ const AppointmentForm = ({
                       />
                     </div>
                   </div>
-
-                  {/* <div className="form-group form-group-lg w-1/3">
-                                        <label htmlFor="placa">Ano do veículo</label>
-                                        <div className="input-group">
-                                            <input
-                                                id="placa"
-                                                className="form-control"
-                                                type="text"
-                                                placeholder="Ano do veículo"
-                                                value={form?.assetsAndDrivers?.asset?.year}
-                                                disabled
-                                            />
-                                        </div>
-                                    </div> */}
                 </div>
 
                 <div className="flex justify-between w-full gap-6">
@@ -405,7 +412,7 @@ const AppointmentForm = ({
                     <span className="asterisk-color">*</span>
                     <span className="rioglyph rioglyph-question question-icon"></span>
                   </p>
-                  <Select
+                  {/* <Select
                     placeholder="Escolha a revisão"
                     options={
                       form?.assetsAndDrivers?.checkup
@@ -423,10 +430,100 @@ const AppointmentForm = ({
                         ? [form?.assetsAndDrivers?.checkup?.id]
                         : []
                     }
-                  />
+                  /> */}
+                  <div className="display-flex gap-10">
+                    {[
+                      { id: "preventive", label: "Preventiva" },
+                      { id: "workshopActions", label: "Campanhas de Campo" },
+                    ].map((option) => {
+                      if (
+                        option.id === "preventive" &&
+                        !form?.assetsAndDrivers?.checkup
+                      )
+                        return null;
+                      if (
+                        option.id === "workshopActions" &&
+                        !form?.assetsAndDrivers?.asset?.campaigns?.list?.length
+                      )
+                        return null;
+                      return (
+                        <div className="avalilable-revisions border rounded">
+                          <Checkbox
+                            onChange={() => {
+                              setForm({
+                                ...form,
+                                schedulingTypes:
+                                  form?.schedulingTypes?.includes(option.id)
+                                    ? form?.schedulingTypes.filter(
+                                        (type) => type !== option.id
+                                      )
+                                    : [
+                                        ...(form?.schedulingTypes ?? []),
+                                        option.id,
+                                      ],
+                              });
+                            }}
+                            checked={form?.schedulingTypes?.includes(option.id)}
+                            custom
+                            className="padding-y-5 padding-x-10"
+                          >
+                            <div className="checkbox-text-wrapper display-flex gap-10">
+                              <div className="checkbox-text" />
+                              <div className="flex-1-1">{option.label}</div>
+                            </div>
+                          </Checkbox>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
 
-                {form?.assetsAndDrivers?.checkup && (
+                {form?.assetsAndDrivers?.asset &&
+                  form?.schedulingTypes?.length && (
+                    <div
+                      style={{
+                        backgroundColor: "#ECFDF3",
+                        color: "#067647",
+                        borderColor: "#ABEFC6",
+                      }}
+                      className="border rounded padding-15 margin-top-20"
+                    >
+                      {form?.schedulingTypes?.includes("preventive") &&
+                        form?.assetsAndDrivers?.checkup && (
+                          <div className="margin-bottom-20">
+                            <div className="text-bold">
+                              Revisão{" "}
+                              {form?.assetsAndDrivers?.checkup.description}{" "}
+                              {form?.assetsAndDrivers?.checkup.odometer
+                                ? `(${form?.assetsAndDrivers?.checkup.odometer} km)`
+                                : ""}
+                            </div>
+                            {(
+                              form?.assetsAndDrivers?.checkup.services ?? []
+                            ).map((service: CheckupService) => (
+                              <div className="padding-left-10 padding-top-10">
+                                {service.name}
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                      {form?.schedulingTypes?.includes("workshopActions") && (
+                        <>
+                          <div className="text-bold">Campanhas de campo</div>
+                          {(
+                            form?.assetsAndDrivers?.asset?.campaigns?.list ?? []
+                          ).map((campaign: CampaignsDetails) => (
+                            <div className="padding-left-10 padding-top-10">
+                              {campaign.name}
+                            </div>
+                          ))}
+                        </>
+                      )}
+                    </div>
+                  )}
+
+                {/* {form?.assetsAndDrivers?.checkup && (
                   <div
                     style={{
                       backgroundColor: "#ECFDF3",
@@ -436,7 +533,10 @@ const AppointmentForm = ({
                     className="border rounded padding-15 margin-top-20"
                   >
                     <div className="text-bold">
-                      Revisão {form?.assetsAndDrivers?.checkup?.description} {form?.assetsAndDrivers?.checkup?.odometer ? `(${form?.assetsAndDrivers?.checkup?.odometer} km)` : ''}
+                      Revisão {form?.assetsAndDrivers?.checkup?.description}{" "}
+                      {form?.assetsAndDrivers?.checkup?.odometer
+                        ? `(${form?.assetsAndDrivers?.checkup?.odometer} km)`
+                        : ""}
                     </div>
                     {(form?.assetsAndDrivers?.checkup?.services ?? []).map(
                       (service: CheckupService) => (
@@ -446,7 +546,7 @@ const AppointmentForm = ({
                       )
                     )}
                   </div>
-                )}
+                )} */}
               </div>
 
               <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">

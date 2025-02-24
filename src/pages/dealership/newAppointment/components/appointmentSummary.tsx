@@ -13,12 +13,19 @@ interface IAppointmentSummaryProps {
   appointment: IAppointmentForm | undefined;
 }
 
-const AppointmentSummary = ({ goBackToForm, appointment }: IAppointmentSummaryProps) => {
+const AppointmentSummary = ({
+  goBackToForm,
+  appointment,
+}: IAppointmentSummaryProps) => {
   const userProfile = useSelector(getUserProfile);
   const [loading, setLoading] = useState(false);
   const [successDialogOpen, setSuccessDialogOpen] = useState(false);
 
-  const [errorDialog, setErrorDialog] = useState({ show: false, title: '', body: '' });
+  const [errorDialog, setErrorDialog] = useState({
+    show: false,
+    title: "",
+    body: "",
+  });
 
   return (
     <Page>
@@ -42,37 +49,56 @@ const AppointmentSummary = ({ goBackToForm, appointment }: IAppointmentSummaryPr
 
                 <div className="flex-1 padding-left-10">
                   <p className="text-color-black text-size-16 font-medium m-0">
-                    {appointment?.assetsAndDrivers?.asset?.name || appointment?.assetsAndDrivers?.asset?.model} | Placa: {appointment?.assetsAndDrivers?.asset?.licensePlate}
+                    {appointment?.assetsAndDrivers?.asset?.name ||
+                      appointment?.assetsAndDrivers?.asset?.model}{" "}
+                    | Placa:{" "}
+                    {appointment?.assetsAndDrivers?.asset?.licensePlate}
                   </p>
                   <p className="text-color-status-resting text-size-14 m-0">
                     Chassi - {appointment?.assetsAndDrivers?.asset?.chassis}
                     <br />
-                    Odômetro: {appointment?.assetsAndDrivers?.asset?.odometer} km | Horímetro: {appointment?.assetsAndDrivers?.asset?.hourmeter}
+                    Odômetro: {
+                      appointment?.assetsAndDrivers?.asset?.odometer
+                    }{" "}
+                    km | Horímetro:{" "}
+                    {appointment?.assetsAndDrivers?.asset?.hourmeter}
                   </p>
                 </div>
 
-                {((appointment?.assetsAndDrivers?.asset?.plans?.length ?? 0) > 0) && <div className="flex gap-6 margin-bottom-20">
-                  <span className="px-2 py-1 green-tag">RIO</span>
-                  <span className="px-2 py-1 green-tag">
-                    Em Garantia
-                  </span>
-                  {appointment?.assetsAndDrivers?.asset?.volksTotalPlan && <span className="px-2 py-1 bg-white white-tag">
-                    Volkstotal {appointment?.assetsAndDrivers?.asset?.volksTotalPlan}
-                  </span>}
-                </div>}
+                {(appointment?.assetsAndDrivers?.asset?.plans?.length ?? 0) >
+                  0 && (
+                  <div className="flex gap-6 margin-bottom-20">
+                    <span className="px-2 py-1 green-tag">RIO</span>
+                    <span className="px-2 py-1 green-tag">Em Garantia</span>
+                    {appointment?.assetsAndDrivers?.asset?.volksTotalPlan && (
+                      <span className="px-2 py-1 bg-white white-tag">
+                        Volkstotal{" "}
+                        {appointment?.assetsAndDrivers?.asset?.volksTotalPlan}
+                      </span>
+                    )}
+                  </div>
+                )}
               </div>
 
               <div className="padding-top-10">
                 <div className="car-workshop">
                   <ul className="flex flex-column gap-5 m-0">
-                    {/* <li className="flex justify-between">
-                      <div className="text-color-black">Ação de oficina</div>
-                      <div className="text-color-black font-bold">Grátis</div>
-                    </li> */}
+                    {appointment?.assetsAndDrivers?.asset?.campaigns && (
+                      <li className="flex justify-between">
+                        <div className="text-color-black">
+                          Campanhas de campo
+                        </div>
+                        <div className="text-color-black font-bold">Grátis</div>
+                      </li>
+                    )}
 
                     <li className="flex justify-between">
                       <div className="text-color-black">
-                        Revisão {appointment?.assetsAndDrivers?.checkup?.description} {appointment?.assetsAndDrivers?.checkup?.odometer ? `(${appointment?.assetsAndDrivers?.checkup?.odometer} km)` : ''}
+                        Revisão{" "}
+                        {appointment?.assetsAndDrivers?.checkup?.description}{" "}
+                        {appointment?.assetsAndDrivers?.checkup?.odometer
+                          ? `(${appointment?.assetsAndDrivers?.checkup?.odometer} km)`
+                          : ""}
                       </div>
                       <div className="text-color-darkest font-bold">Grátis</div>
                     </li>
@@ -82,13 +108,16 @@ const AppointmentSummary = ({ goBackToForm, appointment }: IAppointmentSummaryPr
                     </li>
 
                     <li className="flex justify-between">
+                      <div className="text-color-black">Total em serviços</div>
                       <div className="text-color-black">
-                        Total em serviços
-                      </div>
-                      <div className="text-color-black">
-                        {(appointment?.assetsAndDrivers?.aditionalServices ?? [])
+                        {(
+                          appointment?.assetsAndDrivers?.aditionalServices ?? []
+                        )
                           .reduce((acc, service) => acc + service.price, 0)
-                          .toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}
+                          .toLocaleString("pt-BR", {
+                            style: "currency",
+                            currency: "BRL",
+                          })}
                       </div>
                     </li>
                   </ul>
@@ -115,18 +144,18 @@ const AppointmentSummary = ({ goBackToForm, appointment }: IAppointmentSummaryPr
               </h5>
               <div className="p-4 bg-white border">
                 <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
-                  {
-                    appointment?.assetsAndDrivers?.checkup?.services.map((item, index) => (
-                      <div key={index} className='padding-bottom-10'>
-                        <p className='text-bold'>{item.name}</p>
-                        {
-                          item.items.map((subItem, subIndex) => (
-                            <p key={subIndex} className='padding-left-20'>{subItem}</p>
-                          ))
-                        }
+                  {appointment?.assetsAndDrivers?.checkup?.services.map(
+                    (item, index) => (
+                      <div key={index} className="padding-bottom-10">
+                        <p className="text-bold">{item.name}</p>
+                        {item.items.map((subItem, subIndex) => (
+                          <p key={subIndex} className="padding-left-20">
+                            {subItem}
+                          </p>
+                        ))}
                       </div>
-                    ))
-                  }
+                    )
+                  )}
                 </ul>
               </div>
             </div>
@@ -138,7 +167,7 @@ const AppointmentSummary = ({ goBackToForm, appointment }: IAppointmentSummaryPr
               <div className="p-4 bg-white border">
                 <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
                   <li className="flex justify-between">
-                    <span>{appointment?.assetsAndDrivers?.obs ?? '-'}</span>
+                    <span>{appointment?.assetsAndDrivers?.obs ?? "-"}</span>
                   </li>
                 </ul>
               </div>
@@ -150,7 +179,9 @@ const AppointmentSummary = ({ goBackToForm, appointment }: IAppointmentSummaryPr
                   Concessionária
                 </h5>
                 <div className="p-4 bg-white border card">
-                  <p className="m-0 text-size-h5">{appointment?.dealership?.name}</p>
+                  <p className="m-0 text-size-h5">
+                    {appointment?.dealership?.name}
+                  </p>
                   <p className="m-0">{appointment?.dealership?.address}</p>
                 </div>
               </div>
@@ -161,48 +192,67 @@ const AppointmentSummary = ({ goBackToForm, appointment }: IAppointmentSummaryPr
                 </h5>
                 <div className="p-4 bg-white border card">
                   <p className="m-0 text-size-h5">
-                    {appointment?.dateAndConsultant?.scheduleDate?.toLocaleDateString('pt-BR', { year: 'numeric', month: 'long', day: 'numeric' })}
+                    {appointment?.dateAndConsultant?.scheduleDate?.toLocaleDateString(
+                      "pt-BR",
+                      { year: "numeric", month: "long", day: "numeric" }
+                    )}
                   </p>
                   <p className="m-0">
-                    {appointment?.dateAndConsultant?.scheduleDate?.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                    {appointment?.dateAndConsultant?.scheduleDate?.toLocaleTimeString(
+                      "pt-BR",
+                      { hour: "2-digit", minute: "2-digit" }
+                    )}
                   </p>
                 </div>
               </div>
             </div>
 
             <div className="flex justify-between navigation-buttons step-4">
-              <button
-                className="back-btn"
-                onClick={goBackToForm}
-              >
+              <button className="back-btn" onClick={goBackToForm}>
                 Voltar
               </button>
               <button
-                className={`px-4 py-2 btn btn-primary ${loading ? 'btn-loading disabled' : ''}`}
+                className={`px-4 py-2 btn btn-primary ${
+                  loading ? "btn-loading disabled" : ""
+                }`}
                 disabled={loading}
                 onClick={async () => {
                   setLoading(true);
                   try {
-                    await makeAnAppointment(appointment!, userProfile, AppointmentCreatedByEnum.CONSULTANT);
+                    await makeAnAppointment(
+                      appointment!,
+                      userProfile,
+                      AppointmentCreatedByEnum.CONSULTANT
+                    );
                     setSuccessDialogOpen(true);
                     setLoading(false);
                   } catch (error: any) {
                     setLoading(false);
-                    setErrorDialog({ show: true, title: 'Erro ao agendar', body: error.message });
+                    setErrorDialog({
+                      show: true,
+                      title: "Erro ao agendar",
+                      body: error.message,
+                    });
                   }
                 }}
-              >Confirmar</button>
+              >
+                Confirmar
+              </button>
             </div>
           </div>
 
-          <SuccessDialog open={successDialogOpen} appointmentForm={appointment} routeWhenClose="/dealership" />
+          <SuccessDialog
+            open={successDialogOpen}
+            appointmentForm={appointment}
+            routeWhenClose="/dealership"
+          />
         </div>
 
         <ErrorDialog
           show={errorDialog.show}
           title={errorDialog.title}
           body={errorDialog.body}
-          onClose={() => setErrorDialog({ show: false, title: '', body: '' })}
+          onClose={() => setErrorDialog({ show: false, title: "", body: "" })}
         />
       </>
     </Page>
