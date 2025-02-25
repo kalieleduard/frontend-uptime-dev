@@ -116,20 +116,19 @@ const MaintenanceBigNumbers = (
                 />
                 <StatsWidgetSpacer />
                 <StatsWidgetNumber
-                    className={`${delayedMaintenanceLoading ? `animate-pulse` : ``} ${(filter !== '' && filter !== 'delayedMaintenance') || true ? `` : 'cursor-pointer'}`}
+                    className={`${delayedMaintenanceLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== 'delayedMaintenance' ? `` : 'cursor-pointer'}`}
                     value={delayedMaintenanceLoading ?
                         <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
-                        <span className={(filter !== '' && filter !== 'delayedMaintenance') || true ? `text-light` : 'text-color-danger'}>{delayedMaintenanceAssetIds.length}</span>
+                        <span className={filter !== '' && filter !== 'delayedMaintenance' ? `text-light` : 'text-color-danger'}>{delayedMaintenanceAssetIds.length}</span>
                     }
                     label={delayedMaintenanceLoading ?
                         <div className="width-70 h-8 bg-gray-300 rounded"></div> :
-                        <span className={(filter !== '' && filter !== 'delayedMaintenance') || true ? `text-light` : ''}>Atrasadas</span>
+                        <span className={filter !== '' && filter !== 'delayedMaintenance' ? `text-light` : ''}>Atrasadas</span>
                     }
                     onClick={() => {
-                        return;
-                        // if(filter !== 'delayedMaintenance' && filter !== '') return;
-                        // if(filter !== 'delayedMaintenance') [setFilter('delayedMaintenance'), setPreviousData(), setAssetIds(delayedMaintenanceAssetIds)]
-                        // else setToPreviousData(), setFilter('');
+                        if(filter !== 'delayedMaintenance' && filter !== '') return;
+                        if(filter !== 'delayedMaintenance') [setFilter('delayedMaintenance'), setPreviousData(), setAssetIds(delayedMaintenanceAssetIds)]
+                        else setToPreviousData(), setFilter('');
                     }}
                 />
             </StatsWidget.Body>
