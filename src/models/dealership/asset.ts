@@ -40,6 +40,7 @@ export interface BigTableAsset {
   nextCheckup?: ScheduleCheckup;
   checkupActions?: number;
   score?: number;
+  group?: string;
   groupName?: string;
   groups?: string[];
   warrantyStatus?: string;

@@ -19,6 +19,7 @@ import { getUserProfile } from "../../../../configuration/login/loginSlice";
 import { Spinner } from "@rio-cloud/rio-uikit";
 import { fetchMaintenance } from "../../../../api/fleetManager/fetchMaintenance";
 import { formatPhoneNumber } from "../../../../utils/phoneUtils";
+import { getGroupIdByChassis, getGroupOptions, getModelCodeByChassis, getModelOptions } from "../../../../utils/transrioUtils";
 
 export interface IAssetAndDriverForm {
   asset?: Asset;
@@ -49,6 +50,9 @@ const AssetsAndDriversForm = ({
   const [showComments, setShowComments] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  const [disableAssetModel, setDisableAssetModel] = useState(false);
+  const [disableAssetGroup, setDisableAssetGroup] = useState(false);
+
   useEffect(() => {
     const fetchData = async () => {
       const queryParams = new URLSearchParams(window.location.search);
@@ -62,8 +66,13 @@ const AssetsAndDriversForm = ({
   const chooseAsset = async (assetId: string) => {
     const [assetsFetched] = await fetchMaintenance({ ids: [assetId] });
     if (!assetsFetched.length) return;
-    setAppointmentForm({ ...form, asset: assetsFetched[0] });
-    chooseCheckup(assetsFetched[0]);
+    let asset = assetsFetched[0];
+    asset.model = getModelCodeByChassis(asset.chassis);
+    if(asset.model) setDisableAssetModel(true)
+    asset.group = getGroupIdByChassis(asset.chassis);
+    if(asset.group) setDisableAssetGroup(true)
+    setAppointmentForm({ ...form, asset });
+    chooseCheckup(asset);
   };
 
   const chooseCheckup = async (asset: Asset | undefined) => {
@@ -165,7 +174,7 @@ const AssetsAndDriversForm = ({
           )}
 
           <div className="flex justify-between w-full gap-6 mt-5">
-            <div className="form-group form-group-lg w-1/2">
+            <div className="form-group form-group-lg w-1/3">
               <label htmlFor="placa">Placa do veículo</label>
               <input
                 id="placa"
@@ -176,17 +185,52 @@ const AssetsAndDriversForm = ({
               />
             </div>
 
-            <div className="form-group form-group-lg w-1/2">
+            <div className="form-group form-group-lg w-1/3">
               <label htmlFor="model">Modelo do veículo</label>
-              <div className="input-group">
-                <input
-                  id="model"
-                  className="form-control"
-                  type="text"
-                  value={form?.asset?.model}
-                  disabled
-                />
-              </div>
+              <Select
+                placeholder="Modelo do veículo"
+                options={getModelOptions()
+                  .filter(el => el?.id)
+                  .map((option) => ({ id: option!.id, label: option!.label }))
+                }
+                value={form?.asset?.model ? [form?.asset?.model] : []}
+                useFilter
+                noItemMessage="Nenhum modelo encontrado"
+                onChange={(e) => setAppointmentForm({
+                  ...form,
+                  asset: form?.asset
+                    ? {
+                      ...form?.asset,
+                      model: e?.id ?? "",
+                    }
+                    : undefined,
+                })}
+                disabled={disableAssetModel}
+              />
+            </div>
+            
+            <div className="form-group form-group-lg w-1/3">
+              <label htmlFor="model">Grupo de manutenção</label>
+              <Select
+                placeholder="Grupo de manutenção"
+                options={getGroupOptions()
+                  .filter(el => el?.id)
+                  .map((option) => ({ id: option!.id, label: option!.label }))
+                }
+                value={form?.asset?.group ? [form?.asset?.group] : []}
+                useFilter
+                noItemMessage="Nenhum grupo encontrado"
+                onChange={(e) => setAppointmentForm({
+                  ...form,
+                  asset: form?.asset
+                    ? {
+                      ...form?.asset,
+                      group: e?.id ?? "",
+                    }
+                    : undefined,
+                })}
+                disabled={disableAssetGroup}
+              />
             </div>
 
             {/* <div className="form-group form-group-lg w-1/3">

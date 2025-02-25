@@ -11,8 +11,10 @@ import PeriodicReviews from "../../../../components/periodicReviews";
 import Inspections from "../../../../components/inspections";
 
 import { BigTableAsset } from "../../../../models/dealership/asset";
+import { MainSchedule } from "../../../../models/dealership/scheduleList";
 
 import ToSchedule from "./toSchedule";
+import NextScheduling from "./nextScheduling";
 
 import { ManualDialog } from "../dialogs/manualDialog";
 
@@ -20,12 +22,11 @@ import { fetchAlerts } from "../../../../api/dealership/fetchAlerts";
 import { fetchManuals } from "../../../../api/dealership/fetchManuals";
 
 import { Loading } from "../../../../utils/loading";
+import { getGroupByChassis } from "../../../../utils/transrioUtils";
 
 // import { IAssetFilter } from "../../../../services/fleetManager/maintenanceTableService";
 
 import "../styles.scss";
-import { MainSchedule } from "../../../../models/dealership/scheduleList";
-import NextScheduling from "./nextScheduling";
 
 type ColumnLabel = { [key: string]: string };
 type ColumnDetails = { [key: string]: number };
@@ -598,8 +599,8 @@ const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, search
 
                           if (col === "grupoManutencao") {
                             return (
-                              <div className="text-center text-color-gray">
-                                {asset.groupName}
+                              <div className="text-center">
+                                {getGroupByChassis(asset.chassis)}
                               </div>
                             );
                           }

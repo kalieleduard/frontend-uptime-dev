@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Checkbox from "@rio-cloud/rio-uikit/Checkbox";
 import Multiselect from "@rio-cloud/rio-uikit/Multiselect";
 import Switch from "@rio-cloud/rio-uikit/Switch";
-import { Spinner } from "@rio-cloud/rio-uikit";
+import { Select, Spinner } from "@rio-cloud/rio-uikit";
 
 import { Asset, AssetSummary, CampaignsDetails } from "../../../../models/controlTower/asset";
 import { Driver } from "../../../../models/controlTower/driver";
@@ -20,6 +20,7 @@ import {
 import { fetchMaintenance } from "../../../../api/controlTower/fetchMaintenance";
 
 import { formatPhoneNumber } from "../../../../utils/phoneUtils";
+import { getModelOptions, getGroupOptions, getModelCodeByChassis, getGroupIdByChassis } from "../../../../utils/transrioUtils";
 
 export interface IAssetAndDriverForm {
   asset?: Asset;
@@ -52,6 +53,9 @@ const AssetsAndDriversForm = ({
 
   const [filteredAssets, setFilteredAssets] = useState<AssetSummary[]>([]);
 
+  const [disableAssetModel, setDisableAssetModel] = useState(false);
+  const [disableAssetGroup, setDisableAssetGroup] = useState(false);
+
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
@@ -71,7 +75,13 @@ const AssetsAndDriversForm = ({
     setLoading(true);
     const [assetsFetched] = await fetchMaintenance({ ids: [assetId] });
     if (!assetsFetched.length) return;
-    if (form) form.asset = assetsFetched[0];
+    if (form) {
+      form.asset = assetsFetched[0];
+      form.asset.model = getModelCodeByChassis(form.asset.chassis);
+      if(form.asset.model) setDisableAssetModel(true)
+      form.asset.group = getGroupIdByChassis(form.asset.chassis);
+      if(form.asset.group) setDisableAssetGroup(true)
+    }
     chooseCheckup(assetsFetched[0]);
     setLoading(false);
   };
@@ -227,17 +237,52 @@ const AssetsAndDriversForm = ({
               />
             </div>
 
-            <div className="form-group form-group-lg w-1/2">
+            <div className="form-group form-group-lg w-1/3">
               <label htmlFor="model">Modelo do veículo</label>
-              <div className="input-group">
-                <input
-                  id="model"
-                  className="form-control"
-                  type="text"
-                  value={form?.asset?.model}
-                  disabled
-                />
-              </div>
+              <Select
+                placeholder="Modelo do veículo"
+                options={getModelOptions()
+                  .filter(el => el?.id)
+                  .map((option) => ({ id: option!.id, label: option!.label }))
+                }
+                value={form?.asset?.model ? [form?.asset?.model] : []}
+                useFilter
+                noItemMessage="Nenhum modelo encontrado"
+                onChange={(e) => setForm({
+                  ...form,
+                  asset: form?.asset
+                    ? {
+                      ...form?.asset,
+                      model: e?.id ?? "",
+                    }
+                    : undefined,
+                })}
+                disabled={disableAssetModel}
+              />
+            </div>
+            
+            <div className="form-group form-group-lg w-1/3">
+              <label htmlFor="model">Grupo de manutenção</label>
+              <Select
+                placeholder="Grupo de manutenção"
+                options={getGroupOptions()
+                  .filter(el => el?.id)
+                  .map((option) => ({ id: option!.id, label: option!.label }))
+                }
+                value={form?.asset?.group ? [form?.asset?.group] : []}
+                useFilter
+                noItemMessage="Nenhum grupo encontrado"
+                onChange={(e) => setForm({
+                  ...form,
+                  asset: form?.asset
+                    ? {
+                      ...form?.asset,
+                      group: e?.id ?? "",
+                    }
+                    : undefined,
+                })}
+                disabled={disableAssetGroup}
+              />
             </div>
 
             {/* <div className="form-group form-group-lg w-1/3">

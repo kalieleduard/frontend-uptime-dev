@@ -15,13 +15,14 @@ import { Asset } from "../../../../models/fleetManager/asset";
 import { MainSchedule } from "../../../../models/fleetManager/scheduleList";
 
 import ToSchedule from "./toSchedule";
+import NextScheduling from "./nextScheduling";
 
 import { fetchAlerts } from "../../../../api/fleetManager/fetchAlerts";
 import { fetchManuals } from "../../../../api/fleetManager/fetchManuals";
 
 import { Loading } from "../../../../utils/loading";
+import { getGroupByChassis } from "../../../../utils/transrioUtils";
 
-import NextScheduling from "./nextScheduling";
 
 import "../styles.scss";
 
@@ -618,8 +619,8 @@ const MaintenanceTable = ({
 
                         if (col === "grupoManutencao") {
                           return (
-                            <div className="text-center text-color-gray">
-                              {asset.groupName}
+                            <div className="text-center">
+                              {getGroupByChassis(asset.chassis)}
                             </div>
                           );
                         }

@@ -23,6 +23,7 @@ import { fetchAlerts } from "../../../../api/controlTower/fetchAlerts";
 import { fetchManuals } from "../../../../api/controlTower/fetchManuals";
 
 import { Loading } from "../../../../utils/loading";
+import { getGroupByChassis } from "../../../../utils/transrioUtils";
 
 
 import "../styles.scss";
@@ -613,8 +614,8 @@ const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, setSea
 
                           if (col === "grupoManutencao") {
                             return (
-                              <div className="text-center text-color-gray">
-                                {asset.groupName}
+                              <div className="text-center">
+                                {getGroupByChassis(asset.chassis)}
                               </div>
                             );
                           }
