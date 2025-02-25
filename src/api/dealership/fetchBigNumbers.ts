@@ -52,12 +52,15 @@ export const fetchPastDueMaintenance = async (assetIds: string[], assets: AssetS
 
         const chunkSize = 5000;
         for (let i = 0; i < assetIds.length; i += chunkSize) {
-            const chunkAssetIds = assetIds.slice(i, i + chunkSize);
-            const chunkChassisList = assets.filter(el => el && chunkAssetIds.includes(el.id)).map(el => el.chassis);
-            const response = await apiService.post<any>(`/big-numbers/vehicle/past-due-maintenance`, { assetIds: chunkAssetIds.filter(el => el), chassisList: chunkChassisList.filter(el => el) }, { signal: pastDueMaintenanceAbortController.signal });
+            const chunk = assetIds.slice(i, i + chunkSize);
+            const response = await apiService.post<any>(
+                `/big-numbers/vehicle/past-due-maintenance`, 
+                { assets: assets.filter(el => el && chunk.includes(el.id)).map(el => ({ id: el.id, identification: el.chassis })).filter(el => el.id && el.identification) },
+                { signal: pastDueMaintenanceAbortController.signal }
+            );
             if (response.status === 200) {
                 total += response.data.total ?? 0;
-                pasDueMaintenanceAssetIds = [...pasDueMaintenanceAssetIds, ...response.data.chassisList];
+                pasDueMaintenanceAssetIds = [...pasDueMaintenanceAssetIds, ...getAssetIdsByChassisList(assets, response.data.chassisList)];
             }
         }
         

@@ -156,11 +156,11 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
                             choosed: bigNumberFilter === BigNumberFilterEnum.MAINTENANCE_DUE,
                             isLoading: dueMaintenanceLoading,
                             enableToFilter: true,
-                            disabled: true,
+                            disabled: false,
                             onFilter: () => {
-                                // if (bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE_DUE && bigNumberFilter !== undefined) return;
-                                // if (bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE_DUE) [setBigNumberFilter(BigNumberFilterEnum.MAINTENANCE_DUE), setPreviousData(), setAssetIds(dueMaintenanceAssetIds)];
-                                // else setToPreviousData(), setBigNumberFilter(undefined);
+                                if (bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE_DUE && bigNumberFilter !== undefined) return;
+                                if (bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE_DUE) [setBigNumberFilter(BigNumberFilterEnum.MAINTENANCE_DUE), setPreviousData(), setAssetIds(dueMaintenanceAssetIds)];
+                                else setToPreviousData(), setBigNumberFilter(undefined);
                             }
                         },
                         {
