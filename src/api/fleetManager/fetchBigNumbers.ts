@@ -25,25 +25,25 @@ export const fetchAttentionScores = async (assetIds: string[]): Promise<number[]
     }
 }
 
-export const fetchPastDueMaintenance = async (assetIds: string[], assets: AssetSummary[]): Promise<[number, string[]]> => {
+export const fetchDelayedMaintenance = async (assetIds: string[], assets: AssetSummary[]): Promise<[number, string[]]> => {
     const apiService = new ApiService();
     
     try {
         let total = 0;
-        let pastDueMaintenanceAssetIds: string[] = [];
+        let delayedMaintenanceAssetIds: string[] = [];
 
         const chunkSize = 5000;
         for (let i = 0; i < assetIds.length; i += chunkSize) {
             const chunkAssetIds = assetIds.slice(i, i + chunkSize);
             const chunkChassisList = assets.filter(el => el && chunkAssetIds.includes(el.id)).map(el => el.chassis);
-            const response = await apiService.post<any>(`/big-numbers/vehicle/past-due-maintenance`, { assetIds: chunkAssetIds.filter(el => el), chassisList: chunkChassisList.filter(el => el) });
+            const response = await apiService.post<any>(`/big-numbers/vehicle/delayed-maintenance`, { chassisList: chunkChassisList.filter(el => el) });
             if (response.status === 200) {
                 total += response.data.total ?? 0;
-                pastDueMaintenanceAssetIds = [...pastDueMaintenanceAssetIds, ...response.data.chassisList];
+                delayedMaintenanceAssetIds = [...delayedMaintenanceAssetIds, ...getAssetIdsByChassisList(assets, response.data.chassisList)];
             }
         }
 
-        return [total, pastDueMaintenanceAssetIds];
+        return [total, delayedMaintenanceAssetIds];
     } catch (error) {
         console.error(error);
         return [0, []];

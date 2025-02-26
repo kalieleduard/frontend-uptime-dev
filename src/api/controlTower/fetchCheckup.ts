@@ -18,16 +18,11 @@ export const fetchCheckup = async (
   }
 };
 
-export const fetchCheckupByMetric = async (
-  odometer: number,
-  hourmeter: number
-): Promise<Checkup | undefined> => {
+export const fetchCheckupByMetric = async (odometer: number, hourmeter: number, chassis: string): Promise<Checkup | undefined> => {
   const apiService = new ApiService();
 
   try {
-    const responseByMetric = await apiService.get<any>(
-      `/checkups/metric?odometer=${odometer}&hourMeter=${hourmeter}`
-    );
+    const responseByMetric = await apiService.get<any>(`/checkups/metric?odometer=${odometer}&hourMeter=${hourmeter}&chassis=${chassis}`);
     return await fetchCheckup(responseByMetric.data.id);
   } catch (error) {
     console.error(error);

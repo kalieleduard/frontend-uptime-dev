@@ -32,11 +32,11 @@ const BigNumbers = ({ assetIds, setAssetIds }: IBigNumbersProps) => {
 
   // Maintenance big numbers
   const [toScheduleAssetIds, setToScheduleAssetIds] = useState<string[]>([]);
-  const [overdueAssetIds, setOverdueAssetIds] = useState<string[]>([]);
+  const [delayedMaintenanceAssetIds, setDelayedMaintenanceAssetIds] = useState<string[]>([]);
   const [scheduledAssetIds, setScheduledAssetIds] = useState<string[]>([]);
   const [underMaintenanceAssetIds, setUnderMaintenanceAssetIds] = useState<string[]>([]);
   const [previousToScheduleAssetIds, setPreviousToScheduleAssetIds] = useState<string[]>([]);
-  const [previousOverdueAssetIds, setPreviousOverdueAssetIds] = useState<string[]>([]);
+  const [previousDelayedMaintenanceAssetIds, setPreviousDelayedMaintenanceAssetIds] = useState<string[]>([]);
   const [previousScheduledAssetIds, setPreviousScheduledAssetIds] = useState<string[]>([]);
   const [previousUnderMaintenanceAssetIds, setPreviousUnderMaintenanceAssetIds] = useState<string[]>([]);
 
@@ -58,7 +58,7 @@ const BigNumbers = ({ assetIds, setAssetIds }: IBigNumbersProps) => {
     setPreviousByRioPlan(byRioPlan);
 
     setPreviousToScheduleAssetIds(toScheduleAssetIds);
-    setPreviousOverdueAssetIds(overdueAssetIds);
+    setPreviousDelayedMaintenanceAssetIds(delayedMaintenanceAssetIds);
     setPreviousScheduledAssetIds(scheduledAssetIds);
     setPreviousUnderMaintenanceAssetIds(underMaintenanceAssetIds);
   }
@@ -72,7 +72,7 @@ const BigNumbers = ({ assetIds, setAssetIds }: IBigNumbersProps) => {
     setByRioPlan(previousByRioPlan);
 
     setToScheduleAssetIds(previousToScheduleAssetIds);
-    setOverdueAssetIds(previousOverdueAssetIds);
+    setDelayedMaintenanceAssetIds(previousDelayedMaintenanceAssetIds);
     setScheduledAssetIds(previousScheduledAssetIds);
     setUnderMaintenanceAssetIds(previousUnderMaintenanceAssetIds);
   };
@@ -92,8 +92,8 @@ const BigNumbers = ({ assetIds, setAssetIds }: IBigNumbersProps) => {
           setPreviousStateFlag={setPreviousStateFlag}
           toScheduleAssetIds={toScheduleAssetIds}
           setToScheduleAssetIds={setToScheduleAssetIds}
-          overdueAssetIds={overdueAssetIds}
-          setOverdueAssetIds={setOverdueAssetIds}
+          delayedMaintenanceAssetIds={delayedMaintenanceAssetIds}
+          setDelayedMaintenanceAssetIds={setDelayedMaintenanceAssetIds}
           scheduledAssetIds={scheduledAssetIds}
           setScheduledAssetIds={setScheduledAssetIds}
           underMaintenanceAssetIds={underMaintenanceAssetIds}

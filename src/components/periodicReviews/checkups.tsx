@@ -71,9 +71,6 @@ const Checkups = ({ asset }: ICheckupsProps) => {
 
       {activeTab === "tab1" && (
         <>
-          <h3 className="text-normal text-size-16 margin-bottom-10">
-            Próximas revisões
-          </h3>
           <div
             className="grid grid-cols-2 gap-6 scrollable"
             key={asset?.nextCheckup?.id}
@@ -94,18 +91,12 @@ const Checkups = ({ asset }: ICheckupsProps) => {
 
       {activeTab === "tab2" && (
         <>
-          <h3 className="text-normal text-size-16 margin-bottom-10">
-            Revisões realizadas
-          </h3>
           <div
             className="grid grid-cols-2 gap-6 scrollable"
             key={asset?.nextCheckup?.id}
           >
-            {Array.isArray(asset?.previousCheckups) &&
-              asset?.previousCheckups
-                .filter(
-                  (checkup) => checkup.schedule?.scheduledDate
-                )
+            {Array.isArray(asset?.madeCheckups) &&
+              asset?.madeCheckups
                 .sort((a, b) =>
                   order === "up"
                     ? b.checkup.odometer - a.checkup.odometer
@@ -120,19 +111,12 @@ const Checkups = ({ asset }: ICheckupsProps) => {
 
       {activeTab === "tab3" && (
         <>
-          <h3 className="text-normal text-size-16 margin-bottom-10">
-            Revisões vencidas
-          </h3>
           <div
             className="grid grid-cols-2 gap-6 scrollable"
             key={asset?.nextCheckup?.id}
           >
             {Array.isArray(asset?.previousCheckups) &&
               asset?.previousCheckups
-                .filter(
-                  (checkup) =>
-                    checkup.schedule?.scheduledDate == null
-                )
                 .sort((a, b) =>
                   order === "up"
                     ? b.checkup.odometer - a.checkup.odometer
@@ -144,40 +128,6 @@ const Checkups = ({ asset }: ICheckupsProps) => {
           </div>
         </>
       )}
-
-      {/* {(asset?.madeCheckups.length ?? 0) > 0 && (
-        <div className="flex justify-between items-center mb-4 margin-top-15">
-          <h3 className="text-normal text-size-16">Revisões realizadas</h3>
-        </div>
-      )}
-      <div className="grid grid-cols-2 gap-6">
-        {asset?.madeCheckups
-          .sort((a, b) =>
-            order === "up"
-              ? b.checkup.odometer - a.checkup.odometer
-              : a.checkup.odometer - b.checkup.odometer
-          )
-          .map((scheduleCheckup: ScheduleCheckup) => (
-            <Card scheduleCheckup={scheduleCheckup} isOilChange={false} />
-          ))}
-      </div>
-
-      {(asset?.nextCheckups.length ?? 0) > 0 && (
-        <div className="flex justify-between items-center mb-4 margin-top-20">
-          <h3 className="text-normal text-size-16">Próximas revisões</h3>
-        </div>
-      )}
-      <div className="grid grid-cols-2 gap-6 scrollable">
-        {asset?.nextCheckups
-          ?.sort((a, b) =>
-            order === "up"
-              ? b.checkup.odometer - a.checkup.odometer
-              : a.checkup.odometer - b.checkup.odometer
-          )
-          .map((scheduleCheckup: ScheduleCheckup) => (
-            <Card scheduleCheckup={scheduleCheckup} isOilChange={false} />
-          ))}
-      </div> */}
     </div>
   );
 };

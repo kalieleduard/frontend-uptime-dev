@@ -136,7 +136,7 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
                             }
                         },
                         {
-                            title: 'VEÍCULOS EM MANUTENÇÃO',
+                            title: 'MANUTENÇÕES INICIADAS',
                             value: inProgressAssetIds.length,
                             color: 'highlight',
                             choosed: bigNumberFilter === BigNumberFilterEnum.MAINTENANCE,
