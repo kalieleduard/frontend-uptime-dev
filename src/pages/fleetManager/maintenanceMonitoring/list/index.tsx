@@ -248,7 +248,7 @@ export const MonitoringList = () => {
                         allTickets.find(
                           (ticket) =>
                             ticket.maintenanceScheduleId === schedule?.id
-                        )?.hasReview
+                        )?.hasReview === false
                       }
                       onClick={() =>
                         navigate(
