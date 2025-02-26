@@ -1,8 +1,7 @@
 import { AssetDto } from "../../dtos/fleetManager/assetDto";
-import { BigNumberDto } from "../../dtos/fleetManager/bigNumberDto";
 import { Asset } from "../../models/fleetManager/asset";
 import { BigNumber } from "../../models/fleetManager/bigNumbers";
-import ApiService from "../../services/api";
+import ApiV2Service from "../../services/apiV2";
 
 export const fetchMaintenance = async ({
     ids,
@@ -17,7 +16,7 @@ export const fetchMaintenance = async ({
     lastAssetId?: string,
     chassis?: string,
 }): Promise<[Asset[], BigNumber?]> => {
-    const apiService = new ApiService();
+    const apiService = new ApiV2Service();
     
     try {
         const query: string[] = [
@@ -33,7 +32,7 @@ export const fetchMaintenance = async ({
             const assets = response.data.list.map(AssetDto);
             return [
                 assets,
-                BigNumberDto(response.data.bigNumbers, assets)
+                //BigNumberDto(response.data.bigNumbers, assets)
             ];
         } else return [[], ];
     } catch (error) {
