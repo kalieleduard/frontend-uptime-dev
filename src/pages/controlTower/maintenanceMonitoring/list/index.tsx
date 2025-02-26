@@ -247,7 +247,7 @@ export const MonitoringList = () => {
                         allTickets.find(
                           (ticket) =>
                             ticket.maintenanceScheduleId === schedule?.id
-                        )?.status !== "RELEASE"
+                        )?.hasReview === false
                       }
                       onClick={() =>
                         navigate(
@@ -258,7 +258,7 @@ export const MonitoringList = () => {
                       {allTickets.find(
                         (ticket) =>
                           ticket.maintenanceScheduleId === schedule?.id
-                      )?.status === "FINISHED"
+                      )?.hasReview
                         ? "Avaliação Concluída"
                         : "Avaliar Manutenção"}
                     </button>
