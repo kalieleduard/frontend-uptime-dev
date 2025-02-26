@@ -78,9 +78,9 @@ const AssetsAndDriversForm = ({
     if (form) {
       form.asset = assetsFetched[0];
       form.asset.model = getModelCodeByChassis(form.asset.chassis);
-      if(form.asset.model) setDisableAssetModel(true)
+      setDisableAssetModel(!!form.asset.model)
       form.asset.group = getGroupIdByChassis(form.asset.chassis);
-      if(form.asset.group) setDisableAssetGroup(true)
+      setDisableAssetGroup(!!form.asset.group)
     }
     chooseCheckup(assetsFetched[0]);
     setLoading(false);
