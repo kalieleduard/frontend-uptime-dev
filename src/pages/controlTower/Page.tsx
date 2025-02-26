@@ -19,22 +19,26 @@ const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
 
   useEffect(() => {
     const checkUserRole = async () => {
-      await checkRole(UserRoleEnum.TOWER)
+      await checkRole(UserRoleEnum.TOWER);
       setLoading(false);
-    }
-    
+    };
+
     checkUserRole();
   }, []);
 
   const navItems = [
     { key: "control-tower/maintenance-control", value: "Monitoramento" },
     // { key: "dealership/maintenance-control", value: "Controle de manutenções" },
-    { key: "control-tower/maintenance-monitoring", value: "Acompanhamento da manutenção" },
-    { key: "control-tower/my-appointments", value: "Meus agendamentos" },
+    {
+      key: "control-tower/maintenance-monitoring",
+      value: "Acompanhamento da manutenção",
+    },
+    { key: "control-tower/my-appointments", value: "Agendamentos" },
   ];
 
-  return loading ?
-    <Loading label="Carregando..." /> :
+  return loading ? (
+    <Loading label="Carregando..." />
+  ) : (
     <ApplicationLayout.Body
       className="uikitDemo"
       navigation={
@@ -49,7 +53,8 @@ const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
       }
     >
       {children}
-    </ApplicationLayout.Body>;
+    </ApplicationLayout.Body>
+  );
 };
 
 interface IHeaderProps {
@@ -75,10 +80,13 @@ const Page = ({ children }: IHeaderProps) => {
           setGroupIds={setGroupIds}
         />
         <ApplicationLayout.Sidebar className="right" ref={sidebarRef} />
-        <SubNavigationHeader>{cloneElement(
-          children as React.ReactElement,
-          { assetIds, setAssetIds, groupIds }
-        )}</SubNavigationHeader>
+        <SubNavigationHeader>
+          {cloneElement(children as React.ReactElement, {
+            assetIds,
+            setAssetIds,
+            groupIds,
+          })}
+        </SubNavigationHeader>
       </ApplicationLayout>
     </AppContext.Provider>
   );

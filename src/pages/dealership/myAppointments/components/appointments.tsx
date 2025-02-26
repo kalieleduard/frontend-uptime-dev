@@ -97,7 +97,7 @@ const Appointments = (props: any) => {
     <Appointment appointment={scheduling} goBack={() => setScheduling(null)} />
   ) : (
     <>
-      <h1>Meus agendamentos</h1>
+      <h1>Agendamentos</h1>
       <div className="flex gap-6 margin-top-15 search-filter">
         <div className="form-group search-group">
           <div className="input-group">
