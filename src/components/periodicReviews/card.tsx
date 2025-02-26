@@ -34,7 +34,7 @@ const Card = ({ scheduleCheckup, isOilChange }: ICardProps) => {
 
       <div className="flex justify-between mb-2 text-lg p-4 border-b border-color-light">
         <span className="text-size-14 text-color-dark">
-          {scheduleCheckup.checkup.odometer} Km
+          {scheduleCheckup.checkup.odometer.toLocaleString('pt-Br')} Km
         </span>
         {/* <span className="text-size-14 text-color-dark">{scheduleCheckup.checkup.hourmeter} H</span> */}
       </div>
@@ -80,7 +80,7 @@ const Card = ({ scheduleCheckup, isOilChange }: ICardProps) => {
           <input
             type="text"
             readOnly
-            value={scheduleCheckup.done ? scheduleCheckup.odometer : "-"}
+            value={scheduleCheckup.done ? scheduleCheckup.odometer.toLocaleString('pt-Br') : "-"}
             className="form-control mt-1 p-2 border border-gray-300 rounded-md text-gray-700"
           />
         </label>
