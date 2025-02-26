@@ -105,9 +105,6 @@ export const MonitoringList = () => {
         )
       : sortedList;
 
-  console.log("allTickets", allTickets);
-  console.log;
-
   return (
     <div className="mySchedule">
       <Page>
