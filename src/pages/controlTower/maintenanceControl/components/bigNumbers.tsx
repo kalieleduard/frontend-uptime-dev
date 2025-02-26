@@ -151,16 +151,16 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
                         },
                         {
                             title: 'VEÍCULOS COM MANUTENÇÃO VENCIDA',
-                            value: dueMaintenanceAssetIds.length,
+                            value: 0, // dueMaintenanceAssetIds.length,
                             color: 'danger',
                             choosed: bigNumberFilter === BigNumberFilterEnum.MAINTENANCE_DUE,
                             isLoading: dueMaintenanceLoading,
                             enableToFilter: true,
-                            disabled: false,
+                            disabled: true,
                             onFilter: () => {
-                                if (bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE_DUE && bigNumberFilter !== undefined) return;
-                                if (bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE_DUE) [setBigNumberFilter(BigNumberFilterEnum.MAINTENANCE_DUE), setPreviousData(), setAssetIds(dueMaintenanceAssetIds)];
-                                else setToPreviousData(), setBigNumberFilter(undefined);
+                                // if (bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE_DUE && bigNumberFilter !== undefined) return;
+                                // if (bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE_DUE) [setBigNumberFilter(BigNumberFilterEnum.MAINTENANCE_DUE), setPreviousData(), setAssetIds(dueMaintenanceAssetIds)];
+                                // else setToPreviousData(), setBigNumberFilter(undefined);
                             }
                         },
                         {
