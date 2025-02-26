@@ -23,7 +23,7 @@ import {
   CheckupService,
 } from "../../../../models/dealership/checkup";
 import {
-  fetchCheckupByMetric,
+  fetchCheckupByMetricAndModel,
   fetchCheckup,
 } from "../../../../api/dealership/fetchCheckup";
 import { DealershipConsultant } from "../../../../models/dealership/dealership";
@@ -204,8 +204,8 @@ const AppointmentForm = ({
     });
   };
 
-  const chooseCheckupByMetric = async (odometer: number, hourmeter: number, chassis: string) => {
-    const checkup = await fetchCheckupByMetric(odometer, hourmeter, chassis);
+  const chooseCheckupByMetric = async (odometer: number, hourmeter: number, modelCode: string, group: string) => {
+    const checkup = await fetchCheckupByMetricAndModel(odometer, hourmeter, modelCode, group);
     if (!checkup) return;
     setForm({
       ...form,
@@ -304,18 +304,28 @@ const AppointmentForm = ({
                       value={form?.assetsAndDrivers?.asset?.model ? [form?.assetsAndDrivers?.asset?.model] : []}
                       useFilter
                       noItemMessage="Nenhum modelo encontrado"
-                      onChange={(e) => setForm({
-                        ...form,
-                        assetsAndDrivers: {
-                          ...form?.assetsAndDrivers,
-                          asset: form?.assetsAndDrivers?.asset
-                            ? {
-                              ...form?.assetsAndDrivers?.asset,
-                              model: e?.id ?? "",
-                            }
-                            : undefined,
-                        }
-                      })}
+                      onChange={async (e) => {
+                        setLoading(true);
+                        await chooseCheckupByMetric(
+                          form?.assetsAndDrivers?.asset?.odometer ?? 0,
+                          form?.assetsAndDrivers?.asset?.hourmeter ?? 0,
+                          e?.id ?? '',
+                          form?.assetsAndDrivers?.asset?.group ?? "",
+                        );
+                        setForm({
+                          ...form,
+                          assetsAndDrivers: {
+                            ...form?.assetsAndDrivers,
+                            asset: form?.assetsAndDrivers?.asset
+                              ? {
+                                ...form?.assetsAndDrivers?.asset,
+                                model: e?.id ?? "",
+                              }
+                              : undefined,
+                          }
+                        });
+                        setLoading(false);
+                      }}
                       disabled={disableAssetModel}
                     />
                   </div>
@@ -331,18 +341,28 @@ const AppointmentForm = ({
                       value={form?.assetsAndDrivers?.asset?.group ? [form?.assetsAndDrivers?.asset?.group] : []}
                       useFilter
                       noItemMessage="Nenhum grupo encontrado"
-                      onChange={(e) => setForm({
-                        ...form,
-                        assetsAndDrivers: {
-                          ...form?.assetsAndDrivers,
-                          asset: form?.assetsAndDrivers?.asset
-                            ? {
-                              ...form?.assetsAndDrivers?.asset,
-                              group: e?.id ?? "",
-                            }
-                            : undefined,
-                        }
-                      })}
+                      onChange={async (e) => {
+                        setLoading(true);
+                        await chooseCheckupByMetric(
+                          form?.assetsAndDrivers?.asset?.odometer ?? 0,
+                          form?.assetsAndDrivers?.asset?.hourmeter ?? 0,
+                          form?.assetsAndDrivers?.asset?.model ?? "",
+                          e?.id ?? '',
+                        );
+                        setForm({
+                          ...form,
+                          assetsAndDrivers: {
+                            ...form?.assetsAndDrivers,
+                            asset: form?.assetsAndDrivers?.asset
+                              ? {
+                                ...form?.assetsAndDrivers?.asset,
+                                group: e?.id ?? "",
+                              }
+                              : undefined,
+                          }
+                        });
+                        setLoading(false);
+                      }}
                       disabled={disableAssetGroup}
                     />
                   </div>
@@ -392,7 +412,8 @@ const AppointmentForm = ({
                           await chooseCheckupByMetric(
                             Number(e.target.value),
                             form?.assetsAndDrivers?.asset?.hourmeter ?? 0,
-                            form?.assetsAndDrivers?.asset?.chassis ?? ""
+                            form?.assetsAndDrivers?.asset?.model ?? "",
+                            form?.assetsAndDrivers?.asset?.group ?? ""
                           );
                           setLoading(false);
                         }}
@@ -428,7 +449,8 @@ const AppointmentForm = ({
                         await chooseCheckupByMetric(
                           form?.assetsAndDrivers?.asset?.odometer ?? 0,
                           Number(e.target.value),
-                          form?.assetsAndDrivers?.asset?.chassis ?? ""
+                          form?.assetsAndDrivers?.asset?.model ?? "",
+                          form?.assetsAndDrivers?.asset?.group ?? ""
                         );
                         setLoading(false);
                       }}

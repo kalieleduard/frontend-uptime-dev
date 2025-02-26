@@ -103,7 +103,7 @@ const Checkups = ({ asset }: ICheckupsProps) => {
                     : a.checkup.odometer - b.checkup.odometer
                 )
                 .map((scheduleCheckup: ScheduleCheckup) => (
-                  <Card scheduleCheckup={scheduleCheckup} isOilChange={false} />
+                  <Card scheduleCheckup={{...scheduleCheckup, done: true}} isOilChange={false} />
                 ))}
           </div>
         </>

@@ -13,7 +13,7 @@ import {
 } from "../../../../models/fleetManager/checkup";
 import {
   fetchCheckup,
-  fetchCheckupByMetric,
+  fetchCheckupByMetricAndModel,
 } from "../../../../api/fleetManager/fetchCheckup";
 import { getUserProfile } from "../../../../configuration/login/loginSlice";
 import { Spinner } from "@rio-cloud/rio-uikit";
@@ -81,8 +81,8 @@ const AssetsAndDriversForm = ({
     setAppointmentForm({ ...form, checkup, asset });
   };
 
-  const chooseCheckupByMetric = async (odometer: number, hourmeter: number, chassis: string) => {
-    const checkup = await fetchCheckupByMetric(odometer, hourmeter, chassis);
+  const chooseCheckupByMetric = async (odometer: number, hourmeter: number, modelCode: string, group: string) => {
+    const checkup = await fetchCheckupByMetricAndModel(odometer, hourmeter, modelCode, group);
     if (!checkup) return;
     setAppointmentForm({ ...form, checkup });
   };
@@ -196,19 +196,29 @@ const AssetsAndDriversForm = ({
                 value={form?.asset?.model ? [form?.asset?.model] : []}
                 useFilter
                 noItemMessage="Nenhum modelo encontrado"
-                onChange={(e) => setAppointmentForm({
-                  ...form,
-                  asset: form?.asset
-                    ? {
-                      ...form?.asset,
-                      model: e?.id ?? "",
-                    }
-                    : undefined,
-                })}
+                onChange={async (e) => {
+                  setLoading(true);
+                  await chooseCheckupByMetric(
+                    form?.asset?.odometer ?? 0,
+                    form?.asset?.hourmeter ?? 0,
+                    e?.id ?? '',
+                    form?.asset?.group ?? "",
+                  );
+                  setAppointmentForm({
+                    ...form,
+                    asset: form?.asset
+                      ? {
+                        ...form?.asset,
+                        model: e?.id ?? "",
+                      }
+                      : undefined,
+                  });
+                  setLoading(false);
+                }}
                 disabled={disableAssetModel}
               />
             </div>
-            
+
             <div className="form-group form-group-lg w-1/3">
               <label htmlFor="model">Grupo de manutenção</label>
               <Select
@@ -220,15 +230,25 @@ const AssetsAndDriversForm = ({
                 value={form?.asset?.group ? [form?.asset?.group] : []}
                 useFilter
                 noItemMessage="Nenhum grupo encontrado"
-                onChange={(e) => setAppointmentForm({
-                  ...form,
-                  asset: form?.asset
-                    ? {
-                      ...form?.asset,
-                      group: e?.id ?? "",
-                    }
-                    : undefined,
-                })}
+                onChange={async (e) => {
+                  setLoading(true);
+                  await chooseCheckupByMetric(
+                    form?.asset?.odometer ?? 0,
+                    form?.asset?.hourmeter ?? 0,
+                    form?.asset?.model ?? "",
+                    e?.id ?? '',
+                  );
+                  setAppointmentForm({
+                    ...form,
+                    asset: form?.asset
+                      ? {
+                        ...form?.asset,
+                        group: e?.id ?? "",
+                      }
+                      : undefined,
+                  });
+                  setLoading(false);
+                }}
                 disabled={disableAssetGroup}
               />
             </div>
@@ -273,7 +293,8 @@ const AssetsAndDriversForm = ({
                     await chooseCheckupByMetric(
                       Number(e.target.value),
                       form?.asset?.hourmeter ?? 0,
-                      form?.asset?.chassis ?? ""
+                      form?.asset?.model ?? "",
+                      form?.asset?.group ?? "",
                     );
                     setLoading(false);
                   }}
@@ -306,7 +327,8 @@ const AssetsAndDriversForm = ({
                     await chooseCheckupByMetric(
                       form?.asset?.odometer ?? 0,
                       Number(e.target.value),
-                      form?.asset?.chassis ?? ""
+                      form?.asset?.model ?? "",
+                      form?.asset?.group ?? "",
                     );
                     setLoading(false);
                   }}

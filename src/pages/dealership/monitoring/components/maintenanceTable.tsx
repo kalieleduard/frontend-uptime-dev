@@ -729,7 +729,7 @@ const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, search
                                           : "text-color-secondary"
                                       }
                                     >
-                                      {!asset.lastCheckup.date ? '' : `Realizada em ${asset.lastCheckup.date}`}
+                                      {!asset.lastCheckup.date ? '' : `Realizada`}
                                     </span>
                                   </div>
                                 )}
