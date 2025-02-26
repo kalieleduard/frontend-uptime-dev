@@ -1,46 +1,77 @@
 import { useEffect, useState } from "react";
-import "./styles.scss";
-import { fetchScheduleList } from "../../../../api/dealership/fetchScheduleList";
-import { MainSchedule } from "../../../../models/controlTower/scheduleList";
+import { fetchSchedulingByChassisList } from "../../../../api/controlTower/fetchScheduleList";
 import { useNavigate } from "react-router-dom";
 import { Loading } from "../../../../utils/loading";
 import Appointment from "./appointment";
-import { SchedulingDto } from "../../../../dtos/dealership/schedulingDto";
+import Page from "../../Page";
+import { SchedulingDto } from "../../../../dtos/controlTower/schedulingDto";
 import { fetchTickets } from "../../../../api/fetchMaintenance";
 import { MaintenanceMonitoringStepsEnum } from "../../../../enums/maintenanceMonitoring";
-import Page from "../../Page";
+import { fetchAssets } from "../../../../api/controlTower/fetchAssets";
+import { Scheduling } from "../../../../models/controlTower/schedule";
+import "./styles.scss";
 
-export const MonitoringList = () => {
+export const MonitoringListContent = (props: any) => {
   const navigate = useNavigate();
-  const [scheduleList, setScheduleList] = useState<MainSchedule[]>([]);
+  const [scheduleList, setScheduleList] = useState<Scheduling[]>([]);
   const [loading, setLoading] = useState(true);
-  const [sortedList, setSortedList] = useState<MainSchedule[]>([]);
+  const [sortedList, setSortedList] = useState<Scheduling[]>([]);
   const [selectedOption, setSelectedOption] = useState("1");
-  const [appointment, setAppointment] = useState<MainSchedule | null>(null);
+  const [appointment, setAppointment] = useState<Scheduling | null>(null);
   const [allTickets, setAllTickets] = useState<any[]>([]);
 
-  useEffect(() => {
-    setLoading(true);
-    const fetchAllSchedules = async () => {
-      const schedules = await fetchScheduleList();
-      setScheduleList(schedules);
+  const fetchAppointmens = async () => {
+      setLoading(true);
+      const assets = await fetchAssets();
+      let appointments: Scheduling[] = [];
+  
+      const chunkSize = 50;
+      const chunks = [];
+      for (let i = 0; i < props.assetIds.length; i += chunkSize) {
+        const chunk = props.assetIds.slice(i, i + chunkSize);
+        chunks.push(chunk);
+      }
+  
+      const promisesLength = chunks.length / 10;
+      let promises = [];
+      for (let i = 0; i < promisesLength; i++) {
+        promises.push([]);
+        promises[i] = chunks
+          .slice(i * 10, (i + 1) * 10)
+          .map((chunk) =>
+            fetchSchedulingByChassisList(
+              assets
+                .filter((asset) => chunk.includes(asset.id))
+                .map((asset) => asset.chassis)
+            )
+          );
+      }
+  
+      for (const promise of promises) {
+        const responses = await Promise.all(promise);
+        responses.forEach((response) => {
+          appointments = [...appointments, ...response];
+        });
+      }
       setLoading(false);
+      setScheduleList(appointments);
     };
 
-    fetchAllSchedules();
-  }, []);
+    useEffect(() => {
+      fetchAppointmens();
+    }, [props.assetIds]);
 
   useEffect(() => {
     const sorted = [...scheduleList].sort((a, b) => {
       if (selectedOption === "1") {
         return (
-          new Date(b.schedule.scheduledDate).getTime() -
-          new Date(a.schedule.scheduledDate).getTime()
+          new Date(b.scheduleTime).getTime() -
+          new Date(a.scheduleTime).getTime()
         );
       } else if (selectedOption === "2") {
         return (
-          new Date(a.schedule.scheduledDate).getTime() -
-          new Date(b.schedule.scheduledDate).getTime()
+          new Date(a.scheduleTime).getTime() -
+          new Date(b.scheduleTime).getTime()
         );
       }
       return 0;
@@ -63,39 +94,6 @@ export const MonitoringList = () => {
     fetchAllTickets();
   }, []);
 
-  const formatDate = (dateString: string): string => {
-    const date = new Date(dateString);
-
-    const months = [
-      "janeiro",
-      "fevereiro",
-      "março",
-      "abril",
-      "maio",
-      "junho",
-      "julho",
-      "agosto",
-      "setembro",
-      "outubro",
-      "novembro",
-      "dezembro",
-    ];
-
-    const day = date.getDate();
-    const month = months[date.getMonth()];
-    const year = date.getFullYear();
-
-    return `${day} de ${month} de ${year}`;
-  };
-
-  const extractTime = (dateTimeString: string): string => {
-    const date = new Date(dateTimeString);
-    const hours = date.getHours().toString().padStart(2, "0");
-    const minutes = date.getMinutes().toString().padStart(2, "0");
-
-    return `${hours}:${minutes}`;
-  };
-
   const filteredSchedules = sortedList.filter((schedule) =>
     allTickets.some(
       (ticket) => String(ticket.maintenanceScheduleId) === String(schedule.id)
@@ -104,7 +102,7 @@ export const MonitoringList = () => {
 
   return (
     <div className="mySchedule">
-      <Page>
+      <div>
         {loading ? (
           <Loading label="Carregando..." />
         ) : appointment ? (
@@ -126,28 +124,34 @@ export const MonitoringList = () => {
                     <div className="flex items-center space-x-2 w-9/12">
                       <span className="text-size-18 font-semibold text-color-map-marker-asset flex items-center w-3/12 truncate">
                         <span className="rioglyph rioglyph-calendar text-color-map-marker-asset"></span>
-                        {formatDate(schedule?.schedule?.scheduledDate)}
+                        {schedule?.scheduleTime.toLocaleDateString("pt-BR", {
+                          day: "2-digit",
+                          month: "long",
+                          year: "numeric",
+                        })}
                       </span>
                       <div className="flex gap-6 schedule-tags w-9/12 media_leftRow">
                         <div className="flex items-center justify-center gap-5 schedule-tags__card">
                           <span className="rioglyph rioglyph-time-alt"></span>
                           <span>
-                            {extractTime(schedule?.schedule?.scheduledDate)}
+                          {schedule?.scheduleTime.toLocaleTimeString("pt-BR", {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
                           </span>
                         </div>
 
                         <div className="flex items-center justify-center gap-5 schedule-tags__card truncate">
                           <span className="rioglyph rioglyph-workshop"></span>
                           <span>
-                            {schedule?.vehicleSchedule?.dealership?.fantasyName}
+                            {schedule?.dealership?.name}
                           </span>
                         </div>
 
                         <div className="flex items-center justify-center gap-5 schedule-tags__card truncate">
                           <span className="rioglyph rioglyph-pin"></span>
                           <span>
-                            {schedule?.vehicleSchedule?.dealership?.city},{" "}
-                            {schedule?.vehicleSchedule?.dealership?.state}
+                            {schedule?.dealership?.address}
                           </span>
                         </div>
                       </div>
@@ -169,18 +173,18 @@ export const MonitoringList = () => {
                             Valor a ser pago
                           </span>
                           <span className="text-size-14 font-bold flex items-center justify-around price-value">
-                            {schedule?.vehicleSchedule?.otherServices?.total}
+                            {schedule?.totalPrice}
                           </span>
                         </div>
 
                         <div className="flex flex-col padding-top-25">
-                          {schedule?.vehicleSchedule?.comments ? (
+                          {schedule?.comments ? (
                             <>
                               <span className="text-size-14 font-semibold text-color-highlight-darkest">
                                 Importante!
                               </span>
                               <span className="text-size-14 font-normal text-color-highlight-darkest">
-                                {schedule?.vehicleSchedule?.comments}
+                                {schedule?.comments}
                               </span>
                             </>
                           ) : null}
@@ -191,7 +195,7 @@ export const MonitoringList = () => {
                           Solicitante
                         </span>
                         <span className="text-size-14 font-normal text-color-highlight-darkest">
-                          {schedule?.scheduledBy || schedule?.createdBy}
+                          {schedule?.scheduledBy || schedule?.consultant}
                         </span>
                       </div>
                       <div className="flex flex-col">
@@ -218,11 +222,11 @@ export const MonitoringList = () => {
                         />
                         <div className="flex flex-col">
                           <span className="text-size-14 font-semibold text-color-highlight-darkest">
-                            {schedule?.vehicleSchedule?.vehicle?.vehicleModel}
+                            {schedule?.asset?.name}
                           </span>
                           <span className="text-size-14 font-normal text-text-color-darker">
                             Chassi -{" "}
-                            {schedule?.vehicleSchedule?.vehicle?.chassis}
+                            {schedule?.asset?.chassis}
                           </span>
                         </div>
                       </div>
@@ -274,9 +278,17 @@ export const MonitoringList = () => {
             )}
           </div>
         )}
-      </Page>
+      </div>
     </div>
   );
 };
+
+const MonitoringList = () => {
+  return (
+    <Page>
+      <MonitoringListContent />
+    </Page>
+  )
+}
 
 export default MonitoringList;
