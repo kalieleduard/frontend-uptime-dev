@@ -12,7 +12,6 @@ import {
   CheckupService,
 } from "../../../../models/fleetManager/checkup";
 import {
-  fetchCheckup,
   fetchCheckupByMetricAndModel,
 } from "../../../../api/fleetManager/fetchCheckup";
 import { getUserProfile } from "../../../../configuration/login/loginSlice";
@@ -76,8 +75,7 @@ const AssetsAndDriversForm = ({
   };
 
   const chooseCheckup = async (asset: Asset | undefined) => {
-    if (!asset?.nextCheckup?.checkup) return;
-    const checkup = await fetchCheckup(asset?.nextCheckup?.checkup.id ?? "");
+    const checkup = asset ? await fetchCheckupByMetricAndModel(asset?.odometer ?? '', asset?.hourmeter ?? '', asset?.model ?? '', asset?.group ?? '') : undefined;
     setAppointmentForm({ ...form, checkup, asset });
   };
 
@@ -198,7 +196,7 @@ const AssetsAndDriversForm = ({
                 noItemMessage="Nenhum modelo encontrado"
                 onChange={async (e) => {
                   setLoading(true);
-                  await chooseCheckupByMetric(
+                  const checkup = await fetchCheckupByMetricAndModel(
                     form?.asset?.odometer ?? 0,
                     form?.asset?.hourmeter ?? 0,
                     e?.id ?? '',
@@ -206,6 +204,7 @@ const AssetsAndDriversForm = ({
                   );
                   setAppointmentForm({
                     ...form,
+                    checkup,
                     asset: form?.asset
                       ? {
                         ...form?.asset,
@@ -232,7 +231,7 @@ const AssetsAndDriversForm = ({
                 noItemMessage="Nenhum grupo encontrado"
                 onChange={async (e) => {
                   setLoading(true);
-                  await chooseCheckupByMetric(
+                  const checkup = await fetchCheckupByMetricAndModel(
                     form?.asset?.odometer ?? 0,
                     form?.asset?.hourmeter ?? 0,
                     form?.asset?.model ?? "",
@@ -240,6 +239,7 @@ const AssetsAndDriversForm = ({
                   );
                   setAppointmentForm({
                     ...form,
+                    checkup,
                     asset: form?.asset
                       ? {
                         ...form?.asset,
