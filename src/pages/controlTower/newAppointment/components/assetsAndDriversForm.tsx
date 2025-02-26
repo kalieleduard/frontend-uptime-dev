@@ -95,8 +95,8 @@ const AssetsAndDriversForm = ({
     });
   };
 
-  const chooseCheckupByMetric = async (odometer: number, hourmeter: number) => {
-    const checkup = await fetchCheckupByMetric(odometer, hourmeter);
+  const chooseCheckupByMetric = async (odometer: number, hourmeter: number, chassis: string) => {
+    const checkup = await fetchCheckupByMetric(odometer, hourmeter, chassis);
     setForm({
       ...form,
       checkup,
@@ -324,7 +324,8 @@ const AssetsAndDriversForm = ({
                     setLoading(true);
                     await chooseCheckupByMetric(
                       Number(e.target.value),
-                      form?.asset?.hourmeter ?? 0
+                      form?.asset?.hourmeter ?? 0,
+                      form?.asset?.chassis ?? ""
                     );
                     setLoading(false);
                   }}
@@ -356,7 +357,8 @@ const AssetsAndDriversForm = ({
                     setLoading(true);
                     await chooseCheckupByMetric(
                       form?.asset?.odometer ?? 0,
-                      Number(e.target.value)
+                      Number(e.target.value),
+                      form?.asset?.chassis ?? ""
                     );
                     setLoading(false);
                   }}

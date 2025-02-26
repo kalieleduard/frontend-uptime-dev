@@ -204,8 +204,8 @@ const AppointmentForm = ({
     });
   };
 
-  const chooseCheckupByMetric = async (odometer: number, hourmeter: number) => {
-    const checkup = await fetchCheckupByMetric(odometer, hourmeter);
+  const chooseCheckupByMetric = async (odometer: number, hourmeter: number, chassis: string) => {
+    const checkup = await fetchCheckupByMetric(odometer, hourmeter, chassis);
     if (!checkup) return;
     setForm({
       ...form,
@@ -391,7 +391,8 @@ const AppointmentForm = ({
                           setLoading(true);
                           await chooseCheckupByMetric(
                             Number(e.target.value),
-                            form?.assetsAndDrivers?.asset?.hourmeter ?? 0
+                            form?.assetsAndDrivers?.asset?.hourmeter ?? 0,
+                            form?.assetsAndDrivers?.asset?.chassis ?? ""
                           );
                           setLoading(false);
                         }}
@@ -426,7 +427,8 @@ const AppointmentForm = ({
                         setLoading(true);
                         await chooseCheckupByMetric(
                           form?.assetsAndDrivers?.asset?.odometer ?? 0,
-                          Number(e.target.value)
+                          Number(e.target.value),
+                          form?.assetsAndDrivers?.asset?.chassis ?? ""
                         );
                         setLoading(false);
                       }}
