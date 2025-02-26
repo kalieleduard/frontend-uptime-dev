@@ -468,7 +468,7 @@ const MyAppointmentsContent = (props: any) => {
                       {allTickets.find(
                         (ticket) =>
                           ticket.maintenanceScheduleId === schedule?.id
-                      )?.hasReview !== false
+                      )?.hasReview
                         ? "Avaliação Concluída"
                         : "Avaliar Manutenção"}
                     </button>

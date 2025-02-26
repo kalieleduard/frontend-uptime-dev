@@ -259,7 +259,7 @@ export const MonitoringList = () => {
                       {allTickets.find(
                         (ticket) =>
                           ticket.maintenanceScheduleId === schedule?.id
-                      )?.hasReview !== false
+                      )?.hasReview
                         ? "Avaliação Concluída"
                         : "Avaliar Manutenção"}
                     </button>
