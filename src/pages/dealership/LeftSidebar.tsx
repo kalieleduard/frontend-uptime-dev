@@ -4,6 +4,7 @@ import ChatMessages from "../../components/chatMessages";
 import Calendar from "../../components/calendar";
 import { Sidebar } from "@rio-cloud/rio-uikit";
 import AssetTreeSidebar from "../../components/assetsTree";
+import { useLocation } from "react-router-dom";
 
 export type SidebarDemoKey = "showSidebarLeft";
 
@@ -21,6 +22,15 @@ const LeftSidebar = (props: SidebarProps) => {
 
   const [selectAssetIds, setSelectAssetIds] = useState<string[]>([]);
   const [selectGroupIds, setSelectGroupIds] = useState<string[]>([]);
+
+  const hideAssetTreeFromRoutes = [
+    '/dealership/maintenance-control',
+    '/dealership/maintenance-monitoring',
+    '/dealership/my-appointments',
+  ];
+  const location = useLocation();
+  const currentRoute = location.pathname;
+  const hideAssetTree = hideAssetTreeFromRoutes.some(route => currentRoute.includes(route));
 
   const handleCalendar = () => {
     setShowCalendar(!showCalendar);
@@ -42,10 +52,14 @@ const LeftSidebar = (props: SidebarProps) => {
   return (
     <ApplicationLayout.Sidebar>
       <div className="icons-col">
-        <span
-          className="rioglyph rioglyph-truck"
-          onClick={toggleSidebarLeft}
-        ></span>
+        {
+          !hideAssetTree ?
+          <span
+            className="rioglyph rioglyph-truck"
+            onClick={toggleSidebarLeft}
+          ></span> :
+          <span />
+        }
 
         <div className="display-flex flex-column align-items-center icons-col__bottom">
           <ChatMessages />
@@ -53,14 +67,17 @@ const LeftSidebar = (props: SidebarProps) => {
             onClick={handleCalendar}
             className="rioglyph rioglyph-calendar"
           ></span>
-          <span
-            className={
-              showSidebarLeft
-                ? "rioglyph rioglyph-chevron-left"
-                : "rioglyph rioglyph-chevron-right"
-            }
-            onClick={toggleSidebarLeft}
-          ></span>
+          {
+            !hideAssetTree &&
+            <span
+              className={
+                showSidebarLeft
+                  ? "rioglyph rioglyph-chevron-left"
+                  : "rioglyph rioglyph-chevron-right"
+              }
+              onClick={toggleSidebarLeft}
+            ></span>
+          }
         </div>
       </div>
 
