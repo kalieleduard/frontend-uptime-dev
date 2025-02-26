@@ -115,6 +115,8 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
       );
     };
 
+    if (assetIds.length && !previousStateFlag) fetchData();
+
     setPreviousStateFlag(false);
   }, [assetIds]);
 
