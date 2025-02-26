@@ -47,7 +47,7 @@ export const fetchAllScheduleList = async (): Promise<MainSchedule[]> => {
   const apiService = new ApiService();
   try {
     const response = await apiService.get<MainSchedule[]>(
-      `/schedules/checkups/schedules-by-consultant`
+      `/schedules/checkups/schedules-by-consultant?limit=50`
     );
     if (response.status === 200) {
       return response.data;
@@ -61,12 +61,14 @@ export const fetchAllScheduleList = async (): Promise<MainSchedule[]> => {
   }
 };
 
-export const fetchScheduleListByChassisList = async (chassisList: string[]): Promise<MainSchedule[]> => {
+export const fetchScheduleListByChassisList = async (
+  chassisList: string[]
+): Promise<MainSchedule[]> => {
   const apiService = new ApiService();
   try {
     const response = await apiService.post<MainSchedule[]>(
       `/schedules/checkups/by-vehicle-chassis`,
-      { chassisList: chassisList.filter(el => el) }
+      { chassisList: chassisList.filter((el) => el) }
     );
     if (response.status === 200) {
       return response.data;
