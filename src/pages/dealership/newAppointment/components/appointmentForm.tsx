@@ -178,9 +178,9 @@ const AppointmentForm = ({
     if (!assetsFetched.length) return;
     let asset = assetsFetched[0];
     asset.model = getModelCodeByChassis(asset.chassis);
-    if (asset.model) setDisableAssetModel(true)
+    setDisableAssetModel(!!asset.model)
     asset.group = getGroupIdByChassis(asset.chassis);
-    if (asset.group) setDisableAssetGroup(true)
+    setDisableAssetGroup(!!asset.group)
     setForm({
       ...form,
       assetsAndDrivers: {

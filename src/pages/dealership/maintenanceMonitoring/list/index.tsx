@@ -11,6 +11,7 @@ import { fetchTickets } from "../../../../api/fetchMaintenance";
 import { MaintenanceMonitoringStepsEnum } from "../../../../enums/maintenanceMonitoring";
 
 export const MonitoringList = () => {
+
   const navigate = useNavigate();
   const [scheduleList, setScheduleList] = useState<MainSchedule[]>([]);
   const [loading, setLoading] = useState(true);
@@ -194,8 +195,7 @@ export const MonitoringList = () => {
                           Solicitante
                         </span>
                         <span className="text-size-14 font-normal text-color-highlight-darkest">
-                          {schedule?.consultant?.firstName}{" "}
-                          {schedule?.consultant?.lastName}
+                          {schedule?.scheduledBy ||  schedule?.createdBy}
                         </span>
                       </div>
                       <div className="flex flex-col">

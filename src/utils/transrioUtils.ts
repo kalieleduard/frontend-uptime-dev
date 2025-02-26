@@ -1,4 +1,4 @@
-import { transrioSheet } from "../data/transrio-sheet";
+import { availableModels, transrioSheet } from "../data/transrio-sheet";
 
 const getGroupById = (groupId: number): string => {
     const groups = getGroupOptions();
@@ -19,20 +19,20 @@ export const getGroupIdByChassis = (chassis: string): string => {
     return data.group.toString();
 }
 
-export const getModelByChassis = (chassis: string): string => {
-    const data = transrioSheet.find((item) => item.chassis === chassis);
-    if(!data) return '-';
-    return data.model;
-}
-
 export const getModelCodeByChassis = (chassis: string): string => {
-    const data = transrioSheet.find((item) => item.chassis === chassis);
+    const data = transrioSheet
+        .filter((item) => availableModels.includes(item.model_code))
+        .find((item) => item.chassis === chassis);
     if(!data) return '';
     return data.model_code;
 }
 
 export const getModelOptions = () => {
-    const models = transrioSheet.map((item) => ({ id: item.model_code, label: item.model}));
+    const models = transrioSheet
+        .filter((item) => availableModels.includes(item.model_code))
+        .map((item) => ({ id: item.model_code, label: item.model}))
+        .sort((a, b) => a.label.localeCompare(b.label));
+        
     const uniqueModels = Array.from(new Set(models.map((model) => model.id)))
         .map((id) => {
             return models.find((model) => model.id === id);

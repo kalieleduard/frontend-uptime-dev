@@ -191,8 +191,7 @@ export const MonitoringList = () => {
                           Solicitante
                         </span>
                         <span className="text-size-14 font-normal text-color-highlight-darkest">
-                          {schedule?.consultant?.firstName}{" "}
-                          {schedule?.consultant?.lastName}
+                          {schedule?.scheduledBy || schedule?.createdBy}
                         </span>
                       </div>
                       <div className="flex flex-col">
