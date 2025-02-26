@@ -14,7 +14,6 @@ import {
 } from "../../../../models/controlTower/checkup";
 
 import {
-  fetchCheckup,
   fetchCheckupByMetricAndModel,
 } from "../../../../api/controlTower/fetchCheckup";
 import { fetchMaintenance } from "../../../../api/controlTower/fetchMaintenance";
@@ -82,12 +81,16 @@ const AssetsAndDriversForm = ({
       form.asset.group = getGroupIdByChassis(form.asset.chassis);
       setDisableAssetGroup(!!form.asset.group)
     }
-    chooseCheckup(assetsFetched[0]);
+    chooseCheckup({
+      ...assetsFetched[0],
+      model: getModelCodeByChassis(assetsFetched[0].chassis),
+      group: getGroupIdByChassis(assetsFetched[0].chassis),
+    });
     setLoading(false);
   };
 
   const chooseCheckup = async (asset: Asset | undefined) => {
-    const checkup = await fetchCheckup(asset?.nextCheckup?.checkup.id ?? "");
+    const checkup = asset ? await fetchCheckupByMetricAndModel(asset?.odometer ?? '', asset?.hourmeter ?? '', asset?.model ?? '', asset?.group ?? '') : undefined;
     setForm({
       ...form,
       checkup,
@@ -250,7 +253,7 @@ const AssetsAndDriversForm = ({
                 noItemMessage="Nenhum modelo encontrado"
                 onChange={async (e) => {
                   setLoading(true);
-                  await chooseCheckupByMetric(
+                  const checkup = await fetchCheckupByMetricAndModel(
                     form?.asset?.odometer ?? 0,
                     form?.asset?.hourmeter ?? 0,
                     e?.id ?? '',
@@ -258,6 +261,7 @@ const AssetsAndDriversForm = ({
                   );
                   setForm({
                     ...form,
+                    checkup,
                     asset: form?.asset
                       ? {
                         ...form?.asset,
@@ -284,7 +288,7 @@ const AssetsAndDriversForm = ({
                 noItemMessage="Nenhum grupo encontrado"
                 onChange={async (e) => {
                   setLoading(true);
-                  await chooseCheckupByMetric(
+                  const checkup = await fetchCheckupByMetricAndModel(
                     form?.asset?.odometer ?? 0,
                     form?.asset?.hourmeter ?? 0,
                     form?.asset?.model ?? "",
@@ -292,6 +296,7 @@ const AssetsAndDriversForm = ({
                   );
                   setForm({
                     ...form,
+                    checkup,
                     asset: form?.asset
                       ? {
                         ...form?.asset,

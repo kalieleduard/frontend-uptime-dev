@@ -185,6 +185,18 @@ const AppointmentSummary = ({
                 )
               )}
 
+              {appointmentForm?.assetsAndDrivers?.checkup?.aditionalServices?.length ?
+                <div className="padding-bottom-10">
+                  <p className="text-bold">Serviços complementares</p>
+                  {appointmentForm?.assetsAndDrivers?.checkup?.aditionalServices.map(
+                    (item, index) => (
+                      <p key={index} className="padding-left-20">
+                        {item.name}
+                      </p>
+                    )
+                  )}
+                </div> : null}
+
               {(appointmentForm?.assetsAndDrivers?.schedulingTypes ?? []).includes('workshopActions') &&
                 <div className="padding-bottom-10">
                   <p className="text-bold">Campanhas de Campo</p>

@@ -67,17 +67,17 @@ const AppointmentSummary = ({
 
                 {(appointment?.assetsAndDrivers?.asset?.plans?.length ?? 0) >
                   0 && (
-                  <div className="flex gap-6 margin-bottom-20">
-                    <span className="px-2 py-1 green-tag">RIO</span>
-                    <span className="px-2 py-1 green-tag">Em Garantia</span>
-                    {appointment?.assetsAndDrivers?.asset?.volksTotalPlan && (
-                      <span className="px-2 py-1 bg-white white-tag">
-                        Volkstotal{" "}
-                        {appointment?.assetsAndDrivers?.asset?.volksTotalPlan}
-                      </span>
-                    )}
-                  </div>
-                )}
+                    <div className="flex gap-6 margin-bottom-20">
+                      <span className="px-2 py-1 green-tag">RIO</span>
+                      <span className="px-2 py-1 green-tag">Em Garantia</span>
+                      {appointment?.assetsAndDrivers?.asset?.volksTotalPlan && (
+                        <span className="px-2 py-1 bg-white white-tag">
+                          Volkstotal{" "}
+                          {appointment?.assetsAndDrivers?.asset?.volksTotalPlan}
+                        </span>
+                      )}
+                    </div>
+                  )}
               </div>
 
               <div className="padding-top-10">
@@ -156,6 +156,18 @@ const AppointmentSummary = ({
                       </div>
                     )
                   )}
+
+                  {appointment?.assetsAndDrivers?.checkup?.aditionalServices?.length ?
+                    <div className="padding-bottom-10">
+                      <p className="text-bold">Serviços complementares</p>
+                      {appointment?.assetsAndDrivers?.checkup?.aditionalServices.map(
+                        (item, index) => (
+                          <p key={index} className="padding-left-20">
+                            {item.name}
+                          </p>
+                        )
+                      )}
+                    </div> : null}
                 </ul>
               </div>
             </div>
@@ -212,9 +224,8 @@ const AppointmentSummary = ({
                 Voltar
               </button>
               <button
-                className={`px-4 py-2 btn btn-primary ${
-                  loading ? "btn-loading disabled" : ""
-                }`}
+                className={`px-4 py-2 btn btn-primary ${loading ? "btn-loading disabled" : ""
+                  }`}
                 disabled={loading}
                 onClick={async () => {
                   setLoading(true);

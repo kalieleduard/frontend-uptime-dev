@@ -24,7 +24,6 @@ import {
 } from "../../../../models/dealership/checkup";
 import {
   fetchCheckupByMetricAndModel,
-  fetchCheckup,
 } from "../../../../api/dealership/fetchCheckup";
 import { DealershipConsultant } from "../../../../models/dealership/dealership";
 import { fetchMaintenance } from "../../../../api/dealership/fetchMaintenance";
@@ -192,8 +191,7 @@ const AppointmentForm = ({
   };
 
   const chooseCheckup = async (asset: BigTableAsset | undefined) => {
-    if (!asset?.nextCheckup?.checkup) return;
-    const checkup = await fetchCheckup(asset?.nextCheckup?.checkup.id ?? "");
+    const checkup = asset ? await fetchCheckupByMetricAndModel(asset?.odometer ?? '', asset?.hourmeter ?? '', asset?.model ?? '', asset?.group ?? '') : undefined;
     setForm({
       ...form,
       assetsAndDrivers: {
@@ -306,7 +304,7 @@ const AppointmentForm = ({
                       noItemMessage="Nenhum modelo encontrado"
                       onChange={async (e) => {
                         setLoading(true);
-                        await chooseCheckupByMetric(
+                        const checkup = await fetchCheckupByMetricAndModel(
                           form?.assetsAndDrivers?.asset?.odometer ?? 0,
                           form?.assetsAndDrivers?.asset?.hourmeter ?? 0,
                           e?.id ?? '',
@@ -316,6 +314,7 @@ const AppointmentForm = ({
                           ...form,
                           assetsAndDrivers: {
                             ...form?.assetsAndDrivers,
+                            checkup,
                             asset: form?.assetsAndDrivers?.asset
                               ? {
                                 ...form?.assetsAndDrivers?.asset,
@@ -343,7 +342,7 @@ const AppointmentForm = ({
                       noItemMessage="Nenhum grupo encontrado"
                       onChange={async (e) => {
                         setLoading(true);
-                        await chooseCheckupByMetric(
+                        const checkup = await fetchCheckupByMetricAndModel(
                           form?.assetsAndDrivers?.asset?.odometer ?? 0,
                           form?.assetsAndDrivers?.asset?.hourmeter ?? 0,
                           form?.assetsAndDrivers?.asset?.model ?? "",
@@ -353,6 +352,7 @@ const AppointmentForm = ({
                           ...form,
                           assetsAndDrivers: {
                             ...form?.assetsAndDrivers,
+                            checkup,
                             asset: form?.assetsAndDrivers?.asset
                               ? {
                                 ...form?.assetsAndDrivers?.asset,
