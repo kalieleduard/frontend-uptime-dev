@@ -191,7 +191,8 @@ export const MonitoringList = () => {
                           Solicitante
                         </span>
                         <span className="text-size-14 font-normal text-color-highlight-darkest">
-                          {schedule?.scheduledBy || schedule?.createdBy}
+                          {schedule?.consultant?.firstName}{" "}
+                          {schedule?.consultant?.lastName}
                         </span>
                       </div>
                       <div className="flex flex-col">
@@ -247,7 +248,7 @@ export const MonitoringList = () => {
                         allTickets.find(
                           (ticket) =>
                             ticket.maintenanceScheduleId === schedule?.id
-                        )?.status !== "RELEASE"
+                        )?.hasReview
                       }
                       onClick={() =>
                         navigate(
@@ -258,7 +259,7 @@ export const MonitoringList = () => {
                       {allTickets.find(
                         (ticket) =>
                           ticket.maintenanceScheduleId === schedule?.id
-                      )?.status === "FINISHED"
+                      )?.hasReview !== false
                         ? "Avaliação Concluída"
                         : "Avaliar Manutenção"}
                     </button>

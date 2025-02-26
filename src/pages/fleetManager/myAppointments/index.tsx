@@ -457,7 +457,7 @@ const MyAppointmentsContent = (props: any) => {
                         allTickets.find(
                           (ticket) =>
                             ticket.maintenanceScheduleId === schedule?.id
-                        )?.status !== "RELEASE"
+                        )?.hasReview
                       }
                       onClick={() =>
                         navigate(
@@ -468,7 +468,7 @@ const MyAppointmentsContent = (props: any) => {
                       {allTickets.find(
                         (ticket) =>
                           ticket.maintenanceScheduleId === schedule?.id
-                      )?.status === "FINISHED"
+                      )?.hasReview !== false
                         ? "Avaliação Concluída"
                         : "Avaliar Manutenção"}
                     </button>
