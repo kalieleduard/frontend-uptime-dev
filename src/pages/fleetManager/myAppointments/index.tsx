@@ -22,7 +22,7 @@ const placements = ["left"] as const;
 
 const MyAppointmentsContent = (props: any) => {
   const navigate = useNavigate();
-  const [sortType, setSortType] = useState<string | undefined>("desc");
+  const [sortType, setSortType] = useState<string | undefined>("asc");
   const [scheduleList, setScheduleList] = useState<Scheduling[]>([]);
   const [filteredAppointmens, setFilteredAppointmens] = useState<Scheduling[]>(
     []
@@ -218,6 +218,7 @@ const MyAppointmentsContent = (props: any) => {
           />
         ) : (
           <div className="min-h-screen w-full flex flex-column">
+            <h1>Agendamentos</h1>
             <div className="flex gap-6 margin-top-15 search-filter">
               <div className="form-group search-group">
                 <div className="input-group">

@@ -9,8 +9,8 @@ import { fetchAllConsultantSchedule } from "../../../../api/dealership/fetchCons
 import { Loading } from "../../../../utils/loading";
 import Appointment from "./appointment";
 
-const Appointments = (props: any) => {
-  const [sortType, setSortType] = useState<string>("desc");
+const Appointments = () => {
+  const [sortType, setSortType] = useState<string>("asc");
   const [appointments, setAppointments] = useState<Scheduling[]>([]);
   const [filteredAppointments, setFilteredAppointments] = useState<
     Scheduling[]
@@ -30,9 +30,18 @@ const Appointments = (props: any) => {
   const fetchAppointments = async () => {
     setLoading(true);
     const appointments = await fetchAllConsultantSchedule();
+
     setAppointments(appointments);
-    setFilteredAppointments(appointments);
+    setFilteredAppointments(sortAppointments(appointments, sortType)); // Ordena inicialmente
     setLoading(false);
+  };
+
+  const sortAppointments = (data: Scheduling[], order: string) => {
+    return [...data].sort((a, b) => {
+      const dateA = new Date(a.scheduleTime).getTime();
+      const dateB = new Date(b.scheduleTime).getTime();
+      return order === "asc" ? dateA - dateB : dateB - dateA;
+    });
   };
 
   const filterAndSortAppointments = () => {
@@ -56,39 +65,20 @@ const Appointments = (props: any) => {
       });
     }
 
-    const sorted = filtered.sort((a, b) => {
-      const dateA = new Date(a.scheduleTime).getTime();
-      const dateB = new Date(b.scheduleTime).getTime();
-      return sortType === "asc" ? dateA - dateB : dateB - dateA;
-    });
-
-    setFilteredAppointments(sorted);
+    setFilteredAppointments(sortAppointments(filtered, sortType));
   };
-
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      filterAndSortAppointments();
-    }, 300);
-
-    return () => clearTimeout(timeout);
-  }, [searchTerm]);
-
-  useEffect(() => {
-    filterAndSortAppointments();
-  }, [selectedDate]);
-
-  useEffect(() => {
-    filterAndSortAppointments();
-  }, [sortType]);
 
   useEffect(() => {
     fetchAppointments();
   }, []);
 
+  useEffect(() => {
+    filterAndSortAppointments();
+  }, [searchTerm, selectedDate, sortType, appointments]); // Um único useEffect para tudo
+
   const clearDateFilter = () => {
     setSelectedDate(null);
     setDatePickerKey((prevKey) => prevKey + 1);
-    filterAndSortAppointments();
   };
 
   return loading ? (
@@ -152,24 +142,24 @@ const Appointments = (props: any) => {
         </div>
       </div>
 
-      {filteredAppointments.length === 0 && (
+      {filteredAppointments.length === 0 ? (
         <div className="flex justify-center padding-top-10">
           <span className="text-color-gray">
             Não existem agendamentos realizados.
           </span>
         </div>
+      ) : (
+        filteredAppointments.map((appointment) => (
+          <AppointmentCard
+            key={appointment.asset.id}
+            appointment={appointment}
+            chooseScheduling={(schedulingChoosed) =>
+              setScheduling(schedulingChoosed)
+            }
+            fetchAppointmens={fetchAppointments}
+          />
+        ))
       )}
-
-      {filteredAppointments.map((appointment) => (
-        <AppointmentCard
-          key={appointment.asset.id}
-          appointment={appointment}
-          chooseScheduling={(schedulingChoosed) =>
-            setScheduling(schedulingChoosed)
-          }
-          fetchAppointmens={fetchAppointments}
-        />
-      ))}
     </>
   );
 };

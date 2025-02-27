@@ -12,7 +12,7 @@ import moment from "../../../../utils/momentConfig";
 import "../styles.scss";
 
 const Appointmens = (props: any) => {
-  const [sortType, setSortType] = useState<string | undefined>("desc");
+  const [sortType, setSortType] = useState<string | undefined>("asc");
   const [appointmens, setAppointmens] = useState<Scheduling[]>([]);
   const [filteredAppointmens, setFilteredAppointmens] = useState<Scheduling[]>(
     []
@@ -138,6 +138,7 @@ const Appointmens = (props: any) => {
     <Appointment appointment={scheduling} goBack={() => setScheduling(null)} />
   ) : (
     <>
+      <h1>Agendamentos</h1>
       <div className="flex gap-6 margin-top-15 search-filter">
         <div className="form-group search-group">
           <div className="input-group">

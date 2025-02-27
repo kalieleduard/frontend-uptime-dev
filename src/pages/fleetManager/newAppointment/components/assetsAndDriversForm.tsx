@@ -11,14 +11,17 @@ import {
   CheckupAdicionalService,
   CheckupService,
 } from "../../../../models/fleetManager/checkup";
-import {
-  fetchCheckupByMetricAndModel,
-} from "../../../../api/fleetManager/fetchCheckup";
+import { fetchCheckupByMetricAndModel } from "../../../../api/fleetManager/fetchCheckup";
 import { getUserProfile } from "../../../../configuration/login/loginSlice";
 import { Spinner } from "@rio-cloud/rio-uikit";
 import { fetchMaintenance } from "../../../../api/fleetManager/fetchMaintenance";
 import { formatPhoneNumber } from "../../../../utils/phoneUtils";
-import { getGroupIdByChassis, getGroupOptions, getModelCodeByChassis, getModelOptions } from "../../../../utils/transrioUtils";
+import {
+  getGroupIdByChassis,
+  getGroupOptions,
+  getModelCodeByChassis,
+  getModelOptions,
+} from "../../../../utils/transrioUtils";
 
 export interface IAssetAndDriverForm {
   asset?: Asset;
@@ -67,20 +70,37 @@ const AssetsAndDriversForm = ({
     if (!assetsFetched.length) return;
     let asset = assetsFetched[0];
     asset.model = getModelCodeByChassis(asset.chassis);
-    setDisableAssetModel(!!asset.model)
+    setDisableAssetModel(!!asset.model);
     asset.group = getGroupIdByChassis(asset.chassis);
-    setDisableAssetGroup(!!asset.group)
+    setDisableAssetGroup(!!asset.group);
     setAppointmentForm({ ...form, asset });
     chooseCheckup(asset);
   };
 
   const chooseCheckup = async (asset: Asset | undefined) => {
-    const checkup = asset ? await fetchCheckupByMetricAndModel(asset?.odometer ?? '', asset?.hourmeter ?? '', asset?.model ?? '', asset?.group ?? '') : undefined;
+    const checkup = asset
+      ? await fetchCheckupByMetricAndModel(
+          asset?.odometer ?? "",
+          asset?.hourmeter ?? "",
+          asset?.model ?? "",
+          asset?.group ?? ""
+        )
+      : undefined;
     setAppointmentForm({ ...form, checkup, asset });
   };
 
-  const chooseCheckupByMetric = async (odometer: number, hourmeter: number, modelCode: string, group: string) => {
-    const checkup = await fetchCheckupByMetricAndModel(odometer, hourmeter, modelCode, group);
+  const chooseCheckupByMetric = async (
+    odometer: number,
+    hourmeter: number,
+    modelCode: string,
+    group: string
+  ) => {
+    const checkup = await fetchCheckupByMetricAndModel(
+      odometer,
+      hourmeter,
+      modelCode,
+      group
+    );
     if (!checkup) return;
     setAppointmentForm({ ...form, checkup });
   };
@@ -188,9 +208,8 @@ const AssetsAndDriversForm = ({
               <Select
                 placeholder="Modelo do veículo"
                 options={getModelOptions()
-                  .filter(el => el?.id)
-                  .map((option) => ({ id: option!.id, label: option!.label }))
-                }
+                  .filter((el) => el?.id)
+                  .map((option) => ({ id: option!.id, label: option!.label }))}
                 value={form?.asset?.model ? [form?.asset?.model] : []}
                 useFilter
                 noItemMessage="Nenhum modelo encontrado"
@@ -199,17 +218,17 @@ const AssetsAndDriversForm = ({
                   const checkup = await fetchCheckupByMetricAndModel(
                     form?.asset?.odometer ?? 0,
                     form?.asset?.hourmeter ?? 0,
-                    e?.id ?? '',
-                    form?.asset?.group ?? "",
+                    e?.id ?? "",
+                    form?.asset?.group ?? ""
                   );
                   setAppointmentForm({
                     ...form,
                     checkup,
                     asset: form?.asset
                       ? {
-                        ...form?.asset,
-                        model: e?.id ?? "",
-                      }
+                          ...form?.asset,
+                          model: e?.id ?? "",
+                        }
                       : undefined,
                   });
                   setLoading(false);
@@ -223,9 +242,8 @@ const AssetsAndDriversForm = ({
               <Select
                 placeholder="Grupo de manutenção"
                 options={getGroupOptions()
-                  .filter(el => el?.id)
-                  .map((option) => ({ id: option!.id, label: option!.label }))
-                }
+                  .filter((el) => el?.id)
+                  .map((option) => ({ id: option!.id, label: option!.label }))}
                 value={form?.asset?.group ? [form?.asset?.group] : []}
                 useFilter
                 noItemMessage="Nenhum grupo encontrado"
@@ -235,16 +253,16 @@ const AssetsAndDriversForm = ({
                     form?.asset?.odometer ?? 0,
                     form?.asset?.hourmeter ?? 0,
                     form?.asset?.model ?? "",
-                    e?.id ?? '',
+                    e?.id ?? ""
                   );
                   setAppointmentForm({
                     ...form,
                     checkup,
                     asset: form?.asset
                       ? {
-                        ...form?.asset,
-                        group: e?.id ?? "",
-                      }
+                          ...form?.asset,
+                          group: e?.id ?? "",
+                        }
                       : undefined,
                   });
                   setLoading(false);
@@ -252,19 +270,6 @@ const AssetsAndDriversForm = ({
                 disabled={disableAssetGroup}
               />
             </div>
-
-            {/* <div className="form-group form-group-lg w-1/3">
-              <label htmlFor="year">Ano do veículo</label>
-              <div className="input-group">
-                <input
-                  id="year"
-                  className="form-control"
-                  type="text"
-                  value={form?.asset?.year}
-                  disabled
-                />
-              </div>
-            </div> */}
           </div>
 
           <div className="flex justify-between w-full gap-6">
@@ -282,9 +287,9 @@ const AssetsAndDriversForm = ({
                       ...form,
                       asset: form?.asset
                         ? {
-                          ...form?.asset,
-                          odometer: Number(e.target.value),
-                        }
+                            ...form?.asset,
+                            odometer: Number(e.target.value),
+                          }
                         : undefined,
                     })
                   }
@@ -294,7 +299,7 @@ const AssetsAndDriversForm = ({
                       Number(e.target.value),
                       form?.asset?.hourmeter ?? 0,
                       form?.asset?.model ?? "",
-                      form?.asset?.group ?? "",
+                      form?.asset?.group ?? ""
                     );
                     setLoading(false);
                   }}
@@ -316,9 +321,9 @@ const AssetsAndDriversForm = ({
                       ...form,
                       asset: form?.asset
                         ? {
-                          ...form?.asset,
-                          hourmeter: Number(e.target.value),
-                        }
+                            ...form?.asset,
+                            hourmeter: Number(e.target.value),
+                          }
                         : undefined,
                     })
                   }
@@ -328,7 +333,7 @@ const AssetsAndDriversForm = ({
                       form?.asset?.odometer ?? 0,
                       Number(e.target.value),
                       form?.asset?.model ?? "",
-                      form?.asset?.group ?? "",
+                      form?.asset?.group ?? ""
                     );
                     setLoading(false);
                   }}
@@ -389,9 +394,9 @@ const AssetsAndDriversForm = ({
                         ...form,
                         driver: form?.driver
                           ? {
-                            ...form?.driver,
-                            license: e.target.value,
-                          }
+                              ...form?.driver,
+                              license: e.target.value,
+                            }
                           : undefined,
                       })
                     }
@@ -418,9 +423,9 @@ const AssetsAndDriversForm = ({
                         ...form,
                         driver: form?.driver
                           ? {
-                            ...form?.driver,
-                            email: e.target.value,
-                          }
+                              ...form?.driver,
+                              email: e.target.value,
+                            }
                           : undefined,
                       })
                     }
@@ -448,9 +453,9 @@ const AssetsAndDriversForm = ({
                         ...form,
                         driver: form?.driver
                           ? {
-                            ...form?.driver,
-                            phone: formattedPhoneNumber,
-                          }
+                              ...form?.driver,
+                              phone: formattedPhoneNumber,
+                            }
                           : undefined,
                       });
                     }}
@@ -474,34 +479,40 @@ const AssetsAndDriversForm = ({
             <div className="display-flex gap-10">
               {[
                 { id: "preventive", label: "Preventiva" },
-                { id: "workshopActions", label: "Campanhas de Campo" },
+                // { id: "workshopActions", label: "Campanhas de Campo" },
               ].map((option) => {
                 if (option.id === "preventive" && !form?.checkup) return null;
-                if (option.id === "workshopActions" && !form?.asset?.campaigns?.list?.length) return null;
-                return <div className="avalilable-revisions border rounded">
-                  <Checkbox
-                    onChange={() => {
-                      setAppointmentForm({
-                        ...form,
-                        schedulingTypes: form?.schedulingTypes?.includes(
-                          option.id
-                        )
-                          ? form?.schedulingTypes.filter(
-                            (type) => type !== option.id
+                // if (
+                //   option.id === "workshopActions" &&
+                //   !form?.asset?.campaigns?.list?.length
+                // )
+                //   return null;
+                return (
+                  <div className="avalilable-revisions border rounded">
+                    <Checkbox
+                      onChange={() => {
+                        setAppointmentForm({
+                          ...form,
+                          schedulingTypes: form?.schedulingTypes?.includes(
+                            option.id
                           )
-                          : [...(form?.schedulingTypes ?? []), option.id],
-                      });
-                    }}
-                    checked={form?.schedulingTypes?.includes(option.id)}
-                    custom
-                    className="padding-y-5 padding-x-10"
-                  >
-                    <div className="checkbox-text-wrapper display-flex gap-10">
-                      <div className="checkbox-text" />
-                      <div className="flex-1-1">{option.label}</div>
-                    </div>
-                  </Checkbox>
-                </div>
+                            ? form?.schedulingTypes.filter(
+                                (type) => type !== option.id
+                              )
+                            : [...(form?.schedulingTypes ?? []), option.id],
+                        });
+                      }}
+                      checked={form?.schedulingTypes?.includes(option.id)}
+                      custom
+                      className="padding-y-5 padding-x-10"
+                    >
+                      <div className="checkbox-text-wrapper display-flex gap-10">
+                        <div className="checkbox-text" />
+                        <div className="flex-1-1">{option.label}</div>
+                      </div>
+                    </Checkbox>
+                  </div>
+                );
               })}
             </div>
           </div>
@@ -515,28 +526,28 @@ const AssetsAndDriversForm = ({
               }}
               className="border rounded padding-15 margin-top-20"
             >
-              {
-                form?.schedulingTypes?.includes("preventive") && form?.checkup &&
-                <div className="margin-bottom-20">
-                  <div className="text-bold">
-                    Revisão {form?.checkup?.description} {form?.checkup?.odometer ? `(${form?.checkup?.odometer} km)` : ''}
+              {form?.schedulingTypes?.includes("preventive") &&
+                form?.checkup && (
+                  <div className="margin-bottom-20">
+                    <div className="text-bold">
+                      Revisão {form?.checkup?.description}{" "}
+                      {form?.checkup?.odometer
+                        ? `(${form?.checkup?.odometer} km)`
+                        : ""}
+                    </div>
+                    {(form?.checkup?.services ?? []).map(
+                      (service: CheckupService) => (
+                        <div className="padding-left-10 padding-top-10">
+                          {service.name}
+                        </div>
+                      )
+                    )}
                   </div>
-                  {(form?.checkup?.services ?? []).map(
-                    (service: CheckupService) => (
-                      <div className="padding-left-10 padding-top-10">
-                        {service.name}
-                      </div>
-                    )
-                  )}
-                </div>
-              }
+                )}
 
-              {
-                form?.schedulingTypes?.includes("workshopActions") &&
+              {/* {form?.schedulingTypes?.includes("workshopActions") && (
                 <>
-                  <div className="text-bold">
-                    Campanhas de campo
-                  </div>
+                  <div className="text-bold">Campanhas de campo</div>
                   {(form?.asset?.campaigns?.list ?? []).map(
                     (campaign: CampaignsDetails) => (
                       <div className="padding-left-10 padding-top-10">
@@ -545,7 +556,7 @@ const AssetsAndDriversForm = ({
                     )
                   )}
                 </>
-              }
+              )} */}
             </div>
           )}
         </div>
