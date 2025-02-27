@@ -204,7 +204,7 @@ const AssetsAndDriversForm = ({
             </div>
 
             <div className="form-group form-group-lg w-1/3">
-              <label htmlFor="model">Modelo do veículo</label>
+              <label htmlFor="model">Modelo do veículo*</label>
               <Select
                 placeholder="Modelo do veículo"
                 options={getModelOptions()
@@ -238,7 +238,7 @@ const AssetsAndDriversForm = ({
             </div>
 
             <div className="form-group form-group-lg w-1/3">
-              <label htmlFor="model">Grupo de manutenção</label>
+              <label htmlFor="model">Grupo de manutenção*</label>
               <Select
                 placeholder="Grupo de manutenção"
                 options={getGroupOptions()
