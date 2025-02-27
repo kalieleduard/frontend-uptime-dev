@@ -11,12 +11,16 @@ const currentLocation = window?.location.hash.replace("#", "/");
 const navItems = [
   {
     key: "1",
-    route: <NavLink to="/1">DASHBOARD</NavLink>,
+    route: (
+      <NavLink to="https://latam-maintenance.rio.cloud/#/dashboard">
+        DASHBOARD
+      </NavLink>
+    ),
   },
   {
     key: "2",
     route: (
-      <NavLink to="/2" onClick={(event) => event.preventDefault()}>
+      <NavLink to="https://latam-maintenance.rio.cloud/#/alerts">
         RELATÓRIO DE ALERTAS
       </NavLink>
     ),
@@ -24,7 +28,7 @@ const navItems = [
   {
     key: "3",
     route: (
-      <NavLink to="/3" onClick={(event) => event.preventDefault()}>
+      <NavLink to="https://latam-maintenance.rio.cloud/#/notifications">
         NOTIFICAÇÕES
       </NavLink>
     ),
@@ -32,7 +36,7 @@ const navItems = [
   {
     key: "4",
     route: (
-      <NavLink to="/4" onClick={(event) => event.preventDefault()}>
+      <NavLink to="https://latam-maintenance.rio.cloud/#/recurrence">
         RECORRÊNCIA
       </NavLink>
     ),

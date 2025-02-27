@@ -25,7 +25,7 @@ export const fetchAllConsultantSchedule = async (): Promise<Scheduling[]> => {
   const apiService = new ApiService();
   try {
     const response = await apiService.get<any[]>(
-      `/schedules/checkups/schedules-by-consultant`
+      `/schedules/checkups/schedules-by-consultant?limit=50`
     );
     if (response.status === 200) {
       return response.data.map(SchedulingDto);
