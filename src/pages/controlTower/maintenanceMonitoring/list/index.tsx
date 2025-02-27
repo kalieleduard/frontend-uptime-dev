@@ -1,24 +1,24 @@
-import { useEffect, useState } from "react";
+import { SetStateAction, useEffect, useState } from "react";
 import { fetchSchedulingByChassisList } from "../../../../api/controlTower/fetchScheduleList";
 import { useNavigate } from "react-router-dom";
 import { Loading } from "../../../../utils/loading";
 import Appointment from "./appointment";
 import Page from "../../Page";
 import { SchedulingDto } from "../../../../dtos/controlTower/schedulingDto";
-import { fetchTickets } from "../../../../api/fetchMaintenance";
 import { MaintenanceMonitoringStepsEnum } from "../../../../enums/maintenanceMonitoring";
 import { fetchAssets } from "../../../../api/controlTower/fetchAssets";
 import { Scheduling } from "../../../../models/controlTower/schedule";
+import { fetchTicketBySchedulingId } from "../../../../api/ticket";
+import { Ticket } from "../../../../models/ticket";
+
 import "./styles.scss";
 
 export const MonitoringListContent = (props: any) => {
   const navigate = useNavigate();
   const [scheduleList, setScheduleList] = useState<Scheduling[]>([]);
   const [loading, setLoading] = useState(true);
-  const [sortedList, setSortedList] = useState<Scheduling[]>([]);
-  const [selectedOption, setSelectedOption] = useState("1");
   const [appointment, setAppointment] = useState<Scheduling | null>(null);
-  const [allTickets, setAllTickets] = useState<any[]>([]);
+  const [allTickets, setAllTickets] = useState<Ticket[]>([]);
 
   const fetchAppointmens = async () => {
       setLoading(true);
@@ -53,52 +53,30 @@ export const MonitoringListContent = (props: any) => {
           appointments = [...appointments, ...response];
         });
       }
+
+      const appointmentUnderMaintenance: SetStateAction<Scheduling[]> = [];
+      const allTickets: Ticket[] = [];
+      for (let i = 0; i < appointments.length; i += 10) {
+        const chunk = appointments.slice(i, i + 10);
+        const tickets = await Promise.all(
+          chunk.map((appointment) => fetchTicketBySchedulingId(appointment.id))
+        );
+        tickets.forEach((ticket, index) => {
+          if (ticket) {
+            appointmentUnderMaintenance.push(chunk[index]);
+            allTickets.push(ticket);
+          }
+        });
+      }
+
+      setAllTickets(allTickets);
       setLoading(false);
-      setScheduleList(appointments);
+      setScheduleList(appointmentUnderMaintenance);
     };
 
     useEffect(() => {
       fetchAppointmens();
     }, [props.assetIds]);
-
-  useEffect(() => {
-    const sorted = [...scheduleList].sort((a, b) => {
-      if (selectedOption === "1") {
-        return (
-          new Date(b.scheduleTime).getTime() -
-          new Date(a.scheduleTime).getTime()
-        );
-      } else if (selectedOption === "2") {
-        return (
-          new Date(a.scheduleTime).getTime() -
-          new Date(b.scheduleTime).getTime()
-        );
-      }
-      return 0;
-    });
-
-    setSortedList(sorted);
-  }, [scheduleList, selectedOption]);
-
-  useEffect(() => {
-    const fetchAllTickets = async () => {
-      const consultantUser = false;
-      try {
-        const tickets = await fetchTickets({ consultantUser });
-        setAllTickets(tickets);
-      } catch (error) {
-        console.error("Erro ao buscar tickets:", error);
-      }
-    };
-
-    fetchAllTickets();
-  }, []);
-
-  const filteredSchedules = sortedList.filter((schedule) =>
-    allTickets.some(
-      (ticket) => String(ticket.maintenanceScheduleId) === String(schedule.id)
-    )
-  );
 
   return (
     <div className="mySchedule">
@@ -114,8 +92,8 @@ export const MonitoringListContent = (props: any) => {
           <div className="min-h-screen w-full flex flex-column">
             {/* <h1 className="font-semibold">Acompanhamento da manutenção</h1> */}
 
-            {filteredSchedules.length > 0 ? (
-              filteredSchedules.map((schedule) => (
+            {scheduleList.length > 0 ? (
+              scheduleList.map((schedule) => (
                 <div
                   key={schedule?.id}
                   className="bg-white p-6 w-full margin-top-25 full-schedule"
@@ -203,13 +181,15 @@ export const MonitoringListContent = (props: any) => {
                           Status da Manutenção
                         </span>
                         <span className="text-size-14 font-normal text-color-highlight-darkest">
-                          {MaintenanceMonitoringStepsEnum[
-                            allTickets.find(
-                              (ticket) =>
+                          {(() => {
+                            const ticket = allTickets.find(
+                              (ticket: Ticket) =>
                                 ticket.maintenanceScheduleId === schedule.id
-                            )
-                              ?.status as keyof typeof MaintenanceMonitoringStepsEnum
-                          ] || "Status desconhecido"}
+                            );
+                            return ticket && ticket.step !== undefined
+                              ? MaintenanceMonitoringStepsEnum[ticket.step as unknown as keyof typeof MaintenanceMonitoringStepsEnum]
+                              : "Status desconhecido";
+                          })()}
                         </span>
                       </div>
                     </div>

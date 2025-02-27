@@ -77,6 +77,8 @@ export interface TicketRelease {
 
 export interface Ticket {
   id?: string;
+  maintenanceScheduleId?: string;
+  hasReview?: boolean;
   step?: MaintenanceMonitoringStepsEnum;
   timeline?: MaintenanceMonitoringTimelineStep[];
   request?: TicketRequest;
