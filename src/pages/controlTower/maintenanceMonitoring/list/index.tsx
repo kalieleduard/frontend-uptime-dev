@@ -21,62 +21,62 @@ export const MonitoringListContent = (props: any) => {
   const [allTickets, setAllTickets] = useState<Ticket[]>([]);
 
   const fetchAppointmens = async () => {
-      setLoading(true);
-      const assets = await fetchAssets();
-      let appointments: Scheduling[] = [];
-  
-      const chunkSize = 50;
-      const chunks = [];
-      for (let i = 0; i < props.assetIds.length; i += chunkSize) {
-        const chunk = props.assetIds.slice(i, i + chunkSize);
-        chunks.push(chunk);
-      }
-  
-      const promisesLength = chunks.length / 10;
-      let promises = [];
-      for (let i = 0; i < promisesLength; i++) {
-        promises.push([]);
-        promises[i] = chunks
-          .slice(i * 10, (i + 1) * 10)
-          .map((chunk) =>
-            fetchSchedulingByChassisList(
-              assets
-                .filter((asset) => chunk.includes(asset.id))
-                .map((asset) => asset.chassis)
-            )
-          );
-      }
-  
-      for (const promise of promises) {
-        const responses = await Promise.all(promise);
-        responses.forEach((response) => {
-          appointments = [...appointments, ...response];
-        });
-      }
+    setLoading(true);
+    const assets = await fetchAssets();
+    let appointments: Scheduling[] = [];
 
-      const appointmentUnderMaintenance: SetStateAction<Scheduling[]> = [];
-      const allTickets: Ticket[] = [];
-      for (let i = 0; i < appointments.length; i += 10) {
-        const chunk = appointments.slice(i, i + 10);
-        const tickets = await Promise.all(
-          chunk.map((appointment) => fetchTicketBySchedulingId(appointment.id))
+    const chunkSize = 50;
+    const chunks = [];
+    for (let i = 0; i < props.assetIds.length; i += chunkSize) {
+      const chunk = props.assetIds.slice(i, i + chunkSize);
+      chunks.push(chunk);
+    }
+
+    const promisesLength = chunks.length / 10;
+    let promises = [];
+    for (let i = 0; i < promisesLength; i++) {
+      promises.push([]);
+      promises[i] = chunks
+        .slice(i * 10, (i + 1) * 10)
+        .map((chunk) =>
+          fetchSchedulingByChassisList(
+            assets
+              .filter((asset) => chunk.includes(asset.id))
+              .map((asset) => asset.chassis)
+          )
         );
-        tickets.forEach((ticket, index) => {
-          if (ticket) {
-            appointmentUnderMaintenance.push(chunk[index]);
-            allTickets.push(ticket);
-          }
-        });
-      }
+    }
 
-      setAllTickets(allTickets);
-      setLoading(false);
-      setScheduleList(appointmentUnderMaintenance);
-    };
+    for (const promise of promises) {
+      const responses = await Promise.all(promise);
+      responses.forEach((response) => {
+        appointments = [...appointments, ...response];
+      });
+    }
 
-    useEffect(() => {
-      fetchAppointmens();
-    }, [props.assetIds]);
+    const appointmentUnderMaintenance: SetStateAction<Scheduling[]> = [];
+    const allTickets: Ticket[] = [];
+    for (let i = 0; i < appointments.length; i += 10) {
+      const chunk = appointments.slice(i, i + 10);
+      const tickets = await Promise.all(
+        chunk.map((appointment) => fetchTicketBySchedulingId(appointment.id))
+      );
+      tickets.forEach((ticket, index) => {
+        if (ticket) {
+          appointmentUnderMaintenance.push(chunk[index]);
+          allTickets.push(ticket);
+        }
+      });
+    }
+
+    setAllTickets(allTickets);
+    setLoading(false);
+    setScheduleList(appointmentUnderMaintenance);
+  };
+
+  useEffect(() => {
+    fetchAppointmens();
+  }, [props.assetIds]);
 
   return (
     <div className="mySchedule">
@@ -112,25 +112,24 @@ export const MonitoringListContent = (props: any) => {
                         <div className="flex items-center justify-center gap-5 schedule-tags__card">
                           <span className="rioglyph rioglyph-time-alt"></span>
                           <span>
-                          {schedule?.scheduleTime.toLocaleTimeString("pt-BR", {
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
+                            {schedule?.scheduleTime.toLocaleTimeString(
+                              "pt-BR",
+                              {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              }
+                            )}
                           </span>
                         </div>
 
                         <div className="flex items-center justify-center gap-5 schedule-tags__card truncate">
                           <span className="rioglyph rioglyph-workshop"></span>
-                          <span>
-                            {schedule?.dealership?.name}
-                          </span>
+                          <span>{schedule?.dealership?.name}</span>
                         </div>
 
                         <div className="flex items-center justify-center gap-5 schedule-tags__card truncate">
                           <span className="rioglyph rioglyph-pin"></span>
-                          <span>
-                            {schedule?.dealership?.address}
-                          </span>
+                          <span>{schedule?.dealership?.address}</span>
                         </div>
                       </div>
                     </div>
@@ -187,7 +186,9 @@ export const MonitoringListContent = (props: any) => {
                                 ticket.maintenanceScheduleId === schedule.id
                             );
                             return ticket && ticket.step !== undefined
-                              ? MaintenanceMonitoringStepsEnum[ticket.step as unknown as keyof typeof MaintenanceMonitoringStepsEnum]
+                              ? MaintenanceMonitoringStepsEnum[
+                                  ticket.step as unknown as keyof typeof MaintenanceMonitoringStepsEnum
+                                ]
                               : "Status desconhecido";
                           })()}
                         </span>
@@ -205,8 +206,7 @@ export const MonitoringListContent = (props: any) => {
                             {schedule?.asset?.name}
                           </span>
                           <span className="text-size-14 font-normal text-text-color-darker">
-                            Chassi -{" "}
-                            {schedule?.asset?.chassis}
+                            Chassi - {schedule?.asset?.chassis}
                           </span>
                         </div>
                       </div>
@@ -231,7 +231,11 @@ export const MonitoringListContent = (props: any) => {
                         allTickets.find(
                           (ticket) =>
                             ticket.maintenanceScheduleId === schedule?.id
-                        )?.hasReview === false
+                        )?.hasReview === false &&
+                        allTickets.find(
+                          (ticket) =>
+                            ticket.maintenanceScheduleId === schedule?.id
+                        )?.status !== "FINISHED"
                       }
                       onClick={() =>
                         navigate(
@@ -268,7 +272,7 @@ const MonitoringList = () => {
     <Page>
       <MonitoringListContent />
     </Page>
-  )
-}
+  );
+};
 
 export default MonitoringList;

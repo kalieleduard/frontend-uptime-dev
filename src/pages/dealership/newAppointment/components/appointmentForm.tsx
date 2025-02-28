@@ -771,54 +771,76 @@ const AppointmentForm = ({
                   <div className="select-date-row">
                     <h5>Selecione uma hora</h5>
                     <div className="hour-slots flex flex-col">
-                      {Array.from({ length: 12 })
-                        .map((_, hour) => hour + 7)
-                        .filter((hour) => {
-                          const currentDate = new Date(choosedDate);
-                          currentDate.setHours(hour, 0, 0, 0);
-                          return currentDate.getTime() >= new Date().getTime();
-                        })
-                        .map((hour) =>
-                          consultantScheduleDates
-                            .map((scheduleDate) =>
-                              scheduleDate.toLocaleString("pt-Br")
+                      {(() => {
+                        if (!choosedDate) return null;
+
+                        const dayOfWeek = choosedDate.getDay(); // 0 = Domingo, 1 = Segunda, ..., 6 = Sábado
+                        let availableHours: number[] = [];
+
+                        if (dayOfWeek >= 1 && dayOfWeek <= 5) {
+                          // Segunda a Sexta (08h - 18h)
+                          availableHours = Array.from(
+                            { length: 11 },
+                            (_, i) => i + 8
+                          );
+                        } else if (dayOfWeek === 6) {
+                          // Sábado (08h - 12h)
+                          availableHours = Array.from(
+                            { length: 5 },
+                            (_, i) => i + 8
+                          );
+                        }
+
+                        return availableHours.length === 0 ? (
+                          <p className="text-center text-gray-500">
+                            Indisponível para agendamento
+                          </p>
+                        ) : (
+                          availableHours.map((hour) =>
+                            consultantScheduleDates
+                              .map((scheduleDate) =>
+                                scheduleDate.toLocaleString("pt-Br")
+                              )
+                              .includes(
+                                new Date(
+                                  new Date(choosedDate).setHours(hour, 0, 0, 0)
+                                ).toLocaleString("pt-Br")
+                              ) ? (
+                              <div key={hour} className={`hour-row flex gap-6`}>
+                                <span className="hour-slot">{hour}:00</span>
+                                <span className="hour-select bg-lighter">
+                                  Horário indisponível
+                                </span>
+                              </div>
+                            ) : (
+                              <div
+                                key={hour}
+                                className={`hour-row flex gap-6 ${
+                                  form?.dateAndConsultant?.scheduleDate?.getTime() ===
+                                  new Date(choosedDate).setHours(hour, 0, 0, 0)
+                                    ? "active"
+                                    : ""
+                                }`}
+                                onClick={() =>
+                                  selectDate(
+                                    new Date(
+                                      choosedDate.setHours(hour, 0, 0, 0)
+                                    )
+                                  )
+                                }
+                              >
+                                <span className="hour-slot">{hour}:00</span>
+                                <span className="hour-select">
+                                  {form?.dateAndConsultant?.scheduleDate?.getTime() ===
+                                  new Date(choosedDate).setHours(hour, 0, 0, 0)
+                                    ? "Selecionado"
+                                    : "Selecionar"}
+                                </span>
+                              </div>
                             )
-                            ?.includes(
-                              new Date(
-                                new Date(choosedDate).setHours(hour, 0, 0, 0)
-                              ).toLocaleString("pt-Br")
-                            ) ? (
-                            <div key={hour} className={`hour-row flex gap-6`}>
-                              <span className="hour-slot">{hour}:00</span>
-                              <span className="hour-select bg-lighter">
-                                Horário indisponível
-                              </span>
-                            </div>
-                          ) : (
-                            <div
-                              key={hour}
-                              className={`hour-row flex gap-6 ${
-                                form?.dateAndConsultant?.scheduleDate?.getTime() ===
-                                new Date(choosedDate).setHours(hour, 0, 0, 0)
-                                  ? "active"
-                                  : ""
-                              }`}
-                              onClick={() =>
-                                selectDate(
-                                  new Date(choosedDate.setHours(hour, 0, 0, 0))
-                                )
-                              }
-                            >
-                              <span className="hour-slot">{hour}:00</span>
-                              <span className="hour-select">
-                                {form?.dateAndConsultant?.scheduleDate?.getTime() ===
-                                new Date(choosedDate).setHours(hour, 0, 0, 0)
-                                  ? "Selecionado"
-                                  : "Selecionar"}
-                              </span>
-                            </div>
                           )
-                        )}
+                        );
+                      })()}
                     </div>
                   </div>
                 )}

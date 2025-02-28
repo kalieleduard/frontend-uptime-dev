@@ -126,6 +126,7 @@ const MyAppointmentsContent = (props: any) => {
   };
 
   const handleViewDetails = (schedule: Scheduling) => {
+    console.log("Visualizando detalhes do agendamento:", schedule);
     setAppointment(schedule);
   };
 
@@ -458,7 +459,11 @@ const MyAppointmentsContent = (props: any) => {
                         allTickets.find(
                           (ticket) =>
                             ticket.maintenanceScheduleId === schedule?.id
-                        )?.hasReview
+                        )?.hasReview === false &&
+                        allTickets.find(
+                          (ticket) =>
+                            ticket.maintenanceScheduleId === schedule?.id
+                        )?.status !== "FINISHED"
                       }
                       onClick={() =>
                         navigate(
