@@ -98,7 +98,7 @@ const Chat = ({ handleBackToList, channel, userId }: IChatProps) => {
                                         className={`message ${message.sender === userId ? 'sent' : 'received'} mb-4`}
                                         >
                                         <span className={`block message-text text-white px-3 py-2 max-w-max ${message.sender === userId ? 'ml-auto' : ''}`}>
-                                            {message.text} {index}
+                                            {message.text}
                                             <span className="block text-xs mt-1">
                                                 {message.createdAt.toLocaleTimeString('pt-Br', {hour: '2-digit', minute: '2-digit'})}
                                             </span>
