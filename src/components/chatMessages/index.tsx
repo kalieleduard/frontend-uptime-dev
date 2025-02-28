@@ -47,7 +47,7 @@ const ChatMessages = () => {
             { name: 'Alexis de Barros', firstName: 'Alexis', lastName: 'de Barros', email: 'alexis.barros@opah.com.br' } : // Mock user
             await fetchUser(userId);
   
-        await updateUserName(userId, userData?.firstName, userData?.lastName);
+        await updateUserName(userId, userData?.firstName, userData?.lastName, userData?.accountId);
   
         listUserChannels(
           userId, 

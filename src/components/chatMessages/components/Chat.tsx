@@ -90,19 +90,28 @@ const Chat = ({ handleBackToList, channel, userId }: IChatProps) => {
 
                 <div className="chat-messages flex flex-col-reverse gap-4 p-4 overflow-y-auto">
                     {
-                        chatMessages.map((message) => (
-                            <p
-                                key={message.id}
-                                className={`message ${message.sender === userId ? 'sent' : 'received'} mb-4`}
-                            >
-                                <span className={`block message-text text-white px-3 py-2 max-w-max ${message.sender === userId ? 'ml-auto' : ''}`}>
-                                    {message.text}
-                                    <span className="block text-xs mt-1">
-                                        {message.createdAt.toLocaleTimeString('pt-Br', {hour: '2-digit', minute: '2-digit'})}
-                                    </span>
-                                </span>
-                            </p>
-                        ))
+                        chatMessages.map((message, index) => {
+                            return (
+                                <>
+                                    <p
+                                        key={message.id}
+                                        className={`message ${message.sender === userId ? 'sent' : 'received'} mb-4`}
+                                        >
+                                        <span className={`block message-text text-white px-3 py-2 max-w-max ${message.sender === userId ? 'ml-auto' : ''}`}>
+                                            {message.text}
+                                            <span className="block text-xs mt-1">
+                                                {message.createdAt.toLocaleTimeString('pt-Br', {hour: '2-digit', minute: '2-digit'})}
+                                            </span>
+                                        </span>
+                                    </p>
+                                    {(index === (chatMessages.length - 1) || message.createdAt.toDateString() !== chatMessages[index + 1]?.createdAt.toDateString()) && (
+                                        <div className="text-center text-size-12 text-gray-500 my-2 mt-6">
+                                            {message.createdAt.toLocaleDateString('pt-Br', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+                                        </div>
+                                    )}
+                                </>
+                            )
+                        })
                     }
                 </div>
 
