@@ -7,6 +7,7 @@ export interface IUserProfile {
     lastName?: string;
     email: string;
     group?: string;
+    accountId?: string;
 }
 
 export const fetchUser = async (userId: string): Promise<IUserProfile | undefined> => {
@@ -21,6 +22,7 @@ export const fetchUser = async (userId: string): Promise<IUserProfile | undefine
                 lastName: response.data.lastName,
                 email: response.data.email,
                 group: response.data.group,
+                accountId: response.data.accountId,
             };
         } else return undefined;
     } catch (error) {

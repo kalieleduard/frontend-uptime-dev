@@ -116,13 +116,25 @@ export const markAllMessageAsRead = async (channelId: string) => {
     await ChannelRepository.markAsRead(channelId);
 }
 
-export const updateUserName = async (userId: string, givenName?: string, familyName?: string) => {
+export const updateUserName = async (userId: string, givenName?: string, familyName?: string, accountId?: string) => {
   try {
     UserRepository.getUser(userId, async response => {
         const user = response.data;
         const metadata = user?.metadata || {};
-        if(metadata.givenName === givenName && metadata.familyName === familyName) return;
-        await UserRepository.updateUser(userId, {  metadata: { ...metadata, givenName, familyName } });
+        if(metadata.givenName === givenName && metadata.familyName === familyName && metadata.rioId === accountId) return;
+        await UserRepository.updateUser(
+            userId, 
+            {  
+                metadata: { 
+                    ...metadata, 
+                    givenName, 
+                    familyName, 
+                    rioId: accountId, 
+                    accountId, 
+                    displayName: '',
+                } 
+            }
+        );
     });
   } catch (error) {
     console.error('Erro ao atualizar metadata:', error);

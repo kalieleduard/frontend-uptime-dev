@@ -132,6 +132,7 @@ const Calendar = ({ closeSidebar }: IICalendarProps) => {
 
   return (
     <>
+      <div className="bg-calendar-sidebar" onClick={() => closeSidebar()} />
       <div className="calendar-sidebar">
         <div className="flex justify-between padding-right-20 calendar-sidebar__header">
           <h3 className="flex items-center gap-6 chat-sidebar__title text-color-map-marker-asset">

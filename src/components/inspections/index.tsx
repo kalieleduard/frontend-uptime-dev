@@ -79,33 +79,36 @@ export default ({
   };
 
   return (
-    <div className="right-sidebar">
-      <h3 className="flex gap-6 margin-bottom-20">
-        <span className="rioglyph rioglyph-calendar-today"></span>
-        Campanhas de Campo
-      </h3>
-      <div className="close-sidebar cursor-pointer" onClick={closeSidebar}>
-        <span className="rioglyph rioglyph-remove"></span>
-      </div>
-      {!inspection && (
-        <InspectionList
-          inspections={filteredInspections}
-          searchTerm={searchTerm}
-          setSearchTerm={setSearchTerm}
-          markInspectionAsViewed={markInspectionAsViewed}
-          markAllInspectionsAsViewed={markAllInspectionsAsViewed}
-          chooseInspection={setInspection}
-        />
-      )}
+    <>
+      <div className="bg-right-sidebar" onClick={() => closeSidebar()} />
+      <div className="right-sidebar">
+        <h3 className="flex gap-6 margin-bottom-20">
+          <span className="rioglyph rioglyph-calendar-today"></span>
+          Campanhas de Campo
+        </h3>
+        <div className="close-sidebar cursor-pointer" onClick={closeSidebar}>
+          <span className="rioglyph rioglyph-remove"></span>
+        </div>
+        {!inspection && (
+          <InspectionList
+            inspections={filteredInspections}
+            searchTerm={searchTerm}
+            setSearchTerm={setSearchTerm}
+            markInspectionAsViewed={markInspectionAsViewed}
+            markAllInspectionsAsViewed={markAllInspectionsAsViewed}
+            chooseInspection={setInspection}
+          />
+        )}
 
-      {inspection && (
-        <Inspection
-          inspection={inspection}
-          setInspection={() => setInspection(null)}
-          assetId={assetId}
-          userRole={userRole}
-        />
-      )}
-    </div>
+        {inspection && (
+          <Inspection
+            inspection={inspection}
+            setInspection={() => setInspection(null)}
+            assetId={assetId}
+            userRole={userRole}
+          />
+        )}
+      </div>
+    </>
   );
 };
