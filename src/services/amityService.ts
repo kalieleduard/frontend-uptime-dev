@@ -21,6 +21,12 @@ export const createChannel = async (members: IMember[], ownerId: string): Promis
             displayName: `${ownerId}-len-${members.length + 1}`,
             type: 'community',
             userIds: [...members.map((member) => member.userId), ownerId],
+            metadata: {
+                deletedUsers: [],
+                group: false,
+                users: [...members.map((member) => member.userId), ownerId],
+            },
+            tags: ["tag"],
         }
     );
 
@@ -43,13 +49,12 @@ export const listUserChannels = (
     ChannelRepository.getChannels(
         { membership: 'member', limit: 100 },
         (channelRes) => {
-            if (channelRes.error) return finishFetch();
-            if (channelRes.data.length === 0) return finishFetch();
-            for (const channel of channelRes.data.filter((channel: any) => channel.type === 'community')) {
+            if (channelRes.error || !channelRes.data.length) return finishFetch();
+            for (const channel of channelRes.data.filter((channel: any) => channel.type === 'community' && channel.metadata.users?.length)) {
                 ChannelRepository.Membership.getMembers(
                     { channelId: channel._id },
                     (memberRes) => {
-                        if (memberRes.error) return finishFetch();
+                        if (memberRes.error || !memberRes.data.length) return finishFetch();
                         channels.push({
                             id: channel._id,
                             lastActivity: new Date(channel.lastActivity!),
@@ -78,7 +83,7 @@ export const getMembers = (setMembers: (members: IMember[]) => void): void => {
     let members: IMember[] = [];
 
     UserRepository.getUsers(
-        { limit: 100 }, 
+        { limit: 100 },
         (userRes) => {
             if (userRes.error) return;
             members = userRes.data
@@ -115,7 +120,7 @@ export const updateUserName = async (userId: string, givenName?: string, familyN
   try {
     UserRepository.getUser(userId, async response => {
         const user = response.data;
-        const metadata = user.metadata || {};
+        const metadata = user?.metadata || {};
         if(metadata.givenName === givenName && metadata.familyName === familyName) return;
         await UserRepository.updateUser(userId, {  metadata: { ...metadata, givenName, familyName } });
     });

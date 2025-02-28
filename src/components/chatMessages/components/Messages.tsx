@@ -67,6 +67,7 @@ const Messages = ({ loadingChats, handleNewChat, handleOpenScheduling, handleOpe
 
                 {channels
                     .filter((channel) => channel.displayName.toLowerCase().includes(searchTerm.toLowerCase()))
+                    .sort((a, b) => b.lastActivity.getTime() - a.lastActivity.getTime())
                     .map((channel) => (
                         <div
                             onClick={() => handleOpenMessages(channel)}
