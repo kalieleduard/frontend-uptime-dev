@@ -86,4 +86,5 @@ export interface Ticket {
   repair?: TicketRepair;
   inspection?: TicketInspection;
   release?: TicketRelease;
+  status?: string;
 }
