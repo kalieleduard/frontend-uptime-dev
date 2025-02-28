@@ -606,7 +606,7 @@ const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, setSea
 
                           if (col === "score") {
                             return (
-                              <div className="text-center text-color-gray">
+                              <div className="text-center text-color-light">
                                 {asset.score}
                               </div>
                             );
@@ -683,11 +683,6 @@ const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, setSea
                                       ? "text-color-garantia"
                                       : "text-color-expirada"
                                   }
-                                  style={{
-                                    color: "gray",
-                                    backgroundColor: "#F5F5F5",
-                                    borderColor: "lightgray",
-                                  }}
                                 >
                                   {asset.warrantyStatus}
                                 </span>
