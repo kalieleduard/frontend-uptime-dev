@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 import "./styles.scss";
 import Page from "../../Page";
 import { fetchAllScheduleList } from "../../../../api/dealership/fetchScheduleList";
-import { MainSchedule } from "../../../../models/fleetManager/scheduleList";
+import { MainSchedule } from "../../../../models/scheduleList";
 import { useNavigate } from "react-router-dom";
 import { Loading } from "../../../../utils/loading";
 import Appointment from "./appointment";
-import { SchedulingDto } from "../../../../dtos/dealership/schedulingDto";
+import { SchedulingDto } from "../../../../dtos/schedulingDto";
 import { fetchTickets } from "../../../../api/fetchMaintenance";
 import { MaintenanceMonitoringStepsEnum } from "../../../../enums/maintenanceMonitoring";
 

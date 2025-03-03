@@ -3,7 +3,7 @@ import OverlayTrigger from "@rio-cloud/rio-uikit/OverlayTrigger";
 import Tooltip from "@rio-cloud/rio-uikit/Tooltip";
 
 import CheckupDetailDialog from "../dialogs/checkupDetailDialog";
-import { Scheduling } from "../../../../models/controlTower/schedule";
+import { Scheduling } from "../../../../models/schedule";
 
 interface ICheckupInfoProps {
     scheduling?: Scheduling;
@@ -33,7 +33,7 @@ const CheckupInfo = ({ scheduling }: ICheckupInfoProps) => {
                                         scheduling?.services
                                             .slice(0, 4)
                                             .map((service, index) => (
-                                                <li key={index}>{service.title}</li>
+                                                <li key={index}>{service.name}</li>
                                             ))
                                     }
                                 </ul>

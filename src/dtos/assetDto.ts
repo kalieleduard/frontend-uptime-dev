@@ -1,4 +1,4 @@
-import { Asset, AssetSummary } from "../../models/fleetManager/asset";
+import { Asset, AssetSummary } from "../models/asset";
 import { AssetPlanDto } from "./assetPlanDto";
 import { ScheduleCheckupDto } from "./scheduleCheckupDto";
 

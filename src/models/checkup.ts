@@ -1,4 +1,4 @@
-import { SchedulingType } from "../../enums/dealership/taskType";
+import { SchedulingType } from "../enums/taskType";
 import { Asset } from "./asset";
 import { Dealership } from "./dealership";
 import { Driver } from "./driver";

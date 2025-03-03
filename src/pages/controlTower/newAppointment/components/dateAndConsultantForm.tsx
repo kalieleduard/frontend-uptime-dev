@@ -10,7 +10,7 @@ import { Loading } from "../../../../utils/loading";
 import {
   Dealership,
   DealershipConsultant,
-} from "../../../../models/controlTower/dealership";
+} from "../../../../models/dealership";
 import { fetchConsultants } from "../../../../api/controlTower/fetchConsultants";
 import { OverlayTrigger, Tooltip } from "@rio-cloud/rio-uikit";
 

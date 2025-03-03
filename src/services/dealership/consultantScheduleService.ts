@@ -1,5 +1,5 @@
-import { SchedulingType } from '../../enums/dealership/taskType';
-import { Scheduling, DaySchedule, WeekSchedule } from '../../models/dealership/schedule';
+import { SchedulingType } from '../../enums/taskType';
+import { Scheduling, DaySchedule, WeekSchedule } from '../../models/schedule';
 import { addDays } from '../../utils/dateUtils';
 
 export const getMaintenanceDaySchedule = async (date: Date, monthSchedulings: Scheduling[]): Promise<DaySchedule | undefined> => {

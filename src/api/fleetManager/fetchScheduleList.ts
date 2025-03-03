@@ -1,6 +1,6 @@
-import { SchedulingDto } from "../../dtos/dealership/schedulingDto";
-import { Scheduling } from "../../models/dealership/schedule";
-import { MainSchedule } from "../../models/controlTower/scheduleList";
+import { SchedulingDto } from "../../dtos/schedulingDto";
+import { Scheduling } from "../../models/schedule";
+import { MainSchedule } from "../../models/scheduleList";
 import ApiService from "../../services/api";
 
 export const fetchScheduleList = async (): Promise<MainSchedule[]> => {

@@ -9,13 +9,13 @@ import {
   Asset,
   AssetSummary,
   CampaignsDetails,
-} from "../../../../models/controlTower/asset";
-import { Driver } from "../../../../models/controlTower/driver";
+} from "../../../../models/asset";
+import { Driver } from "../../../../models/driver";
 import {
   Checkup,
   CheckupAdicionalService,
   CheckupService,
-} from "../../../../models/controlTower/checkup";
+} from "../../../../models/checkup";
 
 import { fetchCheckupByMetricAndModel } from "../../../../api/controlTower/fetchCheckup";
 import { fetchMaintenance } from "../../../../api/controlTower/fetchMaintenance";

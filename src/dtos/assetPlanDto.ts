@@ -1,4 +1,4 @@
-import { AssetPlan } from "../../models/controlTower/asset";
+import { AssetPlan } from "../models/asset";
 
 export const AssetPlanDto = (data: any): AssetPlan => {
     return {

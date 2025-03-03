@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BigNumberFilterEnum } from "../../../../enums/controlTower/bigNumberFilter";
+import { BigNumberFilterEnum } from "../../../../enums/bigNumberFilter";
 import {
   fetchAttentionScores,
   fetchAvailableToSchedule,
@@ -7,7 +7,7 @@ import {
   fetchPastDueMaintenance,
 } from "../../../../api/dealership/fetchBigNumbers";
 import { fetchAssets } from "../../../../api/fleetManager/fetchAssets";
-import { AssetSummary } from "../../../../models/dealership/asset";
+import { AssetSummary } from "../../../../models/asset";
 
 export interface IBigNumberProps {
   assetIds: string[];

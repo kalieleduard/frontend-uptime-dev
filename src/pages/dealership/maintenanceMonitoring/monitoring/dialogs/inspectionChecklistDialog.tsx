@@ -1,5 +1,5 @@
 import { Checkbox, Dialog, Divider } from "@rio-cloud/rio-uikit";
-import { Asset } from "../../../../../models/dealership/asset";
+import { Asset } from "../../../../../models/asset";
 import { useEffect, useState } from "react";
 import { ICheckupChecklist } from "../../../../../models/ticket";
 

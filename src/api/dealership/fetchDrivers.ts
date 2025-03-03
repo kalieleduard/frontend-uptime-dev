@@ -1,5 +1,5 @@
-import { driverDto } from "../../dtos/dealership/driverDto";
-import { Driver } from "../../models/dealership/driver";
+import { driverDto } from "../../dtos/driverDto";
+import { Driver } from "../../models/driver";
 import ApiService from "../../services/api";
 
 export const fetchDrivers = async (): Promise<Driver[]> => {

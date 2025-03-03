@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import {
   Dealership,
   DealershipConsultant,
-} from "../../../../models/fleetManager/dealership";
+} from "../../../../models/dealership";
 import {
   addDays,
   getFirstDayOfWeek,

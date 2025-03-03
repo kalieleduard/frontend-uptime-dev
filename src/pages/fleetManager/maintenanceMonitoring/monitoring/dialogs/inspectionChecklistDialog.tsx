@@ -1,5 +1,5 @@
 import { Checkbox, Dialog, Divider } from "@rio-cloud/rio-uikit";
-import { Asset } from "../../../../../models/fleetManager/asset";
+import { Asset } from "../../../../../models/asset";
 import { ICheckupChecklist } from "../../../../../models/ticket";
 
 interface IInspectionChecklistDialogProps {

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Page from "../Page";
 
-import { BigTableAsset } from "../../../models/dealership/asset";
+import { Asset } from "../../../models/asset";
 
 import { fetchMaintenance } from "../../../api/dealership/fetchMaintenance";
 
@@ -11,7 +11,7 @@ import { LoadMoreButton } from "@rio-cloud/rio-uikit";
 import SkeletonTable from "./components/skeletonTable";
 import EmptyTable from "./components/emptyTable";
 import { fetchScheduleListByChassisList } from "../../../api/dealership/fetchScheduleList";
-import { MainSchedule } from "../../../models/dealership/scheduleList";
+import { MainSchedule } from "../../../models/scheduleList";
 import { debounce } from "lodash";
 import { fetchAssets } from "../../../api/dealership/fetchAssets";
 
@@ -19,8 +19,8 @@ const MonitoringContent = (props: any) => {
     const [loading, setLoading] = useState<boolean>(true);
     const [loadMoreLoading, setLoadMoreLoading] = useState<boolean>(false);
 
-    const [assets, setAssets] = useState<BigTableAsset[]>([]);
-    const [filteredAssets, setFilteredAssets] = useState<BigTableAsset[]>([]);
+    const [assets, setAssets] = useState<Asset[]>([]);
+    const [filteredAssets, setFilteredAssets] = useState<Asset[]>([]);
     const [schedulings, setSchedulings] = useState<MainSchedule[]>([]);
 
     const [page, setPage] = useState<number>(0);

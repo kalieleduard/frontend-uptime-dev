@@ -7,15 +7,18 @@ import { IAppointmentForm } from "../../../dealership/newAppointment";
 import SuccessDialog from "../dialogs/successDialog";
 import ErrorDialog from "../../../../components/ErrorDialog";
 import { AppointmentCreatedByEnum } from "../../../../enums/appointmentCreatedBy";
+import { rescheduleAnAppointment } from "../../../../api/dealership/appointments";
 
 interface IAppointmentSummaryProps {
   goBackToForm: () => void;
   appointment: IAppointmentForm | undefined;
+  appointmentId?: string;
 }
 
 const AppointmentSummary = ({
   goBackToForm,
   appointment,
+  appointmentId,
 }: IAppointmentSummaryProps) => {
   const userProfile = useSelector(getUserProfile);
   const [loading, setLoading] = useState(false);
@@ -230,11 +233,11 @@ const AppointmentSummary = ({
                 onClick={async () => {
                   setLoading(true);
                   try {
-                    await makeAnAppointment(
-                      appointment!,
-                      userProfile,
-                      AppointmentCreatedByEnum.CONSULTANT
-                    );
+                    if(appointmentId) {
+                      await rescheduleAnAppointment(appointment!, appointmentId, AppointmentCreatedByEnum.CONSULTANT);
+                    } else {
+                      await makeAnAppointment(appointment!, userProfile, AppointmentCreatedByEnum.CONSULTANT);
+                    }
                     setSuccessDialogOpen(true);
                     setLoading(false);
                   } catch (error: any) {

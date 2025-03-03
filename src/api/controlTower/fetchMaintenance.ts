@@ -1,6 +1,6 @@
-import { AssetDto } from "../../dtos/controlTower/assetDto";
-import { Asset } from "../../models/controlTower/asset";
-import { BigNumber } from "../../models/controlTower/bigNumbers";
+import { AssetDto } from "../../dtos/assetDto";
+import { Asset } from "../../models/asset";
+import { BigNumber } from "../../models/bigNumbers";
 import ApiV2Service from "../../services/apiV2";
 
 export const fetchMaintenance = async ({

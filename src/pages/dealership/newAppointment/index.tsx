@@ -1,20 +1,23 @@
 import { useEffect, useState } from "react";
 import AppointmentForm, { IAssetAndDriverForm, IDateAndConsultantForm } from "./components/appointmentForm";
 import AppointmentSummary from "./components/appointmentSummary";
-import { AssetSummary, BigTableAsset } from "../../../models/dealership/asset";
-import { Driver } from "../../../models/dealership/driver";
+import { AssetSummary } from "../../../models/asset";
 import { Loading } from "../../../utils/loading";
 import { dealershipMockData } from "./mock-data";
 import { useSelector } from "react-redux";
 import { getUserProfile } from "../../../configuration/login/loginSlice";
-import { Dealership } from "../../../models/dealership/dealership";
+import { Dealership } from "../../../models/dealership";
 import { fetchAssets } from "../../../api/fleetManager/fetchAssets";
 import { fetchScheduleList } from "../../../api/dealership/fetchScheduleList";
+import { useSearchParams } from "react-router-dom";
+import { fetchScheduling } from "../../../api/dealership/fetchScheduling";
+import { createAppointmentFormFromScheduling } from "../../../services/dealership/schedulingService";
 
 export interface IAppointmentForm {
   assetsAndDrivers?: IAssetAndDriverForm;
   dealership?: Dealership;
   dateAndConsultant?: IDateAndConsultantForm;
+  schedulingTypes?: string[];
 }
 
 const NewAppointment = () => {
@@ -33,6 +36,9 @@ const NewAppointment = () => {
 
 	const [assets, setAssets] = useState<AssetSummary[]>([]);
 
+	const [searchParams] = useSearchParams();
+	const [appointmentId, setAppointmentId] = useState<string | undefined>(undefined);
+
 	useEffect(() => {
 		const fetchData = async () => {
 			setLoading(true);
@@ -42,9 +48,16 @@ const NewAppointment = () => {
 			
 			setAssets(assets.filter(asset => !schedulings.find(scheduling => scheduling.vehicleSchedule.vehicle.assetId === asset.id)));
 
+			const schedulingId = searchParams.get("scheduling-id");
+			let appointmentToUpdate: any = undefined;
+				  if (schedulingId) {
+					appointmentToUpdate = await fetchScheduling(schedulingId);
+					if(appointmentToUpdate) setAppointmentId(schedulingId);
+				  }
+
 			const dealership = dealershipMockData.find(d => d.consultants.includes(userProfile?.sub?.split(':')[1] || ''));
 			setAppointment({
-				...appointment,
+				...(appointmentToUpdate ? createAppointmentFormFromScheduling(appointmentToUpdate) : appointment),
 				dealership: {
 					id: dealership?.id || '',
 					name: dealership?.name || '',
@@ -73,11 +86,13 @@ const NewAppointment = () => {
 			form={appointment}
 			setForm={setAppointment}
 			assets={assets}
+			appointmentId={appointmentId}
 		/>
 		:
 		<AppointmentSummary
 			goBackToForm={() => setStep(0)}
 			appointment={appointment}
+			appointmentId={appointmentId}
 		/>
 };
 

@@ -5,8 +5,8 @@ import AppLayout from "../../../layout/AppLayout";
 import { fetchScheduleListByChassisList } from "../../../api/fleetManager/fetchScheduleList";
 import { fetchMaintenance } from "../../../api/fleetManager/fetchMaintenance";
 
-import { Asset } from "../../../models/fleetManager/asset";
-import { MainSchedule } from "../../../models/fleetManager/scheduleList";
+import { Asset } from "../../../models/asset";
+import { MainSchedule } from "../../../models/scheduleList";
 
 import BigNumbers from "./components/bigNumbers";
 import MaintenanceTable from "./components/maintenanceTable";

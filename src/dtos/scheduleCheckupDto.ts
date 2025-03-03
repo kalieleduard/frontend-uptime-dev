@@ -1,4 +1,4 @@
-import { ScheduleCheckup } from "../../models/fleetManager/checkup";
+import { ScheduleCheckup } from "../models/checkup";
 import { CheckupDto } from "./checkupDto";
 
 export const ScheduleCheckupDto = (data: any): ScheduleCheckup => {

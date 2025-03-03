@@ -5,7 +5,7 @@ import Submenu from "./components/submenu";
 import Timeline from "./components/timeline";
 import MaintenanceRequest from "./components/maintenanceRequest";
 import Inspection from "./components/inspection";
-import { Scheduling } from "../../../../models/dealership/schedule";
+import { Scheduling } from "../../../../models/schedule";
 import { fetchScheduling } from "../../../../api/dealership/fetchScheduling";
 import { useSearchParams } from "react-router-dom";
 import { Loading } from "../../../../utils/loading";
@@ -35,7 +35,7 @@ import Repair from "./components/repair";
 import ErrorDialog from "../../../../components/ErrorDialog";
 import Release from "./components/release";
 import { fetchAllScheduleList } from "../../../../api/dealership/fetchScheduleList";
-import { MainSchedule } from "../../../../models/dealership/scheduleList";
+import { MainSchedule } from "../../../../models/scheduleList";
 
 const MaintenanceMonitoring = () => {
   const [searchParams] = useSearchParams();

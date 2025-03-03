@@ -1,5 +1,5 @@
 import ApiService from "../../services/api";
-import { AssetSummary } from "../../models/dealership/asset";
+import { AssetSummary } from "../../models/asset";
 import { getAssetIdsByChassisList } from "../../utils/assetUtils";
 
 let attentionScorescancelAbortController: AbortController | undefined;

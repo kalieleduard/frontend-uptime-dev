@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import Page from "../Page";
 import { LoadMoreButton } from "@rio-cloud/rio-uikit";
 
-import { Asset } from "../../../models/controlTower/asset";
-import { MainSchedule } from "../../../models/controlTower/scheduleList";
+import { Asset } from "../../../models/asset";
+import { MainSchedule } from "../../../models/scheduleList";
 
 import { fetchMaintenance } from "../../../api/controlTower/fetchMaintenance";
 

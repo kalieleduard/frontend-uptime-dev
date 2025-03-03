@@ -3,14 +3,14 @@ import Multiselect from "@rio-cloud/rio-uikit/Multiselect";
 import Switch from "@rio-cloud/rio-uikit/Switch";
 import { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
-import { Asset, CampaignsDetails } from "../../../../models/fleetManager/asset";
+import { Asset, CampaignsDetails } from "../../../../models/asset";
 import Select from "@rio-cloud/rio-uikit/Select";
-import { Driver } from "../../../../models/fleetManager/driver";
+import { Driver } from "../../../../models/driver";
 import {
   Checkup,
   CheckupAdicionalService,
   CheckupService,
-} from "../../../../models/fleetManager/checkup";
+} from "../../../../models/checkup";
 import { fetchCheckupByMetricAndModel } from "../../../../api/fleetManager/fetchCheckup";
 import { getUserProfile } from "../../../../configuration/login/loginSlice";
 import { Spinner } from "@rio-cloud/rio-uikit";

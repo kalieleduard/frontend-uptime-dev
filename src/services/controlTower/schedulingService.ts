@@ -1,4 +1,4 @@
-import { Scheduling } from "../../models/controlTower/schedule";
+import { Scheduling } from "../../models/schedule";
 import { IAppointmentForm } from "../../pages/controlTower/newAppointment";
 import { cities, states } from "../../utils/locationUtils";
 

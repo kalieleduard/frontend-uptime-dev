@@ -1,4 +1,4 @@
-import { Scheduling } from "../../../../../models/controlTower/checkup";
+import { Scheduling } from "../../../../../models/checkup";
 import { Ticket } from "../../../../../models/ticket";
 // import { Divider } from "@rio-cloud/rio-uikit";
 // import Map from '@rio-cloud/rio-uikit/Map';

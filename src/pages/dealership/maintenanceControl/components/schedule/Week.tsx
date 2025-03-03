@@ -9,7 +9,7 @@ import {
   Scheduling,
   WeekSchedule,
   DaySchedule,
-} from "../../../../../models/dealership/schedule";
+} from "../../../../../models/schedule";
 
 interface IWeekProps {
   firstWeekDay: Date;

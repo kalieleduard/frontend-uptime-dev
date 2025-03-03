@@ -1,16 +1,16 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { BigTableAsset } from "../../../../models/dealership/asset"
+import { Asset } from "../../../../models/asset"
 
-import { MainSchedule } from "../../../../models/dealership/scheduleList";
+import { MainSchedule } from "../../../../models/scheduleList";
 import CheckupInfo from "./checkupInfo";
 import { fetchScheduling } from "../../../../api/dealership/fetchScheduling";
-import { Scheduling } from "../../../../models/dealership/schedule";
+import { Scheduling } from "../../../../models/schedule";
 import { fetchTicketBySchedulingId } from "../../../../api/ticket";
 
 interface IToScheduleProps {
-    asset: BigTableAsset;
+    asset: Asset;
     schedulings: MainSchedule[];
 }
 const NextScheduling = ({ asset, schedulings }: IToScheduleProps) => {

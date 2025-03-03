@@ -1,5 +1,5 @@
-import { AssetGroupDto } from "../../dtos/fleetManager/assetGroupDto";
-import { AssetGroup } from "../../models/fleetManager/asset";
+import { AssetGroupDto } from "../../dtos/assetGroupDto";
+import { AssetGroup } from "../../models/asset";
 import ApiService from "../../services/api";
 
 export const fetchAssetGroups = async (): Promise<AssetGroup[]> => {

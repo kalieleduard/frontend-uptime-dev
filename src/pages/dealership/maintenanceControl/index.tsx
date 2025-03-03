@@ -4,7 +4,7 @@ import MonthCalendar from "./components/monthCalendar";
 import NextSchedulings from "./components/nextSchedulings";
 import Schedule from "./components/schedule";
 import { getFirstDayOfWeek, getLastDayOfWeek } from "../../../utils/dateUtils";
-import { Scheduling } from "../../../models/dealership/schedule";
+import { Scheduling } from "../../../models/schedule";
 import {
   fetchConsultantSchedule,
   fetchNewConsultantSchedule,

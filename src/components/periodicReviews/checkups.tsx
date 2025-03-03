@@ -1,7 +1,7 @@
 import { useState, SetStateAction } from "react";
 import Card from "./card";
-import { ScheduleCheckup } from "../../models/fleetManager/checkup";
-import { Asset } from "../../models/fleetManager/asset";
+import { ScheduleCheckup } from "../../models/checkup";
+import { Asset } from "../../models/asset";
 
 interface ICheckupsProps {
   asset: Asset | null;

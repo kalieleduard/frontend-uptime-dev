@@ -1,6 +1,6 @@
-import { AssetDto } from "../../dtos/fleetManager/assetDto";
-import { Asset } from "../../models/fleetManager/asset";
-import { BigNumber } from "../../models/fleetManager/bigNumbers";
+import { AssetDto } from "../../dtos/assetDto";
+import { Asset } from "../../models/asset";
+import { BigNumber } from "../../models/bigNumbers";
 import ApiV2Service from "../../services/apiV2";
 
 export const fetchMaintenance = async ({

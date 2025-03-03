@@ -10,8 +10,8 @@ import VehicleAlerts from "../../../../components/vehicleAlerts";
 import PeriodicReviews from "../../../../components/periodicReviews";
 import Inspections from "../../../../components/inspections";
 
-import { BigTableAsset } from "../../../../models/dealership/asset";
-import { MainSchedule } from "../../../../models/dealership/scheduleList";
+import { Asset } from "../../../../models/asset";
+import { MainSchedule } from "../../../../models/scheduleList";
 
 import ToSchedule from "./toSchedule";
 import NextScheduling from "./nextScheduling";
@@ -92,7 +92,7 @@ const secondTableColumnsDetails: ColumnDetailsMap = {
 };
 
 interface IMaintenanceTableProps {
-  assets: BigTableAsset[];
+  assets: Asset[];
   schedulings: MainSchedule[];
   handleSearchValueChange: (searchValue: string) => void;
   setSearchValue: (searchValue: string) => void;
@@ -114,7 +114,7 @@ const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, search
   const [data, setData] = useState<any[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [vehicleAlert, setVehicleAlert] = useState<any>(null);
-  const [asset, setAsset] = useState<BigTableAsset | null>(null);
+  const [asset, setAsset] = useState<Asset | null>(null);
   const [selectedCampaigns, setSelectedCampaigns] = useState<any[]>([]);
   const [manuals, setManuals] = useState<{
     chassis?: string;
@@ -458,7 +458,7 @@ const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, search
             </thead>
             <tbody>
               {assets
-                .map((asset: BigTableAsset, assetIndex: number) => (
+                .map((asset: Asset, assetIndex: number) => (
                   <tr key={assetIndex}>
                     {columns.map((col, colIndex) => (
                       <td
@@ -510,7 +510,7 @@ const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, search
                               : "-"}
                           </div>
                         ) : (
-                          (asset[col as keyof BigTableAsset] as React.ReactNode)
+                          (asset[col as keyof Asset] as React.ReactNode)
                         )}
                       </td>
                     ))}
@@ -540,7 +540,7 @@ const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, search
             </thead>
             <tbody>
               {assets
-                .map((asset: BigTableAsset, assetIndex: number) => (
+                .map((asset: Asset, assetIndex: number) => (
                   <tr key={assetIndex}>
                     {secondTableColumnOrder.map((col) => (
                       <td key={col}>
@@ -753,7 +753,7 @@ const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, search
       </div>
       {isSidebarVisible && (
         <div className="sidebar">
-          {renderSidebarContent((asset as BigTableAsset).id)}
+          {renderSidebarContent((asset as Asset).id)}
         </div>
       )}
       {loading ? (

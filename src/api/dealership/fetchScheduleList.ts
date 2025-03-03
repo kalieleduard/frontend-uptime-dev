@@ -1,4 +1,4 @@
-import { MainSchedule } from "../../models/fleetManager/scheduleList";
+import { MainSchedule } from "../../models/scheduleList";
 import ApiService from "../../services/api";
 
 export const fetchScheduleList = async (): Promise<MainSchedule[]> => {

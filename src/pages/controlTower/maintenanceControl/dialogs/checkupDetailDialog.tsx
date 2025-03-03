@@ -1,7 +1,7 @@
 import Button from "@rio-cloud/rio-uikit/Button";
 import Dialog from "@rio-cloud/rio-uikit/Dialog";
 
-import { Scheduling } from "../../../../models/controlTower/schedule";
+import { Scheduling } from "../../../../models/schedule";
 
 interface ICheckupDetailDialogProps {
     scheduling?: Scheduling;
@@ -38,7 +38,7 @@ const CheckupDetailDialog = ({ scheduling, showCheckupDetailDialog, setShowCheck
                             {scheduling?.services.map(
                                 (item, index) => (
                                     <div key={index} className="padding-bottom-10">
-                                        <p className="text-bold">{item.title}</p>
+                                        <p className="text-bold">{item.name}</p>
                                         {item.items.map((subItem, subIndex) => (
                                             <p key={subIndex} className="padding-left-20">
                                                 {subItem}

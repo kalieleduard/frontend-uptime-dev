@@ -1,4 +1,4 @@
-import { SchedulingType } from "../../enums/dealership/taskType";
+import { SchedulingType } from "../enums/taskType";
 import { Asset } from "./asset";
 import { Dealership } from "./dealership";
 import { Driver } from "./driver";
@@ -19,6 +19,7 @@ export interface Scheduling {
   dealership: Dealership;
   totalPrice: string;
   campaigns?: any[];
+  scheduledBy: string;
 }
 
 export interface DaySchedule {
@@ -33,6 +34,6 @@ export interface WeekSchedule {
 }
 
 export interface CheckupService {
-  title: string;
+  name: string;
   items: string[];
 }

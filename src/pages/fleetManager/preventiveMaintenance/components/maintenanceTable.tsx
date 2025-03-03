@@ -11,8 +11,8 @@ import useEsc from "@rio-cloud/rio-uikit/useEsc";
 import VehicleAlerts from "../../../../components/vehicleAlerts";
 import PeriodicReviews from "../../../../components/periodicReviews";
 
-import { Asset } from "../../../../models/fleetManager/asset";
-import { MainSchedule } from "../../../../models/fleetManager/scheduleList";
+import { Asset } from "../../../../models/asset";
+import { MainSchedule } from "../../../../models/scheduleList";
 
 import ToSchedule from "./toSchedule";
 import NextScheduling from "./nextScheduling";

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import "./styles.scss";
 import { Loading } from "../../utils/loading";
-import { Scheduling } from "../../models/dealership/schedule";
+import { Scheduling } from "../../models/schedule";
 import { fetchSchedule } from "../../api/fleetManager/fetchSchedule";
 import Card from "./card";
 import SchedulingDetailDialog from "./dialogs/SchedulingDetailDialog";

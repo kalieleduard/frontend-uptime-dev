@@ -4,10 +4,10 @@ import { useNavigate } from "react-router-dom";
 import { Loading } from "../../../../utils/loading";
 import Appointment from "./appointment";
 import Page from "../../Page";
-import { SchedulingDto } from "../../../../dtos/controlTower/schedulingDto";
+import { SchedulingDto } from "../../../../dtos/schedulingDto";
 import { MaintenanceMonitoringStepsEnum } from "../../../../enums/maintenanceMonitoring";
 import { fetchAssets } from "../../../../api/controlTower/fetchAssets";
-import { Scheduling } from "../../../../models/controlTower/schedule";
+import { Scheduling } from "../../../../models/schedule";
 import { fetchTicketBySchedulingId } from "../../../../api/ticket";
 import { Ticket } from "../../../../models/ticket";
 

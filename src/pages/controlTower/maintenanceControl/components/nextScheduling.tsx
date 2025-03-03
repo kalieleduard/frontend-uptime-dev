@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { Asset } from "../../../../models/controlTower/asset"
+import { Asset } from "../../../../models/asset"
 
-import { MainSchedule } from "../../../../models/controlTower/scheduleList";
+import { MainSchedule } from "../../../../models/scheduleList";
 import CheckupInfo from "./checkupInfo";
 import { fetchScheduling } from "../../../../api/controlTower/fetchScheduling";
-import { Scheduling } from "../../../../models/controlTower/schedule";
+import { Scheduling } from "../../../../models/schedule";
 import { fetchTicketBySchedulingId } from "../../../../api/ticket";
 
 interface IToScheduleProps {

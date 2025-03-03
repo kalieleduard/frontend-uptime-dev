@@ -1,5 +1,5 @@
 import { getCurrentMonthDays } from "../../../../../utils/dateUtils";
-import { Scheduling } from "../../../../../models/dealership/schedule";
+import { Scheduling } from "../../../../../models/schedule";
 
 interface IMonthProps {
     currentDate: Date;

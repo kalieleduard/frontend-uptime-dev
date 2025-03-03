@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ClearableInput, Select } from "@rio-cloud/rio-uikit";
 import DatePicker from "@rio-cloud/rio-uikit/DatePicker";
-import { Scheduling } from "../../../../models/dealership/schedule";
+import { Scheduling } from "../../../../models/schedule";
 import AppointmentCard from "./appointmentCard";
 import moment from "../../../../utils/momentConfig";
 import "../styles.scss";

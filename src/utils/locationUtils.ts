@@ -1,4 +1,4 @@
-import { AssetGeoLocation } from "../models/fleetManager/asset"
+import { AssetGeoLocation } from "../models/asset"
 
 /**
  * Calculates the distance between two geographical locations using the Haversine formula.

@@ -1,6 +1,6 @@
 import { all } from "axios";
-import { SchedulingType } from "../../../../../enums/dealership/taskType";
-import { Scheduling } from "../../../../../models/dealership/schedule";
+import { SchedulingType } from "../../../../../enums/taskType";
+import { Scheduling } from "../../../../../models/schedule";
 import {
   MaintenanceMonitoringStatusEnum,
   MaintenanceMonitoringStepsEnum,

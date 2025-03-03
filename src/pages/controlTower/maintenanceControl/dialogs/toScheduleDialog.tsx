@@ -1,6 +1,6 @@
 import { NavLink } from "react-router-dom";
 
-import { Asset } from "../../../../models/controlTower/asset";
+import { Asset } from "../../../../models/asset";
 
 import "../styles.scss";
 

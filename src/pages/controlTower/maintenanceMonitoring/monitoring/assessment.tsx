@@ -4,7 +4,7 @@ import Submenu from "./components/submenu";
 import { Divider } from "@rio-cloud/rio-uikit";
 import { fetchScheduling } from "../../../../api/controlTower/fetchScheduling";
 import { useSearchParams } from "react-router-dom";
-import { Scheduling } from "../../../../models/controlTower/schedule";
+import { Scheduling } from "../../../../models/schedule";
 import { Loading } from "../../../../utils/loading";
 import {
   MaintenanceMonitoringTimelineStep,

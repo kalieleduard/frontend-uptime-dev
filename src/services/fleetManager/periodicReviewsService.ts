@@ -1,4 +1,4 @@
-import { ScheduleCheckup } from "../../models/fleetManager/checkup";
+import { ScheduleCheckup } from "../../models/checkup";
 
 export const isOverdueCheckup = (scheduleCheckup: ScheduleCheckup): boolean => {
     const today = new Date();

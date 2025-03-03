@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { RadioButton } from "@rio-cloud/rio-uikit";
 import FilePicker from "@rio-cloud/rio-uikit/FilePicker";
-import { Asset } from "../../../../../models/dealership/asset";
+import { Asset } from "../../../../../models/asset";
 import { InspectionChecklistDialog } from "../dialogs/inspectionChecklistDialog";
 import { TicketInspection, TicketRequest } from "../../../../../models/ticket";
 import {
@@ -11,7 +11,7 @@ import {
   removeTicketImage,
   uploadTicketImage,
 } from "../../../../../api/ticket";
-import { Scheduling } from "../../../../../models/dealership/schedule";
+import { Scheduling } from "../../../../../models/schedule";
 import ErrorDialog from "../../../../../components/ErrorDialog";
 import ConfirmDialog from "../../../../../components/ConfirmDialog";
 import Tooltip from "@rio-cloud/rio-uikit/Tooltip";

@@ -1,4 +1,4 @@
-import { Dealership, DealershipConsultant } from "../../models/dealership/dealership";
+import { Dealership, DealershipConsultant } from "../models/dealership";
 
 export const dealershipDto = (data: any): Dealership => {
     return {

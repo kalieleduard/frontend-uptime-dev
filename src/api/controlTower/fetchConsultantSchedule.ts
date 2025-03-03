@@ -1,5 +1,5 @@
-import { SchedulingDto } from "../../dtos/controlTower/schedulingDto";
-import { Scheduling } from "../../models/controlTower/schedule";
+import { SchedulingDto } from "../../dtos/schedulingDto";
+import { Scheduling } from "../../models/checkup";
 import ApiService from "../../services/api";
 
 export const fetchConsultantSchedule = async (

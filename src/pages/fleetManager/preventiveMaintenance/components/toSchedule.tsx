@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { Asset } from "../../../../models/fleetManager/asset"
+import { Asset } from "../../../../models/asset"
 import ToScheduleDialog from "../dialogs/toScheduleDialog";
 import { useNavigate } from "react-router-dom";
-import { MainSchedule } from "../../../../models/fleetManager/scheduleList";
+import { MainSchedule } from "../../../../models/scheduleList";
 
 interface IToScheduleProps {
     asset: Asset;

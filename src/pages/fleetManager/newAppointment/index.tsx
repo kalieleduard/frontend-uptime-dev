@@ -5,11 +5,11 @@ import AssetsAndDriversForm, {
   IAssetAndDriverForm,
 } from "./components/assetsAndDriversForm";
 import DealershipForm from "./components/dealershipForm";
-import { Asset, AssetSummary } from "../../../models/fleetManager/asset";
-import { Driver } from "../../../models/fleetManager/driver";
+import { Asset, AssetSummary } from "../../../models/asset";
+import { Driver } from "../../../models/driver";
 import { fetchDrivers } from "../../../api/fleetManager/fetchDrivers";
 import { Loading } from "../../../utils/loading";
-import { Dealership } from "../../../models/fleetManager/dealership";
+import { Dealership } from "../../../models/dealership";
 import DateAndConsultantForm, {
   IDateAndConsultantForm,
 } from "./components/dateAndConsultantForm";

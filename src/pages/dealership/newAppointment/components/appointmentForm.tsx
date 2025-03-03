@@ -14,16 +14,16 @@ import { IAppointmentForm as BaseIAppointmentForm } from "../../../fleetManager/
 
 import {
   AssetSummary,
-  BigTableAsset,
-} from "../../../../models/dealership/asset";
-import { Driver } from "../../../../models/dealership/driver";
+  Asset,
+} from "../../../../models/asset";
+import { Driver } from "../../../../models/driver";
 import {
   Checkup,
   CheckupAdicionalService,
   CheckupService,
-} from "../../../../models/dealership/checkup";
+} from "../../../../models/checkup";
 import { fetchCheckupByMetricAndModel } from "../../../../api/dealership/fetchCheckup";
-import { DealershipConsultant } from "../../../../models/dealership/dealership";
+import { DealershipConsultant } from "../../../../models/dealership";
 import { fetchMaintenance } from "../../../../api/dealership/fetchMaintenance";
 import { fetchConsultants } from "../../../../api/dealership/fetchConsultants";
 import { addHours } from "date-fns";
@@ -37,7 +37,7 @@ import {
 import "../styles.scss";
 
 export interface IAssetAndDriverForm {
-  asset?: BigTableAsset;
+  asset?: Asset;
   scheduleByDriver?: boolean;
   checkup?: Checkup;
   driver?: Driver;
@@ -57,6 +57,8 @@ interface IAppointmentFormProps {
   form: IAppointmentForm | undefined;
   setForm: (form: IAppointmentForm) => void;
   assets: AssetSummary[];
+  appointmentId?: string;
+
 }
 
 export interface CampaignsDetails {
@@ -83,6 +85,7 @@ const AppointmentForm = ({
   form,
   setForm,
   assets,
+  appointmentId,
 }: IAppointmentFormProps) => {
   const [searchParams] = useSearchParams();
 
@@ -193,7 +196,7 @@ const AppointmentForm = ({
     chooseCheckup(asset);
   };
 
-  const chooseCheckup = async (asset: BigTableAsset | undefined) => {
+  const chooseCheckup = async (asset: Asset | undefined) => {
     const checkup = asset
       ? await fetchCheckupByMetricAndModel(
           asset?.odometer ?? "",
@@ -294,6 +297,7 @@ const AppointmentForm = ({
                       noItemMessage="Nenhum veículo encontrado"
                       onChange={(e) => chooseAsset(e?.id ?? "")}
                       inputAddon="rioglyph rioglyph-search"
+                      disabled={!!appointmentId}
                     />
                   </div>
                 </div>
@@ -351,7 +355,7 @@ const AppointmentForm = ({
                         });
                         setLoading(false);
                       }}
-                      disabled={disableAssetModel}
+                      disabled={disableAssetModel || !!appointmentId}
                     />
                   </div>
 
@@ -395,7 +399,7 @@ const AppointmentForm = ({
                         });
                         setLoading(false);
                       }}
-                      disabled={disableAssetGroup}
+                      disabled={disableAssetGroup || !!appointmentId}
                     />
                   </div>
 
@@ -424,7 +428,7 @@ const AppointmentForm = ({
                         type="text"
                         placeholder="Odômetro"
                         value={form?.assetsAndDrivers?.asset?.odometer}
-                        disabled={loading}
+                        disabled={loading || !!appointmentId}
                         onChange={(e) =>
                           setForm({
                             ...form,
@@ -460,7 +464,7 @@ const AppointmentForm = ({
                       className="form-control"
                       type="text"
                       placeholder="Horímetro"
-                      disabled={loading}
+                      disabled={loading || !!appointmentId}
                       value={form?.assetsAndDrivers?.asset?.hourmeter}
                       onChange={(e) =>
                         setForm({
@@ -498,7 +502,7 @@ const AppointmentForm = ({
                         type="text"
                         placeholder="00000000000"
                         maxLength={12}
-                        disabled={loading}
+                        disabled={loading || !!appointmentId}
                         value={form?.assetsAndDrivers?.driver?.license}
                         onChange={(e) =>
                           setForm({
@@ -525,77 +529,78 @@ const AppointmentForm = ({
                   Revisões com base no intervalo de km e/ou tempo do veículo e
                   ações de oficina (se houver)
                 </h6>
-                <div className="info-group">
-                  <p className="text-color-status-resting text-size-14 padding-top-10 padding-bottom-5">
-                    Revisões disponíveis
-                    <span className="asterisk-color">*</span>
-                    <span className="rioglyph rioglyph-question question-icon"></span>
-                  </p>
-                  {/* <Select
-                    placeholder="Escolha a revisão"
-                    options={
-                      form?.assetsAndDrivers?.checkup
-                        ? [
-                            {
-                              id: form?.assetsAndDrivers?.checkup?.id,
-                              label:
-                                form?.assetsAndDrivers?.checkup?.description,
-                            },
-                          ]
-                        : []
-                    }
-                    value={
-                      form?.assetsAndDrivers?.checkup
-                        ? [form?.assetsAndDrivers?.checkup?.id]
-                        : []
-                    }
-                  /> */}
-                  <div className="display-flex gap-10">
-                    {[
-                      { id: "preventive", label: "Preventiva" },
-                      { id: "workshopActions", label: "Campanhas de Campo" },
-                    ].map((option) => {
-                      if (
-                        option.id === "preventive" &&
-                        !form?.assetsAndDrivers?.checkup
-                      )
-                        return null;
-                      if (
-                        option.id === "workshopActions" &&
-                        !form?.assetsAndDrivers?.asset?.campaigns?.list?.length
-                      )
-                        return null;
-                      return (
-                        <div className="avalilable-revisions border rounded">
-                          <Checkbox
-                            onChange={() => {
-                              setForm({
-                                ...form,
-                                schedulingTypes:
-                                  form?.schedulingTypes?.includes(option.id)
-                                    ? form?.schedulingTypes.filter(
-                                        (type) => type !== option.id
-                                      )
-                                    : [
-                                        ...(form?.schedulingTypes ?? []),
-                                        option.id,
-                                      ],
-                              });
-                            }}
-                            checked={form?.schedulingTypes?.includes(option.id)}
-                            custom
-                            className="padding-y-5 padding-x-10"
-                          >
-                            <div className="checkbox-text-wrapper display-flex gap-10">
-                              <div className="checkbox-text" />
-                              <div className="flex-1-1">{option.label}</div>
-                            </div>
-                          </Checkbox>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
+                {!appointmentId ?
+                  <div className="info-group">
+                    <p className="text-color-status-resting text-size-14 padding-top-10 padding-bottom-5">
+                      Revisões disponíveis
+                      <span className="asterisk-color">*</span>
+                      <span className="rioglyph rioglyph-question question-icon"></span>
+                    </p>
+                    {/* <Select
+                      placeholder="Escolha a revisão"
+                      options={
+                        form?.assetsAndDrivers?.checkup
+                          ? [
+                              {
+                                id: form?.assetsAndDrivers?.checkup?.id,
+                                label:
+                                  form?.assetsAndDrivers?.checkup?.description,
+                              },
+                            ]
+                          : []
+                      }
+                      value={
+                        form?.assetsAndDrivers?.checkup
+                          ? [form?.assetsAndDrivers?.checkup?.id]
+                          : []
+                      }
+                    /> */}
+                    <div className="display-flex gap-10">
+                      {[
+                        { id: "preventive", label: "Preventiva" },
+                        { id: "workshopActions", label: "Campanhas de Campo" },
+                      ].map((option) => {
+                        if (
+                          option.id === "preventive" &&
+                          !form?.assetsAndDrivers?.checkup
+                        )
+                          return null;
+                        if (
+                          option.id === "workshopActions" &&
+                          !form?.assetsAndDrivers?.asset?.campaigns?.list?.length
+                        )
+                          return null;
+                        return (
+                          <div className="avalilable-revisions border rounded">
+                            <Checkbox
+                              onChange={() => {
+                                setForm({
+                                  ...form,
+                                  schedulingTypes:
+                                    form?.schedulingTypes?.includes(option.id)
+                                      ? form?.schedulingTypes.filter(
+                                          (type) => type !== option.id
+                                        )
+                                      : [
+                                          ...(form?.schedulingTypes ?? []),
+                                          option.id,
+                                        ],
+                                });
+                              }}
+                              checked={form?.schedulingTypes?.includes(option.id)}
+                              custom
+                              className="padding-y-5 padding-x-10"
+                            >
+                              <div className="checkbox-text-wrapper display-flex gap-10">
+                                <div className="checkbox-text" />
+                                <div className="flex-1-1">{option.label}</div>
+                              </div>
+                            </Checkbox>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div> : null}
 
                 {form?.assetsAndDrivers?.asset &&
                   form?.schedulingTypes?.length && (
@@ -681,6 +686,7 @@ const AppointmentForm = ({
                         className="form-control"
                         placeholder="Detalhe o que está acontecendo com o veículo..."
                         value={form?.assetsAndDrivers?.obs}
+                        disabled={!!appointmentId}
                         onChange={(e) =>
                           setForm({
                             ...form,

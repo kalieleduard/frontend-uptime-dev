@@ -1,5 +1,5 @@
-import { CheckupDto } from "../../dtos/dealership/checkupDto";
-import { Checkup } from "../../models/dealership/checkup";
+import { CheckupDto } from "../../dtos/checkupDto";
+import { Checkup } from "../../models/checkup";
 import ApiService from "../../services/api";
 
 export const fetchCheckup = async (

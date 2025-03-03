@@ -1,4 +1,4 @@
-import { Scheduling } from "../../../../models/controlTower/schedule";
+import { Scheduling } from "../../../../models/schedule";
 
 interface IAppointmentProps {
   appointment: Scheduling;
@@ -138,7 +138,7 @@ const Appointment = ({ appointment, goBack }: IAppointmentProps) => {
             <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
               {appointment.services.map((item, index) => (
                 <div key={index} className="padding-bottom-10">
-                  <p className="text-bold">{item.title}</p>
+                  <p className="text-bold">{item.name}</p>
                   {item.items.map((subItem, subIndex) => (
                     <p key={subIndex} className="padding-left-20">
                       {subItem}

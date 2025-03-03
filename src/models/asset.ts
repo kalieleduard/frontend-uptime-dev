@@ -27,6 +27,7 @@ export interface Asset {
   status?: string;
   geoLocation?: AssetGeoLocation;
   campaigns?: VehicleCampaigns;
+  tags?: string[];
 }
 
 export interface VehicleCampaigns {

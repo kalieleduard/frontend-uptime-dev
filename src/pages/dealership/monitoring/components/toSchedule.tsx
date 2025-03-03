@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { BigTableAsset } from "../../../../models/dealership/asset"
+import { Asset } from "../../../../models/asset"
 
 import ToScheduleDialog from "../dialogs/toScheduleDialog";
-import { MainSchedule } from "../../../../models/dealership/scheduleList";
+import { MainSchedule } from "../../../../models/scheduleList";
 
 interface IToScheduleProps {
-    asset: BigTableAsset;
+    asset: Asset;
     schedulings: MainSchedule[];
 }
 const ToSchedule = ({asset, schedulings}: IToScheduleProps) => {

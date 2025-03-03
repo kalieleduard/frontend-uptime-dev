@@ -4,12 +4,14 @@ import { useNavigate } from "react-router-dom";
 import { fetchDeletedSchedule } from "../../../../api/dealership/fetchScheduleList";
 
 interface IDeleteDialogProps {
+    asset: string | null;
     schedulingId: string | null;
     handleClose: () => void;
     fetchAppointmens: () => void;
 }
 
 const DeleteDialog = ({
+    asset,
     schedulingId,
     handleClose,
     fetchAppointmens,
@@ -77,7 +79,7 @@ const DeleteDialog = ({
                                 <button
                                     type="button"
                                     className="btn btn-primary"
-                                    onClick={() => navigate(`/dealership/new-appointment?scheduling-id=${schedulingId}`)}
+                                    onClick={() => navigate(`/dealership/new-appointment?scheduling-id=${schedulingId}&asset=${asset}`)}
                                 >
                                     Reagendar
                                 </button>

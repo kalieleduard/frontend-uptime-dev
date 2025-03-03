@@ -11,8 +11,8 @@ import VehicleAlerts from "../../../../components/vehicleAlerts";
 import PeriodicReviews from "../../../../components/periodicReviews";
 import Inspections from "../../../../components/inspections";
 
-import { Asset } from "../../../../models/controlTower/asset";
-import { MainSchedule } from "../../../../models/controlTower/scheduleList";
+import { Asset } from "../../../../models/asset";
+import { MainSchedule } from "../../../../models/scheduleList";
 
 import ToSchedule from "./toSchedule";
 import NextScheduling from "./nextScheduling";

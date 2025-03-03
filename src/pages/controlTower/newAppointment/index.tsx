@@ -3,8 +3,8 @@ import { useSearchParams } from "react-router-dom";
 import Page from "../Page";
 
 import { Loading } from "../../../utils/loading";
-import { Asset, AssetSummary } from "../../../models/controlTower/asset";
-import { Dealership } from "../../../models/controlTower/dealership";
+import { Asset, AssetSummary } from "../../../models/asset";
+import { Dealership } from "../../../models/dealership";
 
 import { fetchScheduling } from "../../../api/controlTower/fetchScheduling";
 

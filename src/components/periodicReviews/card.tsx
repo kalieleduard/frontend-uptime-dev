@@ -2,7 +2,7 @@ import SimpleTooltip from "@rio-cloud/rio-uikit/SimpleTooltip";
 import {
   CheckupService,
   ScheduleCheckup,
-} from "../../models/fleetManager/checkup";
+} from "../../models/checkup";
 import { isOverdueCheckup } from "../../services/fleetManager/periodicReviewsService";
 
 interface ICardProps {

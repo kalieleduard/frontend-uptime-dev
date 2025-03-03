@@ -8,7 +8,7 @@ import {
   removeTicketImage,
   uploadTicketImage,
 } from "../../../../../api/ticket";
-import { Scheduling } from "../../../../../models/dealership/schedule";
+import { Scheduling } from "../../../../../models/schedule";
 import { DatePicker } from "@rio-cloud/rio-uikit";
 import type { Moment } from "moment";
 import ErrorDialog from "../../../../../components/ErrorDialog";

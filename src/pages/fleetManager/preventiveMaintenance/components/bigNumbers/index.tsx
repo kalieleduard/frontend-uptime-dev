@@ -5,7 +5,7 @@ import MaintenanceBigNumbers from "./maintenanceBigNumbers";
 import RioPlanBigNumbers from "./rioPlanBigNumbers";
 import VolksTotalPlanBigNumbers from "./volksTotalPlanBigNumbers";
 import { fetchAssets } from "../../../../../api/fleetManager/fetchAssets";
-import { AssetSummary } from "../../../../../models/fleetManager/asset";
+import { AssetSummary } from "../../../../../models/asset";
 
 import "./styles.scss";
 

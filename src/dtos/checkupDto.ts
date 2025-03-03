@@ -1,4 +1,4 @@
-import { Checkup } from "../../models/fleetManager/checkup";
+import { Checkup } from "../models/checkup";
 
 export const CheckupDto = (data: any): Checkup => {
     return {

@@ -1,7 +1,7 @@
 import "./styles.scss";
 
 import { useState } from "react";
-import { Asset } from "../../models/fleetManager/asset";
+import { Asset } from "../../models/asset";
 import Checkups from "./checkups";
 import OilChange from "./oilChange";
 

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { OverlayTrigger, Popover } from "@rio-cloud/rio-uikit";
-import { Scheduling } from "../../../../models/dealership/schedule";
+import { Scheduling } from "../../../../models/schedule";
 import { useNavigate } from "react-router-dom";
 import DeleteDialog from "./deleteDialog";
 
@@ -75,7 +75,7 @@ const AppointmentCard = ({
                     className="popover-item flex items-center cursor-pointer"
                     onClick={() =>
                       navigate(
-                        `/dealership/new-appointment?scheduling-id=${appointment.id}`
+                        `/dealership/new-appointment?scheduling-id=${appointment.id}&asset=${appointment.asset.id}`
                       )
                     }
                   >
@@ -185,6 +185,7 @@ const AppointmentCard = ({
       </div>
 
       <DeleteDialog
+        asset={appointment.asset.id}
         schedulingId={selectedScheduleId}
         handleClose={() => setSelectedScheduleId(null)}
         fetchAppointmens={fetchAppointmens}

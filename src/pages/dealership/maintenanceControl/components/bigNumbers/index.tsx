@@ -3,7 +3,7 @@ import StatsWidgets from "@rio-cloud/rio-uikit/StatsWidgets";
 import OccupancyRate from "./OccupancyRate";
 import SchedulingCounts from "./SchedulingCounts";
 import { getDailyOccupancyRate, getDailySchedulingCounts, getMaintenanceWeekSchedule, getMonthlyOccupancyRate, getMonthlySchedulingCounts, getWeeklyOccupancyRate, getWeeklySchedulingCounts } from "../../../../../services/dealership/consultantScheduleService";
-import { Scheduling } from "../../../../../models/dealership/schedule";
+import { Scheduling } from "../../../../../models/schedule";
 
 interface IBigNumbersProps {
     consultantMonthSchedule: Scheduling[];

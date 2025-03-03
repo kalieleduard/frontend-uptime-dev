@@ -1,7 +1,7 @@
 import Button from "@rio-cloud/rio-uikit/Button";
 import Dialog from "@rio-cloud/rio-uikit/Dialog";
-import { Asset } from "../../../../models/fleetManager/asset";
-import { Checkup, Scheduling } from "../../../../models/fleetManager/checkup";
+import { Asset } from "../../../../models/asset";
+import { Checkup, Scheduling } from "../../../../models/checkup";
 
 interface ICheckupDetailDialogProps {
     scheduling: Scheduling

@@ -1,11 +1,11 @@
 import { NavLink } from "react-router-dom";
 
-import { BigTableAsset } from "../../../../models/dealership/asset";
+import { Asset } from "../../../../models/asset";
 
 import "../styles.scss";
 
 interface IScheduleModalProps {
-  asset: BigTableAsset | null;
+  asset: Asset | null;
   isOpen: boolean;
   onClose: () => void;
 }

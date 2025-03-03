@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { OverlayTrigger, Popover } from "@rio-cloud/rio-uikit";
-import { Scheduling } from "../../../../models/controlTower/schedule";
+import { Scheduling } from "../../../../models/schedule";
 import { useNavigate } from "react-router-dom";
 import DeleteDialog from "./deleteDialog";
 

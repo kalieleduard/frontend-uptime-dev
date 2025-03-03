@@ -3,7 +3,7 @@ import Week from "./Week";
 import Title from "./Title";
 import CreateSchedulingDialog from "./dialogs/CreateSchedulingDialog";
 import SchedulingDetailDialog from "./dialogs/SchedulingDetailDialog";
-import { Scheduling } from "../../../../../models/dealership/schedule";
+import { Scheduling } from "../../../../../models/schedule";
 import Day from "./Day";
 import Month from "./Month";
 

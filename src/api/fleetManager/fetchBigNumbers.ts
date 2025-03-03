@@ -1,4 +1,4 @@
-import { AssetSummary } from "../../models/fleetManager/asset";
+import { AssetSummary } from "../../models/asset";
 import ApiService from "../../services/api";
 import { getAssetIdsByChassisList } from "../../utils/assetUtils";
 

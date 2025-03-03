@@ -1,6 +1,6 @@
 import axios from "axios";
-import { AssetGeoLocation } from "../../models/fleetManager/asset";
-import { DealershipAddress } from "../../models/fleetManager/dealership";
+import { AssetGeoLocation } from "../../models/asset";
+import { DealershipAddress } from "../../models/dealership";
 
 export const getGeoLocationByAddress = async (
   address: string

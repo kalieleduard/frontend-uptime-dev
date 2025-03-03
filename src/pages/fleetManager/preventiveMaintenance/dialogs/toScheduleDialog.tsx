@@ -1,6 +1,6 @@
 import { NavLink } from "react-router-dom";
 import "../styles.scss";
-import { Asset } from "../../../../models/fleetManager/asset";
+import { Asset } from "../../../../models/asset";
 
 interface IScheduleModalProps {
   asset: Asset | null;

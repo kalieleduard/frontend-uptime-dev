@@ -1,4 +1,4 @@
-import { Scheduling } from "../../models/dealership/schedule";
+import { Scheduling } from "../../models/schedule";
 
 interface ICard {
     setShowDialog: (showDialog: boolean) => void;

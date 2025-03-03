@@ -3,7 +3,7 @@ import SimpleDialog from "@rio-cloud/rio-uikit/SimpleDialog";
 import Checkbox from "@rio-cloud/rio-uikit/Checkbox";
 
 import "../styles.scss";
-import { Scheduling } from "../../../models/dealership/schedule";
+import { Scheduling } from "../../../models/schedule";
 
 interface ISchedulingDetailDialogProps {
   show: boolean;
@@ -147,7 +147,7 @@ const SchedulingDetailDialog = ({
           <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
             {scheduling?.services.map((item, index) => (
               <div key={index} className="padding-bottom-10">
-                <p className="text-bold">{item.title}</p>
+                <p className="text-bold">{item.name}</p>
                 {item.items.map((subItem, subIndex) => (
                   <p key={subIndex} className="padding-left-20">
                     {subItem}

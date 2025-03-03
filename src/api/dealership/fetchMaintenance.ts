@@ -1,6 +1,6 @@
-import { BigTableAssetDto } from "../../dtos/dealership/assetDto";
-import { Asset } from "../../models/dealership/asset";
-import { BigNumber } from "../../models/dealership/bigNumbers";
+import { AssetDto } from "../../dtos/assetDto";
+import { Asset } from "../../models/asset";
+import { BigNumber } from "../../models/bigNumbers";
 import ApiV2Service from "../../services/apiV2";
 
 export const fetchMaintenance = async ({
@@ -29,7 +29,7 @@ export const fetchMaintenance = async ({
         
         const response = await apiService.get<any>(`/maintenance?${query.join('&')}`);
         if (response.status === 200) {
-            const assets = response.data.list.map(BigTableAssetDto);
+            const assets = response.data.list.map(AssetDto);
             return [
                 assets,
                 // BigNumberDto(response.data.bigNumbers, assets)

@@ -3,9 +3,9 @@ import { useNavigate } from "react-router-dom";
 
 import CheckupInfo from "./checkupInfo";
 
-import { Asset } from "../../../../models/fleetManager/asset";
-import { MainSchedule } from "../../../../models/fleetManager/scheduleList";
-import { Scheduling } from "../../../../models/fleetManager/checkup";
+import { Asset } from "../../../../models/asset";
+import { MainSchedule } from "../../../../models/scheduleList";
+import { Scheduling } from "../../../../models/checkup";
 import { fetchScheduling } from "../../../../api/fleetManager/fetchScheduling";
 import { fetchTicketBySchedulingId } from "../../../../api/ticket";
 

@@ -9,8 +9,8 @@ import SingleMapMarker from '@rio-cloud/rio-uikit/SingleMapMarker';
 import { cities, getDistanceBetweenTwoLocations, states } from '../../../../utils/locationUtils';
 import { fetchDealershipsByGeolocation, fetchDealershipsByStateAndCity, fetchFavoritesDealerships } from '../../../../api/fleetManager/fetchDealerships';
 import { favoriteDealership, removeFavoriteDealership } from '../../../../api/fleetManager/favoriteDealership';
-import { Dealership } from '../../../../models/fleetManager/dealership';
-import { Asset } from '../../../../models/fleetManager/asset';
+import { Dealership } from '../../../../models/dealership';
+import { Asset } from '../../../../models/asset';
 import { getAddressByGeoLocation, getGeoLocationByAddress } from '../../../../services/fleetManager/assetService';
 
 import '../styles.scss';
