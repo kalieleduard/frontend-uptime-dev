@@ -4,7 +4,7 @@ import {
   getStringWeekDaysStartingFromDate,
 } from "../../../../../utils/dateUtils";
 import SchedulingCard from "./SchedulingCard";
-import { getMaintenanceWeekSchedule } from "../../../../../services/dealership/consultantScheduleService";
+import { getMaintenanceWeekSchedule } from "../../../../../services/consultantScheduleService";
 import {
   Scheduling,
   WeekSchedule,

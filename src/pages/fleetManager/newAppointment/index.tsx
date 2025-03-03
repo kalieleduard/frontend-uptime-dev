@@ -17,7 +17,7 @@ import AppointmentSummary from "./components/appointmentSummary";
 
 import { fetchScheduling } from "../../../api/fleetManager/fetchScheduling";
 import { fetchAssets } from "../../../api/fleetManager/fetchAssets";
-import { createAppointmentFormFromScheduling } from "../../../services/fleetManager/schedulingService";
+import { createAppointmentFormFromScheduling } from "../../../services/schedulingService";
 
 import "./styles.scss";
 

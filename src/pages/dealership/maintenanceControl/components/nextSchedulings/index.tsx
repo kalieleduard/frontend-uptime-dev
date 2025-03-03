@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import DaySchedulings from "./DaySchedulings";
-import { getMaintenanceDaySchedule } from "../../../../../services/dealership/consultantScheduleService";
+import { getMaintenanceDaySchedule } from "../../../../../services/consultantScheduleService";
 import { Scheduling } from "../../../../../models/schedule";
 
 interface INextSchedulingsProps {

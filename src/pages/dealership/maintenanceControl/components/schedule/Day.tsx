@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import SchedulingCard from "./SchedulingCard";
-import { getMaintenanceWeekSchedule } from "../../../../../services/dealership/consultantScheduleService";
+import { getMaintenanceWeekSchedule } from "../../../../../services/consultantScheduleService";
 import {
   Scheduling,
   WeekSchedule,

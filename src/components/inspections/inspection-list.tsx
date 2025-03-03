@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { IInspection } from "../../services/fleetManager/inspectionsService";
+import { IInspection } from "../../services/inspectionsService";
 
 interface IInspectionListProps {
   inspections: IInspection[];

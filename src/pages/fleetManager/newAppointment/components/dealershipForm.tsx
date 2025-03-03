@@ -11,7 +11,7 @@ import { fetchDealershipsByGeolocation, fetchDealershipsByStateAndCity, fetchFav
 import { favoriteDealership, removeFavoriteDealership } from '../../../../api/fleetManager/favoriteDealership';
 import { Dealership } from '../../../../models/dealership';
 import { Asset } from '../../../../models/asset';
-import { getAddressByGeoLocation, getGeoLocationByAddress } from '../../../../services/fleetManager/assetService';
+import { getAddressByGeoLocation, getGeoLocationByAddress } from '../../../../services/assetService';
 
 import '../styles.scss';
 

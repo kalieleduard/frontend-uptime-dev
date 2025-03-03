@@ -1,6 +1,6 @@
 import React from "react";
 import "./styles.scss";
-import { IInspection } from "../../services/fleetManager/inspectionsService";
+import { IInspection } from "../../services/inspectionsService";
 
 interface IScheduleModalProps {
   isOpen: boolean;

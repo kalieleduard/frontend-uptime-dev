@@ -11,7 +11,7 @@ import { fetchAssets } from "../../../api/fleetManager/fetchAssets";
 import { fetchScheduleList } from "../../../api/dealership/fetchScheduleList";
 import { useSearchParams } from "react-router-dom";
 import { fetchScheduling } from "../../../api/dealership/fetchScheduling";
-import { createAppointmentFormFromScheduling } from "../../../services/dealership/schedulingService";
+import { createAppointmentFormFromScheduling } from "../../../services/schedulingService";
 
 export interface IAppointmentForm {
   assetsAndDrivers?: IAssetAndDriverForm;
@@ -57,7 +57,7 @@ const NewAppointment = () => {
 
 			const dealership = dealershipMockData.find(d => d.consultants.includes(userProfile?.sub?.split(':')[1] || ''));
 			setAppointment({
-				...(appointmentToUpdate ? createAppointmentFormFromScheduling(appointmentToUpdate) : appointment),
+				...(appointmentToUpdate ? createAppointmentFormFromScheduling(appointmentToUpdate, []) : appointment),
 				dealership: {
 					id: dealership?.id || '',
 					name: dealership?.name || '',

@@ -11,7 +11,7 @@ import { fetchDealershipsByGeolocation, fetchDealershipsByStateAndCity, fetchFav
 import { favoriteDealership, removeFavoriteDealership } from '../../../../api/controlTower/favoriteDealership';
 import { Dealership } from '../../../../models/dealership';
 import { Asset } from '../../../../models/asset';
-import { getAddressByGeoLocation, getGeoLocationByAddress } from '../../../../services/controlTower/assetService';
+import { getAddressByGeoLocation, getGeoLocationByAddress } from '../../../../services/assetService';
 
 import '../styles.scss';
 

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import StatsWidgets from "@rio-cloud/rio-uikit/StatsWidgets";
 import OccupancyRate from "./OccupancyRate";
 import SchedulingCounts from "./SchedulingCounts";
-import { getDailyOccupancyRate, getDailySchedulingCounts, getMaintenanceWeekSchedule, getMonthlyOccupancyRate, getMonthlySchedulingCounts, getWeeklyOccupancyRate, getWeeklySchedulingCounts } from "../../../../../services/dealership/consultantScheduleService";
+import { getDailyOccupancyRate, getDailySchedulingCounts, getMaintenanceWeekSchedule, getMonthlyOccupancyRate, getMonthlySchedulingCounts, getWeeklyOccupancyRate, getWeeklySchedulingCounts } from "../../../../../services/consultantScheduleService";
 import { Scheduling } from "../../../../../models/schedule";
 
 interface IBigNumbersProps {

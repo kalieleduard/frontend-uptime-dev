@@ -1,4 +1,4 @@
-import { Asset } from "../../models/asset";
+import { Asset } from "../models/asset";
 
 export interface IAssetFilter {
     maintenanceFilters?: IMaintenanceFilter, 

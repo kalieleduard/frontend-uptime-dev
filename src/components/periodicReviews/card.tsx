@@ -3,7 +3,7 @@ import {
   CheckupService,
   ScheduleCheckup,
 } from "../../models/checkup";
-import { isOverdueCheckup } from "../../services/fleetManager/periodicReviewsService";
+import { isOverdueCheckup } from "../../services/periodicReviewsService";
 
 interface ICardProps {
   scheduleCheckup: ScheduleCheckup;

@@ -16,7 +16,7 @@ import AppointmentSummary from "./components/appointmentSummary";
 import { fetchAssets } from "../../../api/fleetManager/fetchAssets";
 import { fetchScheduleList } from "../../../api/controlTower/fetchScheduleList";
 
-import { createAppointmentFormFromScheduling } from "../../../services/controlTower/schedulingService";
+import { createAppointmentFormFromScheduling } from "../../../services/schedulingService";
 
 import "./styles.scss";
 
@@ -55,7 +55,7 @@ export const NewAppointments = () => {
       if (schedulingId) {
         const appointment = await fetchScheduling(schedulingId);
         if(appointment) {
-          setAppointmentForm(createAppointmentFormFromScheduling(appointment));
+          setAppointmentForm(createAppointmentFormFromScheduling(appointment, []));
           setStep(3);
           setAppointmentId(schedulingId);
         }

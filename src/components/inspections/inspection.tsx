@@ -1,4 +1,4 @@
-import { IInspection } from "../../services/fleetManager/inspectionsService";
+import { IInspection } from "../../services/inspectionsService";
 import { useNavigate } from "react-router-dom";
 
 interface IInspectionProps {
