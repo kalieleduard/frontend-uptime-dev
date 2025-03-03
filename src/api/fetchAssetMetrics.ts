@@ -1,4 +1,4 @@
-import ApiService from "../../services/api";
+import ApiService from "../services/api";
 
 export const fetchAssetOdometer = async (assetId: String): Promise<string> => {
     const apiService = new ApiService();

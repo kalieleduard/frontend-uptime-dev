@@ -17,8 +17,8 @@ import {
   CheckupService,
 } from "../../../../models/checkup";
 
-import { fetchCheckupByMetricAndModel } from "../../../../api/controlTower/fetchCheckup";
-import { fetchMaintenance } from "../../../../api/controlTower/fetchMaintenance";
+import { fetchCheckupByMetricAndModel } from "../../../../api/fetchCheckup";
+import { fetchMaintenance } from "../../../../api/fetchMaintenance";
 
 import { formatPhoneNumber } from "../../../../utils/phoneUtils";
 import {

@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import "./styles.scss";
 import AppLayout from "../../../../layout/AppLayout";
-import { fetchScheduleList } from "../../../../api/dealership/fetchScheduleList";
+import { fetchScheduleList } from "../../../../api/fetchScheduleList";
 import { MainSchedule } from "../../../../models/scheduleList";
 import { useNavigate } from "react-router-dom";
 import { Loading } from "../../../../utils/loading";
 import Appointment from "./appointment";
 import { SchedulingDto } from "../../../../dtos/schedulingDto";
-import { fetchTickets } from "../../../../api/fetchMaintenance";
+import { fetchTickets } from "../../../../api/fetchTickets";
 import { MaintenanceMonitoringStepsEnum } from "../../../../enums/maintenanceMonitoring";
 
 export const MonitoringList = () => {

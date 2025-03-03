@@ -2,8 +2,8 @@ import { useState, useEffect } from "react";
 import isEmpty from "lodash/fp/isEmpty";
 import TreeCategory from "@rio-cloud/rio-uikit/TreeCategory";
 import { AssetGroup, AssetSummary } from "../../models/asset";
-import { fetchAssets } from "../../api/fleetManager/fetchAssets";
-import { fetchAssetGroups } from "../../api/fleetManager/fetchAssetGroups";
+import { fetchAssets } from "../../api/fetchAssets";
+import { fetchAssetGroups } from "../../api/fetchAssetGroups";
 import AtosSidebar, { Asset } from "./AtosSidebar";
 
 import "./styles.scss";

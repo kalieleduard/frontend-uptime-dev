@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import AppLayout from "../../../../layout/AppLayout";
 import Submenu from "./components/submenu";
 import { Divider } from "@rio-cloud/rio-uikit";
-import { fetchScheduling } from "../../../../api/fleetManager/fetchScheduling";
+import { fetchScheduling } from "../../../../api/fetchScheduling";
 import { useSearchParams } from "react-router-dom";
 import { Scheduling } from "../../../../models/checkup";
 import { Loading } from "../../../../utils/loading";

@@ -1,6 +1,6 @@
-import { CheckupDto } from "../../dtos/checkupDto";
-import { Checkup } from "../../models/checkup";
-import ApiService from "../../services/api";
+import { CheckupDto } from "../dtos/checkupDto";
+import { Checkup } from "../models/checkup";
+import ApiService from "../services/api";
 
 export const fetchCheckup = async (checkupId: string): Promise<Checkup | undefined> => {
     const apiService = new ApiService();

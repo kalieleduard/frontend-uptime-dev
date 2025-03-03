@@ -7,7 +7,7 @@ import AssetsAndDriversForm, {
 import DealershipForm from "./components/dealershipForm";
 import { Asset, AssetSummary } from "../../../models/asset";
 import { Driver } from "../../../models/driver";
-import { fetchDrivers } from "../../../api/fleetManager/fetchDrivers";
+import { fetchDrivers } from "../../../api/fetchDrivers";
 import { Loading } from "../../../utils/loading";
 import { Dealership } from "../../../models/dealership";
 import DateAndConsultantForm, {
@@ -15,8 +15,8 @@ import DateAndConsultantForm, {
 } from "./components/dateAndConsultantForm";
 import AppointmentSummary from "./components/appointmentSummary";
 
-import { fetchScheduling } from "../../../api/fleetManager/fetchScheduling";
-import { fetchAssets } from "../../../api/fleetManager/fetchAssets";
+import { fetchScheduling } from "../../../api/fetchScheduling";
+import { fetchAssets } from "../../../api/fetchAssets";
 import { createAppointmentFormFromScheduling } from "../../../services/schedulingService";
 
 import "./styles.scss";

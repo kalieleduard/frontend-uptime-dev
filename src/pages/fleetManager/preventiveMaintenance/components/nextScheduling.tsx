@@ -6,7 +6,7 @@ import CheckupInfo from "./checkupInfo";
 import { Asset } from "../../../../models/asset";
 import { MainSchedule } from "../../../../models/scheduleList";
 import { Scheduling } from "../../../../models/checkup";
-import { fetchScheduling } from "../../../../api/fleetManager/fetchScheduling";
+import { fetchScheduling } from "../../../../api/fetchScheduling";
 import { fetchTicketBySchedulingId } from "../../../../api/ticket";
 
 interface IToScheduleProps {

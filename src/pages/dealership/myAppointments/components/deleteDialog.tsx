@@ -1,7 +1,7 @@
 import { Dialog } from "@rio-cloud/rio-uikit";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { fetchDeletedSchedule } from "../../../../api/dealership/fetchScheduleList";
+import { fetchDeletedSchedule } from "../../../../api/fetchScheduleList";
 
 interface IDeleteDialogProps {
     asset: string | null;

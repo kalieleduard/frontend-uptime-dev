@@ -5,8 +5,8 @@ import {
   fetchAvailableToSchedule,
   fetchInProgress,
   fetchPastDueMaintenance,
-} from "../../../../api/dealership/fetchBigNumbers";
-import { fetchAssets } from "../../../../api/fleetManager/fetchAssets";
+} from "../../../../api/fetchBigNumbers";
+import { fetchAssets } from "../../../../api/fetchAssets";
 import { AssetSummary } from "../../../../models/asset";
 
 export interface IBigNumberProps {

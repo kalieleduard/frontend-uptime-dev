@@ -1,4 +1,4 @@
-import ApiService from "../../services/api";
+import ApiService from "../services/api";
 
 export const favoriteDealership = async (favoriteId: string): Promise<void> => {
     const apiService = new ApiService();

@@ -1,6 +1,6 @@
-import { dealershipConsultantDto } from "../../dtos/dealershipDto";
-import { DealershipConsultant } from "../../models/dealership";
-import ApiService from "../../services/api";
+import { dealershipConsultantDto } from "../dtos/dealershipDto";
+import { DealershipConsultant } from "../models/dealership";
+import ApiService from "../services/api";
 
 export const fetchConsultants = async (date: Date, dealershipId: string): Promise<DealershipConsultant[]> => {
     const apiService = new ApiService();

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import StatsWidget from "@rio-cloud/rio-uikit/StatsWidget";
 import StatsWidgetNumber from "@rio-cloud/rio-uikit/StatsWidgetNumber";
 import StatsWidgetSpacer from "@rio-cloud/rio-uikit/StatsWidgetSpacer";
-import { fetchAssetsByRioPlans, fetchRioAssets } from "../../../../../api/fleetManager/fetchBigNumbers";
+import { fetchAssetsByRioPlans, fetchRioAssets } from "../../../../../api/fetchBigNumbers";
 import { AssetSummary } from "../../../../../models/asset";
 
 const RioPlanBigNumbers = (

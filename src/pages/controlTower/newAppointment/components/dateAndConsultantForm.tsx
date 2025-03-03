@@ -11,7 +11,7 @@ import {
   Dealership,
   DealershipConsultant,
 } from "../../../../models/dealership";
-import { fetchConsultants } from "../../../../api/controlTower/fetchConsultants";
+import { fetchConsultants } from "../../../../api/fetchConsultants";
 import { OverlayTrigger, Tooltip } from "@rio-cloud/rio-uikit";
 
 export interface IDateAndConsultantForm {

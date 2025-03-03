@@ -1,6 +1,6 @@
-import { AssetSummary } from "../../models/asset";
-import ApiService from "../../services/api";
-import { getAssetIdsByChassisList } from "../../utils/assetUtils";
+import { AssetSummary } from "../models/asset";
+import ApiService from "../services/api";
+import { getAssetIdsByChassisList } from "../utils/assetUtils";
 
 let attentionScorescancelAbortController: AbortController | undefined;
 export const fetchAttentionScores = async (assetIds: string[]): Promise<[number, string[]][]> => {
@@ -139,6 +139,128 @@ export const fetchAvailableToSchedule = async (assetIds: string[], assets: Asset
     } catch (error: any) {
         if(error.code === "ERR_CANCELED") throw new Error("ERR_CANCELED");
         availableToScheduleAbortController = undefined;
+        console.error(error);
+        return [0, []];
+    }
+}
+
+export const fetchDelayedMaintenance = async (assetIds: string[], assets: AssetSummary[]): Promise<[number, string[]]> => {
+    const apiService = new ApiService();
+    
+    try {
+        let total = 0;
+        let delayedMaintenanceAssetIds: string[] = [];
+
+        const chunkSize = 5000;
+        for (let i = 0; i < assetIds.length; i += chunkSize) {
+            const chunkAssetIds = assetIds.slice(i, i + chunkSize);
+            const chunkChassisList = assets.filter(el => el && chunkAssetIds.includes(el.id)).map(el => el.chassis);
+            const response = await apiService.post<any>(`/big-numbers/vehicle/delayed-maintenance`, { chassisList: chunkChassisList.filter(el => el) });
+            if (response.status === 200) {
+                total += response.data.total ?? 0;
+                delayedMaintenanceAssetIds = [...delayedMaintenanceAssetIds, ...getAssetIdsByChassisList(assets, response.data.chassisList)];
+            }
+        }
+
+        return [total, delayedMaintenanceAssetIds];
+    } catch (error) {
+        console.error(error);
+        return [0, []];
+    }
+}
+
+export const fetchScheduled = async (assetIds: string[], assets: AssetSummary[]): Promise<[number, string[]]> => {
+    const apiService = new ApiService();
+    
+    try {
+        let total = 0;
+        let scheduledAssetIds: string[] = [];
+
+        const chunkSize = 5000;
+        for (let i = 0; i < assetIds.length; i += chunkSize) {
+            const chunkAssetIds = assetIds.slice(i, i + chunkSize);
+            const chunkChassisList = assets.filter(el => el && chunkAssetIds.includes(el.id)).map(el => el.chassis);
+            const response = await apiService.post<any>(`/big-numbers/vehicle/scheduled`, { assetIds: chunkAssetIds.filter(el => el), chassisList: chunkChassisList.filter(el => el) });
+            if (response.status === 200) {
+                total += response.data.total ?? 0;
+                scheduledAssetIds = [...scheduledAssetIds, ...getAssetIdsByChassisList(assets, response.data.chassisList)];
+            }
+        }
+
+        return [total, scheduledAssetIds];
+    } catch (error) {
+        console.error(error);
+        return [0, []];
+    }
+}
+
+export const fetchRioAssets = async (assetIds: string[]): Promise<[number, string[]]> => {
+    const apiService = new ApiService();
+    
+    try {
+        let total = 0;
+        let rioAssetIds: string[] = [];
+
+        const chunkSize = 5000;
+        for (let i = 0; i < assetIds.length; i += chunkSize) {
+            const chunk = assetIds.slice(i, i + chunkSize);
+            const response = await apiService.post<any>(`/big-numbers/vehicle/rio`, { assetIds: chunk });
+            if (response.status === 200) {
+                total += response.data.total ?? 0;
+                rioAssetIds = [...rioAssetIds, ...(response.data?.chassisList ?? [])];
+            }
+        }
+
+        return [total, rioAssetIds];
+    } catch (error) {
+        console.error(error);
+        return [0, []];
+    }
+}
+
+export const fetchAssetsByRioPlans = async (assetIds: string[]): Promise<{ [key: string]: string[] }> => {
+    const apiService = new ApiService();
+    
+    try {
+        let assetIdsByPlans: { [key: string]: string[] } = {};
+
+        const chunkSize = 5000;
+        for (let i = 0; i < assetIds.length; i += chunkSize) {
+            const chunk = assetIds.slice(i, i + chunkSize);
+            const response = await apiService.post<any>(`/big-numbers/rio`, { assetIds: chunk });
+            if (response.status === 200) {
+                response.data.plans.forEach((plan: any) => {
+                    assetIdsByPlans[plan.name] = Array.from(new Set([...(assetIdsByPlans[plan.name] ?? []), ...plan.assetIds]));
+                });
+            }
+        }
+
+        return assetIdsByPlans;
+    } catch (error) {
+        console.error(error);
+        return {};
+    }
+}
+
+export const fetchVolksTotalAssets = async (assetIds: string[]): Promise<[number, string[]]> => {
+    const apiService = new ApiService();
+    
+    try {
+        let total = 0;
+        let volksTotalAssetIds: string[] = [];
+
+        const chunkSize = 5000;
+        for (let i = 0; i < assetIds.length; i += chunkSize) {
+            const chunk = assetIds.slice(i, i + chunkSize);
+            const response = await apiService.post<any>(`/big-numbers/vehicle/volks-total`, { assetIds: chunk });
+            if (response.status === 200) {
+                total += response.data.total ?? 0;
+                volksTotalAssetIds = [...volksTotalAssetIds, ...(response.data?.chassisList ?? [])];
+            }
+        }
+
+        return [total, volksTotalAssetIds];
+    } catch (error) {
         console.error(error);
         return [0, []];
     }

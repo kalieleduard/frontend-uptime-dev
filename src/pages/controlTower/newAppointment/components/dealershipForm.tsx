@@ -7,8 +7,8 @@ import { Select } from '@rio-cloud/rio-uikit';
 import SingleMapMarker from '@rio-cloud/rio-uikit/SingleMapMarker';
 
 import { cities, getDistanceBetweenTwoLocations, states } from '../../../../utils/locationUtils';
-import { fetchDealershipsByGeolocation, fetchDealershipsByStateAndCity, fetchFavoritesDealerships } from '../../../../api/controlTower/fetchDealerships';
-import { favoriteDealership, removeFavoriteDealership } from '../../../../api/controlTower/favoriteDealership';
+import { fetchDealershipsByGeolocation, fetchDealershipsByStateAndCity, fetchFavoritesDealerships } from '../../../../api/fetchDealerships';
+import { favoriteDealership, removeFavoriteDealership } from '../../../../api/favoriteDealership';
 import { Dealership } from '../../../../models/dealership';
 import { Asset } from '../../../../models/asset';
 import { getAddressByGeoLocation, getGeoLocationByAddress } from '../../../../services/assetService';

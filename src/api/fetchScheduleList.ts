@@ -1,7 +1,7 @@
-import { SchedulingDto } from "../../dtos/schedulingDto";
-import { Scheduling } from "../../models/schedule";
-import { MainSchedule } from "../../models/scheduleList";
-import ApiService from "../../services/api";
+import { SchedulingDto } from "../dtos/schedulingDto";
+import { Scheduling } from "../models/schedule";
+import { MainSchedule } from "../models/scheduleList";
+import ApiService from "../services/api";
 
 export const fetchScheduleList = async (): Promise<MainSchedule[]> => {
   const apiService = new ApiService();
@@ -73,6 +73,24 @@ export const fetchSchedulingByChassisList = async (chassisList: string[]): Promi
     );
     if (response.status === 200) {
       return response.data.map(SchedulingDto);
+    } else {
+      console.warn("Unexpected status code:", response.status);
+      return [];
+    }
+  } catch (error) {
+    console.error("Error fetching schedule list:", error);
+    return [];
+  }
+};
+
+export const fetchAllScheduleList = async (): Promise<MainSchedule[]> => {
+  const apiService = new ApiService();
+  try {
+    const response = await apiService.get<MainSchedule[]>(
+      `/schedules/checkups/schedules-by-consultant?limit=50`
+    );
+    if (response.status === 200) {
+      return response.data;
     } else {
       console.warn("Unexpected status code:", response.status);
       return [];

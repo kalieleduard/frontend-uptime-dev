@@ -22,10 +22,10 @@ import {
   CheckupAdicionalService,
   CheckupService,
 } from "../../../../models/checkup";
-import { fetchCheckupByMetricAndModel } from "../../../../api/dealership/fetchCheckup";
+import { fetchCheckupByMetricAndModel } from "../../../../api/fetchCheckup";
 import { DealershipConsultant } from "../../../../models/dealership";
-import { fetchMaintenance } from "../../../../api/dealership/fetchMaintenance";
-import { fetchConsultants } from "../../../../api/dealership/fetchConsultants";
+import { fetchMaintenance } from "../../../../api/fetchMaintenance";
+import { fetchConsultants } from "../../../../api/fetchConsultants";
 import { addHours } from "date-fns";
 import {
   getModelOptions,

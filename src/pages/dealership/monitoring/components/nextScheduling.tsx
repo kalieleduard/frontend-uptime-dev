@@ -5,7 +5,7 @@ import { Asset } from "../../../../models/asset"
 
 import { MainSchedule } from "../../../../models/scheduleList";
 import CheckupInfo from "./checkupInfo";
-import { fetchScheduling } from "../../../../api/dealership/fetchScheduling";
+import { fetchScheduling } from "../../../../api/fetchScheduling";
 import { Scheduling } from "../../../../models/schedule";
 import { fetchTicketBySchedulingId } from "../../../../api/ticket";
 

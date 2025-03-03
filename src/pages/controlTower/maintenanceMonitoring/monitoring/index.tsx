@@ -4,7 +4,7 @@ import Submenu from "./components/submenu";
 import { Divider } from "@rio-cloud/rio-uikit";
 import MaintenanceRequest from "./components/maintenanceRequest";
 import Inspection from "./components/inspection";
-import { fetchScheduling } from "../../../../api/fleetManager/fetchScheduling";
+import { fetchScheduling } from "../../../../api/fetchScheduling";
 import { useSearchParams } from "react-router-dom";
 import { Scheduling } from "../../../../models/checkup";
 import { Loading } from "../../../../utils/loading";

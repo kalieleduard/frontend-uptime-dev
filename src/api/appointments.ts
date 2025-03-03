@@ -1,7 +1,7 @@
-import { AppointmentCreatedByEnum } from "../../enums/appointmentCreatedBy";
-import { IAppointmentForm } from "../../pages/dealership/newAppointment";
-import ApiService from "../../services/api";
-import { fetchUser } from "../fetchUser";
+import { AppointmentCreatedByEnum } from "../enums/appointmentCreatedBy";
+import { IAppointmentForm } from "../pages/fleetManager/newAppointment";
+import ApiService from "../services/api";
+import { fetchUser } from "./fetchUser";
 
 export const makeAnAppointment = async (appointmentData: IAppointmentForm, userProfile: any, createdBy: AppointmentCreatedByEnum): Promise<void> => {
     const apiService = new ApiService();

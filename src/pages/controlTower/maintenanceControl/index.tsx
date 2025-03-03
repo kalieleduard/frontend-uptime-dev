@@ -5,15 +5,15 @@ import { LoadMoreButton } from "@rio-cloud/rio-uikit";
 import { Asset } from "../../../models/asset";
 import { MainSchedule } from "../../../models/scheduleList";
 
-import { fetchMaintenance } from "../../../api/controlTower/fetchMaintenance";
+import { fetchMaintenance } from "../../../api/fetchMaintenance";
 
 import { BigNumbers } from "./components/bigNumbers";
 import MaintenanceTable from "./components/maintenanceTable";
 import SkeletonTable from "./components/skeletonTable";
 import EmptyTable from "./components/emptyTable";
-import { fetchScheduleListByChassisList } from "../../../api/controlTower/fetchScheduleList";
+import { fetchScheduleListByChassisList } from "../../../api/fetchScheduleList";
 import { debounce } from "lodash";
-import { fetchAssets } from "../../../api/controlTower/fetchAssets";
+import { fetchAssets } from "../../../api/fetchAssets";
 
 const MaintenanceControlContent = (props: any) => {
     const [loading, setLoading] = useState<boolean>(true);

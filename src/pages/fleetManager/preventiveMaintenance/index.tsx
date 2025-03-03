@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { LoadMoreButton } from "@rio-cloud/rio-uikit";
 import AppLayout from "../../../layout/AppLayout";
 
-import { fetchScheduleListByChassisList } from "../../../api/fleetManager/fetchScheduleList";
-import { fetchMaintenance } from "../../../api/fleetManager/fetchMaintenance";
+import { fetchScheduleListByChassisList } from "../../../api/fetchScheduleList";
+import { fetchMaintenance } from "../../../api/fetchMaintenance";
 
 import { Asset } from "../../../models/asset";
 import { MainSchedule } from "../../../models/scheduleList";
@@ -13,7 +13,7 @@ import MaintenanceTable from "./components/maintenanceTable";
 import EmptyTable from "./components/emptyTable";
 import SkeletonTable from "./components/skeletonTable";
 import { debounce } from "lodash";
-import { fetchAssets } from "../../../api/controlTower/fetchAssets";
+import { fetchAssets } from "../../../api/fetchAssets";
 
 const PreventiveMaintenanceContent = (props: any) => {
   const [loading, setLoading] = useState<boolean>(true);

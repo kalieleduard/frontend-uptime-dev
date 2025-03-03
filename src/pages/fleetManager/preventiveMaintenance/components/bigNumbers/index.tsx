@@ -4,7 +4,7 @@ import StatsWidgets from "@rio-cloud/rio-uikit/StatsWidgets";
 import MaintenanceBigNumbers from "./maintenanceBigNumbers";
 import RioPlanBigNumbers from "./rioPlanBigNumbers";
 import VolksTotalPlanBigNumbers from "./volksTotalPlanBigNumbers";
-import { fetchAssets } from "../../../../../api/fleetManager/fetchAssets";
+import { fetchAssets } from "../../../../../api/fetchAssets";
 import { AssetSummary } from "../../../../../models/asset";
 
 import "./styles.scss";

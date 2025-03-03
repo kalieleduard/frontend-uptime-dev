@@ -8,11 +8,11 @@ import { Scheduling } from "../../../models/schedule";
 import {
   fetchConsultantSchedule,
   fetchNewConsultantSchedule,
-} from "../../../api/dealership/fetchConsultantSchedule";
+} from "../../../api/fetchConsultantSchedule";
 import BigNumbers from "./components/bigNumbers";
 import NewSchedulingDetailDialog from "./components/schedule/dialogs/NewSchedulingDetailDialog";
 import { Loading } from "../../../utils/loading";
-import { fetchTickets } from "../../../api/fetchMaintenance";
+import { fetchTickets } from "../../../api/fetchTickets";
 
 const MaintenanceControl = () => {
   const [loading, setLoading] = useState(true);

@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 import "./styles.scss";
 import { Loading } from "../../utils/loading";
 import { Scheduling } from "../../models/schedule";
-import { fetchSchedule } from "../../api/fleetManager/fetchSchedule";
+import { fetchSchedule } from "../../api/fetchSchedule";
 import Card from "./card";
 import SchedulingDetailDialog from "./dialogs/SchedulingDetailDialog";
-import { fetchNewConsultantSchedule } from "../../api/dealership/fetchConsultantSchedule";
+import { fetchNewConsultantSchedule } from "../../api/fetchConsultantSchedule";
 import { fetchUserRole } from "../../api/fetchUser";
 import { UserRoleEnum } from "../../enums/role";
 

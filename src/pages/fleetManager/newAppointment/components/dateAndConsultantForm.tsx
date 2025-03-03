@@ -9,7 +9,7 @@ import {
   getLastDayOfWeek,
   getStringWeekDaysStartingFromDate,
 } from "../../../../utils/dateUtils";
-import { fetchConsultants } from "../../../../api/fleetManager/fetchConsultants";
+import { fetchConsultants } from "../../../../api/fetchConsultants";
 import RadioButton from "@rio-cloud/rio-uikit/RadioButton";
 import { Loading } from "../../../../utils/loading";
 import { OverlayTrigger, Tooltip } from "@rio-cloud/rio-uikit";

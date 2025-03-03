@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { fetchAssetHourmeter, fetchAssetOdometer } from "../../../../api/fleetManager/fetchAssetMetrics";
+import { fetchAssetHourmeter, fetchAssetOdometer } from "../../../../api/fetchAssetMetrics";
 
 export const Odometer = (assetId: string) => {
     const [odometer, setOdometer] = useState<string>('-');

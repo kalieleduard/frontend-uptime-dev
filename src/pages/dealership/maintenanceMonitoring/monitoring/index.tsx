@@ -6,7 +6,7 @@ import Timeline from "./components/timeline";
 import MaintenanceRequest from "./components/maintenanceRequest";
 import Inspection from "./components/inspection";
 import { Scheduling } from "../../../../models/schedule";
-import { fetchScheduling } from "../../../../api/dealership/fetchScheduling";
+import { fetchScheduling } from "../../../../api/fetchScheduling";
 import { useSearchParams } from "react-router-dom";
 import { Loading } from "../../../../utils/loading";
 import {
@@ -34,7 +34,7 @@ import { FinishStepDialog } from "./dialogs/finishStepDialog";
 import Repair from "./components/repair";
 import ErrorDialog from "../../../../components/ErrorDialog";
 import Release from "./components/release";
-import { fetchAllScheduleList } from "../../../../api/dealership/fetchScheduleList";
+import { fetchAllScheduleList } from "../../../../api/fetchScheduleList";
 import { MainSchedule } from "../../../../models/scheduleList";
 
 const MaintenanceMonitoring = () => {

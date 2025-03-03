@@ -1,6 +1,6 @@
-import { AssetSummaryDto } from "../../dtos/assetDto";
-import { AssetSummary } from "../../models/asset";
-import ApiService from "../../services/api";
+import { AssetSummaryDto } from "../dtos/assetDto";
+import { AssetSummary } from "../models/asset";
+import ApiService from "../services/api";
 
 export const fetchAssets = async (): Promise<AssetSummary[]> => {
     const apiService = new ApiService();

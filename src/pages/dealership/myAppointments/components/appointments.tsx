@@ -5,7 +5,7 @@ import { Scheduling } from "../../../../models/schedule";
 import AppointmentCard from "./appointmentCard";
 import moment from "../../../../utils/momentConfig";
 import "../styles.scss";
-import { fetchAllConsultantSchedule } from "../../../../api/dealership/fetchConsultantSchedule";
+import { fetchAllConsultantSchedule } from "../../../../api/fetchConsultantSchedule";
 import { Loading } from "../../../../utils/loading";
 import Appointment from "./appointment";
 

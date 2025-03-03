@@ -1,6 +1,6 @@
-import { SchedulingDto } from "../../dtos/schedulingDto";
-import { Scheduling } from "../../models/schedule";
-import ApiService from "../../services/api";
+import { SchedulingDto } from "../dtos/schedulingDto";
+import { Scheduling } from "../models/schedule";
+import ApiService from "../services/api";
 
 export const fetchScheduling = async (schedulingId: string): Promise<Scheduling | undefined> => {
     const apiService = new ApiService();

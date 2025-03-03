@@ -2,12 +2,12 @@ import { useState } from "react";
 import { useSelector } from "react-redux";
 import Page from "../../Page";
 import { getUserProfile } from "../../../../configuration/login/loginSlice";
-import { makeAnAppointment } from "../../../../api/fleetManager/appointments";
+import { makeAnAppointment } from "../../../../api/appointments";
 import { IAppointmentForm } from "../../../dealership/newAppointment";
 import SuccessDialog from "../dialogs/successDialog";
 import ErrorDialog from "../../../../components/ErrorDialog";
 import { AppointmentCreatedByEnum } from "../../../../enums/appointmentCreatedBy";
-import { rescheduleAnAppointment } from "../../../../api/dealership/appointments";
+import { rescheduleAnAppointment } from "../../../../api/appointments";
 
 interface IAppointmentSummaryProps {
   goBackToForm: () => void;

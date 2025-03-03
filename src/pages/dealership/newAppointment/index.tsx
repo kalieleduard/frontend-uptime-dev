@@ -7,10 +7,10 @@ import { dealershipMockData } from "./mock-data";
 import { useSelector } from "react-redux";
 import { getUserProfile } from "../../../configuration/login/loginSlice";
 import { Dealership } from "../../../models/dealership";
-import { fetchAssets } from "../../../api/fleetManager/fetchAssets";
-import { fetchScheduleList } from "../../../api/dealership/fetchScheduleList";
+import { fetchAssets } from "../../../api/fetchAssets";
+import { fetchScheduleList } from "../../../api/fetchScheduleList";
 import { useSearchParams } from "react-router-dom";
-import { fetchScheduling } from "../../../api/dealership/fetchScheduling";
+import { fetchScheduling } from "../../../api/fetchScheduling";
 import { createAppointmentFormFromScheduling } from "../../../services/schedulingService";
 
 export interface IAppointmentForm {

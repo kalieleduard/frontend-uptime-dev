@@ -17,8 +17,8 @@ import { MainSchedule } from "../../../../models/scheduleList";
 import ToSchedule from "./toSchedule";
 import NextScheduling from "./nextScheduling";
 
-import { fetchAlerts } from "../../../../api/fleetManager/fetchAlerts";
-import { fetchManuals } from "../../../../api/fleetManager/fetchManuals";
+import { fetchAlerts } from "../../../../api/fetchAlerts";
+import { fetchManuals } from "../../../../api/fetchManuals";
 
 import { Loading } from "../../../../utils/loading";
 import { getGroupByChassis } from "../../../../utils/transrioUtils";

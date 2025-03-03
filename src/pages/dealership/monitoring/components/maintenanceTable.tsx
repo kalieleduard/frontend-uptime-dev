@@ -18,8 +18,8 @@ import NextScheduling from "./nextScheduling";
 
 import { ManualDialog } from "../dialogs/manualDialog";
 
-import { fetchAlerts } from "../../../../api/dealership/fetchAlerts";
-import { fetchManuals } from "../../../../api/dealership/fetchManuals";
+import { fetchAlerts } from "../../../../api/fetchAlerts";
+import { fetchManuals } from "../../../../api/fetchManuals";
 
 import { Loading } from "../../../../utils/loading";
 import { getGroupByChassis } from "../../../../utils/transrioUtils";

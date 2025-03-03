@@ -3,17 +3,17 @@ import Page from "../Page";
 
 import { Asset } from "../../../models/asset";
 
-import { fetchMaintenance } from "../../../api/dealership/fetchMaintenance";
+import { fetchMaintenance } from "../../../api/fetchMaintenance";
 
 import { BigNumbers } from "./components/bigNumbers";
 import MaintenanceTable from "./components/maintenanceTable";
 import { LoadMoreButton } from "@rio-cloud/rio-uikit";
 import SkeletonTable from "./components/skeletonTable";
 import EmptyTable from "./components/emptyTable";
-import { fetchScheduleListByChassisList } from "../../../api/dealership/fetchScheduleList";
+import { fetchScheduleListByChassisList } from "../../../api/fetchScheduleList";
 import { MainSchedule } from "../../../models/scheduleList";
 import { debounce } from "lodash";
-import { fetchAssets } from "../../../api/dealership/fetchAssets";
+import { fetchAssets } from "../../../api/fetchAssets";
 
 const MonitoringContent = (props: any) => {
     const [loading, setLoading] = useState<boolean>(true);

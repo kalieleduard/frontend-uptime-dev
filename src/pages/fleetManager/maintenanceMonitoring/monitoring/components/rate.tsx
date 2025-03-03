@@ -6,7 +6,7 @@ import {
   MaintenanceMonitoringStatusEnum,
 } from "../../../../../enums/maintenanceMonitoring";
 import { MaintenanceMonitoringTimelineStep } from "../../../../../models/ticket";
-import { sendAssessment } from "../../../../../api/fleetManager/assessment";
+import { sendAssessment } from "../../../../../api/assessment";
 import { useNavigate } from "react-router-dom";
 interface ITimelineProps {
   step: number;

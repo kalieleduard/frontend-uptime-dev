@@ -1,4 +1,4 @@
-import ApiService from "../../services/api";
+import ApiService from "../services/api";
 
 export const sendAssessment = async (
   ticketId: string,

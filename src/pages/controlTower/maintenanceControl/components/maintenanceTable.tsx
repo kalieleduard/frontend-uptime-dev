@@ -19,8 +19,8 @@ import NextScheduling from "./nextScheduling";
 
 import { ManualDialog } from "../dialogs/manualDialog";
 
-import { fetchAlerts } from "../../../../api/controlTower/fetchAlerts";
-import { fetchManuals } from "../../../../api/controlTower/fetchManuals";
+import { fetchAlerts } from "../../../../api/fetchAlerts";
+import { fetchManuals } from "../../../../api/fetchManuals";
 
 import { Loading } from "../../../../utils/loading";
 import { getGroupByChassis } from "../../../../utils/transrioUtils";

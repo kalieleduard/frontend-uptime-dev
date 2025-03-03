@@ -11,10 +11,10 @@ import {
   CheckupAdicionalService,
   CheckupService,
 } from "../../../../models/checkup";
-import { fetchCheckupByMetricAndModel } from "../../../../api/fleetManager/fetchCheckup";
+import { fetchCheckupByMetricAndModel } from "../../../../api/fetchCheckup";
 import { getUserProfile } from "../../../../configuration/login/loginSlice";
 import { Spinner } from "@rio-cloud/rio-uikit";
-import { fetchMaintenance } from "../../../../api/fleetManager/fetchMaintenance";
+import { fetchMaintenance } from "../../../../api/fetchMaintenance";
 import { formatPhoneNumber } from "../../../../utils/phoneUtils";
 import {
   getGroupIdByChassis,

@@ -3,7 +3,7 @@ import { IAppointmentForm } from "..";
 import {
   makeAnAppointment,
   rescheduleAnAppointment,
-} from "../../../../api/dealership/appointments";
+} from "../../../../api/appointments";
 import { useState } from "react";
 import { useSelector } from "react-redux";
 import { getUserProfile } from "../../../../configuration/login/loginSlice";

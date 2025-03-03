@@ -1,4 +1,4 @@
-import ApiService from "../../services/api";
+import ApiService from "../services/api";
 
 export const fetchAlerts = async (body: any): Promise<any[]> => {
   const apiService = new ApiService();

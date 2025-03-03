@@ -4,7 +4,7 @@ import CheckupDetailDialog from "../dialogs/checkupDetailDialog";
 import { useEffect, useState } from "react";
 import { Asset } from "../../../../models/asset";
 import { Checkup, Scheduling } from "../../../../models/checkup";
-import { fetchCheckup } from "../../../../api/fleetManager/fetchCheckup";
+import { fetchCheckup } from "../../../../api/fetchCheckup";
 
 interface ICheckupInfoProps {
     scheduling?: Scheduling;

@@ -1,6 +1,6 @@
-import { dealershipDto } from "../../dtos/dealershipDto";
-import { Dealership } from "../../models/dealership";
-import ApiService from "../../services/api";
+import { dealershipDto } from "../dtos/dealershipDto";
+import { Dealership } from "../models/dealership";
+import ApiService from "../services/api";
 
 export const fetchFavoritesDealerships = async (): Promise<Dealership[]> => {
     const apiService = new ApiService();
