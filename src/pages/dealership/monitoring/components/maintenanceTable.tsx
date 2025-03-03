@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import classNames from "classnames";
 import TableToolbar from "@rio-cloud/rio-uikit/TableToolbar";
-import TableSearch from "@rio-cloud/rio-uikit/TableSearch";
 import TableSettingsDialog from "@rio-cloud/rio-uikit/TableSettingsDialog";
 import SortArrows from "@rio-cloud/rio-uikit/SortArrows";
 import useEsc from "@rio-cloud/rio-uikit/useEsc";
@@ -17,14 +16,13 @@ import ToSchedule from "./toSchedule";
 import NextScheduling from "./nextScheduling";
 
 import { ManualDialog } from "../dialogs/manualDialog";
+import { EditOrdometerHourmeterDialog } from "../dialogs/editOrdometerHourmeterDialog";
 
 import { fetchAlerts } from "../../../../api/fetchAlerts";
 import { fetchManuals } from "../../../../api/fetchManuals";
 
 import { Loading } from "../../../../utils/loading";
 import { getGroupByChassis } from "../../../../utils/transrioUtils";
-
-// import { IAssetFilter } from "../../../../services/fleetManager/maintenanceTableService";
 
 import "../styles.scss";
 
@@ -124,6 +122,8 @@ const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, search
   const [chassisSearch, setChassisSearch] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [, setToggle] = useState(false);
+
+  const [, setStateUpdatedAt] = useState(new Date().getTime())
 
   useEsc(() => setToggle(false));
 
@@ -499,15 +499,31 @@ const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, search
                           </button>
                         ) : col === "odometro" ? (
                           <div className="text-center">
-                            {asset.odometer
-                              ? asset.odometer.toLocaleString("pt-BR") + " km"
-                              : "-"}
+                            {asset.odometer ? 
+                              <>
+                                {asset.odometer.toLocaleString("pt-BR") + " km"}
+                                {asset.lastOdometerUpdate ? 
+                                  <div className="text-size-11 margin-top-5 text-color-highlight">
+                                    Atualizado em {asset.lastOdometerUpdate.toLocaleDateString("pt-BR")}
+                                  </div> : null}
+                              </>
+                              : 
+                              <EditOrdometerHourmeterDialog type="odometer" asset={asset} onClose={() => setStateUpdatedAt(new Date().getTime())} />
+                            }
                           </div>
                         ) : col === "horimetro" ? (
                           <div className="text-center">
-                            {asset.hourmeter
-                              ? asset.hourmeter.toLocaleString("pt-BR") + " h"
-                              : "-"}
+                            {asset.hourmeter ? 
+                              <>
+                                {asset.hourmeter.toLocaleString("pt-BR") + " h"}
+                                {asset.lastHourmeterUpdate ? 
+                                  <div className="text-size-11 margin-top-5 text-color-highlight">
+                                    Atualizado em {asset.lastHourmeterUpdate.toLocaleDateString("pt-BR")}
+                                  </div> : null}
+                              </>
+                              : 
+                              <EditOrdometerHourmeterDialog type="hourmeter" asset={asset} onClose={() => setStateUpdatedAt(new Date().getTime())} />
+                            }
                           </div>
                         ) : (
                           (asset[col as keyof Asset] as React.ReactNode)

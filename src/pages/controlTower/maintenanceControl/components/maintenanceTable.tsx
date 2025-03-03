@@ -18,6 +18,7 @@ import ToSchedule from "./toSchedule";
 import NextScheduling from "./nextScheduling";
 
 import { ManualDialog } from "../dialogs/manualDialog";
+import { EditOrdometerHourmeterDialog } from "../dialogs/editOrdometerHourmeterDialog";
 
 import { fetchAlerts } from "../../../../api/fetchAlerts";
 import { fetchManuals } from "../../../../api/fetchManuals";
@@ -125,6 +126,8 @@ const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, setSea
   const [chassisSearch, setChassisSearch] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [, setToggle] = useState(false);
+
+  const [, setStateUpdatedAt] = useState(new Date().getTime())
 
   useEsc(() => setToggle(false));
 
@@ -265,7 +268,7 @@ const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, setSea
     setColumnsDetails(updatedColumnsDetails);
   };
 
-  const handleSortChange = (event: React.MouseEvent<HTMLElement>) => {};
+  const handleSortChange = (event: React.MouseEvent<HTMLElement>) => { };
 
   const renderTableHead = (
     column: string,
@@ -295,9 +298,9 @@ const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, setSea
   const renderTableCaption = (column: string, columnDetails: ColumnDetails) => {
     const style = columnDetails?.width
       ? {
-          minWidth: columnDetails.width,
-          width: columnDetails.width,
-        }
+        minWidth: columnDetails.width,
+        width: columnDetails.width,
+      }
       : {};
 
     return <col key={column} style={style} />;
@@ -514,15 +517,31 @@ const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, setSea
                           </button>
                         ) : col === "odometro" ? (
                           <div className="text-center">
-                            {asset.odometer
-                              ? asset.odometer.toLocaleString("pt-BR") + " km"
-                              : "-"}
+                            {asset.odometer ?
+                              <>
+                                {asset.odometer.toLocaleString("pt-BR") + " km"}
+                                {asset.lastOdometerUpdate ?
+                                  <div className="text-size-11 margin-top-5 text-color-highlight">
+                                    Atualizado em {asset.lastOdometerUpdate.toLocaleDateString("pt-BR")}
+                                  </div> : null}
+                              </>
+                              :
+                              <EditOrdometerHourmeterDialog type="odometer" asset={asset} onClose={() => setStateUpdatedAt(new Date().getTime())} />
+                            }
                           </div>
                         ) : col === "horimetro" ? (
                           <div className="text-center">
-                            {asset.hourmeter
-                              ? asset.hourmeter.toLocaleString("pt-BR") + " h"
-                              : "-"}
+                            {asset.hourmeter ?
+                              <>
+                                {asset.hourmeter.toLocaleString("pt-BR") + " h"}
+                                {asset.lastHourmeterUpdate ?
+                                  <div className="text-size-11 margin-top-5 text-color-highlight">
+                                    Atualizado em {asset.lastHourmeterUpdate.toLocaleDateString("pt-BR")}
+                                  </div> : null}
+                              </>
+                              :
+                              <EditOrdometerHourmeterDialog type="hourmeter" asset={asset} onClose={() => setStateUpdatedAt(new Date().getTime())} />
+                            }
                           </div>
                         ) : (
                           (asset[col as keyof Asset] as React.ReactNode)
@@ -630,10 +649,10 @@ const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, setSea
                                     )
                                       ? "rioglyph rioglyph-wifi text-color-status-available padding-right-5"
                                       : ["Offline", "Desconectado"].includes(
-                                          asset.status ?? ""
-                                        )
-                                      ? "rioglyph rioglyph-wifi-off padding-right-5"
-                                      : undefined
+                                        asset.status ?? ""
+                                      )
+                                        ? "rioglyph rioglyph-wifi-off padding-right-5"
+                                        : undefined
                                   }
                                 ></span>
                                 {["Online", "Conectado"].includes(
@@ -662,7 +681,7 @@ const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, setSea
                                     type="button"
                                     className="btn btn-primary"
                                     disabled
-                                    // onClick={() => navigate("https://latam-marketplace.rio.cloud/customerCenter/services")}
+                                  // onClick={() => navigate("https://latam-marketplace.rio.cloud/customerCenter/services")}
                                   >
                                     <span
                                       className="rioglyph rioglyph-shopping-cart"
@@ -726,7 +745,7 @@ const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, setSea
                                       <span
                                         className={
                                           asset.lastCheckup.status ===
-                                          "Realizada"
+                                            "Realizada"
                                             ? "rioglyph-ok-circle text-color-status-available"
                                             : ""
                                         }

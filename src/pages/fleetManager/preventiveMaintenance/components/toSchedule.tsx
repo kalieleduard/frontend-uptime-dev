@@ -10,6 +10,7 @@ interface IToScheduleProps {
 }
 const ToSchedule = ({asset, schedulings}: IToScheduleProps) => {
     const [enable, setEnable] = useState<boolean>(false);
+    const hasMetrics = asset.odometer && asset.hourmeter;
 
     useEffect(() => {
         if (schedulings.length > 0) {
@@ -27,7 +28,7 @@ const ToSchedule = ({asset, schedulings}: IToScheduleProps) => {
         <>
             <button 
                 type="button" 
-                disabled={!enable}
+                disabled={!enable || !hasMetrics}
                 onClick={() => navigate(`/fleet-manager/new-appointment?asset=${asset.id}`)}
                 // Hide the button if the asset has no volksTotalPlan (back after the volkstotal info is available)
                 // onClick={() => {
@@ -35,7 +36,7 @@ const ToSchedule = ({asset, schedulings}: IToScheduleProps) => {
                 //     else setShowScheduleModal(true)
                 // }}
             >
-                <span className={`rioglyph rioglyph-calendar ${enable ? 'active' : ''}`} />
+                <span className={`rioglyph rioglyph-calendar ${enable && hasMetrics ? 'active' : ''}`} />
             </button>
 
             <ToScheduleDialog

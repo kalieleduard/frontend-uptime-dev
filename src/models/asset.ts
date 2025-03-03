@@ -8,7 +8,9 @@ export interface Asset {
   year: number;
   licensePlate: string;
   odometer: number;
+  lastOdometerUpdate?: Date;
   hourmeter: number;
+  lastHourmeterUpdate?: Date;
   plans: AssetPlan[];
   volksTotalPlan?: string;
   madeCheckups: ScheduleCheckup[];
