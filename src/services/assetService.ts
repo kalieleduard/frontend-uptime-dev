@@ -65,3 +65,12 @@ export const getUptimeAsset = (asset: Asset, uptimeAssest: UptimeAsset[]): Uptim
   const found = uptimeAssest.find((u) => u.chassis === asset.chassis);
   return found;
 }
+
+export const assetHasMetrics = (asset: Asset, uptimeAssest: UptimeAsset[]): boolean => {
+  if (asset.odometer && asset.hourmeter) return true;
+
+  const foundAsset = getUptimeAsset(asset, uptimeAssest);
+  if(foundAsset?.odometer && foundAsset?.hourmeter) return true;
+  
+  return false;
+}

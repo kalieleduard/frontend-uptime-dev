@@ -25,7 +25,7 @@ import { fetchManuals } from "../../../../api/fetchManuals";
 import { Loading } from "../../../../utils/loading";
 import { getGroupByChassis } from "../../../../utils/transrioUtils";
 
-import { getUptimeAsset } from "../../../../services/assetService";
+import { assetHasMetrics, getUptimeAsset } from "../../../../services/assetService";
 
 import "../styles.scss";
 
@@ -486,7 +486,7 @@ const MaintenanceTable = ({ assets, schedulings, uptimeAssets }: IMaintenanceTab
                         style={col !== "veiculo" ? preventBreakRow : {}}
                       >
                         {col === "agendamento" ? (
-                          <ToSchedule asset={asset} schedulings={schedulings} />
+                          <ToSchedule asset={asset} schedulings={schedulings} hasMetrics={assetHasMetrics(asset, uptimeAssets)} />
                         ) : col === "veiculo" ? (
                           asset.name || asset.model ? (
                             <div className="warning-vehicle">

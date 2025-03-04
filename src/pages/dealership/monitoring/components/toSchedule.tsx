@@ -9,10 +9,10 @@ import { MainSchedule } from "../../../../models/scheduleList";
 interface IToScheduleProps {
     asset: Asset;
     schedulings: MainSchedule[];
+    hasMetrics?: boolean;
 }
-const ToSchedule = ({asset, schedulings}: IToScheduleProps) => {
+const ToSchedule = ({asset, schedulings, hasMetrics}: IToScheduleProps) => {
     const [enable, setEnable] = useState<boolean>(false);
-    const hasMetrics = asset.odometer && asset.hourmeter;
 
     useEffect(() => {
         if (schedulings.length > 0) {

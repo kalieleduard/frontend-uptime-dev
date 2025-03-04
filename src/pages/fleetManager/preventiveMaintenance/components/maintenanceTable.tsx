@@ -24,7 +24,7 @@ import { getGroupByChassis } from "../../../../utils/transrioUtils";
 
 import { EditOrdometerHourmeterDialog } from "../dialogs/editOrdometerHourmeterDialog";
 
-import { getUptimeAsset } from "../../../../services/assetService";
+import { assetHasMetrics, getUptimeAsset } from "../../../../services/assetService";
 
 import "../styles.scss";
 
@@ -491,7 +491,7 @@ const MaintenanceTable = ({
                       style={col !== "veiculo" ? preventBreakRow : {}}
                     >
                       {col === "agendamento" ? (
-                        <ToSchedule asset={asset} schedulings={schedulings} />
+                        <ToSchedule asset={asset} schedulings={schedulings} hasMetrics={assetHasMetrics(asset, uptimeAssets)} />
                       ) : col === "veiculo" ? (
                         asset.name || asset.model ? (
                           <div className="warning-vehicle">
