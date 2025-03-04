@@ -27,6 +27,7 @@ import {
   getModelCodeByChassis,
   getGroupIdByChassis,
 } from "../../../../utils/transrioUtils";
+import { fetchUptimeAssets } from "../../../../api/fetchAssets";
 
 export interface IAssetAndDriverForm {
   asset?: Asset;
@@ -81,17 +82,33 @@ const AssetsAndDriversForm = ({
     setLoading(true);
     const [assetsFetched] = await fetchMaintenance({ ids: [assetId] });
     if (!assetsFetched.length) return;
+
+    const asset = assetsFetched[0];
     if (form) {
-      form.asset = assetsFetched[0];
+      form.asset = asset;
       form.asset.model = getModelCodeByChassis(form.asset.chassis);
       setDisableAssetModel(!!form.asset.model);
       form.asset.group = getGroupIdByChassis(form.asset.chassis);
       setDisableAssetGroup(!!form.asset.group);
     }
+
+    if(!asset.odometer || !asset.hourmeter) {
+      const uptimeAssets = await fetchUptimeAssets([asset.chassis]);
+      if(!asset.odometer && uptimeAssets[0].odometer) {
+        asset.odometer = uptimeAssets[0].odometer;
+        asset.lastOdometerUpdate = uptimeAssets[0].lastOdometerUpdate;
+      }
+
+      if(!asset.hourmeter && uptimeAssets[0].hourmeter) {
+        asset.hourmeter = uptimeAssets[0].hourmeter;
+        asset.lastHourmeterUpdate = uptimeAssets[0].lastHourmeterUpdate;
+      }
+    }
+
     chooseCheckup({
-      ...assetsFetched[0],
-      model: getModelCodeByChassis(assetsFetched[0].chassis),
-      group: getGroupIdByChassis(assetsFetched[0].chassis),
+      ...asset,
+      model: getModelCodeByChassis(asset.chassis),
+      group: getGroupIdByChassis(asset.chassis),
     });
     setLoading(false);
   };

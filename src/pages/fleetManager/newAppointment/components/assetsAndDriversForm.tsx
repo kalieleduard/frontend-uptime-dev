@@ -22,6 +22,7 @@ import {
   getModelCodeByChassis,
   getModelOptions,
 } from "../../../../utils/transrioUtils";
+import { fetchUptimeAssets } from "../../../../api/fetchAssets";
 
 export interface IAssetAndDriverForm {
   asset?: Asset;
@@ -73,6 +74,20 @@ const AssetsAndDriversForm = ({
     setDisableAssetModel(!!asset.model);
     asset.group = getGroupIdByChassis(asset.chassis);
     setDisableAssetGroup(!!asset.group);
+
+    if(!asset.odometer || !asset.hourmeter) {
+      const uptimeAssets = await fetchUptimeAssets([asset.chassis]);
+      if(!asset.odometer && uptimeAssets[0].odometer) {
+        asset.odometer = uptimeAssets[0].odometer;
+        asset.lastOdometerUpdate = uptimeAssets[0].lastOdometerUpdate;
+      }
+
+      if(!asset.hourmeter && uptimeAssets[0].hourmeter) {
+        asset.hourmeter = uptimeAssets[0].hourmeter;
+        asset.lastHourmeterUpdate = uptimeAssets[0].lastHourmeterUpdate;
+      }
+    }
+
     setAppointmentForm({ ...form, asset });
     chooseCheckup(asset);
   };
