@@ -1,4 +1,4 @@
-import { Asset, AssetSummary } from "../models/asset";
+import { Asset, AssetSummary, UptimeAsset } from "../models/asset";
 import { AssetPlanDto } from "./assetPlanDto";
 import { ScheduleCheckupDto } from "./scheduleCheckupDto";
 
@@ -51,3 +51,13 @@ export const AssetSummaryDto = (data: any): AssetSummary => {
     assetSummary: true,
   };
 };
+
+export const UptimeAssetDto = (data: any): UptimeAsset => {
+  return {
+    chassis: data.chassis,
+    odometer: data.odometer,
+    hourmeter: data.hourmeter,
+    lastOdometerUpdate: data.lastOdometerUpdate,
+    lastHourmeterUpdate: data.lastHourmeterUpdate,
+  }
+}

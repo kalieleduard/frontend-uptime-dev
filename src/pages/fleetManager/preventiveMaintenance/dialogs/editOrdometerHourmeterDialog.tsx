@@ -1,6 +1,7 @@
 import { Button, Dialog } from "@rio-cloud/rio-uikit";
 import { useState } from "react";
 import { Asset } from "../../../../models/asset";
+import { updateUptimeAsset } from "../../../../api/fetchAssets";
 
 interface IEditOrdometerHourmeterDialogProps {
     type: string;
@@ -11,6 +12,7 @@ interface IEditOrdometerHourmeterDialogProps {
 export const EditOrdometerHourmeterDialog = (props: IEditOrdometerHourmeterDialogProps) => {
     const [open, setOpen] = useState(false);
     const [value, setValue] = useState<number | undefined>();
+    const [loading, setLoading] = useState(false);
 
     return (
         <>
@@ -26,29 +28,49 @@ export const EditOrdometerHourmeterDialog = (props: IEditOrdometerHourmeterDialo
                 bsSize="xs"
                 footer={
                     <>
-                        <Button
-                            onClick={() => {
+                        <button
+                            onClick={async () => {
                                 if(!value) return;
-                                if(props.type === 'odometer') {
-                                    props.asset.odometer = value;
-                                    props.asset.lastOdometerUpdate = new Date();
-                                } else {
-                                    props.asset.hourmeter = value;
-                                    props.asset.lastHourmeterUpdate = new Date();
+                                
+                                setLoading(true);
+                                try {
+                                    const now = new Date();
+
+                                    const response = await updateUptimeAsset({
+                                        chassis: props.asset.id,
+                                        [props.type]: value,
+                                        [props.type === 'odometer' ? 'lastOdometerUpdate' : 'lastHourmeterUpdate']: now
+                                    });
+
+                                    if(!response) throw new Error();
+
+                                    if(props.type === 'odometer') {
+                                        props.asset.odometer = value;
+                                        props.asset.lastOdometerUpdate = now;
+                                    } else {
+                                        props.asset.hourmeter = value;
+                                        props.asset.lastHourmeterUpdate = now;
+                                    }
+
+                                    setOpen(false);
+                                    props.onClose();
+                                } catch (error) {
+                                    console.error(error);
+                                    setLoading(false);
                                 }
-                                setOpen(false);
-                                props.onClose();
+
                             }}
-                            className="btn btn-primary margin-right-10"
-                            disabled={!value}
+                            className={`btn btn-primary ${loading ? 'btn-loading' : ''} margin-right-10`}
+                            disabled={!value || loading}
                         >
                             Atualizar
-                        </Button>
-                        <Button
+                        </button>
+                        <button
                             onClick={() => setOpen(false)}
+                            className="btn btn-default"
                         >
                             Fechar
-                        </Button>
+                        </button>
                     </>
                 }
                 body={

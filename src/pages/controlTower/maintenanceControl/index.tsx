@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import Page from "../Page";
 import { LoadMoreButton } from "@rio-cloud/rio-uikit";
 
-import { Asset } from "../../../models/asset";
+import { Asset, UptimeAsset } from "../../../models/asset";
 import { MainSchedule } from "../../../models/scheduleList";
 
 import { fetchMaintenance } from "../../../api/fetchMaintenance";
@@ -13,7 +13,7 @@ import SkeletonTable from "./components/skeletonTable";
 import EmptyTable from "./components/emptyTable";
 import { fetchScheduleListByChassisList } from "../../../api/fetchScheduleList";
 import { debounce } from "lodash";
-import { fetchAssets } from "../../../api/fetchAssets";
+import { fetchAssets, fetchUptimeAssets } from "../../../api/fetchAssets";
 
 const MaintenanceControlContent = (props: any) => {
     const [loading, setLoading] = useState<boolean>(true);
@@ -21,6 +21,7 @@ const MaintenanceControlContent = (props: any) => {
 
     const [assets, setAssets] = useState<Asset[]>([]);
     const [schedulings, setSchedulings] = useState<MainSchedule[]>([]);
+    const [uptimeAssets, setUptimeAssets] = useState<UptimeAsset[]>([]);
 
     const [page, setPage] = useState<number>(0);
     const [assetIdsPaged, setAssetIdsPaged] = useState<string[][]>([]);
@@ -39,6 +40,10 @@ const MaintenanceControlContent = (props: any) => {
         // Get schedulings
         const newSchedulings = await fetchScheduleListByChassisList(assets.map(asset => asset.chassis));
         setSchedulings([...schedulings, ...newSchedulings]);
+
+        // Get uptime assets
+        const newUptimeAssets = await fetchUptimeAssets(assets.map(asset => asset.chassis));
+        setUptimeAssets([...uptimeAssets, ...newUptimeAssets]);
     };
 
     useEffect(() => {
@@ -73,6 +78,10 @@ const MaintenanceControlContent = (props: any) => {
         // Get schedulings
         const newSchedulings = await fetchScheduleListByChassisList(assetsFetched.map(asset => asset.chassis));
         setSchedulings([...schedulings, ...newSchedulings]);
+
+        // Get uptime assets
+        const newUptimeAssets = await fetchUptimeAssets(assets.map(asset => asset.chassis));
+        setUptimeAssets([...uptimeAssets, ...newUptimeAssets]);
     };
 
     const [previousAssetIds, setPreviousAssetIds] = useState<string[]>([]);
@@ -118,6 +127,7 @@ const MaintenanceControlContent = (props: any) => {
                                 handleSearchValueChange={handleSearchValueChange}
                                 setSearchValue={setSearchValue}
                                 searchValue={searchValue}
+                                uptimeAssets={uptimeAssets}
                             />
                             {
                                 (assets.length > 0) && (loadMoreLoading ?

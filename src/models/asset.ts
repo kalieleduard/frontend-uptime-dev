@@ -75,3 +75,11 @@ export interface AssetGeoLocation {
   lat: number;
   lng: number;
 }
+
+export interface UptimeAsset {
+  chassis: string;
+  odometer?: number;
+  hourmeter?: number;
+  lastOdometerUpdate?: Date;
+  lastHourmeterUpdate?: Date;
+}

@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import classNames from "classnames";
 import TableToolbar from "@rio-cloud/rio-uikit/TableToolbar";
-import TableSearch from "@rio-cloud/rio-uikit/TableSearch";
 import TableSettingsDialog from "@rio-cloud/rio-uikit/TableSettingsDialog";
 import SortArrows from "@rio-cloud/rio-uikit/SortArrows";
 import useEsc from "@rio-cloud/rio-uikit/useEsc";
@@ -11,7 +10,7 @@ import VehicleAlerts from "../../../../components/vehicleAlerts";
 import PeriodicReviews from "../../../../components/periodicReviews";
 import Inspections from "../../../../components/inspections";
 
-import { Asset } from "../../../../models/asset";
+import { Asset, UptimeAsset } from "../../../../models/asset";
 import { MainSchedule } from "../../../../models/scheduleList";
 
 import ToSchedule from "./toSchedule";
@@ -26,6 +25,7 @@ import { fetchManuals } from "../../../../api/fetchManuals";
 import { Loading } from "../../../../utils/loading";
 import { getGroupByChassis } from "../../../../utils/transrioUtils";
 
+import { getUptimeAsset } from "../../../../services/assetService";
 
 import "../styles.scss";
 
@@ -98,9 +98,10 @@ interface IMaintenanceTableProps {
   handleSearchValueChange: (searchValue: string) => void;
   setSearchValue: (searchValue: string) => void;
   searchValue: string;
+  uptimeAssets: UptimeAsset[];
 }
 
-const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, setSearchValue, searchValue }: IMaintenanceTableProps) => {
+const MaintenanceTable = ({ assets, schedulings, uptimeAssets }: IMaintenanceTableProps) => {
   const navigate = useNavigate();
   const [sortBy] = useState<string>("veiculo");
   const [showTableSettingsDialog, setShowTableSettingsDialog] = useState(false);
@@ -524,9 +525,17 @@ const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, setSea
                                   <div className="text-size-11 margin-top-5 text-color-highlight">
                                     Atualizado em {asset.lastOdometerUpdate.toLocaleDateString("pt-BR")}
                                   </div> : null}
-                              </>
+                              </> 
                               :
-                              <EditOrdometerHourmeterDialog type="odometer" asset={asset} onClose={() => setStateUpdatedAt(new Date().getTime())} />
+                              getUptimeAsset(asset, uptimeAssets)?.odometer ?
+                                <>
+                                  {getUptimeAsset(asset, uptimeAssets)?.odometer?.toLocaleString("pt-BR") + " km"}
+                                  {getUptimeAsset(asset, uptimeAssets)?.lastOdometerUpdate ? 
+                                    <div className="text-size-11 margin-top-5 text-color-highlight">
+                                      Atualizado em {getUptimeAsset(asset, uptimeAssets)?.lastOdometerUpdate?.toLocaleDateString("pt-BR")}
+                                    </div> : null}
+                                </> :
+                                <EditOrdometerHourmeterDialog type="odometer" asset={asset} onClose={() => setStateUpdatedAt(new Date().getTime())} />
                             }
                           </div>
                         ) : col === "horimetro" ? (
@@ -540,7 +549,15 @@ const MaintenanceTable = ({ assets, schedulings, handleSearchValueChange, setSea
                                   </div> : null}
                               </>
                               :
-                              <EditOrdometerHourmeterDialog type="hourmeter" asset={asset} onClose={() => setStateUpdatedAt(new Date().getTime())} />
+                              getUptimeAsset(asset, uptimeAssets)?.hourmeter ?
+                                <>
+                                  {getUptimeAsset(asset, uptimeAssets)?.hourmeter?.toLocaleString("pt-BR") + " km"}
+                                  {getUptimeAsset(asset, uptimeAssets)?.lastHourmeterUpdate ? 
+                                    <div className="text-size-11 margin-top-5 text-color-highlight">
+                                      Atualizado em {getUptimeAsset(asset, uptimeAssets)?.lastHourmeterUpdate?.toLocaleDateString("pt-BR")}
+                                    </div> : null}
+                                </> :
+                                <EditOrdometerHourmeterDialog type="hourmeter" asset={asset} onClose={() => setStateUpdatedAt(new Date().getTime())} />
                             }
                           </div>
                         ) : (

@@ -1,5 +1,5 @@
 import axios from "axios";
-import { AssetGeoLocation } from "../models/asset";
+import { Asset, AssetGeoLocation, UptimeAsset } from "../models/asset";
 import { DealershipAddress } from "../models/dealership";
 
 export const getGeoLocationByAddress = async (
@@ -60,3 +60,8 @@ export const getAddressByGeoLocation = async (
     return { address: "", neighborhood: "", city: "", state: "" };
   }
 };
+
+export const getUptimeAsset = (asset: Asset, uptimeAssest: UptimeAsset[]): UptimeAsset | undefined => {
+  const found = uptimeAssest.find((u) => u.chassis === asset.chassis);
+  return found;
+}
