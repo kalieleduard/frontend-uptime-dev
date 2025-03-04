@@ -57,7 +57,7 @@ export const UptimeAssetDto = (data: any): UptimeAsset => {
     chassis: data.chassis,
     odometer: data.odometer,
     hourmeter: data.hourmeter,
-    lastOdometerUpdate: data.lastOdometerUpdate,
-    lastHourmeterUpdate: data.lastHourmeterUpdate,
+    lastOdometerUpdate: data.lastOdometerUpdate ? new Date(data.lastOdometerUpdate) : undefined,
+    lastHourmeterUpdate: data.lastHourmeterUpdate ? new Date(data.lastHourmeterUpdate) : undefined,
   }
 }

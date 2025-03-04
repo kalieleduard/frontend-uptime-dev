@@ -37,7 +37,7 @@ export const EditOrdometerHourmeterDialog = (props: IEditOrdometerHourmeterDialo
                                     const now = new Date();
 
                                     const response = await updateUptimeAsset({
-                                        chassis: props.asset.id,
+                                        chassis: props.asset.chassis,
                                         [props.type]: value,
                                         [props.type === 'odometer' ? 'lastOdometerUpdate' : 'lastHourmeterUpdate']: now
                                     });
