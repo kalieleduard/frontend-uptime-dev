@@ -18,6 +18,7 @@ import { fetchMaintenance } from "../../../../api/fetchMaintenance";
 import { formatPhoneNumber } from "../../../../utils/phoneUtils";
 import {
   getGroupIdByChassis,
+  getGroupIdByModelCode,
   getGroupOptions,
   getModelCodeByChassis,
   getModelOptions,
@@ -234,7 +235,7 @@ const AssetsAndDriversForm = ({
                     form?.asset?.odometer ?? 0,
                     form?.asset?.hourmeter ?? 0,
                     e?.id ?? "",
-                    form?.asset?.group ?? ""
+                    getGroupIdByModelCode(e?.id ?? "")
                   );
                   setAppointmentForm({
                     ...form,
@@ -243,6 +244,7 @@ const AssetsAndDriversForm = ({
                       ? {
                           ...form?.asset,
                           model: e?.id ?? "",
+                          group: getGroupIdByModelCode(e?.id ?? ""),
                         }
                       : undefined,
                   });

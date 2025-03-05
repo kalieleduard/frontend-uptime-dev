@@ -32,6 +32,7 @@ import {
   getGroupOptions,
   getGroupIdByChassis,
   getModelCodeByChassis,
+  getGroupIdByModelCode,
 } from "../../../../utils/transrioUtils";
 
 import "../styles.scss";
@@ -353,7 +354,7 @@ const AppointmentForm = ({
                           form?.assetsAndDrivers?.asset?.odometer ?? 0,
                           form?.assetsAndDrivers?.asset?.hourmeter ?? 0,
                           e?.id ?? "",
-                          form?.assetsAndDrivers?.asset?.group ?? ""
+                          getGroupIdByModelCode(e?.id ?? ""),
                         );
                         setForm({
                           ...form,
@@ -364,6 +365,7 @@ const AppointmentForm = ({
                               ? {
                                   ...form?.assetsAndDrivers?.asset,
                                   model: e?.id ?? "",
+                                  group: getGroupIdByModelCode(e?.id ?? ""),
                                 }
                               : undefined,
                           },
@@ -417,20 +419,6 @@ const AppointmentForm = ({
                       disabled={disableAssetGroup || !!appointmentId}
                     />
                   </div>
-
-                  {/* <div className="form-group form-group-lg w-1/2">
-                    <label htmlFor="placa">Modelo do veículo</label>
-                    <div className="input-group">
-                      <input
-                        id="placa"
-                        className="form-control"
-                        type="text"
-                        placeholder="Modelo"
-                        value={form?.assetsAndDrivers?.asset?.model}
-                        disabled
-                      />
-                    </div>
-                  </div> */}
                 </div>
 
                 <div className="flex justify-between w-full gap-6">

@@ -61,3 +61,9 @@ export const getGroupOptions = () => {
         },
     ];
 }
+
+export const getGroupIdByModelCode = (modelCode: string): string => {
+    const data = transrioSheet.find((item) => item.model_code === modelCode);
+    if(!data) return '';
+    return data.group.toString();
+}

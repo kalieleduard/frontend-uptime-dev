@@ -26,6 +26,7 @@ import {
   getGroupOptions,
   getModelCodeByChassis,
   getGroupIdByChassis,
+  getGroupIdByModelCode,
 } from "../../../../utils/transrioUtils";
 import { fetchUptimeAssets } from "../../../../api/fetchAssets";
 
@@ -297,7 +298,7 @@ const AssetsAndDriversForm = ({
                     form?.asset?.odometer ?? 0,
                     form?.asset?.hourmeter ?? 0,
                     e?.id ?? "",
-                    form?.asset?.group ?? ""
+                    getGroupIdByModelCode(e?.id ?? "")
                   );
                   setForm({
                     ...form,
@@ -306,6 +307,7 @@ const AssetsAndDriversForm = ({
                       ? {
                           ...form?.asset,
                           model: e?.id ?? "",
+                          group: getGroupIdByModelCode(e?.id ?? ""),
                         }
                       : undefined,
                   });
