@@ -59,7 +59,9 @@ export const MonitoringListContent = (props: any) => {
     for (let i = 0; i < appointments.length; i += 10) {
       const chunk = appointments.slice(i, i + 10);
       const tickets = await Promise.all(
-        chunk.map((appointment) => fetchTicketBySchedulingId(appointment.id))
+        chunk
+          .filter((appointment) => !!appointment.maintenanceStatus)
+          .map((appointment) => fetchTicketBySchedulingId(appointment.id))
       );
       tickets.forEach((ticket, index) => {
         if (ticket) {

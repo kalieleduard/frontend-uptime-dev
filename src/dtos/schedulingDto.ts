@@ -6,7 +6,7 @@ import { driverDto } from "./driverDto";
 
 export const SchedulingDto = (data: any): Scheduling => {
     return {
-        id: data.schedule?.id,
+        id: data.id,
         type: SchedulingType.PREVENTIVA, //data.checkup.checkupType.name,
         description: `${data.checkup.desc ?? ''}  ${data.checkup?.range?.end || data.checkup?.range?.start ? `(${data.checkup?.range?.end || data.checkup?.range?.start} km)` : ''}`,
         shortDescription: data.checkup.desc ?? '',

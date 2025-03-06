@@ -22,7 +22,6 @@ import { EditOrdometerHourmeterDialog } from "../dialogs/editOrdometerHourmeterD
 import { fetchAlerts } from "../../../../api/fetchAlerts";
 import { fetchManuals } from "../../../../api/fetchManuals";
 
-import { Loading } from "../../../../utils/loading";
 import { getGroupByChassis } from "../../../../utils/transrioUtils";
 
 import { assetHasMetrics, getUptimeAsset } from "../../../../services/assetService";
@@ -115,7 +114,6 @@ const MaintenanceTable = ({ assets, schedulings, uptimeAssets }: IMaintenanceTab
   const [sidebarContent, setSidebarContent] = useState<string | null>(null);
   const [showManualModal, setShowManualModal] = useState(false);
   const [data, setData] = useState<any[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
   const [vehicleAlert, setVehicleAlert] = useState<any>(null);
   const [asset, setAsset] = useState<Asset | null>(null);
   const [selectedCampaigns, setSelectedCampaigns] = useState<any[]>([]);
@@ -161,8 +159,6 @@ const MaintenanceTable = ({ assets, schedulings, uptimeAssets }: IMaintenanceTab
     }
 
     if (type === "manual") {
-      setLoading(true);
-
       fetchManuals(chassis)
         .then((manuals) => {
           setManuals(manuals);
@@ -172,9 +168,6 @@ const MaintenanceTable = ({ assets, schedulings, uptimeAssets }: IMaintenanceTab
           console.error("Error fetching manuals for chassis:", error);
           alert("Erro ao buscar manuais. Por favor, tente novamente.");
         })
-        .finally(() => {
-          setLoading(false);
-        });
     }
 
     const selectedAsset = assets.find((asset) => asset.id === assetId);
@@ -382,13 +375,7 @@ const MaintenanceTable = ({ assets, schedulings, uptimeAssets }: IMaintenanceTab
     };
 
     fetchAlerts(bodyData)
-      .then((response: any) => {
-        setData(response.data);
-        setLoading(false);
-      })
-      .catch((error) => {
-        console.error("Error fetching data:", error);
-      });
+      .then((response: any) => setData(response.data));
   }, [assets]);
 
   const getChassisById = (assetId: string): string | undefined => {
@@ -812,20 +799,15 @@ const MaintenanceTable = ({ assets, schedulings, uptimeAssets }: IMaintenanceTab
           {renderSidebarContent((asset as Asset).id)}
         </div>
       )}
-      {loading ? (
-        <div className="absolut-search">
-          <Loading label="Carregando..." />
-        </div>
-      ) : (
-        <ManualDialog
-          showManualModal={showManualModal}
-          setShowManualModal={setShowManualModal}
-          manuals={manuals}
-          setManuals={setManuals}
-          setChassisSearch={setChassisSearch}
-          isLoading={isLoading}
-        />
-      )}
+      
+      <ManualDialog
+        showManualModal={showManualModal}
+        setShowManualModal={setShowManualModal}
+        manuals={manuals}
+        setManuals={setManuals}
+        setChassisSearch={setChassisSearch}
+        isLoading={isLoading}
+      />
     </div>
   );
 };
