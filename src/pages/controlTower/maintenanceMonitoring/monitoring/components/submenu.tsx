@@ -9,7 +9,7 @@ const Submenu = () => {
           {
             key: "monitoring",
             route: (
-              <NavLink to="/fleet-manager/maintenance-monitoring/monitoring">
+              <NavLink to="/control-tower/maintenance-monitoring/monitoring">
                 Acompanhamento
               </NavLink>
             ),

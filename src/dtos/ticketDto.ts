@@ -265,5 +265,9 @@ export const ticketDto = (data: any): Ticket => {
           : undefined,
       },
     ],
+    asset: data.vehicle ? {
+      name: data.vehicle?.name,
+      chassis: data.vehicle?.identification
+    } : undefined
   };
 };

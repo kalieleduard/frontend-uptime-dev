@@ -55,7 +55,7 @@ const MyAppointmentsContent = (props: any) => {
     const fetchAllSchedules = async () => {
       setLoading(true);
       const assets = await fetchAssets();
-      let schedules: Scheduling[] = [];
+      let appointments: Scheduling[] = [];
 
       const chunkSize = 5000;
       const chunks = [];
@@ -79,17 +79,18 @@ const MyAppointmentsContent = (props: any) => {
           );
       }
 
+      if (promises.length === 0) setLoading(false);
       for (const promise of promises) {
         const responses = await Promise.all(promise);
-        responses.forEach((response) => {
-          schedules = [...schedules, ...response];
+        if (responses.length === 0) setLoading(false);
+        responses.forEach((response, index) => {
+          appointments = [...appointments, ...response];
+          if (index === responses.length - 1) setLoading(false);
         });
       }
-      setLoading(false);
 
-      setScheduleList(schedules);
-      setFilteredAppointmens(schedules);
-      setLoading(false);
+      setScheduleList(appointments);
+      setFilteredAppointmens(appointments);
     };
 
     fetchAllSchedules();
@@ -211,7 +212,7 @@ const MyAppointmentsContent = (props: any) => {
     <div className="mySchedule">
       <div>
         {loading ? (
-          <Loading label="Carregando..." />
+          <Loading label="Carregando agendamentos..." />
         ) : appointment ? (
           <Appointment
             appointment={SchedulingDto(appointment)}

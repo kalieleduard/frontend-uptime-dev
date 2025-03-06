@@ -51,13 +51,15 @@ const Appointmens = (props: any) => {
         );
     }
 
+    if(promises.length === 0) setLoading(false);
     for (const promise of promises) {
       const responses = await Promise.all(promise);
-      responses.forEach((response) => {
+      if(responses.length === 0) setLoading(false);
+      responses.forEach((response, index) => {
         appointments = [...appointments, ...response];
+        if(index === responses.length - 1) setLoading(false);
       });
     }
-    setLoading(false);
 
     setAppointmens(appointments);
     setFilteredAppointmens(appointments);

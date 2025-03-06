@@ -75,6 +75,11 @@ export interface TicketRelease {
   report?: string;
 }
 
+export interface TicketAsset {
+  name: string;
+  chassis: string;
+}
+
 export interface Ticket {
   id?: string;
   maintenanceScheduleId?: string;
@@ -87,4 +92,5 @@ export interface Ticket {
   inspection?: TicketInspection;
   release?: TicketRelease;
   status?: string;
+  asset?: TicketAsset;
 }

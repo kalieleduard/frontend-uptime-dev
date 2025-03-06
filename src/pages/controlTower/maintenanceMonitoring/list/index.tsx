@@ -49,13 +49,16 @@ export const MonitoringListContent = (props: any) => {
 
     for (const promise of promises) {
       const responses = await Promise.all(promise);
-      responses.forEach((response) => {
+      responses.forEach((response, index) => {
         appointments = [...appointments, ...response];
       });
     }
 
     const appointmentUnderMaintenance: SetStateAction<Scheduling[]> = [];
     const allTickets: Ticket[] = [];
+
+    if(appointments.length === 0) setLoading(false);
+
     for (let i = 0; i < appointments.length; i += 10) {
       const chunk = appointments.slice(i, i + 10);
       const tickets = await Promise.all(
@@ -63,16 +66,18 @@ export const MonitoringListContent = (props: any) => {
           .filter((appointment) => !!appointment.maintenanceStatus)
           .map((appointment) => fetchTicketBySchedulingId(appointment.id))
       );
+
+      if (tickets.length === 0) setLoading(false);
       tickets.forEach((ticket, index) => {
         if (ticket) {
           appointmentUnderMaintenance.push(chunk[index]);
           allTickets.push(ticket);
         }
+        if (index === tickets.length - 1) setLoading(false);
       });
     }
 
     setAllTickets(allTickets);
-    setLoading(false);
     setScheduleList(appointmentUnderMaintenance);
   };
 
@@ -84,7 +89,7 @@ export const MonitoringListContent = (props: any) => {
     <div className="mySchedule">
       <div>
         {loading ? (
-          <Loading label="Carregando..." />
+          <Loading label="Carregando acompanhamentos..." />
         ) : appointment ? (
           <Appointment
             appointment={SchedulingDto(appointment)}
