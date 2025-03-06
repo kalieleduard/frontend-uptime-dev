@@ -62,8 +62,8 @@ const defaultColumnsDetails: ColumnDetailsMap = {
   agendamento: { width: 60, defaultWidth: 60, maxWidth: 300 },
   veiculo: { width: 0, defaultWidth: 200, maxWidth: 350 },
   chassi: { width: 0, defaultWidth: 0, maxWidth: 350 },
-  odometro: { width: 120, defaultWidth: 0, maxWidth: 120 },
-  horimetro: { width: 120, defaultWidth: 0, maxWidth: 120 },
+  odometro: { width: 0, defaultWidth: 0, maxWidth: 350 },
+  horimetro: { width: 0, defaultWidth: 0, maxWidth: 350 },
 };
 
 const secondTableColumnOrder = [
