@@ -57,7 +57,7 @@ const MyAppointmentsContent = (props: any) => {
       const assets = await fetchAssets();
       let schedules: Scheduling[] = [];
 
-      const chunkSize = 50;
+      const chunkSize = 5000;
       const chunks = [];
       for (let i = 0; i < props.assetIds.length; i += chunkSize) {
         const chunk = props.assetIds.slice(i, i + chunkSize);
