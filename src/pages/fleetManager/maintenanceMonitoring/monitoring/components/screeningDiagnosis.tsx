@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { TicketScreening } from "../../../../../models/ticket";
 import { downloadTicketImage, fetchTicketImages, ITicketFile } from "../../../../../api/ticket";
-import { Scheduling } from "../../../../../models/checkup";
+import { Scheduling } from "../../../../../models/schedule";
 import { DatePicker } from "@rio-cloud/rio-uikit";
 import type { Moment } from 'moment';
 // import 'moment/dist/locale/pt-BR';

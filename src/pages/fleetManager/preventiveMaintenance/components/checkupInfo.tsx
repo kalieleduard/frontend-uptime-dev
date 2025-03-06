@@ -3,7 +3,8 @@ import Tooltip from "@rio-cloud/rio-uikit/Tooltip";
 import CheckupDetailDialog from "../dialogs/checkupDetailDialog";
 import { useEffect, useState } from "react";
 import { Asset } from "../../../../models/asset";
-import { Checkup, Scheduling } from "../../../../models/checkup";
+import { Checkup } from "../../../../models/checkup";
+import { Scheduling } from "../../../../models/schedule";
 import { fetchCheckup } from "../../../../api/fetchCheckup";
 
 interface ICheckupInfoProps {

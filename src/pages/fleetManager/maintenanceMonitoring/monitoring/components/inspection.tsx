@@ -8,7 +8,7 @@ import {
   fetchTicketImages,
   ITicketFile,
 } from "../../../../../api/ticket";
-import { Scheduling } from "../../../../../models/checkup";
+import { Scheduling } from "../../../../../models/schedule";
 
 interface IInspectionProps {
   ticketId?: string | undefined;

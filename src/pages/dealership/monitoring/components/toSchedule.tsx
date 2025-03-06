@@ -2,13 +2,13 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { Asset } from "../../../../models/asset"
+import { Scheduling } from "../../../../models/schedule";
 
 import ToScheduleDialog from "../dialogs/toScheduleDialog";
-import { MainSchedule } from "../../../../models/scheduleList";
 
 interface IToScheduleProps {
     asset: Asset;
-    schedulings: MainSchedule[];
+    schedulings: Scheduling[];
     hasMetrics?: boolean;
 }
 const ToSchedule = ({asset, schedulings, hasMetrics}: IToScheduleProps) => {
@@ -16,7 +16,7 @@ const ToSchedule = ({asset, schedulings, hasMetrics}: IToScheduleProps) => {
 
     useEffect(() => {
         if (schedulings.length > 0) {
-            const hasScheduling = schedulings.find(scheduling => scheduling.vehicleSchedule.vehicle.chassis === asset.chassis);
+            const hasScheduling = schedulings.find(scheduling => scheduling.asset.chassis === asset.chassis);
             setEnable(!hasScheduling);
         } else {
             setEnable(true);

@@ -14,12 +14,13 @@ export interface Scheduling {
   services: CheckupService[];
   otherServices?: string[];
   observation: string;
-  comments: string;
+  comments?: string;
   consultant: string;
   dealership: Dealership;
   totalPrice: string;
   campaigns?: any[];
   scheduledBy: string;
+  maintenanceStatus?: string;
 }
 
 export interface DaySchedule {

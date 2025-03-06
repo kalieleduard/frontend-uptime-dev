@@ -1,4 +1,4 @@
-import { Scheduling } from "../models/checkup";
+import { Scheduling } from "../models/schedule";
 import { Driver } from "../models/driver";
 import { IAppointmentForm } from "../pages/fleetManager/newAppointment";
 import { cities, states } from "../utils/locationUtils";

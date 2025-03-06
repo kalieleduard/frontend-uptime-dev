@@ -23,5 +23,6 @@ export const SchedulingDto = (data: any): Scheduling => {
         totalPrice: data.vehicleSchedule.otherServices.total,
         campaigns: data.campaigns,
         scheduledBy: data.scheduledBy,
+        maintenanceStatus: data.vehicleSchedule.maintenance?.statusId,
     };
 }

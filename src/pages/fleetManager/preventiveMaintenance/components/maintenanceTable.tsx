@@ -11,7 +11,7 @@ import VehicleAlerts from "../../../../components/vehicleAlerts";
 import PeriodicReviews from "../../../../components/periodicReviews";
 
 import { Asset, UptimeAsset } from "../../../../models/asset";
-import { MainSchedule } from "../../../../models/scheduleList";
+import { Scheduling } from "../../../../models/schedule";
 
 import ToSchedule from "./toSchedule";
 import NextScheduling from "./nextScheduling";
@@ -107,7 +107,7 @@ const secondTableColumnsDetails: ColumnDetailsMap = {
 
 interface IMaintenanceTableProps {
   assets: Asset[];
-  schedulings: MainSchedule[];
+  schedulings: Scheduling[];
   handleSearchValueChange: (searchValue: string) => void;
   setSearchValue: (searchValue: string) => void;
   searchValue: string;

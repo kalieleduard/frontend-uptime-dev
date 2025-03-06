@@ -2,16 +2,13 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import { Asset } from "../../../../models/asset"
-
-import { MainSchedule } from "../../../../models/scheduleList";
-import CheckupInfo from "./checkupInfo";
-import { fetchScheduling } from "../../../../api/fetchScheduling";
 import { Scheduling } from "../../../../models/schedule";
-import { fetchTicketBySchedulingId } from "../../../../api/ticket";
+
+import CheckupInfo from "./checkupInfo";
 
 interface IToScheduleProps {
     asset: Asset;
-    schedulings: MainSchedule[];
+    schedulings: Scheduling[];
 }
 const NextScheduling = ({ asset, schedulings }: IToScheduleProps) => {
     const navigate = useNavigate();
@@ -19,16 +16,12 @@ const NextScheduling = ({ asset, schedulings }: IToScheduleProps) => {
     const [underMaintenance, setUnderMaintenance] = useState<boolean>(false);
 
     useEffect(() => {
-        const fetchData = async (schedulingId: string) => {
-            const scheduling = await fetchScheduling(schedulingId);
-            setScheduling(scheduling);
-            
-            const ticket = await fetchTicketBySchedulingId(schedulingId);
-            setUnderMaintenance(!!ticket && !ticket.release?.checkOut);
-        }
         if (schedulings.length > 0) {
-            const scheduling = schedulings.find(scheduling => scheduling.vehicleSchedule.vehicle.chassis === asset.chassis);
-            if (scheduling) fetchData(scheduling.id);
+            const scheduling = schedulings.find(scheduling => scheduling.asset.chassis === asset.chassis);
+            if (scheduling) {
+                setScheduling(scheduling);
+                setUnderMaintenance(!!scheduling.maintenanceStatus);
+            }
         }
     }, [schedulings]);
 

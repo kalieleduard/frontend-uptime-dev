@@ -4,14 +4,13 @@ import { useNavigate } from "react-router-dom";
 import CheckupInfo from "./checkupInfo";
 
 import { Asset } from "../../../../models/asset";
-import { MainSchedule } from "../../../../models/scheduleList";
-import { Scheduling } from "../../../../models/checkup";
+import { Scheduling } from "../../../../models/schedule";
 import { fetchScheduling } from "../../../../api/fetchScheduling";
 import { fetchTicketBySchedulingId } from "../../../../api/ticket";
 
 interface IToScheduleProps {
     asset: Asset;
-    schedulings: MainSchedule[];
+    schedulings: Scheduling[];
 }
 const NextScheduling = ({ asset, schedulings }: IToScheduleProps) => {
     const navigate = useNavigate();
@@ -27,8 +26,11 @@ const NextScheduling = ({ asset, schedulings }: IToScheduleProps) => {
             setUnderMaintenance(!!ticket && !ticket.release?.checkOut);
         }
         if (schedulings.length > 0) {
-            const scheduling = schedulings.find(scheduling => scheduling.vehicleSchedule.vehicle.chassis === asset.chassis);
-            if (scheduling) fetchData(scheduling.id);
+            const scheduling = schedulings.find(scheduling => scheduling.asset.chassis === asset.chassis);
+            if (scheduling) {
+                setScheduling(scheduling);
+                setUnderMaintenance(!!scheduling.maintenanceStatus);
+            }
         }
     }, [schedulings]);
 

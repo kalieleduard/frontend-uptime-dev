@@ -1,8 +1,3 @@
-import { SchedulingType } from "../enums/taskType";
-import { Asset } from "./asset";
-import { Dealership } from "./dealership";
-import { Driver } from "./driver";
-
 export interface ScheduleCheckup {
   id: string;
   checkup: Checkup;
@@ -44,22 +39,4 @@ export interface CheckupAdicionalService {
   id: string;
   name: string;
   price: number;
-}
-
-export interface Scheduling {
-  type: SchedulingType;
-  description: string;
-  shortDescription: string;
-  asset: Asset;
-  driver: Driver;
-  scheduleTime: Date;
-  services: CheckupService[];
-  otherServices?: string[];
-  observation: string;
-  comments?: string;
-  consultant: string;
-  dealership: Dealership;
-  totalPrice: string;
-  campaigns?: any[];
-  scheduledBy?: string;
 }

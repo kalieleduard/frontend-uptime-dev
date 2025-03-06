@@ -1,19 +1,19 @@
 import { useEffect, useMemo, useState } from "react";
+import { LoadMoreButton } from "@rio-cloud/rio-uikit";
 import Page from "../Page";
+import { debounce } from "lodash";
 
 import { Asset, UptimeAsset } from "../../../models/asset";
+import { Scheduling } from "../../../models/schedule";
 
 import { fetchMaintenance } from "../../../api/fetchMaintenance";
+import { fetchSchedulingByChassisList } from "../../../api/fetchScheduleList";
+import { fetchAssets, fetchUptimeAssets } from "../../../api/fetchAssets";
 
 import { BigNumbers } from "./components/bigNumbers";
 import MaintenanceTable from "./components/maintenanceTable";
-import { LoadMoreButton } from "@rio-cloud/rio-uikit";
 import SkeletonTable from "./components/skeletonTable";
 import EmptyTable from "./components/emptyTable";
-import { fetchScheduleListByChassisList } from "../../../api/fetchScheduleList";
-import { MainSchedule } from "../../../models/scheduleList";
-import { debounce } from "lodash";
-import { fetchAssets, fetchUptimeAssets } from "../../../api/fetchAssets";
 
 const MonitoringContent = (props: any) => {
     const [loading, setLoading] = useState<boolean>(true);
@@ -21,7 +21,7 @@ const MonitoringContent = (props: any) => {
 
     const [assets, setAssets] = useState<Asset[]>([]);
     const [filteredAssets, setFilteredAssets] = useState<Asset[]>([]);
-    const [schedulings, setSchedulings] = useState<MainSchedule[]>([]);
+    const [schedulings, setSchedulings] = useState<Scheduling[]>([]);
     const [uptimeAssets, setUptimeAssets] = useState<UptimeAsset[]>([]);
 
     const [page, setPage] = useState<number>(0);
@@ -40,7 +40,7 @@ const MonitoringContent = (props: any) => {
         setLoading(false);
 
         // Get schedulings
-        const newSchedulings = await fetchScheduleListByChassisList(assets.map(asset => asset.chassis));
+        const newSchedulings = await fetchSchedulingByChassisList(assets.map(asset => asset.chassis));
         setSchedulings([...schedulings, ...newSchedulings]);
 
         // Get uptime assets
@@ -78,7 +78,7 @@ const MonitoringContent = (props: any) => {
         setLoadMoreLoading(false);
 
         // Get schedulings
-        const newSchedulings = await fetchScheduleListByChassisList(assets.map(asset => asset.chassis));
+        const newSchedulings = await fetchSchedulingByChassisList(assets.map(asset => asset.chassis));
         setSchedulings([...schedulings, ...newSchedulings]);
 
         // Get uptime assets

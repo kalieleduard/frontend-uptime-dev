@@ -11,16 +11,17 @@ import { BigNumbers } from "./components/bigNumbers";
 import MaintenanceTable from "./components/maintenanceTable";
 import SkeletonTable from "./components/skeletonTable";
 import EmptyTable from "./components/emptyTable";
-import { fetchScheduleListByChassisList } from "../../../api/fetchScheduleList";
-import { debounce } from "lodash";
+import { fetchSchedulingByChassisList } from "../../../api/fetchScheduleList";
 import { fetchAssets, fetchUptimeAssets } from "../../../api/fetchAssets";
+import { debounce } from "lodash";
+import { Scheduling } from "../../../models/schedule";
 
 const MaintenanceControlContent = (props: any) => {
     const [loading, setLoading] = useState<boolean>(true);
     const [loadMoreLoading, setLoadMoreLoading] = useState<boolean>(false);
 
     const [assets, setAssets] = useState<Asset[]>([]);
-    const [schedulings, setSchedulings] = useState<MainSchedule[]>([]);
+    const [schedulings, setSchedulings] = useState<Scheduling[]>([]);
     const [uptimeAssets, setUptimeAssets] = useState<UptimeAsset[]>([]);
 
     const [page, setPage] = useState<number>(0);
@@ -38,7 +39,7 @@ const MaintenanceControlContent = (props: any) => {
         setLoading(false);
 
         // Get schedulings
-        const newSchedulings = await fetchScheduleListByChassisList(assets.map(asset => asset.chassis));
+        const newSchedulings = await fetchSchedulingByChassisList(assets.map(asset => asset.chassis));
         setSchedulings([...schedulings, ...newSchedulings]);
 
         // Get uptime assets
@@ -76,7 +77,7 @@ const MaintenanceControlContent = (props: any) => {
         setLoadMoreLoading(false);
 
         // Get schedulings
-        const newSchedulings = await fetchScheduleListByChassisList(assetsFetched.map(asset => asset.chassis));
+        const newSchedulings = await fetchSchedulingByChassisList(assetsFetched.map(asset => asset.chassis));
         setSchedulings([...schedulings, ...newSchedulings]);
 
         // Get uptime assets

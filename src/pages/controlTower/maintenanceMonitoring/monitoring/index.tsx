@@ -6,7 +6,7 @@ import MaintenanceRequest from "./components/maintenanceRequest";
 import Inspection from "./components/inspection";
 import { fetchScheduling } from "../../../../api/fetchScheduling";
 import { useSearchParams } from "react-router-dom";
-import { Scheduling } from "../../../../models/checkup";
+import { Scheduling } from "../../../../models/schedule";
 import { Loading } from "../../../../utils/loading";
 import ScreeningDiagnosis from "./components/screeningDiagnosis";
 import { MaintenanceMonitoringTimelineStep, Ticket } from "../../../../models/ticket";
