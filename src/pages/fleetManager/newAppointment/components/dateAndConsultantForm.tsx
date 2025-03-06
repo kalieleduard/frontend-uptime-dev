@@ -96,6 +96,17 @@ const DateAndConsultantForm = ({
     setFirstWeekDay(firstDayOfNextWeek);
   };
 
+  const getAvailableHours = (selectedDate: Date) => {
+    const dayOfWeek = selectedDate.getDay();
+    if (dayOfWeek === 0) {
+      return [];
+    } else if (dayOfWeek === 6) {
+      return Array.from({ length: 5 }, (_, i) => i + 8);
+    } else {
+      return Array.from({ length: 11 }, (_, i) => i + 8);
+    }
+  };
+
   return (
     <>
       <div className="scheduling-page calendar-section p-10">
@@ -117,9 +128,6 @@ const DateAndConsultantForm = ({
                 </div>
                 {dealership?.name}
               </h3>
-              {/* <button className="padding-right-20">
-                                <span className="rioglyph rioglyph-heart text-size-16"></span>
-                            </button> */}
             </div>
             <p className="text-size-14 p-6">{dealership?.address}</p>
           </div>
@@ -210,12 +218,12 @@ const DateAndConsultantForm = ({
                     <th className="w-1/6 text-left p-2 border-b text-size-14">
                       Consultor(a)
                     </th>
-                    {Array.from({ length: 12 }).map((_, hour) => (
+                    {getAvailableHours(date || new Date()).map((hour) => (
                       <th
-                        key={hour + 7}
+                        key={hour}
                         className="w-1/24 text-center p-2 border-b text-size-14"
                       >
-                        {hour + 7}:00
+                        {hour}:00
                       </th>
                     ))}
                   </tr>
@@ -226,8 +234,8 @@ const DateAndConsultantForm = ({
                       <td className="p-2 border-b text-size-14 font-medium">
                         {consultant.name}
                       </td>
-                      {Array.from({ length: 12 }).map((_, hour) => (
-                        <td key={hour + 7} className="p-1 border-b text-center">
+                      {getAvailableHours(date || new Date()).map((hour) => (
+                        <td key={hour} className="p-1 border-b text-center">
                           {!date ||
                           consultant.scheduleDates
                             ?.map((scheduleDate) =>
@@ -235,7 +243,7 @@ const DateAndConsultantForm = ({
                             )
                             ?.includes(
                               new Date(
-                                date.setHours(hour + 7, 0, 0, 0)
+                                date.setHours(hour, 0, 0, 0)
                               ).toLocaleString("pt-Br")
                             ) ? (
                             <OverlayTrigger
@@ -264,7 +272,7 @@ const DateAndConsultantForm = ({
                                       date.getFullYear(),
                                       date.getMonth(),
                                       date.getDate(),
-                                      hour + 7,
+                                      hour,
                                       0,
                                       0,
                                       0
