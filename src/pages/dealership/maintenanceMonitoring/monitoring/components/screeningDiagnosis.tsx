@@ -9,7 +9,7 @@ import {
   uploadTicketImage,
 } from "../../../../../api/ticket";
 import { Scheduling } from "../../../../../models/schedule";
-import { DatePicker } from "@rio-cloud/rio-uikit";
+import { DatePicker, Select } from "@rio-cloud/rio-uikit";
 import type { Moment } from "moment";
 import ErrorDialog from "../../../../../components/ErrorDialog";
 import ConfirmDialog from "../../../../../components/ConfirmDialog";
@@ -61,6 +61,42 @@ const ScreeningDiagnosis = ({
     <div>
       <div className="resume-section">
         <div className="resume-container padding-0">
+          <div className="flex justify-between w-full gap-6">
+            <div className="form-group form-group-lg w-1/4">
+              <label htmlFor="Criticality">Criticidade de atendimento</label>
+              <Select
+                id="Criticality"
+                options={[
+                  {
+                    id: 'emergency',
+                    label: 'Emergência',
+                    icon: <span className='rioglyph rioglyph-sphere text-color-danger' />,
+                  },
+                  {
+                    id: 'very-urgent',
+                    label: 'Muito urgente',
+                    icon: <span className='rioglyph rioglyph-sphere text-color-warning' />,
+                  },
+                  {
+                    id: 'urgent',
+                    label: 'Urgente',
+                    icon: <span className='rioglyph rioglyph-sphere text-color-rating-3' />,
+                  },
+                  {
+                    id: 'not-very-urgent',
+                    label: 'Pouco urgente',
+                    icon: <span className='rioglyph rioglyph-sphere text-color-rating-4' />,
+                  },
+                  {
+                    id: 'not-urgent',
+                    label: 'Não urgente',
+                    icon: <span className='rioglyph rioglyph-sphere text-color-map-marker-route' />,
+                  },
+                ]}
+              />
+            </div>
+          </div>
+
           <div className="flex justify-between w-full gap-6">
             <div className="form-group form-group-lg w-1/2">
               <label htmlFor="concessionaria">Nome da Concessionária</label>
