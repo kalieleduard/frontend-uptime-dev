@@ -8,7 +8,7 @@ import { SchedulingDto } from "../../../../dtos/schedulingDto";
 import { MaintenanceMonitoringStepsEnum } from "../../../../enums/maintenanceMonitoring";
 import { fetchAssets } from "../../../../api/fetchAssets";
 import { Scheduling } from "../../../../models/schedule";
-import { fetchTicketBySchedulingId } from "../../../../api/ticket";
+import { fetchTicketsByChassisList } from "../../../../api/ticket";
 import { Ticket } from "../../../../models/ticket";
 
 import "./styles.scss";
@@ -49,36 +49,22 @@ export const MonitoringListContent = (props: any) => {
 
     for (const promise of promises) {
       const responses = await Promise.all(promise);
+      if (responses.length === 0) setLoading(false);
       responses.forEach((response, index) => {
         appointments = [...appointments, ...response];
+        if (index === responses.length - 1) setLoading(false);
       });
     }
 
-    const appointmentUnderMaintenance: SetStateAction<Scheduling[]> = [];
-    const allTickets: Ticket[] = [];
-
-    if(appointments.length === 0) setLoading(false);
-
-    for (let i = 0; i < appointments.length; i += 10) {
-      const chunk = appointments.slice(i, i + 10);
-      const tickets = await Promise.all(
-        chunk
-          .filter((appointment) => !!appointment.maintenanceStatus)
-          .map((appointment) => fetchTicketBySchedulingId(appointment.id))
-      );
-
-      if (tickets.length === 0) setLoading(false);
-      tickets.forEach((ticket, index) => {
-        if (ticket) {
-          appointmentUnderMaintenance.push(chunk[index]);
-          allTickets.push(ticket);
-        }
-        if (index === tickets.length - 1) setLoading(false);
-      });
-    }
-
-    setAllTickets(allTickets);
+    const appointmentUnderMaintenance = appointments.filter(
+      (appointment) => !!appointment.maintenanceStatus
+    );
     setScheduleList(appointmentUnderMaintenance);
+    
+    const allTickets: Ticket[] = await fetchTicketsByChassisList({
+      chassisList: appointmentUnderMaintenance.map((appointment) => appointment.asset.chassis),
+    });
+    setAllTickets(allTickets);
   };
 
   useEffect(() => {
@@ -187,17 +173,11 @@ export const MonitoringListContent = (props: any) => {
                           Status da Manutenção
                         </span>
                         <span className="text-size-14 font-normal text-color-highlight-darkest">
-                          {(() => {
-                            const ticket = allTickets.find(
-                              (ticket: Ticket) =>
-                                ticket.maintenanceScheduleId === schedule.id
-                            );
-                            return ticket && ticket.step !== undefined
-                              ? MaintenanceMonitoringStepsEnum[
-                                  ticket.step as unknown as keyof typeof MaintenanceMonitoringStepsEnum
-                                ]
-                              : "Status desconhecido";
-                          })()}
+                        {
+                          schedule?.maintenanceStatus ?
+                            MaintenanceMonitoringStepsEnum[schedule?.maintenanceStatus as keyof typeof MaintenanceMonitoringStepsEnum]
+                            : "Status desconhecido"
+                        }
                         </span>
                       </div>
                     </div>
@@ -235,14 +215,11 @@ export const MonitoringListContent = (props: any) => {
                       type="button"
                       className="btn btn-primary width-250"
                       disabled={
+                        schedule?.maintenanceStatus !== "FINISHED" &&
                         allTickets.find(
                           (ticket) =>
                             ticket.maintenanceScheduleId === schedule?.id
-                        )?.hasReview === false &&
-                        allTickets.find(
-                          (ticket) =>
-                            ticket.maintenanceScheduleId === schedule?.id
-                        )?.status !== "FINISHED"
+                        )?.hasReview === false
                       }
                       onClick={() =>
                         navigate(

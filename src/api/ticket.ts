@@ -19,6 +19,25 @@ export const fetchTickets = async ({ consultantUser }: { consultantUser: boolean
   }
 }
 
+export const fetchTicketsByChassisList = async ({ chassisList }: { chassisList: string[] }): Promise<Ticket[]> => {
+  const apiService = new ApiService();
+  try {
+    const response = await apiService.post<any[]>(
+      `/maintenance/ticket/by-chassis-list`,
+      { chassisList }
+    );
+    if (response.status < 400) {
+      return response.data.map(ticketDto);
+    } else {
+      console.warn("Unexpected status code:", response.status);
+      return [];
+    }
+  } catch (error) {
+    console.error("Error fetching tickets:", error);
+    return [];
+  }
+}
+
 export const fetchTicket = async (ticketId: string): Promise<Ticket | undefined> => {
   const apiService = new ApiService();
   try {

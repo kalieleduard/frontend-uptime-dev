@@ -37,6 +37,7 @@ export interface TicketScreening {
   estimatedTimeBoxEntry?: string;
   estimatedTimeRepair?: string;
   report?: string;
+  criticality?: number;
 }
 
 export interface TicketRepair {

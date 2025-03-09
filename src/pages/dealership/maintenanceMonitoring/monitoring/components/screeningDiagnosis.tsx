@@ -66,29 +66,33 @@ const ScreeningDiagnosis = ({
               <label htmlFor="Criticality">Criticidade de atendimento</label>
               <Select
                 id="Criticality"
+                onChange={(value) => {
+                  if(value) setScreening({ ...screening, criticality: parseInt(value?.id) });
+                }}
+                value={screening?.criticality ? [screening.criticality.toString()] : undefined}
                 options={[
                   {
-                    id: 'emergency',
+                    id: '5',
                     label: 'Emergência',
                     icon: <span className='rioglyph rioglyph-sphere text-color-danger' />,
                   },
                   {
-                    id: 'very-urgent',
+                    id: '4',
                     label: 'Muito urgente',
                     icon: <span className='rioglyph rioglyph-sphere text-color-warning' />,
                   },
                   {
-                    id: 'urgent',
+                    id: '3',
                     label: 'Urgente',
                     icon: <span className='rioglyph rioglyph-sphere text-color-rating-3' />,
                   },
                   {
-                    id: 'not-very-urgent',
+                    id: '2',
                     label: 'Pouco urgente',
                     icon: <span className='rioglyph rioglyph-sphere text-color-rating-4' />,
                   },
                   {
-                    id: 'not-urgent',
+                    id: '1',
                     label: 'Não urgente',
                     icon: <span className='rioglyph rioglyph-sphere text-color-map-marker-route' />,
                   },

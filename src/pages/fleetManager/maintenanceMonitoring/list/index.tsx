@@ -5,9 +5,11 @@ import { useNavigate } from "react-router-dom";
 import { Loading } from "../../../../utils/loading";
 import Appointment from "./appointment";
 import { SchedulingDto } from "../../../../dtos/schedulingDto";
-import { fetchTickets } from "../../../../api/fetchTickets";
 import { MaintenanceMonitoringStepsEnum } from "../../../../enums/maintenanceMonitoring";
 import { Scheduling } from "../../../../models/schedule";
+import { fetchAssets } from "../../../../api/fetchAssets";
+import { Ticket } from "../../../../models/ticket";
+import { fetchTicketsByChassisList } from "../../../../api/ticket";
 
 import "./styles.scss";
 
@@ -19,6 +21,57 @@ export const MonitoringListContent = (props: any) => {
   const [selectedOption, setSelectedOption] = useState("1");
   const [appointment, setAppointment] = useState<Scheduling | null>(null);
   const [allTickets, setAllTickets] = useState<any[]>([]);
+
+  const fetchAppointmens = async () => {
+    setLoading(true);
+    const assets = await fetchAssets();
+    let appointments: Scheduling[] = [];
+
+    const chunkSize = 5000;
+    const chunks = [];
+    for (let i = 0; i < props.assetIds.length; i += chunkSize) {
+      const chunk = props.assetIds.slice(i, i + chunkSize);
+      chunks.push(chunk);
+    }
+
+    const promisesLength = chunks.length / 10;
+    let promises = [];
+    for (let i = 0; i < promisesLength; i++) {
+      promises.push([]);
+      promises[i] = chunks
+        .slice(i * 10, (i + 1) * 10)
+        .map((chunk) =>
+          fetchSchedulingByChassisList(
+            assets
+              .filter((asset) => chunk.includes(asset.id))
+              .map((asset) => asset.chassis)
+          )
+        );
+    }
+
+    for (const promise of promises) {
+      const responses = await Promise.all(promise);
+      if (responses.length === 0) setLoading(false);
+      responses.forEach((response, index) => {
+        appointments = [...appointments, ...response];
+        if (index === responses.length - 1) setLoading(false);
+      });
+    }
+
+    const appointmentUnderMaintenance = appointments.filter(
+      (appointment) => !!appointment.maintenanceStatus
+    );
+    setScheduleList(appointmentUnderMaintenance);
+
+    const allTickets: Ticket[] = await fetchTicketsByChassisList({
+      chassisList: appointmentUnderMaintenance.map((appointment) => appointment.asset.chassis),
+    });
+    setAllTickets(allTickets);
+  };
+
+  useEffect(() => {
+    fetchAppointmens();
+  }, [props.assetIds]);
 
   useEffect(() => {
     const sorted = [...scheduleList].sort((a, b) => {
@@ -39,57 +92,6 @@ export const MonitoringListContent = (props: any) => {
     setSortedList(sorted);
   }, [scheduleList, selectedOption]);
 
-  useEffect(() => {
-    const fetchAllTickets = async () => {
-      setLoading(true);
-      try {
-        const tickets = await fetchTickets({ consultantUser: false });
-        setAllTickets(tickets);
-
-        const chassisList: string[] = tickets.filter(e => e.asset).map<string>((ticket) => ticket.asset!.chassis);
-        let appointments: Scheduling[] = [];
-        
-        const chunkSize = 5000;
-        const chunks = [];
-        for (let i = 0; i < chassisList.length; i += chunkSize) {
-          const chunk = chassisList.slice(i, i + chunkSize);
-          chunks.push(chunk);
-        }
-
-        const promisesLength = chunks.length / 10;
-        let promises = [];
-        for (let i = 0; i < promisesLength; i++) {
-          promises.push([]);
-          promises[i] = chunks
-            .slice(i * 10, (i + 1) * 10)
-            .map((chunk) => fetchSchedulingByChassisList(chunk));
-        }
-
-        if (promises.length === 0) setLoading(false);
-        for (const promise of promises) {
-          const responses = await Promise.all(promise);
-          if (responses.length === 0) setLoading(false);
-          responses.forEach((response, index) => {
-            appointments = [...appointments, ...response];
-            if (index === responses.length - 1) setLoading(false);
-          });
-        }
-
-        setScheduleList(appointments);
-      } catch (error) {
-        console.error("Erro ao buscar tickets:", error);
-      }
-    };
-
-    fetchAllTickets();
-  }, []);
-
-  const filteredSchedules = sortedList.filter((schedule) =>
-    allTickets.some(
-      (ticket) => String(ticket.maintenanceScheduleId) === String(schedule.id)
-    )
-  );
-
   return (
     <div className="mySchedule">
       {loading ? (
@@ -101,10 +103,8 @@ export const MonitoringListContent = (props: any) => {
         />
       ) : (
         <div className="min-h-screen w-full flex flex-column">
-          {/* <h1 className="font-semibold">Acompanhamento da manutenção</h1> */}
-
-          {filteredSchedules.length > 0 ? (
-            filteredSchedules.map((schedule) => (
+          {scheduleList.length > 0 ? (
+            scheduleList.map((schedule) => (
               <div
                 key={schedule?.id}
                 className="bg-white p-6 w-full margin-top-25 full-schedule"
@@ -233,14 +233,11 @@ export const MonitoringListContent = (props: any) => {
                     type="button"
                     className="btn btn-primary width-250"
                     disabled={
+                      schedule?.maintenanceStatus !== "FINISHED" &&
                       allTickets.find(
                         (ticket) =>
                           ticket.maintenanceScheduleId === schedule?.id
-                      )?.hasReview === false &&
-                      allTickets.find(
-                        (ticket) =>
-                          ticket.maintenanceScheduleId === schedule?.id
-                      )?.status !== "FINISHED"
+                      )?.hasReview === false
                     }
                     onClick={() =>
                       navigate(
