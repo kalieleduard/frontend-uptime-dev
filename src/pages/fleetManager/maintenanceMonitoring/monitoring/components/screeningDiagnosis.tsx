@@ -1,9 +1,13 @@
 import { useEffect, useState } from "react";
 import { TicketScreening } from "../../../../../models/ticket";
-import { downloadTicketImage, fetchTicketImages, ITicketFile } from "../../../../../api/ticket";
+import {
+  downloadTicketImage,
+  fetchTicketImages,
+  ITicketFile,
+} from "../../../../../api/ticket";
 import { Scheduling } from "../../../../../models/schedule";
 import { DatePicker, Select } from "@rio-cloud/rio-uikit";
-import type { Moment } from 'moment';
+import moment, { Moment } from "moment";
 // import 'moment/dist/locale/pt-BR';
 
 interface IScreeningDiagnosisProps {
@@ -12,17 +16,24 @@ interface IScreeningDiagnosisProps {
   scheduling: Scheduling | undefined;
 }
 
-const ScreeningDiagnosis = ({ ticketId, screening, scheduling }: IScreeningDiagnosisProps) => {
+const ScreeningDiagnosis = ({
+  ticketId,
+  screening,
+  scheduling,
+}: IScreeningDiagnosisProps) => {
   const [file, setFile] = useState<ITicketFile | undefined>();
   const [, setState] = useState<number>(0);
 
   useEffect(() => {
     const fetchData = async () => {
       if (screening && ticketId) {
-        const images = await fetchTicketImages({ ticketId: ticketId, step: 'SCREENING' })
+        const images = await fetchTicketImages({
+          ticketId: ticketId,
+          step: "SCREENING",
+        });
         setFile(images[0]);
-      };
-    }
+      }
+    };
 
     fetchData();
   }, [screening]);
@@ -37,32 +48,46 @@ const ScreeningDiagnosis = ({ ticketId, screening, scheduling }: IScreeningDiagn
               <Select
                 id="Criticality"
                 disabled
-                value={screening?.criticality ? [screening.criticality.toString()] : undefined}
+                value={
+                  screening?.criticality
+                    ? [screening.criticality.toString()]
+                    : undefined
+                }
                 options={[
                   {
-                    id: '5',
-                    label: 'Emergência',
-                    icon: <span className='rioglyph rioglyph-sphere text-color-danger' />,
+                    id: "5",
+                    label: "Emergência",
+                    icon: (
+                      <span className="rioglyph rioglyph-sphere text-color-danger" />
+                    ),
                   },
                   {
-                    id: '4',
-                    label: 'Muito urgente',
-                    icon: <span className='rioglyph rioglyph-sphere text-color-warning' />,
+                    id: "4",
+                    label: "Muito urgente",
+                    icon: (
+                      <span className="rioglyph rioglyph-sphere text-color-warning" />
+                    ),
                   },
                   {
-                    id: '3',
-                    label: 'Urgente',
-                    icon: <span className='rioglyph rioglyph-sphere text-color-rating-3' />,
+                    id: "3",
+                    label: "Urgente",
+                    icon: (
+                      <span className="rioglyph rioglyph-sphere text-color-rating-3" />
+                    ),
                   },
                   {
-                    id: '2',
-                    label: 'Pouco urgente',
-                    icon: <span className='rioglyph rioglyph-sphere text-color-rating-4' />,
+                    id: "2",
+                    label: "Pouco urgente",
+                    icon: (
+                      <span className="rioglyph rioglyph-sphere text-color-rating-4" />
+                    ),
                   },
                   {
-                    id: '1',
-                    label: 'Não urgente',
-                    icon: <span className='rioglyph rioglyph-sphere text-color-map-marker-route' />,
+                    id: "1",
+                    label: "Não urgente",
+                    icon: (
+                      <span className="rioglyph rioglyph-sphere text-color-map-marker-route" />
+                    ),
                   },
                 ]}
               />
@@ -78,7 +103,7 @@ const ScreeningDiagnosis = ({ ticketId, screening, scheduling }: IScreeningDiagn
                 type="text"
                 // value={screening?.dealership}
                 value={scheduling?.dealership.name}
-                onChange={(e) => screening!.dealership = e.target.value}
+                onChange={(e) => (screening!.dealership = e.target.value)}
                 disabled
               />
             </div>
@@ -92,7 +117,7 @@ const ScreeningDiagnosis = ({ ticketId, screening, scheduling }: IScreeningDiagn
                   type="text"
                   placeholder="CNPJ"
                   value={screening?.corporateTaxId}
-                  onChange={(e) => screening!.corporateTaxId = e.target.value}
+                  onChange={(e) => (screening!.corporateTaxId = e.target.value)}
                   disabled
                 />
               </div>
@@ -108,7 +133,7 @@ const ScreeningDiagnosis = ({ ticketId, screening, scheduling }: IScreeningDiagn
                 type="text"
                 // value={screening?.location}
                 value={`${scheduling?.dealership.address} ${scheduling?.dealership.city} - ${scheduling?.dealership.state}`}
-                onChange={(e) => screening!.location = e.target.value}
+                onChange={(e) => (screening!.location = e.target.value)}
                 disabled
               />
             </div>
@@ -122,7 +147,7 @@ const ScreeningDiagnosis = ({ ticketId, screening, scheduling }: IScreeningDiagn
                   type="text"
                   // value={screening?.agentName}
                   value={scheduling?.consultant}
-                  onChange={(e) => screening!.agentName = e.target.value}
+                  onChange={(e) => (screening!.agentName = e.target.value)}
                   disabled
                 />
               </div>
@@ -142,13 +167,15 @@ const ScreeningDiagnosis = ({ ticketId, screening, scheduling }: IScreeningDiagn
                   type="text"
                   placeholder="--/--/----"
                   disabled
-                  value={screening?.checkIn?.toLocaleDateString('pt-BR')}
+                  value={screening?.checkIn?.toLocaleDateString("pt-BR")}
                 />
               </div>
             </div>
 
             <div className="form-group form-group-lg w-1/4">
-              <label htmlFor="hora-checkin" className="opacity-0">Hora</label>
+              <label htmlFor="hora-checkin" className="opacity-0">
+                Hora
+              </label>
               <div className="input-group">
                 <span className="input-group-addon">
                   <span className="rioglyph rioglyph-time"></span>
@@ -159,7 +186,11 @@ const ScreeningDiagnosis = ({ ticketId, screening, scheduling }: IScreeningDiagn
                   type="text"
                   placeholder="--:--"
                   disabled
-                  value={screening?.checkIn?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  value={screening?.checkIn?.toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: false,
+                  })}
                 />
               </div>
             </div>
@@ -176,13 +207,15 @@ const ScreeningDiagnosis = ({ ticketId, screening, scheduling }: IScreeningDiagn
                   type="text"
                   placeholder="--/--/----"
                   disabled
-                  value={screening?.checkOut?.toLocaleDateString('pt-BR')}
+                  value={screening?.checkOut?.toLocaleDateString("pt-BR")}
                 />
               </div>
             </div>
 
             <div className="form-group form-group-lg w-1/4">
-              <label htmlFor="hora-checkout" className="opacity-0">Hora</label>
+              <label htmlFor="hora-checkout" className="opacity-0">
+                Hora
+              </label>
               <div className="input-group">
                 <span className="input-group-addon">
                   <span className="rioglyph rioglyph-time"></span>
@@ -193,7 +226,11 @@ const ScreeningDiagnosis = ({ ticketId, screening, scheduling }: IScreeningDiagn
                   type="text"
                   placeholder="--:--"
                   disabled
-                  value={screening?.checkOut?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  value={screening?.checkOut?.toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: false,
+                  })}
                 />
               </div>
             </div>
@@ -212,7 +249,9 @@ const ScreeningDiagnosis = ({ ticketId, screening, scheduling }: IScreeningDiagn
                   type="text"
                   placeholder="Localização"
                   value={screening?.checkInDriverLocation}
-                  onChange={(e) => screening!.checkInDriverLocation = e.target.value}
+                  onChange={(e) =>
+                    (screening!.checkInDriverLocation = e.target.value)
+                  }
                   disabled
                 />
               </div>
@@ -226,21 +265,26 @@ const ScreeningDiagnosis = ({ ticketId, screening, scheduling }: IScreeningDiagn
                 type="text"
                 placeholder="Número"
                 value={screening?.serviceOrder}
-                onChange={(e) => screening!.serviceOrder = e.target.value}
+                onChange={(e) => (screening!.serviceOrder = e.target.value)}
                 disabled
               />
             </div>
 
             <div className="form-group form-group-lg w-1/3">
-              <label htmlFor="dataHoraOs">Data de abertura</label>
+              <label htmlFor="dataHoraOs">Data e Hora de abertura da OS</label>
               <DatePicker
-                id='dataHoraOs'
-                dateFormat='DD-MM-YYYY'
-                timeFormat='HH:mm'
-                // locale="pt-BR"
-                value={screening?.serviceOrderDate}
+                id="dataHoraOs"
+                dateFormat="DD-MM-YYYY"
+                timeFormat="HH:mm"
+                value={
+                  screening?.serviceOrderDate
+                    ? moment(screening.serviceOrderDate)
+                        .subtract(3, "hours")
+                        .format("DD/MM/YYYY HH:mm")
+                    : ""
+                }
                 onChange={(result: Moment | string) => {
-                  screening!.serviceOrderDate = new Date(result.toString())
+                  screening!.serviceOrderDate = new Date(result.toString());
                   setState((prevState) => prevState + 1);
                 }}
               />
@@ -255,7 +299,7 @@ const ScreeningDiagnosis = ({ ticketId, screening, scheduling }: IScreeningDiagn
                 className="form-control"
                 type="text"
                 value={screening?.failIndication}
-                onChange={(e) => screening!.failIndication = e.target.value}
+                onChange={(e) => (screening!.failIndication = e.target.value)}
                 disabled
               />
             </div>
@@ -268,7 +312,7 @@ const ScreeningDiagnosis = ({ ticketId, screening, scheduling }: IScreeningDiagn
                   className="form-control"
                   type="text"
                   value={screening?.failCode}
-                  onChange={(e) => screening!.failCode = e.target.value}
+                  onChange={(e) => (screening!.failCode = e.target.value)}
                   disabled
                 />
               </div>
@@ -283,7 +327,7 @@ const ScreeningDiagnosis = ({ ticketId, screening, scheduling }: IScreeningDiagn
                 className="form-control"
                 type="text"
                 value={screening?.diagnosisTool}
-                onChange={(e) => screening!.diagnosisTool = e.target.value}
+                onChange={(e) => (screening!.diagnosisTool = e.target.value)}
                 disabled
               />
             </div>
@@ -296,7 +340,9 @@ const ScreeningDiagnosis = ({ ticketId, screening, scheduling }: IScreeningDiagn
                   className="form-control"
                   type="text"
                   value={screening?.diagnosisReport}
-                  onChange={(e) => screening!.diagnosisReport = e.target.value}
+                  onChange={(e) =>
+                    (screening!.diagnosisReport = e.target.value)
+                  }
                   disabled
                 />
               </div>
@@ -313,7 +359,9 @@ const ScreeningDiagnosis = ({ ticketId, screening, scheduling }: IScreeningDiagn
                 className="form-control"
                 type="text"
                 value={screening?.troubleshootingDoc}
-                onChange={(e) => screening!.troubleshootingDoc = e.target.value}
+                onChange={(e) =>
+                  (screening!.troubleshootingDoc = e.target.value)
+                }
                 disabled
               />
             </div>
@@ -331,8 +379,11 @@ const ScreeningDiagnosis = ({ ticketId, screening, scheduling }: IScreeningDiagn
                   placeholder="--:--"
                   value={screening?.estimatedTimeTroubleshooting}
                   onChange={(e) => {
-                    const value = e.target.value.replace(/\D/g, '').slice(0, 4);
-                    const formattedValue = value.replace(/(\d{2})(\d{2})/, '$1:$2');
+                    const value = e.target.value.replace(/\D/g, "").slice(0, 4);
+                    const formattedValue = value.replace(
+                      /(\d{2})(\d{2})/,
+                      "$1:$2"
+                    );
                     screening!.estimatedTimeTroubleshooting = formattedValue;
                     setState((prevState) => prevState + 1);
                   }}
@@ -358,8 +409,11 @@ const ScreeningDiagnosis = ({ ticketId, screening, scheduling }: IScreeningDiagn
                   placeholder="--:--"
                   value={screening?.estimatedTimeBoxEntry}
                   onChange={(e) => {
-                    const value = e.target.value.replace(/\D/g, '').slice(0, 4);
-                    const formattedValue = value.replace(/(\d{2})(\d{2})/, '$1:$2');
+                    const value = e.target.value.replace(/\D/g, "").slice(0, 4);
+                    const formattedValue = value.replace(
+                      /(\d{2})(\d{2})/,
+                      "$1:$2"
+                    );
                     screening!.estimatedTimeBoxEntry = formattedValue;
                     setState((prevState) => prevState + 1);
                   }}
@@ -383,8 +437,11 @@ const ScreeningDiagnosis = ({ ticketId, screening, scheduling }: IScreeningDiagn
                   placeholder="--:--"
                   value={screening?.estimatedTimeRepair}
                   onChange={(e) => {
-                    const value = e.target.value.replace(/\D/g, '').slice(0, 4);
-                    const formattedValue = value.replace(/(\d{2})(\d{2})/, '$1:$2');
+                    const value = e.target.value.replace(/\D/g, "").slice(0, 4);
+                    const formattedValue = value.replace(
+                      /(\d{2})(\d{2})/,
+                      "$1:$2"
+                    );
                     screening!.estimatedTimeRepair = formattedValue;
                     setState((prevState) => prevState + 1);
                   }}
@@ -415,7 +472,7 @@ const ScreeningDiagnosis = ({ ticketId, screening, scheduling }: IScreeningDiagn
                 id="relato"
                 placeholder="Descritivo"
                 value={screening?.report}
-                onChange={(e) => screening!.report = e.target.value}
+                onChange={(e) => (screening!.report = e.target.value)}
                 disabled
               ></textarea>
             </div>
@@ -437,30 +494,41 @@ const ScreeningDiagnosis = ({ ticketId, screening, scheduling }: IScreeningDiagn
   );
 };
 
-const FilePreview = ({ file, ticketId }: { file: ITicketFile | undefined, ticketId: string | undefined }) => (
+const FilePreview = ({
+  file,
+  ticketId,
+}: {
+  file: ITicketFile | undefined;
+  ticketId: string | undefined;
+}) => (
   <div
-    className='panel panel-default margin-top-20 cursor-pointer'
+    className="panel panel-default margin-top-20 cursor-pointer"
     onClick={async () => {
       if (ticketId && file) {
-        const response = await downloadTicketImage({ ticketId: ticketId, step: 'SCREENING', filename: file.name });
+        const response = await downloadTicketImage({
+          ticketId: ticketId,
+          step: "SCREENING",
+          filename: file.name,
+        });
         const url = window.URL.createObjectURL(new Blob([response.data]));
-        const link = document.createElement('a');
+        const link = document.createElement("a");
         link.href = url;
-        link.setAttribute('download', file.name);
+        link.setAttribute("download", file.name);
         document.body.appendChild(link);
         link.click();
         link.parentNode?.removeChild(link);
       }
     }}
   >
-    <div className='panel-body'>
+    <div className="panel-body">
       {file && (
         <div className="flex">
           {file.link && (
             <div className="thumbnail margin-right-10">
               <img
                 src={file.link}
-                alt={file.name} style={{ width: '100px', objectFit: 'cover' }}
+                alt={file.name}
+                style={{ width: "100px", objectFit: "cover" }}
               />
             </div>
           )}
@@ -477,7 +545,9 @@ const FilePreview = ({ file, ticketId }: { file: ITicketFile | undefined, ticket
           </div>
         </div>
       )}
-      {!file && <div className='text-color-dark text-italic'>Nenhum arquivo</div>}
+      {!file && (
+        <div className="text-color-dark text-italic">Nenhum arquivo</div>
+      )}
     </div>
   </div>
 );

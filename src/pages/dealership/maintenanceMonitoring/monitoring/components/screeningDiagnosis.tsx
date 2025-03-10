@@ -67,35 +67,49 @@ const ScreeningDiagnosis = ({
               <Select
                 id="Criticality"
                 onChange={(value) => {
-                  if(value) setScreening({ ...screening, criticality: parseInt(value?.id) });
+                  if (value)
+                    setScreening({
+                      ...screening,
+                      criticality: parseInt(value?.id),
+                    });
                 }}
                 disabled={!screening?.checkIn || !!screening?.checkOut}
                 value={screening?.criticality ? [screening.criticality.toString()] : undefined}
                 options={[
                   {
-                    id: '5',
-                    label: 'Emergência',
-                    icon: <span className='rioglyph rioglyph-sphere text-color-danger' />,
+                    id: "5",
+                    label: "Emergência",
+                    icon: (
+                      <span className="rioglyph rioglyph-sphere text-color-danger" />
+                    ),
                   },
                   {
-                    id: '4',
-                    label: 'Muito urgente',
-                    icon: <span className='rioglyph rioglyph-sphere text-color-warning' />,
+                    id: "4",
+                    label: "Muito urgente",
+                    icon: (
+                      <span className="rioglyph rioglyph-sphere text-color-warning" />
+                    ),
                   },
                   {
-                    id: '3',
-                    label: 'Urgente',
-                    icon: <span className='rioglyph rioglyph-sphere text-color-rating-3' />,
+                    id: "3",
+                    label: "Urgente",
+                    icon: (
+                      <span className="rioglyph rioglyph-sphere text-color-rating-3" />
+                    ),
                   },
                   {
-                    id: '2',
-                    label: 'Pouco urgente',
-                    icon: <span className='rioglyph rioglyph-sphere text-color-rating-4' />,
+                    id: "2",
+                    label: "Pouco urgente",
+                    icon: (
+                      <span className="rioglyph rioglyph-sphere text-color-rating-4" />
+                    ),
                   },
                   {
-                    id: '1',
-                    label: 'Não urgente',
-                    icon: <span className='rioglyph rioglyph-sphere text-color-map-marker-route' />,
+                    id: "1",
+                    label: "Não urgente",
+                    icon: (
+                      <span className="rioglyph rioglyph-sphere text-color-map-marker-route" />
+                    ),
                   },
                 ]}
               />
@@ -114,8 +128,8 @@ const ScreeningDiagnosis = ({
                 }
                 value={scheduling?.dealership.name}
                 disabled
-              // value={screening?.dealership}
-              // disabled={!screening?.checkIn || !!screening?.checkOut}
+                // value={screening?.dealership}
+                // disabled={!screening?.checkIn || !!screening?.checkOut}
               />
             </div>
 
@@ -152,8 +166,8 @@ const ScreeningDiagnosis = ({
                 }
                 value={`${scheduling?.dealership.address} ${scheduling?.dealership.city} - ${scheduling?.dealership.state}`}
                 disabled
-              // value={screening?.location}
-              // disabled={!screening?.checkIn || !!screening?.checkOut}
+                // value={screening?.location}
+                // disabled={!screening?.checkIn || !!screening?.checkOut}
               />
             </div>
 
@@ -169,8 +183,8 @@ const ScreeningDiagnosis = ({
                   }
                   value={scheduling?.consultant}
                   disabled
-                // value={screening?.agentName}
-                // disabled={!screening?.checkIn || !!screening?.checkOut}
+                  // value={screening?.agentName}
+                  // disabled={!screening?.checkIn || !!screening?.checkOut}
                 />
               </div>
             </div>
@@ -296,7 +310,7 @@ const ScreeningDiagnosis = ({
             </div>
 
             <div className="form-group form-group-lg w-1/3">
-              <label htmlFor="dataHoraOs">Data de abertura</label>
+              <label htmlFor="dataHoraOs">Data e Hora de abertura da OS</label>
               <DatePicker
                 id="dataHoraOs"
                 dateFormat="DD-MM-YYYY"
@@ -563,14 +577,14 @@ const ScreeningDiagnosis = ({
                           setFile(
                             filePicked
                               ? {
-                                name: filePicked.name,
-                                updatedAt: new Date(
-                                  filePicked.lastModified
-                                ).toLocaleDateString("pt-BR"),
-                                contentType: filePicked.type,
-                                contentSize: filePicked.size,
-                                link: URL.createObjectURL(filePicked),
-                              }
+                                  name: filePicked.name,
+                                  updatedAt: new Date(
+                                    filePicked.lastModified
+                                  ).toLocaleDateString("pt-BR"),
+                                  contentType: filePicked.type,
+                                  contentSize: filePicked.size,
+                                  link: URL.createObjectURL(filePicked),
+                                }
                               : undefined
                           );
                         }
@@ -671,7 +685,8 @@ const FilePreview = ({
                 <div className="thumbnail margin-right-10">
                   <img
                     src={file.link}
-                    alt={file.name} style={{ width: '100px', objectFit: 'cover' }}
+                    alt={file.name}
+                    style={{ width: "100px", objectFit: "cover" }}
                   />
                 </div>
               )}
