@@ -144,3 +144,14 @@ export const timeDifference = (past: Date): string => {
 		return `${diffInDays} d`;
 	}
 };
+
+/**
+ * Converts a time string in the format "HH:mm" to the equivalent number of minutes.
+ *
+ * @param time - The time string to convert.
+ * @returns {number} The equivalent number of minutes.
+ */
+export const convertTimeToMinutes = (time: string): number => {
+	const [hours, minutes] = time.split(":").map(Number);
+	return hours * 60 + minutes;
+};

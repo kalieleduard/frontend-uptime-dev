@@ -25,27 +25,27 @@ const getTime = (checkIn: Date, checkOut: Date): number => {
 export const initialTimeline: MaintenanceMonitoringTimelineStep[] = [
   {
     step: MaintenanceMonitoringStepsEnum.TICKET,
-    estimatedTime: 90,
+    estimatedTime: 0,
     status: MaintenanceMonitoringStatusEnum.PENDING,
   },
   {
     step: MaintenanceMonitoringStepsEnum.SCREENING,
-    estimatedTime: 90,
+    estimatedTime: 0,
     status: MaintenanceMonitoringStatusEnum.PENDING,
   },
   {
     step: MaintenanceMonitoringStepsEnum.REPAIR,
-    estimatedTime: 90,
+    estimatedTime: 0,
     status: MaintenanceMonitoringStatusEnum.PENDING,
   },
   {
     step: MaintenanceMonitoringStepsEnum.INSPECTION,
-    estimatedTime: 90,
+    estimatedTime: 0,
     status: MaintenanceMonitoringStatusEnum.PENDING,
   },
   {
     step: MaintenanceMonitoringStepsEnum.RELEASE,
-    estimatedTime: 90,
+    estimatedTime: 0,
     status: MaintenanceMonitoringStatusEnum.PENDING,
   },
 ];
@@ -156,7 +156,7 @@ export const ticketDto = (data: any): Ticket => {
     timeline: [
       {
         step: MaintenanceMonitoringStepsEnum.TICKET,
-        estimatedTime: 90,
+        estimatedTime: 0,
         status: getStatus(
           !!data.ticket?.checkInDate,
           !!data.ticket?.checkOutDate
@@ -177,7 +177,7 @@ export const ticketDto = (data: any): Ticket => {
       },
       {
         step: MaintenanceMonitoringStepsEnum.SCREENING,
-        estimatedTime: 90,
+        estimatedTime: data.screening?.estimatedTimeTroubleshooting ?? 0,
         status: getStatus(
           !!data.screening?.checkInDate,
           !!data.screening?.checkOutDate
@@ -200,7 +200,7 @@ export const ticketDto = (data: any): Ticket => {
       },
       {
         step: MaintenanceMonitoringStepsEnum.REPAIR,
-        estimatedTime: 90,
+        estimatedTime: data.repair?.estimatedTime ?? 0,
         status: getStatus(
           !!data.repair?.checkInDate,
           !!data.repair?.checkOutDate
@@ -221,7 +221,7 @@ export const ticketDto = (data: any): Ticket => {
       },
       {
         step: MaintenanceMonitoringStepsEnum.INSPECTION,
-        estimatedTime: 90,
+        estimatedTime: data.inspection?.estimatedTime ?? 0,
         status: getStatus(
           !!data.inspection?.checkInDate,
           !!data.inspection?.checkOutDate
@@ -246,7 +246,7 @@ export const ticketDto = (data: any): Ticket => {
       },
       {
         step: MaintenanceMonitoringStepsEnum.RELEASE,
-        estimatedTime: 90,
+        estimatedTime: data.release?.estimatedTime ?? 0,
         status: getStatus(
           !!data.release?.checkInDate,
           !!data.release?.checkOutDate

@@ -69,6 +69,7 @@ const ScreeningDiagnosis = ({
                 onChange={(value) => {
                   if(value) setScreening({ ...screening, criticality: parseInt(value?.id) });
                 }}
+                disabled={!screening?.checkIn || !!screening?.checkOut}
                 value={screening?.criticality ? [screening.criticality.toString()] : undefined}
                 options={[
                   {
