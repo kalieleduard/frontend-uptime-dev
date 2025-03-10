@@ -79,7 +79,6 @@ const MyAppointmentsContent = (props: any) => {
           );
       }
 
-      if (promises.length === 0) setLoading(false);
       for (const promise of promises) {
         const responses = await Promise.all(promise);
         if (responses.length === 0) setLoading(false);
