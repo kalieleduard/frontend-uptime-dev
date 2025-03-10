@@ -110,6 +110,7 @@ export const ticketDto = (data: any): Ticket => {
       estimatedTimeBoxEntry: data.screening?.estimatedTimeBoxEntry,
       estimatedTimeRepair: data.screening?.estimatedTimeRepair,
       report: data.screening?.report,
+      criticality: data.screening?.criticality,
     },
     repair: {
       checkIn: data.repair?.checkInDate
