@@ -207,7 +207,7 @@ export const MonitoringList = () => {
                               (ticket) =>
                                 ticket.maintenanceScheduleId === schedule.id
                             )
-                              ?.status as keyof typeof MaintenanceMonitoringStepsEnum
+                              ?.step as keyof typeof MaintenanceMonitoringStepsEnum
                           ] || "Status desconhecido"}
                         </span>
                       </div>
@@ -224,8 +224,7 @@ export const MonitoringList = () => {
                             {schedule?.vehicleSchedule?.vehicle?.vehicleModel}
                           </span>
                           <span className="text-size-14 font-normal text-text-color-darker">
-                            Chassi -{" "}
-                            {schedule?.vehicleSchedule?.vehicle?.chassis}
+                            Chassi - {schedule?.vehicleSchedule?.vehicle?.chassis}
                           </span>
                         </div>
                       </div>
