@@ -101,6 +101,7 @@ const AssetTreeSidebar = (props: IAssetsTreeProps) => {
                 name: asset.name,
                 type: asset.type,
                 groupIds: asset.groupIds,
+                chassis: asset.chassis,
               })) as Asset[]
             } 
             selectedTags={props.groupIds} 
