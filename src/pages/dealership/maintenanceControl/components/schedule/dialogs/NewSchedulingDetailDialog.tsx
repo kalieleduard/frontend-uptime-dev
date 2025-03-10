@@ -33,7 +33,7 @@ const NewSchedulingDetailDialog = ({
                 </label>
                 <div className="mt-1 p-2 border schedule-data__info">
                   <div className="truncate">
-                    {item?.driver.name}
+                    {item?.driver.name ?? '-'}
                   </div>
                 </div>
               </div>
@@ -43,7 +43,7 @@ const NewSchedulingDetailDialog = ({
                 </label>
                 <div className="mt-1 p-2 border schedule-data__info">
                   <div className="truncate">
-                    {item?.driver.license}
+                    {item?.driver.license ?? '-'}
                   </div>
                 </div>
               </div>
@@ -53,7 +53,7 @@ const NewSchedulingDetailDialog = ({
                 </label>
                 <div className="mt-1 p-2 border schedule-data__info">
                   <div className="truncate">
-                    {item?.driver.phone}
+                    {item?.driver.phone ?? '-'}
                   </div>
                 </div>
               </div>
@@ -63,7 +63,7 @@ const NewSchedulingDetailDialog = ({
                 </label>
                 <div className="mt-1 p-2 border schedule-data__info">
                   <div className="truncate">
-                    {item?.driver.email}
+                    {item?.driver.email ?? '-'}
                   </div>
                 </div>
               </div>
