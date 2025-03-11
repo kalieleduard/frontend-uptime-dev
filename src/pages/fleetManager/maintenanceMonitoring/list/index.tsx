@@ -64,7 +64,9 @@ export const MonitoringListContent = (props: any) => {
     setScheduleList(appointmentUnderMaintenance);
 
     const allTickets: Ticket[] = await fetchTicketsByChassisList({
-      chassisList: appointmentUnderMaintenance.map((appointment) => appointment.asset.chassis),
+      chassisList: appointmentUnderMaintenance.map(
+        (appointment) => appointment.asset.chassis
+      ),
     });
     setAllTickets(allTickets);
   };
@@ -123,13 +125,10 @@ export const MonitoringListContent = (props: any) => {
                       <div className="flex items-center justify-center gap-5 schedule-tags__card">
                         <span className="rioglyph rioglyph-time-alt"></span>
                         <span>
-                          {schedule?.scheduleTime.toLocaleTimeString(
-                            "pt-BR",
-                            {
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            }
-                          )}
+                          {schedule?.scheduleTime.toLocaleTimeString("pt-BR", {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
                         </span>
                       </div>
 
@@ -191,11 +190,11 @@ export const MonitoringListContent = (props: any) => {
                         Status da Manutenção
                       </span>
                       <span className="text-size-14 font-normal text-color-highlight-darkest">
-                        {
-                          schedule?.maintenanceStatus ?
-                            MaintenanceMonitoringStepsEnum[schedule?.maintenanceStatus as keyof typeof MaintenanceMonitoringStepsEnum]
-                            : "Status desconhecido"
-                        }
+                        {schedule?.maintenanceStatus
+                          ? MaintenanceMonitoringStepsEnum[
+                              schedule?.maintenanceStatus as keyof typeof MaintenanceMonitoringStepsEnum
+                            ]
+                          : "Status desconhecido"}
                       </span>
                     </div>
                   </div>
@@ -232,13 +231,7 @@ export const MonitoringListContent = (props: any) => {
                   <button
                     type="button"
                     className="btn btn-primary width-250"
-                    disabled={
-                      schedule?.maintenanceStatus !== "FINISHED" &&
-                      allTickets.find(
-                        (ticket) =>
-                          ticket.maintenanceScheduleId === schedule?.id
-                      )?.hasReview === false
-                    }
+                    disabled={schedule?.maintenanceStatus !== "FINISHED"}
                     onClick={() =>
                       navigate(
                         `/fleet-manager/maintenance-monitoring/assessment?scheduling-id=${schedule?.id}`
@@ -246,8 +239,7 @@ export const MonitoringListContent = (props: any) => {
                     }
                   >
                     {allTickets.find(
-                      (ticket) =>
-                        ticket.maintenanceScheduleId === schedule?.id
+                      (ticket) => ticket.maintenanceScheduleId === schedule?.id
                     )?.hasReview
                       ? "Avaliação Concluída"
                       : "Avaliar Manutenção"}
@@ -269,9 +261,11 @@ export const MonitoringListContent = (props: any) => {
 };
 
 const MonitoringList = () => {
-  return <AppLayout>
-    <MonitoringListContent />
-  </AppLayout>;
-}
+  return (
+    <AppLayout>
+      <MonitoringListContent />
+    </AppLayout>
+  );
+};
 
 export default MonitoringList;
