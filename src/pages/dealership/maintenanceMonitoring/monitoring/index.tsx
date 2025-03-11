@@ -29,13 +29,14 @@ import {
 } from "../../../../api/ticket";
 import { initialTimeline } from "../../../../dtos/ticketDto";
 import ScreeningDiagnosis from "./components/screeningDiagnosis";
-import { MaintenanceMonitoringStatusEnum } from "../../../../enums/maintenanceMonitoring";
+import { MaintenanceMonitoringStatusEnum, MaintenanceMonitoringStepsEnum } from "../../../../enums/maintenanceMonitoring";
 import { FinishStepDialog } from "./dialogs/finishStepDialog";
 import Repair from "./components/repair";
 import ErrorDialog from "../../../../components/ErrorDialog";
 import Release from "./components/release";
 import { fetchAllScheduleList } from "../../../../api/fetchScheduleList";
 import { MainSchedule } from "../../../../models/scheduleList";
+import { convertTimeToMinutes } from "../../../../utils/dateUtils";
 
 const MaintenanceMonitoring = () => {
   const [searchParams] = useSearchParams();
@@ -114,19 +115,31 @@ const MaintenanceMonitoring = () => {
         );
       setProgressTime(progress);
 
-      const estimedTime = timeline.reduce(
-        (acc, step) => acc + (step.estimatedTime ?? 0),
-        0
-      );
+      const findEstimatedTime = (step: MaintenanceMonitoringStepsEnum): number => {
+        return timeline.find(el => el.step === MaintenanceMonitoringStepsEnum.REPAIR)?.estimatedTime ?? 0;
+      }
+
+      const estimatedTime = 
+        (convertTimeToMinutes(ticket?.repair?.estimatedTime ?? '0:0') ?? findEstimatedTime(MaintenanceMonitoringStepsEnum.REPAIR)) +
+        (convertTimeToMinutes(ticket?.inspection?.estimatedTime ?? '0:0') ?? findEstimatedTime(MaintenanceMonitoringStepsEnum.INSPECTION)) +
+        (convertTimeToMinutes(ticket?.screening?.estimatedTimeTroubleshooting ?? '0:0') ?? findEstimatedTime(MaintenanceMonitoringStepsEnum.SCREENING)) +
+        (convertTimeToMinutes(ticket?.release?.estimatedTime ?? '0:0') ?? findEstimatedTime(MaintenanceMonitoringStepsEnum.RELEASE));
+
       setTotalTime(
-        done + progress > estimedTime ? done + progress : estimedTime
+        done + progress > estimatedTime ? done + progress : estimatedTime
       );
       setOverTime(
-        done + progress - estimedTime < 0 ? 0 : done + progress - estimedTime
+        done + progress - estimatedTime < 0 ? 0 : done + progress - estimatedTime
       );
     }, 1000);
     return () => clearInterval(interval);
-  }, [step, timeline]);
+  }, [
+    step, timeline, 
+    ticket?.repair?.estimatedTime,
+    ticket?.inspection?.estimatedTime,
+    ticket?.screening?.estimatedTimeTroubleshooting,
+    ticket?.release?.estimatedTime,
+  ]);
 
   const startStep = async (
     index: number,
@@ -297,15 +310,13 @@ const MaintenanceMonitoring = () => {
   return (
     <Page>
       <>
-        {currentStatusStep === undefined && (
-          <Loading label="Carregando dados..." />
-        )}
+        {currentStatusStep === undefined && <Loading label="Carregando dados..." />}
 
         {ticket && (
           <>
             <Submenu />
             <div className="container bg-white padding-20 width-100pct margin-top-20">
-              <p className="text-size-h3">Progresso da manutenção</p>
+              <h3>Progresso da manutenção</h3>
               <p>
                 Data do agendamento:{" "}
                 {formatDate(
@@ -317,7 +328,7 @@ const MaintenanceMonitoring = () => {
               </p>
 
               <Timeline
-                step={step}
+                ticket={ticket}
                 setStep={(step: number) => setStep(step)}
                 currentStatusStep={currentStatusStep}
                 timeline={timeline}

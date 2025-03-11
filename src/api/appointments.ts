@@ -40,7 +40,7 @@ export const makeAnAppointment = async (appointmentData: IAppointmentForm, userP
                         "name": appointmentData.assetsAndDrivers?.asset?.name,
                         "vehicleModel": appointmentData.assetsAndDrivers?.asset?.model ?? '-',
                         "vehicleYear": appointmentData.assetsAndDrivers?.asset?.year,
-                        "hourMeter": appointmentData.assetsAndDrivers?.asset?.odometer,
+                        "hourMeter": appointmentData.assetsAndDrivers?.asset?.hourmeter,
                         "odometer": appointmentData.assetsAndDrivers?.asset?.odometer,
                         "vehicleGroup": appointmentData.assetsAndDrivers?.asset?.groupName,
                     },

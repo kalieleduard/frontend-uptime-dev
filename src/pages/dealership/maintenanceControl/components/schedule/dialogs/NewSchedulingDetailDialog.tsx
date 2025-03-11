@@ -7,14 +7,12 @@ import { Scheduling } from "../../../../../../models/schedule";
 interface ISchedulingDetailDialogProps {
   show: boolean;
   onClose: () => void;
-  scheduling: Scheduling | undefined;
   newConsultantSchedule: Scheduling[];
 }
 
 const NewSchedulingDetailDialog = ({
   show,
   onClose,
-  scheduling,
   newConsultantSchedule,
 }: ISchedulingDetailDialogProps) => {
   const dialogContent = (

@@ -1,11 +1,12 @@
 import { StatusBar } from "@rio-cloud/rio-uikit";
 import { MaintenanceMonitoringStepsEnum, MaintenanceMonitoringStatusEnum } from "../../../../../enums/maintenanceMonitoring";
-import { MaintenanceMonitoringTimelineStep } from "../../../../../models/ticket";
+import { MaintenanceMonitoringTimelineStep, Ticket } from "../../../../../models/ticket";
+import { convertTimeToMinutes } from "../../../../../utils/dateUtils";
 
 import '../index.css';
 
 interface ITimelineProps {
-    step: number;
+    ticket: Ticket | undefined;
     setStep: (step: number) => void;
     currentStatusStep: number | undefined;
     doneTime: number;
@@ -18,7 +19,7 @@ interface ITimelineProps {
 }
 
 const Timeline = ({
-    step,
+    ticket,
     setStep,
     currentStatusStep,
     doneTime,
@@ -54,12 +55,33 @@ const Timeline = ({
         }`
     }
 
+    const getStepEstimatedTime = (step: MaintenanceMonitoringTimelineStep): number => {
+        const getStringTime = () => {
+            switch (step.step) {
+                case MaintenanceMonitoringStepsEnum.SCREENING:
+                    return ticket?.screening?.estimatedTimeTroubleshooting || '00:00';
+                case MaintenanceMonitoringStepsEnum.REPAIR:
+                    return ticket?.repair?.estimatedTime || '00:00';
+                case MaintenanceMonitoringStepsEnum.INSPECTION:
+                    return ticket?.inspection?.estimatedTime || '00:00';
+                case MaintenanceMonitoringStepsEnum.RELEASE:
+                    return ticket?.release?.estimatedTime || '00:00';
+                default:
+                    return '00:00';
+                }
+        }
+
+        return convertTimeToMinutes(getStringTime()) ?? step.estimatedTime;
+    }
+
+    const getStepTime = (step: MaintenanceMonitoringTimelineStep): number => {
+        const stepTime = step.status === MaintenanceMonitoringStatusEnum.IN_PROGRESS ? progressTime : step.time;
+        return stepTime ?? 0;
+    }
+
     return (
         <div>
-            <div
-                className="display-grid grid-cols-5 margin-auto margin-top-20 width-100pct"
-            // style={{ maxWidth: '1280px' }}
-            >
+            <div className="display-grid grid-cols-5 margin-auto margin-top-20 width-100pct">
                 {
                     timeline.map((step: MaintenanceMonitoringTimelineStep, index) => (
                         <div key={`step_${index}`} className="flex">
@@ -98,10 +120,9 @@ const Timeline = ({
                                             >
                                                 {step.step}
                                             </span>
-                                            <span>
-                                                <i className="rioglyph rioglyph-time-alt"></i>{' '}
-                                                {Math.floor(step.estimatedTime / 60).toString().padStart(2, '0')}:{(step.estimatedTime % 60).toString().padStart(2, '0')}h
-                                            </span>
+                                            {getStepEstimatedTime(step) ? <span>
+                                                <i className="rioglyph rioglyph-time-alt"></i> {Math.floor(getStepEstimatedTime(step) / 60).toString().padStart(2, '0')}:{(getStepEstimatedTime(step) % 60).toString().padStart(2, '0')}h
+                                            </span> : null}
                                         </div>
                                         <div
                                             className={`
@@ -116,11 +137,11 @@ const Timeline = ({
                                                         : '--/--/----'
                                                 }
                                             </span>
-                                            <span>
+                                            <span className={`${getStepEstimatedTime(step) > 0 && getStepTime(step) > getStepEstimatedTime(step) ? `text-color-danger text-bold` : ''}`}>
                                                 <i className="rioglyph rioglyph-time-alt"></i>{' '}
                                                 {
-                                                    step.time || step.time === 0
-                                                        ? `${Math.floor(step.time / 60).toString().padStart(2, '0')}:${(step.time % 60).toString().padStart(2, '0')}h`
+                                                    getStepTime(step) || getStepTime(step) === 0
+                                                        ? `${Math.floor(getStepTime(step) / 60).toString().padStart(2, '0')}:${(getStepTime(step) % 60).toString().padStart(2, '0')}h`
                                                         : '--:--h'
                                                 }
                                             </span>
@@ -158,7 +179,6 @@ const Timeline = ({
             </div>
 
             <div className="margin-top-20 margin-bottom-10">
-                {/* Tempo em {timeline[step ?? 0]?.step} */}
                 Tempo em manutenção
             </div>
             <StatusBar
@@ -169,14 +189,9 @@ const Timeline = ({
                 }}
                 progress={[
                     {
-                        percentage: (doneTime / (totalTime + overTime)) * 100,
+                        percentage: ((doneTime + progressTime - overTime) / totalTime) * 100,
                         color: 'progress-bar-status-available',
-                        tooltip: <span>{getFormattedTime(doneTime)} ({Math.round((doneTime/(totalTime + overTime)) * 100)}%)</span>
-                    },
-                    {
-                        percentage: (progressTime / (totalTime + overTime)) * 100,
-                        color: 'progress-bar-rating-2',
-                        tooltip: <span>{getFormattedTime(progressTime)} ({Math.round((progressTime/(totalTime + overTime)) * 100)}%)</span>
+                        tooltip: <span>{getFormattedTime(doneTime + progressTime - overTime)} ({Math.round(((doneTime + progressTime - overTime) / totalTime) * 100)}%)</span>
                     },
                     {
                         percentage: (((totalTime - progressTime - doneTime) < 0 ? 0 : (totalTime - progressTime - doneTime)) / totalTime) * 100,
@@ -184,9 +199,9 @@ const Timeline = ({
                         tooltip: <span>{getFormattedTime(totalTime - progressTime - doneTime)} ({Math.round(((totalTime - progressTime - doneTime)/totalTime) * 100)}%)</span>
                     },
                     {
-                        percentage: (overTime > 0 ? overTime : 0) / (totalTime + overTime) * 100,
+                        percentage: (overTime > 0 ? overTime : 0) / totalTime * 100,
                         color: 'progress-bar-rating-1',
-                        tooltip: <span>{getFormattedTime(overTime)} ({Math.round((overTime/(totalTime + overTime)) * 100)}%)</span>
+                        tooltip: <span>{getFormattedTime(overTime)} ({Math.round((overTime/totalTime) * 100)}%)</span>
                     },
                 ]}
             />

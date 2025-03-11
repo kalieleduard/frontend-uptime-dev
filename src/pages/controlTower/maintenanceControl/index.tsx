@@ -81,7 +81,7 @@ const MaintenanceControlContent = (props: any) => {
         setSchedulings([...schedulings, ...newSchedulings]);
 
         // Get uptime assets
-        const newUptimeAssets = await fetchUptimeAssets(assets.map(asset => asset.chassis));
+        const newUptimeAssets = await fetchUptimeAssets(assetsFetched.map(asset => asset.chassis));
         setUptimeAssets([...uptimeAssets, ...newUptimeAssets]);
     };
 

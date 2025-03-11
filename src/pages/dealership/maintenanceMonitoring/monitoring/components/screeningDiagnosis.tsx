@@ -73,11 +73,8 @@ const ScreeningDiagnosis = ({
                       criticality: parseInt(value?.id),
                     });
                 }}
-                value={
-                  screening?.criticality
-                    ? [screening.criticality.toString()]
-                    : undefined
-                }
+                disabled={!screening?.checkIn || !!screening?.checkOut}
+                value={screening?.criticality ? [screening.criticality.toString()] : undefined}
                 options={[
                   {
                     id: "5",
