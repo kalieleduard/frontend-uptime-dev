@@ -455,16 +455,7 @@ const MyAppointmentsContent = (props: any) => {
                     <button
                       type="button"
                       className="btn btn-primary width-250"
-                      disabled={
-                        allTickets.find(
-                          (ticket) =>
-                            ticket.maintenanceScheduleId === schedule?.id
-                        )?.hasReview === false &&
-                        allTickets.find(
-                          (ticket) =>
-                            ticket.maintenanceScheduleId === schedule?.id
-                        )?.status !== "FINISHED"
-                      }
+                      disabled={schedule?.maintenanceStatus !== "FINISHED"}
                       onClick={() =>
                         navigate(
                           `/fleet-manager/maintenance-monitoring/assessment?scheduling-id=${schedule?.id}`
