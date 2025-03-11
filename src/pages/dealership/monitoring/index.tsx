@@ -78,11 +78,11 @@ const MonitoringContent = (props: any) => {
         setLoadMoreLoading(false);
 
         // Get schedulings
-        const newSchedulings = await fetchSchedulingByChassisList(assets.map(asset => asset.chassis));
+        const newSchedulings = await fetchSchedulingByChassisList(assetsFetched.map(asset => asset.chassis));
         setSchedulings([...schedulings, ...newSchedulings]);
 
         // Get uptime assets
-        const newUptimeAssets = await fetchUptimeAssets(assets.map(asset => asset.chassis));
+        const newUptimeAssets = await fetchUptimeAssets(assetsFetched.map(asset => asset.chassis));
         setUptimeAssets([...uptimeAssets, ...newUptimeAssets]);
     };
 

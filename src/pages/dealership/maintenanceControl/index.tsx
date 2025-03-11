@@ -154,7 +154,6 @@ const MaintenanceControl = () => {
             <NewSchedulingDetailDialog
               show={!!showNewConsultantSchedule}
               onClose={handleDialogClose}
-              scheduling={scheduling}
               newConsultantSchedule={newConsultantScheduleData}
             />
           )}

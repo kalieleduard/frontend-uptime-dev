@@ -517,6 +517,7 @@ const MaintenanceTable = ({ assets, schedulings, uptimeAssets }: IMaintenanceTab
                               getUptimeAsset(asset, uptimeAssets)?.odometer ?
                                 <>
                                   {getUptimeAsset(asset, uptimeAssets)?.odometer?.toLocaleString("pt-BR") + " km"}
+                                  <span className="margin-left-10"><EditOrdometerHourmeterDialog type="odometer" asset={asset} onClose={() => setStateUpdatedAt(new Date().getTime())} /></span>
                                   {getUptimeAsset(asset, uptimeAssets)?.lastOdometerUpdate ? 
                                     <div className="text-size-11 margin-top-5 text-color-highlight">
                                       Atualizado em {getUptimeAsset(asset, uptimeAssets)?.lastOdometerUpdate?.toLocaleDateString("pt-BR")}
@@ -539,6 +540,7 @@ const MaintenanceTable = ({ assets, schedulings, uptimeAssets }: IMaintenanceTab
                               getUptimeAsset(asset, uptimeAssets)?.hourmeter ?
                                 <>
                                   {getUptimeAsset(asset, uptimeAssets)?.hourmeter?.toLocaleString("pt-BR") + " km"}
+                                  <span className="margin-left-10"><EditOrdometerHourmeterDialog type="hourmeter" asset={asset} onClose={() => setStateUpdatedAt(new Date().getTime())} /></span>
                                   {getUptimeAsset(asset, uptimeAssets)?.lastHourmeterUpdate ? 
                                     <div className="text-size-11 margin-top-5 text-color-highlight">
                                       Atualizado em {getUptimeAsset(asset, uptimeAssets)?.lastHourmeterUpdate?.toLocaleDateString("pt-BR")}
