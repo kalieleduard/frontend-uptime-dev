@@ -41,7 +41,7 @@ const PreventiveMaintenanceContent = (props: any) => {
 
     // Get schedulings
     const newSchedulings = await fetchSchedulingByChassisList(assets.map(asset => asset.chassis));
-    setSchedulings([...schedulings, ...newSchedulings]);
+    setSchedulings([...schedulings, ...newSchedulings.filter(el => el.maintenanceStatus !== 'FINISHED')]);
 
     // Get uptime assets
     const newUptimeAssets = await fetchUptimeAssets(assets.map(asset => asset.chassis));
@@ -80,7 +80,7 @@ const PreventiveMaintenanceContent = (props: any) => {
 
     // Get schedulings
     const newSchedulings = await fetchSchedulingByChassisList(assetsFetched.map(asset => asset.chassis));
-    setSchedulings([...schedulings, ...newSchedulings]);
+    setSchedulings([...schedulings, ...newSchedulings.filter(el => el.maintenanceStatus !== 'FINISHED')]);
 
     // Get uptime assets
     const newUptimeAssets = await fetchUptimeAssets(assetsFetched.map(asset => asset.chassis));

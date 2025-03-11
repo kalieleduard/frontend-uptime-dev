@@ -43,58 +43,6 @@ const ScreeningDiagnosis = ({
       <div className="resume-section">
         <div className="resume-container padding-0">
           <div className="flex justify-between w-full gap-6">
-            <div className="form-group form-group-lg w-1/4">
-              <label htmlFor="Criticality">Criticidade de atendimento</label>
-              <Select
-                id="Criticality"
-                disabled
-                value={
-                  screening?.criticality
-                    ? [screening.criticality.toString()]
-                    : undefined
-                }
-                options={[
-                  {
-                    id: "5",
-                    label: "Emergência",
-                    icon: (
-                      <span className="rioglyph rioglyph-sphere text-color-danger" />
-                    ),
-                  },
-                  {
-                    id: "4",
-                    label: "Muito urgente",
-                    icon: (
-                      <span className="rioglyph rioglyph-sphere text-color-warning" />
-                    ),
-                  },
-                  {
-                    id: "3",
-                    label: "Urgente",
-                    icon: (
-                      <span className="rioglyph rioglyph-sphere text-color-rating-3" />
-                    ),
-                  },
-                  {
-                    id: "2",
-                    label: "Pouco urgente",
-                    icon: (
-                      <span className="rioglyph rioglyph-sphere text-color-rating-4" />
-                    ),
-                  },
-                  {
-                    id: "1",
-                    label: "Não urgente",
-                    icon: (
-                      <span className="rioglyph rioglyph-sphere text-color-map-marker-route" />
-                    ),
-                  },
-                ]}
-              />
-            </div>
-          </div>
-
-          <div className="flex justify-between w-full gap-6">
             <div className="form-group form-group-lg w-1/2">
               <label htmlFor="concessionaria">Nome da Concessionária</label>
               <input
