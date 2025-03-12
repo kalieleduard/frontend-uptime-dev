@@ -12,7 +12,6 @@ interface IDayProps {
   consultantMonthSchedule: Scheduling[];
   handleCreateSchedulingDialog: (date: Date) => void;
   handleScheduling: (scheduling: Scheduling) => void;
-  allTickets: any[];
 }
 
 const Day = ({
@@ -21,7 +20,6 @@ const Day = ({
   consultantMonthSchedule,
   handleCreateSchedulingDialog,
   handleScheduling,
-  allTickets,
 }: IDayProps) => {
   const [weekSchedule, setWeekSchedule] = useState<WeekSchedule | undefined>(
     undefined
@@ -63,7 +61,6 @@ const Day = ({
       <SchedulingCard
         task={task}
         handleScheduling={handleScheduling}
-        allTickets={allTickets}
       />
     ) : (
       <div

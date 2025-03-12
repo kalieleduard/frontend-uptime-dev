@@ -16,7 +16,6 @@ interface IWeekCalendarProps {
   handleScheduleSidebar: () => void;
   scheduleViewType: string;
   setScheduleViewType: (type: string) => void;
-  allTickets: any[];
 }
 
 const Schedule = (props: IWeekCalendarProps) => {
@@ -65,7 +64,6 @@ const Schedule = (props: IWeekCalendarProps) => {
             handleCreateSchedulingDialog();
           }}
           handleScheduling={handleScheduling}
-          allTickets={props.allTickets}
         />
       )}
 

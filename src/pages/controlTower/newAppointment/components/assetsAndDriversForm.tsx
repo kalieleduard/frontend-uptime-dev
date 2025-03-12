@@ -599,7 +599,7 @@ const AssetsAndDriversForm = ({
             </div>
           </div>
 
-          {form?.asset && form?.schedulingTypes?.length && (
+          {form?.asset && form?.schedulingTypes?.length ? (
             <div
               style={{
                 backgroundColor: "#ECFDF3",
@@ -640,7 +640,7 @@ const AssetsAndDriversForm = ({
                 </>
               )}
             </div>
-          )}
+          ) : null}
         </div>
 
         <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">

@@ -12,7 +12,6 @@ import {
 import BigNumbers from "./components/bigNumbers";
 import NewSchedulingDetailDialog from "./components/schedule/dialogs/NewSchedulingDetailDialog";
 import { Loading } from "../../../utils/loading";
-import { fetchTickets } from "../../../api/fetchTickets";
 
 const MaintenanceControl = () => {
   const [loading, setLoading] = useState(true);
@@ -27,8 +26,6 @@ const MaintenanceControl = () => {
   const [newConsultantScheduleData, setNewConsultantScheduleData] = useState<
     Scheduling[]
   >([]);
-  const [scheduling] = useState<Scheduling | undefined>();
-  const [allTickets, setAllTickets] = useState<any[]>([]);
 
   useEffect(() => {
     const fetchNewsSchedules = async () => {
@@ -71,21 +68,6 @@ const MaintenanceControl = () => {
     fetchSchedule();
     fetchNewsSchedules();
   }, [currentDate]);
-
-  useEffect(() => {
-    const fetchAllTickets = async () => {
-      const consultantUser = true;
-      try {
-        const tickets = await fetchTickets({ consultantUser });
-        setAllTickets(tickets);
-        console.log("Tickets:", tickets);
-      } catch (error) {
-        console.error("Erro ao buscar tickets:", error);
-      }
-    };
-
-    fetchAllTickets();
-  }, []);
 
   const handleDialogClose = () => {
     // Atualiza o localStorage com os IDs visualizados
@@ -144,7 +126,6 @@ const MaintenanceControl = () => {
                   }
                   scheduleViewType={scheduleViewType}
                   setScheduleViewType={setScheduleViewType}
-                  allTickets={allTickets}
                 />
               </div>
             </div>

@@ -1,4 +1,3 @@
-import { all } from "axios";
 import { SchedulingType } from "../../../../../enums/taskType";
 import { Scheduling } from "../../../../../models/schedule";
 import {
@@ -11,13 +10,11 @@ import "./styles.css";
 interface ISchedulingCardProps {
   task: Scheduling;
   handleScheduling: (scheduling: Scheduling) => void;
-  allTickets: any[];
 }
 
 const SchedulingCard = ({
   task,
   handleScheduling,
-  allTickets = [],
 }: ISchedulingCardProps) => {
   const primaryColor = (): string => {
     if (task.type === SchedulingType.PREVENTIVA) return "highlight-dark";
@@ -30,10 +27,6 @@ const SchedulingCard = ({
     if (task.type === SchedulingType.CORRETIVA) return "card-secondary";
     return "";
   };
-
-  const relatedTicket = allTickets.find(
-    (ticket) => ticket.maintenanceScheduleId === task.id
-  );
 
   const translateStatus = (status: string): string => {
     return (
@@ -59,8 +52,8 @@ const SchedulingCard = ({
         <div className="text-size-10 width-100pct">
           <div className="flex items-center justify-end">
             <span className="rounded-full text-center border payment-info">
-              {relatedTicket
-                ? `Status: ${translateStatus(relatedTicket.status)}`
+              {task.maintenanceStatus
+                ? `Status: ${translateStatus(task.maintenanceStatus)}`
                 : "Não iniciado"}
             </span>
           </div>

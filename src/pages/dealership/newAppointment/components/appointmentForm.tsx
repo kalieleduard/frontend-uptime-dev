@@ -606,7 +606,7 @@ const AppointmentForm = ({
                   </div> : null}
 
                 {form?.assetsAndDrivers?.asset &&
-                  form?.schedulingTypes?.length && (
+                  form?.schedulingTypes?.length ? (
                     <div
                       style={{
                         backgroundColor: "#ECFDF3",
@@ -648,7 +648,7 @@ const AppointmentForm = ({
                         </>
                       )}
                     </div>
-                  )}
+                  ) : null}
 
                 {/* {form?.assetsAndDrivers?.checkup && (
                   <div
