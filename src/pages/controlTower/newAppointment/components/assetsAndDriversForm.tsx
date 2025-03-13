@@ -19,16 +19,9 @@ import {
 
 import { fetchCheckupByMetricAndModel } from "../../../../api/fetchCheckup";
 import { fetchMaintenance } from "../../../../api/fetchMaintenance";
+import { fetchUptimeAssets } from "../../../../api/fetchAssets";
 
 import { formatPhoneNumber } from "../../../../utils/phoneUtils";
-import {
-  getModelOptions,
-  getGroupOptions,
-  getModelCodeByChassis,
-  getGroupIdByChassis,
-  getGroupIdByModelCode,
-} from "../../../../utils/transrioUtils";
-import { fetchUptimeAssets } from "../../../../api/fetchAssets";
 
 export interface IAssetAndDriverForm {
   asset?: Asset;
@@ -61,9 +54,6 @@ const AssetsAndDriversForm = ({
 
   const [filteredAssets, setFilteredAssets] = useState<AssetSummary[]>([]);
 
-  const [disableAssetModel, setDisableAssetModel] = useState(false);
-  const [disableAssetGroup, setDisableAssetGroup] = useState(false);
-
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
@@ -85,13 +75,7 @@ const AssetsAndDriversForm = ({
     if (!assetsFetched.length) return;
 
     const asset = assetsFetched[0];
-    if (form) {
-      form.asset = asset;
-      form.asset.model = getModelCodeByChassis(form.asset.chassis);
-      setDisableAssetModel(!!form.asset.model);
-      form.asset.group = getGroupIdByChassis(form.asset.chassis);
-      setDisableAssetGroup(!!form.asset.group);
-    }
+    if (form) form.asset = asset;
 
     if(!asset.odometer || !asset.hourmeter) {
       const uptimeAssets = await fetchUptimeAssets([asset.chassis]);
@@ -106,11 +90,7 @@ const AssetsAndDriversForm = ({
       }
     }
 
-    chooseCheckup({
-      ...asset,
-      model: getModelCodeByChassis(asset.chassis),
-      group: getGroupIdByChassis(asset.chassis),
-    });
+    chooseCheckup(asset);
     setLoading(false);
   };
 
@@ -119,7 +99,7 @@ const AssetsAndDriversForm = ({
       ? await fetchCheckupByMetricAndModel(
           asset?.odometer ?? "",
           asset?.hourmeter ?? "",
-          asset?.model ?? "",
+          asset?.chassis ?? "",
           asset?.group ?? ""
         )
       : undefined;
@@ -133,13 +113,13 @@ const AssetsAndDriversForm = ({
   const chooseCheckupByMetric = async (
     odometer: number,
     hourmeter: number,
-    modelCode: string,
+    chassis: string,
     group: string
   ) => {
     const checkup = await fetchCheckupByMetricAndModel(
       odometer,
       hourmeter,
-      modelCode,
+      chassis,
       group
     );
     setForm({
@@ -284,70 +264,23 @@ const AssetsAndDriversForm = ({
 
             <div className="form-group form-group-lg w-1/3">
               <label htmlFor="model">Modelo do veículo*</label>
-              <Select
-                placeholder="Modelo do veículo"
-                options={getModelOptions()
-                  .filter((el) => el?.id)
-                  .map((option) => ({ id: option!.id, label: option!.label }))}
-                value={form?.asset?.model ? [form?.asset?.model] : []}
-                useFilter
-                noItemMessage="Nenhum modelo encontrado"
-                onChange={async (e) => {
-                  setLoading(true);
-                  const checkup = await fetchCheckupByMetricAndModel(
-                    form?.asset?.odometer ?? 0,
-                    form?.asset?.hourmeter ?? 0,
-                    e?.id ?? "",
-                    getGroupIdByModelCode(e?.id ?? "")
-                  );
-                  setForm({
-                    ...form,
-                    checkup,
-                    asset: form?.asset
-                      ? {
-                          ...form?.asset,
-                          model: e?.id ?? "",
-                          group: getGroupIdByModelCode(e?.id ?? ""),
-                        }
-                      : undefined,
-                  });
-                  setLoading(false);
-                }}
-                disabled={disableAssetModel}
+              <input
+                id="model"
+                className="form-control"
+                type="text"
+                value={form?.asset?.model}
+                disabled
               />
             </div>
 
             <div className="form-group form-group-lg w-1/3">
-              <label htmlFor="model">Grupo de manutenção*</label>
-              <Select
-                placeholder="Grupo de manutenção"
-                options={getGroupOptions()
-                  .filter((el) => el?.id)
-                  .map((option) => ({ id: option!.id, label: option!.label }))}
-                value={form?.asset?.group ? [form?.asset?.group] : []}
-                useFilter
-                noItemMessage="Nenhum grupo encontrado"
-                onChange={async (e) => {
-                  setLoading(true);
-                  const checkup = await fetchCheckupByMetricAndModel(
-                    form?.asset?.odometer ?? 0,
-                    form?.asset?.hourmeter ?? 0,
-                    form?.asset?.model ?? "",
-                    e?.id ?? ""
-                  );
-                  setForm({
-                    ...form,
-                    checkup,
-                    asset: form?.asset
-                      ? {
-                          ...form?.asset,
-                          group: e?.id ?? "",
-                        }
-                      : undefined,
-                  });
-                  setLoading(false);
-                }}
-                disabled={disableAssetGroup}
+              <label htmlFor="group">Grupo de manutenção*</label>
+              <input
+                id="group"
+                className="form-control"
+                type="text"
+                value={form?.asset?.group}
+                disabled
               />
             </div>
 

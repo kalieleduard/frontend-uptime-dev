@@ -28,6 +28,7 @@ export interface Checkup {
   hourmeter: number | null;
   services: CheckupService[];
   aditionalServices?: CheckupAdicionalService[];
+  parts?: CheckupPart[];
 }
 
 export interface CheckupService {
@@ -39,4 +40,10 @@ export interface CheckupAdicionalService {
   id: string;
   name: string;
   price: number;
+}
+
+export interface CheckupPart {
+  code: string;
+  description: string;
+  qtd: number;
 }
