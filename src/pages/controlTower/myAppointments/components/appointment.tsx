@@ -105,8 +105,7 @@ const Appointment = ({ appointment, goBack }: IAppointmentProps) => {
 
                 <li className="flex justify-between">
                   <div className="text-color-black">
-                    Revisão {appointment.asset.nextCheckup?.checkup.description}{" "}
-                    {appointment.asset.nextCheckup?.checkup.odometer ? `(${appointment.asset.nextCheckup?.checkup.odometer} km)` : ''}
+                    {appointment.shortDescription}
                   </div>
                   <div className="text-color-black font-bold">Grátis</div>
                 </li>

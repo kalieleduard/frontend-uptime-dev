@@ -4,7 +4,7 @@ export const CheckupDto = (data: any): Checkup => {
     return {
         id: data.id,
         name: data.checkupType.name,
-        description: data.desc,
+        description: `Revisão de ${data.range.start.toLocaleString('pt-BR')} km`, //data.desc,
         odometer: data.range.start,
         hourmeter: null,
         services: data.checkupType.services,

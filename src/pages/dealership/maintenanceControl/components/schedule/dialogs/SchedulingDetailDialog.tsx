@@ -101,7 +101,7 @@ const SchedulingDetailDialog = ({
 
               <li className="flex justify-between">
                 <div className="text-color-black">
-                  Revisão {scheduling?.description}
+                  {scheduling?.description}
                 </div>
                 <div className="text-bold">Grátis</div>
               </li>

@@ -32,12 +32,12 @@ const Card = ({ scheduleCheckup, isOilChange }: ICardProps) => {
         </SimpleTooltip>
       </div>
 
-      <div className="flex justify-between mb-2 text-lg p-4 border-b border-color-light">
+      {/* <div className="flex justify-between mb-2 text-lg p-4 border-b border-color-light">
         <span className="text-size-14 text-color-dark">
           {scheduleCheckup.checkup.odometer.toLocaleString('pt-Br')} Km
         </span>
-        {/* <span className="text-size-14 text-color-dark">{scheduleCheckup.checkup.hourmeter} H</span> */}
-      </div>
+        <span className="text-size-14 text-color-dark">{scheduleCheckup.checkup.hourmeter} H</span>
+      </div> */}
 
       <div className="form-group flex flex-wrap justify-between p-4 border-b border-color-light field-section">
         <label className="block w-24 text-size-12 text-color-dark">

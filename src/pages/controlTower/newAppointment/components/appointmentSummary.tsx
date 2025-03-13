@@ -135,8 +135,7 @@ const AppointmentSummary = ({
 
                 <li className="flex justify-between">
                   <div className="text-color-black">
-                    Revisão{" "}
-                    {appointmentForm?.assetsAndDrivers?.checkup?.description} {appointmentForm?.assetsAndDrivers?.checkup?.odometer ? `(${appointmentForm?.assetsAndDrivers?.checkup?.odometer} km)` : ''}
+                    {appointmentForm?.assetsAndDrivers?.checkup?.description}
                   </div>
                   <div className="text-color-black font-bold">Grátis</div>
                 </li>

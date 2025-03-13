@@ -32,7 +32,7 @@ const CheckupDetailDialog = ({ scheduling, showCheckupDetailDialog, setShowCheck
 
                     <section className="margin-bottom-20">
                         <h2 className="text-size-16 font-semibold mb-2">
-                            Revisão {scheduling?.shortDescription} {scheduling?.asset?.odometer?.toLocaleString('pt-Br')} km
+                            {scheduling?.shortDescription}
                         </h2>
                         <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
                             {scheduling?.services.map(

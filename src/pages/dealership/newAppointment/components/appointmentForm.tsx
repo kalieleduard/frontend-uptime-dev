@@ -619,11 +619,7 @@ const AppointmentForm = ({
                         form?.assetsAndDrivers?.checkup && (
                           <div className="margin-bottom-20">
                             <div className="text-bold">
-                              Revisão{" "}
-                              {form?.assetsAndDrivers?.checkup.description}{" "}
-                              {form?.assetsAndDrivers?.checkup.odometer
-                                ? `(${form?.assetsAndDrivers?.checkup.odometer} km)`
-                                : ""}
+                              {form?.assetsAndDrivers?.checkup.description}
                             </div>
                             {(
                               form?.assetsAndDrivers?.checkup.services ?? []

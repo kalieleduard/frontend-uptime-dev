@@ -612,10 +612,7 @@ const AssetsAndDriversForm = ({
                 form?.checkup && (
                   <div className="margin-bottom-20">
                     <div className="text-bold">
-                      Revisão {form?.checkup?.description}{" "}
-                      {form?.checkup?.odometer
-                        ? `(${form?.checkup?.odometer} km)`
-                        : ""}
+                      {form?.checkup?.description}
                     </div>
                     {(form?.checkup?.services ?? []).map(
                       (service: CheckupService) => (

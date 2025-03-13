@@ -25,7 +25,7 @@ const CheckupInfo = ({ scheduling }: ICheckupInfoProps) => {
                         <Tooltip id="tooltip" allowOnTouch>
                             <div className="tooltip-card flex flex-column padding-10 gap-6">
                                 <h3 className="flex flex-column text-size-18 font-bold items-start text-left">
-                                    Revisão {scheduling?.shortDescription}
+                                    {scheduling?.shortDescription}
                                     <span className="text-size-12 font-normal">
                                         {[scheduling?.scheduleTime?.toLocaleDateString('pt-BR'), `${scheduling?.asset?.odometer?.toLocaleString('pt-Br')} km`].filter(Boolean).join(' ou ')}
                                     </span>

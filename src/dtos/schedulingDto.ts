@@ -8,8 +8,8 @@ export const SchedulingDto = (data: any): Scheduling => {
     return {
         id: data.id,
         type: SchedulingType.PREVENTIVA, //data.checkup.checkupType.name,
-        description: `${data.checkup.desc ?? ''}  ${data.checkup?.range?.end || data.checkup?.range?.start ? `(${data.checkup?.range?.end || data.checkup?.range?.start} km)` : ''}`,
-        shortDescription: data.checkup.desc ?? '',
+        description: `Revisão de ${data.checkup.range?.start.toLocaleString('pt-Br')} km` ,//`${data.checkup.desc ?? ''}  ${data.checkup?.range?.end || data.checkup?.range?.start ? `(${data.checkup?.range?.end || data.checkup?.range?.start} km)` : ''}`,
+        shortDescription: `Revisão de ${data.checkup.range?.start.toLocaleString('pt-Br')} km` ,//data.checkup.desc ?? '',
         asset: AssetDto(data.vehicleSchedule),
         driver: driverDto(data.vehicleSchedule.driver),
         observation: data.vehicleSchedule.generalObservations,

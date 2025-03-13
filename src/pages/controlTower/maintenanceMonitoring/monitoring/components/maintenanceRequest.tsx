@@ -102,7 +102,7 @@ const MaintenanceRequest = ({
 
                   <li className="flex justify-between">
                     <div className="text-color-black">
-                      Revisão {scheduling?.description}
+                      {scheduling?.description}
                     </div>
                     <div className="text-color-darkest font-bold">Grátis</div>
                   </li>
