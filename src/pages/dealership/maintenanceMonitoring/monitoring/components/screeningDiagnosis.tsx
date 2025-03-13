@@ -16,6 +16,8 @@ import ConfirmDialog from "../../../../../components/ConfirmDialog";
 // import 'moment/dist/locale/pt-BR';
 import Tooltip from "@rio-cloud/rio-uikit/Tooltip";
 import OverlayTrigger from "@rio-cloud/rio-uikit/OverlayTrigger";
+import { ScreeningChecklistDialog } from "../dialogs/screeningChecklistDialog";
+import { Asset } from "../../../../../models/asset";
 
 const accept = {
   "image/jpeg": [".jpg", ".jpeg"],
@@ -42,6 +44,8 @@ const ScreeningDiagnosis = ({
   const [uploadErrorMessage, setUploadErrorMessage] = useState<
     string | undefined
   >();
+
+  const [checklistDialog, setChecklistDialog] = useState<boolean>(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -128,8 +132,8 @@ const ScreeningDiagnosis = ({
                 }
                 value={scheduling?.dealership.name}
                 disabled
-                // value={screening?.dealership}
-                // disabled={!screening?.checkIn || !!screening?.checkOut}
+              // value={screening?.dealership}
+              // disabled={!screening?.checkIn || !!screening?.checkOut}
               />
             </div>
 
@@ -166,8 +170,8 @@ const ScreeningDiagnosis = ({
                 }
                 value={`${scheduling?.dealership.address} ${scheduling?.dealership.city} - ${scheduling?.dealership.state}`}
                 disabled
-                // value={screening?.location}
-                // disabled={!screening?.checkIn || !!screening?.checkOut}
+              // value={screening?.location}
+              // disabled={!screening?.checkIn || !!screening?.checkOut}
               />
             </div>
 
@@ -183,8 +187,8 @@ const ScreeningDiagnosis = ({
                   }
                   value={scheduling?.consultant}
                   disabled
-                  // value={screening?.agentName}
-                  // disabled={!screening?.checkIn || !!screening?.checkOut}
+                // value={screening?.agentName}
+                // disabled={!screening?.checkIn || !!screening?.checkOut}
                 />
               </div>
             </div>
@@ -509,6 +513,7 @@ const ScreeningDiagnosis = ({
             <button
               type="button"
               className="btn btn-primary btn-lg padding-left-25 padding-right-25 margin-top-10"
+              onClick={() => setChecklistDialog(true)}
             >
               <span
                 className="rioglyph rioglyph-ok-circle"
@@ -577,14 +582,14 @@ const ScreeningDiagnosis = ({
                           setFile(
                             filePicked
                               ? {
-                                  name: filePicked.name,
-                                  updatedAt: new Date(
-                                    filePicked.lastModified
-                                  ).toLocaleDateString("pt-BR"),
-                                  contentType: filePicked.type,
-                                  contentSize: filePicked.size,
-                                  link: URL.createObjectURL(filePicked),
-                                }
+                                name: filePicked.name,
+                                updatedAt: new Date(
+                                  filePicked.lastModified
+                                ).toLocaleDateString("pt-BR"),
+                                contentType: filePicked.type,
+                                contentSize: filePicked.size,
+                                link: URL.createObjectURL(filePicked),
+                              }
                               : undefined
                           );
                         }
@@ -624,6 +629,14 @@ const ScreeningDiagnosis = ({
           </div>
         </div>
       </div>
+
+      <ScreeningChecklistDialog
+        showDialog={checklistDialog}
+        onClose={() => setChecklistDialog(false)}
+        checkupParts={scheduling?.parts}
+        asset={scheduling?.asset}
+        partsChecked={[]}
+      />
     </div>
   );
 };

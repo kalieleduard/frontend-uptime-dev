@@ -24,5 +24,6 @@ export const SchedulingDto = (data: any): Scheduling => {
         campaigns: data.campaigns,
         scheduledBy: data.scheduledBy,
         maintenanceStatus: data.vehicleSchedule.maintenance?.statusId,
+        parts: data.checkup?.parts
     };
 }

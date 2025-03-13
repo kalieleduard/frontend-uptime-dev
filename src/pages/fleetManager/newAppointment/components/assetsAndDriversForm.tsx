@@ -505,6 +505,18 @@ const AssetsAndDriversForm = ({
                         </div>
                       )
                     )}
+                    {form?.checkup?.parts?.length ?
+                      <>
+                        <div className="text-bold padding-top-10">
+                          Lista de peças a serem trocadas
+                        </div>
+                        {(form?.checkup?.parts ?? []).map((part) => (
+                          <div className="padding-left-10 padding-top-10">
+                            {part.qtd}x {part.description}
+                          </div>
+                        ))}
+                      </>
+                      : null}
                   </div>
                 )}
 
