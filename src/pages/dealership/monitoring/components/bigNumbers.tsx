@@ -71,7 +71,7 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
       if (bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE)
         setInProgressLoading(true);
       if (bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE_DUE)
-        setDueMaintenanceLoading(true);
+        setDueMaintenanceLoading(false);
       if (bigNumberFilter !== BigNumberFilterEnum.SCHEDULING)
         setToScheduleLoading(true);
 
