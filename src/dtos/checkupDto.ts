@@ -3,7 +3,7 @@ import { Checkup } from "../models/checkup";
 export const CheckupDto = (data: any): Checkup => {
     return {
         id: data.id,
-        name: data.checkupType.name,
+        name: `Revisão de ${data.range.start.toLocaleString('pt-BR')} km`, //data.checkupType.name,
         description: `Revisão de ${data.range.start.toLocaleString('pt-BR')} km`, //data.desc,
         odometer: data.range.start,
         hourmeter: null,
