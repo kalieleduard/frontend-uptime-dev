@@ -140,8 +140,8 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
   };
 
   return (
-    <div className="overflow-x-auto padding-20 w-full">
-      <div style={{ width: "1805px" }} className="flex gap-25">
+    <div className="overflow-x-auto padding-20 w-full flex justify-center">
+      <div className="flex gap-25">
         {[
           {
             title: "VEÍCULOS EM ATENÇÃO CRÍTICA",
