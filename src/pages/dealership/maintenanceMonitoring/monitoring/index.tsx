@@ -29,7 +29,10 @@ import {
 } from "../../../../api/ticket";
 import { initialTimeline } from "../../../../dtos/ticketDto";
 import ScreeningDiagnosis from "./components/screeningDiagnosis";
-import { MaintenanceMonitoringStatusEnum, MaintenanceMonitoringStepsEnum } from "../../../../enums/maintenanceMonitoring";
+import {
+  MaintenanceMonitoringStatusEnum,
+  MaintenanceMonitoringStepsEnum,
+} from "../../../../enums/maintenanceMonitoring";
 import { FinishStepDialog } from "./dialogs/finishStepDialog";
 import Repair from "./components/repair";
 import ErrorDialog from "../../../../components/ErrorDialog";
@@ -115,26 +118,40 @@ const MaintenanceMonitoring = () => {
         );
       setProgressTime(progress);
 
-      const findEstimatedTime = (step: MaintenanceMonitoringStepsEnum): number => {
-        return timeline.find(el => el.step === MaintenanceMonitoringStepsEnum.REPAIR)?.estimatedTime ?? 0;
-      }
+      const findEstimatedTime = (
+        step: MaintenanceMonitoringStepsEnum
+      ): number => {
+        return (
+          timeline.find(
+            (el) => el.step === MaintenanceMonitoringStepsEnum.REPAIR
+          )?.estimatedTime ?? 0
+        );
+      };
 
-      const estimatedTime = 
-        (convertTimeToMinutes(ticket?.repair?.estimatedTime ?? '0:0') ?? findEstimatedTime(MaintenanceMonitoringStepsEnum.REPAIR)) +
-        (convertTimeToMinutes(ticket?.inspection?.estimatedTime ?? '0:0') ?? findEstimatedTime(MaintenanceMonitoringStepsEnum.INSPECTION)) +
-        (convertTimeToMinutes(ticket?.screening?.estimatedTimeTroubleshooting ?? '0:0') ?? findEstimatedTime(MaintenanceMonitoringStepsEnum.SCREENING)) +
-        (convertTimeToMinutes(ticket?.release?.estimatedTime ?? '0:0') ?? findEstimatedTime(MaintenanceMonitoringStepsEnum.RELEASE));
+      const estimatedTime =
+        (convertTimeToMinutes(ticket?.repair?.estimatedTime ?? "0:0") ??
+          findEstimatedTime(MaintenanceMonitoringStepsEnum.REPAIR)) +
+        (convertTimeToMinutes(ticket?.inspection?.estimatedTime ?? "0:0") ??
+          findEstimatedTime(MaintenanceMonitoringStepsEnum.INSPECTION)) +
+        (convertTimeToMinutes(
+          ticket?.screening?.estimatedTimeTroubleshooting ?? "0:0"
+        ) ?? findEstimatedTime(MaintenanceMonitoringStepsEnum.SCREENING)) +
+        (convertTimeToMinutes(ticket?.release?.estimatedTime ?? "0:0") ??
+          findEstimatedTime(MaintenanceMonitoringStepsEnum.RELEASE));
 
       setTotalTime(
         done + progress > estimatedTime ? done + progress : estimatedTime
       );
       setOverTime(
-        done + progress - estimatedTime < 0 ? 0 : done + progress - estimatedTime
+        done + progress - estimatedTime < 0
+          ? 0
+          : done + progress - estimatedTime
       );
     }, 1000);
     return () => clearInterval(interval);
   }, [
-    step, timeline, 
+    step,
+    timeline,
     ticket?.repair?.estimatedTime,
     ticket?.inspection?.estimatedTime,
     ticket?.screening?.estimatedTimeTroubleshooting,
@@ -252,11 +269,30 @@ const MaintenanceMonitoring = () => {
         ticket!.release!.checkOut = finishDateTime;
       }
     } catch (error: any) {
+      let errorMessage = "Ocorreu um erro ao finalizar a etapa.";
+
+      if (error.response?.data?.message) {
+        // Se a API já retorna mensagens específicas, utilize-as
+        errorMessage = error.response.data.message;
+      } else if (error.message) {
+        // Se for um erro genérico, tente identificar o campo faltante
+        if (error.message.includes("screening")) {
+          errorMessage = "O campo de Triagem é obrigatório.";
+        } else if (error.message.includes("repair")) {
+          errorMessage = "O campo de Reparo é obrigatório.";
+        } else if (error.message.includes("inspection")) {
+          errorMessage = "O campo de Inspeção é obrigatório.";
+        } else if (error.message.includes("release")) {
+          errorMessage = "O campo de Liberação é obrigatório.";
+        }
+      }
+
       setErrorDialog({
         show: true,
         title: "Erro ao finalizar etapa",
-        body: error.message,
+        body: errorMessage,
       });
+
       return false;
     }
 
@@ -292,7 +328,7 @@ const MaintenanceMonitoring = () => {
   }, []);
 
   const formatDate = (dateString: string | undefined): string => {
-    if (!dateString) return "Data não disponível"; // Trata caso a data seja undefined
+    if (!dateString) return "Data não disponível";
 
     const date = new Date(dateString);
     if (isNaN(date.getTime())) return "Data inválida";
@@ -310,7 +346,9 @@ const MaintenanceMonitoring = () => {
   return (
     <Page>
       <>
-        {currentStatusStep === undefined && <Loading label="Carregando dados..." />}
+        {currentStatusStep === undefined && (
+          <Loading label="Carregando dados..." />
+        )}
 
         {ticket && (
           <>
