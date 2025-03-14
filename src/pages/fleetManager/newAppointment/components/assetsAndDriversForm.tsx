@@ -54,6 +54,9 @@ const AssetsAndDriversForm = ({
   const [showComments, setShowComments] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  const [isPreventiveChecked, setIsPreventiveChecked] = useState(false);
+  const [isSosChecked, setIsSosChecked] = useState(false);
+
   const [disableAssetModel, setDisableAssetModel] = useState(false);
   const [disableAssetGroup, setDisableAssetGroup] = useState(false);
 
@@ -76,14 +79,14 @@ const AssetsAndDriversForm = ({
     asset.group = getGroupIdByChassis(asset.chassis);
     setDisableAssetGroup(!!asset.group);
 
-    if(!asset.odometer || !asset.hourmeter) {
+    if (!asset.odometer || !asset.hourmeter) {
       const uptimeAssets = await fetchUptimeAssets([asset.chassis]);
-      if(!asset.odometer && uptimeAssets[0].odometer) {
+      if (!asset.odometer && uptimeAssets[0].odometer) {
         asset.odometer = uptimeAssets[0].odometer;
         asset.lastOdometerUpdate = uptimeAssets[0].lastOdometerUpdate;
       }
 
-      if(!asset.hourmeter && uptimeAssets[0].hourmeter) {
+      if (!asset.hourmeter && uptimeAssets[0].hourmeter) {
         asset.hourmeter = uptimeAssets[0].hourmeter;
         asset.lastHourmeterUpdate = uptimeAssets[0].lastHourmeterUpdate;
       }
@@ -496,18 +499,19 @@ const AssetsAndDriversForm = ({
             <div className="display-flex gap-10">
               {[
                 { id: "preventive", label: "Preventiva" },
-                // { id: "workshopActions", label: "Campanhas de Campo" },
+                { id: "sos", label: "Socorro Mecânico" },
               ].map((option) => {
                 if (option.id === "preventive" && !form?.checkup) return null;
-                // if (
-                //   option.id === "workshopActions" &&
-                //   !form?.asset?.campaigns?.list?.length
-                // )
-                //   return null;
                 return (
                   <div className="avalilable-revisions border rounded">
                     <Checkbox
                       onChange={() => {
+                        if (option.id === "preventive") {
+                          setIsPreventiveChecked(!isPreventiveChecked);
+                        } else if (option.id === "sos") {
+                          setIsSosChecked(!isSosChecked);
+                        }
+
                         setAppointmentForm({
                           ...form,
                           schedulingTypes: form?.schedulingTypes?.includes(
@@ -519,7 +523,11 @@ const AssetsAndDriversForm = ({
                             : [...(form?.schedulingTypes ?? []), option.id],
                         });
                       }}
-                      checked={form?.schedulingTypes?.includes(option.id)}
+                      checked={
+                        option.id === "preventive"
+                          ? isPreventiveChecked
+                          : isSosChecked
+                      }
                       custom
                       className="padding-y-5 padding-x-10"
                     >
@@ -574,98 +582,103 @@ const AssetsAndDriversForm = ({
             </div>
           ) : null}
         </div>
-
-        <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
-          <div className="flex justify-between">
-            <h6 className="text-bold text-size-16">Contratação de serviços</h6>
-            <div className="flex items-center padding-left-10 padding-right-10 total-value">
-              <span className="font--bold text-size-14 font-bold total-value__label">
-                Total
-              </span>
-              <span className="font-bold text-size-14 padding-left-5 padding-right-5 margin-left-10 total-value__value">
-                {(form?.aditionalServices ?? [])
-                  .reduce((acc, service) => acc + service.price, 0)
-                  .toLocaleString("pt-BR", {
-                    style: "currency",
-                    currency: "BRL",
-                  })}
-              </span>
-            </div>
-          </div>
-
-          <div className="info-group">
-            <p className="text-color-status-resting text-size-16 padding-top-10 padding-bottom-5">
-              Adicionar outros serviços
-            </p>
-
-            <div className="add-services">
-              <Multiselect
-                placeholder="Selecionar serviços"
-                options={aditionalServices.map((service) => ({
-                  id: service.id,
-                  label: service.name,
-                  price: service.price,
-                }))}
-                className="select-icon"
-                onChange={(response: any) => {
-                  setAppointmentForm({
-                    ...form,
-                    aditionalServices: aditionalServices.filter(
-                      (aditionalService) =>
-                        response.includes(aditionalService.id)
-                    ),
-                  });
-                }}
-                value={form?.aditionalServices?.map((service) => service.id)}
-                noItemMessage="Nenhum serviço adicional encontrado para essa revisão"
-              />
-              <div className="services-cost">
-                <span className="font-bold text-size-14 padding-left-5 padding-right-5 margin-left-10 total-value__value">
-                  {(form?.aditionalServices ?? [])
-                    .reduce((acc, service) => acc + service.price, 0)
-                    .toLocaleString("pt-BR", {
-                      style: "currency",
-                      currency: "BRL",
-                    })}
-                </span>
-              </div>
-              <div className="show-comments margin-top-15 flex justify-end show-comments">
-                <Switch
-                  onChange={() => {
-                    setShowComments(!showComments);
-                    setAppointmentForm({
-                      ...form,
-                      comments: null,
-                    });
-                  }}
-                  checked={showComments || !!form?.comments}
-                  labelPosition="right"
-                  color="secondary"
-                >
-                  <span className="text-size-14 text-color-status-resting">
-                    comentário
+        {isPreventiveChecked && (
+          <div className="preventive-content">
+            <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
+              <div className="flex justify-between">
+                <h6 className="text-bold text-size-16">
+                  Contratação de serviços
+                </h6>
+                <div className="flex items-center padding-left-10 padding-right-10 total-value">
+                  <span className="font--bold text-size-14 font-bold total-value__label">
+                    Total
                   </span>
-                </Switch>
+                  <span className="font-bold text-size-14 padding-left-5 padding-right-5 margin-left-10 total-value__value">
+                    {(form?.aditionalServices ?? [])
+                      .reduce((acc, service) => acc + service.price, 0)
+                      .toLocaleString("pt-BR", {
+                        style: "currency",
+                        currency: "BRL",
+                      })}
+                  </span>
+                </div>
               </div>
-              {(showComments || !!form?.comments) && (
-                <div className="text-comments margin-top-20">
-                  <textarea
-                    className="form-control"
-                    placeholder="Comentário..."
-                    value={form?.comments ?? undefined}
-                    onChange={(e) =>
+
+              <div className="info-group">
+                <p className="text-color-status-resting text-size-16 padding-top-10 padding-bottom-5">
+                  Adicionar outros serviços
+                </p>
+
+                <div className="add-services">
+                  <Multiselect
+                    placeholder="Selecionar serviços"
+                    options={aditionalServices.map((service) => ({
+                      id: service.id,
+                      label: service.name,
+                      price: service.price,
+                    }))}
+                    className="select-icon"
+                    onChange={(response: any) => {
                       setAppointmentForm({
                         ...form,
-                        comments: e.target.value,
-                      })
-                    }
+                        aditionalServices: aditionalServices.filter(
+                          (aditionalService) =>
+                            response.includes(aditionalService.id)
+                        ),
+                      });
+                    }}
+                    value={form?.aditionalServices?.map(
+                      (service) => service.id
+                    )}
+                    noItemMessage="Nenhum serviço adicional encontrado para essa revisão"
                   />
+                  <div className="services-cost">
+                    <span className="font-bold text-size-14 padding-left-5 padding-right-5 margin-left-10 total-value__value">
+                      {(form?.aditionalServices ?? [])
+                        .reduce((acc, service) => acc + service.price, 0)
+                        .toLocaleString("pt-BR", {
+                          style: "currency",
+                          currency: "BRL",
+                        })}
+                    </span>
+                  </div>
+                  <div className="show-comments margin-top-15 flex justify-end show-comments">
+                    <Switch
+                      onChange={() => {
+                        setShowComments(!showComments);
+                        setAppointmentForm({
+                          ...form,
+                          comments: null,
+                        });
+                      }}
+                      checked={showComments || !!form?.comments}
+                      labelPosition="right"
+                      color="secondary"
+                    >
+                      <span className="text-size-14 text-color-status-resting">
+                        comentário
+                      </span>
+                    </Switch>
+                  </div>
+                  {(showComments || !!form?.comments) && (
+                    <div className="text-comments margin-top-20">
+                      <textarea
+                        className="form-control"
+                        placeholder="Comentário..."
+                        value={form?.comments ?? undefined}
+                        onChange={(e) =>
+                          setAppointmentForm({
+                            ...form,
+                            comments: e.target.value,
+                          })
+                        }
+                      />
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-          </div>
+              </div>
 
-          {/* <div className="info-group">
+              {/* <div className="info-group">
                             <p className="text-color-status-resting text-size-16 padding-top-10 padding-bottom-5">
                             Cesta de peças
                             </p>
@@ -690,31 +703,231 @@ const AssetsAndDriversForm = ({
                             </div>
                             </div>
                         </div> */}
-        </div>
+            </div>
 
-        <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
-          <div className="flex justify-between">
-            <h6 className="text-bold text-size-16">Observações gerais</h6>
-          </div>
+            <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
+              <div className="flex justify-between">
+                <h6 className="text-bold text-size-16">Observações gerais</h6>
+              </div>
 
-          <div className="info-group">
-            <div className="add-services">
-              <div className="text-comments margin-top-10">
-                <textarea
-                  className="form-control"
-                  placeholder="Detalhe o que está acontecendo com o veículo..."
-                  value={form?.obs}
-                  onChange={(e) =>
-                    setAppointmentForm({
-                      ...form,
-                      obs: e.target.value,
-                    })
-                  }
-                ></textarea>
+              <div className="info-group">
+                <div className="add-services">
+                  <div className="text-comments margin-top-10">
+                    <textarea
+                      className="form-control"
+                      placeholder="Detalhe o que está acontecendo com o veículo..."
+                      value={form?.obs}
+                      onChange={(e) =>
+                        setAppointmentForm({
+                          ...form,
+                          obs: e.target.value,
+                        })
+                      }
+                    ></textarea>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        )}
+
+        {isSosChecked && (
+          <div className="sos-content">
+            <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
+              <div className="flex justify-between gap-6">
+                <div className="form-group form-group-lg w-1/2">
+                  <label htmlFor="model">Possui vínculo</label>
+                  <Select
+                    placeholder="Possui vínculo"
+                    options={[
+                      { id: "yes", label: "Sim" },
+                      { id: "no", label: "Não" },
+                    ]}
+                  />
+                </div>
+
+                <div className="form-group form-group-lg w-1/2">
+                  <label htmlFor="model">Origem*</label>
+                  <Select
+                    placeholder="Origem"
+                    options={[
+                      { id: "phone", label: "Telefone" },
+                      { id: "others", label: "Outros" },
+                    ]}
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-between gap-6">
+                <div className="form-group form-group-lg w-1/2">
+                  <label htmlFor="assunto">Assunto*</label>
+                  <div className="input-group">
+                    <input
+                      id="assunto"
+                      className="form-control"
+                      type="text"
+                      placeholder="Assunto"
+                    />
+                  </div>
+                </div>
+
+                <div className="form-group form-group-lg w-1/2">
+                  <label htmlFor="assunto">Ocorrência principal*</label>
+                  <div className="input-group">
+                    <input
+                      id="assunto"
+                      className="form-control"
+                      type="text"
+                      placeholder="Ocorrência principal"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex justify-between gap-6">
+                <div className="form-group form-group-lg w-1/2">
+                  <label htmlFor="assunto">
+                    Reclamação / Solicitação do cliente*
+                  </label>
+                  <div className="input-group">
+                    <textarea
+                      className="form-control"
+                      placeholder="Reclamação / Solicitação do cliente."
+                      value={form?.obs}
+                      style={{ height: "100px" }}
+                    ></textarea>
+                  </div>
+                </div>
+
+                <div className="form-group form-group-lg w-1/2">
+                  <div className="flex gap-6">
+                    <div className="form-group form-group-lg w-1/3">
+                      <label htmlFor="model">Módulo</label>
+                      <Select
+                        placeholder="Possui vínculo"
+                        options={[
+                          { id: "lorem1", label: "Lorem Ipsum" },
+                          { id: "lorem2", label: "Lorem Ipsum 2" },
+                        ]}
+                      />
+
+                      <div className="padding-top-10 flex items-center gap-2">
+                        <span className="rioglyph rioglyph-plus text-color-primary border rounded-circle border-width-2 border-color-primary"></span>
+                        <span className="text-color-primary font-bold">
+                          Adicionar DTC
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="form-group form-group-lg w-1/3">
+                      <label htmlFor="dtc">DTC*</label>
+                      <div className="input-group">
+                        <input
+                          id="dtc"
+                          className="form-control"
+                          type="text"
+                          placeholder="DTC"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="form-group form-group-lg w-1/3">
+                      <label htmlFor="fmi">FMI*</label>
+                      <div className="input-group">
+                        <input
+                          id="fmi"
+                          className="form-control"
+                          type="text"
+                          placeholder="FMI"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex justify-between gap-6">
+                <div className="form-group form-group-lg w-1/2">
+                  <label htmlFor="diagnostico">Diagnóstico*</label>
+                  <div className="input-group">
+                    <textarea
+                      className="form-control"
+                      placeholder="Diagnóstico"
+                      style={{ height: "100px" }}
+                    ></textarea>
+                  </div>
+                </div>
+
+                <div className="form-group form-group-lg w-1/2"></div>
+              </div>
+
+              <div className="flex justify-between gap-6">
+                <div className="form-group form-group-lg w-1/2">
+                  <label htmlFor="cod-pecas">Código de peças*</label>
+                  <div className="input-group">
+                    <textarea
+                      className="form-control"
+                      placeholder="Código de peças"
+                      style={{ height: "100px" }}
+                    ></textarea>
+                  </div>
+                </div>
+
+                <div className="form-group form-group-lg w-1/2"></div>
+              </div>
+
+              <div className="flex justify-between gap-6">
+                <div className="form-group form-group-lg w-full">
+                  <label htmlFor="reparo-solucao">Reparo/solução dada</label>
+                  <div className="input-group">
+                    <textarea
+                      className="form-control"
+                      placeholder="Reparo/solução dada"
+                      style={{ height: "100px" }}
+                    ></textarea>
+                  </div>
+                </div>{" "}
+              </div>
+
+              <div className="flex justify-between gap-6">
+                <div className="form-group form-group-lg w-1/3">
+                  <label htmlFor="carga">Carga*</label>
+                  <div className="input-group">
+                    <input
+                      id="carga"
+                      className="form-control"
+                      type="text"
+                      placeholder="Carga"
+                    />
+                  </div>
+                </div>
+
+                <div className="form-group form-group-lg w-1/3">
+                  <label htmlFor="peso-carga">Peso da carga*</label>
+                  <div className="input-group">
+                    <input
+                      id="peso-carga"
+                      className="form-control"
+                      type="text"
+                      placeholder="Peso da carga"
+                    />
+                  </div>
+                </div>
+
+                <div className="form-group form-group-lg w-1/2">
+                  <label htmlFor="model">Carga Critica</label>
+                  <Select
+                    placeholder="Origem"
+                    options={[
+                      { id: "yes", label: "Sim" },
+                      { id: "no", label: "Não" },
+                    ]}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
       <div className="page-info flex justify-between padding-15">
         <span className="text-color-status-resting font-size-14">

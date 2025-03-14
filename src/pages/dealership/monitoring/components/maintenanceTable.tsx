@@ -23,7 +23,10 @@ import { fetchManuals } from "../../../../api/fetchManuals";
 
 import { getGroupByChassis } from "../../../../utils/transrioUtils";
 
-import { assetHasMetrics, getUptimeAsset } from "../../../../services/assetService";
+import {
+  assetHasMetrics,
+  getUptimeAsset,
+} from "../../../../services/assetService";
 
 import "../styles.scss";
 
@@ -99,7 +102,11 @@ interface IMaintenanceTableProps {
   uptimeAssets: UptimeAsset[];
 }
 
-const MaintenanceTable = ({ assets, schedulings, uptimeAssets }: IMaintenanceTableProps) => {
+const MaintenanceTable = ({
+  assets,
+  schedulings,
+  uptimeAssets,
+}: IMaintenanceTableProps) => {
   const [sortBy] = useState<string>("veiculo");
   const [showTableSettingsDialog, setShowTableSettingsDialog] = useState(false);
   const [columnOrder, setColumnOrder] = useState<string[]>(defaultColumnOrder);
@@ -124,7 +131,7 @@ const MaintenanceTable = ({ assets, schedulings, uptimeAssets }: IMaintenanceTab
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [, setToggle] = useState(false);
 
-  const [, setStateUpdatedAt] = useState(new Date().getTime())
+  const [, setStateUpdatedAt] = useState(new Date().getTime());
 
   useEsc(() => setToggle(false));
 
@@ -165,7 +172,7 @@ const MaintenanceTable = ({ assets, schedulings, uptimeAssets }: IMaintenanceTab
         .catch((error) => {
           console.error("Error fetching manuals for chassis:", error);
           alert("Erro ao buscar manuais. Por favor, tente novamente.");
-        })
+        });
     }
 
     const selectedAsset = assets.find((asset) => asset.id === assetId);
@@ -372,8 +379,7 @@ const MaintenanceTable = ({ assets, schedulings, uptimeAssets }: IMaintenanceTab
       zone: "UTC-3",
     };
 
-    fetchAlerts(bodyData)
-      .then((response: any) => setData(response.data));
+    fetchAlerts(bodyData).then((response: any) => setData(response.data));
   }, [assets]);
 
   const getChassisById = (assetId: string): string | undefined => {
@@ -447,99 +453,160 @@ const MaintenanceTable = ({ assets, schedulings, uptimeAssets }: IMaintenanceTab
               </tr>
             </thead>
             <tbody>
-              {assets
-                .map((asset: Asset, assetIndex: number) => (
-                  <tr key={assetIndex}>
-                    {columns.map((col, colIndex) => (
-                      <td
-                        key={`${col}-${assetIndex}-${colIndex}`}
-                        data-field={defaultColumnLabels[col]}
-                        style={col !== "veiculo" ? preventBreakRow : {}}
-                      >
-                        {col === "agendamento" ? (
-                          <ToSchedule asset={asset} schedulings={schedulings} hasMetrics={assetHasMetrics(asset, uptimeAssets)}/>
-                        ) : col === "veiculo" ? (
-                          asset.name || asset.model ? (
-                            <div className="warning-vehicle">
-                              <span className="vehicle-name" title={asset.name}>
-                                {asset.name ?? asset.model}
-                              </span>
-                              {isAlert(asset.id) ? (
-                                <button
-                                  type="button"
-                                  className="btn btn-secondary btn-action text-size-h6"
-                                  onClick={() =>
-                                    handleItemClick("warning-vehicle", asset.id)
-                                  }
-                                >
-                                  <span
-                                    className="rioglyph rioglyph-warning-sign"
-                                    aria-hidden="true"
-                                  ></span>
-                                </button>
+              {assets.map((asset: Asset, assetIndex: number) => (
+                <tr key={assetIndex}>
+                  {columns.map((col, colIndex) => (
+                    <td
+                      key={`${col}-${assetIndex}-${colIndex}`}
+                      data-field={defaultColumnLabels[col]}
+                      style={col !== "veiculo" ? preventBreakRow : {}}
+                    >
+                      {col === "agendamento" ? (
+                        <ToSchedule
+                          asset={asset}
+                          schedulings={schedulings}
+                          hasMetrics={assetHasMetrics(asset, uptimeAssets)}
+                        />
+                      ) : col === "veiculo" ? (
+                        asset.name || asset.model ? (
+                          <div className="warning-vehicle">
+                            <span className="vehicle-name" title={asset.name}>
+                              {asset.name ?? asset.model}
+                            </span>
+                            {isAlert(asset.id) ? (
+                              <button
+                                type="button"
+                                className="btn btn-secondary btn-action text-size-h6"
+                                onClick={() =>
+                                  handleItemClick("warning-vehicle", asset.id)
+                                }
+                              >
+                                <span
+                                  className="rioglyph rioglyph-warning-sign"
+                                  aria-hidden="true"
+                                ></span>
+                              </button>
+                            ) : null}
+                          </div>
+                        ) : null
+                      ) : col === "chassi" ? (
+                        <button
+                          type="button"
+                          onClick={() => handleItemClick("manual", asset.id)}
+                        >
+                          <span className="chassi-info">{asset.chassis}</span>
+                        </button>
+                      ) : col === "odometro" ? (
+                        <div className="text-center">
+                          {asset.odometer ? (
+                            <>
+                              {asset.odometer.toLocaleString("pt-BR") + " km"}
+                              {asset.lastOdometerUpdate ? (
+                                <div className="text-size-11 margin-top-5 text-color-highlight">
+                                  Atualizado em{" "}
+                                  {asset.lastOdometerUpdate.toLocaleDateString(
+                                    "pt-BR"
+                                  )}
+                                </div>
                               ) : null}
-                            </div>
-                          ) : null
-                        ) : col === "chassi" ? (
-                          <button
-                            type="button"
-                            onClick={() => handleItemClick("manual", asset.id)}
-                          >
-                            <span className="chassi-info">{asset.chassis}</span>
-                          </button>
-                        ) : col === "odometro" ? (
-                          <div className="text-center">
-                            {asset.odometer ? 
-                              <>
-                                {asset.odometer.toLocaleString("pt-BR") + " km"}
-                                {asset.lastOdometerUpdate ? 
-                                  <div className="text-size-11 margin-top-5 text-color-highlight">
-                                    Atualizado em {asset.lastOdometerUpdate.toLocaleDateString("pt-BR")}
-                                  </div> : null}
-                              </>
-                              : 
-                              getUptimeAsset(asset, uptimeAssets)?.odometer ?
-                                <>
-                                  {getUptimeAsset(asset, uptimeAssets)?.odometer?.toLocaleString("pt-BR") + " km"}
-                                  <span className="margin-left-10"><EditOrdometerHourmeterDialog type="odometer" asset={asset} onClose={() => setStateUpdatedAt(new Date().getTime())} /></span>
-                                  {getUptimeAsset(asset, uptimeAssets)?.lastOdometerUpdate ? 
-                                    <div className="text-size-11 margin-top-5 text-color-highlight">
-                                      Atualizado em {getUptimeAsset(asset, uptimeAssets)?.lastOdometerUpdate?.toLocaleDateString("pt-BR")}
-                                    </div> : null}
-                                </> :
-                                <EditOrdometerHourmeterDialog type="odometer" asset={asset} onClose={() => setStateUpdatedAt(new Date().getTime())} />
-                            }
-                          </div>
-                        ) : col === "horimetro" ? (
-                          <div className="text-center">
-                            {asset.hourmeter ? 
-                              <>
-                                {asset.hourmeter.toLocaleString("pt-BR") + " h"}
-                                {asset.lastHourmeterUpdate ? 
-                                  <div className="text-size-11 margin-top-5 text-color-highlight">
-                                    Atualizado em {asset.lastHourmeterUpdate.toLocaleDateString("pt-BR")}
-                                  </div> : null}
-                              </>
-                              : 
-                              getUptimeAsset(asset, uptimeAssets)?.hourmeter ?
-                                <>
-                                  {getUptimeAsset(asset, uptimeAssets)?.hourmeter?.toLocaleString("pt-BR") + " km"}
-                                  <span className="margin-left-10"><EditOrdometerHourmeterDialog type="hourmeter" asset={asset} onClose={() => setStateUpdatedAt(new Date().getTime())} /></span>
-                                  {getUptimeAsset(asset, uptimeAssets)?.lastHourmeterUpdate ? 
-                                    <div className="text-size-11 margin-top-5 text-color-highlight">
-                                      Atualizado em {getUptimeAsset(asset, uptimeAssets)?.lastHourmeterUpdate?.toLocaleDateString("pt-BR")}
-                                    </div> : null}
-                                </> :
-                              <EditOrdometerHourmeterDialog type="hourmeter" asset={asset} onClose={() => setStateUpdatedAt(new Date().getTime())} />
-                            }
-                          </div>
-                        ) : (
-                          (asset[col as keyof Asset] as React.ReactNode)
-                        )}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
+                            </>
+                          ) : getUptimeAsset(asset, uptimeAssets)?.odometer ? (
+                            <>
+                              {getUptimeAsset(
+                                asset,
+                                uptimeAssets
+                              )?.odometer?.toLocaleString("pt-BR") + " km"}
+                              <span className="margin-left-10">
+                                <EditOrdometerHourmeterDialog
+                                  type="odometer"
+                                  asset={asset}
+                                  onClose={() =>
+                                    setStateUpdatedAt(new Date().getTime())
+                                  }
+                                />
+                              </span>
+                              {getUptimeAsset(asset, uptimeAssets)
+                                ?.lastOdometerUpdate ? (
+                                <div className="text-size-11 margin-top-5 text-color-highlight">
+                                  Atualizado em{" "}
+                                  {getUptimeAsset(
+                                    asset,
+                                    uptimeAssets
+                                  )?.lastOdometerUpdate?.toLocaleDateString(
+                                    "pt-BR"
+                                  )}
+                                </div>
+                              ) : null}
+                            </>
+                          ) : (
+                            <EditOrdometerHourmeterDialog
+                              type="odometer"
+                              asset={asset}
+                              onClose={() =>
+                                setStateUpdatedAt(new Date().getTime())
+                              }
+                            />
+                          )}
+                        </div>
+                      ) : col === "horimetro" ? (
+                        <div className="text-center">
+                          {asset.hourmeter ? (
+                            <>
+                              {asset.hourmeter.toLocaleString("pt-BR") + " h"}
+                              {asset.lastHourmeterUpdate ? (
+                                <div className="text-size-11 margin-top-5 text-color-highlight">
+                                  Atualizado em{" "}
+                                  {asset.lastHourmeterUpdate.toLocaleDateString(
+                                    "pt-BR"
+                                  )}
+                                </div>
+                              ) : null}
+                            </>
+                          ) : getUptimeAsset(asset, uptimeAssets)?.hourmeter ? (
+                            <>
+                              {getUptimeAsset(
+                                asset,
+                                uptimeAssets
+                              )?.hourmeter?.toLocaleString("pt-BR") + " km"}
+                              <span className="margin-left-10">
+                                <EditOrdometerHourmeterDialog
+                                  type="hourmeter"
+                                  asset={asset}
+                                  onClose={() =>
+                                    setStateUpdatedAt(new Date().getTime())
+                                  }
+                                />
+                              </span>
+                              {getUptimeAsset(asset, uptimeAssets)
+                                ?.lastHourmeterUpdate ? (
+                                <div className="text-size-11 margin-top-5 text-color-highlight">
+                                  Atualizado em{" "}
+                                  {getUptimeAsset(
+                                    asset,
+                                    uptimeAssets
+                                  )?.lastHourmeterUpdate?.toLocaleDateString(
+                                    "pt-BR"
+                                  )}
+                                </div>
+                              ) : null}
+                            </>
+                          ) : (
+                            <EditOrdometerHourmeterDialog
+                              type="hourmeter"
+                              asset={asset}
+                              onClose={() =>
+                                setStateUpdatedAt(new Date().getTime())
+                              }
+                            />
+                          )}
+                        </div>
+                      ) : (
+                        (asset[col as keyof Asset] as React.ReactNode)
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
@@ -563,214 +630,212 @@ const MaintenanceTable = ({ assets, schedulings, uptimeAssets }: IMaintenanceTab
               </tr>
             </thead>
             <tbody>
-              {assets
-                .map((asset: Asset, assetIndex: number) => (
-                  <tr key={assetIndex}>
-                    {secondTableColumnOrder.map((col) => (
-                      <td key={col}>
-                        {(() => {
-                          if (col === "acoes") {
-                            return asset?.campaigns &&
-                              asset?.campaigns?.number > 0 ? (
-                              <div
-                                className="acoes-oficina cursor-pointer"
+              {assets.map((asset: Asset, assetIndex: number) => (
+                <tr key={assetIndex}>
+                  {secondTableColumnOrder.map((col) => (
+                    <td key={col}>
+                      {(() => {
+                        if (col === "acoes") {
+                          return asset?.campaigns &&
+                            asset?.campaigns?.number > 0 ? (
+                            <div
+                              className="acoes-oficina cursor-pointer"
+                              onClick={() =>
+                                handleItemClick("acoes-oficina", asset.id)
+                              }
+                            >
+                              <span className="rioglyph rioglyph-calendar-today" />
+                              {asset?.campaigns?.number > 0 && (
+                                <span className="alert-info">
+                                  {asset?.campaigns?.number}
+                                </span>
+                              )}
+                            </div>
+                          ) : (
+                            <div className="acoes-oficina cursor-pointer">
+                              <span className="rioglyph rioglyph-calendar-today" />
+                            </div>
+                          );
+                        }
+                        if (col === "revisoes") {
+                          return (
+                            <div className="revisoes-periodicas">
+                              <button
+                                type="button"
+                                className="btn btn-primary btn-action text-size-22"
                                 onClick={() =>
-                                  handleItemClick("acoes-oficina", asset.id)
+                                  handleItemClick(
+                                    "revisoes-periodicas",
+                                    asset.id
+                                  )
                                 }
                               >
-                                <span className="rioglyph rioglyph-calendar-today" />
-                                {asset?.campaigns?.number > 0 && (
-                                  <span className="alert-info">
-                                    {asset?.campaigns?.number}
-                                  </span>
-                                )}
-                              </div>
-                            ) : (
-                              <div className="acoes-oficina cursor-pointer">
-                                <span className="rioglyph rioglyph-calendar-today" />
-                              </div>
-                            );
-                          }
-                          if (col === "revisoes") {
-                            return (
-                              <div className="revisoes-periodicas">
+                                <span
+                                  className="rioglyph rioglyph-book"
+                                  aria-hidden="true"
+                                ></span>
+                              </button>
+                            </div>
+                          );
+                        }
+
+                        if (col === "score") {
+                          return (
+                            <div className="text-center text-color-light">
+                              -
+                            </div>
+                          );
+                        }
+
+                        if (col === "grupoManutencao") {
+                          return (
+                            <div className="text-center">
+                              {getGroupByChassis(asset.chassis)}
+                            </div>
+                          );
+                        }
+
+                        if (col === "status") {
+                          return (
+                            <div className="truncate">
+                              <span
+                                className={
+                                  ["Online", "Conectado"].includes(
+                                    asset.status ?? ""
+                                  )
+                                    ? "rioglyph rioglyph-wifi text-color-status-available padding-right-5"
+                                    : ["Offline", "Desconectado"].includes(
+                                        asset.status ?? ""
+                                      )
+                                    ? "rioglyph rioglyph-wifi-off padding-right-5"
+                                    : undefined
+                                }
+                              ></span>
+                              {["Online", "Conectado"].includes(
+                                asset.status ?? ""
+                              )
+                                ? "Conectado"
+                                : "Não conectado"}
+                            </div>
+                          );
+                        }
+
+                        if (col === "rio") {
+                          return (
+                            <div
+                              className="rio text-center"
+                              style={preventBreakRow}
+                            >
+                              {asset?.plans?.length > 0 ? (
+                                <span className="text-color-gray">
+                                  {asset.plans
+                                    ?.map((plan) => plan.name)
+                                    .join(", ")}
+                                </span>
+                              ) : (
                                 <button
                                   type="button"
-                                  className="btn btn-primary btn-action text-size-22"
-                                  onClick={() =>
-                                    handleItemClick(
-                                      "revisoes-periodicas",
-                                      asset.id
-                                    )
-                                  }
+                                  className="btn btn-primary"
+                                  disabled
+                                  // onClick={() => navigate("https://latam-marketplace.rio.cloud/customerCenter/services")}
                                 >
                                   <span
-                                    className="rioglyph rioglyph-book"
+                                    className="rioglyph rioglyph-shopping-cart"
                                     aria-hidden="true"
                                   ></span>
                                 </button>
-                              </div>
-                            );
-                          }
+                              )}
+                            </div>
+                          );
+                        }
 
-                          if (col === "score") {
-                            return (
-                              <div className="text-center text-color-light">
-                                {asset.score}
-                              </div>
-                            );
-                          }
-
-                          if (col === "grupoManutencao") {
-                            return (
-                              <div className="text-center">
-                                {getGroupByChassis(asset.chassis)}
-                              </div>
-                            );
-                          }
-
-                          if (col === "status") {
-                            return (
-                              <div className="truncate">
-                                <span
-                                  className={
-                                    ["Online", "Conectado"].includes(
-                                      asset.status ?? ""
-                                    )
-                                      ? "rioglyph rioglyph-wifi text-color-status-available padding-right-5"
-                                      : ["Offline", "Desconectado"].includes(
-                                          asset.status ?? ""
-                                        )
-                                      ? "rioglyph rioglyph-wifi-off padding-right-5"
-                                      : undefined
-                                  }
-                                ></span>
-                                {["Online", "Conectado"].includes(
-                                  asset.status ?? ""
-                                )
-                                  ? "Conectado"
-                                  : "Não conectado"}
-                              </div>
-                            );
-                          }
-
-                          if (col === "rio") {
-                            return (
-                              <div
-                                className="rio text-center"
-                                style={preventBreakRow}
+                        if (col === "statusGarantia") {
+                          return (
+                            <div className="status-garantia display-grid place-items-center">
+                              <span
+                                className={
+                                  asset.warrantyStatus === "Em Garantia"
+                                    ? "text-color-garantia"
+                                    : "text-color-expirada"
+                                }
                               >
-                                {asset?.plans?.length > 0 ? (
-                                  <span className="text-color-gray">
-                                    {asset.plans
-                                      ?.map((plan) => plan.name)
-                                      .join(", ")}
-                                  </span>
-                                ) : (
-                                  <button
-                                    type="button"
-                                    className="btn btn-primary"
-                                    disabled
-                                    // onClick={() => navigate("https://latam-marketplace.rio.cloud/customerCenter/services")}
-                                  >
-                                    <span
-                                      className="rioglyph rioglyph-shopping-cart"
-                                      aria-hidden="true"
-                                    ></span>
-                                  </button>
-                                )}
-                              </div>
-                            );
-                          }
+                                {asset.warrantyStatus}
+                              </span>
+                            </div>
+                          );
+                        }
 
-                          if (col === "statusGarantia") {
-                            return (
-                              <div className="status-garantia display-grid place-items-center">
-                                <span
-                                  className={
-                                    asset.warrantyStatus === "Em Garantia"
-                                      ? "text-color-garantia"
-                                      : "text-color-expirada"
-                                  }
-                                >
-                                  {asset.warrantyStatus}
+                        if (col === "volksTotal") {
+                          return (
+                            <div className="volks-total text-center">
+                              {asset.volksTotalPlan !== "" ? (
+                                <span className="text-color-gray">
+                                  {asset.volksTotalPlan}
                                 </span>
-                              </div>
-                            );
-                          }
+                              ) : (
+                                <button
+                                  type="button"
+                                  className="btn btn-primary"
+                                  disabled
+                                >
+                                  <span
+                                    className="rioglyph rioglyph-shopping-cart"
+                                    aria-hidden="true"
+                                  ></span>
+                                </button>
+                              )}
+                            </div>
+                          );
+                        }
 
-                          if (col === "volksTotal") {
-                            return (
-                              <div className="volks-total text-center">
-                                {asset.volksTotalPlan !== "" ? (
-                                  <span className="text-color-gray">
-                                    {asset.volksTotalPlan}
-                                  </span>
-                                ) : (
-                                  <button
-                                    type="button"
-                                    className="btn btn-primary"
-                                    disabled
-                                  >
-                                    <span
-                                      className="rioglyph rioglyph-shopping-cart"
-                                      aria-hidden="true"
-                                    ></span>
-                                  </button>
-                                )}
-                              </div>
-                            );
-                          }
-
-                          if (col === "ultimaRevisao") {
-                            return (
-                              <div className="ultima-revisao">
-                                {asset.lastCheckup && (
-                                  <div
-                                    className="display-flex flex-column"
-                                    key={assetIndex}
-                                  >
-                                    <span className="flex items-center justify-between">
-                                      {asset.lastCheckup.checkup.name}
-                                      <span
-                                        className={
-                                          asset.lastCheckup.status ===
-                                          "Realizada"
-                                            ? "rioglyph-ok-circle text-color-status-available"
-                                            : ""
-                                        }
-                                      ></span>
-                                    </span>
+                        if (col === "ultimaRevisao") {
+                          return (
+                            <div className="ultima-revisao">
+                              {asset.lastCheckup && (
+                                <div
+                                  className="display-flex flex-column"
+                                  key={assetIndex}
+                                >
+                                  <span className="flex items-center justify-between">
+                                    {asset.lastCheckup.checkup.name}
                                     <span
                                       className={
                                         asset.lastCheckup.status === "Realizada"
-                                          ? "text-color-info"
-                                          : "text-color-secondary"
+                                          ? "rioglyph-ok-circle text-color-status-available"
+                                          : ""
                                       }
-                                    >
-                                      {!asset.lastCheckup.date ? '' : `Realizada`}
-                                    </span>
-                                  </div>
-                                )}
-                              </div>
-                            );
-                          }
-                          if (col === "proximaRevisao") {
-                            return (
-                              <div className="proxima-revisao">
-                                <NextScheduling
-                                  schedulings={schedulings}
-                                  asset={asset}
-                                />
-                              </div>
-                            );
-                          }
-                          return (asset as any)[col] as React.ReactNode;
-                        })()}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
+                                    ></span>
+                                  </span>
+                                  <span
+                                    className={
+                                      asset.lastCheckup.status === "Realizada"
+                                        ? "text-color-info"
+                                        : "text-color-secondary"
+                                    }
+                                  >
+                                    {!asset.lastCheckup.date ? "" : `Realizada`}
+                                  </span>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        }
+                        if (col === "proximaRevisao") {
+                          return (
+                            <div className="proxima-revisao">
+                              <NextScheduling
+                                schedulings={schedulings}
+                                asset={asset}
+                              />
+                            </div>
+                          );
+                        }
+                        return (asset as any)[col] as React.ReactNode;
+                      })()}
+                    </td>
+                  ))}
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
@@ -780,7 +845,7 @@ const MaintenanceTable = ({ assets, schedulings, uptimeAssets }: IMaintenanceTab
           {renderSidebarContent((asset as Asset).id)}
         </div>
       )}
-      
+
       <ManualDialog
         showManualModal={showManualModal}
         setShowManualModal={setShowManualModal}

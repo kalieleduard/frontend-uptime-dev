@@ -43,7 +43,7 @@ const OilChange = ({ asset }: IOilChangeProps) => {
 
       <div className="flex justify-center margin-top-20 margin-bottom-20 alert-tabs">
         <button
-          className={`p-4 w-1/3 ${
+          className={`p-4 w-1/2 ${
             activeTab === "tab1" ? "active-tab" : "text-gray-500"
           }`}
           onClick={() => handleTabClick("tab1")}
@@ -51,21 +51,21 @@ const OilChange = ({ asset }: IOilChangeProps) => {
           Próximas
         </button>
         <button
-          className={`p-4 w-1/3 ${
+          className={`p-4 w-1/2 ${
             activeTab === "tab2" ? "active-tab" : "text-gray-500"
           }`}
           onClick={() => handleTabClick("tab2")}
         >
           Realizadas
         </button>
-        <button
+        {/* <button
           className={`p-4 w-1/3 ${
             activeTab === "tab3" ? "active-tab" : "text-gray-500"
           }`}
           onClick={() => handleTabClick("tab3")}
         >
           Vencidas
-        </button>
+        </button> */}
       </div>
 
       {activeTab === "tab1" && (

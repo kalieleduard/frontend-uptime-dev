@@ -24,7 +24,10 @@ import { getGroupByChassis } from "../../../../utils/transrioUtils";
 
 import { EditOrdometerHourmeterDialog } from "../dialogs/editOrdometerHourmeterDialog";
 
-import { assetHasMetrics, getUptimeAsset } from "../../../../services/assetService";
+import {
+  assetHasMetrics,
+  getUptimeAsset,
+} from "../../../../services/assetService";
 
 import "../styles.scss";
 
@@ -148,7 +151,7 @@ const MaintenanceTable = ({
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [toggled, setToggle] = useState(false);
 
-  const [, setStateUpdatedAt] = useState(new Date().getTime())
+  const [, setStateUpdatedAt] = useState(new Date().getTime());
 
   useEsc(() => setToggle(false));
 
@@ -189,7 +192,7 @@ const MaintenanceTable = ({
         .catch((error) => {
           console.error("Error fetching manuals for chassis:", error);
           alert("Erro ao buscar manuais. Por favor, tente novamente.");
-        })
+        });
     }
 
     const selectedAsset = assets.find((asset) => asset.id === assetId);
@@ -283,7 +286,7 @@ const MaintenanceTable = ({
     setColumnsDetails(updatedColumnsDetails);
   };
 
-  const handleSortChange = (event: React.MouseEvent<HTMLElement>) => { };
+  const handleSortChange = (event: React.MouseEvent<HTMLElement>) => {};
 
   const renderTableHead = (
     column: string,
@@ -313,9 +316,9 @@ const MaintenanceTable = ({
   const renderTableCaption = (column: string, columnDetails: ColumnDetails) => {
     const style = columnDetails?.width
       ? {
-        minWidth: columnDetails.width,
-        width: columnDetails.width,
-      }
+          minWidth: columnDetails.width,
+          width: columnDetails.width,
+        }
       : {};
 
     return <col key={column} style={style} />;
@@ -395,8 +398,7 @@ const MaintenanceTable = ({
       zone: "UTC-3",
     };
 
-    fetchAlerts(bodyData)
-      .then((response: any) => setData(response.data));
+    fetchAlerts(bodyData).then((response: any) => setData(response.data));
   }, [assets]);
 
   const getChassisById = (assetId: string): string | undefined => {
@@ -479,7 +481,11 @@ const MaintenanceTable = ({
                       style={col !== "veiculo" ? preventBreakRow : {}}
                     >
                       {col === "agendamento" ? (
-                        <ToSchedule asset={asset} schedulings={schedulings} hasMetrics={assetHasMetrics(asset, uptimeAssets)} />
+                        <ToSchedule
+                          asset={asset}
+                          schedulings={schedulings}
+                          hasMetrics={assetHasMetrics(asset, uptimeAssets)}
+                        />
                       ) : col === "veiculo" ? (
                         asset.name || asset.model ? (
                           <div className="warning-vehicle">
@@ -511,49 +517,107 @@ const MaintenanceTable = ({
                         </button>
                       ) : col === "odometro" ? (
                         <div className="text-center">
-                          {asset.odometer ?
+                          {asset.odometer ? (
                             <>
                               {asset.odometer.toLocaleString("pt-BR") + " km"}
-                              {asset.lastOdometerUpdate ?
+                              {asset.lastOdometerUpdate ? (
                                 <div className="text-size-11 margin-top-5 text-color-highlight">
-                                  Atualizado em {asset.lastOdometerUpdate.toLocaleDateString("pt-BR")}
-                                </div> : null}
+                                  Atualizado em{" "}
+                                  {asset.lastOdometerUpdate.toLocaleDateString(
+                                    "pt-BR"
+                                  )}
+                                </div>
+                              ) : null}
                             </>
-                            :
-                            getUptimeAsset(asset, uptimeAssets)?.odometer ?
-                              <>
-                                {getUptimeAsset(asset, uptimeAssets)?.odometer?.toLocaleString("pt-BR") + " km"}
-                                <span className="margin-left-10"><EditOrdometerHourmeterDialog type="odometer" asset={asset} onClose={() => setStateUpdatedAt(new Date().getTime())} /></span>
-                                {getUptimeAsset(asset, uptimeAssets)?.lastOdometerUpdate ? 
-                                  <div className="text-size-11 margin-top-5 text-color-highlight">
-                                    Atualizado em {getUptimeAsset(asset, uptimeAssets)?.lastOdometerUpdate?.toLocaleDateString("pt-BR")}
-                                  </div> : null}
-                              </> :
-                              <EditOrdometerHourmeterDialog type="odometer" asset={asset} onClose={() => setStateUpdatedAt(new Date().getTime())} />
-                          }
+                          ) : getUptimeAsset(asset, uptimeAssets)?.odometer ? (
+                            <>
+                              {getUptimeAsset(
+                                asset,
+                                uptimeAssets
+                              )?.odometer?.toLocaleString("pt-BR") + " km"}
+                              <span className="margin-left-10">
+                                <EditOrdometerHourmeterDialog
+                                  type="odometer"
+                                  asset={asset}
+                                  onClose={() =>
+                                    setStateUpdatedAt(new Date().getTime())
+                                  }
+                                />
+                              </span>
+                              {getUptimeAsset(asset, uptimeAssets)
+                                ?.lastOdometerUpdate ? (
+                                <div className="text-size-11 margin-top-5 text-color-highlight">
+                                  Atualizado em{" "}
+                                  {getUptimeAsset(
+                                    asset,
+                                    uptimeAssets
+                                  )?.lastOdometerUpdate?.toLocaleDateString(
+                                    "pt-BR"
+                                  )}
+                                </div>
+                              ) : null}
+                            </>
+                          ) : (
+                            <EditOrdometerHourmeterDialog
+                              type="odometer"
+                              asset={asset}
+                              onClose={() =>
+                                setStateUpdatedAt(new Date().getTime())
+                              }
+                            />
+                          )}
                         </div>
                       ) : col === "horimetro" ? (
                         <div className="text-center">
-                          {asset.hourmeter ?
+                          {asset.hourmeter ? (
                             <>
                               {asset.hourmeter.toLocaleString("pt-BR") + " h"}
-                              {asset.lastHourmeterUpdate ?
+                              {asset.lastHourmeterUpdate ? (
                                 <div className="text-size-11 margin-top-5 text-color-highlight">
-                                  Atualizado em {asset.lastHourmeterUpdate.toLocaleDateString("pt-BR")}
-                                </div> : null}
+                                  Atualizado em{" "}
+                                  {asset.lastHourmeterUpdate.toLocaleDateString(
+                                    "pt-BR"
+                                  )}
+                                </div>
+                              ) : null}
                             </>
-                            :
-                            getUptimeAsset(asset, uptimeAssets)?.hourmeter ?
-                              <>
-                                {getUptimeAsset(asset, uptimeAssets)?.hourmeter?.toLocaleString("pt-BR") + " km"}
-                                <span className="margin-left-10"><EditOrdometerHourmeterDialog type="hourmeter" asset={asset} onClose={() => setStateUpdatedAt(new Date().getTime())} /></span>
-                                {getUptimeAsset(asset, uptimeAssets)?.lastHourmeterUpdate ? 
-                                  <div className="text-size-11 margin-top-5 text-color-highlight">
-                                    Atualizado em {getUptimeAsset(asset, uptimeAssets)?.lastHourmeterUpdate?.toLocaleDateString("pt-BR")}
-                                  </div> : null}
-                              </> :
-                              <EditOrdometerHourmeterDialog type="hourmeter" asset={asset} onClose={() => setStateUpdatedAt(new Date().getTime())} />
-                          }
+                          ) : getUptimeAsset(asset, uptimeAssets)?.hourmeter ? (
+                            <>
+                              {getUptimeAsset(
+                                asset,
+                                uptimeAssets
+                              )?.hourmeter?.toLocaleString("pt-BR") + " km"}
+                              <span className="margin-left-10">
+                                <EditOrdometerHourmeterDialog
+                                  type="hourmeter"
+                                  asset={asset}
+                                  onClose={() =>
+                                    setStateUpdatedAt(new Date().getTime())
+                                  }
+                                />
+                              </span>
+                              {getUptimeAsset(asset, uptimeAssets)
+                                ?.lastHourmeterUpdate ? (
+                                <div className="text-size-11 margin-top-5 text-color-highlight">
+                                  Atualizado em{" "}
+                                  {getUptimeAsset(
+                                    asset,
+                                    uptimeAssets
+                                  )?.lastHourmeterUpdate?.toLocaleDateString(
+                                    "pt-BR"
+                                  )}
+                                </div>
+                              ) : null}
+                            </>
+                          ) : (
+                            <EditOrdometerHourmeterDialog
+                              type="hourmeter"
+                              asset={asset}
+                              onClose={() =>
+                                setStateUpdatedAt(new Date().getTime())
+                              }
+                            />
+                          )}
                         </div>
                       ) : (
                         (asset[col as keyof Asset] as React.ReactNode)
@@ -637,7 +701,7 @@ const MaintenanceTable = ({
                         if (col === "score") {
                           return (
                             <div className="text-center text-color-light">
-                              {asset.score}
+                              -
                             </div>
                           );
                         }
@@ -660,10 +724,10 @@ const MaintenanceTable = ({
                                   )
                                     ? "rioglyph rioglyph-wifi text-color-status-available padding-right-5"
                                     : ["Offline", "Desconectado"].includes(
-                                      asset.status ?? ""
-                                    )
-                                      ? "rioglyph rioglyph-wifi-off padding-right-5"
-                                      : undefined
+                                        asset.status ?? ""
+                                      )
+                                    ? "rioglyph rioglyph-wifi-off padding-right-5"
+                                    : undefined
                                 }
                               ></span>
                               {["Online", "Conectado"].includes(
@@ -764,7 +828,7 @@ const MaintenanceTable = ({
                                         : "text-color-secondary"
                                     }
                                   >
-                                    {!asset.lastCheckup.date ? '' : `Realizada`}
+                                    {!asset.lastCheckup.date ? "" : `Realizada`}
                                   </span>
                                 </div>
                               )}
@@ -799,7 +863,7 @@ const MaintenanceTable = ({
       {isSidebarVisible && (
         <div className="sidebar">{renderSidebarContent("")}</div>
       )}
-      
+
       <Dialog
         show={showManualModal}
         title="Buscar Manuais por Chassi"
