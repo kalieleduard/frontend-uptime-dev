@@ -13,21 +13,35 @@ export const fetchAttentionScores = async (assetIds: string[]): Promise<[number,
         let totalScores: [number, string[]][] = [[0, []], [0, []]];
 
         const chunkSize = 5000;
+        const attentionResponsePromisses = [];
+        const criticalResponsePromisses = [];
+
         for (let i = 0; i < assetIds.length; i += chunkSize) {
             const chunk = assetIds.slice(i, i + chunkSize);
             const date = new Date().toISOString();
-            const [attentionResponse, criticalResponse] = await Promise.all([
-                apiService.post<any>(`/big-numbers/vehicle/status`, { assetIds: chunk, filterType: 'ATTENTION_ERRORS', "page": 0, "pageSize": chunkSize, startAt: date, endAt: date }, { signal: attentionScorescancelAbortController.signal }),
-                apiService.post<any>(`/big-numbers/vehicle/status`, { assetIds: chunk, filterType: 'CRITICAL_ERRORS', "page": 0, "pageSize": chunkSize, startAt: date, endAt: date }, { signal: attentionScorescancelAbortController.signal }),
-            ]);
-            if (attentionResponse.status === 200 && criticalResponse.status === 200) {
+            attentionResponsePromisses.push(apiService.post<any>(`/big-numbers/vehicle/status`, { assetIds: chunk, filterType: 'ATTENTION_ERRORS', "page": 0, "pageSize": chunkSize, startAt: date, endAt: date }, { signal: attentionScorescancelAbortController.signal }));
+            criticalResponsePromisses.push(apiService.post<any>(`/big-numbers/vehicle/status`, { assetIds: chunk, filterType: 'CRITICAL_ERRORS', "page": 0, "pageSize": chunkSize, startAt: date, endAt: date }, { signal: attentionScorescancelAbortController.signal }));
+        }
+        
+        const [attentionResponses, criticalResponses] = await Promise.all([
+            Promise.all(attentionResponsePromisses),
+            Promise.all(criticalResponsePromisses)
+        ]);
+
+        attentionResponses.forEach((attentionResponse: any) => {
+            console.log(attentionResponse);
+            if (attentionResponse.status === 200) {
                 totalScores[0][0] += attentionResponse.data.total ?? 0;
                 totalScores[0][1] = [...totalScores[0][1], ...attentionResponse.data.data.map((el: any) => el.vehicleId)];
-                
+            }
+        });
+
+        criticalResponses.forEach((criticalResponse: any) => {
+            if (criticalResponse.status === 200) {
                 totalScores[1][0] += criticalResponse.data.total ?? 0;
                 totalScores[1][1] = [...totalScores[1][1], ...criticalResponse.data.data.map((el: any) => el.vehicleId)];
             }
-        }
+        });
 
         attentionScorescancelAbortController = undefined;
         return totalScores;
@@ -51,18 +65,23 @@ export const fetchPastDueMaintenance = async (assetIds: string[], assets: AssetS
         let pasDueMaintenanceAssetIds: string[] = [];
 
         const chunkSize = 5000;
+        const promises = [];
         for (let i = 0; i < assetIds.length; i += chunkSize) {
             const chunk = assetIds.slice(i, i + chunkSize);
-            const response = await apiService.post<any>(
+            promises.push(apiService.post<any>(
                 `/big-numbers/vehicle/past-due-maintenance`, 
                 { assets: assets.filter(el => el && chunk.includes(el.id)).map(el => ({ id: el.id, identification: el.chassis })).filter(el => el.id && el.identification) },
                 { signal: pastDueMaintenanceAbortController.signal }
-            );
+            ));
+        }
+
+        const responses = await Promise.all(promises);
+        responses.forEach((response: any) => {
             if (response.status === 200) {
                 total += response.data.total ?? 0;
                 pasDueMaintenanceAssetIds = [...pasDueMaintenanceAssetIds, ...getAssetIdsByChassisList(assets, response.data.chassisList)];
             }
-        }
+        });
         
         pastDueMaintenanceAbortController = undefined;
         return [total, pasDueMaintenanceAssetIds];
@@ -87,15 +106,20 @@ export const fetchInProgress = async (assetIds: string[], assets: AssetSummary[]
         let inProgressAssetIds: string[] = [];
 
         const chunkSize = 5000;
+        const promises = [];
         for (let i = 0; i < assetIds.length; i += chunkSize) {
             const chunkAssetIds = assetIds.slice(i, i + chunkSize);
             const chunkChassisList = assets.filter(el => el && chunkAssetIds.includes(el.id)).map(el => el.chassis);
-            const response = await apiService.post<any>(`/big-numbers/vehicle/in-progress`, { assetIds: chunkAssetIds.filter(el => el), chassisList: chunkChassisList.filter(el => el) }, { signal: maintenanceInProgressAbortController.signal });
+            promises.push(apiService.post<any>(`/big-numbers/vehicle/in-progress`, { assetIds: chunkAssetIds.filter(el => el), chassisList: chunkChassisList.filter(el => el) }, { signal: maintenanceInProgressAbortController.signal }));
+        }
+
+        const responses = await Promise.all(promises);
+        responses.forEach((response: any) => {
             if (response.status === 200) {
                 total += response.data.total ?? 0;
                 inProgressAssetIds = [...inProgressAssetIds, ...getAssetIdsByChassisList(assets, response.data.chassisList)];
             }
-        }
+        });
 
         maintenanceInProgressAbortController = undefined;
         return [total, inProgressAssetIds];
@@ -121,18 +145,23 @@ export const fetchAvailableToSchedule = async (assetIds: string[], assets: Asset
         let availableToScheduleAssetIds: string[] = [];
 
         const chunkSize = 5000;
+        const promises = [];
         for (let i = 0; i < assetIds.length; i += chunkSize) {
             const chunk = assetIds.slice(i, i + chunkSize);
-            const response = await apiService.post<any>(
+            promises.push(apiService.post<any>(
                 `/big-numbers/available-to-schedule`, 
                 { assets: assets.filter(el => el && chunk.includes(el.id)).map(el => ({ id: el.id, identification: el.chassis })).filter(el => el.id && el.identification) },
                 { signal: availableToScheduleAbortController.signal }
-            );
+            ));
+        }
+        
+        const responses = await Promise.all(promises);
+        responses.forEach((response: any) => {
             if (response.status === 200) {
                 total += response.data.total ?? 0;
                 availableToScheduleAssetIds = [...availableToScheduleAssetIds, ...getAssetIdsByChassisList(assets, response.data.chassisList)];
             }
-        }
+        });
 
         availableToScheduleAbortController = undefined;
         return [total, availableToScheduleAssetIds];
@@ -152,15 +181,19 @@ export const fetchDelayedMaintenance = async (assetIds: string[], assets: AssetS
         let delayedMaintenanceAssetIds: string[] = [];
 
         const chunkSize = 5000;
+        const promises = [];
         for (let i = 0; i < assetIds.length; i += chunkSize) {
             const chunkAssetIds = assetIds.slice(i, i + chunkSize);
             const chunkChassisList = assets.filter(el => el && chunkAssetIds.includes(el.id)).map(el => el.chassis);
-            const response = await apiService.post<any>(`/big-numbers/vehicle/delayed-maintenance`, { chassisList: chunkChassisList.filter(el => el) });
+            promises.push(apiService.post<any>(`/big-numbers/vehicle/delayed-maintenance`, { chassisList: chunkChassisList.filter(el => el) }));
+        }
+        const responses = await Promise.all(promises);
+        responses.forEach((response: any) => {
             if (response.status === 200) {
                 total += response.data.total ?? 0;
                 delayedMaintenanceAssetIds = [...delayedMaintenanceAssetIds, ...getAssetIdsByChassisList(assets, response.data.chassisList)];
             }
-        }
+        });
 
         return [total, delayedMaintenanceAssetIds];
     } catch (error) {
@@ -177,15 +210,20 @@ export const fetchScheduled = async (assetIds: string[], assets: AssetSummary[])
         let scheduledAssetIds: string[] = [];
 
         const chunkSize = 5000;
+        const promises = [];
         for (let i = 0; i < assetIds.length; i += chunkSize) {
             const chunkAssetIds = assetIds.slice(i, i + chunkSize);
             const chunkChassisList = assets.filter(el => el && chunkAssetIds.includes(el.id)).map(el => el.chassis);
-            const response = await apiService.post<any>(`/big-numbers/vehicle/scheduled`, { assetIds: chunkAssetIds.filter(el => el), chassisList: chunkChassisList.filter(el => el) });
+            promises.push(apiService.post<any>(`/big-numbers/vehicle/scheduled`, { assetIds: chunkAssetIds.filter(el => el), chassisList: chunkChassisList.filter(el => el) }));
+        }
+        
+        const responses = await Promise.all(promises);
+        responses.forEach((response: any) => {
             if (response.status === 200) {
                 total += response.data.total ?? 0;
                 scheduledAssetIds = [...scheduledAssetIds, ...getAssetIdsByChassisList(assets, response.data.chassisList)];
             }
-        }
+        });
 
         return [total, scheduledAssetIds];
     } catch (error) {
@@ -202,14 +240,19 @@ export const fetchRioAssets = async (assetIds: string[]): Promise<[number, strin
         let rioAssetIds: string[] = [];
 
         const chunkSize = 5000;
+        const promises = [];
         for (let i = 0; i < assetIds.length; i += chunkSize) {
             const chunk = assetIds.slice(i, i + chunkSize);
-            const response = await apiService.post<any>(`/big-numbers/vehicle/rio`, { assetIds: chunk });
+            promises.push(apiService.post<any>(`/big-numbers/vehicle/rio`, { assetIds: chunk }));
+        }
+        
+        const responses = await Promise.all(promises);
+        responses.forEach((response: any) => {
             if (response.status === 200) {
                 total += response.data.total ?? 0;
                 rioAssetIds = [...rioAssetIds, ...(response.data?.chassisList ?? [])];
             }
-        }
+        });
 
         return [total, rioAssetIds];
     } catch (error) {
@@ -225,15 +268,20 @@ export const fetchAssetsByRioPlans = async (assetIds: string[]): Promise<{ [key:
         let assetIdsByPlans: { [key: string]: string[] } = {};
 
         const chunkSize = 5000;
+        const promises = [];
         for (let i = 0; i < assetIds.length; i += chunkSize) {
             const chunk = assetIds.slice(i, i + chunkSize);
-            const response = await apiService.post<any>(`/big-numbers/rio`, { assetIds: chunk });
+            promises.push(apiService.post<any>(`/big-numbers/rio`, { assetIds: chunk }));
+        }
+        
+        const responses = await Promise.all(promises);
+        responses.forEach((response: any) => {
             if (response.status === 200) {
                 response.data.plans.forEach((plan: any) => {
                     assetIdsByPlans[plan.name] = Array.from(new Set([...(assetIdsByPlans[plan.name] ?? []), ...plan.assetIds]));
                 });
             }
-        }
+        });
 
         return assetIdsByPlans;
     } catch (error) {
@@ -250,14 +298,19 @@ export const fetchVolksTotalAssets = async (assetIds: string[]): Promise<[number
         let volksTotalAssetIds: string[] = [];
 
         const chunkSize = 5000;
+        const promises = [];
         for (let i = 0; i < assetIds.length; i += chunkSize) {
             const chunk = assetIds.slice(i, i + chunkSize);
-            const response = await apiService.post<any>(`/big-numbers/vehicle/volks-total`, { assetIds: chunk });
+            promises.push(apiService.post<any>(`/big-numbers/vehicle/volks-total`, { assetIds: chunk }));
+        }
+        
+        const responses = await Promise.all(promises);
+        responses.forEach((response: any) => {
             if (response.status === 200) {
                 total += response.data.total ?? 0;
                 volksTotalAssetIds = [...volksTotalAssetIds, ...(response.data?.chassisList ?? [])];
             }
-        }
+        });
 
         return [total, volksTotalAssetIds];
     } catch (error) {
