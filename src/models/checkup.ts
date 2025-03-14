@@ -21,14 +21,14 @@ export interface CheckupSchedule {
 }
 
 export interface Checkup {
-  id: string;
+  // id: string;
   name: string;
   description: string;
   odometer: number;
   hourmeter: number | null;
-  services: CheckupService[];
-  aditionalServices?: CheckupAdicionalService[];
-  parts?: CheckupPart[];
+  // services: CheckupService[];
+  // aditionalServices?: CheckupAdicionalService[];
+  // parts?: CheckupPart[];
 }
 
 export interface CheckupService {
