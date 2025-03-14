@@ -8,6 +8,8 @@ import {
 import { Scheduling } from "../../../../../models/schedule";
 import { DatePicker, Select } from "@rio-cloud/rio-uikit";
 import moment, { Moment } from "moment";
+import { ScreeningChecklistDialog } from "../dialogs/screeningChecklistDialog";
+import { Asset } from "../../../../../models/asset";
 // import 'moment/dist/locale/pt-BR';
 
 interface IScreeningDiagnosisProps {
@@ -23,6 +25,8 @@ const ScreeningDiagnosis = ({
 }: IScreeningDiagnosisProps) => {
   const [file, setFile] = useState<ITicketFile | undefined>();
   const [, setState] = useState<number>(0);
+
+  const [checklistDialog, setChecklistDialog] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -227,8 +231,8 @@ const ScreeningDiagnosis = ({
                 value={
                   screening?.serviceOrderDate
                     ? moment(screening.serviceOrderDate)
-                        .subtract(3, "hours")
-                        .format("DD/MM/YYYY HH:mm")
+                      .subtract(3, "hours")
+                      .format("DD/MM/YYYY HH:mm")
                     : ""
                 }
                 onChange={(result: Moment | string) => {
@@ -403,6 +407,7 @@ const ScreeningDiagnosis = ({
             <button
               type="button"
               className="btn btn-primary btn-lg padding-left-25 padding-right-25 margin-top-10"
+              onClick={() => setChecklistDialog(true)}
             >
               <span
                 className="rioglyph rioglyph-ok-circle"
@@ -438,6 +443,14 @@ const ScreeningDiagnosis = ({
           </div>
         </div>
       </div>
+
+      <ScreeningChecklistDialog
+        showDialog={checklistDialog}
+        onClose={() => setChecklistDialog(false)}
+        checkupParts={scheduling?.parts}
+        asset={scheduling?.asset}
+        partsChecked={[]}
+      />
     </div>
   );
 };

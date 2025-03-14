@@ -1,5 +1,6 @@
 import { SchedulingType } from "../enums/taskType";
 import { Asset } from "./asset";
+import { CheckupPart } from "./checkup";
 import { Dealership } from "./dealership";
 import { Driver } from "./driver";
 
@@ -13,6 +14,7 @@ export interface Scheduling {
   scheduleTime: Date;
   services: CheckupService[];
   otherServices?: string[];
+  parts?: CheckupPart[];
   observation: string;
   comments?: string;
   consultant: string;

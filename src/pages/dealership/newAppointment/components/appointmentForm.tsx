@@ -4,12 +4,15 @@ import { Select, Spinner } from "@rio-cloud/rio-uikit";
 import Checkbox from "@rio-cloud/rio-uikit/Checkbox";
 import Page from "../../Page";
 import Dialog from "@rio-cloud/rio-uikit/Dialog";
+import { addHours } from "date-fns";
+
 import {
   addDays,
   getFirstDayOfWeek,
   getLastDayOfWeek,
   getStringWeekDaysStartingFromDate,
 } from "../../../../utils/dateUtils";
+
 import { IAppointmentForm as BaseIAppointmentForm } from "../../../fleetManager/newAppointment";
 
 import {
@@ -22,21 +25,14 @@ import {
   CheckupAdicionalService,
   CheckupService,
 } from "../../../../models/checkup";
-import { fetchCheckupByMetricAndModel } from "../../../../api/fetchCheckup";
 import { DealershipConsultant } from "../../../../models/dealership";
+
+import { fetchCheckupByMetricAndModel } from "../../../../api/fetchCheckup";
 import { fetchMaintenance } from "../../../../api/fetchMaintenance";
 import { fetchConsultants } from "../../../../api/fetchConsultants";
-import { addHours } from "date-fns";
-import {
-  getModelOptions,
-  getGroupOptions,
-  getGroupIdByChassis,
-  getModelCodeByChassis,
-  getGroupIdByModelCode,
-} from "../../../../utils/transrioUtils";
+import { fetchUptimeAssets } from "../../../../api/fetchAssets";
 
 import "../styles.scss";
-import { fetchUptimeAssets } from "../../../../api/fetchAssets";
 
 export interface IAssetAndDriverForm {
   asset?: Asset;
@@ -103,9 +99,6 @@ const AppointmentForm = ({
   const [showDialog, setShowDialog] = useState(false);
 
   const [loading, setLoading] = useState(false);
-
-  const [disableAssetModel, setDisableAssetModel] = useState(false);
-  const [disableAssetGroup, setDisableAssetGroup] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -184,10 +177,6 @@ const AppointmentForm = ({
     const [assetsFetched] = await fetchMaintenance({ ids: [assetId] });
     if (!assetsFetched.length) return;
     let asset = assetsFetched[0];
-    asset.model = getModelCodeByChassis(asset.chassis);
-    setDisableAssetModel(!!asset.model);
-    asset.group = getGroupIdByChassis(asset.chassis);
-    setDisableAssetGroup(!!asset.group);
 
     if(!asset.odometer || !asset.hourmeter) {
       const uptimeAssets = await fetchUptimeAssets([asset.chassis]);
@@ -217,7 +206,7 @@ const AppointmentForm = ({
       ? await fetchCheckupByMetricAndModel(
           asset?.odometer ?? "",
           asset?.hourmeter ?? "",
-          asset?.model ?? "",
+          asset?.chassis ?? "",
           asset?.group ?? ""
         )
       : undefined;
@@ -234,13 +223,13 @@ const AppointmentForm = ({
   const chooseCheckupByMetric = async (
     odometer: number,
     hourmeter: number,
-    modelCode: string,
+    chassis: string,
     group: string
   ) => {
     const checkup = await fetchCheckupByMetricAndModel(
       odometer,
       hourmeter,
-      modelCode,
+      chassis,
       group
     );
     if (!checkup) return;
@@ -333,90 +322,23 @@ const AppointmentForm = ({
 
                   <div className="form-group form-group-lg w-1/3">
                     <label htmlFor="model">Modelo do veículo*</label>
-                    <Select
-                      placeholder="Modelo do veículo"
-                      options={getModelOptions()
-                        .filter((el) => el?.id)
-                        .map((option) => ({
-                          id: option!.id,
-                          label: option!.label,
-                        }))}
-                      value={
-                        form?.assetsAndDrivers?.asset?.model
-                          ? [form?.assetsAndDrivers?.asset?.model]
-                          : []
-                      }
-                      useFilter
-                      noItemMessage="Nenhum modelo encontrado"
-                      onChange={async (e) => {
-                        setLoading(true);
-                        const checkup = await fetchCheckupByMetricAndModel(
-                          form?.assetsAndDrivers?.asset?.odometer ?? 0,
-                          form?.assetsAndDrivers?.asset?.hourmeter ?? 0,
-                          e?.id ?? "",
-                          getGroupIdByModelCode(e?.id ?? ""),
-                        );
-                        setForm({
-                          ...form,
-                          assetsAndDrivers: {
-                            ...form?.assetsAndDrivers,
-                            checkup,
-                            asset: form?.assetsAndDrivers?.asset
-                              ? {
-                                  ...form?.assetsAndDrivers?.asset,
-                                  model: e?.id ?? "",
-                                  group: getGroupIdByModelCode(e?.id ?? ""),
-                                }
-                              : undefined,
-                          },
-                        });
-                        setLoading(false);
-                      }}
-                      disabled={disableAssetModel || !!appointmentId}
+                    <input
+                      id="model"
+                      className="form-control"
+                      type="text"
+                      value={form?.assetsAndDrivers?.asset?.model}
+                      disabled
                     />
                   </div>
 
                   <div className="form-group form-group-lg w-1/3">
-                    <label htmlFor="model">Grupo de manutenção*</label>
-                    <Select
-                      placeholder="Grupo de manutenção"
-                      options={getGroupOptions()
-                        .filter((el) => el?.id)
-                        .map((option) => ({
-                          id: option!.id,
-                          label: option!.label,
-                        }))}
-                      value={
-                        form?.assetsAndDrivers?.asset?.group
-                          ? [form?.assetsAndDrivers?.asset?.group]
-                          : []
-                      }
-                      useFilter
-                      noItemMessage="Nenhum grupo encontrado"
-                      onChange={async (e) => {
-                        setLoading(true);
-                        const checkup = await fetchCheckupByMetricAndModel(
-                          form?.assetsAndDrivers?.asset?.odometer ?? 0,
-                          form?.assetsAndDrivers?.asset?.hourmeter ?? 0,
-                          form?.assetsAndDrivers?.asset?.model ?? "",
-                          e?.id ?? ""
-                        );
-                        setForm({
-                          ...form,
-                          assetsAndDrivers: {
-                            ...form?.assetsAndDrivers,
-                            checkup,
-                            asset: form?.assetsAndDrivers?.asset
-                              ? {
-                                  ...form?.assetsAndDrivers?.asset,
-                                  group: e?.id ?? "",
-                                }
-                              : undefined,
-                          },
-                        });
-                        setLoading(false);
-                      }}
-                      disabled={disableAssetGroup || !!appointmentId}
+                    <label htmlFor="group">Grupo de manutenção*</label>
+                    <input
+                      id="group"
+                      className="form-control"
+                      type="text"
+                      value={form?.assetsAndDrivers?.asset?.group}
+                      disabled
                     />
                   </div>
                 </div>
