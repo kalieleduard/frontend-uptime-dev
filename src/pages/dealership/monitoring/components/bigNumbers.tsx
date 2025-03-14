@@ -212,38 +212,38 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
               else setToPreviousData(), setBigNumberFilter(undefined);
             },
           },
-          {
-            title: "VEÍCULOS COM MANUTENÇÃO VENCIDA",
-            value: 0, // dueMaintenanceAssetIds.length,
-            color: "danger",
-            choosed: bigNumberFilter === BigNumberFilterEnum.MAINTENANCE_DUE,
-            isLoading: dueMaintenanceLoading,
-            enableToFilter: true,
-            disabled: true,
-            onFilter: () => {
-              // if (bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE_DUE && bigNumberFilter !== undefined) return;
-              // if (bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE_DUE) [setBigNumberFilter(BigNumberFilterEnum.MAINTENANCE_DUE), setPreviousData(), setAssetIds(dueMaintenanceAssetIds)];
-              // else setToPreviousData(), setBigNumberFilter(undefined);
-            },
-          },
-          {
-            title: "VEÍCULOS EM SOS",
-            value: 0,
-            color: "highlight",
-            choosed: bigNumberFilter === BigNumberFilterEnum.SOS,
-            isLoading: false,
-            enableToFilter: false,
-            disabled: true,
-            onFilter: () => {
-              // if (bigNumberFilter === BigNumberFilterEnum.SOS) {
-              //     setFilteredAssets(assets);
-              //     setBigNumberFilter(undefined);
-              // } else {
-              //     setBigNumberFilter(BigNumberFilterEnum.SOS);
-              //     setFilteredAssets([]);
-              // }
-            },
-          },
+          // {
+          //   title: "VEÍCULOS COM MANUTENÇÃO VENCIDA",
+          //   value: 0, // dueMaintenanceAssetIds.length,
+          //   color: "danger",
+          //   choosed: bigNumberFilter === BigNumberFilterEnum.MAINTENANCE_DUE,
+          //   isLoading: dueMaintenanceLoading,
+          //   enableToFilter: true,
+          //   disabled: true,
+          //   onFilter: () => {
+          //     // if (bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE_DUE && bigNumberFilter !== undefined) return;
+          //     // if (bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE_DUE) [setBigNumberFilter(BigNumberFilterEnum.MAINTENANCE_DUE), setPreviousData(), setAssetIds(dueMaintenanceAssetIds)];
+          //     // else setToPreviousData(), setBigNumberFilter(undefined);
+          //   },
+          // },
+          // {
+          //   title: "VEÍCULOS EM SOS",
+          //   value: 0,
+          //   color: "highlight",
+          //   choosed: bigNumberFilter === BigNumberFilterEnum.SOS,
+          //   isLoading: false,
+          //   enableToFilter: false,
+          //   disabled: true,
+          //   onFilter: () => {
+          //     // if (bigNumberFilter === BigNumberFilterEnum.SOS) {
+          //     //     setFilteredAssets(assets);
+          //     //     setBigNumberFilter(undefined);
+          //     // } else {
+          //     //     setBigNumberFilter(BigNumberFilterEnum.SOS);
+          //     //     setFilteredAssets([]);
+          //     // }
+          //   },
+          // },
           {
             title: "VEÍCULOS COM PRÓXIMAS REVISÕES",
             value: toScheduleAssetIds.length,
