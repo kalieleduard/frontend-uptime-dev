@@ -224,10 +224,141 @@ const MaintenanceMonitoring = () => {
         });
   };
 
+  // const finishStep = async (index: number): Promise<boolean> => {
+  //   const finishDateTime = new Date();
+
+  //   try {
+  //     if (index === 0) {
+  //       await postCheckoutTicket({
+  //         date: finishDateTime,
+  //         ticketId: ticket?.id ?? "",
+  //       });
+  //       ticket!.request!.checkOut = finishDateTime;
+  //     }
+
+  //     if (index === 1) {
+  //       await putScreening({
+  //         screening: { ...ticket?.screening, checkOut: finishDateTime },
+  //         ticketId: ticket?.id ?? "",
+  //       });
+  //       ticket!.screening!.checkOut = finishDateTime;
+  //     }
+
+  //     if (index === 2) {
+  //       await putRepair({
+  //         repair: { ...ticket?.repair, checkOut: finishDateTime },
+  //         ticketId: ticket?.id ?? "",
+  //       });
+  //       ticket!.repair!.checkOut = finishDateTime;
+  //     }
+
+  //     if (index === 3) {
+  //       await putInspection({
+  //         inspection: { ...ticket?.inspection, checkOut: finishDateTime },
+  //         ticketId: ticket?.id ?? "",
+  //         checklist: ticket?.request?.checkupChecklist,
+  //       });
+  //       ticket!.inspection!.checkOut = finishDateTime;
+  //     }
+
+  //     if (index === 4) {
+  //       await putRelease({
+  //         release: { ...ticket?.release, checkOut: finishDateTime },
+  //         ticketId: ticket?.id ?? "",
+  //       });
+  //       ticket!.release!.checkOut = finishDateTime;
+  //     }
+  //   } catch (error: any) {
+  //     setErrorDialog({
+  //       show: true,
+  //       title: "Erro ao finalizar etapa",
+  //       body: error.message,
+  //     });
+  //     return false;
+  //   }
+
+  //   const updatedTimeline = timeline.map((step, i) => {
+  //     if (i === index) {
+  //       return {
+  //         ...step,
+  //         status: MaintenanceMonitoringStatusEnum.DONE,
+  //         time: Math.floor(
+  //           (finishDateTime.getTime() - step.date!.getTime()) / 60000
+  //         ),
+  //       };
+  //     }
+  //     return step;
+  //   });
+  //   setTimeline(updatedTimeline);
+
+  //   if (index < 4) {
+  //     startStep(index + 1, updatedTimeline);
+  //     setCurrentStatusStep(index + 1);
+  //     setStep(index + 1);
+  //   }
+
+  //   return true;
+  // };
+
   const finishStep = async (index: number): Promise<boolean> => {
     const finishDateTime = new Date();
 
     try {
+      if (index === 4) {
+        console.log(
+          "Validando campos da etapa de Liberação...",
+          ticket?.release
+        );
+
+        if (!ticket?.release) {
+          console.error("Erro: `ticket.release` está indefinido.");
+          setErrorDialog({
+            show: true,
+            title: "Erro ao finalizar a etapa",
+            body: "Os dados da Liberação não foram carregados corretamente.",
+          });
+          return false;
+        }
+
+        if (!ticket.release.serviceOrder) {
+          console.warn("Erro: `serviceOrder` está vazio.");
+          setErrorDialog({
+            show: true,
+            title: "Erro ao finalizar a etapa",
+            body: "O campo 'Fechamento OS' é obrigatório.",
+          });
+          return false;
+        }
+
+        if (!ticket.release.estimatedTime) {
+          console.warn("Erro: `estimatedTime` está vazio.");
+          setErrorDialog({
+            show: true,
+            title: "Erro ao finalizar a etapa",
+            body: "O campo 'Tempo Estimado' é obrigatório.",
+          });
+          return false;
+        }
+
+        if (
+          ticket.release.estimatedTime.length !== 5 ||
+          !/^([01]\d|2[0-3]):([0-5]\d)$/.test(ticket.release.estimatedTime)
+        ) {
+          console.warn(
+            "Erro: `estimatedTime` tem um formato inválido.",
+            ticket.release.estimatedTime
+          );
+          setErrorDialog({
+            show: true,
+            title: "Erro ao finalizar a etapa",
+            body: "O campo 'Tempo Estimado' deve estar no formato hh:mm.",
+          });
+          return false;
+        }
+      }
+
+      console.log("Campos validados com sucesso, finalizando etapa...");
+
       if (index === 0) {
         await postCheckoutTicket({
           date: finishDateTime,
@@ -269,32 +400,16 @@ const MaintenanceMonitoring = () => {
         ticket!.release!.checkOut = finishDateTime;
       }
     } catch (error: any) {
-      let errorMessage = "Ocorreu um erro ao finalizar a etapa.";
-
-      if (error.response?.data?.message) {
-        // Se a API já retorna mensagens específicas, utilize-as
-        errorMessage = error.response.data.message;
-      } else if (error.message) {
-        // Se for um erro genérico, tente identificar o campo faltante
-        if (error.message.includes("screening")) {
-          errorMessage = "O campo de Triagem é obrigatório.";
-        } else if (error.message.includes("repair")) {
-          errorMessage = "O campo de Reparo é obrigatório.";
-        } else if (error.message.includes("inspection")) {
-          errorMessage = "O campo de Inspeção é obrigatório.";
-        } else if (error.message.includes("release")) {
-          errorMessage = "O campo de Liberação é obrigatório.";
-        }
-      }
-
+      console.error("Erro ao finalizar etapa:", error);
       setErrorDialog({
         show: true,
         title: "Erro ao finalizar etapa",
-        body: errorMessage,
+        body: error.message,
       });
-
       return false;
     }
+
+    console.log("Etapa finalizada com sucesso!");
 
     const updatedTimeline = timeline.map((step, i) => {
       if (i === index) {

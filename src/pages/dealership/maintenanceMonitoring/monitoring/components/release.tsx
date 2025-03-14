@@ -36,6 +36,19 @@ const Release = ({
   const [uploadErrorMessage, setUploadErrorMessage] = useState<
     string | undefined
   >();
+  const [estimatedTimeError, setEstimatedTimeError] = useState<
+    string | undefined
+  >();
+
+  const validateEstimatedTime = (value: string) => {
+    const regex = /^(?:[01]\d|2[0-3]):[0-5]\d$/; // Aceita de 00:00 até 23:59
+    if (!regex.test(value)) {
+      setEstimatedTimeError("Formato inválido. Use o padrão HH:mm (00:00).");
+      return false;
+    }
+    setEstimatedTimeError(undefined);
+    return true;
+  };
 
   useEffect(() => {
     const fetchData = async () => {
@@ -68,7 +81,7 @@ const Release = ({
             value={release?.serviceOrder}
           />
         </div>
-        <div className="form-group">
+        <div className="form-group relative">
           <label htmlFor="fanceInHour">Tempo Estimado*</label>
           <div className="input-group">
             <span className="input-group-addon">
@@ -76,16 +89,33 @@ const Release = ({
             </span>
             <input
               id="fanceInHour"
-              className="form-control"
+              className={`form-control ${
+                estimatedTimeError ? "border border-danger" : ""
+              }`}
               type="text"
-              value={release?.estimatedTime}
+              placeholder="00:00"
+              value={release?.estimatedTime || ""}
               onChange={(e) => {
-                const value = e.target.value.replace(/\D/g, "").slice(0, 4);
-                const formattedValue = value.replace(/(\d{2})(\d{2})/, "$1:$2");
-                setRelease({ ...release, estimatedTime: formattedValue });
+                let value = e.target.value.replace(/\D/g, "").slice(0, 4);
+                if (value.length === 4) {
+                  value = value.replace(/(\d{2})(\d{2})/, "$1:$2");
+                }
+
+                setRelease({ ...release, estimatedTime: value });
+
+                if (value.length === 5) {
+                  validateEstimatedTime(value);
+                } else {
+                  setEstimatedTimeError("Formato inválido. Use hh:mm (00:00).");
+                }
               }}
               disabled={!release?.checkIn || !!release?.checkOut}
             />
+            {estimatedTimeError && (
+              <div className="text-danger text-sm error-time-message">
+                {estimatedTimeError}
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -145,14 +175,14 @@ const Release = ({
                     setFile(
                       filePicked
                         ? {
-                          name: filePicked.name,
-                          updatedAt: new Date(
-                            filePicked.lastModified
-                          ).toLocaleDateString("pt-BR"),
-                          contentType: filePicked.type,
-                          contentSize: filePicked.size,
-                          link: URL.createObjectURL(filePicked),
-                        }
+                            name: filePicked.name,
+                            updatedAt: new Date(
+                              filePicked.lastModified
+                            ).toLocaleDateString("pt-BR"),
+                            contentType: filePicked.type,
+                            contentSize: filePicked.size,
+                            link: URL.createObjectURL(filePicked),
+                          }
                         : undefined
                     );
                   }
@@ -219,10 +249,30 @@ const Release = ({
 
       <div className="flex justify-end w-full">
         <button
-          disabled={!release?.checkIn || !!release?.checkOut}
+          disabled={
+            !release?.checkIn ||
+            !!release?.checkOut ||
+            !release?.serviceOrder ||
+            !release?.estimatedTime ||
+            !!estimatedTimeError
+          }
           type="button"
           className="btn btn-primary btn-lg padding-left-25 padding-right-25 margin-top-10"
-          onClick={setCheckOut}
+          onClick={() => {
+            if (!release?.serviceOrder) {
+              alert(
+                "O campo 'Fechamento OS' é obrigatório para concluir a liberação."
+              );
+              return;
+            }
+            if (!validateEstimatedTime(release?.estimatedTime || "")) {
+              alert(
+                "Preencha o campo 'Tempo Estimado' corretamente no formato hh:mm."
+              );
+              return;
+            }
+            setCheckOut();
+          }}
         >
           <span className="text-capitalize">Concluir Liberação</span>
         </button>
@@ -288,7 +338,8 @@ const FilePreview = ({
                 <div className="thumbnail margin-right-10">
                   <img
                     src={file.link}
-                    alt={file.name} style={{ width: '100px', objectFit: 'cover' }}
+                    alt={file.name}
+                    style={{ width: "100px", objectFit: "cover" }}
                   />
                 </div>
               )}

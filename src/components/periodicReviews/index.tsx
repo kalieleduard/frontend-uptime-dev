@@ -44,12 +44,13 @@ const PeriodicReviews = ({ closeSidebar, asset }: IIPeriodicReviewsProps) => {
                 Revisões
               </button>
               <button
-                onClick={() => setActiveTab("trocaDeOleo")}
+                // onClick={() => setActiveTab("trocaDeOleo")}
                 className={`text-size-16 font-semibold ${
                   activeTab === "trocaDeOleo"
                     ? "border-b-2 border-black"
                     : "text-gray-400"
                 }`}
+                style={{ cursor: "not-allowed" }}
               >
                 Troca de óleo
               </button>
