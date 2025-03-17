@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Checkbox from "@rio-cloud/rio-uikit/Checkbox";
 import Multiselect from "@rio-cloud/rio-uikit/Multiselect";
 import Switch from "@rio-cloud/rio-uikit/Switch";
-import { Select, Spinner } from "@rio-cloud/rio-uikit";
+import { Spinner } from "@rio-cloud/rio-uikit";
 
 import {
   Asset,
@@ -22,7 +22,6 @@ import { fetchMaintenance } from "../../../../api/fetchMaintenance";
 import { fetchUptimeAssets } from "../../../../api/fetchAssets";
 
 import { formatPhoneNumber } from "../../../../utils/phoneUtils";
-import { getGroupById } from "../../../../utils/transrioUtils";
 
 export interface IAssetAndDriverForm {
   asset?: Asset;
@@ -280,7 +279,7 @@ const AssetsAndDriversForm = ({
                 id="group"
                 className="form-control"
                 type="text"
-                value={form?.asset?.group ? getGroupById(parseInt(form?.asset?.group)) : ''}
+                value={form?.asset?.groupName}
                 disabled
               />
             </div>

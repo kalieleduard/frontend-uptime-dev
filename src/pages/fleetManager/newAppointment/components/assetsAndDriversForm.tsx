@@ -16,14 +16,6 @@ import { getUserProfile } from "../../../../configuration/login/loginSlice";
 import { Spinner } from "@rio-cloud/rio-uikit";
 import { fetchMaintenance } from "../../../../api/fetchMaintenance";
 import { formatPhoneNumber } from "../../../../utils/phoneUtils";
-import {
-  getGroupById,
-  getGroupIdByChassis,
-  getGroupIdByModelCode,
-  getGroupOptions,
-  getModelCodeByChassis,
-  getModelOptions,
-} from "../../../../utils/transrioUtils";
 import { fetchUptimeAssets } from "../../../../api/fetchAssets";
 
 export interface IAssetAndDriverForm {
@@ -233,7 +225,7 @@ const AssetsAndDriversForm = ({
                 id="group"
                 className="form-control"
                 type="text"
-                value={form?.asset?.group ? getGroupById(parseInt(form?.asset?.group)) : ''}
+                value={form?.asset?.groupName}
                 disabled
               />
             </div>
