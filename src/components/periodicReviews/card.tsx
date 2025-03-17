@@ -1,21 +1,21 @@
 import SimpleTooltip from "@rio-cloud/rio-uikit/SimpleTooltip";
-import {
-  CheckupService,
-  ScheduleCheckup,
-} from "../../models/checkup";
+import { CheckupService, ScheduleCheckup } from "../../models/checkup";
 import { isOverdueCheckup } from "../../services/periodicReviewsService";
 
 interface ICardProps {
   scheduleCheckup: ScheduleCheckup;
   isOilChange?: boolean;
+  index?: number;
 }
 
-const Card = ({ scheduleCheckup, isOilChange }: ICardProps) => {
+const Card = ({ scheduleCheckup, isOilChange, index }: ICardProps) => {
   return (
     <div className="border rounded-lg revision-card">
       <div className="flex justify-between items-center mb-2 px-4 border-b border-color-light">
         <p className="p-0 m-0 revision-card__title">
-          {scheduleCheckup.checkup.description}
+          {scheduleCheckup.checkup.description
+            ? scheduleCheckup.checkup.description
+            : `Revisão ${String(index).padStart(2, "0")}`}{" "}
         </p>
         <SimpleTooltip
           placement="top"
@@ -59,7 +59,11 @@ const Card = ({ scheduleCheckup, isOilChange }: ICardProps) => {
             <input
               type="text"
               readOnly
-              value={scheduleCheckup.done ? '' : scheduleCheckup.date?.toLocaleDateString("pt-BR")}
+              value={
+                scheduleCheckup.done
+                  ? ""
+                  : scheduleCheckup.date?.toLocaleDateString("pt-BR")
+              }
               className="form-control mt-1 p-2 border border-gray-300 rounded-md text-gray-700"
             />
           </label>
@@ -80,7 +84,11 @@ const Card = ({ scheduleCheckup, isOilChange }: ICardProps) => {
           <input
             type="text"
             readOnly
-            value={scheduleCheckup.done ? scheduleCheckup.odometer.toLocaleString('pt-Br') : "-"}
+            value={
+              scheduleCheckup.done
+                ? scheduleCheckup.odometer.toLocaleString("pt-Br")
+                : "-"
+            }
             className="form-control mt-1 p-2 border border-gray-300 rounded-md text-gray-700"
           />
         </label>
