@@ -19,6 +19,10 @@ export const makeAnAppointment = async (appointmentData: IAppointmentForm, userP
             {
                 "consultantId": appointmentData.dateAndConsultant?.consultant?.id ?? 'ec6e5df5-b523-4428-bacd-48d04b90a234',
                 "checkupId": appointmentData.assetsAndDrivers?.checkup?.id,
+                "checkup": {
+                    "value": appointmentData.assetsAndDrivers?.checkup?.odometer,
+                    "maintenanceGroupId": appointmentData.assetsAndDrivers?.asset?.group,
+                },
                 "createdBy": createdBy,
                 "scheduledBy": user?.name,
                 "schedule": {
