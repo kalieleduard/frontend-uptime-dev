@@ -11,7 +11,7 @@ export const SchedulingDto = (data: any): Scheduling => {
     description: `Revisão de ${data?.checkup?.range?.start.toLocaleString(
       "pt-Br"
     )} km`, //`${data.checkup.desc ?? ''}  ${data.checkup?.range?.end || data.checkup?.range?.start ? `(${data.checkup?.range?.end || data.checkup?.range?.start} km)` : ''}`,
-    shortDescription: `Revisão de ${data.checkup.range?.start.toLocaleString(
+    shortDescription: `Revisão de ${data.checkup?.range?.start.toLocaleString(
       "pt-Br"
     )} km`, //data.checkup.desc ?? '',
     asset: AssetDto(data.vehicleSchedule),
@@ -23,7 +23,7 @@ export const SchedulingDto = (data: any): Scheduling => {
     }`,
     dealership: dealershipDto(data.vehicleSchedule.dealership),
     scheduleTime: new Date(data.schedule.scheduledDate),
-    services: data.checkup.checkupType.services.map((service: any) => ({
+    services: data.checkup?.checkupType.services.map((service: any) => ({
       name: service.name,
       items: service.items,
     })),

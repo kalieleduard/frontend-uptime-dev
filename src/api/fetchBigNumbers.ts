@@ -29,7 +29,6 @@ export const fetchAttentionScores = async (assetIds: string[]): Promise<[number,
         ]);
 
         attentionResponses.forEach((attentionResponse: any) => {
-            console.log(attentionResponse);
             if (attentionResponse.status === 200) {
                 totalScores[0][0] += attentionResponse.data.total ?? 0;
                 totalScores[0][1] = [...totalScores[0][1], ...attentionResponse.data.data.map((el: any) => el.vehicleId)];
