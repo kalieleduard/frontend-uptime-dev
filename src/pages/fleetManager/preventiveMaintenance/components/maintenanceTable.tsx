@@ -20,7 +20,6 @@ import { fetchAlerts } from "../../../../api/fetchAlerts";
 import { fetchManuals } from "../../../../api/fetchManuals";
 
 import { Loading } from "../../../../utils/loading";
-import { getGroupByChassis } from "../../../../utils/transrioUtils";
 
 import { EditOrdometerHourmeterDialog } from "../dialogs/editOrdometerHourmeterDialog";
 
@@ -709,7 +708,7 @@ const MaintenanceTable = ({
                         if (col === "grupoManutencao") {
                           return (
                             <div className="text-center">
-                              {getGroupByChassis(asset.chassis)}
+                              {asset.groupName}
                             </div>
                           );
                         }
