@@ -23,13 +23,13 @@ const NextScheduling = ({ asset }: IToScheduleProps) => {
                 className="text-color-success cursor-pointer"
                 onClick={() => navigate(`/control-tower/new-appointment?asset=${asset.id}`)}
             >
-                {!asset.nextCheckup?.schedule && asset?.nextCheckup?.checkup?.name && !asset.nextCheckup.maintenanceStatus
+                {!asset.nextCheckup?.date && asset?.nextCheckup?.checkup?.name && !asset.nextCheckup.maintenanceStatus
                     ? "Disponível para agendar"
                     : ``}
             </span>
             
             <span>
-                {asset.nextCheckup?.schedule && !asset.nextCheckup.maintenanceStatus
+                {asset.nextCheckup?.date && !asset.nextCheckup.maintenanceStatus
                     ? `Agendada para ${asset.nextCheckup?.date?.toLocaleDateString("pt-BR")}`
                     : ``}
             </span>
