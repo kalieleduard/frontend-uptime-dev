@@ -127,6 +127,7 @@ const Appointment = ({ appointment, goBack }: IAppointmentProps) => {
           </h5>
           <div className="p-4 bg-white border">
             <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
+              {appointment?.services.length === 0 && <p>-</p>}
               {appointment.services.map((item, index) => (
                 <div key={index} className="padding-bottom-10">
                   <p className="text-bold">{item.name}</p>

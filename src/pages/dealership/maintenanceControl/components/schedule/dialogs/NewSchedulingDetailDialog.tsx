@@ -143,6 +143,7 @@ const NewSchedulingDetailDialog = ({
               </h5>
               <div className="p-4 bg-white border">
                 <div className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
+                  {item?.services.length === 0 && <p>-</p>}
                   {item?.services.map((item, index) => (
                     <div key={index} className="padding-bottom-10">
                       <p className="text-bold">{item.name}</p>
