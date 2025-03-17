@@ -1,6 +1,6 @@
 import { availableModels, transrioSheet } from "../data/transrio-sheet";
 
-const getGroupById = (groupId: number): string => {
+export const getGroupById = (groupId: number): string => {
     const groups = getGroupOptions();
 
     const group = groups.find((group) => parseInt(group.id) === groupId);

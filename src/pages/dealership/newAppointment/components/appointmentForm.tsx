@@ -33,6 +33,7 @@ import { fetchConsultants } from "../../../../api/fetchConsultants";
 import { fetchUptimeAssets } from "../../../../api/fetchAssets";
 
 import "../styles.scss";
+import { getGroupById } from "../../../../utils/transrioUtils";
 
 export interface IAssetAndDriverForm {
   asset?: Asset;
@@ -337,7 +338,7 @@ const AppointmentForm = ({
                       id="group"
                       className="form-control"
                       type="text"
-                      value={form?.assetsAndDrivers?.asset?.group}
+                      value={form?.assetsAndDrivers?.asset?.group ? getGroupById(parseInt(form?.assetsAndDrivers?.asset?.group)) : ''}
                       disabled
                     />
                   </div>

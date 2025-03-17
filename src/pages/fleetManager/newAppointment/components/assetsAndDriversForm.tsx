@@ -17,6 +17,7 @@ import { Spinner } from "@rio-cloud/rio-uikit";
 import { fetchMaintenance } from "../../../../api/fetchMaintenance";
 import { formatPhoneNumber } from "../../../../utils/phoneUtils";
 import {
+  getGroupById,
   getGroupIdByChassis,
   getGroupIdByModelCode,
   getGroupOptions,
@@ -232,7 +233,7 @@ const AssetsAndDriversForm = ({
                 id="group"
                 className="form-control"
                 type="text"
-                value={form?.asset?.group}
+                value={form?.asset?.group ? getGroupById(parseInt(form?.asset?.group)) : ''}
                 disabled
               />
             </div>

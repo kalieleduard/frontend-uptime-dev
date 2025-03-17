@@ -22,6 +22,7 @@ import { fetchMaintenance } from "../../../../api/fetchMaintenance";
 import { fetchUptimeAssets } from "../../../../api/fetchAssets";
 
 import { formatPhoneNumber } from "../../../../utils/phoneUtils";
+import { getGroupById } from "../../../../utils/transrioUtils";
 
 export interface IAssetAndDriverForm {
   asset?: Asset;
@@ -279,7 +280,7 @@ const AssetsAndDriversForm = ({
                 id="group"
                 className="form-control"
                 type="text"
-                value={form?.asset?.group}
+                value={form?.asset?.group ? getGroupById(parseInt(form?.asset?.group)) : ''}
                 disabled
               />
             </div>
