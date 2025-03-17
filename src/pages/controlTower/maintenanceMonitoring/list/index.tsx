@@ -80,7 +80,7 @@ export const MonitoringListContent = (props: any) => {
           <Loading label="Carregando acompanhamentos..." />
         ) : appointment ? (
           <Appointment
-            appointment={SchedulingDto(appointment)}
+            appointment={appointment}
             goBack={() => setAppointment(null)}
           />
         ) : (

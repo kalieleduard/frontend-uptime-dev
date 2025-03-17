@@ -67,7 +67,7 @@ export const fetchScheduleListByChassisList = async (chassisList: string[]): Pro
 export const fetchSchedulingByChassisList = async (chassisList: string[]): Promise<Scheduling[]> => {
   const apiService = new ApiService();
   try {
-    const response = await apiService.post<MainSchedule[]>(
+    const response = await apiService.post<any[]>(
       `/schedules/checkups/by-vehicle-chassis`,
       { chassisList: chassisList.filter(el => el) }
     );

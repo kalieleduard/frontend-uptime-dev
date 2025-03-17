@@ -1,65 +1,41 @@
-import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import CheckupInfo from "./checkupInfo";
 
 import { Asset } from "../../../../models/asset";
-import { Scheduling } from "../../../../models/schedule";
-import { fetchScheduling } from "../../../../api/fetchScheduling";
-import { fetchTicketBySchedulingId } from "../../../../api/ticket";
 
 interface IToScheduleProps {
     asset: Asset;
-    schedulings: Scheduling[];
 }
-const NextScheduling = ({ asset, schedulings }: IToScheduleProps) => {
+const NextScheduling = ({ asset }: IToScheduleProps) => {
     const navigate = useNavigate();
-    const [scheduling, setScheduling] = useState<Scheduling | undefined>(undefined);
-    const [underMaintenance, setUnderMaintenance] = useState<boolean>(false);
-
-    useEffect(() => {
-        const fetchData = async (schedulingId: string) => {
-            const scheduling = await fetchScheduling(schedulingId);
-            setScheduling(scheduling);
-
-            const ticket = await fetchTicketBySchedulingId(schedulingId);
-            setUnderMaintenance(!!ticket && !ticket.release?.checkOut);
-        }
-        if (schedulings.length > 0) {
-            const scheduling = schedulings.find(scheduling => scheduling.asset.chassis === asset.chassis);
-            if (scheduling) {
-                setScheduling(scheduling);
-                setUnderMaintenance(!!scheduling.maintenanceStatus);
-            }
-        }
-    }, [schedulings]);
 
     return (
         <>
             <div className="flex items-center justify-between padding-bottom-10">
-                <span>
-                    {asset.nextCheckup || scheduling ? (scheduling?.shortDescription || asset?.nextCheckup?.checkup?.description || '') : ''}
+                <span className="truncate">
+                    {asset?.nextCheckup?.checkup?.name || ''}
                 </span>
-                {scheduling && <CheckupInfo scheduling={scheduling} />}
+                {asset?.nextCheckup ? <CheckupInfo scheduling={asset?.nextCheckup} /> : null}
             </div>
             
             <span
                 className="text-color-success cursor-pointer"
-                onClick={() => navigate(`/fleet-manager/new-appointment?asset=${asset.id}`)}
+                onClick={() => navigate(`/control-tower/new-appointment?asset=${asset.id}`)}
             >
-                {asset.nextCheckup && !scheduling
+                {!asset.nextCheckup?.schedule && asset?.nextCheckup?.checkup?.name && !asset.nextCheckup.maintenanceStatus
                     ? "Disponível para agendar"
-                    : ``}
-            </span>
-
-            <span>
-                {scheduling && !underMaintenance
-                    ? `Agendada para ${scheduling.scheduleTime.toLocaleDateString("pt-BR")}`
                     : ``}
             </span>
             
             <span>
-                {underMaintenance ? `Em manutenção` : ``}
+                {asset.nextCheckup?.schedule && !asset.nextCheckup.maintenanceStatus
+                    ? `Agendada para ${asset.nextCheckup?.date?.toLocaleDateString("pt-BR")}`
+                    : ``}
+            </span>
+            
+            <span>
+                {asset.nextCheckup?.maintenanceStatus && asset.nextCheckup?.maintenanceStatus !== 'FINISHED' ? `Em manutenção` : ``}
             </span>
         </>
     )

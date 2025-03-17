@@ -13,5 +13,6 @@ export const ScheduleCheckupDto = (data: any): ScheduleCheckup => {
         done: data.schedule?.state === 'Finalizado',
         isSigned: true,
         canSchedule: data.canSchedule,
+        maintenanceStatus: data.maintenance?.statusId,
     };
 }

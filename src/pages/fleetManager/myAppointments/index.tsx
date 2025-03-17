@@ -214,7 +214,7 @@ const MyAppointmentsContent = (props: any) => {
           <Loading label="Carregando agendamentos..." />
         ) : appointment ? (
           <Appointment
-            appointment={SchedulingDto(appointment)}
+            appointment={appointment}
             goBack={() => setAppointment(null)}
           />
         ) : (

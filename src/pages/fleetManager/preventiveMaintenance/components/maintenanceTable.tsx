@@ -109,7 +109,6 @@ const secondTableColumnsDetails: ColumnDetailsMap = {
 
 interface IMaintenanceTableProps {
   assets: Asset[];
-  schedulings: Scheduling[];
   handleSearchValueChange: (searchValue: string) => void;
   setSearchValue: (searchValue: string) => void;
   searchValue: string;
@@ -123,7 +122,6 @@ interface Alert {
 
 const MaintenanceTable = ({
   assets,
-  schedulings,
   uptimeAssets,
 }: IMaintenanceTableProps) => {
   const [sortBy] = useState</*keyof Vehicle*/ string>("veiculo");
@@ -482,7 +480,6 @@ const MaintenanceTable = ({
                       {col === "agendamento" ? (
                         <ToSchedule
                           asset={asset}
-                          schedulings={schedulings}
                           hasMetrics={assetHasMetrics(asset, uptimeAssets)}
                         />
                       ) : col === "veiculo" ? (
@@ -841,10 +838,7 @@ const MaintenanceTable = ({
                                 className="display-flex flex-column"
                                 key={assetIndex}
                               >
-                                <NextScheduling
-                                  schedulings={schedulings}
-                                  asset={asset}
-                                />
+                                <NextScheduling asset={asset} />
                               </div>
                             </div>
                           );
