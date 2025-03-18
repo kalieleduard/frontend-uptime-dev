@@ -30,8 +30,13 @@ export interface Asset {
   geoLocation?: AssetGeoLocation;
   campaigns?: VehicleCampaigns;
   tags?: string[];
+  vehicleMetric: any;
 }
 
+export interface MetricDates {
+  hourMeter: string;
+  odometer: string;
+}
 export interface VehicleCampaigns {
   list: CampaignsDetails[];
   number: number;

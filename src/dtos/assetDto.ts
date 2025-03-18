@@ -39,6 +39,7 @@ export const AssetDto = (data: any): Asset => {
     status: data.status,
     geoLocation: data.geoLocation,
     campaigns: data.campaigns,
+    vehicleMetric: data.vehicle,
   };
 };
 
@@ -58,7 +59,11 @@ export const UptimeAssetDto = (data: any): UptimeAsset => {
     chassis: data.chassis,
     odometer: data.odometer,
     hourmeter: data.hourmeter,
-    lastOdometerUpdate: data.lastOdometerUpdate ? new Date(data.lastOdometerUpdate) : undefined,
-    lastHourmeterUpdate: data.lastHourmeterUpdate ? new Date(data.lastHourmeterUpdate) : undefined,
-  }
-}
+    lastOdometerUpdate: data.lastOdometerUpdate
+      ? new Date(data.lastOdometerUpdate)
+      : undefined,
+    lastHourmeterUpdate: data.lastHourmeterUpdate
+      ? new Date(data.lastHourmeterUpdate)
+      : undefined,
+  };
+};

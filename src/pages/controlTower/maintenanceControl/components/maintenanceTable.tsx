@@ -100,10 +100,7 @@ interface IMaintenanceTableProps {
   uptimeAssets: UptimeAsset[];
 }
 
-const MaintenanceTable = ({
-  assets,
-  uptimeAssets,
-}: IMaintenanceTableProps) => {
+const MaintenanceTable = ({ assets, uptimeAssets }: IMaintenanceTableProps) => {
   const navigate = useNavigate();
   const [sortBy] = useState<string>("veiculo");
   const [showTableSettingsDialog, setShowTableSettingsDialog] = useState(false);
@@ -385,6 +382,8 @@ const MaintenanceTable = ({
     return selectedAsset?.chassis;
   };
 
+  console.log("@@@assets", assets);
+
   return (
     <div id="TableCommonDemo">
       <TableToolbar>
@@ -512,14 +511,14 @@ const MaintenanceTable = ({
                           {asset.odometer ? (
                             <>
                               {asset.odometer.toLocaleString("pt-BR") + " km"}
-                              {asset.lastOdometerUpdate ? (
-                                <div className="text-size-11 margin-top-5 text-color-highlight">
-                                  Atualizado em{" "}
-                                  {asset.lastOdometerUpdate.toLocaleDateString(
-                                    "pt-BR"
-                                  )}
-                                </div>
-                              ) : null}
+                              <div className="text-size-11 margin-top-5 text-color-highlight">
+                                Atualizado em{" "}
+                                {asset?.vehicleMetric?.metricDates?.odometer
+                                  ? new Date(
+                                      asset.vehicleMetric.metricDates.odometer
+                                    ).toLocaleDateString("pt-BR")
+                                  : ""}
+                              </div>
                             </>
                           ) : getUptimeAsset(asset, uptimeAssets)?.odometer ? (
                             <>
@@ -564,14 +563,14 @@ const MaintenanceTable = ({
                           {asset.hourmeter ? (
                             <>
                               {asset.hourmeter.toLocaleString("pt-BR") + " h"}
-                              {asset.lastHourmeterUpdate ? (
-                                <div className="text-size-11 margin-top-5 text-color-highlight">
-                                  Atualizado em{" "}
-                                  {asset.lastHourmeterUpdate.toLocaleDateString(
-                                    "pt-BR"
-                                  )}
-                                </div>
-                              ) : null}
+                              <div className="text-size-11 margin-top-5 text-color-highlight">
+                                Atualizado em{" "}
+                                {asset?.vehicleMetric?.metricDates?.hourMeter
+                                  ? new Date(
+                                      asset.vehicleMetric.metricDates.hourMeter
+                                    ).toLocaleDateString("pt-BR")
+                                  : ""}
+                              </div>
                             </>
                           ) : getUptimeAsset(asset, uptimeAssets)?.hourmeter ? (
                             <>
@@ -700,9 +699,7 @@ const MaintenanceTable = ({
 
                         if (col === "grupoManutencao") {
                           return (
-                            <div className="text-center">
-                              {asset.groupName}
-                            </div>
+                            <div className="text-center">{asset.groupName}</div>
                           );
                         }
 
