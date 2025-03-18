@@ -213,7 +213,7 @@ export const MonitoringListContent = (props: any) => {
                     >
                       Acompanhar manutenção
                     </button>
-                    <button
+                    {/* <button
                       type="button"
                       className="btn btn-primary width-250"
                       disabled={
@@ -238,7 +238,7 @@ export const MonitoringListContent = (props: any) => {
                       )?.hasReview
                         ? "Avaliação Concluída"
                         : "Avaliar Manutenção"}
-                    </button>
+                    </button> */}
                   </div>
                 </div>
               ))

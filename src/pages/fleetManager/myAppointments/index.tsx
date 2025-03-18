@@ -17,6 +17,7 @@ import { fetchTickets } from "../../../api/fetchTickets";
 import { fetchAssets } from "../../../api/fetchAssets";
 import { fetchSchedulingByChassisList } from "../../../api/fetchScheduleList";
 import moment from "../../../utils/momentConfig";
+import { MaintenanceMonitoringStepsEnum } from "../../../enums/maintenanceMonitoring";
 
 const placements = ["left"] as const;
 
@@ -452,14 +453,10 @@ const MyAppointmentsContent = (props: any) => {
                       Acompanhar manutenção
                     </button>
 
-                    <button
+                    {/* <button
                       type="button"
                       className="btn btn-primary width-250"
                       disabled={
-                        allTickets.find(
-                          (ticket) =>
-                            ticket.maintenanceScheduleId === schedule?.id
-                        )?.hasReview === true &&
                         allTickets.find(
                           (ticket) =>
                             ticket.maintenanceScheduleId === schedule?.id
@@ -477,7 +474,7 @@ const MyAppointmentsContent = (props: any) => {
                       )?.hasReview
                         ? "Avaliação Concluída"
                         : "Avaliar Manutenção"}
-                    </button>
+                    </button> */}
                   </div>
                 </div>
               ))}
