@@ -790,7 +790,7 @@ const MaintenanceTable = ({ assets, uptimeAssets }: IMaintenanceTableProps) => {
                                     {asset.lastCheckup.checkup.name}
                                     <span
                                       className={
-                                        asset.lastCheckup.status === "Realizada"
+                                        asset.lastCheckup.date
                                           ? "rioglyph-ok-circle text-color-status-available"
                                           : ""
                                       }
@@ -798,12 +798,12 @@ const MaintenanceTable = ({ assets, uptimeAssets }: IMaintenanceTableProps) => {
                                   </span>
                                   <span
                                     className={
-                                      asset.lastCheckup.status === "Realizada"
+                                      asset.lastCheckup.date
                                         ? "text-color-info"
                                         : "text-color-secondary"
                                     }
                                   >
-                                    {!asset.lastCheckup.date || !asset.lastCheckup.checkup?.odometer ? "" : `Realizada`}
+                                    {!asset.lastCheckup.date ? "" : `Realizada em ${asset.lastCheckup.date.toLocaleDateString("pt-BR")}`}
                                   </span>
                                 </div>
                               )}
