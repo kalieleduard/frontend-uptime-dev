@@ -102,6 +102,9 @@ const AppointmentForm = ({
 
   const [loading, setLoading] = useState(false);
 
+  // const [disableAssetModel, setDisableAssetModel] = useState(false);
+  const [disableAssetGroup, setDisableAssetGroup] = useState(false);
+
   useEffect(() => {
     const fetchData = async () => {
       const assetId = searchParams.get("asset");
@@ -185,14 +188,14 @@ const AppointmentForm = ({
     if (!assetsFetched.length) return;
     let asset = assetsFetched[0];
 
-    if(!asset.odometer || !asset.hourmeter) {
+    if (!asset.odometer || !asset.hourmeter) {
       const uptimeAssets = await fetchUptimeAssets([asset.chassis]);
-      if(!asset.odometer && uptimeAssets[0].odometer) {
+      if (!asset.odometer && uptimeAssets[0].odometer) {
         asset.odometer = uptimeAssets[0].odometer;
         asset.lastOdometerUpdate = uptimeAssets[0].lastOdometerUpdate;
       }
 
-      if(!asset.hourmeter && uptimeAssets[0].hourmeter) {
+      if (!asset.hourmeter && uptimeAssets[0].hourmeter) {
         asset.hourmeter = uptimeAssets[0].hourmeter;
         asset.lastHourmeterUpdate = uptimeAssets[0].lastHourmeterUpdate;
       }
@@ -205,17 +208,18 @@ const AppointmentForm = ({
         asset,
       },
     });
+    setDisableAssetGroup(!!asset.group);
     chooseCheckup(asset);
   };
 
   const chooseCheckup = async (asset: Asset | undefined) => {
     const checkup = asset
       ? await fetchCheckupByMetricAndModel(
-          asset?.odometer ?? "",
-          asset?.hourmeter ?? "",
-          asset?.chassis ?? "",
-          asset?.group ?? ""
-        )
+        asset?.odometer ?? "",
+        asset?.hourmeter ?? "",
+        asset?.chassis ?? "",
+        asset?.group ?? ""
+      )
       : undefined;
     setForm({
       ...form,
@@ -358,7 +362,7 @@ const AppointmentForm = ({
                   </div>
 
                   <div className="form-group form-group-lg w-1/3">
-                    <label htmlFor="model">Modelo do veículo*</label>
+                    <label htmlFor="model">Modelo do veículo</label>
                     <input
                       id="model"
                       className="form-control"
@@ -370,12 +374,41 @@ const AppointmentForm = ({
 
                   <div className="form-group form-group-lg w-1/3">
                     <label htmlFor="group">Grupo de manutenção*</label>
-                    <input
+                    <Select
                       id="group"
-                      className="form-control"
-                      type="text"
-                      value={form?.assetsAndDrivers?.asset?.groupName}
-                      disabled
+                      placeholder="Buscar grupo de manutenção..."
+                      options={[
+                        { id: '1', label: "Rodoviário" },
+                        { id: '2', label: "Misto" },
+                        { id: '3', label: "Severo" },
+                        { id: '4', label: "Especial" },
+                      ].map((group: any) => ({ id: group.id, label: group.label }))}
+                      value={form?.assetsAndDrivers?.asset?.group ? [form?.assetsAndDrivers?.asset?.group] : []}
+                      useFilter
+                      noItemMessage="Nenhum grupo encontrado"
+                      onChange={async (e) => {
+                        setLoading(true);
+                        await chooseCheckupByMetric(
+                          form?.assetsAndDrivers?.asset?.odometer ?? 0,
+                          form?.assetsAndDrivers?.asset?.hourmeter ?? 0,
+                          form?.assetsAndDrivers?.asset?.model ?? "",
+                          e?.id ?? ""
+                        );
+                        setLoading(false);
+                        setForm({
+                          ...form,
+                          assetsAndDrivers: {
+                            ...form?.assetsAndDrivers,
+                            asset: form?.assetsAndDrivers?.asset
+                              ? {
+                                ...form?.assetsAndDrivers?.asset,
+                                group: e?.id ?? '',
+                              }
+                              : undefined,
+                          },
+                        })
+                      }}
+                      disabled={disableAssetGroup}
                     />
                   </div>
                 </div>
@@ -398,9 +431,9 @@ const AppointmentForm = ({
                               ...form?.assetsAndDrivers,
                               asset: form?.assetsAndDrivers?.asset
                                 ? {
-                                    ...form?.assetsAndDrivers?.asset,
-                                    odometer: Number(e.target.value),
-                                  }
+                                  ...form?.assetsAndDrivers?.asset,
+                                  odometer: Number(e.target.value),
+                                }
                                 : undefined,
                             },
                           })
@@ -435,9 +468,9 @@ const AppointmentForm = ({
                             ...form?.assetsAndDrivers,
                             asset: form?.assetsAndDrivers?.asset
                               ? {
-                                  ...form?.assetsAndDrivers?.asset,
-                                  hourmeter: Number(e.target.value),
-                                }
+                                ...form?.assetsAndDrivers?.asset,
+                                hourmeter: Number(e.target.value),
+                              }
                               : undefined,
                           },
                         })
@@ -473,9 +506,9 @@ const AppointmentForm = ({
                               ...form?.assetsAndDrivers,
                               driver: form?.assetsAndDrivers?.driver
                                 ? {
-                                    ...form?.assetsAndDrivers?.driver,
-                                    license: e.target.value,
-                                  }
+                                  ...form?.assetsAndDrivers?.driver,
+                                  license: e.target.value,
+                                }
                                 : undefined,
                             },
                           })
@@ -541,12 +574,12 @@ const AppointmentForm = ({
                                   schedulingTypes:
                                     form?.schedulingTypes?.includes(option.id)
                                       ? form?.schedulingTypes.filter(
-                                          (type) => type !== option.id
-                                        )
+                                        (type) => type !== option.id
+                                      )
                                       : [
-                                          ...(form?.schedulingTypes ?? []),
-                                          option.id,
-                                        ],
+                                        ...(form?.schedulingTypes ?? []),
+                                        option.id,
+                                      ],
                                 });
                               }}
                               checked={form?.schedulingTypes?.includes(option.id)}
@@ -566,44 +599,44 @@ const AppointmentForm = ({
 
                 {form?.assetsAndDrivers?.asset &&
                   form?.schedulingTypes?.length ? (
-                    <div
-                      style={{
-                        backgroundColor: "#ECFDF3",
-                        color: "#067647",
-                        borderColor: "#ABEFC6",
-                      }}
-                      className="border rounded padding-15 margin-top-20"
-                    >
-                      {form?.schedulingTypes?.includes("preventive") &&
-                        form?.assetsAndDrivers?.checkup && (
-                          <div className="margin-bottom-20">
-                            <div className="text-bold">
-                              {form?.assetsAndDrivers?.checkup.description}
-                            </div>
-                            {(
-                              form?.assetsAndDrivers?.checkup.services ?? []
-                            ).map((service: CheckupService) => (
-                              <div className="padding-left-10 padding-top-10">
-                                {service.name}
-                              </div>
-                            ))}
+                  <div
+                    style={{
+                      backgroundColor: "#ECFDF3",
+                      color: "#067647",
+                      borderColor: "#ABEFC6",
+                    }}
+                    className="border rounded padding-15 margin-top-20"
+                  >
+                    {form?.schedulingTypes?.includes("preventive") &&
+                      form?.assetsAndDrivers?.checkup && (
+                        <div className="margin-bottom-20">
+                          <div className="text-bold">
+                            {form?.assetsAndDrivers?.checkup.description}
                           </div>
-                        )}
-
-                      {form?.schedulingTypes?.includes("workshopActions") && (
-                        <>
-                          <div className="text-bold">Campanhas de campo</div>
                           {(
-                            form?.assetsAndDrivers?.asset?.campaigns?.list ?? []
-                          ).map((campaign: CampaignsDetails) => (
+                            form?.assetsAndDrivers?.checkup.services ?? []
+                          ).map((service: CheckupService) => (
                             <div className="padding-left-10 padding-top-10">
-                              {campaign.name}
+                              {service.name}
                             </div>
                           ))}
-                        </>
+                        </div>
                       )}
-                    </div>
-                  ) : null}
+
+                    {form?.schedulingTypes?.includes("workshopActions") && (
+                      <>
+                        <div className="text-bold">Campanhas de campo</div>
+                        {(
+                          form?.assetsAndDrivers?.asset?.campaigns?.list ?? []
+                        ).map((campaign: CampaignsDetails) => (
+                          <div className="padding-left-10 padding-top-10">
+                            {campaign.name}
+                          </div>
+                        ))}
+                      </>
+                    )}
+                  </div>
+                ) : null}
 
                 {/* {form?.assetsAndDrivers?.checkup && (
                   <div
@@ -687,16 +720,15 @@ const AppointmentForm = ({
                         key={`${weekDay.weekDay}_${weekDay.day}`}
                         className={`
                                                 flex flex-col items-center gap-5 p-2 w-12 h-16 rounded-lg text-sm transition-all 
-                                                ${
-                                                  choosedDate?.getDay() ===
-                                                    weekDay.date.getDay() &&
-                                                  choosedDate?.getMonth() ===
-                                                    weekDay.date.getMonth() &&
-                                                  choosedDate?.getFullYear() ===
-                                                    weekDay.date.getFullYear()
-                                                    ? "active-date text-white"
-                                                    : "hover:bg-gray-200"
-                                                }
+                                                ${choosedDate?.getDay() ===
+                            weekDay.date.getDay() &&
+                            choosedDate?.getMonth() ===
+                            weekDay.date.getMonth() &&
+                            choosedDate?.getFullYear() ===
+                            weekDay.date.getFullYear()
+                            ? "active-date text-white"
+                            : "hover:bg-gray-200"
+                          }
                                             `}
                         onClick={() => [
                           setChoosedDate(weekDay.date),
@@ -712,16 +744,15 @@ const AppointmentForm = ({
                         <span
                           className={`
                                                     font-medium flex items-center justify-center text-size-14 day-card
-                                                    ${
-                                                      weekDay.date.setHours(
-                                                        0,
-                                                        0,
-                                                        0,
-                                                        0
-                                                      ) < new Date()
-                                                        ? "bg-lighter"
-                                                        : "bg-white"
-                                                    }
+                                                    ${weekDay.date.setHours(
+                            0,
+                            0,
+                            0,
+                            0
+                          ) < new Date()
+                              ? "bg-lighter"
+                              : "bg-white"
+                            }
                                                 `}
                         >
                           {weekDay.day}
@@ -779,12 +810,11 @@ const AppointmentForm = ({
                             ) : (
                               <div
                                 key={hour}
-                                className={`hour-row flex gap-6 ${
-                                  form?.dateAndConsultant?.scheduleDate?.getTime() ===
-                                  new Date(choosedDate).setHours(hour, 0, 0, 0)
+                                className={`hour-row flex gap-6 ${form?.dateAndConsultant?.scheduleDate?.getTime() ===
+                                    new Date(choosedDate).setHours(hour, 0, 0, 0)
                                     ? "active"
                                     : ""
-                                }`}
+                                  }`}
                                 onClick={() =>
                                   selectDate(
                                     new Date(
@@ -796,7 +826,7 @@ const AppointmentForm = ({
                                 <span className="hour-slot">{hour}:00</span>
                                 <span className="hour-select">
                                   {form?.dateAndConsultant?.scheduleDate?.getTime() ===
-                                  new Date(choosedDate).setHours(hour, 0, 0, 0)
+                                    new Date(choosedDate).setHours(hour, 0, 0, 0)
                                     ? "Selecionado"
                                     : "Selecionar"}
                                 </span>
