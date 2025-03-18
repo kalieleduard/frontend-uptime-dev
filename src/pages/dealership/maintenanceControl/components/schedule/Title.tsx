@@ -1,12 +1,12 @@
 import Select from '@rio-cloud/rio-uikit/Select';
 import './styles.css';
+import { useNavigate } from 'react-router-dom';
 
 interface ICalendarTitleProps {
     currentDate: Date;
     firstWeekDay: Date;
     lastWeekDay: Date;
     handleScheduleSidebar: () => void;
-    handleCreateSchedulingDialog: () => void;
     scheduleViewType: string;
     setScheduleViewType: (scheduleViewType: string) => void;
 }
@@ -16,10 +16,11 @@ const Title = ({
     firstWeekDay, 
     lastWeekDay, 
     scheduleViewType,
-    handleScheduleSidebar, 
-    handleCreateSchedulingDialog, 
+    handleScheduleSidebar,
     setScheduleViewType,
 }: ICalendarTitleProps) => {
+    const navigate = useNavigate();
+    
     const getFormatedFirstWeekDay = () => {
         if (firstWeekDay.getMonth() !== lastWeekDay.getMonth()) {
             return firstWeekDay.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long' }).replace(/ de /g, ' ');
@@ -81,7 +82,7 @@ const Title = ({
                 />
             </div>
             <div className="display-flex align-items-center padding-20">
-                <button type="button" className="btn bg-highlight-darker padding-7" onClick={handleCreateSchedulingDialog}>
+                <button type="button" className="btn bg-highlight-darker padding-7" onClick={() => navigate('/dealership/new-appointment')}>
                     <span className="text-capitalize padding-right-5">Criar agendamento</span>
                     <span className="rioglyph rioglyph-plus-sign" aria-hidden="true"/>
                 </button>

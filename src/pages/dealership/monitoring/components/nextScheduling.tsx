@@ -21,7 +21,7 @@ const NextScheduling = ({ asset }: IToScheduleProps) => {
             
             <span
                 className="text-color-success cursor-pointer"
-                onClick={() => navigate(`/control-tower/new-appointment?asset=${asset.id}`)}
+                onClick={() => navigate(`/dealership/new-appointment?asset=${asset.id}`)}
             >
                 {!asset.nextCheckup?.date && asset?.nextCheckup?.checkup?.name && !asset.nextCheckup.maintenanceStatus
                     ? "Disponível para agendar"

@@ -87,6 +87,8 @@ const AppointmentForm = ({
 }: IAppointmentFormProps) => {
   const [searchParams] = useSearchParams();
 
+  const [assetId, setAssetId] = useState<string>('');
+
   const [firstWeekDay, setFirstWeekDay] = useState<Date>(
     getFirstDayOfWeek(new Date())
   );
@@ -103,7 +105,12 @@ const AppointmentForm = ({
   useEffect(() => {
     const fetchData = async () => {
       const assetId = searchParams.get("asset");
-      if (assetId) await chooseAsset(assetId);
+      if (assetId) {
+        setLoading(true);
+        setAssetId(assetId);
+        await chooseAsset(assetId);
+        setLoading(false);
+      }
     };
 
     const date = searchParams.get("date");
@@ -282,30 +289,60 @@ const AppointmentForm = ({
                   Informações do veículo
                 </h6>
 
-                <div className="flex justify-between w-full gap-6 mt-5">
-                  <div className="form-group form-group-lg w-full">
-                    <label htmlFor="placa">
-                      Buscar veículo<span className="asterisk-color">*</span>
-                    </label>
-                    <Select
-                      placeholder="Buscar veículo pelo chassi..."
-                      options={assets.map((asset: AssetSummary) => ({
-                        id: asset.id,
-                        label: asset.name,
-                      }))}
-                      value={
-                        form?.assetsAndDrivers?.asset
-                          ? [form?.assetsAndDrivers?.asset.id]
-                          : []
-                      }
-                      useFilter
-                      noItemMessage="Nenhum veículo encontrado"
-                      onChange={(e) => chooseAsset(e?.id ?? "")}
-                      inputAddon="rioglyph rioglyph-search"
-                      disabled={!!appointmentId}
-                    />
+                {!assetId && 
+                  <div className="flex justify-between w-full gap-6 mt-5">
+                    <div className="form-group form-group-lg w-full">
+                      <label htmlFor="placa">
+                        Buscar veículo<span className="asterisk-color">*</span>
+                      </label>
+                      <Select
+                        placeholder="Buscar veículo pelo chassi..."
+                        options={assets.map((asset: AssetSummary) => ({
+                          id: asset.id,
+                          label: asset.name,
+                        }))}
+                        value={
+                          form?.assetsAndDrivers?.asset
+                            ? [form?.assetsAndDrivers?.asset.id]
+                            : []
+                        }
+                        useFilter
+                        noItemMessage="Nenhum veículo encontrado"
+                        onChange={(e) => chooseAsset(e?.id ?? "")}
+                        inputAddon="rioglyph rioglyph-search"
+                        disabled={!!appointmentId}
+                      />
+                    </div>
                   </div>
-                </div>
+                }
+
+                {form?.assetsAndDrivers?.asset && assetId && (
+                  <div className="border rounded padding-15 margin-top-20 margin-bottom-20 scheduling-page__fieldset">
+                    <div className="flex items-center gap-4">
+                      <img
+                        src="/assets/images/vehicle-thumb.png"
+                        alt="Vehicle"
+                        className="w-20 h-20 rounded"
+                      />
+
+                      <div className="flex-1 padding-left-10">
+                        <p className="text-color-black text-size-16 font-medium m-0">
+                          {form?.assetsAndDrivers?.asset.name}
+                        </p>
+                        <p className="text-color-status-resting text-size-14 m-0">
+                          Chassi - {form?.assetsAndDrivers?.asset.chassis}
+                        </p>
+                      </div>
+
+                      {(form?.assetsAndDrivers?.asset?.plans?.length ?? 0) > 0 && (
+                        <div className="flex gap-6 margin-bottom-20">
+                          <span className="px-2 py-1 green-tag">RIO</span>
+                          <span className="px-2 py-1 green-tag">Em Garantia</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
 
                 <div className="flex justify-between w-full gap-6">
                   <div className="form-group form-group-lg w-1/3">
