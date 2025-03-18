@@ -1,7 +1,6 @@
 import { useState } from "react";
 import Week from "./Week";
 import Title from "./Title";
-import CreateSchedulingDialog from "./dialogs/CreateSchedulingDialog";
 import SchedulingDetailDialog from "./dialogs/SchedulingDetailDialog";
 import { Scheduling } from "../../../../../models/schedule";
 import Day from "./Day";
@@ -19,11 +18,6 @@ interface IWeekCalendarProps {
 }
 
 const Schedule = (props: IWeekCalendarProps) => {
-  const [createSchedulingDialog, setCreateSchedulingDialog] = useState(false);
-  const [date, setDate] = useState<Date | undefined>();
-  const handleCreateSchedulingDialog = () =>
-    setCreateSchedulingDialog(!createSchedulingDialog);
-
   const [scheduling, setScheduling] = useState<Scheduling | undefined>();
   const handleScheduling = (schedulingData: Scheduling | undefined) =>
     setScheduling(schedulingData);
@@ -32,7 +26,6 @@ const Schedule = (props: IWeekCalendarProps) => {
     <div>
       <Title
         {...props}
-        handleCreateSchedulingDialog={handleCreateSchedulingDialog}
         scheduleViewType={props.scheduleViewType}
         setScheduleViewType={props.setScheduleViewType}
       />
@@ -48,10 +41,6 @@ const Schedule = (props: IWeekCalendarProps) => {
       {props.scheduleViewType === "week" && (
         <Week
           {...props}
-          handleCreateSchedulingDialog={(date: Date) => {
-            setDate(date);
-            handleCreateSchedulingDialog();
-          }}
           handleScheduling={handleScheduling}
         />
       )}
@@ -59,19 +48,9 @@ const Schedule = (props: IWeekCalendarProps) => {
       {props.scheduleViewType === "day" && (
         <Day
           {...props}
-          handleCreateSchedulingDialog={(date: Date) => {
-            setDate(date);
-            handleCreateSchedulingDialog();
-          }}
           handleScheduling={handleScheduling}
         />
       )}
-
-      <CreateSchedulingDialog
-        show={createSchedulingDialog}
-        onClose={() => setCreateSchedulingDialog(false)}
-        date={date}
-      />
 
       <SchedulingDetailDialog
         show={!!scheduling}
