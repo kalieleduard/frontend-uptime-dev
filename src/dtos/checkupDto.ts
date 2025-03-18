@@ -1,7 +1,7 @@
 import { Checkup } from "../models/checkup";
 
 export const CheckupDto = (data: any): Checkup => {
-  if (!data || !data.range || !data.range.start) {
+  if (!data) {
     console.warn("CheckupDto recebeu dados inválidos:", data);
     return {
       id: "",
@@ -17,9 +17,9 @@ export const CheckupDto = (data: any): Checkup => {
 
   return {
     id: data.id ?? '',
-    name: `Revisão de ${formattedStart} km`,
-    description: `Revisão de ${formattedStart} km`,
-    odometer: data.range.start,
+    name: data?.range ? `Revisão de ${formattedStart} km` : `Revisão realizada com ${data.odometer.toLocaleString("pt-BR")} km`,
+    description: data?.range ? `Revisão de ${formattedStart} km` : `Revisão realizada com ${data.odometer.toLocaleString("pt-BR")} km`,
+    odometer: data.range?.start,
     hourmeter: null,
     services: data.checkupType?.services ?? [],
     aditionalServices: (data.compls ?? []).map((compl: any) => ({

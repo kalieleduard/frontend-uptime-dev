@@ -4,7 +4,7 @@ import { CheckupDto } from "./checkupDto";
 export const ScheduleCheckupDto = (data: any): ScheduleCheckup => {
     return {
         id: data.schedule?.id,
-        checkup: CheckupDto(data.checkup),
+        checkup: CheckupDto({...data.checkup, odometer: data.schedule?.odometer}),
         odometer: data.schedule?.odometer,
         hourmeter: data.schedule?.hourmeter,
         os: '',

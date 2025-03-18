@@ -382,8 +382,6 @@ const MaintenanceTable = ({ assets, uptimeAssets }: IMaintenanceTableProps) => {
     return selectedAsset?.chassis;
   };
 
-  console.log("@@@assets", assets);
-
   return (
     <div id="TableCommonDemo">
       <TableToolbar>
@@ -821,7 +819,7 @@ const MaintenanceTable = ({ assets, uptimeAssets }: IMaintenanceTableProps) => {
                                         : "text-color-secondary"
                                     }
                                   >
-                                    {!asset.lastCheckup.date ? "" : `Realizada`}
+                                    {!asset.lastCheckup.date || !asset.lastCheckup.checkup?.odometer ? "" : `Realizada`}
                                   </span>
                                 </div>
                               )}

@@ -8,12 +8,8 @@ export const SchedulingDto = (data: any): Scheduling => {
   return {
     id: data.id,
     type: SchedulingType.PREVENTIVA, //data.checkup.checkupType.name,
-    description: `Revisão de ${data?.checkup?.range?.start.toLocaleString(
-      "pt-Br"
-    )} km`, //`${data.checkup.desc ?? ''}  ${data.checkup?.range?.end || data.checkup?.range?.start ? `(${data.checkup?.range?.end || data.checkup?.range?.start} km)` : ''}`,
-    shortDescription: `Revisão de ${data.checkup?.range?.start.toLocaleString(
-      "pt-Br"
-    )} km`, //data.checkup.desc ?? '',
+    description: data?.checkup ? `Revisão de ${data.checkup.range?.start.toLocaleString("pt-Br")} km` : `Revisão realizada com ${data.schedule?.odometer.toLocaleString("pt-Br")} km`, //`${data.checkup.desc ?? ''}  ${data.checkup?.range?.end || data.checkup?.range?.start ? `(${data.checkup?.range?.end || data.checkup?.range?.start} km)` : ''}`,
+    shortDescription: data?.checkup ? `Revisão de ${data.checkup.range?.start.toLocaleString("pt-Br")} km` : `Revisão realizada com ${data.schedule?.odometer.toLocaleString("pt-Br")} km`, //data.checkup.desc ?? '',
     asset: AssetDto(data.vehicleSchedule),
     driver: driverDto(data.vehicleSchedule.driver),
     observation: data.vehicleSchedule.generalObservations,

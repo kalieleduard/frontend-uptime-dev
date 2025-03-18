@@ -808,7 +808,7 @@ const MaintenanceTable = ({
                                         : "text-color-secondary"
                                     }
                                   >
-                                    {!asset.lastCheckup.date ? "" : `Realizada`}
+                                    {!asset.lastCheckup.date || !asset.lastCheckup.checkup?.odometer ? "" : `Realizada`}
                                   </span>
                                 </div>
                               )}
