@@ -777,9 +777,7 @@ const MaintenanceTable = ({ assets, uptimeAssets }: IMaintenanceTableProps) => {
                           return (
                             <div className="volks-total text-center">
                               {asset.volksTotalPlan !== "" ? (
-                                <span className="text-color-gray">
-                                  {asset.volksTotalPlan}
-                                </span>
+                                <span>{asset.volksTotalPlan}</span>
                               ) : (
                                 <button
                                   type="button"
