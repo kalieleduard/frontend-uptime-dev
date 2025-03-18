@@ -3,12 +3,10 @@ import { LoadMoreButton } from "@rio-cloud/rio-uikit";
 import AppLayout from "../../../layout/AppLayout";
 import { debounce } from "lodash";
 
-import { fetchSchedulingByChassisList } from "../../../api/fetchScheduleList";
 import { fetchMaintenance } from "../../../api/fetchMaintenance";
 import { fetchAssets, fetchUptimeAssets } from "../../../api/fetchAssets";
 
 import { Asset, UptimeAsset } from "../../../models/asset";
-import { Scheduling } from "../../../models/schedule";
 
 import BigNumbers from "./components/bigNumbers";
 import MaintenanceTable from "./components/maintenanceTable";
@@ -21,7 +19,6 @@ const PreventiveMaintenanceContent = (props: any) => {
 
   const [assets, setAssets] = useState<Asset[]>([]);
   const [filteredAssets, setFilteredAssets] = useState<Asset[]>([]);
-  const [schedulings, setSchedulings] = useState<Scheduling[]>([]);
   const [uptimeAssets, setUptimeAssets] = useState<UptimeAsset[]>([]);
 
   const [page, setPage] = useState<number>(0);
@@ -38,10 +35,6 @@ const PreventiveMaintenanceContent = (props: any) => {
     setFilteredAssets(assets);
     setAssetIdsPaged(pagedIds);
     setLoading(false);
-
-    // Get schedulings
-    const newSchedulings = await fetchSchedulingByChassisList(assets.map(asset => asset.chassis));
-    setSchedulings([...schedulings, ...newSchedulings.filter(el => el.maintenanceStatus !== 'FINISHED')]);
 
     // Get uptime assets
     const newUptimeAssets = await fetchUptimeAssets(assets.map(asset => asset.chassis));
@@ -77,10 +70,6 @@ const PreventiveMaintenanceContent = (props: any) => {
     setAssets([...assets, ...assetsFetched]);
     setFilteredAssets([...assets, ...assetsFetched]);
     setLoadMoreLoading(false);
-
-    // Get schedulings
-    const newSchedulings = await fetchSchedulingByChassisList(assetsFetched.map(asset => asset.chassis));
-    setSchedulings([...schedulings, ...newSchedulings.filter(el => el.maintenanceStatus !== 'FINISHED')]);
 
     // Get uptime assets
     const newUptimeAssets = await fetchUptimeAssets(assetsFetched.map(asset => asset.chassis));
@@ -126,7 +115,6 @@ const PreventiveMaintenanceContent = (props: any) => {
             <>
               <MaintenanceTable
                 assets={filteredAssets}
-                schedulings={schedulings}
                 handleSearchValueChange={handleSearchValueChange}
                 setSearchValue={setSearchValue}
                 searchValue={searchValue}

@@ -2,12 +2,11 @@ import { useState } from "react";
 import OverlayTrigger from "@rio-cloud/rio-uikit/OverlayTrigger";
 import Tooltip from "@rio-cloud/rio-uikit/Tooltip";
 
-import { Scheduling } from "../../../../models/schedule";
-
 import CheckupDetailDialog from "../dialogs/checkupDetailDialog";
+import { ScheduleCheckup } from "../../../../models/checkup";
 
 interface ICheckupInfoProps {
-    scheduling?: Scheduling;
+    scheduling?: ScheduleCheckup;
 }
 
 const CheckupInfo = ({ scheduling }: ICheckupInfoProps) => {
@@ -24,14 +23,14 @@ const CheckupInfo = ({ scheduling }: ICheckupInfoProps) => {
                         <Tooltip id="tooltip" allowOnTouch>
                             <div className="tooltip-card flex flex-column padding-10 gap-6">
                                 <h3 className="flex flex-column text-size-18 font-bold items-start text-left">
-                                    {scheduling?.shortDescription}
+                                    {scheduling?.checkup?.name}
                                     <span className="text-size-12 font-normal">
-                                        {[scheduling?.scheduleTime?.toLocaleDateString('pt-BR'), `${scheduling?.asset?.odometer?.toLocaleString('pt-Br')} km`].filter(Boolean).join(' ou ')}
+                                        {[scheduling?.date?.toLocaleDateString('pt-BR'), `${scheduling?.odometer?.toLocaleString('pt-Br')} km`].filter(Boolean).join(' ou ')}
                                     </span>
                                 </h3>
                                 <ul className="text-left">
                                     {
-                                        scheduling?.services
+                                        scheduling?.checkup?.services
                                             .slice(0, 4)
                                             .map((service, index) => (
                                                 <li key={index}>{service.name}</li>

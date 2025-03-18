@@ -3,7 +3,6 @@ import Page from "../Page";
 import { LoadMoreButton } from "@rio-cloud/rio-uikit";
 
 import { Asset, UptimeAsset } from "../../../models/asset";
-import { MainSchedule } from "../../../models/scheduleList";
 
 import { fetchMaintenance } from "../../../api/fetchMaintenance";
 
@@ -11,17 +10,14 @@ import { BigNumbers } from "./components/bigNumbers";
 import MaintenanceTable from "./components/maintenanceTable";
 import SkeletonTable from "./components/skeletonTable";
 import EmptyTable from "./components/emptyTable";
-import { fetchSchedulingByChassisList } from "../../../api/fetchScheduleList";
 import { fetchAssets, fetchUptimeAssets } from "../../../api/fetchAssets";
 import { debounce } from "lodash";
-import { Scheduling } from "../../../models/schedule";
 
 const MaintenanceControlContent = (props: any) => {
     const [loading, setLoading] = useState<boolean>(true);
     const [loadMoreLoading, setLoadMoreLoading] = useState<boolean>(false);
 
     const [assets, setAssets] = useState<Asset[]>([]);
-    const [schedulings, setSchedulings] = useState<Scheduling[]>([]);
     const [uptimeAssets, setUptimeAssets] = useState<UptimeAsset[]>([]);
 
     const [page, setPage] = useState<number>(0);
@@ -37,10 +33,6 @@ const MaintenanceControlContent = (props: any) => {
         setAssets(assets);
         setAssetIdsPaged(pagedIds);
         setLoading(false);
-
-        // Get schedulings
-        const newSchedulings = await fetchSchedulingByChassisList(assets.map(asset => asset.chassis));
-        setSchedulings([...schedulings, ...newSchedulings.filter(el => el.maintenanceStatus !== 'FINISHED')]);
 
         // Get uptime assets
         const newUptimeAssets = await fetchUptimeAssets(assets.map(asset => asset.chassis));
@@ -75,10 +67,6 @@ const MaintenanceControlContent = (props: any) => {
         setPage(page + 1);
         setAssets([...assets, ...assetsFetched]);
         setLoadMoreLoading(false);
-
-        // Get schedulings
-        const newSchedulings = await fetchSchedulingByChassisList(assetsFetched.map(asset => asset.chassis));
-        setSchedulings([...schedulings, ...newSchedulings.filter(el => el.maintenanceStatus !== 'FINISHED')]);
 
         // Get uptime assets
         const newUptimeAssets = await fetchUptimeAssets(assetsFetched.map(asset => asset.chassis));
@@ -124,7 +112,6 @@ const MaintenanceControlContent = (props: any) => {
                         <>
                             <MaintenanceTable
                                 assets={assets}
-                                schedulings={schedulings}
                                 handleSearchValueChange={handleSearchValueChange}
                                 setSearchValue={setSearchValue}
                                 searchValue={searchValue}

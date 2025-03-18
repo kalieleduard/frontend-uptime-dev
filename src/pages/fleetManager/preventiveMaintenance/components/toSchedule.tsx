@@ -1,26 +1,13 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Asset } from "../../../../models/asset"
 import ToScheduleDialog from "../dialogs/toScheduleDialog";
 import { useNavigate } from "react-router-dom";
-import { Scheduling } from "../../../../models/schedule";
 
 interface IToScheduleProps {
     asset: Asset;
-    schedulings: Scheduling[];
     hasMetrics?: boolean;
 }
-const ToSchedule = ({asset, schedulings, hasMetrics}: IToScheduleProps) => {
-    const [enable, setEnable] = useState<boolean>(false);
-
-    useEffect(() => {
-        if (schedulings.length > 0) {
-            const hasScheduling = schedulings.find(scheduling => scheduling.asset.chassis === asset.chassis);
-            setEnable(!hasScheduling);
-        } else {
-            setEnable(true);
-        }
-    }, [schedulings])
-    
+const ToSchedule = ({asset, hasMetrics}: IToScheduleProps) => {
     const navigate = useNavigate();
     const [showScheduleModal, setShowScheduleModal] = useState(false);
 
@@ -28,7 +15,7 @@ const ToSchedule = ({asset, schedulings, hasMetrics}: IToScheduleProps) => {
         <>
             <button 
                 type="button" 
-                disabled={!enable || !hasMetrics}
+                disabled={!!asset.nextCheckup?.schedule || !hasMetrics}
                 onClick={() => navigate(`/fleet-manager/new-appointment?asset=${asset.id}`)}
                 // Hide the button if the asset has no volksTotalPlan (back after the volkstotal info is available)
                 // onClick={() => {
@@ -36,7 +23,7 @@ const ToSchedule = ({asset, schedulings, hasMetrics}: IToScheduleProps) => {
                 //     else setShowScheduleModal(true)
                 // }}
             >
-                <span className={`rioglyph rioglyph-calendar ${enable && hasMetrics ? 'active' : ''}`} />
+                <span className={`rioglyph rioglyph-calendar ${!asset.nextCheckup?.schedule && hasMetrics ? 'active' : ''}`} />
             </button>
 
             <ToScheduleDialog

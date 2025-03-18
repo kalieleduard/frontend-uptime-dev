@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import Checkbox from "@rio-cloud/rio-uikit/Checkbox";
 import Multiselect from "@rio-cloud/rio-uikit/Multiselect";
 import Switch from "@rio-cloud/rio-uikit/Switch";
-import { Spinner } from "@rio-cloud/rio-uikit";
+import { Select, Spinner } from "@rio-cloud/rio-uikit";
 
 import {
   Asset,
@@ -48,6 +48,10 @@ const AssetsAndDriversForm = ({
   setForm,
 }: IAssetsAndDriversProps) => {
   const [loading, setLoading] = useState(false);
+
+  // const [disableAssetModel, setDisableAssetModel] = useState(false);
+  const [disableAssetGroup, setDisableAssetGroup] = useState(false);
+
   const [assetId, setAssetId] = useState("");
 
   const [showComments, setShowComments] = useState(false);
@@ -77,31 +81,32 @@ const AssetsAndDriversForm = ({
     const asset = assetsFetched[0];
     if (form) form.asset = asset;
 
-    if(!asset.odometer || !asset.hourmeter) {
+    if (!asset.odometer || !asset.hourmeter) {
       const uptimeAssets = await fetchUptimeAssets([asset.chassis]);
-      if(!asset.odometer && uptimeAssets[0].odometer) {
+      if (!asset.odometer && uptimeAssets[0].odometer) {
         asset.odometer = uptimeAssets[0].odometer;
         asset.lastOdometerUpdate = uptimeAssets[0].lastOdometerUpdate;
       }
 
-      if(!asset.hourmeter && uptimeAssets[0].hourmeter) {
+      if (!asset.hourmeter && uptimeAssets[0].hourmeter) {
         asset.hourmeter = uptimeAssets[0].hourmeter;
         asset.lastHourmeterUpdate = uptimeAssets[0].lastHourmeterUpdate;
       }
     }
 
     chooseCheckup(asset);
+    setDisableAssetGroup(!!asset.group);
     setLoading(false);
   };
 
   const chooseCheckup = async (asset: Asset | undefined) => {
     const checkup = asset
       ? await fetchCheckupByMetricAndModel(
-          asset?.odometer ?? "",
-          asset?.hourmeter ?? "",
-          asset?.chassis ?? "",
-          asset?.group ?? ""
-        )
+        asset?.odometer ?? "",
+        asset?.hourmeter ?? "",
+        asset?.chassis ?? "",
+        asset?.group ?? ""
+      )
       : undefined;
     setForm({
       ...form,
@@ -263,7 +268,7 @@ const AssetsAndDriversForm = ({
             </div>
 
             <div className="form-group form-group-lg w-1/3">
-              <label htmlFor="model">Modelo do veículo*</label>
+              <label htmlFor="model">Modelo do veículo</label>
               <input
                 id="model"
                 className="form-control"
@@ -275,12 +280,38 @@ const AssetsAndDriversForm = ({
 
             <div className="form-group form-group-lg w-1/3">
               <label htmlFor="group">Grupo de manutenção*</label>
-              <input
+              <Select
                 id="group"
-                className="form-control"
-                type="text"
-                value={form?.asset?.groupName}
-                disabled
+                placeholder="Buscar grupo de manutenção..."
+                options={[
+                  { id: '1', label: "Rodoviário" },
+                  { id: '2', label: "Misto" },
+                  { id: '3', label: "Severo" },
+                  { id: '4', label: "Especial" },
+                ].map((group: any) => ({ id: group.id, label: group.label }))}
+                value={form?.asset?.group ? [form?.asset?.group] : []}
+                useFilter
+                noItemMessage="Nenhum grupo encontrado"
+                onChange={async (e) => {
+                  setLoading(true);
+                  await chooseCheckupByMetric(
+                    form?.asset?.odometer ?? 0,
+                    form?.asset?.hourmeter ?? 0,
+                    form?.asset?.model ?? "",
+                    e?.id ?? ""
+                  );
+                  setLoading(false);
+                  setForm({
+                    ...form,
+                    asset: form?.asset
+                      ? {
+                        ...form.asset,
+                        group: e?.id ?? "",
+                      }
+                      : undefined,
+                  });
+                }}
+                disabled={disableAssetGroup}
               />
             </div>
 
@@ -313,9 +344,9 @@ const AssetsAndDriversForm = ({
                       ...form,
                       asset: form?.asset
                         ? {
-                            ...form.asset,
-                            odometer: Number(e.target.value),
-                          }
+                          ...form.asset,
+                          odometer: Number(e.target.value),
+                        }
                         : undefined,
                     });
                   }}
@@ -347,9 +378,9 @@ const AssetsAndDriversForm = ({
                       ...form,
                       asset: form?.asset
                         ? {
-                            ...form.asset,
-                            hourmeter: Number(e.target.value),
-                          }
+                          ...form.asset,
+                          hourmeter: Number(e.target.value),
+                        }
                         : undefined,
                     });
                   }}
@@ -383,9 +414,9 @@ const AssetsAndDriversForm = ({
                       ...form,
                       driver: form?.driver
                         ? {
-                            ...form.driver,
-                            name: e.target.value,
-                          }
+                          ...form.driver,
+                          name: e.target.value,
+                        }
                         : undefined,
                     });
                   }}
@@ -407,9 +438,9 @@ const AssetsAndDriversForm = ({
                         ...form,
                         driver: form?.driver
                           ? {
-                              ...form.driver,
-                              license: e.target.value,
-                            }
+                            ...form.driver,
+                            license: e.target.value,
+                          }
                           : undefined,
                       });
                     }}
@@ -436,9 +467,9 @@ const AssetsAndDriversForm = ({
                         ...form,
                         driver: form?.driver
                           ? {
-                              ...form.driver,
-                              email: e.target.value,
-                            }
+                            ...form.driver,
+                            email: e.target.value,
+                          }
                           : undefined,
                       });
                     }}
@@ -467,9 +498,9 @@ const AssetsAndDriversForm = ({
                         ...form,
                         driver: form?.driver
                           ? {
-                              ...form.driver,
-                              phone: formattedPhoneNumber,
-                            }
+                            ...form.driver,
+                            phone: formattedPhoneNumber,
+                          }
                           : undefined,
                       });
                     }}
@@ -512,8 +543,8 @@ const AssetsAndDriversForm = ({
                             option.id
                           )
                             ? form?.schedulingTypes.filter(
-                                (type) => type !== option.id
-                              )
+                              (type) => type !== option.id
+                            )
                             : [...(form?.schedulingTypes ?? []), option.id],
                         });
                       }}

@@ -47,7 +47,7 @@ const AssetsAndDriversForm = ({
   const [showComments, setShowComments] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const [disableAssetModel, setDisableAssetModel] = useState(false);
+  // const [disableAssetModel, setDisableAssetModel] = useState(false);
   const [disableAssetGroup, setDisableAssetGroup] = useState(false);
 
   useEffect(() => {
@@ -79,17 +79,18 @@ const AssetsAndDriversForm = ({
     }
 
     setAppointmentForm({ ...form, asset });
+    setDisableAssetGroup(!!asset.group);
     chooseCheckup(asset);
   };
 
   const chooseCheckup = async (asset: Asset | undefined) => {
     const checkup = asset
       ? await fetchCheckupByMetricAndModel(
-          asset?.odometer ?? "",
-          asset?.hourmeter ?? "",
-          asset?.chassis ?? "",
-          asset?.group ?? ""
-        )
+        asset?.odometer ?? "",
+        asset?.hourmeter ?? "",
+        asset?.chassis ?? "",
+        asset?.group ?? ""
+      )
       : undefined;
     setAppointmentForm({ ...form, checkup, asset });
   };
@@ -209,7 +210,7 @@ const AssetsAndDriversForm = ({
             </div>
 
             <div className="form-group form-group-lg w-1/3">
-              <label htmlFor="model">Modelo do veículo*</label>
+              <label htmlFor="model">Modelo do veículo</label>
               <input
                 id="model"
                 className="form-control"
@@ -221,12 +222,38 @@ const AssetsAndDriversForm = ({
 
             <div className="form-group form-group-lg w-1/3">
               <label htmlFor="group">Grupo de manutenção*</label>
-              <input
+              <Select
                 id="group"
-                className="form-control"
-                type="text"
-                value={form?.asset?.groupName}
-                disabled
+                placeholder="Buscar grupo de manutenção..."
+                options={[
+                  { id: '1', label: "Rodoviário" },
+                  { id: '2', label: "Misto" },
+                  { id: '3', label: "Severo" },
+                  { id: '4', label: "Especial" },
+                ].map((group: any) => ({ id: group.id, label: group.label }))}
+                value={form?.asset?.group ? [form?.asset?.group] : []}
+                useFilter
+                noItemMessage="Nenhum grupo encontrado"
+                onChange={async (e) => {
+                  setLoading(true);
+                  await chooseCheckupByMetric(
+                    form?.asset?.odometer ?? 0,
+                    form?.asset?.hourmeter ?? 0,
+                    form?.asset?.model ?? "",
+                    e?.id ?? ""
+                  );
+                  setLoading(false);
+                  setAppointmentForm({
+                    ...form,
+                    asset: form?.asset
+                      ? {
+                        ...form?.asset,
+                        group: e?.id ?? "",
+                      }
+                      : undefined,
+                  })
+                }}
+                disabled={disableAssetGroup}
               />
             </div>
           </div>
@@ -246,9 +273,9 @@ const AssetsAndDriversForm = ({
                       ...form,
                       asset: form?.asset
                         ? {
-                            ...form?.asset,
-                            odometer: Number(e.target.value),
-                          }
+                          ...form?.asset,
+                          odometer: Number(e.target.value),
+                        }
                         : undefined,
                     })
                   }
@@ -280,9 +307,9 @@ const AssetsAndDriversForm = ({
                       ...form,
                       asset: form?.asset
                         ? {
-                            ...form?.asset,
-                            hourmeter: Number(e.target.value),
-                          }
+                          ...form?.asset,
+                          hourmeter: Number(e.target.value),
+                        }
                         : undefined,
                     })
                   }
@@ -353,9 +380,9 @@ const AssetsAndDriversForm = ({
                         ...form,
                         driver: form?.driver
                           ? {
-                              ...form?.driver,
-                              license: e.target.value,
-                            }
+                            ...form?.driver,
+                            license: e.target.value,
+                          }
                           : undefined,
                       })
                     }
@@ -382,9 +409,9 @@ const AssetsAndDriversForm = ({
                         ...form,
                         driver: form?.driver
                           ? {
-                              ...form?.driver,
-                              email: e.target.value,
-                            }
+                            ...form?.driver,
+                            email: e.target.value,
+                          }
                           : undefined,
                       })
                     }
@@ -412,9 +439,9 @@ const AssetsAndDriversForm = ({
                         ...form,
                         driver: form?.driver
                           ? {
-                              ...form?.driver,
-                              phone: formattedPhoneNumber,
-                            }
+                            ...form?.driver,
+                            phone: formattedPhoneNumber,
+                          }
                           : undefined,
                       });
                     }}
@@ -456,8 +483,8 @@ const AssetsAndDriversForm = ({
                             option.id
                           )
                             ? form?.schedulingTypes.filter(
-                                (type) => type !== option.id
-                              )
+                              (type) => type !== option.id
+                            )
                             : [...(form?.schedulingTypes ?? []), option.id],
                         });
                       }}
