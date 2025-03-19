@@ -313,7 +313,7 @@ const AppointmentForm = ({
                   Informações do veículo
                 </h6>
 
-                {!assetId && 
+                {!assetId &&
                   <div className="flex justify-between w-full gap-6 mt-5">
                     <div className="form-group form-group-lg w-full">
                       <label htmlFor="placa">
@@ -625,6 +625,18 @@ const AppointmentForm = ({
                               {service.name}
                             </div>
                           ))}
+                          {form?.assetsAndDrivers?.checkup?.parts?.length ?
+                            <>
+                              <div className="text-bold padding-top-10">
+                                Lista de peças a serem trocadas
+                              </div>
+                              {(form?.assetsAndDrivers?.checkup?.parts ?? []).map((part) => (
+                                <div className="padding-left-10 padding-top-10">
+                                  {part.qtd}x Cód.: {part.code} - {part.description}
+                                </div>
+                              ))}
+                            </>
+                            : null}
                         </div>
                       )}
 
@@ -816,9 +828,9 @@ const AppointmentForm = ({
                               <div
                                 key={hour}
                                 className={`hour-row flex gap-6 ${form?.dateAndConsultant?.scheduleDate?.getTime() ===
-                                    new Date(choosedDate).setHours(hour, 0, 0, 0)
-                                    ? "active"
-                                    : ""
+                                  new Date(choosedDate).setHours(hour, 0, 0, 0)
+                                  ? "active"
+                                  : ""
                                   }`}
                                 onClick={() =>
                                   selectDate(
