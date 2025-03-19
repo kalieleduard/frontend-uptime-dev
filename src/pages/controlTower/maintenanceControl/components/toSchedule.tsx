@@ -17,7 +17,7 @@ const ToSchedule = ({asset, hasMetrics}: IToScheduleProps) => {
         <>
             <button 
                 type="button" 
-                disabled={!!asset.nextCheckup?.schedule || !hasMetrics}
+                disabled={!!asset.nextCheckup?.date || !hasMetrics}
                 onClick={() => navigate(`/control-tower/new-appointment?asset=${asset.id}`)}
                 // Hide the button if the asset has no volksTotalPlan (back after the volkstotal info is available)
                 // onClick={() => {
@@ -25,7 +25,7 @@ const ToSchedule = ({asset, hasMetrics}: IToScheduleProps) => {
                 //     else setShowScheduleModal(true)
                 // }}
             >
-                <span className={`rioglyph rioglyph-calendar ${!asset.nextCheckup?.schedule && hasMetrics ? 'active' : ''}`} />
+                <span className={`rioglyph rioglyph-calendar ${!asset.nextCheckup?.date && hasMetrics ? 'active' : ''}`} />
             </button>
 
             <ToScheduleDialog

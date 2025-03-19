@@ -11,7 +11,6 @@ import VehicleAlerts from "../../../../components/vehicleAlerts";
 import PeriodicReviews from "../../../../components/periodicReviews";
 
 import { Asset, UptimeAsset } from "../../../../models/asset";
-import { Scheduling } from "../../../../models/schedule";
 
 import ToSchedule from "./toSchedule";
 import NextScheduling from "./nextScheduling";

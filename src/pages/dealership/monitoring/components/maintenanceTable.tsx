@@ -10,7 +10,6 @@ import PeriodicReviews from "../../../../components/periodicReviews";
 import Inspections from "../../../../components/inspections";
 
 import { Asset, UptimeAsset } from "../../../../models/asset";
-import { Scheduling } from "../../../../models/schedule";
 
 import ToSchedule from "./toSchedule";
 import NextScheduling from "./nextScheduling";
