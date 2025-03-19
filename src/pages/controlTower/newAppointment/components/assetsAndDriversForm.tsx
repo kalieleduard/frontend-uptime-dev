@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { debounce } from "lodash";
 
 import Checkbox from "@rio-cloud/rio-uikit/Checkbox";
 import Multiselect from "@rio-cloud/rio-uikit/Multiselect";
@@ -115,22 +116,18 @@ const AssetsAndDriversForm = ({
     });
   };
 
-  const chooseCheckupByMetric = async (
+  const getCheckupByMetric = async (
     odometer: number,
     hourmeter: number,
     chassis: string,
     group: string
   ) => {
-    const checkup = await fetchCheckupByMetricAndModel(
+    return await fetchCheckupByMetricAndModel(
       odometer,
       hourmeter,
       chassis,
       group
     );
-    setForm({
-      ...form,
-      checkup,
-    });
   };
 
   const formIsValid = (): boolean => {
@@ -166,6 +163,29 @@ const AssetsAndDriversForm = ({
       price: 10,
     },
   ];
+
+  const setCheckup = useMemo(
+    () => debounce(async (metricValue: number, metricType: string, asset?: Asset) => {
+      setLoading(true);
+      const checkup = await getCheckupByMetric(
+        metricType === 'odometer' ? metricValue : asset?.odometer ?? 0,
+        metricType === 'hourmeter' ? metricValue : asset?.hourmeter ?? 0,
+        asset?.model ?? "",
+        asset?.group ?? ""
+      );
+      setForm({
+        ...form,
+        checkup,
+        asset: asset
+          ? {
+            ...asset,
+            [metricType]: metricValue,
+          }
+          : undefined,
+      });
+      setLoading(false);
+    }, 500), [],
+  );
 
   return (
     <>
@@ -294,15 +314,15 @@ const AssetsAndDriversForm = ({
                 noItemMessage="Nenhum grupo encontrado"
                 onChange={async (e) => {
                   setLoading(true);
-                  await chooseCheckupByMetric(
+                  const checkup = await getCheckupByMetric(
                     form?.asset?.odometer ?? 0,
                     form?.asset?.hourmeter ?? 0,
                     form?.asset?.model ?? "",
                     e?.id ?? ""
                   );
-                  setLoading(false);
                   setForm({
                     ...form,
+                    checkup,
                     asset: form?.asset
                       ? {
                         ...form.asset,
@@ -310,23 +330,11 @@ const AssetsAndDriversForm = ({
                       }
                       : undefined,
                   });
+                  setLoading(false);
                 }}
                 disabled={disableAssetGroup}
               />
             </div>
-
-            {/* <div className="form-group form-group-lg w-1/3">
-              <label htmlFor="year">Ano do veículo</label>
-              <div className="input-group">
-                <input
-                  id="year"
-                  className="form-control"
-                  type="text"
-                  value={form?.asset?.year}
-                  disabled
-                />
-              </div>
-            </div> */}
           </div>
 
           <div className="flex justify-between w-full gap-6">
@@ -339,26 +347,18 @@ const AssetsAndDriversForm = ({
                   type="text"
                   value={form?.asset?.odometer}
                   disabled={loading}
-                  onChange={(e) => {
+                  onChange={async (e) => {
                     setForm({
                       ...form,
                       asset: form?.asset
                         ? {
                           ...form.asset,
                           odometer: Number(e.target.value),
+                          group: form?.asset?.group,
                         }
                         : undefined,
                     });
-                  }}
-                  onBlur={async (e) => {
-                    setLoading(true);
-                    await chooseCheckupByMetric(
-                      Number(e.target.value),
-                      form?.asset?.hourmeter ?? 0,
-                      form?.asset?.model ?? "",
-                      form?.asset?.group ?? ""
-                    );
-                    setLoading(false);
+                    setCheckup(Number(e.target.value), 'odometer', form?.asset);
                   }}
                 />
               </div>
@@ -380,19 +380,11 @@ const AssetsAndDriversForm = ({
                         ? {
                           ...form.asset,
                           hourmeter: Number(e.target.value),
+                          group: form?.asset?.group,
                         }
                         : undefined,
                     });
-                  }}
-                  onBlur={async (e) => {
-                    setLoading(true);
-                    await chooseCheckupByMetric(
-                      form?.asset?.odometer ?? 0,
-                      Number(e.target.value),
-                      form?.asset?.model ?? "",
-                      form?.asset?.group ?? ""
-                    );
-                    setLoading(false);
+                    setCheckup(Number(e.target.value), 'hourmeter', form?.asset);
                   }}
                 />
               </div>

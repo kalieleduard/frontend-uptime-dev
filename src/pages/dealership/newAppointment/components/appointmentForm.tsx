@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Select, Spinner } from "@rio-cloud/rio-uikit";
 import Checkbox from "@rio-cloud/rio-uikit/Checkbox";
@@ -33,6 +33,7 @@ import { fetchConsultants } from "../../../../api/fetchConsultants";
 import { fetchUptimeAssets } from "../../../../api/fetchAssets";
 
 import "../styles.scss";
+import { debounce } from "lodash";
 
 export interface IAssetAndDriverForm {
   asset?: Asset;
@@ -231,26 +232,18 @@ const AppointmentForm = ({
     });
   };
 
-  const chooseCheckupByMetric = async (
+  const getCheckupByMetric = async (
     odometer: number,
     hourmeter: number,
     chassis: string,
     group: string
   ) => {
-    const checkup = await fetchCheckupByMetricAndModel(
+    return await fetchCheckupByMetricAndModel(
       odometer,
       hourmeter,
       chassis,
       group
     );
-    if (!checkup) return;
-    setForm({
-      ...form,
-      assetsAndDrivers: {
-        ...form?.assetsAndDrivers,
-        checkup,
-      },
-    });
   };
 
   const formIsValid = (): boolean => {
@@ -272,6 +265,32 @@ const AppointmentForm = ({
         setConsultantScheduleDates(consultant.scheduleDates);
     }
   };
+
+  const setCheckup = useMemo(
+    () => debounce(async (metricValue: number, metricType: string, asset?: Asset) => {
+      setLoading(true);
+      const checkup = await getCheckupByMetric(
+        metricType === 'odometer' ? metricValue : asset?.odometer ?? 0,
+        metricType === 'hourmeter' ? metricValue : asset?.hourmeter ?? 0,
+        asset?.model ?? "",
+        asset?.group ?? ""
+      );
+      setForm({
+        ...form,
+        assetsAndDrivers: {
+          ...form?.assetsAndDrivers,
+          checkup,
+          asset: asset
+            ? {
+              ...asset,
+              [metricType]: metricValue,
+            }
+            : undefined,
+        },
+      });
+      setLoading(false);
+    }, 500), [],
+  );
 
   return (
     <Page>
@@ -388,7 +407,7 @@ const AppointmentForm = ({
                       noItemMessage="Nenhum grupo encontrado"
                       onChange={async (e) => {
                         setLoading(true);
-                        await chooseCheckupByMetric(
+                        const checkup = await getCheckupByMetric(
                           form?.assetsAndDrivers?.asset?.odometer ?? 0,
                           form?.assetsAndDrivers?.asset?.hourmeter ?? 0,
                           form?.assetsAndDrivers?.asset?.model ?? "",
@@ -399,6 +418,7 @@ const AppointmentForm = ({
                           ...form,
                           assetsAndDrivers: {
                             ...form?.assetsAndDrivers,
+                            checkup,
                             asset: form?.assetsAndDrivers?.asset
                               ? {
                                 ...form?.assetsAndDrivers?.asset,
@@ -424,7 +444,7 @@ const AppointmentForm = ({
                         placeholder="Odômetro"
                         value={form?.assetsAndDrivers?.asset?.odometer}
                         disabled={loading || !!appointmentId}
-                        onChange={(e) =>
+                        onChange={(e) => {
                           setForm({
                             ...form,
                             assetsAndDrivers: {
@@ -433,20 +453,12 @@ const AppointmentForm = ({
                                 ? {
                                   ...form?.assetsAndDrivers?.asset,
                                   odometer: Number(e.target.value),
+                                  group: form?.assetsAndDrivers?.asset?.group,
                                 }
                                 : undefined,
                             },
-                          })
-                        }
-                        onBlur={async (e) => {
-                          setLoading(true);
-                          await chooseCheckupByMetric(
-                            Number(e.target.value),
-                            form?.assetsAndDrivers?.asset?.hourmeter ?? 0,
-                            form?.assetsAndDrivers?.asset?.model ?? "",
-                            form?.assetsAndDrivers?.asset?.group ?? ""
-                          );
-                          setLoading(false);
+                          });
+                          setCheckup(Number(e.target.value), 'odometer', form?.assetsAndDrivers?.asset);
                         }}
                       />
                     </div>
@@ -461,7 +473,7 @@ const AppointmentForm = ({
                       placeholder="Horímetro"
                       disabled={loading || !!appointmentId}
                       value={form?.assetsAndDrivers?.asset?.hourmeter}
-                      onChange={(e) =>
+                      onChange={(e) => {
                         setForm({
                           ...form,
                           assetsAndDrivers: {
@@ -470,20 +482,12 @@ const AppointmentForm = ({
                               ? {
                                 ...form?.assetsAndDrivers?.asset,
                                 hourmeter: Number(e.target.value),
+                                group: form?.assetsAndDrivers?.asset?.group,
                               }
                               : undefined,
                           },
-                        })
-                      }
-                      onBlur={async (e) => {
-                        setLoading(true);
-                        await chooseCheckupByMetric(
-                          form?.assetsAndDrivers?.asset?.odometer ?? 0,
-                          Number(e.target.value),
-                          form?.assetsAndDrivers?.asset?.model ?? "",
-                          form?.assetsAndDrivers?.asset?.group ?? ""
-                        );
-                        setLoading(false);
+                        });
+                        setCheckup(Number(e.target.value), 'hourmeter', form?.assetsAndDrivers?.asset);
                       }}
                     />
                   </div>
