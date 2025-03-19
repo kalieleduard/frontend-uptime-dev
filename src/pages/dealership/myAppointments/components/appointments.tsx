@@ -12,9 +12,6 @@ import Appointment from "./appointment";
 const Appointments = () => {
   const [sortType, setSortType] = useState<string>("asc");
   const [appointments, setAppointments] = useState<Scheduling[]>([]);
-  const [filteredAppointments, setFilteredAppointments] = useState<
-    Scheduling[]
-  >([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [scheduling, setScheduling] = useState<Scheduling | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -30,9 +27,7 @@ const Appointments = () => {
   const fetchAppointments = async () => {
     setLoading(true);
     const appointments = await fetchAllConsultantSchedule();
-
-    setAppointments(appointments);
-    setFilteredAppointments(sortAppointments(appointments, sortType)); // Ordena inicialmente
+    setAppointments(sortAppointments(appointments, sortType));
     setLoading(false);
   };
 
@@ -44,37 +39,9 @@ const Appointments = () => {
     });
   };
 
-  const filterAndSortAppointments = () => {
-    let filtered = appointments;
-
-    if (searchTerm !== "") {
-      filtered = filtered.filter((appointment) =>
-        appointment.asset.chassis
-          .toLowerCase()
-          .includes(searchTerm.toLowerCase())
-      );
-    }
-
-    if (selectedDate) {
-      filtered = filtered.filter((appointment) => {
-        const appointmentDate = moment(appointment.scheduleTime).format(
-          "DD-MM-YYYY"
-        );
-        const selectedFormattedDate = selectedDate.format("DD-MM-YYYY");
-        return appointmentDate === selectedFormattedDate;
-      });
-    }
-
-    setFilteredAppointments(sortAppointments(filtered, sortType));
-  };
-
   useEffect(() => {
     fetchAppointments();
   }, []);
-
-  useEffect(() => {
-    filterAndSortAppointments();
-  }, [searchTerm, selectedDate, sortType, appointments]); // Um único useEffect para tudo
 
   const clearDateFilter = () => {
     setSelectedDate(null);
@@ -142,23 +109,39 @@ const Appointments = () => {
         </div>
       </div>
 
-      {filteredAppointments.length === 0 ? (
+      {appointments.length === 0 ? (
         <div className="flex justify-center padding-top-10">
           <span className="text-color-gray">
             Não existem agendamentos realizados.
           </span>
         </div>
       ) : (
-        filteredAppointments.map((appointment) => (
-          <AppointmentCard
-            key={appointment.asset.id}
-            appointment={appointment}
-            chooseScheduling={(schedulingChoosed) =>
-              setScheduling(schedulingChoosed)
-            }
-            fetchAppointmens={fetchAppointments}
-          />
-        ))
+        appointments
+          .sort((a, b) =>
+            sortType === "asc"
+              ? a.scheduleTime.getTime() - b.scheduleTime.getTime()
+              : b.scheduleTime.getTime() - a.scheduleTime.getTime()
+          )
+          .filter((appointment) => appointment.asset.chassis
+            .toLowerCase()
+            .includes(searchTerm.toLowerCase())
+          )
+          .filter((appointment) => {
+            if (!selectedDate) return true;
+            const appointmentDate = moment(appointment.scheduleTime).format("DD-MM-YYYY");
+            const selectedFormattedDate = selectedDate.format("DD-MM-YYYY");
+            return appointmentDate === selectedFormattedDate;
+          })
+          .map((appointment) => (
+            <AppointmentCard
+              key={crypto.randomUUID()}
+              appointment={appointment}
+              chooseScheduling={(schedulingChoosed) =>
+                setScheduling(schedulingChoosed)
+              }
+              fetchAppointmens={fetchAppointments}
+            />
+          ))
       )}
     </>
   );

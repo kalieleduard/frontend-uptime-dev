@@ -14,12 +14,8 @@ import "../styles.scss";
 const Appointmens = (props: any) => {
   const [sortType, setSortType] = useState<string | undefined>("asc");
   const [appointmens, setAppointmens] = useState<Scheduling[]>([]);
-  const [filteredAppointmens, setFilteredAppointmens] = useState<Scheduling[]>(
-    []
-  );
   const [loading, setLoading] = useState<boolean>(true);
   const [scheduling, setScheduling] = useState<Scheduling | null>(null);
-  const [scheduleList, setScheduleList] = useState<Scheduling[]>([]);
   const [selectedDate, setSelectedDate] = useState<moment.Moment | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [datePickerKey, setDatePickerKey] = useState<number>(0);
@@ -61,8 +57,6 @@ const Appointmens = (props: any) => {
     }
 
     setAppointmens(appointments);
-    setFilteredAppointmens(appointments);
-    setScheduleList(appointments);
   };
 
   const handleDateChange = (date: moment.Moment | string) => {
@@ -72,64 +66,11 @@ const Appointmens = (props: any) => {
   };
 
   useEffect(() => {
-    const sorted = [...filteredAppointmens].sort((a, b) => {
-      const dateA = new Date(a.scheduleTime).getTime();
-      const dateB = new Date(b.scheduleTime).getTime();
-      if (sortType === "desc") {
-        return dateB - dateA;
-      } else {
-        return dateA - dateB;
-      }
-    });
-
-    setFilteredAppointmens(sorted);
-  }, [sortType, scheduleList, selectedDate]);
-
-  useEffect(() => {
     fetchAppointmens();
   }, [props.assetIds]);
 
-  const filterAppointment = (search: string) => {
-    if (search === "") {
-      setFilteredAppointmens(appointmens);
-      return;
-    }
-
-    const filtered = appointmens.filter((appointment) =>
-      appointment.asset.chassis.toLowerCase().includes(search.toLowerCase())
-    );
-    setFilteredAppointmens(filtered);
-  };
-
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      filterAppointment(searchTerm);
-    }, 300);
-
-    return () => clearTimeout(timeout);
-  }, [searchTerm]);
-
-  useEffect(() => {
-    if (!selectedDate) {
-      setFilteredAppointmens(scheduleList);
-      return;
-    }
-
-    const filtered = scheduleList.filter((appointment) => {
-      const appointmentDate = moment(appointment.scheduleTime).format(
-        "DD-MM-YYYY"
-      );
-      const selectedFormattedDate = selectedDate.format("DD-MM-YYYY");
-
-      return appointmentDate === selectedFormattedDate;
-    });
-
-    setFilteredAppointmens(filtered);
-  }, [selectedDate, scheduleList]);
-
   const clearDateFilter = () => {
     setSelectedDate(null);
-    setFilteredAppointmens(scheduleList);
     setDatePickerKey((prevKey) => prevKey + 1);
   };
 
@@ -186,7 +127,7 @@ const Appointmens = (props: any) => {
         </div>
       </div>
 
-      {filteredAppointmens.length === 0 && (
+      {appointmens.length === 0 && (
         <div className="flex justify-center padding-top-10">
           <span className="text-color-gray">
             Não existem agendamentos realizados.
@@ -194,15 +135,26 @@ const Appointmens = (props: any) => {
         </div>
       )}
 
-      {filteredAppointmens
+      {appointmens
         .sort((a, b) =>
           sortType === "asc"
             ? a.scheduleTime.getTime() - b.scheduleTime.getTime()
             : b.scheduleTime.getTime() - a.scheduleTime.getTime()
         )
+        .filter((appointment) =>
+          appointment.asset.chassis
+            .toLowerCase()
+            .includes(searchTerm.toLowerCase())
+        )
+        .filter((appointment) => {
+          if (!selectedDate) return true;
+          const appointmentDate = moment(appointment.scheduleTime).format("DD-MM-YYYY");
+          const selectedFormattedDate = selectedDate.format("DD-MM-YYYY");
+          return appointmentDate === selectedFormattedDate;
+        })
         .map((appointment) => (
           <AppointmentCard
-            key={appointment.asset.id}
+            key={crypto.randomUUID()}
             appointment={appointment}
             chooseScheduling={(schedulingChoosed) =>
               setScheduling(schedulingChoosed)
