@@ -558,7 +558,7 @@ const MaintenanceTable = ({ assets, uptimeAssets }: IMaintenanceTableProps) => {
                               {getUptimeAsset(
                                 asset,
                                 uptimeAssets
-                              )?.hourmeter?.toLocaleString("pt-BR") + " km"}
+                              )?.hourmeter?.toLocaleString("pt-BR") + " h"}
                               <span className="margin-left-10">
                                 <EditOrdometerHourmeterDialog
                                   type="hourmeter"
@@ -812,7 +812,7 @@ const MaintenanceTable = ({ assets, uptimeAssets }: IMaintenanceTableProps) => {
                         if (col === "proximaRevisao") {
                           return (
                             <div className="proxima-revisao">
-                              <NextScheduling asset={asset} />
+                              <NextScheduling asset={asset} hasMetrics={assetHasMetrics(asset, uptimeAssets)} />
                             </div>
                           );
                         }

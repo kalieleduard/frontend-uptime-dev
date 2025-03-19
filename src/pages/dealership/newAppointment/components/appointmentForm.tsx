@@ -191,14 +191,15 @@ const AppointmentForm = ({
 
     if (!asset.odometer || !asset.hourmeter) {
       const uptimeAssets = await fetchUptimeAssets([asset.chassis]);
-      if (!asset.odometer && uptimeAssets[0].odometer) {
-        asset.odometer = uptimeAssets[0].odometer;
-        asset.lastOdometerUpdate = uptimeAssets[0].lastOdometerUpdate;
+      const uptimeAsset = uptimeAssets[0];
+      if (!asset.odometer && uptimeAsset?.odometer) {
+        asset.odometer = uptimeAsset?.odometer;
+        asset.lastOdometerUpdate = uptimeAsset?.lastOdometerUpdate;
       }
 
-      if (!asset.hourmeter && uptimeAssets[0].hourmeter) {
-        asset.hourmeter = uptimeAssets[0].hourmeter;
-        asset.lastHourmeterUpdate = uptimeAssets[0].lastHourmeterUpdate;
+      if (!asset.hourmeter && uptimeAsset?.hourmeter) {
+        asset.hourmeter = uptimeAsset?.hourmeter;
+        asset.lastHourmeterUpdate = uptimeAsset?.lastHourmeterUpdate;
       }
     }
 

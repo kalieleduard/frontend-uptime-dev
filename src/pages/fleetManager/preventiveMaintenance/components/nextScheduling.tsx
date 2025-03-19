@@ -6,8 +6,9 @@ import { Asset } from "../../../../models/asset";
 
 interface IToScheduleProps {
     asset: Asset;
+    hasMetrics?: boolean;
 }
-const NextScheduling = ({ asset }: IToScheduleProps) => {
+const NextScheduling = ({ asset, hasMetrics }: IToScheduleProps) => {
     const navigate = useNavigate();
 
     return (
@@ -19,14 +20,16 @@ const NextScheduling = ({ asset }: IToScheduleProps) => {
                 {asset?.nextCheckup ? <CheckupInfo scheduling={asset?.nextCheckup} /> : null}
             </div>
             
-            <span
-                className="text-color-success cursor-pointer"
-                onClick={() => navigate(`/fleet-manager/new-appointment?asset=${asset.id}`)}
-            >
-                {!asset.nextCheckup?.date && asset?.nextCheckup?.checkup?.name && !asset.nextCheckup.maintenanceStatus
-                    ? "Disponível para agendar"
-                    : ``}
-            </span>
+            {hasMetrics ? 
+                <span
+                    className="text-color-success cursor-pointer"
+                    onClick={() => navigate(`/fleet-manager/new-appointment?asset=${asset.id}`)}
+                >
+                    {!asset.nextCheckup?.date && asset?.nextCheckup?.checkup?.name && !asset.nextCheckup.maintenanceStatus
+                        ? "Disponível para agendar"
+                        : ``}
+                </span> : null
+            }
             
             <span>
                 {asset.nextCheckup?.date && !asset.nextCheckup.maintenanceStatus
