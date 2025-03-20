@@ -519,6 +519,7 @@ const AssetsAndDriversForm = ({
               {[
                 { id: "preventive", label: "Preventiva" },
                 { id: "workshopActions", label: "Campanhas de Campo" },
+                { id: "assistance", label: "Socorro Mecânico" },
               ].map((option) => {
                 if (option.id === "preventive" && !form?.checkup) return null;
                 if (
@@ -585,7 +586,7 @@ const AssetsAndDriversForm = ({
                         </div>
                         {(form?.checkup?.parts ?? []).map((part) => (
                           <div className="padding-left-10 padding-top-10">
-                            {part.qtd}x Cód.: {part.code} - {part.description}
+                            {part.qtd}x&#09;Cód.: {part.code} - {part.description}
                           </div>
                         ))}
                       </>
@@ -751,7 +752,7 @@ const AssetsAndDriversForm = ({
       </div>
       <div className="page-info flex justify-between padding-15">
         <span className="text-color-status-resting font-size-14">
-          Passo <strong className="text-color-danger">1</strong> de 4
+          Passo <strong className="text-color-danger">1</strong> de {form?.schedulingTypes?.includes('assistance') ? 3 : 4}
         </span>
         <span className="text-color-status-resting font-size-14">
           Informações do veículo e serviços
