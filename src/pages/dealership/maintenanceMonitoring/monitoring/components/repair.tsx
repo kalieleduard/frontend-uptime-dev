@@ -28,7 +28,7 @@ interface IRepairProps {
 }
 
 const Repair = ({ ticketId, repair, setRepair }: IRepairProps) => {
-  const [file, setFile] = useState<ITicketFile | undefined>();
+  const [files, setFiles] = useState<ITicketFile[]>([]);
   const [uploadErrorMessage, setUploadErrorMessage] = useState<
     string | undefined
   >();
@@ -40,10 +40,9 @@ const Repair = ({ ticketId, repair, setRepair }: IRepairProps) => {
           ticketId: ticketId,
           step: "REPAIR",
         });
-        setFile(images[0]);
+        setFiles(images ?? []);
       }
     };
-
     fetchData();
   }, [ticketId]);
 
@@ -246,7 +245,7 @@ const Repair = ({ ticketId, repair, setRepair }: IRepairProps) => {
             </div>
             <div>
               {!!!repair?.checkOut &&
-                !file &&
+                (files?.length === 0 || !files) &&
                 !(!repair?.checkIn || !!repair?.checkOut) && (
                   <FilePicker
                     displayMode="dropzone"
@@ -256,40 +255,51 @@ const Repair = ({ ticketId, repair, setRepair }: IRepairProps) => {
                       if (acceptedFiles?.[0] && ticketId) {
                         const uploaded = await uploadTicketImage({
                           ticketId: ticketId,
-                          imageFile: acceptedFiles[0],
+                          imageFile: Array.from(acceptedFiles),
                           step: "REPAIR",
                         });
                         if (!uploaded)
                           return setUploadErrorMessage(
                             "Arquivo invalido. Erro ao realizar o upload, verifique o arquivo e tente novamente."
                           );
-                        setFile(
+                        setFiles(
                           filePicked
-                            ? {
-                              name: filePicked.name,
-                              updatedAt: new Date(
-                                filePicked.lastModified
-                              ).toLocaleDateString("pt-BR"),
-                              contentType: filePicked.type,
-                              contentSize: filePicked.size,
-                              link: URL.createObjectURL(filePicked),
-                            }
-                            : undefined
+                            ? [
+                                {
+                                  name: filePicked.name,
+                                  updatedAt: new Date(
+                                    filePicked.lastModified
+                                  ).toLocaleDateString("pt-BR"),
+                                  contentType: filePicked.type,
+                                  contentSize: filePicked.size,
+                                  link: URL.createObjectURL(filePicked),
+                                },
+                              ]
+                            : []
                         );
                       }
                     }}
-                    multiple={false}
+                    multiple={true}
                     accept={accept}
                   >
                     {dropArea}
                   </FilePicker>
                 )}
-              <FilePreview
-                file={file}
-                ticketId={ticketId}
-                removeFile={() => setFile(undefined)}
-                disabled={!repair?.checkIn || !!repair?.checkOut}
-              />
+              <div className="display-grid grid-cols-1 grid-cols-3-sm gap-25">
+                {(files ?? []).map((file) => (
+                  <FilePreview
+                    key={file.name}
+                    file={file}
+                    ticketId={ticketId}
+                    removeFile={() =>
+                      setFiles((prevFiles) =>
+                        (prevFiles ?? []).filter((f) => f.name !== file.name)
+                      )
+                    }
+                    disabled={!repair?.checkIn || !!repair?.checkOut}
+                  />
+                ))}
+              </div>
             </div>
 
             <ErrorDialog
@@ -362,7 +372,12 @@ const FilePreview = ({
                 <div className="thumbnail margin-right-10">
                   <img
                     src={file.link}
-                    alt={file.name} style={{ width: '100px', objectFit: 'cover' }}
+                    alt={file.name}
+                    style={{
+                      width: "200px",
+                      height: "120px",
+                      objectFit: "cover",
+                    }}
                   />
                 </div>
               )}
