@@ -6,6 +6,7 @@ import {
   ITicketFile,
 } from "../../../../../api/ticket";
 import moment from "moment";
+import { formatFileSize } from "../../../../../utils/imageSizeUtils";
 
 interface IRepairProps {
   ticketId: string | undefined;
@@ -259,7 +260,7 @@ const FilePreview = ({
                 <b>{`${file?.name}`}</b>
               </div>
               <div>tipo: {`${file?.contentType}`}</div>
-              <div>tamanho: {`${file?.contentSize}`}</div>
+              <div>tamanho: {formatFileSize(file?.contentSize)}</div>
               <div>
                 data da última modificação:{" "}
                 {file?.updatedAt

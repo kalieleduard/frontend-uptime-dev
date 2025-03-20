@@ -10,6 +10,7 @@ import {
 } from "../../../../../api/ticket";
 import { Scheduling } from "../../../../../models/schedule";
 import moment from "moment";
+import { formatFileSize } from "../../../../../utils/imageSizeUtils";
 
 interface IInspectionProps {
   ticketId?: string | undefined;
@@ -245,7 +246,7 @@ const FilePreview = ({
                 <b>{`${file?.name}`}</b>
               </div>
               <div>tipo: {`${file?.contentType}`}</div>
-              <div>tamanho: {`${file?.contentSize}`}</div>
+              <div>tamanho: {formatFileSize(file?.contentSize)}</div>
               <div>
                 data da última modificação:{" "}
                 {file?.updatedAt
