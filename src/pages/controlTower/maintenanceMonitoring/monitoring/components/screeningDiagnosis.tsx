@@ -23,7 +23,7 @@ const ScreeningDiagnosis = ({
   screening,
   scheduling,
 }: IScreeningDiagnosisProps) => {
-  const [file, setFile] = useState<ITicketFile | undefined>();
+  const [files, setFiles] = useState<ITicketFile[]>([]);
   const [, setState] = useState<number>(0);
 
   const [checklistDialog, setChecklistDialog] = useState(false);
@@ -35,7 +35,7 @@ const ScreeningDiagnosis = ({
           ticketId: ticketId,
           step: "SCREENING",
         });
-        setFile(images[0]);
+        setFiles(images);
       }
     };
 
@@ -283,8 +283,8 @@ const ScreeningDiagnosis = ({
                 value={
                   screening?.serviceOrderDate
                     ? moment(screening.serviceOrderDate)
-                      .subtract(3, "hours")
-                      .format("DD/MM/YYYY HH:mm")
+                        .subtract(3, "hours")
+                        .format("DD/MM/YYYY HH:mm")
                     : ""
                 }
                 onChange={(result: Moment | string) => {
@@ -487,9 +487,22 @@ const ScreeningDiagnosis = ({
             <div className="form-group form-group-lg w-full">
               <label htmlFor="relato">Inspeção visual</label>
               <div>
-                <div className="display-grid">
-                  <FilePreview file={file} ticketId={ticketId} />
+                <div className="display-grid grid-cols-1 grid-cols-3-sm gap-25">
+                  {files.length > 0 ? (
+                    files.map((file, index) => (
+                      <FilePreview
+                        key={index}
+                        file={file}
+                        ticketId={ticketId}
+                      />
+                    ))
+                  ) : (
+                    <div className="text-color-dark text-italic">
+                      Nenhum arquivo
+                    </div>
+                  )}
                 </div>
+                ;
               </div>
             </div>
           </div>
@@ -541,7 +554,11 @@ const FilePreview = ({
               <img
                 src={file.link}
                 alt={file.name}
-                style={{ width: "100px", objectFit: "cover" }}
+                style={{
+                  width: "200px",
+                  height: "120px",
+                  objectFit: "cover",
+                }}
               />
             </div>
           )}

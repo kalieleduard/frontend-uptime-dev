@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import { TicketRepair } from "../../../../../models/ticket";
-import { downloadTicketImage, fetchTicketImages, ITicketFile } from "../../../../../api/ticket";
+import {
+  downloadTicketImage,
+  fetchTicketImages,
+  ITicketFile,
+} from "../../../../../api/ticket";
 
 interface IRepairProps {
   ticketId: string | undefined;
@@ -8,15 +12,18 @@ interface IRepairProps {
 }
 
 const Repair = ({ ticketId, repair }: IRepairProps) => {
-  const [file, setFile] = useState<ITicketFile | undefined>();
+  const [files, setFiles] = useState<ITicketFile[]>([]);
 
   useEffect(() => {
     const fetchData = async () => {
       if (repair && ticketId) {
-        const images = await fetchTicketImages({ ticketId: ticketId, step: 'REPAIR' })
-        setFile(images[0]);
-      };
-    }
+        const images = await fetchTicketImages({
+          ticketId: ticketId,
+          step: "REPAIR",
+        });
+        setFiles(images);
+      }
+    };
 
     fetchData();
   }, [repair]);
@@ -29,14 +36,16 @@ const Repair = ({ ticketId, repair }: IRepairProps) => {
             <div className="form-group form-group-lg w-full">
               <label htmlFor="data">Data</label>
               <div className="input-group">
-                <span className="input-group-addon"><span className="rioglyph rioglyph-calendar"></span></span>
+                <span className="input-group-addon">
+                  <span className="rioglyph rioglyph-calendar"></span>
+                </span>
                 <input
                   id="data"
                   className="form-control"
                   type="text"
                   placeholder="--/--/----"
                   disabled
-                  value={repair?.repairDate?.toLocaleDateString('pt-BR')}
+                  value={repair?.repairDate?.toLocaleDateString("pt-BR")}
                 />
               </div>
             </div>
@@ -51,21 +60,28 @@ const Repair = ({ ticketId, repair }: IRepairProps) => {
                 type="text"
                 placeholder="--/--/----"
                 disabled
-                value={repair?.checkIn?.toLocaleDateString('pt-BR')}
+                value={repair?.checkIn?.toLocaleDateString("pt-BR")}
               />
             </div>
 
             <div className="form-group form-group-lg w-1/4">
-              <label htmlFor="hora-checkin" className="opacity-0">Hora</label>
+              <label htmlFor="hora-checkin" className="opacity-0">
+                Hora
+              </label>
               <div className="input-group">
-                <span className="input-group-addon"><span className="rioglyph rioglyph-time"></span></span>
+                <span className="input-group-addon">
+                  <span className="rioglyph rioglyph-time"></span>
+                </span>
                 <input
                   id="hora-checkin"
                   className="form-control"
                   type="text"
                   placeholder="--:--"
                   disabled
-                  value={repair?.checkIn?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  value={repair?.checkIn?.toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
                 />
               </div>
             </div>
@@ -78,21 +94,28 @@ const Repair = ({ ticketId, repair }: IRepairProps) => {
                 type="text"
                 placeholder="--/--/----"
                 disabled
-                value={repair?.checkOut?.toLocaleDateString('pt-BR')}
+                value={repair?.checkOut?.toLocaleDateString("pt-BR")}
               />
             </div>
 
             <div className="form-group form-group-lg w-1/4">
-              <label htmlFor="hora-checkout" className="opacity-0">Hora</label>
+              <label htmlFor="hora-checkout" className="opacity-0">
+                Hora
+              </label>
               <div className="input-group">
-                <span className="input-group-addon"><span className="rioglyph rioglyph-time"></span></span>
+                <span className="input-group-addon">
+                  <span className="rioglyph rioglyph-time"></span>
+                </span>
                 <input
                   id="hora-checkout"
                   className="form-control"
                   type="text"
                   placeholder="--:--"
                   disabled
-                  value={repair?.checkOut?.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  value={repair?.checkOut?.toLocaleTimeString([], {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}
                 />
               </div>
             </div>
@@ -107,7 +130,7 @@ const Repair = ({ ticketId, repair }: IRepairProps) => {
                   className="form-control"
                   type="text"
                   value={repair?.awaitingParts}
-                  onChange={(e) => repair!.awaitingParts = e.target.value}
+                  onChange={(e) => (repair!.awaitingParts = e.target.value)}
                   disabled
                 />
               </div>
@@ -129,7 +152,7 @@ const Repair = ({ ticketId, repair }: IRepairProps) => {
                   type="text"
                   placeholder="--:--"
                   value={repair?.estimatedTime}
-                  onChange={(e) => repair!.estimatedTime = e.target.value}
+                  onChange={(e) => (repair!.estimatedTime = e.target.value)}
                   disabled
                 />
               </div>
@@ -144,7 +167,9 @@ const Repair = ({ ticketId, repair }: IRepairProps) => {
                 className="form-control"
                 type="text"
                 value={repair?.estimatedTroubleshooting}
-                onChange={(e) => repair!.estimatedTroubleshooting = e.target.value}
+                onChange={(e) =>
+                  (repair!.estimatedTroubleshooting = e.target.value)
+                }
                 disabled
               />
             </div>
@@ -158,7 +183,7 @@ const Repair = ({ ticketId, repair }: IRepairProps) => {
                 id="relato"
                 placeholder="Descritivo"
                 value={repair?.report}
-                onChange={(e) => repair!.report = e.target.value}
+                onChange={(e) => (repair!.report = e.target.value)}
                 disabled
               ></textarea>
             </div>
@@ -166,7 +191,17 @@ const Repair = ({ ticketId, repair }: IRepairProps) => {
           <div className="flex justify-between w-full gap-6">
             <div className="form-group form-group-lg w-full">
               <label htmlFor="relato">Inspeção visual</label>
-              <FilePreview file={file} ticketId={ticketId} />
+              <div className="display-grid grid-cols-1 grid-cols-3-sm gap-25">
+                {files.length > 0 ? (
+                  files.map((file, index) => (
+                    <FilePreview key={index} file={file} ticketId={ticketId} />
+                  ))
+                ) : (
+                  <div className="text-color-dark text-italic">
+                    Nenhum arquivo
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -175,30 +210,45 @@ const Repair = ({ ticketId, repair }: IRepairProps) => {
   );
 };
 
-const FilePreview = ({ file, ticketId }: { file: ITicketFile | undefined, ticketId: string | undefined }) => (
+const FilePreview = ({
+  file,
+  ticketId,
+}: {
+  file: ITicketFile | undefined;
+  ticketId: string | undefined;
+}) => (
   <div
-    className='panel panel-default margin-top-20 cursor-pointer'
+    className="panel panel-default margin-top-20 cursor-pointer"
     onClick={async () => {
       if (ticketId && file) {
-        const response = await downloadTicketImage({ ticketId: ticketId, step: 'REPAIR', filename: file.name });
+        const response = await downloadTicketImage({
+          ticketId: ticketId,
+          step: "REPAIR",
+          filename: file.name,
+        });
         const url = window.URL.createObjectURL(new Blob([response.data]));
-        const link = document.createElement('a');
+        const link = document.createElement("a");
         link.href = url;
-        link.setAttribute('download', file.name);
+        link.setAttribute("download", file.name);
         document.body.appendChild(link);
         link.click();
         link.parentNode?.removeChild(link);
       }
     }}
   >
-    <div className='panel-body'>
+    <div className="panel-body">
       {file && (
         <div className="flex">
           {file.link && (
             <div className="thumbnail margin-right-10">
               <img
                 src={file.link}
-                alt={file.name} style={{ width: '100px', objectFit: 'cover' }}
+                alt={file.name}
+                style={{
+                  width: "200px",
+                  height: "120px",
+                  objectFit: "cover",
+                }}
               />
             </div>
           )}
@@ -215,7 +265,9 @@ const FilePreview = ({ file, ticketId }: { file: ITicketFile | undefined, ticket
           </div>
         </div>
       )}
-      {!file && <div className='text-color-dark text-italic'>Nenhum arquivo</div>}
+      {!file && (
+        <div className="text-color-dark text-italic">Nenhum arquivo</div>
+      )}
     </div>
   </div>
 );

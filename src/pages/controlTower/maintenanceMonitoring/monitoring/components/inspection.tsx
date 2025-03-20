@@ -23,7 +23,7 @@ const Inspection = ({
   scheduling,
   request,
 }: IInspectionProps) => {
-  const [file, setFile] = useState<ITicketFile | undefined>();
+  const [files, setFiles] = useState<ITicketFile[]>([]);
   const [, setState] = useState<number>(0);
 
   useEffect(() => {
@@ -33,7 +33,7 @@ const Inspection = ({
           ticketId: ticketId,
           step: "INSPECTION",
         });
-        setFile(images[0]);
+        setFiles(images);
       }
     };
 
@@ -174,7 +174,15 @@ const Inspection = ({
       <div>
         <label>Inspeção Visual</label>
         <div>
-          <FilePreview file={file} ticketId={ticketId} />
+          <div className="display-grid grid-cols-1 grid-cols-3-sm gap-25">
+            {files.length > 0 ? (
+              files.map((file, index) => (
+                <FilePreview key={index} file={file} ticketId={ticketId} />
+              ))
+            ) : (
+              <div className="text-color-dark text-italic">Nenhum arquivo</div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -221,7 +229,12 @@ const FilePreview = ({
             <div className="thumbnail margin-right-10">
               <img
                 src={file.link}
-                alt={file.name} style={{ width: '100px', objectFit: 'cover' }}
+                alt={file.name}
+                style={{
+                  width: "200px",
+                  height: "120px",
+                  objectFit: "cover",
+                }}
               />
             </div>
           )}
