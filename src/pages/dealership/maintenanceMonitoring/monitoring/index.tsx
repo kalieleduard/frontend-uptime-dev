@@ -320,7 +320,7 @@ const MaintenanceMonitoring = () => {
           return false;
         }
 
-        if (!ticket.release.serviceOrder) {
+        if (!ticket.release.serviceOrder?.trim()) {
           console.warn("Erro: `serviceOrder` está vazio.");
           setErrorDialog({
             show: true,

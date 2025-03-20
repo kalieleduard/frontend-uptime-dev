@@ -281,7 +281,7 @@ const Release = ({
           type="button"
           className="btn btn-primary btn-lg padding-left-25 padding-right-25 margin-top-10"
           onClick={() => {
-            if (!release?.serviceOrder) {
+            if (!release?.serviceOrder?.trim()) {
               alert(
                 "O campo 'Fechamento OS' é obrigatório para concluir a liberação."
               );
