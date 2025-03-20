@@ -16,6 +16,8 @@ import ErrorDialog from "../../../../../components/ErrorDialog";
 import ConfirmDialog from "../../../../../components/ConfirmDialog";
 import Tooltip from "@rio-cloud/rio-uikit/Tooltip";
 import OverlayTrigger from "@rio-cloud/rio-uikit/OverlayTrigger";
+import moment from "moment";
+import { formatFileSize } from "../../../../../utils/imageSizeUtils";
 
 const accept = {
   "image/jpeg": [".jpg", ".jpeg"],
@@ -220,7 +222,17 @@ const Inspection = ({
                 displayMode="dropzone"
                 className="margin-bottom-20"
                 onPick={async (acceptedFiles: FileList | null) => {
+                  const maxSize = 5 * 1024 * 1024;
                   const filePicked = acceptedFiles?.[0];
+
+                  if (!filePicked) return;
+
+                  if (filePicked.size > maxSize) {
+                    return setUploadErrorMessage(
+                      "O arquivo selecionado excede o limite de 5MB. Escolha um arquivo menor."
+                    );
+                  }
+
                   if (acceptedFiles?.[0] && ticketId) {
                     const uploaded = await uploadTicketImage({
                       ticketId: ticketId,
@@ -364,8 +376,13 @@ const FilePreview = ({
                     <b>{`${file?.name}`}</b>
                   </div>
                   <div>tipo: {`${file?.contentType}`}</div>
-                  <div>tamanho: {`${file?.contentSize}`}</div>
-                  <div>data da última modificação: {`${file?.updatedAt}`}</div>
+                  <div>tamanho: {formatFileSize(file?.contentSize)}</div>
+                  <div>
+                    data da última modificação:{" "}
+                    {file?.updatedAt
+                      ? moment(file.updatedAt).format("DD/MM/YYYY")
+                      : "Data não disponível"}
+                  </div>{" "}
                   <div>caminho: {`${file?.name}`}</div>
                 </div>
                 {!disabled && (

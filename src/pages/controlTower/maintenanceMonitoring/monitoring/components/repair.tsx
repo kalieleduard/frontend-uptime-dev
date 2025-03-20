@@ -5,6 +5,8 @@ import {
   fetchTicketImages,
   ITicketFile,
 } from "../../../../../api/ticket";
+import moment from "moment";
+import { formatFileSize } from "../../../../../utils/imageSizeUtils";
 
 interface IRepairProps {
   ticketId: string | undefined;
@@ -258,8 +260,13 @@ const FilePreview = ({
                 <b>{`${file?.name}`}</b>
               </div>
               <div>tipo: {`${file?.contentType}`}</div>
-              <div>tamanho: {`${file?.contentSize}`}</div>
-              <div>data da última modificação: {`${file?.updatedAt}`}</div>
+              <div>tamanho: {formatFileSize(file?.contentSize)}</div>
+              <div>
+                data da última modificação:{" "}
+                {file?.updatedAt
+                  ? moment(file.updatedAt).format("DD/MM/YYYY")
+                  : "Data não disponível"}
+              </div>{" "}
               <div>caminho: {`${file?.name}`}</div>
             </div>
           </div>

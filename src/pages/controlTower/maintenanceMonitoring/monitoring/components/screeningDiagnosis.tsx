@@ -10,6 +10,7 @@ import { DatePicker, Select } from "@rio-cloud/rio-uikit";
 import moment, { Moment } from "moment";
 import { ScreeningChecklistDialog } from "../dialogs/screeningChecklistDialog";
 import { Asset } from "../../../../../models/asset";
+import { formatFileSize } from "../../../../../utils/imageSizeUtils";
 // import 'moment/dist/locale/pt-BR';
 
 interface IScreeningDiagnosisProps {
@@ -568,8 +569,13 @@ const FilePreview = ({
                 <b>{`${file?.name}`}</b>
               </div>
               <div>tipo: {`${file?.contentType}`}</div>
-              <div>tamanho: {`${file?.contentSize}`}</div>
-              <div>data da última modificação: {`${file?.updatedAt}`}</div>
+              <div>tamanho: {formatFileSize(file?.contentSize)}</div>
+              <div>
+                data da última modificação:{" "}
+                {file?.updatedAt
+                  ? moment(file.updatedAt).format("DD/MM/YYYY")
+                  : "Data não disponível"}
+              </div>{" "}
               <div>caminho: {`${file?.name}`}</div>
             </div>
           </div>
