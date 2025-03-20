@@ -1,4 +1,5 @@
 import { Asset, AssetSummary, UptimeAsset } from "../models/asset";
+import { getGroupIdByName } from "../services/groupService";
 import { AssetPlanDto } from "./assetPlanDto";
 import { ScheduleCheckupDto } from "./scheduleCheckupDto";
 
@@ -33,7 +34,7 @@ export const AssetDto = (data: any): Asset => {
     checkupActions: data.autoWorkshopActivitiesAmount ?? 0,
     score: data.vehicleScore ?? "-",
     groupName: data.vehicle.vehicleGroup,
-    group: data.vehicle.vehicleGroupId,
+    group: data.vehicle.vehicleGroupId ?? getGroupIdByName(data.vehicle.vehicleGroup),
     groups: data.groups,
     warrantyStatus: data.warrantyStatus,
     status: data.status,

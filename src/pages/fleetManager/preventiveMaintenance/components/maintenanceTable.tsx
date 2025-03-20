@@ -578,7 +578,7 @@ const MaintenanceTable = ({ assets, uptimeAssets }: IMaintenanceTableProps) => {
                               {getUptimeAsset(
                                 asset,
                                 uptimeAssets
-                              )?.hourmeter?.toLocaleString("pt-BR") + " km"}
+                              )?.hourmeter?.toLocaleString("pt-BR") + " h"}
                               <span className="margin-left-10">
                                 <EditOrdometerHourmeterDialog
                                   type="hourmeter"
@@ -832,7 +832,7 @@ const MaintenanceTable = ({ assets, uptimeAssets }: IMaintenanceTableProps) => {
                                 className="display-flex flex-column"
                                 key={assetIndex}
                               >
-                                <NextScheduling asset={asset} />
+                                <NextScheduling asset={asset} hasMetrics={assetHasMetrics(asset, uptimeAssets)} />
                               </div>
                             </div>
                           );

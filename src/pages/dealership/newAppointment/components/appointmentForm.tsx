@@ -191,14 +191,15 @@ const AppointmentForm = ({
 
     if (!asset.odometer || !asset.hourmeter) {
       const uptimeAssets = await fetchUptimeAssets([asset.chassis]);
-      if (!asset.odometer && uptimeAssets[0].odometer) {
-        asset.odometer = uptimeAssets[0].odometer;
-        asset.lastOdometerUpdate = uptimeAssets[0].lastOdometerUpdate;
+      const uptimeAsset = uptimeAssets[0];
+      if (!asset.odometer && uptimeAsset?.odometer) {
+        asset.odometer = uptimeAsset?.odometer;
+        asset.lastOdometerUpdate = uptimeAsset?.lastOdometerUpdate;
       }
 
-      if (!asset.hourmeter && uptimeAssets[0].hourmeter) {
-        asset.hourmeter = uptimeAssets[0].hourmeter;
-        asset.lastHourmeterUpdate = uptimeAssets[0].lastHourmeterUpdate;
+      if (!asset.hourmeter && uptimeAsset?.hourmeter) {
+        asset.hourmeter = uptimeAsset?.hourmeter;
+        asset.lastHourmeterUpdate = uptimeAsset?.lastHourmeterUpdate;
       }
     }
 
@@ -272,7 +273,7 @@ const AppointmentForm = ({
       const checkup = await getCheckupByMetric(
         metricType === 'odometer' ? metricValue : asset?.odometer ?? 0,
         metricType === 'hourmeter' ? metricValue : asset?.hourmeter ?? 0,
-        asset?.model ?? "",
+        asset?.chassis ?? "",
         asset?.group ?? ""
       );
       setForm({
@@ -312,7 +313,7 @@ const AppointmentForm = ({
                   Informações do veículo
                 </h6>
 
-                {!assetId && 
+                {!assetId &&
                   <div className="flex justify-between w-full gap-6 mt-5">
                     <div className="form-group form-group-lg w-full">
                       <label htmlFor="placa">
@@ -410,7 +411,7 @@ const AppointmentForm = ({
                         const checkup = await getCheckupByMetric(
                           form?.assetsAndDrivers?.asset?.odometer ?? 0,
                           form?.assetsAndDrivers?.asset?.hourmeter ?? 0,
-                          form?.assetsAndDrivers?.asset?.model ?? "",
+                          form?.assetsAndDrivers?.asset?.chassis ?? "",
                           e?.id ?? ""
                         );
                         setLoading(false);
@@ -624,6 +625,18 @@ const AppointmentForm = ({
                               {service.name}
                             </div>
                           ))}
+                          {form?.assetsAndDrivers?.checkup?.parts?.length ?
+                            <>
+                              <div className="text-bold padding-top-10">
+                                Lista de peças a serem trocadas
+                              </div>
+                              {(form?.assetsAndDrivers?.checkup?.parts ?? []).map((part) => (
+                                <div className="padding-left-10 padding-top-10">
+                                  {part.qtd}x Cód.: {part.code} - {part.description}
+                                </div>
+                              ))}
+                            </>
+                            : null}
                         </div>
                       )}
 
@@ -815,9 +828,9 @@ const AppointmentForm = ({
                               <div
                                 key={hour}
                                 className={`hour-row flex gap-6 ${form?.dateAndConsultant?.scheduleDate?.getTime() ===
-                                    new Date(choosedDate).setHours(hour, 0, 0, 0)
-                                    ? "active"
-                                    : ""
+                                  new Date(choosedDate).setHours(hour, 0, 0, 0)
+                                  ? "active"
+                                  : ""
                                   }`}
                                 onClick={() =>
                                   selectDate(

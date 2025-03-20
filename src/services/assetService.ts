@@ -66,11 +66,15 @@ export const getUptimeAsset = (asset: Asset, uptimeAssest: UptimeAsset[]): Uptim
   return found;
 }
 
-export const assetHasMetrics = (asset: Asset, uptimeAssest: UptimeAsset[]): boolean => {
+export const assetHasMetrics = (asset: Asset, uptimeAssests: UptimeAsset[]): boolean => {
   if (asset.odometer && asset.hourmeter) return true;
 
-  const foundAsset = getUptimeAsset(asset, uptimeAssest);
-  if(foundAsset?.odometer && foundAsset?.hourmeter) return true;
+  const foundAsset = getUptimeAsset(asset, uptimeAssests);
+  if(
+    (foundAsset?.odometer && foundAsset?.hourmeter) ||
+    (foundAsset?.odometer && asset.hourmeter) ||
+    (asset.odometer && foundAsset?.hourmeter)
+  ) return true;
   
   return false;
 }
