@@ -309,7 +309,7 @@ const AppointmentSummary = ({
           </p>
         </div>
         <div className="flex justify-between navigation-buttons step-4">
-          <button className="back-btn" onClick={() => setStep(3)}>
+          <button className="back-btn" onClick={() => setStep(appointmentForm?.assetsAndDrivers?.schedulingTypes?.includes('assistance') ? 2 : 3)}>
             Voltar
           </button>
           <button
