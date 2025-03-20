@@ -273,7 +273,7 @@ const AppointmentForm = ({
       const checkup = await getCheckupByMetric(
         metricType === 'odometer' ? metricValue : asset?.odometer ?? 0,
         metricType === 'hourmeter' ? metricValue : asset?.hourmeter ?? 0,
-        asset?.model ?? "",
+        asset?.chassis ?? "",
         asset?.group ?? ""
       );
       setForm({
@@ -411,7 +411,7 @@ const AppointmentForm = ({
                         const checkup = await getCheckupByMetric(
                           form?.assetsAndDrivers?.asset?.odometer ?? 0,
                           form?.assetsAndDrivers?.asset?.hourmeter ?? 0,
-                          form?.assetsAndDrivers?.asset?.model ?? "",
+                          form?.assetsAndDrivers?.asset?.chassis ?? "",
                           e?.id ?? ""
                         );
                         setLoading(false);
