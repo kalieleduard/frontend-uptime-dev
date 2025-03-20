@@ -11,35 +11,37 @@ interface IToScheduleProps {
 const NextScheduling = ({ asset, hasMetrics }: IToScheduleProps) => {
     const navigate = useNavigate();
 
+    const availableToSchedule = !asset.nextCheckup?.date && asset?.nextCheckup?.checkup?.name && !asset.nextCheckup.maintenanceStatus;
+    const scheduled = asset.nextCheckup?.date && !asset.nextCheckup.maintenanceStatus;
+    const inMaintenance = asset.nextCheckup?.maintenanceStatus && asset.nextCheckup?.maintenanceStatus !== 'FINISHED';
+
     return (
         <>
-            <div className="flex items-center justify-between padding-bottom-10">
-                <span className="truncate">
-                    {asset?.nextCheckup?.checkup?.name || ''}
-                </span>
-                {asset?.nextCheckup ? <CheckupInfo scheduling={asset?.nextCheckup} /> : null}
-            </div>
+            {scheduled || inMaintenance || (hasMetrics && availableToSchedule) ?
+                <div className="flex items-center justify-between padding-bottom-10">
+                    <span className="truncate">
+                        {asset?.nextCheckup?.checkup?.name || ''}
+                    </span>
+                    {asset?.nextCheckup ? <CheckupInfo scheduling={asset?.nextCheckup} /> : null}
+                </div> : null
+            }
             
-            {hasMetrics ? 
+            {hasMetrics && availableToSchedule ?
                 <span
                     className="text-color-success cursor-pointer"
                     onClick={() => navigate(`/control-tower/new-appointment?asset=${asset.id}`)}
                 >
-                    {!asset.nextCheckup?.date && asset?.nextCheckup?.checkup?.name && !asset.nextCheckup.maintenanceStatus
-                        ? "Disponível para agendar"
-                        : ``}
+                    Disponível para agendar
                 </span> : null
             }
             
-            <span>
-                {asset.nextCheckup?.date && !asset.nextCheckup.maintenanceStatus
-                    ? `Agendada para ${asset.nextCheckup?.date?.toLocaleDateString("pt-BR")}`
-                    : ``}
-            </span>
+            {scheduled ?
+                <span>
+                    Agendada para {asset.nextCheckup?.date?.toLocaleDateString("pt-BR")}
+                </span> : null
+            }
             
-            <span>
-                {asset.nextCheckup?.maintenanceStatus && asset.nextCheckup?.maintenanceStatus !== 'FINISHED' ? `Em manutenção` : ``}
-            </span>
+            {inMaintenance ? <span>Em manutenção</span> : null}
         </>
     )
 }
