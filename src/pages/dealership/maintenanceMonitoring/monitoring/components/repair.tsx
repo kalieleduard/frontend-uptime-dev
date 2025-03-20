@@ -14,6 +14,7 @@ import ErrorDialog from "../../../../../components/ErrorDialog";
 import ConfirmDialog from "../../../../../components/ConfirmDialog";
 import Tooltip from "@rio-cloud/rio-uikit/Tooltip";
 import OverlayTrigger from "@rio-cloud/rio-uikit/OverlayTrigger";
+import moment from "moment";
 
 const accept = {
   "image/jpeg": [".jpg", ".jpeg"],
@@ -388,7 +389,12 @@ const FilePreview = ({
                   </div>
                   <div>tipo: {`${file?.contentType}`}</div>
                   <div>tamanho: {`${file?.contentSize}`}</div>
-                  <div>data da última modificação: {`${file?.updatedAt}`}</div>
+                  <div>
+                    data da última modificação:{" "}
+                    {file?.updatedAt
+                      ? moment(file.updatedAt).format("DD/MM/YYYY")
+                      : "Data não disponível"}
+                  </div>{" "}
                   <div>caminho: {`${file?.name}`}</div>
                 </div>
                 {!disabled && (

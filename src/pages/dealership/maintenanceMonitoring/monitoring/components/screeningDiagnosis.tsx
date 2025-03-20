@@ -13,11 +13,11 @@ import { DatePicker, Select } from "@rio-cloud/rio-uikit";
 import type { Moment } from "moment";
 import ErrorDialog from "../../../../../components/ErrorDialog";
 import ConfirmDialog from "../../../../../components/ConfirmDialog";
-// import 'moment/dist/locale/pt-BR';
 import Tooltip from "@rio-cloud/rio-uikit/Tooltip";
 import OverlayTrigger from "@rio-cloud/rio-uikit/OverlayTrigger";
 import { ScreeningChecklistDialog } from "../dialogs/screeningChecklistDialog";
 import { Asset } from "../../../../../models/asset";
+import moment from "moment";
 
 const accept = {
   "image/jpeg": [".jpg", ".jpeg"],
@@ -728,7 +728,12 @@ const FilePreview = ({
                   </div>
                   <div>tipo: {`${file?.contentType}`}</div>
                   <div>tamanho: {`${file?.contentSize}`}</div>
-                  <div>data da última modificação: {`${file?.updatedAt}`}</div>
+                  <div>
+                    data da última modificação:{" "}
+                    {file?.updatedAt
+                      ? moment(file.updatedAt).format("DD/MM/YYYY")
+                      : "Data não disponível"}
+                  </div>{" "}
                   <div>caminho: {`${file?.name}`}</div>
                 </div>
                 {!disabled && (
