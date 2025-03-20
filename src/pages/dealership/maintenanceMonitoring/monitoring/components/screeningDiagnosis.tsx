@@ -59,7 +59,7 @@ const ScreeningDiagnosis = ({
       }
     };
     fetchData();
-  }, [ticketId]);
+  }, [ticketId, files]);
 
   return (
     <div>

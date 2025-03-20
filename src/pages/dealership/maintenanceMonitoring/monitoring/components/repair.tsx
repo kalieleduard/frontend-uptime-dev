@@ -46,7 +46,7 @@ const Repair = ({ ticketId, repair, setRepair }: IRepairProps) => {
       }
     };
     fetchData();
-  }, [ticketId]);
+  }, [ticketId, files]);
 
   return (
     <div>
