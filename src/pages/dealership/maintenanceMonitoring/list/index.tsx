@@ -106,7 +106,7 @@ export const MonitoringList = () => {
       : sortedList;
 
   return (
-    <div className="mySchedule">
+    <div className="maintenance-monitoring-list">
       <Page>
         {loading ? (
           <Loading label="Carregando..." />

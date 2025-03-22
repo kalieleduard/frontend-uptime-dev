@@ -71,7 +71,7 @@ const Week = ({
     ) : (
       <div
         className="width-100pct height-100pct cursor-pointer"
-        onClick={() => navigate(`/dealership/new-appointment?date=${new Date(date.setHours(hour - 3, 0, 0, 0)).toISOString()}`)}
+        onClick={() => navigate(`/dealership/appointments/appointment?date=${new Date(date.setHours(hour - 3, 0, 0, 0)).toISOString()}`)}
       />
     );
   };

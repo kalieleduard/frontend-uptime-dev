@@ -26,7 +26,7 @@ const LeftSidebar = (props: SidebarProps) => {
   const hideAssetTreeFromRoutes = [
     '/dealership/maintenance-control',
     '/dealership/maintenance-monitoring',
-    '/dealership/my-appointments',
+    '/dealership/appointments',
   ];
   const location = useLocation();
   const currentRoute = location.pathname;

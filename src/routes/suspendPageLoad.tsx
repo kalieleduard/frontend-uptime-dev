@@ -1,4 +1,4 @@
-import SuspendedWithSpinner from '../components/SuspendedWithSpinner';
+import SuspendedWithSpinner from '../components/errorTreatment/SuspendedWithSpinner';
 import { type ComponentType, lazy, type PropsWithoutRef } from 'react';
 
 type DynamicImportFactory<T> = () => Promise<{ default: ComponentType<T> }>;

@@ -16,7 +16,7 @@ const Inspection = ({
 }: IInspectionProps) => {
   const navigate = useNavigate();
 
-  const handleScheduleImmediately = () => navigate(`/${userRole}/new-appointment?asset=${assetId}`);
+  const handleScheduleImmediately = () => navigate(`/${userRole}/appointments/appointment?asset=${assetId}`);
 
   return (
     <div className="border rounded">

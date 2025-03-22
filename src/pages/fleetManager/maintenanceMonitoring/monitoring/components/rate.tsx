@@ -332,7 +332,7 @@ const ModalContent = () => {
           <button
             type="button"
             className="btn btn-primary margin-top-15 padding-left-20 padding-right-20"
-            onClick={() => navigate(`/fleet-manager/my-appointments`)}
+            onClick={() => navigate(`/fleet-manager/appointments`)}
           >
             Fechar
           </button>

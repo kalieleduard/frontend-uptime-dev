@@ -27,13 +27,9 @@ const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
   }, []);
 
   const navItems = [
-    { key: "control-tower/maintenance-control", value: "Monitoramento" },
-    // { key: "dealership/maintenance-control", value: "Controle de manutenções" },
-    {
-      key: "control-tower/maintenance-monitoring",
-      value: "Acompanhamento da manutenção",
-    },
-    { key: "control-tower/my-appointments", value: "Agendamentos" },
+    { key: "control-tower/monitoring", value: "Monitoramento" },
+    { key: "control-tower/maintenance-monitoring", value: "Acompanhamento da manutenção" },
+    { key: "control-tower/appointments", value: "Agendamentos" },
   ];
 
   return loading ? (

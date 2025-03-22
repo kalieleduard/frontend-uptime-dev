@@ -8,8 +8,8 @@ import {
   removeTicketImage,
   uploadTicketImage,
 } from "../../../../../api/ticket";
-import ErrorDialog from "../../../../../components/ErrorDialog";
-import ConfirmDialog from "../../../../../components/ConfirmDialog";
+import ErrorDialog from "../../../../../components/dialogs/ErrorDialog";
+import ConfirmDialog from "../../../../../components/dialogs/ConfirmDialog";
 import Tooltip from "@rio-cloud/rio-uikit/Tooltip";
 import OverlayTrigger from "@rio-cloud/rio-uikit/OverlayTrigger";
 import moment from "moment";

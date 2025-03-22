@@ -74,7 +74,7 @@ export const MonitoringListContent = (props: any) => {
   }, [props.assetIds]);
 
   return (
-    <div className="mySchedule">
+    <div className="maintenance-monitoring-list">
       <div>
         {loading ? (
           <Loading label="Carregando acompanhamentos..." />

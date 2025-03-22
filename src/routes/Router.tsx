@@ -6,7 +6,7 @@ import {
   import { Navigate } from "react-router";
   
   import AppLayout from "../layout/AppLayout";
-  import RouteErrorFallback from "../components/RouteErrorFallback";
+  import RouteErrorFallback from "../components/errorTreatment/RouteErrorFallback";
   import { suspendPageLoad } from "./suspendPageLoad";
   import { routes } from "./routes";
   

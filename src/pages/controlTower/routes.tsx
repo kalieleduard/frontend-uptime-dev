@@ -1,16 +1,14 @@
 import { Navigate, Route, Routes } from "react-router-dom";
-import MaintenanceControl from "./maintenanceControl";
-import { MyAppointmens } from "./myAppointments";
-import { NewAppointments } from "./newAppointment";
+import Monitoring from "./monitoring";
 import ControlTowerMaintenanceMonitoringRoutes from "./maintenanceMonitoring/routes";
+import ControlTowerAppointmentsRoutes from "./appointments/routes";
 
 const ControlTowerRoutes = () => (
   <Routes>
-    <Route path="/" element={<Navigate to="/control-tower/maintenance-control" />} />
-    <Route path="/maintenance-control" element={<MaintenanceControl />} />
+    <Route path="/" element={<Navigate to="/control-tower/monitoring" />} />
+    <Route path="/monitoring" element={<Monitoring />} />
     <Route path="/maintenance-monitoring/*" index element={<ControlTowerMaintenanceMonitoringRoutes />} />
-    <Route path="/my-appointments" element={<MyAppointmens />} />
-    <Route path="/new-appointment" element={<NewAppointments />} />
+    <Route path="/appointments/*" index element={<ControlTowerAppointmentsRoutes />} />
   </Routes>
 );
 

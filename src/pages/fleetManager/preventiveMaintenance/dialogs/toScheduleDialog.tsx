@@ -44,7 +44,7 @@ const ToScheduleDialog = ({ asset, isOpen, onClose }: IScheduleModalProps) => {
               Quero simplesmente agendar
             </p>
             <button className="btn btn-primary text-size-16 btn-scheduling">
-              <NavLink to={`/fleet-manager/new-appointment?asset=${asset?.id}`}>Continuar</NavLink>
+              <NavLink to={`/fleet-manager/appointments/appointment?asset=${asset?.id}`}>Continuar</NavLink>
             </button>
           </div>
         </div>

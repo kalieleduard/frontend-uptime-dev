@@ -95,7 +95,7 @@ export const MonitoringListContent = (props: any) => {
   }, [scheduleList, selectedOption]);
 
   return (
-    <div className="mySchedule">
+    <div className="maintenance-monitoring-list">
       {loading ? (
         <Loading label="Carregando acompanhamentos..." />
       ) : appointment ? (

@@ -33,7 +33,7 @@ const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
       key: "dealership/maintenance-monitoring",
       value: "Acompanhamento da manutenção",
     },
-    { key: "dealership/my-appointments", value: "Agendamentos" },
+    { key: "dealership/appointments", value: "Agendamentos" },
   ];
 
   return loading ? (

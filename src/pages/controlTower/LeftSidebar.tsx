@@ -25,7 +25,7 @@ const LeftSidebar = (props: SidebarProps) => {
 
   const hideAssetTreeFromRoutes = [
     '/control-tower/maintenance-monitoring',
-    '/control-tower/my-appointments',
+    '/control-tower/appointments',
   ];
   const location = useLocation();
   const currentRoute = location.pathname;

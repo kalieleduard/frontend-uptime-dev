@@ -25,7 +25,7 @@ const LeftSidebar = (props: SidebarDemosProps) => {
 
   const hideAssetTreeFromRoutes = [
     '/fleet-manager/maintenance-monitoring',
-    '/fleet-manager/my-appointments',
+    '/fleet-manager/appointments',
   ];
   const location = useLocation();
   const currentRoute = location.pathname;

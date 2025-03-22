@@ -11,8 +11,8 @@ import {
 import { Scheduling } from "../../../../../models/schedule";
 import { DatePicker, Select } from "@rio-cloud/rio-uikit";
 import type { Moment } from "moment";
-import ErrorDialog from "../../../../../components/ErrorDialog";
-import ConfirmDialog from "../../../../../components/ConfirmDialog";
+import ErrorDialog from "../../../../../components/dialogs/ErrorDialog";
+import ConfirmDialog from "../../../../../components/dialogs/ConfirmDialog";
 import Tooltip from "@rio-cloud/rio-uikit/Tooltip";
 import OverlayTrigger from "@rio-cloud/rio-uikit/OverlayTrigger";
 import { ScreeningChecklistDialog } from "../dialogs/screeningChecklistDialog";

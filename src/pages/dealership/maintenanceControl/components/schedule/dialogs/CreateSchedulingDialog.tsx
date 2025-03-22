@@ -25,7 +25,7 @@ const CreateSchedulingDialog = ({show, onClose, date}: ICreateSchedulingDialogPr
                     <span>Revisão Preventiva</span>
                     <div 
                         className='display-flex align-items-center cursor-pointer'
-                        onClick={() => navigate(`/dealership/new-appointment${date ? `?date=${date.toISOString()}` : ''}`)}
+                        onClick={() => navigate(`/dealership/appointments/appointment${date ? `?date=${date.toISOString()}` : ''}`)}
                     >
                         <img src="/assets/images/right-arrow.svg" alt="Seta" />
                     </div>

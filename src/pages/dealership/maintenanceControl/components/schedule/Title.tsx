@@ -82,7 +82,7 @@ const Title = ({
                 />
             </div>
             <div className="display-flex align-items-center padding-20">
-                <button type="button" className="btn bg-highlight-darker padding-7" onClick={() => navigate('/dealership/new-appointment')}>
+                <button type="button" className="btn bg-highlight-darker padding-7" onClick={() => navigate('/dealership/appointments/appointment')}>
                     <span className="text-capitalize padding-right-5">Criar agendamento</span>
                     <span className="rioglyph rioglyph-plus-sign" aria-hidden="true"/>
                 </button>

@@ -37,7 +37,7 @@ const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
               {
                 key: "Agendamentos",
                 route: (
-                  <NavLink to="/fleet-manager/my-appointments">
+                  <NavLink to="/fleet-manager/appointments">
                     Agendamentos
                   </NavLink>
                 ),

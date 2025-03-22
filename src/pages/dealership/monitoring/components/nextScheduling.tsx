@@ -29,7 +29,7 @@ const NextScheduling = ({ asset, hasMetrics }: IToScheduleProps) => {
             {hasMetrics && availableToSchedule ?
                 <span
                     className="text-color-success cursor-pointer"
-                    onClick={() => navigate(`/dealership/new-appointment?asset=${asset.id}`)}
+                    onClick={() => navigate(`/dealership/appointments/appointment?asset=${asset.id}`)}
                 >
                     Disponível para agendar
                 </span> : null

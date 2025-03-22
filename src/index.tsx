@@ -7,10 +7,10 @@ import { config } from "./config";
 import { main } from "./configuration";
 import { store } from "./configuration/setup/store";
 import { handleLoginRedirect } from "./configuration/login/redirect";
-import { ErrorBoundary } from "./components/ErrorBoundary";
+import { ErrorBoundary } from "./components/errorTreatment/ErrorBoundary";
 import { useDisplayMessages, useLocale } from "./configuration/lang/langSlice";
 import { DEFAULT_LOCALE } from "./configuration/lang/lang";
-import ErrorFallback from "./components/ErrorFallback";
+import ErrorFallback from "./components/errorTreatment/ErrorFallback";
 
 import { Main } from "./pages";
 import DealershipRoutes from "./pages/dealership/routes";
