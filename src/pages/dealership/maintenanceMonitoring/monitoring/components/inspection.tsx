@@ -56,7 +56,7 @@ const Inspection = ({
       }
     };
     fetchData();
-  }, [ticketId]);
+  }, [ticketId, files]);
 
   const [checklistDialog, setChecklistDialog] = useState(false);
 

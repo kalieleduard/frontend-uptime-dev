@@ -63,7 +63,7 @@ const Release = ({
       }
     };
     fetchData();
-  }, [ticketId]);
+  }, [ticketId, files]);
 
   return (
     <div>
