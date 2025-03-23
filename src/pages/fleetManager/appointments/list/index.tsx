@@ -15,9 +15,9 @@ import Appointment from "./appointment";
 import AppointmentCard from "../../../../components/appointmentCard";
 
 import moment from "../../../../utils/momentConfig";
-import { Loading } from "../../../../utils/loading";
 
 import "./styles.scss";
+import AppointmentCardSkeleton from "../../../../components/appointmentCard/appointmentCardSkeleton";
 
 const AppointmentListContent = (props: any) => {
   const [sortType, setSortType] = useState<string | undefined>("asc");
@@ -138,16 +138,12 @@ const AppointmentListContent = (props: any) => {
   return (
     <div className="appointment-list">
       <div>
-        {loading ? (
-          <Loading label="Carregando agendamentos..." />
-        ) : appointment ? (
+        {appointment ? 
           <Appointment
             appointment={appointment}
             goBack={() => setAppointment(null)}
-          />
-        ) : (
+          /> : 
           <div className="min-h-screen w-full flex flex-column">
-            <h1>Agendamentos</h1>
             <div className="flex gap-6 margin-top-15 search-filter">
               <div className="form-group search-group">
                 <div className="input-group">
@@ -205,15 +201,20 @@ const AppointmentListContent = (props: any) => {
               </div>
             </div>
 
-            {filteredAppointmens.length === 0 && (
+            {loading ? 
+              Array.from({ length: 10 }).map((_, index) => <AppointmentCardSkeleton id={index.toString()} />) :
+              null
+            }
+
+            {!loading && filteredAppointmens.length === 0 ? (
               <div className="flex justify-center padding-top-10">
                 <span className="text-color-gray">
                   Não existem agendamentos realizados.
                 </span>
               </div>
-            )}
+            ) : null}
 
-            {filteredAppointmens
+            {!loading ? filteredAppointmens
               .sort((a, b) =>
                 sortType === "asc"
                   ? a.scheduleTime.getTime() - b.scheduleTime.getTime()
@@ -226,9 +227,9 @@ const AppointmentListContent = (props: any) => {
                   deleteAppointment={(scheduleId: string) => setScheduleList((prev) => prev.filter((schedule) => schedule.id !== scheduleId))}
                   userType="fleet-manager"
                 />
-              ))}
+              )) : null}
           </div>
-        )}
+        }
       </div>
     </div>
   );

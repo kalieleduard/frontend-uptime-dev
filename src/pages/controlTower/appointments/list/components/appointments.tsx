@@ -2,12 +2,12 @@ import { useEffect, useState } from "react";
 import { ClearableInput, Select } from "@rio-cloud/rio-uikit";
 import DatePicker from "@rio-cloud/rio-uikit/DatePicker";
 import { Scheduling } from "../../../../../models/schedule";
-import AppointmentCard from "./appointmentCard";
 import { fetchSchedulingByChassisList } from "../../../../../api/fetchScheduleList";
 import { fetchAssets } from "../../../../../api/fetchAssets";
-import { Loading } from "../../../../../utils/loading";
 import Appointment from "./appointment";
 import moment from "../../../../../utils/momentConfig";
+import AppointmentCard from "../../../../../components/appointmentCard";
+import AppointmentCardSkeleton from "../../../../../components/appointmentCard/appointmentCardSkeleton";
 
 import "../styles.scss";
 
@@ -74,13 +74,10 @@ const Appointmens = (props: any) => {
     setDatePickerKey((prevKey) => prevKey + 1);
   };
 
-  return loading ? (
-    <Loading label="Carregando agendamentos..." />
-  ) : scheduling ? (
+  return scheduling ? (
     <Appointment appointment={scheduling} goBack={() => setScheduling(null)} />
   ) : (
     <>
-      <h1>Agendamentos</h1>
       <div className="flex gap-6 margin-top-15 search-filter">
         <div className="form-group search-group">
           <div className="input-group">
@@ -127,41 +124,41 @@ const Appointmens = (props: any) => {
         </div>
       </div>
 
-      {appointmens.length === 0 && (
+      {!loading && appointmens.length === 0 ? 
         <div className="flex justify-center padding-top-10">
           <span className="text-color-gray">
             Não existem agendamentos realizados.
           </span>
-        </div>
-      )}
+        </div> : null}
 
-      {appointmens
-        .sort((a, b) =>
-          sortType === "asc"
-            ? a.scheduleTime.getTime() - b.scheduleTime.getTime()
-            : b.scheduleTime.getTime() - a.scheduleTime.getTime()
-        )
-        .filter((appointment) =>
-          appointment.asset.chassis
-            .toLowerCase()
-            .includes(searchTerm.toLowerCase())
-        )
-        .filter((appointment) => {
-          if (!selectedDate) return true;
-          const appointmentDate = moment(appointment.scheduleTime).format("DD-MM-YYYY");
-          const selectedFormattedDate = selectedDate.format("DD-MM-YYYY");
-          return appointmentDate === selectedFormattedDate;
-        })
-        .map((appointment) => (
-          <AppointmentCard
-            key={crypto.randomUUID()}
-            appointment={appointment}
-            chooseScheduling={(schedulingChoosed) =>
-              setScheduling(schedulingChoosed)
-            }
-            fetchAppointmens={fetchAppointmens}
-          />
-        ))}
+      {!loading && appointmens.length > 0 ?
+        appointmens
+          .sort((a, b) =>
+            sortType === "asc"
+              ? a.scheduleTime.getTime() - b.scheduleTime.getTime()
+              : b.scheduleTime.getTime() - a.scheduleTime.getTime()
+          )
+          .filter((appointment) =>
+            appointment.asset.chassis
+              .toLowerCase()
+              .includes(searchTerm.toLowerCase())
+          )
+          .filter((appointment) => {
+            if (!selectedDate) return true;
+            const appointmentDate = moment(appointment.scheduleTime).format("DD-MM-YYYY");
+            const selectedFormattedDate = selectedDate.format("DD-MM-YYYY");
+            return appointmentDate === selectedFormattedDate;
+          })
+          .map((appointment) => (
+            <AppointmentCard
+                schedule={appointment} 
+                setAppointment={(appointment: Scheduling | undefined) => setScheduling(appointment || null)}  
+                deleteAppointment={(scheduleId: string) => setAppointmens((prev) => prev.filter((schedule) => schedule.id !== scheduleId))}
+                userType="control-tower"
+              />
+          )) : null}
+
+      {loading ? Array.from({ length: 10 }).map((_, index) => <AppointmentCardSkeleton id={index.toString()} />) : null}
     </>
   );
 };

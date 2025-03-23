@@ -38,13 +38,13 @@ const AppointmentCard = (props: IAppointmentCardProps) => {
                             </div>
 
                             <div className="flex items-center justify-center gap-5 schedule-tags__card truncate">
-                                <span className="rioglyph rioglyph-workshop"></span>
-                                <span>{props.schedule?.dealership?.name}</span>
+                                <span className="rioglyph rioglyph-workshop padding-x-15 margin-right-5"></span>
+                                <span className="truncate margin-right-10">{props.schedule?.dealership?.name}</span>
                             </div>
 
                             <div className="flex items-center justify-center gap-5 schedule-tags__card truncate">
-                                <span className="rioglyph rioglyph-pin"></span>
-                                <span>{props.schedule?.dealership?.address}</span>
+                                <span className="rioglyph rioglyph-pin padding-x-15 margin-right-5"></span>
+                                <span className="truncate margin-right-10">{props.schedule?.dealership?.address}</span>
                             </div>
                         </div>
                     </div>
@@ -169,7 +169,10 @@ const AppointmentCard = (props: IAppointmentCardProps) => {
                 showDialog={deleteAppointmentDialog}
                 handleClose={() => setDeleteAppointmentDialog(false)} 
                 userType={props.userType}
-                deleteAppointment={(scheduleId: string) => props.deleteAppointment(scheduleId)}
+                deleteAppointment={(scheduleId: string) => {
+                    setDeleteAppointmentDialog(false);
+                    props.deleteAppointment(scheduleId)
+                }}
             />
         </>
     );

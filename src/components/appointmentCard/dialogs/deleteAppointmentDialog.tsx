@@ -23,7 +23,6 @@ const DeleteAppointmentDialog = (props: IDeleteAppointmentDialogProps) => {
         setLoading(true);
         try {
             await fetchDeletedSchedule(props.scheduleId!);
-            props.deleteAppointment(props.scheduleId!);
             setDialogContent("success");
         } catch (err) {
             console.error("Erro ao cancelar o agendamento:", err);
@@ -60,17 +59,18 @@ const DeleteAppointmentDialog = (props: IDeleteAppointmentDialogProps) => {
                     </Dialog.Body>
                     <Dialog.Footer>
                         <div className="flex items-center justify-between">
-                            <p
+                            {!loading ? <p
                                 className="text-bold text-size-16 cursor-pointer text-color-primary"
                                 onClick={props.handleClose}
                             >
                                 Voltar
-                            </p>
+                            </p> : <p></p>}
                             <div className="flex gap-6">
                                 <button
                                     type="button"
-                                    className="btn btn-default"
-                                    onClick={() => setDialogContent("success")}
+                                    className={`btn btn-default ${loading ? 'btn-loading' : ''}`}
+                                    onClick={() => deleteAppointment()}
+                                    disabled={loading}
                                 >
                                     Cancelar agendamento
                                 </button>
@@ -79,6 +79,7 @@ const DeleteAppointmentDialog = (props: IDeleteAppointmentDialogProps) => {
                                     type="button"
                                     className="btn btn-primary"
                                     onClick={() => navigate(`/${props.userType}/appointments/appointment?scheduling-id=${props.scheduleId}`)}
+                                    disabled={loading}
                                 >
                                     Reagendar
                                 </button>
@@ -109,7 +110,10 @@ const DeleteAppointmentDialog = (props: IDeleteAppointmentDialogProps) => {
                     </Dialog.Body>
                     <Dialog.Footer>
                         <p
-                            onClick={props.handleClose}
+                            onClick={() => {
+                                props.deleteAppointment(props.scheduleId!);
+                                setDialogContent("confirm");
+                            }}
                             className="text-bold text-size-16 cursor-pointer text-color-primary"
                         >
                             Fechar

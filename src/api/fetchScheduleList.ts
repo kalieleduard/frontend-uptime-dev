@@ -83,14 +83,14 @@ export const fetchSchedulingByChassisList = async (chassisList: string[]): Promi
   }
 };
 
-export const fetchAllScheduleList = async (): Promise<MainSchedule[]> => {
+export const fetchAllScheduleList = async (): Promise<Scheduling[]> => {
   const apiService = new ApiService();
   try {
-    const response = await apiService.get<MainSchedule[]>(
+    const response = await apiService.get<any[]>(
       `/schedules/checkups/schedules-by-consultant?limit=50`
     );
     if (response.status === 200) {
-      return response.data;
+      return response.data.map(SchedulingDto);
     } else {
       console.warn("Unexpected status code:", response.status);
       return [];

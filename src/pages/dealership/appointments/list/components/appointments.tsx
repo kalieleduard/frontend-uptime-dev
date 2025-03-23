@@ -2,12 +2,13 @@ import { useEffect, useState } from "react";
 import { ClearableInput, Select } from "@rio-cloud/rio-uikit";
 import DatePicker from "@rio-cloud/rio-uikit/DatePicker";
 import { Scheduling } from "../../../../../models/schedule";
-import AppointmentCard from "./appointmentCard";
 import moment from "../../../../../utils/momentConfig";
-import "../styles.scss";
 import { fetchAllConsultantSchedule } from "../../../../../api/fetchConsultantSchedule";
-import { Loading } from "../../../../../utils/loading";
 import Appointment from "./appointment";
+
+import "../styles.scss";
+import AppointmentCard from "../../../../../components/appointmentCard";
+import AppointmentCardSkeleton from "../../../../../components/appointmentCard/appointmentCardSkeleton";
 
 const Appointments = () => {
   const [sortType, setSortType] = useState<string>("asc");
@@ -48,13 +49,10 @@ const Appointments = () => {
     setDatePickerKey((prevKey) => prevKey + 1);
   };
 
-  return loading ? (
-    <Loading label="Carregando agendamentos..." />
-  ) : scheduling ? (
+  return scheduling ? 
     <Appointment appointment={scheduling} goBack={() => setScheduling(null)} />
-  ) : (
+    : 
     <>
-      <h1>Agendamentos</h1>
       <div className="flex gap-6 margin-top-15 search-filter">
         <div className="form-group search-group">
           <div className="input-group">
@@ -109,13 +107,14 @@ const Appointments = () => {
         </div>
       </div>
 
-      {appointments.length === 0 ? (
+      {!loading && appointments.length === 0 ?
         <div className="flex justify-center padding-top-10">
           <span className="text-color-gray">
             Não existem agendamentos realizados.
           </span>
-        </div>
-      ) : (
+        </div> : null}
+      
+      {!loading && appointments.length > 0 ?
         appointments
           .sort((a, b) =>
             sortType === "asc"
@@ -134,17 +133,15 @@ const Appointments = () => {
           })
           .map((appointment) => (
             <AppointmentCard
-              key={crypto.randomUUID()}
-              appointment={appointment}
-              chooseScheduling={(schedulingChoosed) =>
-                setScheduling(schedulingChoosed)
-              }
-              fetchAppointmens={fetchAppointments}
+              schedule={appointment} 
+              setAppointment={(appointment: Scheduling | undefined) => setScheduling(appointment || null)}  
+              deleteAppointment={(scheduleId: string) => setAppointments((prev) => prev.filter((schedule) => schedule.id !== scheduleId))}
+              userType="dealership"
             />
-          ))
-      )}
-    </>
-  );
+          )) : null}
+
+        {loading ? Array.from({ length: 10 }).map((_, index) => <AppointmentCardSkeleton id={index.toString()} />) : null}
+    </>;
 };
 
 export default Appointments;
