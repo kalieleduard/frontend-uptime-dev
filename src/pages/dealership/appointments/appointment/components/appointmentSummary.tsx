@@ -143,7 +143,11 @@ const AppointmentSummary = ({
               </h5>
               <div className="p-4 bg-white border">
                 <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
-                  {appointment?.assetsAndDrivers?.checkup?.services.length === 0 && <p>-</p>}
+                  {
+                    appointment?.assetsAndDrivers?.checkup?.services.length === 0 && 
+                    (appointment?.assetsAndDrivers?.checkup?.parts ?? []).length === 0 &&
+                    <p>-</p>
+                  }
                   {appointment?.assetsAndDrivers?.checkup?.services.map(
                     (item, index) => (
                       <div key={index} className="padding-bottom-10">
@@ -168,6 +172,19 @@ const AppointmentSummary = ({
                         )
                       )}
                     </div> : null}
+
+                  {appointment?.assetsAndDrivers?.checkup?.parts?.length ?
+                    <div className="padding-bottom-10">
+                      <p className="text-bold">Peças</p>
+                      {appointment?.assetsAndDrivers?.checkup?.parts.map(
+                        (item, index) => (
+                          <p key={index} className="padding-left-20 py-2">
+                            {item.qtd}x Cód.: {item.code} - {item.description}
+                          </p>
+                        )
+                      )}
+                    </div> : null}
+
                 </ul>
               </div>
             </div>

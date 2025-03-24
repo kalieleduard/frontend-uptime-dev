@@ -519,7 +519,7 @@ const AssetsAndDriversForm = ({
               {[
                 { id: "preventive", label: "Preventiva" },
                 { id: "workshopActions", label: "Campanhas de Campo" },
-                { id: "assistance", label: "Socorro Mecânico" },
+                { id: "assistance", label: "SOS" },
               ].map((option) => {
                 if (option.id === "preventive" && !form?.checkup) return null;
                 if (
@@ -557,7 +557,11 @@ const AssetsAndDriversForm = ({
             </div>
           </div>
 
-          {form?.asset && form?.schedulingTypes?.length ? (
+          {
+            form?.asset && 
+            form?.schedulingTypes?.length && 
+            (form?.schedulingTypes?.includes('preventive') || form?.schedulingTypes?.includes('workshopActions'))
+            ? (
             <div
               style={{
                 backgroundColor: "#ECFDF3",
@@ -586,7 +590,7 @@ const AssetsAndDriversForm = ({
                         </div>
                         {(form?.checkup?.parts ?? []).map((part) => (
                           <div className="padding-left-10 padding-top-10">
-                            {part.qtd}x&#09;Cód.: {part.code} - {part.description}
+                            {part.qtd}x Cód.: {part.code} - {part.description}
                           </div>
                         ))}
                       </>
@@ -610,50 +614,14 @@ const AssetsAndDriversForm = ({
           ) : null}
         </div>
 
-        <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
-          <div className="flex justify-between">
-            <h6 className="text-bold text-size-16">Contratação de serviços</h6>
-            <div className="flex items-center padding-left-10 padding-right-10 total-value">
-              <span className="font--bold text-size-14 font-bold total-value__label">
-                Total
-              </span>
-              <span className="font-bold text-size-14 padding-left-5 padding-right-5 margin-left-10 total-value__value">
-                {(form?.aditionalServices ?? [])
-                  .reduce((acc, service) => acc + service.price, 0)
-                  .toLocaleString("pt-BR", {
-                    style: "currency",
-                    currency: "BRL",
-                  })}
-              </span>
-            </div>
-          </div>
-
-          <div className="info-group">
-            <p className="text-color-status-resting text-size-16 padding-top-10 padding-bottom-5">
-              Adicionar outros serviços
-            </p>
-
-            <div className="add-services">
-              <Multiselect
-                placeholder="Selecionar serviços"
-                options={aditionalServices.map((service) => ({
-                  id: service.id,
-                  label: service.name,
-                  price: service.price,
-                }))}
-                className="select-icon"
-                onChange={(response: any) => {
-                  setForm({
-                    ...form,
-                    aditionalServices: aditionalServices.filter((service) =>
-                      response.includes(service.id)
-                    ),
-                  });
-                }}
-                value={form?.aditionalServices?.map((service) => service.id)}
-                noItemMessage="Nenhum serviço adicional encontrado para essa revisão"
-              />
-              <div className="services-cost">
+        {form?.schedulingTypes?.includes("preventive") ?
+          <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
+            <div className="flex justify-between">
+              <h6 className="text-bold text-size-16">Contratação de serviços</h6>
+              <div className="flex items-center padding-left-10 padding-right-10 total-value">
+                <span className="font--bold text-size-14 font-bold total-value__label">
+                  Total
+                </span>
                 <span className="font-bold text-size-14 padding-left-5 padding-right-5 margin-left-10 total-value__value">
                   {(form?.aditionalServices ?? [])
                     .reduce((acc, service) => acc + service.price, 0)
@@ -663,43 +631,80 @@ const AssetsAndDriversForm = ({
                     })}
                 </span>
               </div>
-              <div className="show-comments margin-top-15 flex justify-end show-comments">
-                <Switch
-                  onChange={() => {
-                    setShowComments(!showComments);
+            </div>
+
+            <div className="info-group">
+              <p className="text-color-status-resting text-size-16 padding-top-10 padding-bottom-5">
+                Adicionar outros serviços
+              </p>
+
+              <div className="add-services">
+                <Multiselect
+                  placeholder="Selecionar serviços"
+                  options={aditionalServices.map((service) => ({
+                    id: service.id,
+                    label: service.name,
+                    price: service.price,
+                  }))}
+                  className="select-icon"
+                  onChange={(response: any) => {
                     setForm({
                       ...form,
-                      comments: null,
+                      aditionalServices: aditionalServices.filter((service) =>
+                        response.includes(service.id)
+                      ),
                     });
                   }}
-                  checked={showComments || !!form?.comments}
-                  labelPosition="right"
-                  color="secondary"
-                >
-                  <span className="text-size-14 text-color-status-resting">
-                    comentário
+                  value={form?.aditionalServices?.map((service) => service.id)}
+                  noItemMessage="Nenhum serviço adicional encontrado para essa revisão"
+                />
+                <div className="services-cost">
+                  <span className="font-bold text-size-14 padding-left-5 padding-right-5 margin-left-10 total-value__value">
+                    {(form?.aditionalServices ?? [])
+                      .reduce((acc, service) => acc + service.price, 0)
+                      .toLocaleString("pt-BR", {
+                        style: "currency",
+                        currency: "BRL",
+                      })}
                   </span>
-                </Switch>
-              </div>
-              {(showComments || !!form?.comments) && (
-                <div className="text-comments margin-top-20">
-                  <textarea
-                    className="form-control"
-                    placeholder="Comentário..."
-                    value={form?.comments ?? undefined}
-                    onChange={(e) => {
+                </div>
+                <div className="show-comments margin-top-15 flex justify-end show-comments">
+                  <Switch
+                    onChange={() => {
+                      setShowComments(!showComments);
                       setForm({
                         ...form,
-                        comments: e.target.value,
+                        comments: null,
                       });
                     }}
-                  />
+                    checked={showComments || !!form?.comments}
+                    labelPosition="right"
+                    color="secondary"
+                  >
+                    <span className="text-size-14 text-color-status-resting">
+                      comentário
+                    </span>
+                  </Switch>
                 </div>
-              )}
+                {(showComments || !!form?.comments) && (
+                  <div className="text-comments margin-top-20">
+                    <textarea
+                      className="form-control"
+                      placeholder="Comentário..."
+                      value={form?.comments ?? undefined}
+                      onChange={(e) => {
+                        setForm({
+                          ...form,
+                          comments: e.target.value,
+                        });
+                      }}
+                    />
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
 
-          {/* <div className="info-group">
+            {/* <div className="info-group">
                             <p className="text-color-status-resting text-size-16 padding-top-10 padding-bottom-5">
                             Cesta de peças
                             </p>
@@ -724,7 +729,9 @@ const AssetsAndDriversForm = ({
                             </div>
                             </div>
                         </div> */}
-        </div>
+          </div> : null}
+
+        {/* ToDo: Socorro Mecânico */}
 
         <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
           <div className="flex justify-between">
