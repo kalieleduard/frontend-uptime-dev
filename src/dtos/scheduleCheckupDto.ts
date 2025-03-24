@@ -8,9 +8,11 @@ export const ScheduleCheckupDto = (data: any): ScheduleCheckup => {
         odometer: data.schedule?.odometer,
         hourmeter: data.schedule?.hourmeter,
         os: '',
-        date: data.schedule?.scheduledDate && new Date(data.schedule.scheduledDate),
+        date: data.maintenance?.statusId === 'FINISHED' ?
+            data.maintenance?.checkoutDate && new Date(data.maintenance?.checkoutDate) :
+            data.schedule?.scheduledDate && new Date(data.schedule.scheduledDate),
         status: data.schedule?.state,
-        done: data.schedule?.state === 'Finalizado',
+        done: data.maintenance?.statusId === 'FINISHED',
         isSigned: true,
         canSchedule: data.canSchedule,
         maintenanceStatus: data.maintenance?.statusId,
