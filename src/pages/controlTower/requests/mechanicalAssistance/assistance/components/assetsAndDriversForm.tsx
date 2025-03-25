@@ -401,7 +401,7 @@ const AssetsAndDriversForm = ({
         </p>
 
         <div className="border rounded padding-15 margin-top-20 assistance-page__fieldset">
-          {true ?
+          {false ?
             <button 
               className="px-4 py-2 btn btn-default"
               onClick={() => setStep(2)}

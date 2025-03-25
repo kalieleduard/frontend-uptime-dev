@@ -96,3 +96,7 @@ code {
   bottom: -15px;
   font-size: 11px;
 }
+
+.popover-over-popover {
+  z-index: 1100 !important;
+}
