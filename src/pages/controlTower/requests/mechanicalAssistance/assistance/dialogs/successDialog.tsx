@@ -37,47 +37,6 @@ const SuccessDialog = ({
     fetchData();
   }, [open]);
 
-  const setAppointmentToExternalCalendar = (
-    externalCalendar: ExternalCalendar
-  ) => {
-    if (scheduleDate) {
-      const scheduleStartDate = scheduleDate;
-      const scheduleEndDate = new Date(scheduleDate.getTime() + 60 * 60 * 1000);
-
-      const title = `Agendamento de Manutenção - ${assistanceForm?.assetsAndDrivers?.checkup?.name} - Chassi: ${assistanceForm?.assetsAndDrivers?.asset?.chassis}`;
-      const location = `Concessionária: ${assistanceForm?.dealership?.name}`;
-      const description = `<html><strong>Veículo:</strong> ${assistanceForm?.assetsAndDrivers?.asset?.name} <br /><br /> <strong>Chassi:</strong> ${assistanceForm?.assetsAndDrivers?.asset?.chassis} <br /><br /> <strong>Motorista:</strong> ${assistanceForm?.assetsAndDrivers?.driver?.name}</html>`;
-
-      let startDate = "";
-      let endDate = "";
-      let url = "";
-
-      switch (externalCalendar) {
-        case ExternalCalendar.Outlook:
-          startDate = new Date(scheduleStartDate.getTime() - 3 * 60 * 60 * 1000)
-            .toISOString()
-            .split(".")[0];
-          endDate = new Date(scheduleEndDate.getTime() - 3 * 60 * 60 * 1000)
-            .toISOString()
-            .split(".")[0];
-          url = `https://outlook.office.com/calendar/0/deeplink/compose?subject=${title}&location=${location}&startdt=${startDate}&enddt=${endDate}&body=${description}`;
-          break;
-
-        case ExternalCalendar.Google:
-          startDate =
-            scheduleStartDate.toISOString().replace(/[-:]/g, "").split(".")[0] +
-            "Z";
-          endDate =
-            scheduleEndDate.toISOString().replace(/[-:]/g, "").split(".")[0] +
-            "Z";
-          url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&location=${location}&dates=${startDate}/${endDate}&details=${description}`;
-          break;
-      }
-
-      window.open(url, "_blank");
-    }
-  };
-
   return (
     <Dialog
       show={open}

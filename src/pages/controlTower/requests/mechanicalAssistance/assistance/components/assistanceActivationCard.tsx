@@ -1,8 +1,6 @@
-import { OverlayTrigger, Popover } from "@rio-cloud/rio-uikit";
+import Menu from "../../menu";
 
 const AssistanceActivationCard = () => {
-    const placements = ["left"] as const;
-
     return (
         <>
             <div>Dados do acionamento</div>
@@ -51,50 +49,7 @@ const AssistanceActivationCard = () => {
                         Aguardando confirmação de guincho
                     </span>
 
-                    {placements.map((placement) => (
-                            <OverlayTrigger
-                                trigger="click"
-                                key={placement}
-                                placement={placement}
-                                overlay={
-                                    <Popover id={`popover-positioned-${placement}`}>
-                                        {/* <div
-                                            className="popover-item flex items-center cursor-pointer"
-                                            onClick={() => navigate(`/${props.userType}/appointments/appointment?scheduling-id=${props.schedule?.id}`)}
-                                        >
-                                            <span className="text-color-darkest rioglyph rioglyph-calendar"></span>
-                                            <span className="text-color-darkest text-size-14 font-semibold">
-                                                Reagendar
-                                            </span>
-                                        </div>
-
-                                        <div
-                                            className="popover-item flex items-center cursor-pointer"
-                                            onClick={() => props.setAppointment(props.schedule)}
-                                        >
-                                            <span className="text-color-darkest text-size-h4 rioglyph rioglyph-eye-option"></span>
-                                            <span className="text-color-darkest text-size-14 font-semibold">
-                                                Ver detalhes
-                                            </span>
-                                        </div>
-
-                                        <div
-                                            className="popover-item flex items-center cursor-pointer"
-                                            onClick={() => setDeleteAppointmentDialog(true)}
-                                        >
-                                            <span className="text-color-darkest text-size-h4 rioglyph rioglyph-remove-circle"></span>
-                                            <span className="text-color-darkest text-size-14 font-semibold">
-                                                Cancelar
-                                            </span>
-                                        </div> */}
-                                    </Popover>
-                                }
-                            >
-                                <div>
-                                    <span className="rioglyph rioglyph-option-vertical cursor-pointer"></span>
-                                </div>
-                            </OverlayTrigger>
-                        ))}
+                    <Menu assistanceId="1" />
                 </div>
 
                 <div className="border-t my-3"></div>
