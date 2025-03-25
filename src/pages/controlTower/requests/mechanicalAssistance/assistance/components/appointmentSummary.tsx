@@ -121,7 +121,7 @@ const AssistanceSummary = ({
         </>
 
         <div className="flex justify-between navigation-buttons step-4">
-          <button className="back-btn" onClick={() => setStep(1)}>
+          <button className="back-btn" onClick={() => setStep(2)}>
             Voltar
           </button>
           <button

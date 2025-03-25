@@ -30,7 +30,7 @@ const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
     { key: "control-tower/monitoring", value: "Monitoramento" },
     { key: "control-tower/maintenance-monitoring", value: "Acompanhamento da manutenção" },
     { key: "control-tower/appointments", value: "Agendamentos" },
-    { key: "control-tower/requests", value: "Solicitações" },
+    { key: "control-tower/requests/mechanical-assistance/assistance", value: "Solicitações" },
   ];
 
   return loading ? (

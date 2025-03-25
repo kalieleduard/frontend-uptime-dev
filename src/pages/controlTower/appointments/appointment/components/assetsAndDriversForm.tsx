@@ -519,7 +519,6 @@ const AssetsAndDriversForm = ({
               {[
                 { id: "preventive", label: "Preventiva" },
                 { id: "workshopActions", label: "Campanhas de Campo" },
-                { id: "assistance", label: "SOS" },
               ].map((option) => {
                 if (option.id === "preventive" && !form?.checkup) return null;
                 if (
@@ -730,8 +729,6 @@ const AssetsAndDriversForm = ({
                             </div>
                         </div> */}
           </div> : null}
-
-        {/* ToDo: Socorro Mecânico */}
 
         <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
           <div className="flex justify-between">

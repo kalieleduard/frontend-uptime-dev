@@ -21,10 +21,9 @@ interface IDealershipProps {
     setStep: (step: number) => void;
     dealership?: Dealership;
     setDealership: (dealership: Dealership) => void;
-    schedulingTypes?: string[];
 }
 
-const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership, schedulingTypes }: IDealershipProps) => {
+const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }: IDealershipProps) => {
 
     const [activeTab, setActiveTab] = useState<"favorites" | "newDealership">("favorites");
     const [showSearchConcessionaria, setShowSearchConcessionaria] = useState<boolean>(false);
@@ -407,7 +406,7 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership, s
             <div className="w-1/3 info-and-nav padding-bottom-20">
                 <div className="page-info flex justify-between padding-15">
                     <span className="text-color-status-resting font-size-14">
-                        Passo <strong className="text-color-danger">2</strong> de {schedulingTypes?.includes('assistance') ? 3 : 4}
+                        Passo <strong className="text-color-danger">2</strong> de 4
                     </span>
                     <span className="text-color-status-resting font-size-14">
                         Escolha sua concessionária
@@ -419,7 +418,7 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership, s
                         Voltar
                     </button>
                     <button
-                        onClick={() => setStep(schedulingTypes?.includes('assistance') ? 4 : 3)}
+                        onClick={() => setStep(3)}
                         className="px-4 py-2 btn btn-primary"
                         disabled={!dealership || dealership.id === ''}
                     >

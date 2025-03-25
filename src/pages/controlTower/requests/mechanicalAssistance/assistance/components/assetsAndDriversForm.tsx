@@ -18,6 +18,7 @@ import { fetchMaintenance } from "../../../../../../api/fetchMaintenance";
 import { fetchUptimeAssets } from "../../../../../../api/fetchAssets";
 
 import { formatPhoneNumber } from "../../../../../../utils/phoneUtils";
+import ActuationCard from "./actuationCard";
 
 export interface IAssetAndDriverForm {
   asset?: Asset;
@@ -90,52 +91,15 @@ const AssetsAndDriversForm = ({
     setLoading(false);
   };
 
-  const getCheckupByMetric = async (
-    odometer: number,
-    hourmeter: number,
-    chassis: string,
-    group: string
-  ) => {
-    return await fetchCheckupByMetricAndModel(
-      odometer,
-      hourmeter,
-      chassis,
-      group
-    );
-  };
-
-  const setCheckup = useMemo(
-    () => debounce(async (metricValue: number, metricType: string, asset?: Asset) => {
-      setLoading(true);
-      const checkup = await getCheckupByMetric(
-        metricType === 'odometer' ? metricValue : asset?.odometer ?? 0,
-        metricType === 'hourmeter' ? metricValue : asset?.hourmeter ?? 0,
-        asset?.chassis ?? "",
-        asset?.group ?? ""
-      );
-      setForm({
-        ...form,
-        checkup,
-        asset: asset
-          ? {
-            ...asset,
-            [metricType]: metricValue,
-          }
-          : undefined,
-      });
-      setLoading(false);
-    }, 500), [],
-  );
-
   return (
     <>
       <div className="assistance-page p-10 h-[70vh] overflow-auto">
         <div className="assistance-page__header">
           <h2 className="text-size-h2 text-color-black font-semibold text-uppercase">
-            1. Veículos e motoristas
+            Ocorrência
           </h2>
           <p className="text-color-status-resting text-size-16 padding-top-10">
-            Preencha abaixo os dados dos veículos e dos motoristas
+            Preencha abaixo os dados do veículo, motorista e ocorrência
           </p>
         </div>
 
@@ -252,17 +216,9 @@ const AssetsAndDriversForm = ({
                 value={form?.asset?.group ? [form?.asset?.group] : []}
                 useFilter
                 noItemMessage="Nenhum grupo encontrado"
-                onChange={async (e) => {
-                  setLoading(true);
-                  const checkup = await getCheckupByMetric(
-                    form?.asset?.odometer ?? 0,
-                    form?.asset?.hourmeter ?? 0,
-                    form?.asset?.chassis ?? "",
-                    e?.id ?? ""
-                  );
+                onChange={(e) => {
                   setForm({
                     ...form,
-                    checkup,
                     asset: form?.asset
                       ? {
                         ...form.asset,
@@ -270,7 +226,6 @@ const AssetsAndDriversForm = ({
                       }
                       : undefined,
                   });
-                  setLoading(false);
                 }}
                 disabled={disableAssetGroup}
               />
@@ -298,7 +253,6 @@ const AssetsAndDriversForm = ({
                         }
                         : undefined,
                     });
-                    setCheckup(Number(e.target.value), 'odometer', form?.asset);
                   }}
                 />
               </div>
@@ -324,7 +278,6 @@ const AssetsAndDriversForm = ({
                         }
                         : undefined,
                     });
-                    setCheckup(Number(e.target.value), 'hourmeter', form?.asset);
                   }}
                 />
               </div>
@@ -444,16 +397,27 @@ const AssetsAndDriversForm = ({
 
         {/* ToDo: Socorro Mecânico */}
 
+        <div className="text-size-h3 text-color-black font-semibold pt-20">Acionamento</div>
+        <p className="text-color-status-resting text-size-16">
+          Atribua os dados para relacionar acionamento
+        </p>
+
+        <div className="border rounded padding-15 margin-top-20 assistance-page__fieldset">
+          {true ?
+            <button 
+              className="px-4 py-2 btn btn-default"
+              onClick={() => setStep(2)}
+            >
+              Atribuir novo acionamento
+            </button> :
+            <ActuationCard />
+          }
+        </div>
+
       </div>
-      <div className="page-info flex justify-between padding-15">
-        <span className="text-color-status-resting font-size-14">
-          Passo <strong className="text-color-danger">1</strong> de 3
-        </span>
-        <span className="text-color-status-resting font-size-14">
-          Informações do veículo e serviços
-        </span>
-      </div>
-      <div className="flex justify-between navigation-buttons step-1">
+
+
+      <div className="flex justify-between navigation-buttons step-1 border-t border-gray-300 shadow-md pt-10">
         <button
           disabled
           className="px-4 py-2 rounded-lg font-semibold button-color cursor-not-allowed"
@@ -463,10 +427,10 @@ const AssetsAndDriversForm = ({
         </button>
         <button
           disabled={!!!form?.asset}
-          onClick={() => setStep(1)}
+          onClick={() => {}}
           className="px-4 py-2 btn btn-primary"
         >
-          Próxima etapa
+          Salvar
         </button>
       </div>
 

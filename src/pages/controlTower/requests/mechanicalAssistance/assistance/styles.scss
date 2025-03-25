@@ -228,6 +228,52 @@
   }
 }
 
+.full-actuation {
+  border: 1px solid #e4e7ec;
+  border-radius: 8px;
+}
+
+.actuation-tags {
+  &__card {
+    border: 2px solid #cef0f3;
+    background-color: #f3fbfc80;
+    border-radius: 12px;
+    height: 48px;
+    padding: 0 8px;
+
+    .rioglyph {
+      font-size: 18px;
+      color: #344054;
+      background-color: #ffffff;
+      border: 1px solid #e4e7ec;
+      border-radius: 6px;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    span {
+      &:last-child {
+        font-size: 16px;
+        color: #344054;
+        font-weight: 600;
+      }
+    }
+  }
+}
+
+.status-info {
+  border: 1px solid #cad0ff;
+  background-color: #daf6ff;
+  color: #1a4fa5;
+  font-weight: 500;
+  font-size: 12px;
+  padding: 2px 8px;
+  margin-top: 15px;
+}
+
 .available-icon {
   &::before {
     color: #ffffff;
