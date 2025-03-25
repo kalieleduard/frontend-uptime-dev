@@ -1,6 +1,6 @@
 import { OverlayTrigger, Popover } from "@rio-cloud/rio-uikit";
 
-const ActuationCard = () => {
+const AssistanceActivationCard = () => {
     const placements = ["left"] as const;
 
     return (
@@ -126,4 +126,4 @@ const ActuationCard = () => {
     );
 }
 
-export default ActuationCard;
+export default AssistanceActivationCard;

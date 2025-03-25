@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
-import { debounce } from "lodash";
+import { useEffect, useState } from "react";
 
 import { Select, Spinner } from "@rio-cloud/rio-uikit";
 
@@ -13,12 +12,11 @@ import {
   CheckupAdicionalService,
 } from "../../../../../../models/checkup";
 
-import { fetchCheckupByMetricAndModel } from "../../../../../../api/fetchCheckup";
 import { fetchMaintenance } from "../../../../../../api/fetchMaintenance";
 import { fetchUptimeAssets } from "../../../../../../api/fetchAssets";
 
 import { formatPhoneNumber } from "../../../../../../utils/phoneUtils";
-import ActuationCard from "./actuationCard";
+import AssistanceActivationCard from "./assistanceActivationCard";
 
 export interface IAssetAndDriverForm {
   asset?: Asset;
@@ -410,7 +408,7 @@ const AssetsAndDriversForm = ({
             >
               Atribuir novo acionamento
             </button> :
-            <ActuationCard />
+            <AssistanceActivationCard />
           }
         </div>
 
