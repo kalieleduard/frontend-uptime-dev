@@ -45,7 +45,7 @@ const AssistanceActivationCard = () => {
                         </span>
                     </div>
 
-                    <span className="bg-highlight-lightest px-3 py-1 rounded-full text-sm text-color-info border border-color-info ml-auto">
+                    <span className="bg-highlight-lightest px-3 py-1 rounded-full text-sm text-color-info border border-color-info ml-auto truncate">
                         Aguardando confirmação de guincho
                     </span>
 
