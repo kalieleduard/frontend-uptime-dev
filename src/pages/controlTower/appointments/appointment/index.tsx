@@ -97,7 +97,6 @@ const Appointment = () => {
                       }}
                       dealership={appointmentForm?.dealership}
                       setDealership={(dealership: Dealership) =>  setAppointmentForm({ ...appointmentForm, dealership })}
-                      schedulingTypes={appointmentForm?.assetsAndDrivers?.schedulingTypes}
                       setStep={setStep}
                     />
                   }
