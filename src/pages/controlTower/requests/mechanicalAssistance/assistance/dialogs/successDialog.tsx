@@ -5,11 +5,6 @@ import { fetchUser, IUserProfile } from "../../../../../../api/fetchUser";
 import { useSelector } from "react-redux";
 import { getUserProfile } from "../../../../../../configuration/login/loginSlice";
 
-enum ExternalCalendar {
-  Outlook = "Outlook",
-  Google = "Google",
-}
-
 interface ISuccessDialogProps {
   open: boolean;
   assistanceForm: IAssistanceForm | undefined;

@@ -1,6 +1,12 @@
+import { MechanicalActivation, MechanicalAssistance } from "../../../../../../models/mechanicalAssistance";
 import Menu from "../../menu";
 
-const AssistanceActivationCard = () => {
+interface IAssistanceActivationCardProps {
+    assistanceId?: string | null;
+    activation?: MechanicalActivation | null;
+}
+
+const AssistanceActivationCard = (props: IAssistanceActivationCardProps) => {
     return (
         <>
             <div>Dados do acionamento</div>
@@ -13,28 +19,30 @@ const AssistanceActivationCard = () => {
                             </div>
                             <div className="text-medium">
                                 <div>Socorro mecânico</div>
-                                <div>10 de Outubro de 2024</div>
+                                <div>{props.activation?.expectedStartDate.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })}</div>
                             </div>
                         </span>
                         <span className="flex items-center gap-1 bg-highlight-lightest px-3 py-2 rounded text-gray-700 border-2 border-color-highlight-lighter mr-4">
                             <div className="px-2 py-1 rounded-lg border border-gray-200 mr-2 bg-white">
                                 <span className="rioglyph rioglyph-time-alt text-size-18"></span>
                             </div>
-                            <span className="text-medium">08:00 - 12:00</span>
+                            <span className="text-medium">
+                                {props.activation?.expectedStartDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} - {props.activation?.expectedEndDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                            </span>
                         </span>
 
                         <span className="flex items-center gap-1 bg-highlight-lightest px-3 py-2 rounded text-gray-700 border-2 border-color-highlight-lighter mr-4">
                             <div className="px-2 py-1 rounded-lg border border-gray-200 mr-2 bg-white">
                                 <span className="rioglyph rioglyph-workshop text-size-18"></span>
                             </div>
-                            <span className="text-medium">Dibracam</span>
+                            <span className="text-medium">{props.activation?.dealership?.name}</span>
                         </span>
 
                         <span className="flex items-center gap-1 bg-highlight-lightest px-3 py-2 rounded text-gray-700 border-2 border-color-highlight-lighter mr-4">
                             <div className="px-2 py-1 rounded-lg border border-gray-200 mr-2 bg-white">
                                 <span className="rioglyph rioglyph-pin text-size-18"></span>
                             </div>
-                            <span className="text-medium">São Paulo, SP</span>
+                            <span className="text-medium">{props.activation?.dealership?.city}, {props.activation?.dealership?.state}</span>
                         </span>
                         
                         <span className="flex items-center gap-1 bg-highlight-lightest px-3 py-2 rounded text-gray-700 border-2 border-color-highlight-lighter mr-4">
@@ -46,10 +54,10 @@ const AssistanceActivationCard = () => {
                     </div>
 
                     <span className="bg-highlight-lightest px-3 py-1 rounded-full text-sm text-color-info border border-color-info ml-auto truncate">
-                        Aguardando confirmação de guincho
+                        {props.activation?.status}
                     </span>
 
-                    <Menu assistanceId="1" />
+                    <Menu assistanceId={props.assistanceId!} activation={props.activation!} />
                 </div>
 
                 <div className="border-t my-3"></div>
@@ -62,18 +70,18 @@ const AssistanceActivationCard = () => {
                     />
 
                     <div className="mr-8">
-                        <p className="text-gray-800 font-semibold">Meteor VW29.530 2024 | Placa: <span className="font-bold">LSN4I49</span></p>
-                        <p className="text-gray-500">Chassi - 953G68241LR021010</p>
+                        <p className="text-gray-800 font-semibold">{props.activation?.asset?.name || props.activation?.asset?.model} | Placa: <span className="font-bold">{props.activation?.asset?.licensePlate}</span></p>
+                        <p className="text-gray-500">Chassi - {props.activation?.asset?.chassis}</p>
                     </div>
 
                     <div>
                         <p><strong>Localização do veículo</strong></p>
-                        <p className="text-gray-600">SP 176, KM 23 - Sentido Sul | Baeta Neves, São Bernardo do Campo - São Paulo, SP</p>
+                        <p className="text-gray-600">{props.activation?.vehicleLocation}</p>
                     </div>
 
                     <div className="ml-auto mr-16">
                         <p><strong>Motorista</strong></p>
-                        <p className="text-gray-600">Henrique de Sá</p>
+                        <p className="text-gray-600">{props.activation?.driver?.name}</p>
                     </div>
                 </div>
             </div>

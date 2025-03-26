@@ -17,6 +17,7 @@ import { fetchUptimeAssets } from "../../../../../../api/fetchAssets";
 
 import { formatPhoneNumber } from "../../../../../../utils/phoneUtils";
 import AssistanceActivationCard from "./assistanceActivationCard";
+import { MechanicalAssistance } from "../../../../../../models/mechanicalAssistance";
 
 export interface IAssetAndDriverForm {
   asset?: Asset;
@@ -32,6 +33,7 @@ interface IAssetsAndDriversProps {
   assets: AssetSummary[];
   form?: IAssetAndDriverForm;
   setForm: (form: IAssetAndDriverForm) => void;
+  assistance?: MechanicalAssistance | null;
 }
 
 const AssetsAndDriversForm = ({
@@ -39,6 +41,7 @@ const AssetsAndDriversForm = ({
   assets,
   form,
   setForm,
+  assistance,
 }: IAssetsAndDriversProps) => {
   const [loading, setLoading] = useState(false);
 
@@ -401,14 +404,14 @@ const AssetsAndDriversForm = ({
         </p>
 
         <div className="border rounded padding-15 margin-top-20 assistance-page__fieldset">
-          {false ?
+          {assistance && assistance.activation ?
+            <AssistanceActivationCard assistanceId={assistance?.id} activation={assistance?.activation} /> :
             <button 
               className="px-4 py-2 btn btn-default"
               onClick={() => setStep(2)}
             >
               Atribuir novo acionamento
-            </button> :
-            <AssistanceActivationCard />
+            </button>
           }
         </div>
 

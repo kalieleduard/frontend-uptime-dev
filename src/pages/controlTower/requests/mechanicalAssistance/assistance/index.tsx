@@ -3,14 +3,17 @@ import { useSearchParams } from "react-router-dom";
 import Page from "../../../Page";
 
 import { Loading } from "../../../../../utils/loading";
+
 import { Asset, AssetSummary } from "../../../../../models/asset";
 import { Dealership } from "../../../../../models/dealership";
+import { MechanicalAssistance } from "../../../../../models/mechanicalAssistance";
 
 import AssetsAndDriversForm, { IAssetAndDriverForm } from "./components/assetsAndDriversForm";
 import DealershipForm from "./components/dealershipForm";
 import AssistanceSummary from "./components/appointmentSummary";
 
 import { fetchAssets } from "../../../../../api/fetchAssets";
+import { fetchMechanicalAssistance } from "../../../../../api/fetchMechanicalAssistance";
 
 import "./styles.scss";
 
@@ -29,8 +32,7 @@ const Assistance = () => {
     },
     dealership: { id: "", name: "", address: "", geoLocation: { lat: 0, lng: 0 } },
   });
-  const [assistanceId, setAssistanceId] = useState<string | null>(null);
-
+  const [assistance, setAssistance] = useState<MechanicalAssistance | null>(null);
   const [assets, setAssets] = useState<AssetSummary[]>([]);
 
   const [searchParams] = useSearchParams();
@@ -38,18 +40,16 @@ const Assistance = () => {
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
-      
-      const assistanceList: any[] = []; //await fetchScheduleList();
       const assets = await fetchAssets();
-      setAssets(assets.filter(asset => !assistanceList.find(assistance => assistance.vehicleSchedule.vehicle.assetId === asset.id)));
+      setAssets(assets);
 
       const assistanceId = searchParams.get("assistance-id");
       if (assistanceId) {
-        const assistance = {}; //await fetchScheduling(assistanceId);
+        const assistance = await fetchMechanicalAssistance(assistanceId);
         if(assistance) {
           // setAssistanceForm(createAppointmentFormFromScheduling(assistance, []));
           // setStep(3);
-          setAssistanceId(assistanceId);
+          setAssistance(assistance);
         }
       }
 
@@ -75,6 +75,7 @@ const Assistance = () => {
                       assets={assets}
                       form={assistanceForm?.assetsAndDrivers}
                       setForm={(form: IAssetAndDriverForm) => setAssistanceForm({ ...assistanceForm, assetsAndDrivers: form })}
+                      assistance={assistance}
                     />
                   }
 
@@ -97,7 +98,7 @@ const Assistance = () => {
                     <AssistanceSummary
                       assistanceForm={assistanceForm}
                       setStep={setStep}
-                      assistanceId={assistanceId}
+                      assistanceId={assistance?.id}
                     />
                   )}
                 </div>

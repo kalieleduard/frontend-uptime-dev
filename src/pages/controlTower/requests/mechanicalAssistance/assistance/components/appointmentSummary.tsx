@@ -8,7 +8,7 @@ import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
 interface IAssistanceSummaryProps {
   assistanceForm?: IAssistanceForm;
   setStep: (step: number) => void;
-  assistanceId: string | null;
+  assistanceId?: string | null;
 }
 
 const AssistanceSummary = ({

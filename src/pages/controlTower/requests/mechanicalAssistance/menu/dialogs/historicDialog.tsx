@@ -1,52 +1,14 @@
 import { Dialog } from "@rio-cloud/rio-uikit";
-import { useState } from "react";
+import { ActivationHistoricLog, MechanicalActivation } from "../../../../../../models/mechanicalAssistance";
 
 interface IHistoricDialogProps {
   open: boolean;
   onClose: () => void;
-}
-
-interface IHistoricLog {
-  log: string,
-  expectedDate: Date,
-  expectedStart: Date,
-  expectedEnd: Date,
-  date: Date,
-  responsible: string,
-  done: boolean
+  logs: ActivationHistoricLog[];
+  activation: MechanicalActivation;
 }
 
 const HistoricDialog = (props: IHistoricDialogProps) => {
-
-  const [mockLogs, setMockLogs] = useState<IHistoricLog[]>([
-    {
-      log: 'Solicitação enviada',
-      expectedDate: new Date(2024, 9, 10),
-      expectedStart: new Date(2024, 9, 10, 8, 0),
-      expectedEnd: new Date(2024, 9, 10, 12, 0),
-      date: new Date(2024, 9, 10, 8, 0),
-      responsible: 'Torre de controle',
-      done: true
-    },
-    {
-      log: 'Novo horário proposto',
-      expectedDate: new Date(2024, 9, 10),
-      expectedStart: new Date(2024, 9, 10, 8, 0),
-      expectedEnd: new Date(2024, 9, 10, 12, 0),
-      date: new Date(2024, 9, 10, 8, 0),
-      responsible: 'Maggi',
-      done: true
-    },
-    {
-      log: 'Novo horário aceito',
-      expectedDate: new Date(2024, 9, 10),
-      expectedStart: new Date(2024, 9, 10, 8, 0),
-      expectedEnd: new Date(2024, 9, 10, 12, 0),
-      date: new Date(2024, 9, 10, 8, 0),
-      responsible: 'Torre de controle',
-      done: false
-    },
-  ]);
 
   return (
     <Dialog
@@ -58,21 +20,27 @@ const HistoricDialog = (props: IHistoricDialogProps) => {
         <div className="pb-16">
           <div className="text-gray-700 mb-8">
             <p>Socorro mecânico</p>
-            <p>10 de Outubro de 2024 &nbsp; | &nbsp; 08:00 - 12:00 &nbsp; | &nbsp; Maggi</p>
+            <p>
+              {props.activation.expectedStartDate.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })} 
+              &nbsp; | &nbsp; 
+              {props.activation.expectedStartDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} - {props.activation.expectedEndDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} 
+              &nbsp; | &nbsp; 
+              {props.activation.dealership?.name}
+            </p>
           </div>
 
           <div className="text-gray-700 mb-4">
-            <p className="font-semibold">Meteor VW29.530 2024 &nbsp; | &nbsp; Placa: LSN4I49</p>
-            <p className="text-gray-500">Chassi - 953G68241LR021010</p>
+            <p className="font-semibold">{props.activation.asset?.name || props.activation.asset?.model} &nbsp; | &nbsp; Placa: {props.activation.asset?.licensePlate}</p>
+            <p className="text-gray-500">Chassi - {props.activation?.asset?.chassis}</p>
           </div>
 
           <hr />
 
           <div className="mt-4">
             {
-              mockLogs
+              props.logs
                 .slice().reverse()
-                .map((historicLog: IHistoricLog, index: number) => (
+                .map((historicLog: ActivationHistoricLog, index: number) => (
                   <>
                     <div className="py-3" key={index}>
                       <div className="inline-flex items-center text-gray-500 w-full">
@@ -108,8 +76,6 @@ const HistoricDialog = (props: IHistoricDialogProps) => {
                 ))
             }
           </div>
-
-          {/* <div className="absolute top-72 bottom-10 left-[32px] border-l border-dashed border-gray-300"></div> */}
         </div>
       }
     />

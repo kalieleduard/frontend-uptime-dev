@@ -1,16 +1,12 @@
 import { Dialog, OverlayTrigger, Popover, Switch } from "@rio-cloud/rio-uikit";
 import { useState } from "react";
+import { ActivationStep, MechanicalActivation } from "../../../../../../models/mechanicalAssistance";
 
 interface IStepDialogProps {
   open: boolean;
   onClose: () => void;
-}
-
-interface IStep {
-  step: string;
-  date?: Date;
-  responsible: string;
-  done: boolean;
+  activation: MechanicalActivation;
+  steps: ActivationStep[],
 }
 
 const StepDialog = (props: IStepDialogProps) => {
@@ -19,32 +15,7 @@ const StepDialog = (props: IStepDialogProps) => {
   const [addStepIndex, setAddStepIndex] = useState<number>(-1);
   const [addStepPosition, setAddStepPosition] = useState<string>('');
   const [newStep, setNewStep] = useState<string>('');
-
-  const [mockSteps, setMockSteps] = useState<IStep[]>([
-    {
-      step: 'Mecânico atribuído',
-      date: new Date(),
-      responsible: 'Maggi',
-      done: true
-    },
-    {
-      step: 'Notificar cliente',
-      date: new Date(),
-      responsible: 'Torre de controle',
-      done: true
-    },
-    {
-      step: 'Em deslocamento',
-      date: new Date(),
-      responsible: 'Torre de controle',
-      done: true
-    },
-    {
-      step: 'Chegada no local',
-      responsible: '-',
-      done: false
-    }
-  ]);
+  const [steps, setSteps] = useState<ActivationStep[]>([]);
 
   const addStepComponent = (index: number, position: string) => {
     if (addStepIndex === index && addStepPosition === position) {
@@ -67,7 +38,7 @@ const StepDialog = (props: IStepDialogProps) => {
         <button
           type="button" className="btn btn-primary btn-link w-[200px]"
           onClick={() => {
-            const newSteps = [...mockSteps];
+            const newSteps = [...steps];
             if (position === 'before') {
               newSteps.splice(index, 0, {
                 step: newStep,
@@ -81,7 +52,7 @@ const StepDialog = (props: IStepDialogProps) => {
                 done: false
               });
             }
-            setMockSteps(newSteps);
+            setSteps(newSteps);
             setAddStepIndex(-1);
             setAddStepPosition('');
             setNewStep('');
@@ -105,17 +76,23 @@ const StepDialog = (props: IStepDialogProps) => {
         <div>
           <div className="text-gray-700 mb-8">
             <p>Socorro mecânico</p>
-            <p>10 de Outubro de 2024 &nbsp; | &nbsp; 08:00 - 12:00 &nbsp; | &nbsp; Maggi</p>
+            <p>
+              {props.activation.expectedStartDate.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })} 
+              &nbsp; | &nbsp; 
+              {props.activation.expectedStartDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} - {props.activation.expectedEndDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} 
+              &nbsp; | &nbsp; 
+              {props.activation.dealership?.name}
+            </p>
           </div>
 
           <div className="text-gray-700 mb-4">
-            <p className="font-semibold">Meteor VW29.530 2024 &nbsp; | &nbsp; Placa: LSN4I49</p>
-            <p className="text-gray-500">Chassi - 953G68241LR021010</p>
+            <p className="font-semibold">{props.activation.asset?.name || props.activation.asset?.model} &nbsp; | &nbsp; Placa: {props.activation.asset?.licensePlate}</p>
+            <p className="text-gray-500">Chassi - {props.activation?.asset?.chassis}</p>
           </div>
 
           <div className="space-y-6">
             {
-              mockSteps.map((step: IStep, index: number) => (
+              steps.map((step: ActivationStep, index: number) => (
                 <>
                   {addStepComponent(index, 'before')}
                   <div className="border rounded-lg p-3" key={index}>
@@ -181,9 +158,9 @@ const StepDialog = (props: IStepDialogProps) => {
                               <div
                                 className="flex items-center cursor-pointer my-4"
                                 onClick={() => {
-                                  const newSteps = [...mockSteps];
+                                  const newSteps = [...steps];
                                   newSteps.splice(index, 1);
-                                  setMockSteps(newSteps);
+                                  setSteps(newSteps);
                                   setMenuIndex(-1);
                                 }}
                               >
@@ -208,14 +185,14 @@ const StepDialog = (props: IStepDialogProps) => {
                       <Switch
                         disabled={step.done}
                         onChange={() => {
-                          const newSteps = [...mockSteps];
+                          const newSteps = [...steps];
                           newSteps[index] = {
                             ...newSteps[index],
                             done: !newSteps[index].done,
                             date: new Date(),
                             responsible: 'Torre de controle'
                           }
-                          setMockSteps(newSteps);
+                          setSteps(newSteps);
                         }}
                         checked={step.done}
                         labelPosition='right'
