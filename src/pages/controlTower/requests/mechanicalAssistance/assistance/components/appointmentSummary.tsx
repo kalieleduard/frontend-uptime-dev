@@ -21,7 +21,11 @@ const AssistanceSummary = ({
   const [loading, setLoading] = useState(false);
 
   const [successDialogOpen, setSuccessDialogOpen] = useState(false);
-  const [errorDialog, setErrorDialog] = useState({ show: false, title: '', body: '' });
+  const [errorDialog, setErrorDialog] = useState({
+    show: false,
+    title: "",
+    body: "",
+  });
 
   return (
     <div className="assistance-page resume-section p-10">
@@ -92,40 +96,38 @@ const AssistanceSummary = ({
               <p className="text-color-status-resting text-size-14 m-0">
                 Chassi - {assistanceForm?.assetsAndDrivers?.asset?.chassis}
                 <br />
-                Odômetro: {
-                  assistanceForm?.assetsAndDrivers?.asset?.odometer
-                }{" "}
-                km | Horímetro:{" "}
+                Odômetro: {assistanceForm?.assetsAndDrivers?.asset?.odometer} km
+                | Horímetro:{" "}
                 {assistanceForm?.assetsAndDrivers?.asset?.hourmeter}
               </p>
             </div>
 
             {(assistanceForm?.assetsAndDrivers?.asset?.plans?.length ?? 0) >
               0 && (
-                <div className="flex gap-6 margin-bottom-20">
-                  <span className="px-2 py-1 green-tag">RIO</span>
-                  <span className="px-2 py-1 green-tag">Em Garantia</span>
-                  {assistanceForm?.assetsAndDrivers?.asset?.volksTotalPlan && (
-                    <span className="px-2 py-1 bg-white white-tag">
-                      Volkstotal{" "}
-                      {assistanceForm?.assetsAndDrivers?.asset?.volksTotalPlan}
-                    </span>
-                  )}
-                </div>
-              )}
+              <div className="flex gap-6 margin-bottom-20">
+                <span className="px-2 py-1 green-tag">RIO</span>
+                <span className="px-2 py-1 green-tag">Em Garantia</span>
+                {assistanceForm?.assetsAndDrivers?.asset?.volksTotalPlan && (
+                  <span className="px-2 py-1 bg-white white-tag">
+                    Volkstotal{" "}
+                    {assistanceForm?.assetsAndDrivers?.asset?.volksTotalPlan}
+                  </span>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
-        <>
-          {/* ToDo: Socorro Mecânico */}
-        </>
+        <>{/* ToDo: Socorro Mecânico */}</>
 
         <div className="flex justify-between navigation-buttons step-4">
           <button className="back-btn" onClick={() => setStep(2)}>
             Voltar
           </button>
           <button
-            className={`px-4 py-2 btn btn-primary ${loading ? "btn-loading disabled" : ""}`}
+            className={`px-4 py-2 btn btn-primary ${
+              loading ? "btn-loading disabled" : ""
+            }`}
             disabled={loading}
             onClick={async () => {
               setLoading(true);
@@ -136,7 +138,11 @@ const AssistanceSummary = ({
                 setLoading(false);
               } catch (error: any) {
                 setLoading(false);
-                setErrorDialog({ show: true, title: 'Erro ao agendar', body: error.message });
+                setErrorDialog({
+                  show: true,
+                  title: "Erro ao agendar",
+                  body: error.message,
+                });
               }
             }}
           >
@@ -145,16 +151,13 @@ const AssistanceSummary = ({
         </div>
       </div>
 
-      <SuccessDialog
-        open={successDialogOpen}
-        assistanceForm={assistanceForm}
-      />
+      <SuccessDialog open={successDialogOpen} assistanceForm={assistanceForm} />
 
       <ErrorDialog
         show={errorDialog.show}
         title={errorDialog.title}
         body={errorDialog.body}
-        onClose={() => setErrorDialog({ show: false, title: '', body: '' })}
+        onClose={() => setErrorDialog({ show: false, title: "", body: "" })}
       />
     </div>
   );

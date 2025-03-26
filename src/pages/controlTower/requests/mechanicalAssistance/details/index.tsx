@@ -2,7 +2,6 @@ import { useState } from "react";
 import Page from "../../../Page";
 
 const Details = () => {
-
   const [loading, setLoading] = useState(false);
 
   return (
@@ -22,9 +21,7 @@ const Details = () => {
                 Motorista
               </label>
               <div className="mt-1 p-2 border schedule-data__info">
-                <div className="truncate">
-                  Nome do motorista
-                </div>
+                <div className="truncate">Nome do motorista</div>
               </div>
             </div>
             <div className="col-2">
@@ -32,9 +29,7 @@ const Details = () => {
                 CNH
               </label>
               <div className="mt-1 p-2 border schedule-data__info">
-                <div className="truncate">
-                  CNH do motorista
-                </div>
+                <div className="truncate">CNH do motorista</div>
               </div>
             </div>
             <div className="col-3">
@@ -42,9 +37,7 @@ const Details = () => {
                 Telefone
               </label>
               <div className="mt-1 p-2 border schedule-data__info">
-                <div className="truncate">
-                  Telefone do motorista
-                </div>
+                <div className="truncate">Telefone do motorista</div>
               </div>
             </div>
             <div className="col-3">
@@ -52,9 +45,7 @@ const Details = () => {
                 E-mail
               </label>
               <div className="mt-1 p-2 border schedule-data__info">
-                <div className="truncate">
-                  Email do motorista
-                </div>
+                <div className="truncate">Email do motorista</div>
               </div>
             </div>
           </div>
@@ -78,7 +69,6 @@ const Details = () => {
                 </p>
               </div>
 
-              
               <div className="flex gap-6 margin-bottom-20">
                 <span className="px-2 py-1 green-tag">RIO</span>
                 <span className="px-2 py-1 green-tag">Em Garantia</span>
@@ -92,9 +82,7 @@ const Details = () => {
             </div>
           </div>
 
-          <>
-            {/* ToDo: Socorro Mecânico */}
-          </>
+          <>{/* ToDo: Socorro Mecânico */}</>
 
           <div className="flex justify-between navigation-buttons step-4">
             <button className="back-btn" onClick={() => history.back()}>
