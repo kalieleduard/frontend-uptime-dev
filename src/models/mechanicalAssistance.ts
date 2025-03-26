@@ -23,7 +23,7 @@ export interface MechanicalAssistance {
   load?: string;
   loadWeight?: number;
   isCriticalLoad?: boolean;
-  activation?: MechanicalActivation;
+  activation?: MechanicalAssistanceActivation;
 }
 
 export interface Dtc {
@@ -49,7 +49,7 @@ export interface ActivationHistoricLog {
   done: boolean
 }
 
-export interface MechanicalActivation {
+export interface MechanicalAssistanceActivation {
   expectedStartDate: Date;
   expectedEndDate: Date;
   dealership: Dealership;

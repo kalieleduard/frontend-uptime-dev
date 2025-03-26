@@ -1,9 +1,9 @@
-import { MechanicalActivation, MechanicalAssistance } from "../../../../../../models/mechanicalAssistance";
+import { MechanicalAssistanceActivation, MechanicalAssistance } from "../../../../../../models/mechanicalAssistance";
 import Menu from "../../menu";
 
 interface IAssistanceActivationCardProps {
     assistanceId?: string | null;
-    activation?: MechanicalActivation | null;
+    activation?: MechanicalAssistanceActivation | null;
 }
 
 const AssistanceActivationCard = (props: IAssistanceActivationCardProps) => {

@@ -1,12 +1,14 @@
 import { Dialog, OverlayTrigger, Popover, Switch } from "@rio-cloud/rio-uikit";
 import { useState } from "react";
-import { ActivationStep, MechanicalActivation } from "../../../../../../models/mechanicalAssistance";
+import { ActivationStep, MechanicalAssistanceActivation } from "../../../../../../models/mechanicalAssistance";
+import { updateMechanicalAssistanceActivation } from "../../../../../../api/mechanicalAssistance";
 
 interface IStepDialogProps {
   open: boolean;
   onClose: () => void;
-  activation: MechanicalActivation;
+  activation: MechanicalAssistanceActivation;
   steps: ActivationStep[],
+  assistanceId: string;
 }
 
 const StepDialog = (props: IStepDialogProps) => {
@@ -56,6 +58,7 @@ const StepDialog = (props: IStepDialogProps) => {
             setAddStepIndex(-1);
             setAddStepPosition('');
             setNewStep('');
+            updateActivation();
           }}
         >
           <span className="text-bold mr-4">Confirmar etapa</span>
@@ -65,6 +68,9 @@ const StepDialog = (props: IStepDialogProps) => {
     }
     return null;
   }
+
+  const updateActivation = () => 
+    updateMechanicalAssistanceActivation(props.assistanceId, {...props.activation, steps});
 
   return (
     <Dialog
@@ -162,6 +168,7 @@ const StepDialog = (props: IStepDialogProps) => {
                                   newSteps.splice(index, 1);
                                   setSteps(newSteps);
                                   setMenuIndex(-1);
+                                  updateActivation();
                                 }}
                               >
                                 <span className="text-color-darkest rioglyph rioglyph-trash text-size-20 mr-4"></span>

@@ -1,11 +1,11 @@
 import { Dialog } from "@rio-cloud/rio-uikit";
-import { ActivationHistoricLog, MechanicalActivation } from "../../../../../../models/mechanicalAssistance";
+import { ActivationHistoricLog, MechanicalAssistanceActivation } from "../../../../../../models/mechanicalAssistance";
 
 interface IHistoricDialogProps {
   open: boolean;
   onClose: () => void;
   logs: ActivationHistoricLog[];
-  activation: MechanicalActivation;
+  activation: MechanicalAssistanceActivation;
 }
 
 const HistoricDialog = (props: IHistoricDialogProps) => {

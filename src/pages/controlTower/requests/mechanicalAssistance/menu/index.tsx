@@ -3,11 +3,11 @@ import { OverlayTrigger, Popover } from "@rio-cloud/rio-uikit";
 import { useNavigate } from "react-router-dom";
 import StepDialog from "./dialogs/stepDialog";
 import HistoricDialog from "./dialogs/historicDialog";
-import { MechanicalActivation } from "../../../../../models/mechanicalAssistance";
+import { MechanicalAssistanceActivation } from "../../../../../models/mechanicalAssistance";
 
 interface IMenuProps {
     assistanceId: string;
-    activation: MechanicalActivation;
+    activation: MechanicalAssistanceActivation;
 }
 
 const Menu = (props: IMenuProps) => {
@@ -76,7 +76,8 @@ const Menu = (props: IMenuProps) => {
                 onClose={() => setStepDialogOpen(false)}
                 steps={props.activation.steps ?? []}
                 activation={props.activation!}
-                />
+                assistanceId={props.assistanceId}
+            />
 
             <HistoricDialog 
                 open={historicDialogOpen} 
