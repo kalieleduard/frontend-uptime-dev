@@ -1,21 +1,17 @@
 import { Dialog } from "@rio-cloud/rio-uikit";
-import { IAssistanceForm } from "..";
 import { useEffect, useState } from "react";
 import { fetchUser, IUserProfile } from "../../../../../../api/fetchUser";
 import { useSelector } from "react-redux";
 import { getUserProfile } from "../../../../../../configuration/login/loginSlice";
+import { MechanicalAssistance } from "../../../../../../models/mechanicalAssistance";
 
 interface ISuccessDialogProps {
   open: boolean;
-  assistanceForm: IAssistanceForm | undefined;
+  assistance?: MechanicalAssistance | null;
   routeWhenClose?: string;
 }
 
-const SuccessDialog = ({
-  open,
-  assistanceForm,
-  routeWhenClose,
-}: ISuccessDialogProps) => {
+const SuccessDialog = (props: ISuccessDialogProps) => {
   const userProfile = useSelector(getUserProfile);
   const [scheduleDate, setScheduleDate] = useState<Date>();
   const [user, setUser] = useState<IUserProfile>();
@@ -34,10 +30,10 @@ const SuccessDialog = ({
 
   return (
     <Dialog
-      show={open}
+      show={props.open}
       title="Agendamento realizado"
       onClose={() =>
-        (window.location.href = routeWhenClose ?? "/fleet-manager")
+        (window.location.href = props.routeWhenClose ?? "/fleet-manager")
       }
       bsSize="sm"
       body={
@@ -72,10 +68,10 @@ const SuccessDialog = ({
 
             <div className="flex-1 padding-left-10">
               <p className="text-color-black text-bold text-size-16 m-0">
-                {assistanceForm?.assetsAndDrivers?.asset?.name}
+                {props.assistance?.asset?.name}
               </p>
               <p className="text-color-dark text-size-16 m-0">
-                Chassi - {assistanceForm?.assetsAndDrivers?.asset?.chassis}
+                Chassi - {props.assistance?.asset?.chassis}
               </p>
             </div>
           </div>
@@ -122,7 +118,7 @@ const SuccessDialog = ({
           type="button"
           className="btn btn-primary btn-link"
           onClick={() =>
-            (window.location.href = routeWhenClose ?? "/control-tower")
+            (window.location.href = props.routeWhenClose ?? "/control-tower")
           }
         >
           Fechar

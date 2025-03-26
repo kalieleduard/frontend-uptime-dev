@@ -4,35 +4,23 @@ import Page from "../../../Page";
 
 import { Loading } from "../../../../../utils/loading";
 
-import { Asset, AssetSummary } from "../../../../../models/asset";
-import { Dealership } from "../../../../../models/dealership";
+import { AssetSummary } from "../../../../../models/asset";
 import { MechanicalAssistance } from "../../../../../models/mechanicalAssistance";
 
-import AssetsAndDriversForm, { IAssetAndDriverForm } from "./components/assetsAndDriversForm";
 import DealershipForm from "./components/dealershipForm";
-import AssistanceSummary from "./components/appointmentSummary";
+import AssistanceSummary from "./components/assistanceSummary";
+import AssetsAndDriversForm from "./components/assetsAndDriversForm";
 
 import { fetchAssets } from "../../../../../api/fetchAssets";
 import { fetchMechanicalAssistance } from "../../../../../api/fetchMechanicalAssistance";
 
 import "./styles.scss";
 
-export interface IAssistanceForm {
-  assetsAndDrivers?: IAssetAndDriverForm;
-  dealership?: Dealership;
-}
-
 const Assistance = () => {
   const [loading, setLoading] = useState(true);
 
   const [step, setStep] = useState(1);
-  const [assistanceForm, setAssistanceForm] = useState<IAssistanceForm>({
-    assetsAndDrivers: {
-      driver: { id: "", name: "-", license: "", phone: "", email: "" }
-    },
-    dealership: { id: "", name: "", address: "", geoLocation: { lat: 0, lng: 0 } },
-  });
-  const [assistance, setAssistance] = useState<MechanicalAssistance | null>(null);
+  const [assistance, setAssistance] = useState<MechanicalAssistance | null>();
   const [assets, setAssets] = useState<AssetSummary[]>([]);
 
   const [searchParams] = useSearchParams();
@@ -73,30 +61,22 @@ const Assistance = () => {
                     <AssetsAndDriversForm
                       setStep={setStep}
                       assets={assets}
-                      form={assistanceForm?.assetsAndDrivers}
-                      setForm={(form: IAssetAndDriverForm) => setAssistanceForm({ ...assistanceForm, assetsAndDrivers: form })}
                       assistance={assistance}
+                      setAssistance={setAssistance}
                     />
                   }
 
                   {step === 2 &&
                     <DealershipForm
-                      asset={assistanceForm?.assetsAndDrivers?.asset}
-                      setAsset={(asset: Asset) => {
-                          setAssistanceForm({ 
-                            ...assistanceForm, 
-                            assetsAndDrivers: { ...assistanceForm?.assetsAndDrivers, asset }
-                          })
-                      }}
-                      dealership={assistanceForm?.dealership}
-                      setDealership={(dealership: Dealership) =>  setAssistanceForm({ ...assistanceForm, dealership })}
+                      assistance={assistance}
+                      setAssistance={setAssistance}
                       setStep={setStep}
                     />
                   }
 
                   {step === 3 && (
                     <AssistanceSummary
-                      assistanceForm={assistanceForm}
+                      assistance={assistance}
                       setStep={setStep}
                       assistanceId={assistance?.id}
                     />

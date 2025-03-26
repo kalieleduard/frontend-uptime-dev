@@ -1,21 +1,17 @@
-import { IAssistanceForm } from "..";
 import { useState } from "react";
 import { useSelector } from "react-redux";
 import { getUserProfile } from "../../../../../../configuration/login/loginSlice";
 import SuccessDialog from "../dialogs/successDialog";
 import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
+import { MechanicalAssistance } from "../../../../../../models/mechanicalAssistance";
 
 interface IAssistanceSummaryProps {
-  assistanceForm?: IAssistanceForm;
+  assistance?: MechanicalAssistance | null;
   setStep: (step: number) => void;
   assistanceId?: string | null;
 }
 
-const AssistanceSummary = ({
-  assistanceForm,
-  setStep,
-  assistanceId,
-}: IAssistanceSummaryProps) => {
+const AssistanceSummary = (props: IAssistanceSummaryProps) => {
   const userProfile = useSelector(getUserProfile);
 
   const [loading, setLoading] = useState(false);
@@ -44,7 +40,7 @@ const AssistanceSummary = ({
             </label>
             <div className="mt-1 p-2 border schedule-data__info">
               <div className="truncate">
-                {assistanceForm?.assetsAndDrivers?.driver?.name}
+                {props.assistance?.driver?.name}
               </div>
             </div>
           </div>
@@ -54,7 +50,7 @@ const AssistanceSummary = ({
             </label>
             <div className="mt-1 p-2 border schedule-data__info">
               <div className="truncate">
-                {assistanceForm?.assetsAndDrivers?.driver?.license}
+                {props.assistance?.driver?.license}
               </div>
             </div>
           </div>
@@ -64,7 +60,7 @@ const AssistanceSummary = ({
             </label>
             <div className="mt-1 p-2 border schedule-data__info">
               <div className="truncate">
-                {assistanceForm?.assetsAndDrivers?.driver?.phone}
+                {props.assistance?.driver?.phone}
               </div>
             </div>
           </div>
@@ -74,7 +70,7 @@ const AssistanceSummary = ({
             </label>
             <div className="mt-1 p-2 border schedule-data__info">
               <div className="truncate">
-                {assistanceForm?.assetsAndDrivers?.driver?.email}
+                {props.assistance?.driver?.email}
               </div>
             </div>
           </div>
@@ -90,27 +86,27 @@ const AssistanceSummary = ({
 
             <div className="flex-1 padding-left-10">
               <p className="text-color-black text-size-16 font-medium m-0">
-                {assistanceForm?.assetsAndDrivers?.asset?.name} | Placa:{" "}
-                {assistanceForm?.assetsAndDrivers?.asset?.licensePlate}
+                {props.assistance?.asset?.name} | Placa:{" "}
+                {props.assistance?.asset?.licensePlate}
               </p>
               <p className="text-color-status-resting text-size-14 m-0">
-                Chassi - {assistanceForm?.assetsAndDrivers?.asset?.chassis}
+                Chassi - {props.assistance?.asset?.chassis}
                 <br />
-                Odômetro: {assistanceForm?.assetsAndDrivers?.asset?.odometer} km
+                Odômetro: {props.assistance?.asset?.odometer} km
                 | Horímetro:{" "}
-                {assistanceForm?.assetsAndDrivers?.asset?.hourmeter}
+                {props.assistance?.asset?.hourmeter}
               </p>
             </div>
 
-            {(assistanceForm?.assetsAndDrivers?.asset?.plans?.length ?? 0) >
+            {(props.assistance?.asset?.plans?.length ?? 0) >
               0 && (
               <div className="flex gap-6 margin-bottom-20">
                 <span className="px-2 py-1 green-tag">RIO</span>
                 <span className="px-2 py-1 green-tag">Em Garantia</span>
-                {assistanceForm?.assetsAndDrivers?.asset?.volksTotalPlan && (
+                {props.assistance?.asset?.volksTotalPlan && (
                   <span className="px-2 py-1 bg-white white-tag">
                     Volkstotal{" "}
-                    {assistanceForm?.assetsAndDrivers?.asset?.volksTotalPlan}
+                    {props.assistance?.asset?.volksTotalPlan}
                   </span>
                 )}
               </div>
@@ -121,7 +117,7 @@ const AssistanceSummary = ({
         <>{/* ToDo: Socorro Mecânico */}</>
 
         <div className="flex justify-between navigation-buttons step-4">
-          <button className="back-btn" onClick={() => setStep(2)}>
+          <button className="back-btn" onClick={() => props.setStep(2)}>
             Voltar
           </button>
           <button
@@ -151,7 +147,7 @@ const AssistanceSummary = ({
         </div>
       </div>
 
-      <SuccessDialog open={successDialogOpen} assistanceForm={assistanceForm} />
+      <SuccessDialog open={successDialogOpen} assistance={props.assistance} />
 
       <ErrorDialog
         show={errorDialog.show}
