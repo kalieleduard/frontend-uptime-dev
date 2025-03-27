@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { useSelector } from "react-redux";
-import { getUserProfile } from "../../../../../../configuration/login/loginSlice";
-import SuccessDialog from "../dialogs/successDialog";
+import { useNavigate } from "react-router-dom";
 import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
 import { MechanicalAssistance } from "../../../../../../models/mechanicalAssistance";
+import { openMechanicalAssistance } from "../../../../../../api/mechanicalAssistance";
 
 import '../styles.scss';
 
@@ -14,11 +13,10 @@ interface IAssistanceSummaryProps {
 }
 
 const AssistanceSummary = (props: IAssistanceSummaryProps) => {
-  const userProfile = useSelector(getUserProfile);
+  const navigate = useNavigate();
 
   const [loading, setLoading] = useState(false);
 
-  const [successDialogOpen, setSuccessDialogOpen] = useState(false);
   const [errorDialog, setErrorDialog] = useState({
     show: false,
     title: "",
@@ -170,22 +168,21 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
             Voltar
           </button>
           <button
-            className={`px-4 py-2 btn btn-primary ${
-              loading ? "btn-loading disabled" : ""
-            }`}
+            className={`px-4 py-2 btn btn-primary ${loading ? "btn-loading disabled" : ""}`}
             disabled={loading}
             onClick={async () => {
               setLoading(true);
 
               try {
-                // ToDo: Socorro Mecânico
-                setSuccessDialogOpen(true);
+                await openMechanicalAssistance(props.assistance!);
                 setLoading(false);
+                navigate('/control-tower/requests/mechanical-assistance/assistance');
+
               } catch (error: any) {
                 setLoading(false);
                 setErrorDialog({
                   show: true,
-                  title: "Erro ao agendar",
+                  title: "Erro ao abrir socorro mecânico",
                   body: error.message,
                 });
               }
@@ -195,8 +192,6 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
           </button>
         </div>
       </div>
-
-      <SuccessDialog open={successDialogOpen} assistance={props.assistance} />
 
       <ErrorDialog
         show={errorDialog.show}
