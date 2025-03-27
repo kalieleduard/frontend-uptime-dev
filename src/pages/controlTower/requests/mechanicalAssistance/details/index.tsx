@@ -4,6 +4,7 @@ import { MechanicalAssistance } from "../../../../../models/mechanicalAssistance
 import { useParams } from "react-router-dom";
 import { fetchMechanicalAssistance } from "../../../../../api/fetchMechanicalAssistance";
 import { Loading } from "../../../../../utils/loading";
+import { fetchMaintenance } from "../../../../../api/fetchMaintenance";
 
 const Details = () => {
   const [loading, setLoading] = useState(false);
@@ -15,7 +16,20 @@ const Details = () => {
       setLoading(true);
       const data = await fetchMechanicalAssistance(id!);
       if(!data) history.back();
-      setAssistance(data);
+
+      const [assetsFetched] = await fetchMaintenance({ ids: [data?.assetId!] });
+      if (!assetsFetched.length) history.back();
+      const asset = assetsFetched[0];
+
+      setAssistance({
+        ...data!,
+        vehicle: {
+          ...data!.vehicle!,
+          name: asset.name,
+          lat: asset.geoLocation?.lat,
+          lng: asset.geoLocation?.lng,
+        }
+      });
       setLoading(false);
     }
 
@@ -52,7 +66,7 @@ const Details = () => {
               </label>
               <div className="summary-field">
                 <div className="truncate">
-                  {assistance?.driver?.license}
+                  {assistance?.driver?.cnh}
                 </div>
               </div>
             </div>
@@ -88,29 +102,23 @@ const Details = () => {
 
               <div className="flex-1 padding-left-10">
                 <p className="text-color-black text-size-16 font-medium m-0">
-                  {assistance?.asset?.name} | Placa:{" "}
-                  {assistance?.asset?.licensePlate}
+                  {assistance?.vehicle?.name} | Placa:{" "}
+                  {assistance?.vehicle?.vehiclePlate}
                 </p>
                 <p className="text-color-status-resting text-size-14 m-0">
-                  Chassi - {assistance?.asset?.chassis}
+                  Chassi - {assistance?.chassis}
                   <br />
-                  Odômetro: {assistance?.asset?.odometer?.toLocaleString('pt-Br')} km
+                  Odômetro: {assistance?.vehicle?.odometer?.toLocaleString('pt-Br')} km
                   | Horímetro:{" "}
-                  {assistance?.asset?.hourmeter?.toLocaleString('pt-Br')}
+                  {assistance?.vehicle?.hourMeter?.toLocaleString('pt-Br')}
                 </p>
               </div>
 
-              {(assistance?.asset?.plans?.length ?? 0) >
+              {(assistance?.vehicle?.plans?.length ?? 0) >
                 0 && (
                 <div className="flex gap-6 margin-bottom-20">
                   <span className="px-2 py-1 green-tag">RIO</span>
                   <span className="px-2 py-1 green-tag">Em Garantia</span>
-                  {assistance?.asset?.volksTotalPlan && (
-                    <span className="px-2 py-1 bg-white white-tag">
-                      Volkstotal{" "}
-                      {assistance?.asset?.volksTotalPlan}
-                    </span>
-                  )}
                 </div>
               )}
             </div>
@@ -134,9 +142,9 @@ const Details = () => {
               
               <div className="my-2">Hora inicial: {assistance?.activation?.expectedStartDate?.toLocaleTimeString('pt-Br', { hour: '2-digit', minute: '2-digit' })} | Hora final: {assistance?.activation?.expectedEndDate?.toLocaleTimeString('pt-Br', { hour: '2-digit', minute: '2-digit' })}</div>
               
-              <div className="my-2">Local do veículo: {assistance?.activation?.vehicleLocation}</div>
-              
-              <div className="my-2">Latitude: {assistance?.asset?.geoLocation?.lat} | Latitude: {assistance?.asset?.geoLocation?.lng}</div>
+              <div className="my-2">Local do veículo: {assistance?.activation?.vehicleLocation?.street} {assistance?.activation?.vehicleLocation?.neighbourhood}, {assistance?.activation?.vehicleLocation?.city}, {assistance?.activation?.vehicleLocation?.state}</div>
+            
+              <div className="my-2">Latitude: {assistance?.vehicle?.lat} | Latitude: {assistance?.vehicle?.lng}</div>
             </div>
           </div>
 
@@ -145,7 +153,7 @@ const Details = () => {
               Descreva o acidente/problema ocorrido
             </label>
             <div className="summary-field">
-              {assistance?.customerRequest}
+              {assistance?.occurrence?.customerRequest}
             </div>
           </div>
           
@@ -154,7 +162,7 @@ const Details = () => {
               Peças a serem substituídas
             </label>
             <div className="summary-field">
-              {assistance?.partsCode}
+              {assistance?.occurrence?.partsCode}
             </div>
           </div>
           

@@ -2,8 +2,7 @@ import { MechanicalAssistanceActivation, MechanicalAssistance } from "../../../.
 import Menu from "../../menu";
 
 interface IAssistanceActivationCardProps {
-    assistanceId?: string | null;
-    activation?: MechanicalAssistanceActivation | null;
+    assistance?: MechanicalAssistance | null;
 }
 
 const AssistanceActivationCard = (props: IAssistanceActivationCardProps) => {
@@ -19,7 +18,7 @@ const AssistanceActivationCard = (props: IAssistanceActivationCardProps) => {
                             </div>
                             <div className="text-medium">
                                 <div>Socorro mecânico</div>
-                                <div>{props.activation?.expectedStartDate.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })}</div>
+                                <div>{props.assistance?.activation?.expectedStartDate.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })}</div>
                             </div>
                         </span>
                         <span className="flex items-center gap-1 bg-highlight-lightest px-3 py-2 rounded text-gray-700 border-2 border-color-highlight-lighter mr-4">
@@ -27,7 +26,7 @@ const AssistanceActivationCard = (props: IAssistanceActivationCardProps) => {
                                 <span className="rioglyph rioglyph-time-alt text-size-18"></span>
                             </div>
                             <span className="text-medium">
-                                {props.activation?.expectedStartDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} - {props.activation?.expectedEndDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+                                {props.assistance?.activation?.expectedStartDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} - {props.assistance?.activation?.expectedEndDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
                             </span>
                         </span>
 
@@ -35,14 +34,14 @@ const AssistanceActivationCard = (props: IAssistanceActivationCardProps) => {
                             <div className="px-2 py-1 rounded-lg border border-gray-200 mr-2 bg-white">
                                 <span className="rioglyph rioglyph-workshop text-size-18"></span>
                             </div>
-                            <span className="text-medium">{props.activation?.dealership?.name}</span>
+                            <span className="text-medium">{props.assistance?.activation?.dealership?.name}</span>
                         </span>
 
                         <span className="flex items-center gap-1 bg-highlight-lightest px-3 py-2 rounded text-gray-700 border-2 border-color-highlight-lighter mr-4">
                             <div className="px-2 py-1 rounded-lg border border-gray-200 mr-2 bg-white">
                                 <span className="rioglyph rioglyph-pin text-size-18"></span>
                             </div>
-                            <span className="text-medium">{props.activation?.dealership?.city}, {props.activation?.dealership?.state}</span>
+                            <span className="text-medium">{props.assistance?.activation?.dealership?.city}, {props.assistance?.activation?.dealership?.state}</span>
                         </span>
                         
                         <span className="flex items-center gap-1 bg-highlight-lightest px-3 py-2 rounded text-gray-700 border-2 border-color-highlight-lighter mr-4">
@@ -53,11 +52,11 @@ const AssistanceActivationCard = (props: IAssistanceActivationCardProps) => {
                         </span>
                     </div>
 
-                    {props.activation?.status && <span className="bg-highlight-lightest px-3 py-1 rounded-full text-sm text-color-info border border-color-info ml-auto truncate">
-                        {props.activation?.status}
+                    {props.assistance?.activation?.status && <span className="bg-highlight-lightest px-3 py-1 rounded-full text-sm text-color-info border border-color-info ml-auto truncate">
+                        {props.assistance?.activation?.status}
                     </span>}
 
-                    <Menu assistanceId={props.assistanceId!} activation={props.activation!} />
+                    <Menu assistance={props.assistance} />
                 </div>
 
                 <div className="border-t my-3"></div>
@@ -70,18 +69,20 @@ const AssistanceActivationCard = (props: IAssistanceActivationCardProps) => {
                     />
 
                     <div className="mr-8">
-                        <p className="text-gray-800 font-semibold">{props.activation?.asset?.name || props.activation?.asset?.model} | Placa: <span className="font-bold">{props.activation?.asset?.licensePlate}</span></p>
-                        <p className="text-gray-500">Chassi - {props.activation?.asset?.chassis}</p>
+                        <p className="text-gray-800 font-semibold">{props.assistance?.vehicle?.name || props.assistance?.vehicle?.vehicleModel} | Placa: <span className="font-bold">{props.assistance?.vehicle?.vehiclePlate}</span></p>
+                        <p className="text-gray-500">Chassi - {props.assistance?.chassis}</p>
                     </div>
 
                     <div>
                         <p><strong>Localização do veículo</strong></p>
-                        <p className="text-gray-600">{props.activation?.vehicleLocation}</p>
+                        <p className="text-gray-600">
+                            {props.assistance?.activation?.vehicleLocation?.street} {props.assistance?.activation?.vehicleLocation?.neighbourhood}, {props.assistance?.activation?.vehicleLocation?.city}, {props.assistance?.activation?.vehicleLocation?.state}
+                        </p>
                     </div>
 
                     <div className="ml-auto mr-16">
                         <p><strong>Motorista</strong></p>
-                        <p className="text-gray-600">{props.activation?.driver?.name}</p>
+                        <p className="text-gray-600">{props.assistance?.driver?.name}</p>
                     </div>
                 </div>
             </div>

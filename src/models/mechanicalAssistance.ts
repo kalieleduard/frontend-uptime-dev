@@ -3,33 +3,69 @@ import { Dealership } from "./dealership";
 import { Driver } from "./driver";
 
 export interface MechanicalAssistance {
-  id: string;
-  asset: Asset;
-  priority?: string;
-  customer: string;
-  vehicleType?: string;
-  contactType: string;
-  country?: string;
-  driver: Driver;
-  hasLink?: boolean;
-  origin?: string;
-  subject?: string;
-  occurrence?: string;
-  customerRequest?: string;
-  diagnosis?: string;
-  partsCode?: string;
-  solution?: string;
-  dtc?: Dtc[];
-  load?: string;
-  loadWeight?: number;
-  isCriticalLoad?: boolean;
+  id?: string;
+  assetId?: string;
+  chassis: string;
+  vehicle: MechanicalAssistanceVehicle;
+  driver: MechanicalAssistanceDriver;
+  occurrence: MechanicalAssistanceOccurrence;
+  priority: number;
   activation?: MechanicalAssistanceActivation;
 }
 
-export interface Dtc {
+interface MechanicalAssistanceVehicle {
+  name?: string;
+  plans?: any[];
+  group?: string;
+  customer: string;
+  vehicleType?: string;
+  contactType: string;
+  requestedCountry?: string;
+  vehiclePlate?: string;
+  vehicleModel?: string;
+  vehicleYear?: number;
+  odometer?: number;
+  hourMeter?: number;
+  lat?: number,
+  lng?: number,
+}
+
+interface MechanicalAssistanceDriver {
+  name?: string;
+  cnh?: string;
+  email?: string;
+  phone?: string;
+}
+
+interface MechanicalAssistanceOccurrence {
+  hasBound?: boolean,
+  origin: string,
+  subject: string,
+  mainOccurrence: string,
+  customerRequest: string,
+  dtcs: MechanicalAssistanceDtc[],
+  diagnosis: string,
+  partsCode?: string,
+  givenSolution?: string,
+  load?: string,
+  loadWeight: number,
+  criticalLoad?: boolean
+}
+
+export interface MechanicalAssistanceDtc {
   module?: string;
-  dtc?: string;
+  dtcName?: string;
   fmi?: string;
+}
+
+export interface MechanicalAssistanceActivation {
+  expectedStartDate: Date;
+  expectedEndDate: Date;
+  dealership: Dealership;
+  vehicleLocation: ActivationVehicleLocation;
+  status?: string;
+  steps?: ActivationStep[];
+  logs?: ActivationHistoricLog[];
 }
 
 export interface ActivationStep {
@@ -49,14 +85,11 @@ export interface ActivationHistoricLog {
   done: boolean
 }
 
-export interface MechanicalAssistanceActivation {
-  expectedStartDate: Date;
-  expectedEndDate: Date;
-  dealership: Dealership;
-  asset: Asset;
-  driver: Driver;
-  vehicleLocation: string;
-  status?: string;
-  steps?: ActivationStep[];
-  logs?: ActivationHistoricLog[];
+interface ActivationVehicleLocation {
+  street?: string;
+  neighbourhood?: string;
+  city?: string;
+  state?: string;
+  latitude?: number;
+  longitude?: number;
 }

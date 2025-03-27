@@ -52,7 +52,7 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
             </label>
             <div className="summary-field">
               <div className="truncate">
-                {props.assistance?.driver?.license}
+                {props.assistance?.driver?.cnh}
               </div>
             </div>
           </div>
@@ -88,29 +88,23 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
 
             <div className="flex-1 padding-left-10">
               <p className="text-color-black text-size-16 font-medium m-0">
-                {props.assistance?.asset?.name} | Placa:{" "}
-                {props.assistance?.asset?.licensePlate}
+                {props.assistance?.vehicle?.name} | Placa:{" "}
+                {props.assistance?.vehicle?.vehiclePlate}
               </p>
               <p className="text-color-status-resting text-size-14 m-0">
-                Chassi - {props.assistance?.asset?.chassis}
+                Chassi - {props.assistance?.chassis}
                 <br />
-                Odômetro: {props.assistance?.asset?.odometer?.toLocaleString('pt-Br')} km
+                Odômetro: {props.assistance?.vehicle?.odometer?.toLocaleString('pt-Br')} km
                 | Horímetro:{" "}
-                {props.assistance?.asset?.hourmeter?.toLocaleString('pt-Br')}
+                {props.assistance?.vehicle?.hourMeter?.toLocaleString('pt-Br')}
               </p>
             </div>
 
-            {(props.assistance?.asset?.plans?.length ?? 0) >
+            {(props.assistance?.vehicle?.plans?.length ?? 0) >
               0 && (
               <div className="flex gap-6 margin-bottom-20">
                 <span className="px-2 py-1 green-tag">RIO</span>
                 <span className="px-2 py-1 green-tag">Em Garantia</span>
-                {props.assistance?.asset?.volksTotalPlan && (
-                  <span className="px-2 py-1 bg-white white-tag">
-                    Volkstotal{" "}
-                    {props.assistance?.asset?.volksTotalPlan}
-                  </span>
-                )}
               </div>
             )}
           </div>
@@ -134,9 +128,9 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
             
             <div className="my-2">Hora inicial: {props.assistance?.activation?.expectedStartDate?.toLocaleTimeString('pt-Br', { hour: '2-digit', minute: '2-digit' })} | Hora final: {props.assistance?.activation?.expectedEndDate?.toLocaleTimeString('pt-Br', { hour: '2-digit', minute: '2-digit' })}</div>
             
-            <div className="my-2">Local do veículo: {props.assistance?.activation?.vehicleLocation}</div>
+            <div className="my-2">Local do veículo: {props.assistance?.activation?.vehicleLocation?.street} {props.assistance?.activation?.vehicleLocation?.neighbourhood}, {props.assistance?.activation?.vehicleLocation?.city}, {props.assistance?.activation?.vehicleLocation?.state}</div>
             
-            <div className="my-2">Latitude: {props.assistance?.asset?.geoLocation?.lat} | Latitude: {props.assistance?.asset?.geoLocation?.lng}</div>
+            <div className="my-2">Latitude: {props.assistance?.vehicle?.lat} | Latitude: {props.assistance?.vehicle?.lng}</div>
           </div>
         </div>
 
@@ -145,7 +139,7 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
             Descreva o acidente/problema ocorrido
           </label>
           <div className="summary-field">
-            {props.assistance?.customerRequest}
+            {props.assistance?.occurrence?.customerRequest}
           </div>
         </div>
         
@@ -154,7 +148,7 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
             Peças a serem substituídas
           </label>
           <div className="summary-field">
-            {props.assistance?.partsCode}
+            {props.assistance?.occurrence?.partsCode}
           </div>
         </div>
         

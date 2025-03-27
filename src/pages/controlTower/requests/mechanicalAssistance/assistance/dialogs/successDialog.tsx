@@ -68,10 +68,10 @@ const SuccessDialog = (props: ISuccessDialogProps) => {
 
             <div className="flex-1 padding-left-10">
               <p className="text-color-black text-bold text-size-16 m-0">
-                {props.assistance?.asset?.name}
+                {props.assistance?.vehicle?.name}
               </p>
               <p className="text-color-dark text-size-16 m-0">
-                Chassi - {props.assistance?.asset?.chassis}
+                Chassi - {props.assistance?.chassis}
               </p>
             </div>
           </div>

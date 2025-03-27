@@ -3,12 +3,9 @@ import { OverlayTrigger, Popover } from "@rio-cloud/rio-uikit";
 import { useNavigate } from "react-router-dom";
 import StepDialog from "./dialogs/stepDialog";
 import HistoricDialog from "./dialogs/historicDialog";
-import { MechanicalAssistanceActivation } from "../../../../../models/mechanicalAssistance";
+import { MechanicalAssistance } from "../../../../../models/mechanicalAssistance";
 
-interface IMenuProps {
-    assistanceId: string;
-    activation: MechanicalAssistanceActivation;
-}
+interface IMenuProps { assistance?: MechanicalAssistance | null }
 
 const Menu = (props: IMenuProps) => {
     const navigate = useNavigate();
@@ -26,7 +23,7 @@ const Menu = (props: IMenuProps) => {
                     <Popover id={`popover-positioned-left`}>
                         <div
                             className="flex items-center cursor-pointer my-4"
-                            onClick={() => navigate(`/control-tower/requests/mechanical-assistance/assistance/${props.assistanceId}`)}
+                            onClick={() => navigate(`/control-tower/requests/mechanical-assistance/assistance/${props.assistance?.id}`)}
                         >
                             <span className="text-color-darkest rioglyph rioglyph-eye-option text-size-20 mr-4"></span>
                             <span className="text-color-darkest text-size-14 font-semibold">
@@ -36,7 +33,7 @@ const Menu = (props: IMenuProps) => {
                         
                         <div
                             className="flex items-center cursor-pointer my-4"
-                            onClick={() => navigate(`/control-tower/requests/mechanical-assistance/assistance?assistance-id=${props.assistanceId}`)}
+                            onClick={() => navigate(`/control-tower/requests/mechanical-assistance/assistance?assistance-id=${props.assistance?.id}`)}
                         >
                             <span className="text-color-darkest rioglyph rioglyph-pencil-square text-size-16 mr-4"></span>
                             <span className="text-color-darkest text-size-14 font-semibold">
@@ -74,16 +71,13 @@ const Menu = (props: IMenuProps) => {
             <StepDialog 
                 open={stepDialogOpen} 
                 onClose={() => setStepDialogOpen(false)}
-                steps={props.activation.steps ?? []}
-                activation={props.activation!}
-                assistanceId={props.assistanceId}
+                assistance={props.assistance}
             />
 
             <HistoricDialog 
                 open={historicDialogOpen} 
                 onClose={() => setHistoricDialogOpen(false)}
-                logs={props.activation.logs ?? []}
-                activation={props.activation!}
+                assistance={props.assistance}
             />
         </>
     );

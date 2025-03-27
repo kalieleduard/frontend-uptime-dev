@@ -1,14 +1,12 @@
 import { Dialog, OverlayTrigger, Popover, Switch } from "@rio-cloud/rio-uikit";
 import { useState } from "react";
-import { ActivationStep, MechanicalAssistanceActivation } from "../../../../../../models/mechanicalAssistance";
+import { ActivationStep, MechanicalAssistance } from "../../../../../../models/mechanicalAssistance";
 import { updateMechanicalAssistanceActivation } from "../../../../../../api/mechanicalAssistance";
 
 interface IStepDialogProps {
   open: boolean;
   onClose: () => void;
-  activation: MechanicalAssistanceActivation;
-  steps: ActivationStep[],
-  assistanceId: string;
+  assistance?: MechanicalAssistance | null;
 }
 
 const StepDialog = (props: IStepDialogProps) => {
@@ -69,8 +67,9 @@ const StepDialog = (props: IStepDialogProps) => {
     return null;
   }
 
-  const updateActivation = () => 
-    updateMechanicalAssistanceActivation(props.assistanceId, {...props.activation, steps});
+  const updateActivation = () => {
+    if(props.assistance) updateMechanicalAssistanceActivation(props.assistance?.id!, {...props.assistance?.activation!, steps});
+  }
 
   return (
     <Dialog
@@ -83,17 +82,17 @@ const StepDialog = (props: IStepDialogProps) => {
           <div className="text-gray-700 mb-8">
             <p>Socorro mecânico</p>
             <p>
-              {props.activation.expectedStartDate.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })} 
+              {props.assistance?.activation?.expectedStartDate.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })} 
               &nbsp; | &nbsp; 
-              {props.activation.expectedStartDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} - {props.activation.expectedEndDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} 
+              {props.assistance?.activation?.expectedStartDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} - {props.assistance?.activation?.expectedEndDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} 
               &nbsp; | &nbsp; 
-              {props.activation.dealership?.name}
+              {props.assistance?.activation?.dealership?.name}
             </p>
           </div>
 
           <div className="text-gray-700 mb-4">
-            <p className="font-semibold">{props.activation.asset?.name || props.activation.asset?.model} &nbsp; | &nbsp; Placa: {props.activation.asset?.licensePlate}</p>
-            <p className="text-gray-500">Chassi - {props.activation?.asset?.chassis}</p>
+            <p className="font-semibold">{props.assistance?.vehicle?.name || props.assistance?.vehicle?.vehicleModel} &nbsp; | &nbsp; Placa: {props.assistance?.vehicle?.vehiclePlate}</p>
+            <p className="text-gray-500">Chassi - {props.assistance?.chassis}</p>
           </div>
 
           <div className="space-y-6">
