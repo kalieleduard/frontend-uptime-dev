@@ -5,6 +5,8 @@ import SuccessDialog from "../dialogs/successDialog";
 import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
 import { MechanicalAssistance } from "../../../../../../models/mechanicalAssistance";
 
+import '../styles.scss';
+
 interface IAssistanceSummaryProps {
   assistance?: MechanicalAssistance | null;
   setStep: (step: number) => void;
@@ -33,12 +35,12 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
           AGD 001574
         </h5>
 
-        <div className="row schedule-data">
+        <div className="row">
           <div className="col-4">
             <label className="block text-sm text-size-20 text-color-black font-bold margin-bottom-10">
               Motorista
             </label>
-            <div className="mt-1 p-2 border schedule-data__info">
+            <div className="summary-field">
               <div className="truncate">
                 {props.assistance?.driver?.name}
               </div>
@@ -48,7 +50,7 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
             <label className="block text-sm text-size-20 text-color-black font-bold margin-bottom-10">
               CNH
             </label>
-            <div className="mt-1 p-2 border schedule-data__info">
+            <div className="summary-field">
               <div className="truncate">
                 {props.assistance?.driver?.license}
               </div>
@@ -58,7 +60,7 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
             <label className="block text-sm text-size-20 text-color-black font-bold margin-bottom-10">
               Telefone
             </label>
-            <div className="mt-1 p-2 border schedule-data__info">
+            <div className="summary-field">
               <div className="truncate">
                 {props.assistance?.driver?.phone}
               </div>
@@ -68,7 +70,7 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
             <label className="block text-sm text-size-20 text-color-black font-bold margin-bottom-10">
               E-mail
             </label>
-            <div className="mt-1 p-2 border schedule-data__info">
+            <div className="summary-field">
               <div className="truncate">
                 {props.assistance?.driver?.email}
               </div>
@@ -76,7 +78,7 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
           </div>
         </div>
 
-        <div className="p-4 bg-lighter margin-top-20 vehicle-detais">
+        <div className="p-4 bg-lighter my-[32px] vehicle-detais">
           <div className="flex items-start gap-4">
             <img
               src="/assets/images/vehicle-thumb.png"
@@ -92,9 +94,9 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
               <p className="text-color-status-resting text-size-14 m-0">
                 Chassi - {props.assistance?.asset?.chassis}
                 <br />
-                Odômetro: {props.assistance?.asset?.odometer} km
+                Odômetro: {props.assistance?.asset?.odometer?.toLocaleString('pt-Br')} km
                 | Horímetro:{" "}
-                {props.assistance?.asset?.hourmeter}
+                {props.assistance?.asset?.hourmeter?.toLocaleString('pt-Br')}
               </p>
             </div>
 
@@ -114,7 +116,60 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
           </div>
         </div>
 
-        <>{/* ToDo: Socorro Mecânico */}</>
+        <div className="mb-[32px]">
+          <label className="block text-sm text-size-20 text-color-black font-bold margin-bottom-10">
+            Tipo de agendamento
+          </label>
+          <div className="summary-field">
+            SOS | Socorro mecânico
+          </div>
+        </div>
+        
+        <div className="mb-[32px]">
+          <label className="block text-sm text-size-20 text-color-black font-bold margin-bottom-10">
+            Local do veículo
+          </label>
+          <div className="summary-field">
+            <div className="my-2">Data inicial: {props.assistance?.activation?.expectedStartDate?.toLocaleDateString('pt-Br')} | Data final: {props.assistance?.activation?.expectedEndDate?.toLocaleDateString('pt-Br')}</div>
+            
+            <div className="my-2">Hora inicial: {props.assistance?.activation?.expectedStartDate?.toLocaleTimeString('pt-Br', { hour: '2-digit', minute: '2-digit' })} | Hora final: {props.assistance?.activation?.expectedEndDate?.toLocaleTimeString('pt-Br', { hour: '2-digit', minute: '2-digit' })}</div>
+            
+            <div className="my-2">Local do veículo: {props.assistance?.activation?.vehicleLocation}</div>
+            
+            <div className="my-2">Latitude: {props.assistance?.asset?.geoLocation?.lat} | Latitude: {props.assistance?.asset?.geoLocation?.lng}</div>
+          </div>
+        </div>
+
+        <div className="mb-[32px]">
+          <label className="block text-sm text-size-20 text-color-black font-bold margin-bottom-10">
+            Descreva o acidente/problema ocorrido
+          </label>
+          <div className="summary-field">
+            {props.assistance?.customerRequest}
+          </div>
+        </div>
+        
+        <div className="mb-[32px]">
+          <label className="block text-sm text-size-20 text-color-black font-bold margin-bottom-10">
+            Peças a serem substituídas
+          </label>
+          <div className="summary-field">
+            {props.assistance?.partsCode}
+          </div>
+        </div>
+        
+        <div className="mb-[32px]">
+          <label className="block text-sm text-size-20 text-color-black font-bold margin-bottom-10">
+            Concessionária
+          </label>
+          <div className="summary-field">
+            <div className="my-2 text-bold">{props.assistance?.activation?.dealership?.name}</div>
+            <div className="my-2">
+              {props.assistance?.activation?.dealership?.address}, {props.assistance?.activation?.dealership?.neighborhood}, {' '}
+              {props.assistance?.activation?.dealership?.city} - {props.assistance?.activation?.dealership?.state},
+            </div>
+          </div>
+        </div>
 
         <div className="flex justify-between navigation-buttons step-4">
           <button className="back-btn" onClick={() => props.setStep(2)}>

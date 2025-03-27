@@ -53,9 +53,9 @@ const AssistanceActivationCard = (props: IAssistanceActivationCardProps) => {
                         </span>
                     </div>
 
-                    <span className="bg-highlight-lightest px-3 py-1 rounded-full text-sm text-color-info border border-color-info ml-auto truncate">
+                    {props.activation?.status && <span className="bg-highlight-lightest px-3 py-1 rounded-full text-sm text-color-info border border-color-info ml-auto truncate">
                         {props.activation?.status}
-                    </span>
+                    </span>}
 
                     <Menu assistanceId={props.assistanceId!} activation={props.activation!} />
                 </div>

@@ -10,6 +10,8 @@ import AssistanceActivationCard from "./assistanceActivationCard";
 import { MechanicalAssistance } from "../../../../../../models/mechanicalAssistance";
 import { formatPhoneNumber } from "../../../../../../utils/phoneUtils";
 
+import { getAddressByGeoLocation } from "../../../../../../services/assetService";
+
 interface IAssetsAndDriversProps {
   setStep: (step: number) => void;
   assets: AssetSummary[];
@@ -557,10 +559,11 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
           ) : (
             <button
               className="px-4 py-2 btn btn-default"
-              onClick={() => {
+              onClick={async () => {
+                const vehicleLocation = await getAddressByGeoLocation(props.assistance?.asset?.geoLocation?.lat, props.assistance?.asset?.geoLocation?.lng);
                 setAssistanceAttributeValue("activation", {
                   expectedStartDate: new Date(),
-                  expectedEndDate: new Date(),
+                  expectedEndDate: new Date(new Date().getTime() + 4 * 60 * 60 * 1000),
                   dealership: {
                     id: "",
                     name: "",
@@ -569,7 +572,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                   },
                   asset: props.assistance?.asset,
                   driver: props.assistance?.driver,
-                  vehicleLocation: "",
+                  vehicleLocation: `${vehicleLocation.address}, ${vehicleLocation.neighborhood}, ${vehicleLocation.city} - ${vehicleLocation.state}`,
                   status: "",
                   steps: [],
                 });
