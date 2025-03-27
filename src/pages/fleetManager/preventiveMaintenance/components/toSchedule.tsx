@@ -15,7 +15,7 @@ const ToSchedule = ({asset, hasMetrics}: IToScheduleProps) => {
         <>
             <button 
                 type="button" 
-                disabled={!!asset.nextCheckup?.date || !hasMetrics}
+                disabled={!!asset.nextCheckup?.date || !hasMetrics || asset.chassis === '-'}
                 onClick={() => navigate(`/fleet-manager/appointments/appointment?asset=${asset.id}`)}
                 // Hide the button if the asset has no volksTotalPlan (back after the volkstotal info is available)
                 // onClick={() => {

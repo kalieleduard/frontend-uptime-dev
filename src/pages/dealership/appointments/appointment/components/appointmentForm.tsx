@@ -317,10 +317,12 @@ const AppointmentForm = ({
                       </label>
                       <Select
                         placeholder="Buscar veículo pelo chassi..."
-                        options={assets.map((asset: AssetSummary) => ({
-                          id: asset.id,
-                          label: asset.name,
-                        }))}
+                        options={assets
+                          .filter((asset: AssetSummary) => asset.chassis !== "-")
+                          .map((asset: AssetSummary) => ({
+                            id: asset.id,
+                            label: asset.name,
+                          }))}
                         value={
                           form?.assetsAndDrivers?.asset
                             ? [form?.assetsAndDrivers?.asset.id]

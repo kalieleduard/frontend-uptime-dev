@@ -218,6 +218,7 @@ const AssetsAndDriversForm = ({
                     else {
                       const filteredAssets = assets
                         .filter((asset) =>
+                          asset.chassis !== '-' &&
                           asset.name
                             .toLowerCase()
                             .includes(e.target.value.toLowerCase())

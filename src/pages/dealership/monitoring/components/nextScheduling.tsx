@@ -26,7 +26,7 @@ const NextScheduling = ({ asset, hasMetrics }: IToScheduleProps) => {
                 </div> : null
             }
             
-            {hasMetrics && availableToSchedule ?
+            {hasMetrics && availableToSchedule &&  asset.chassis !== '-' ?
                 <span
                     className="text-color-success cursor-pointer"
                     onClick={() => navigate(`/dealership/appointments/appointment?asset=${asset.id}`)}
