@@ -1,13 +1,12 @@
 import { MechanicalAssistanceDto } from "../dtos/mechanicalAssistanceDto";
 import { MechanicalAssistance } from "../models/mechanicalAssistance";
 import ApiService from "../services/api";
-import { fetchDealership } from "./fetchDealerships";
 
 export const fetchMechanicalAssistances = async (): Promise<MechanicalAssistance[]> => {
     const apiService = new ApiService();
     
     try {
-        const response = await apiService.get<any>(`/mechanical-assistances`);
+        const response = await apiService.get<any>(`/assistance`);
         if (response.status === 200) {
             return response.data.map(MechanicalAssistanceDto);
         } else return [];
@@ -21,10 +20,9 @@ export const fetchMechanicalAssistance = async (mechanicalAssistanceId: string):
     const apiService = new ApiService();
     
     try {
-        const response = await apiService.get<any>(`/mechanical-assistances/${mechanicalAssistanceId}`);
+        const response = await apiService.get<any>(`/assistance/${mechanicalAssistanceId}`);
         if (response.status === 200) {
-            const dealership = response.data.dispatch?.dealershipId ? await fetchDealership(response.data.dispatch?.dealershipId) : null;
-            return MechanicalAssistanceDto({...response.data, dealership});
+            return MechanicalAssistanceDto(response.data);
         } else return undefined;
     } catch (error) {
         console.error(error);

@@ -3,6 +3,7 @@ import Menu from "../../menu";
 
 interface IAssistanceActivationCardProps {
     assistance?: MechanicalAssistance | null;
+    hasMenu?: boolean;
 }
 
 const AssistanceActivationCard = (props: IAssistanceActivationCardProps) => {
@@ -44,19 +45,19 @@ const AssistanceActivationCard = (props: IAssistanceActivationCardProps) => {
                             <span className="text-medium">{props.assistance?.activation?.dealership?.city}, {props.assistance?.activation?.dealership?.state}</span>
                         </span>
                         
-                        <span className="flex items-center gap-1 bg-highlight-lightest px-3 py-2 rounded text-gray-700 border-2 border-color-highlight-lighter mr-4">
+                        {props.hasMenu !== false ? <span className="flex items-center gap-1 bg-highlight-lightest px-3 py-2 rounded text-gray-700 border-2 border-color-highlight-lighter mr-4">
                             <div className="px-2 py-1 rounded-lg border border-gray-200 mr-2 bg-white">
                                 <span className="rioglyph rioglyph-time-alt text-size-18"></span>
                             </div>
                             <span className="text-decoration-underline text-medium">Ver log</span>
-                        </span>
+                        </span> : null}
                     </div>
 
                     {props.assistance?.activation?.status && <span className="bg-highlight-lightest px-3 py-1 rounded-full text-sm text-color-info border border-color-info ml-auto truncate">
                         {props.assistance?.activation?.status}
                     </span>}
 
-                    <Menu assistance={props.assistance} />
+                    {props.hasMenu !== false ? <Menu assistance={props.assistance} /> : null}
                 </div>
 
                 <div className="border-t my-3"></div>

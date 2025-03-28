@@ -30,6 +30,8 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
   const [assetId, setAssetId] = useState("");
   const [filteredAssets, setFilteredAssets] = useState<AssetSummary[]>([]);
 
+  const [priority, setPriority] = useState(0);
+
   const [errorDialog, setErrorDialog] = useState({
     show: false,
     title: "",
@@ -109,7 +111,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
         diagnosis: props.assistance?.occurrence?.diagnosis ?? '',
         loadWeight: props.assistance?.occurrence?.loadWeight ?? 0,
       },
-      priority: props.assistance?.priority ?? 0,
+      priority: props.assistance?.priority ?? priority,
     });
   };
 
@@ -134,6 +136,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
       assistance?.driver?.cnh &&
       assistance?.driver?.email &&
       assistance?.driver?.phone &&
+      assistance?.occurrence?.hasBound !== undefined &&
       assistance?.occurrence?.origin &&
       assistance?.occurrence?.subject &&
       assistance?.occurrence?.mainOccurrence &&
@@ -166,7 +169,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                 { id: "3", label: "Alta", value: 3 },
               ]}
               value={props.assistance?.priority ? [props.assistance?.priority.toString()] : []}
-              onChange={(e) => setAssistanceAttributeValue("priority", e?.value)}
+              onChange={(e) => [setAssistanceAttributeValue("priority", e?.value), setPriority(e?.value ?? 0)]}
             />
           </div>
         </div>
@@ -450,14 +453,16 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
             <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
               <div className="flex justify-between gap-6">
                 <div className="form-group form-group-lg w-1/2">
-                  <label htmlFor="model">Possui vínculo</label>
+                  <label htmlFor="model">Possui vínculo*</label>
                   <Select
                     placeholder="Possui vínculo"
                     options={[
                       { id: "yes", label: "Sim", value: true },
                       { id: "no", label: "Não", value: false },
                     ]}
-                    value={props.assistance?.occurrence?.hasBound ? ["yes"] : ["no"]}
+                    value={
+                      props.assistance?.occurrence?.hasBound === true ? ["yes"] : 
+                        props.assistance?.occurrence?.hasBound === false ? ["no"] : [""]}
                     onChange={(e) => setAssistanceAttributeValue("occurrence", { ...props.assistance?.occurrence, hasBound: e?.value })}
                   />
                 </div>
@@ -725,10 +730,13 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
 
         <div className="border rounded padding-15 margin-top-20 assistance-page__fieldset">
           {props.assistance && props.assistance.activation ? (
-            <AssistanceActivationCard assistance={props.assistance} />
+            <div className="cursor-pointer" onClick={() => props.setStep(2)}>
+              <AssistanceActivationCard assistance={props.assistance} hasMenu={false} />
+            </div>
           ) : (
             <button
               className="px-4 py-2 btn btn-default"
+              disabled={!isValidForm()}
               onClick={async () => {
                 const vehicleLocation = await getAddressByGeoLocation(props.assistance?.vehicle?.lat, props.assistance?.vehicle?.lng);
                 setAssistanceAttributeValue("activation", {
@@ -745,8 +753,8 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                     neighbourhood: vehicleLocation?.neighborhood,
                     city: vehicleLocation?.city,
                     state: vehicleLocation?.state,
-                    latitude: vehicleLocation?.address,
-                    longitude: vehicleLocation?.address,
+                    latitude: props.assistance?.vehicle?.lat,
+                    longitude: props.assistance?.vehicle?.lng,
                   },
                   status: "",
                   steps: [],

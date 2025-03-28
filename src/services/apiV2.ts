@@ -6,6 +6,7 @@ class ApiV2Service {
   private axiosInstance: AxiosInstance;
 
   constructor() {
+    // const baseURL = 'http://localhost:8080'
     const baseURL =
       import.meta.env.VITE_API_URL ||
       "https://api.latam-uptime-gateway.rio.cloud";

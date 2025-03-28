@@ -45,7 +45,14 @@ export const MechanicalAssistanceDto = (data: any): MechanicalAssistance => {
     activation: {
       expectedStartDate: new Date(data.dispatch?.expectedStartDate),
       expectedEndDate: new Date(data.dispatch?.expectedEndDate),
-      dealership: data.dealership ?? { id: '', name: '', address: '', geoLocation: { lat: 0, lng: 0 }},
+      dealership: { 
+        id: data.dispatch?.dealership?.dealershipId, 
+        name: data.dispatch?.dealership?.fantasyName, 
+        address: data.dispatch?.dealership?.address, 
+        city: data.dispatch?.dealership?.city,
+        state: data.dispatch?.dealership?.state,
+        geoLocation: { lat: 0, lng: 0 }
+      },
       vehicleLocation: {
         street: data.dispatch?.vehicleLocation?.street,
         neighbourhood: data.dispatch?.vehicleLocation?.neighbourhood,
@@ -55,8 +62,8 @@ export const MechanicalAssistanceDto = (data: any): MechanicalAssistance => {
         longitude: data.dispatch?.vehicleLocation?.longitude,
       },
       status: data.dispatch.status,
-      steps: data.dispatch.steps.map(StepDto),
-      logs: data.dispatch.logs.map(HistoricLogDto),
+      steps: data.dispatch?.steps?.map(StepDto),
+      logs: data.dispatch?.logs?.map(HistoricLogDto),
     },
   };
 };

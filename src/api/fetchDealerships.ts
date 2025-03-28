@@ -43,17 +43,3 @@ export const fetchDealershipsByStateAndCity = async (state: string, city: string
         return [];
     }
 }
-
-export const fetchDealership = async (id: string): Promise<Dealership | null> => {
-    const apiService = new ApiService();
-    
-    try {
-        const response = await apiService.get<any>(`/dealerships/${id}`);
-        if (response.status === 200) {
-            return dealershipDto(response.data);
-        } else return null;
-    } catch (error) {
-        console.error(error);
-        return null;
-    }
-}
