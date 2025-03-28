@@ -175,7 +175,7 @@ const CustomSidebar = ({
 					acc[tagId] = { tag, assets };
 				}
 			} else {
-				const matchingAssets = assets.filter((asset: Asset) => asset.chassis?.toLowerCase().includes(searchQuery));
+				const matchingAssets = assets.filter((asset: Asset) => asset.chassis && asset.chassis.toLowerCase().includes(searchQuery));
 				if (matchingAssets.length > 0) {
 					acc[tagId] = { tag, assets: matchingAssets };
 				}
@@ -200,7 +200,7 @@ const CustomSidebar = ({
 	const rowData = useMemo(() => {
 		if (viewMode === "assets" && searchQuery) {
 			const matchingAssets = assets.filter((asset: Asset) => {
-				return asset.chassis?.toLowerCase().includes(searchQuery.toLowerCase());
+				return asset.chassis && asset.chassis.toLowerCase().includes(searchQuery.toLowerCase());
 			});
 
 			return [
@@ -576,7 +576,7 @@ const CustomSidebar = ({
 
 		if (searchQuery) {
 			filteredAssets = assets.filter((asset: Asset) => {
-				return asset.chassis?.toLowerCase().includes(searchQuery.toLowerCase());
+				return asset.chassis && asset.chassis.toLowerCase().includes(searchQuery.toLowerCase());
 			});
 		}
 
