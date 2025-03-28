@@ -61,7 +61,7 @@ export const MechanicalAssistanceDto = (data: any): MechanicalAssistance => {
         latitude: data.dispatch?.vehicleLocation?.latitude,
         longitude: data.dispatch?.vehicleLocation?.longitude,
       },
-      status: data.dispatch.status,
+      status: data.dispatch?.status,
       steps: data.dispatch?.steps?.map(StepDto),
       logs: data.dispatch?.logs?.map(HistoricLogDto),
     },
