@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import Page from "../../Page";
-import { fetchAllScheduleList } from "../../../../api/fetchScheduleList";
+import { fetchConsultantSchedulings } from "../../../../api/fetchScheduleList";
 import { fetchTickets } from "../../../../api/fetchTickets";
 import { ClearableInput, DatePicker, Select } from "@rio-cloud/rio-uikit";
 import MaintenanceMonitoringCard from "../../../../components/maintenanceMonitoringCard";
@@ -22,7 +22,7 @@ const MonitoringListContent = () => {
   useEffect(() => {
     setLoading(true);
     const fetchAllSchedules = async () => {
-      const schedules = await fetchAllScheduleList();
+      const schedules = await fetchConsultantSchedulings();
       setScheduleList(schedules);
       setLoading(false);
     };

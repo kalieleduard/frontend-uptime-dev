@@ -49,7 +49,7 @@ const AppointmentCard = (props: IAppointmentCardProps) => {
                         </div>
                     </div>
                     <div className="w-3/12 flex items-center gap-6 justify-end">
-                        <span className="flex items-center justify-center rounded-full payment-info text-center">
+                        <span className="flex items-center justify-center rounded-full payment-info text-center" style={{ marginBottom: 0, marginTop: 2 }}>
                             Pagamento na concessionária
                         </span>
                         {placements.map((placement) => (
@@ -103,7 +103,7 @@ const AppointmentCard = (props: IAppointmentCardProps) => {
 
                 <div className="flex items-start justify-between mb-4 padding-top-25">
                     <div className="flex space-x-2 w-9/12">
-                        <div className="flex flex-col w-3/12">
+                        <div className="flex flex-col pr-10">
                             <div className="flex items-center justify-center gap-6 payment-method">
                                 <span className="text-size-16 font-bold text-color-map-marker-asset">
                                     Valor a ser pago

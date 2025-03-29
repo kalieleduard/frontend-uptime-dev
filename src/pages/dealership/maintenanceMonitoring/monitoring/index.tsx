@@ -37,7 +37,6 @@ import { FinishStepDialog } from "./dialogs/finishStepDialog";
 import Repair from "./components/repair";
 import ErrorDialog from "../../../../components/dialogs/ErrorDialog";
 import Release from "./components/release";
-import { fetchAllScheduleList } from "../../../../api/fetchScheduleList";
 import { convertTimeToMinutes } from "../../../../utils/dateUtils";
 
 const MaintenanceMonitoring = () => {

@@ -45,25 +45,6 @@ export const fetchDeletedSchedule = async (id: string): Promise<any[]> => {
   }
 };
 
-export const fetchScheduleListByChassisList = async (chassisList: string[]): Promise<MainSchedule[]> => {
-  const apiService = new ApiService();
-  try {
-    const response = await apiService.post<MainSchedule[]>(
-      `/schedules/checkups/by-vehicle-chassis`,
-      { chassisList: chassisList.filter(el => el) }
-    );
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      console.warn("Unexpected status code:", response.status);
-      return [];
-    }
-  } catch (error) {
-    console.error("Error fetching schedule list:", error);
-    return [];
-  }
-};
-
 export const fetchSchedulingByChassisList = async (chassisList: string[]): Promise<Scheduling[]> => {
   const apiService = new ApiService();
   try {
@@ -83,7 +64,7 @@ export const fetchSchedulingByChassisList = async (chassisList: string[]): Promi
   }
 };
 
-export const fetchAllScheduleList = async (): Promise<Scheduling[]> => {
+export const fetchConsultantSchedulings = async (): Promise<Scheduling[]> => {
   const apiService = new ApiService();
   try {
     const response = await apiService.get<any[]>(
@@ -100,3 +81,21 @@ export const fetchAllScheduleList = async (): Promise<Scheduling[]> => {
     return [];
   }
 };
+
+export const fetchFleetSchedulings = async (page?: number, sortDirection?: string, queryChassis?: string, date?: string): Promise<Scheduling[]> => {
+  const apiService = new ApiService();
+  try {
+    const response = await apiService.get<any[]>(
+      `/schedules/checkups/all?limit=20&page=${page || 1}&sortDirection=${sortDirection || "asc"}&queryChassis=${queryChassis || ""}&date=${date || ""}`
+    );
+    if (response.status === 200) {
+      return response.data.map(SchedulingDto);
+    } else {
+      console.warn("Unexpected status code:", response.status);
+      return [];
+    }
+  } catch (error) {
+    console.error("Error fetching schedule list:", error);
+    return [];
+  }
+}
