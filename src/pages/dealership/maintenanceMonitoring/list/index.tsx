@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import Page from "../../Page";
-import { fetchConsultantSchedulings } from "../../../../api/fetchScheduleList";
 import { fetchTickets } from "../../../../api/fetchTickets";
 import { ClearableInput, DatePicker, Select } from "@rio-cloud/rio-uikit";
 import MaintenanceMonitoringCard from "../../../../components/maintenanceMonitoringCard";
 import MaintenanceMonitoringCardSkeleton from "../../../../components/maintenanceMonitoringCard/maintenanceMonitoringCardSkeleton";
 import { Scheduling } from "../../../../models/schedule";
 import moment from "moment";
+import { fetchConsultantSchedulings } from "../../../../api/fetchScheduling";
 
 import "./styles.scss";
 

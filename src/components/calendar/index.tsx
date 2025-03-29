@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 import "./styles.scss";
 import { Loading } from "../../utils/loading";
 import { Scheduling } from "../../models/schedule";
-import { fetchSchedule } from "../../api/fetchSchedule";
+import { fetchSchedulingsByMonthAndYear } from "../../api/fetchScheduling";
 import Card from "./card";
 import SchedulingDetailDialog from "./dialogs/SchedulingDetailDialog";
-import { fetchNewConsultantSchedule } from "../../api/fetchConsultantSchedule";
+import { fetchConsultantSchedulingsByMonthAndYear } from "../../api/fetchScheduling";
 import { fetchUserRole } from "../../api/fetchUser";
 import { UserRoleEnum } from "../../enums/role";
 
@@ -32,13 +32,12 @@ const Calendar = ({ closeSidebar }: IICalendarProps) => {
         let schedules: Scheduling[] = [];
 
         if (role === UserRoleEnum.CONSULTANT || role === UserRoleEnum.TOWER) {
-          schedules = await fetchNewConsultantSchedule(
-            currentDate.getDate(),
+          schedules = await fetchConsultantSchedulingsByMonthAndYear(
             month,
             year
           );
         } else if (role === UserRoleEnum.MANAGER) {
-          schedules = await fetchSchedule(month, year);
+          schedules = await fetchSchedulingsByMonthAndYear(month, year);
         }
 
         setMonthSchedule(schedules);
@@ -76,7 +75,7 @@ const Calendar = ({ closeSidebar }: IICalendarProps) => {
     );
     setCurrentDate(newDate);
     setLoading(true);
-    const schedules = await fetchSchedule(
+    const schedules = await fetchSchedulingsByMonthAndYear(
       newDate.getMonth() + 1,
       newDate.getFullYear()
     );

@@ -3,7 +3,7 @@ import { debounce } from "lodash";
 import { Button, ClearableInput, Select } from "@rio-cloud/rio-uikit";
 import DatePicker from "@rio-cloud/rio-uikit/DatePicker";
 import { Scheduling } from "../../../../../models/schedule";
-import { fetchFleetSchedulings } from "../../../../../api/fetchScheduleList";
+import { fetchFleetSchedulings } from "../../../../../api/fetchScheduling";
 import Appointment from "./appointment";
 import moment from "../../../../../utils/momentConfig";
 import AppointmentCard from "../../../../../components/appointmentCard";
@@ -17,7 +17,7 @@ const Appointments = (props: any) => {
   const [page, setPage] = useState(1);
   const [appointments, setAppointments] = useState<Scheduling[] | null>();
   const [scheduling, setScheduling] = useState<Scheduling | null>(null);
-  
+
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [sortDirection, setSortDirection] = useState<string>("asc");
   const [selectedDate, setSelectedDate] = useState<moment.Moment | null>(null);
@@ -27,7 +27,7 @@ const Appointments = (props: any) => {
     setAppointments(null);
     setPage(1);
     fetchAppointments(1, [], sortDirection, searchTerm, selectedDate?.format("YYYY-MM-DD"));
-  }, [props.assetIds]);
+  }, []);
 
   const fetchAppointments = async (page: number, appointments: Scheduling[], sortDirection: string, queryChassis: string, date?: string) => {
     setLoading(true);
@@ -123,7 +123,7 @@ const Appointments = (props: any) => {
         </div>
       </div>
 
-      {appointments && appointments.length === 0 ? 
+      {appointments && appointments.length === 0 ?
         <div className="flex justify-center padding-top-10">
           <span className="text-color-gray">
             Não existem agendamentos realizados.
@@ -131,22 +131,22 @@ const Appointments = (props: any) => {
         </div> : null}
 
       {appointments && appointments
-          .map((appointment) => (
-            <AppointmentCard
-                schedule={appointment} 
-                setAppointment={(appointment: Scheduling | undefined) => setScheduling(appointment || null)}  
-                deleteAppointment={(scheduleId: string) => setAppointments((prev) => prev?.filter((schedule) => schedule.id !== scheduleId))}
-                userType="control-tower"
-              />
-          ))}
+        .map((appointment) => (
+          <AppointmentCard
+            schedule={appointment}
+            setAppointment={(appointment: Scheduling | undefined) => setScheduling(appointment || null)}
+            deleteAppointment={(scheduleId: string) => setAppointments((prev) => prev?.filter((schedule) => schedule.id !== scheduleId))}
+            userType="control-tower"
+          />
+        ))}
 
       {loading ? Array.from({ length: 10 }).map((_, index) => <AppointmentCardSkeleton id={index.toString()} />) : null}
 
-      {showLoadMore && !loading ? 
+      {showLoadMore && !loading ?
         <div className="flex justify-center padding-top-20">
-          <Button 
-            bsStyle={Button.PRIMARY} 
-            variant={Button.VARIANT_LINK} 
+          <Button
+            bsStyle={Button.PRIMARY}
+            variant={Button.VARIANT_LINK}
             iconName='rioglyph-arrow-down'
             onClick={() => {
               setPage((prevPage) => prevPage + 1);
@@ -154,8 +154,8 @@ const Appointments = (props: any) => {
             }}
           >
             Carregar mais
-          </Button> 
-        </div>: null}
+          </Button>
+        </div> : null}
     </>
   );
 };

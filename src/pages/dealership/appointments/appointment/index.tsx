@@ -8,9 +8,8 @@ import { useSelector } from "react-redux";
 import { getUserProfile } from "../../../../configuration/login/loginSlice";
 import { Dealership } from "../../../../models/dealership";
 import { fetchAssets } from "../../../../api/fetchAssets";
-import { fetchScheduleList } from "../../../../api/fetchScheduleList";
+import { fetchScheduleList, fetchScheduling } from "../../../../api/fetchScheduling";
 import { useSearchParams } from "react-router-dom";
-import { fetchScheduling } from "../../../../api/fetchScheduling";
 import { createAppointmentFormFromScheduling } from "../../../../services/schedulingService";
 import { Checkup } from "../../../../models/checkup";
 

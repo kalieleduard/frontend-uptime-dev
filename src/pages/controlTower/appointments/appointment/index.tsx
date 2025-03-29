@@ -6,15 +6,13 @@ import { Loading } from "../../../../utils/loading";
 import { Asset, AssetSummary } from "../../../../models/asset";
 import { Dealership } from "../../../../models/dealership";
 
-import { fetchScheduling } from "../../../../api/fetchScheduling";
-
 import AssetsAndDriversForm, { IAssetAndDriverForm } from "./components/assetsAndDriversForm";
 import DealershipForm from "./components/dealershipForm";
 import DateAndConsultantForm, { IDateAndConsultantForm } from "./components/dateAndConsultantForm";
 import AppointmentSummary from "./components/appointmentSummary";
 
 import { fetchAssets } from "../../../../api/fetchAssets";
-import { fetchScheduleList } from "../../../../api/fetchScheduleList";
+import { fetchScheduleList, fetchScheduling } from "../../../../api/fetchScheduling";
 
 import { createAppointmentFormFromScheduling } from "../../../../services/schedulingService";
 

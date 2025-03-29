@@ -6,9 +6,8 @@ import Schedule from "./components/schedule";
 import { getFirstDayOfWeek, getLastDayOfWeek } from "../../../utils/dateUtils";
 import { Scheduling } from "../../../models/schedule";
 import {
-  fetchConsultantSchedule,
-  fetchNewConsultantSchedule,
-} from "../../../api/fetchConsultantSchedule";
+  fetchConsultantSchedulingsByMonthAndYear,
+} from "../../../api/fetchScheduling";
 import BigNumbers from "./components/bigNumbers";
 import NewSchedulingDetailDialog from "./components/schedule/dialogs/NewSchedulingDetailDialog";
 import { Loading } from "../../../utils/loading";
@@ -30,8 +29,7 @@ const MaintenanceControl = () => {
   useEffect(() => {
     const fetchNewsSchedules = async () => {
       try {
-        const newConsultantSchedule = await fetchNewConsultantSchedule(
-          currentDate.getDate(),
+        const newConsultantSchedule = await fetchConsultantSchedulingsByMonthAndYear(
           currentDate.getMonth() + 1,
           currentDate.getFullYear()
         );
@@ -53,7 +51,7 @@ const MaintenanceControl = () => {
 
     const fetchSchedule = async () => {
       try {
-        const consultantMonthSchedule = await fetchConsultantSchedule(
+        const consultantMonthSchedule = await fetchConsultantSchedulingsByMonthAndYear(
           currentDate.getMonth() + 1,
           currentDate.getFullYear()
         );

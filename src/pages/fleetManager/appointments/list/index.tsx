@@ -9,7 +9,7 @@ import AppLayout from "../../../../layout/AppLayout";
 import { Scheduling } from "../../../../models/schedule";
 
 import { fetchAssets } from "../../../../api/fetchAssets";
-import { fetchSchedulingByChassisList } from "../../../../api/fetchScheduleList";
+import { fetchSchedulingByChassisList } from "../../../../api/fetchScheduling";
 
 import Appointment from "./appointment";
 import AppointmentCard from "../../../../components/appointmentCard";

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { fetchSchedulingByChassisList } from "../../../../api/fetchScheduleList";
+import { fetchSchedulingByChassisList } from "../../../../api/fetchScheduling";
 import Page from "../../Page";
 import { fetchAssets } from "../../../../api/fetchAssets";
 import { Scheduling } from "../../../../models/schedule";

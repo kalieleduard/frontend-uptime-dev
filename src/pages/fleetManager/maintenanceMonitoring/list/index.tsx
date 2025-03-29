@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import AppLayout from "../../../../layout/AppLayout";
-import { fetchSchedulingByChassisList } from "../../../../api/fetchScheduleList";
+import { fetchSchedulingByChassisList } from "../../../../api/fetchScheduling";
 import { Scheduling } from "../../../../models/schedule";
 import { fetchAssets } from "../../../../api/fetchAssets";
 import { Ticket } from "../../../../models/ticket";
