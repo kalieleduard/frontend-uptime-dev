@@ -4,7 +4,7 @@ import {
   downloadTicketImage,
   fetchTicketImages,
   ITicketFile,
-} from "../../../../../api/ticket";
+} from "../../../../../api/fetchTickets";
 import { Scheduling } from "../../../../../models/schedule";
 import { DatePicker, Select } from "@rio-cloud/rio-uikit";
 import moment, { Moment } from "moment";

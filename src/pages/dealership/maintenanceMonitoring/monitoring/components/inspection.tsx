@@ -10,7 +10,7 @@ import {
   ITicketFile,
   removeTicketImage,
   uploadTicketImage,
-} from "../../../../../api/ticket";
+} from "../../../../../api/fetchTickets";
 import { Scheduling } from "../../../../../models/schedule";
 import ErrorDialog from "../../../../../components/dialogs/ErrorDialog";
 import ConfirmDialog from "../../../../../components/dialogs/ConfirmDialog";

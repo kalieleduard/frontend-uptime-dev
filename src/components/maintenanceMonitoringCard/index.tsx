@@ -8,7 +8,7 @@ export type userType = 'fleet-manager' | 'dealership' | 'control-tower';
 interface IAppointmentCardProps {
     schedule?: Scheduling;
     userType: userType;
-    allTickets: Ticket[];
+    ticket?: Ticket;
 }
 
 const MaintenanceMonitoringCard = (props: IAppointmentCardProps) => {
@@ -23,13 +23,13 @@ const MaintenanceMonitoringCard = (props: IAppointmentCardProps) => {
                     <div className="flex items-center space-x-2 w-9/12">
                         <span className="text-size-18 font-semibold text-color-map-marker-asset flex items-center w-3/12 truncate">
                             <span className="rioglyph rioglyph-calendar text-color-map-marker-asset"></span>
-                            {props.schedule?.scheduleTime.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" })}
+                            {props.ticket?.scheduleDate?.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" })}
                         </span>
                         <div className="flex gap-6 schedule-tags w-9/12 media_leftRow">
                             <div className="flex items-center justify-center gap-5 schedule-tags__card">
                                 <span className="rioglyph rioglyph-time-alt"></span>
                                 <span>
-                                    {props.schedule?.scheduleTime.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
+                                    {props.ticket?.scheduleDate?.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
                                 </span>
                             </div>
 
@@ -128,12 +128,12 @@ const MaintenanceMonitoringCard = (props: IAppointmentCardProps) => {
                             type="button"
                             className="btn btn-primary width-250"
                             disabled={
-                                props.allTickets.find((ticket) => ticket.maintenanceScheduleId === props.schedule?.id)?.hasReview === true &&
-                                props.allTickets.find((ticket) => ticket.maintenanceScheduleId === props.schedule?.id)?.status !== "FINISHED"
+                                props.ticket?.hasReview === true &&
+                                props.ticket?.status !== "FINISHED"
                             }
                             onClick={() => navigate(`/${props.userType}/maintenance-monitoring/assessment?scheduling-id=${props.schedule?.id}`)}
                         >
-                            {props.allTickets.find((ticket) => ticket.maintenanceScheduleId === props.schedule?.id)?.hasReview
+                            {props.ticket?.hasReview
                                 ? "Avaliação Concluída"
                                 : "Avaliar Manutenção"}
                         </button>

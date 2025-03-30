@@ -7,7 +7,7 @@ import {
   downloadTicketImage,
   fetchTicketImages,
   ITicketFile,
-} from "../../../../../api/ticket";
+} from "../../../../../api/fetchTickets";
 import { Scheduling } from "../../../../../models/schedule";
 import moment from "moment";
 import { formatFileSize } from "../../../../../utils/imageSizeUtils";

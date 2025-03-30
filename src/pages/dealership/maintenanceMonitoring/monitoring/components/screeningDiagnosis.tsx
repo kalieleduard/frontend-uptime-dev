@@ -7,7 +7,7 @@ import {
   ITicketFile,
   removeTicketImage,
   uploadTicketImage,
-} from "../../../../../api/ticket";
+} from "../../../../../api/fetchTickets";
 import { Scheduling } from "../../../../../models/schedule";
 import { DatePicker, Select } from "@rio-cloud/rio-uikit";
 import type { Moment } from "moment";

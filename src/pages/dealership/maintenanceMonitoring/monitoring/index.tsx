@@ -26,7 +26,7 @@ import {
   putRelease,
   putRepair,
   putScreening,
-} from "../../../../api/ticket";
+} from "../../../../api/fetchTickets";
 import { initialTimeline } from "../../../../dtos/ticketDto";
 import ScreeningDiagnosis from "./components/screeningDiagnosis";
 import {

@@ -47,6 +47,7 @@ const Appointments = (props: any) => {
   const handleDateChange = (date: moment.Moment | string) => {
     if (moment.isMoment(date)) {
       setSelectedDate(date);
+      console.log(date);
       setAppointments(null);
       setPage(1);
       fetchAppointments(1, [], sortDirection, searchTerm, date.format("YYYY-MM-DD"));

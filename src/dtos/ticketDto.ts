@@ -55,6 +55,7 @@ export const ticketDto = (data: any): Ticket => {
     id: data.id,
     step: data.status || "TICKET",
     maintenanceScheduleId: data.maintenanceScheduleId,
+    scheduleDate: data.scheduleDate ? new Date(data.scheduleDate) : undefined,
     hasReview: data.hasReview,
     request: {
       schedulingId: data.maintenanceScheduleId,

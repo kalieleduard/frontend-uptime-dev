@@ -11,7 +11,7 @@ import { Scheduling } from "../../../../models/schedule";
 import { Loading } from "../../../../utils/loading";
 import ScreeningDiagnosis from "./components/screeningDiagnosis";
 import { MaintenanceMonitoringTimelineStep, Ticket } from "../../../../models/ticket";
-import { fetchTicketBySchedulingId } from "../../../../api/ticket";
+import { fetchTicketBySchedulingId } from "../../../../api/fetchTickets";
 import { initialTimeline } from "../../../../dtos/ticketDto";
 import Repair from "./components/repair";
 import { MaintenanceMonitoringStatusEnum, MaintenanceMonitoringStepsEnum } from "../../../../enums/maintenanceMonitoring";

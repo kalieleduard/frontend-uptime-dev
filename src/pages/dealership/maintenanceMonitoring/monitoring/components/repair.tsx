@@ -8,7 +8,7 @@ import {
   ITicketFile,
   removeTicketImage,
   uploadTicketImage,
-} from "../../../../../api/ticket";
+} from "../../../../../api/fetchTickets";
 import { FilePicker } from "@rio-cloud/rio-uikit";
 import ErrorDialog from "../../../../../components/dialogs/ErrorDialog";
 import ConfirmDialog from "../../../../../components/dialogs/ConfirmDialog";

@@ -1,87 +1,79 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { fetchSchedulingByChassisList } from "../../../../api/fetchScheduling";
 import Page from "../../Page";
-import { fetchAssets } from "../../../../api/fetchAssets";
 import { Scheduling } from "../../../../models/schedule";
-import { fetchTicketsByChassisList } from "../../../../api/ticket";
 import { Ticket } from "../../../../models/ticket";
-import { ClearableInput, DatePicker, Select } from "@rio-cloud/rio-uikit";
+import { Button, ClearableInput, DatePicker, Select } from "@rio-cloud/rio-uikit";
 import MaintenanceMonitoringCard from "../../../../components/maintenanceMonitoringCard";
 import MaintenanceMonitoringCardSkeleton from "../../../../components/maintenanceMonitoringCard/maintenanceMonitoringCardSkeleton";
 import moment from "moment";
+import { debounce } from "lodash";
 
 import "./styles.scss";
+import { fetchFleetTickets } from "../../../../api/fetchTickets";
 
 export const MonitoringListContent = (props: any) => {
-  const [scheduleList, setScheduleList] = useState<Scheduling[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState("");
+  const [loading, setLoading] = useState<boolean>(true);
+  const [showLoadMore, setShowLoadMore] = useState<boolean>(false);
+  const [page, setPage] = useState(1);
+  const [appointments, setAppointments] = useState<Scheduling[] | null>();
+  const [tickets, setTickets] = useState<Ticket[] | null>(null);
+
+  const [searchTerm, setSearchTerm] = useState<string>("");
+  const [sortDirection, setSortDirection] = useState<string>("asc");
   const [selectedDate, setSelectedDate] = useState<moment.Moment | null>(null);
-  const [sortType, setSortType] = useState<string | undefined>("asc");
   const [datePickerKey, setDatePickerKey] = useState<number>(0);
-  const [allTickets, setAllTickets] = useState<Ticket[]>([]);
 
-  const fetchAppointmens = async () => {
+  useEffect(() => {
+    setAppointments(null);
+    setPage(1);
+    fetchAppointments(1, [], sortDirection, searchTerm, selectedDate?.format("YYYY-MM-DD"));
+  }, []);
+
+  const fetchAppointments = async (page: number, appointments: Scheduling[], sortDirection: string, queryChassis: string, date?: string) => {
     setLoading(true);
-    const assets = await fetchAssets();
-    let appointments: Scheduling[] = [];
-
-    const chunkSize = 5000;
-    const chunks = [];
-    for (let i = 0; i < props.assetIds.length; i += chunkSize) {
-      const chunk = props.assetIds.slice(i, i + chunkSize);
-      chunks.push(chunk);
-    }
-
-    const promisesLength = chunks.length / 10;
-    let promises = [];
-    for (let i = 0; i < promisesLength; i++) {
-      promises.push([]);
-      promises[i] = chunks
-        .slice(i * 10, (i + 1) * 10)
-        .map((chunk) =>
-          fetchSchedulingByChassisList(
-            assets
-              .filter((asset) => chunk.includes(asset.id))
-              .map((asset) => asset.chassis)
-          )
-        );
-    }
-
-    for (const promise of promises) {
-      const responses = await Promise.all(promise);
-      if (responses.length === 0) setLoading(false);
-      responses.forEach((response, index) => {
-        appointments = [...appointments, ...response];
-        if (index === responses.length - 1) setLoading(false);
-      });
-    }
-
-    const appointmentUnderMaintenance = appointments.filter(
-      (appointment) => !!appointment.maintenanceStatus
+    const ticketsFetched: Ticket[] = await fetchFleetTickets(
+      page,
+      sortDirection,
+      queryChassis,
+      date,
     );
-    setScheduleList(appointmentUnderMaintenance);
+    setTickets([...(tickets ?? []), ...ticketsFetched]);
 
-    const allTickets: Ticket[] = await fetchTicketsByChassisList({
-      chassisList: appointmentUnderMaintenance.map(
-        (appointment) => appointment.asset.chassis
-      ),
-    });
-    setAllTickets(allTickets);
+    let appointmentsFetched: Scheduling[] = await fetchSchedulingByChassisList(
+      ticketsFetched
+        .map(ticket => ticket.asset?.chassis)
+        .filter(chassis => chassis != null)
+    );
+    setAppointments(
+      [...appointments, ...appointmentsFetched]
+        .sort((a, b) =>
+          sortDirection === "asc"
+            ? moment(a.scheduleTime).diff(moment(b.scheduleTime))
+            : moment(b.scheduleTime).diff(moment(a.scheduleTime))
+        )
+    );
+    setShowLoadMore(!(appointmentsFetched.length < 20));
+    setLoading(false);
   };
+
+  const searchByChassis = useMemo(() => debounce(async (searchTerm: string) => fetchAppointments(1, [], sortDirection, searchTerm, selectedDate?.format("YYYY-MM-DD")), 500), []);
 
   const handleDateChange = (date: moment.Moment | string) => {
     if (moment.isMoment(date)) {
       setSelectedDate(date);
+      console.log(date);
+      setAppointments(null);
+      setPage(1);
+      fetchAppointments(1, [], sortDirection, searchTerm, date.format("YYYY-MM-DD"));
     }
   };
 
-  useEffect(() => {
-    fetchAppointmens();
-  }, [props.assetIds]);
-
   const clearDateFilter = () => {
     setSelectedDate(null);
+    setAppointments(null);
+    setPage(1);
+    fetchAppointments(1, [], sortDirection, searchTerm);
     setDatePickerKey((prevKey) => prevKey + 1);
   };
 
@@ -96,7 +88,12 @@ export const MonitoringListContent = (props: any) => {
             <ClearableInput
               id="5"
               placeholder="Busque por chassi"
-              onChange={(value: string) => setSearchTerm(value)}
+              onChange={(value: string) => {
+                setAppointments(null);
+                setPage(1);
+                searchByChassis(value);
+                setSearchTerm(value);
+              }}
             />
           </div>
         </div>
@@ -125,48 +122,52 @@ export const MonitoringListContent = (props: any) => {
           <Select
             id="sort-type"
             options={[
-              { id: "desc", label: <span>Decrescente</span>, selected: true },
-              { id: "asc", label: <span>Crescente</span>, selected: false },
+              { id: "asc", label: <span>Crescente</span>, selected: true },
+              { id: "desc", label: <span>Decrescente</span>, selected: false },
             ]}
-            onChange={(selected) => setSortType(selected?.id)}
+            value={[sortDirection]}
+            onChange={(selected) => {
+              setSortDirection(selected?.id ?? 'asc');
+              setAppointments(null);
+              setPage(1);
+              fetchAppointments(1, [], selected?.id ?? 'asc', searchTerm, selectedDate?.format("YYYY-MM-DD"));
+            }}
           />
         </div>
       </div>
 
-      {!loading && scheduleList.length === 0 ?
+      {appointments && appointments.length === 0 ?
         <div className="flex justify-center padding-top-10">
           <span className="text-color-gray">
             Sem manutenções no momento.
           </span>
         </div> : null}
 
-      {!loading && scheduleList.length > 0 ?
-        scheduleList
-          .sort((a, b) =>
-            sortType === "asc"
-              ? a.scheduleTime.getTime() - b.scheduleTime.getTime()
-              : b.scheduleTime.getTime() - a.scheduleTime.getTime()
-          )
-          .filter((appointment) =>
-            appointment.asset.chassis
-              .toLowerCase()
-              .includes(searchTerm.toLowerCase())
-          )
-          .filter((appointment) => {
-            if (!selectedDate) return true;
-            const appointmentDate = moment(appointment.scheduleTime).format("DD-MM-YYYY");
-            const selectedFormattedDate = selectedDate.format("DD-MM-YYYY");
-            return appointmentDate === selectedFormattedDate;
-          })
-          .map((appointment) => (
-            <MaintenanceMonitoringCard
-              schedule={appointment}
-              userType="control-tower"
-              allTickets={allTickets}
-            />
-          )) : null}
+      {appointments && appointments
+        .map((appointment) => (
+          <MaintenanceMonitoringCard
+            schedule={appointment}
+            userType="control-tower"
+            ticket={tickets?.find(ticket => ticket.maintenanceScheduleId === appointment.id)}
+          />
+        ))}
 
       {loading ? Array.from({ length: 10 }).map((_, index) => <MaintenanceMonitoringCardSkeleton id={index.toString()} />) : null}
+
+      {showLoadMore && !loading ?
+        <div className="flex justify-center padding-top-20">
+          <Button
+            bsStyle={Button.PRIMARY}
+            variant={Button.VARIANT_LINK}
+            iconName='rioglyph-arrow-down'
+            onClick={() => {
+              setPage((prevPage) => prevPage + 1);
+              fetchAppointments(page + 1, appointments || [], sortDirection, searchTerm, selectedDate?.format("YYYY-MM-DD"));
+            }}
+          >
+            Carregar mais
+          </Button>
+        </div> : null}
     </div>
   );
 };

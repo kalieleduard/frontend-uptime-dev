@@ -4,7 +4,7 @@ import {
   downloadTicketImage,
   fetchTicketImages,
   ITicketFile,
-} from "../../../../../api/ticket";
+} from "../../../../../api/fetchTickets";
 import moment from "moment";
 import { formatFileSize } from "../../../../../utils/imageSizeUtils";
 

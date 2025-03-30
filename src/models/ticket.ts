@@ -84,6 +84,7 @@ export interface TicketAsset {
 export interface Ticket {
   id?: string;
   maintenanceScheduleId?: string;
+  scheduleDate?: Date;
   hasReview?: boolean;
   step?: MaintenanceMonitoringStepsEnum;
   timeline?: MaintenanceMonitoringTimelineStep[];

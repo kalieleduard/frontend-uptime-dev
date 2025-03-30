@@ -10,7 +10,7 @@ import {
   MaintenanceMonitoringTimelineStep,
   Ticket,
 } from "../../../../models/ticket";
-import { fetchTicketBySchedulingId } from "../../../../api/ticket";
+import { fetchTicketBySchedulingId } from "../../../../api/fetchTickets";
 import { initialTimeline } from "../../../../dtos/ticketDto";
 import { MaintenanceMonitoringStatusEnum } from "../../../../enums/maintenanceMonitoring";
 import Rate from "./components/rate";
