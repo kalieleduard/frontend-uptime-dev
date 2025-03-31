@@ -5,7 +5,7 @@ import AssetsAndDriversForm, {
   IAssetAndDriverForm,
 } from "./components/assetsAndDriversForm";
 import DealershipForm from "./components/dealershipForm";
-import { Asset, AssetSummary } from "../../../../models/asset";
+import { Asset } from "../../../../models/asset";
 import { Driver } from "../../../../models/driver";
 import { fetchDrivers } from "../../../../api/fetchDrivers";
 import { Loading } from "../../../../utils/loading";
@@ -45,7 +45,7 @@ const Appointment = () => {
   });
   const [appointmentId, setAppointmentId] = useState<string | null>(null);
 
-  const [assets, setAssets] = useState<AssetSummary[]>([]);
+  const [assets, setAssets] = useState<Asset[]>([]);
   const [drivers, setDrivers] = useState<Driver[]>([]);
 
   const [searchParams] = useSearchParams();

@@ -1,4 +1,4 @@
-import { AssetSummary } from "../models/asset";
+import { Asset } from "../models/asset";
 import ApiService from "../services/api";
 import { getAssetIdsByChassisList } from "../utils/assetUtils";
 
@@ -53,7 +53,7 @@ export const fetchAttentionScores = async (assetIds: string[]): Promise<[number,
 }
 
 let pastDueMaintenanceAbortController: AbortController | undefined;
-export const fetchPastDueMaintenance = async (assetIds: string[], assets: AssetSummary[]): Promise<[number, string[]]> => {
+export const fetchPastDueMaintenance = async (assetIds: string[], assets: Asset[]): Promise<[number, string[]]> => {
     if(pastDueMaintenanceAbortController) pastDueMaintenanceAbortController.abort();
     pastDueMaintenanceAbortController = new AbortController();
 
@@ -93,7 +93,7 @@ export const fetchPastDueMaintenance = async (assetIds: string[], assets: AssetS
 }
 
 let maintenanceInProgressAbortController: AbortController | undefined;
-export const fetchInProgress = async (assetIds: string[], assets: AssetSummary[]): Promise<[number, string[]]> => {
+export const fetchInProgress = async (assetIds: string[], assets: Asset[]): Promise<[number, string[]]> => {
     if(maintenanceInProgressAbortController) maintenanceInProgressAbortController.abort();
     maintenanceInProgressAbortController = new AbortController();
 
@@ -131,7 +131,7 @@ export const fetchInProgress = async (assetIds: string[], assets: AssetSummary[]
 }
 
 let availableToScheduleAbortController: AbortController | undefined;
-export const fetchAvailableToSchedule = async (assetIds: string[], assets: AssetSummary[]): Promise<[number, string[]]> => {
+export const fetchAvailableToSchedule = async (assetIds: string[], assets: Asset[]): Promise<[number, string[]]> => {
     if(availableToScheduleAbortController) availableToScheduleAbortController.abort();
     availableToScheduleAbortController = new AbortController();
 
@@ -172,7 +172,7 @@ export const fetchAvailableToSchedule = async (assetIds: string[], assets: Asset
     }
 }
 
-export const fetchDelayedMaintenance = async (assetIds: string[], assets: AssetSummary[]): Promise<[number, string[]]> => {
+export const fetchDelayedMaintenance = async (assetIds: string[], assets: Asset[]): Promise<[number, string[]]> => {
     const apiService = new ApiService();
     
     try {
@@ -201,7 +201,7 @@ export const fetchDelayedMaintenance = async (assetIds: string[], assets: AssetS
     }
 }
 
-export const fetchScheduled = async (assetIds: string[], assets: AssetSummary[]): Promise<[number, string[]]> => {
+export const fetchScheduled = async (assetIds: string[], assets: Asset[]): Promise<[number, string[]]> => {
     const apiService = new ApiService();
     
     try {

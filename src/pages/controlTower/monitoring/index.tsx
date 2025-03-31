@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import Page from "../Page";
 import { LoadMoreButton } from "@rio-cloud/rio-uikit";
 
-import { Asset, UptimeAsset } from "../../../models/asset";
+import { Asset } from "../../../models/asset";
 
 import { fetchMaintenance } from "../../../api/fetchMaintenance";
 
@@ -18,7 +18,7 @@ const MonitoringContent = (props: any) => {
     const [loadMoreLoading, setLoadMoreLoading] = useState<boolean>(false);
 
     const [assets, setAssets] = useState<Asset[]>([]);
-    const [uptimeAssets, setUptimeAssets] = useState<UptimeAsset[]>([]);
+    const [uptimeAssets, setUptimeAssets] = useState<Asset[]>([]);
 
     const [page, setPage] = useState<number>(0);
     const [assetIdsPaged, setAssetIdsPaged] = useState<string[][]>([]);

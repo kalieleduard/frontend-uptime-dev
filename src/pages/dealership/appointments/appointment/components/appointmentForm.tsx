@@ -13,11 +13,7 @@ import {
   getStringWeekDaysStartingFromDate,
 } from "../../../../../utils/dateUtils";
 
-
-import {
-  AssetSummary,
-  Asset,
-} from "../../../../../models/asset";
+import { Asset } from "../../../../../models/asset";
 import { Driver } from "../../../../../models/driver";
 import {
   Checkup,
@@ -55,7 +51,7 @@ interface IAppointmentFormProps {
   goToSummary: () => void;
   form: IAppointmentForm | undefined;
   setForm: (form: IAppointmentForm) => void;
-  assets: AssetSummary[];
+  assets: Asset[];
   appointmentId?: string;
 
 }
@@ -318,8 +314,8 @@ const AppointmentForm = ({
                       <Select
                         placeholder="Buscar veículo pelo chassi..."
                         options={assets
-                          .filter((asset: AssetSummary) => asset.chassis !== "-")
-                          .map((asset: AssetSummary) => ({
+                          .filter((asset: Asset) => asset.chassis !== "-")
+                          .map((asset: Asset) => ({
                             id: asset.id,
                             label: asset.name,
                           }))}

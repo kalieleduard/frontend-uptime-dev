@@ -55,7 +55,7 @@ const ScreeningDiagnosis = ({
                 className="form-control"
                 type="text"
                 // value={screening?.dealership}
-                value={scheduling?.dealership.name}
+                value={scheduling?.dealership?.name}
                 onChange={(e) => (screening!.dealership = e.target.value)}
                 disabled
               />
@@ -85,7 +85,7 @@ const ScreeningDiagnosis = ({
                 className="form-control"
                 type="text"
                 // value={screening?.location}
-                value={`${scheduling?.dealership.address} ${scheduling?.dealership.city} - ${scheduling?.dealership.state}`}
+                value={`${scheduling?.dealership?.address} ${scheduling?.dealership?.city} - ${scheduling?.dealership?.state}`}
                 onChange={(e) => (screening!.location = e.target.value)}
                 disabled
               />
@@ -461,7 +461,7 @@ const ScreeningDiagnosis = ({
       <ScreeningChecklistDialog
         showDialog={checklistDialog}
         onClose={() => setChecklistDialog(false)}
-        checkupParts={scheduling?.parts}
+        checkupParts={scheduling?.checkup?.parts}
         asset={scheduling?.asset}
         partsChecked={[]}
       />

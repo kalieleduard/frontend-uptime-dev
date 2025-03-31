@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import Page from "../../Page";
 
 import { Loading } from "../../../../utils/loading";
-import { Asset, AssetSummary } from "../../../../models/asset";
+import { Asset } from "../../../../models/asset";
 import { Dealership } from "../../../../models/dealership";
 
 import AssetsAndDriversForm, { IAssetAndDriverForm } from "./components/assetsAndDriversForm";
@@ -12,7 +12,7 @@ import DateAndConsultantForm, { IDateAndConsultantForm } from "./components/date
 import AppointmentSummary from "./components/appointmentSummary";
 
 import { fetchAssets } from "../../../../api/fetchAssets";
-import { fetchScheduleList, fetchScheduling } from "../../../../api/fetchScheduling";
+import { fetchSchedulings, fetchScheduling } from "../../../../api/fetchScheduling";
 
 import { createAppointmentFormFromScheduling } from "../../../../services/schedulingService";
 
@@ -37,7 +37,7 @@ const Appointment = () => {
   });
   const [appointmentId, setAppointmentId] = useState<string | null>(null);
 
-  const [assets, setAssets] = useState<AssetSummary[]>([]);
+  const [assets, setAssets] = useState<Asset[]>([]);
 
   const [searchParams] = useSearchParams();
 
@@ -45,9 +45,9 @@ const Appointment = () => {
     const fetchData = async () => {
       setLoading(true);
       
-      const schedulings = await fetchScheduleList();
+      const schedulings = await fetchSchedulings();
       const assets = await fetchAssets();
-      setAssets(assets.filter(asset => !schedulings.find(scheduling => scheduling.vehicleSchedule.vehicle.assetId === asset.id)));
+      setAssets(assets.filter(asset => !schedulings.find(scheduling => scheduling.asset?.id === asset.id)));
 
       const schedulingId = searchParams.get("scheduling-id");
       if (schedulingId) {

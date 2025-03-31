@@ -448,11 +448,11 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                         />
                         {
                             favorites
-                                .filter((favoriteDealership: Dealership) => favoriteDealership.geoLocation.lat && favoriteDealership.geoLocation.lng)
+                                .filter((favoriteDealership: Dealership) => favoriteDealership.geoLocation?.lat && favoriteDealership.geoLocation?.lng)
                                 .map((favoriteDealership: Dealership) => (
                                     <Marker
                                         key={favoriteDealership.id}
-                                        position={{ lat: favoriteDealership.geoLocation.lat, lng: favoriteDealership.geoLocation.lng }}
+                                        position={{ lat: favoriteDealership.geoLocation?.lat ?? 0, lng: favoriteDealership.geoLocation?.lng ?? 0 }}
                                         icon={
                                             <SingleMapMarker iconNames={['factory']} markerColor='bg-map-marker-poi' active name={favoriteDealership.name} />
                                         }
@@ -461,11 +461,11 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                         }
                         {
                             dealerships
-                                .filter((dealership: Dealership) => dealership.geoLocation.lat && dealership.geoLocation.lng && favorites.every((favDealership: Dealership) => favDealership.id !== dealership.id))
+                                .filter((dealership: Dealership) => dealership.geoLocation?.lat && dealership.geoLocation?.lng && favorites.every((favDealership: Dealership) => favDealership.id !== dealership.id))
                                 .map((dealership: Dealership) => (
                                     <Marker
                                         key={dealership.id}
-                                        position={{ lat: dealership.geoLocation.lat, lng: dealership.geoLocation.lng }}
+                                        position={{ lat: dealership.geoLocation?.lat ?? 0, lng: dealership.geoLocation?.lng ?? 0 }}
                                         icon={
                                             <SingleMapMarker iconNames={['factory']} markerColor='bg-map-marker-poi' active name={dealership.name} />
                                         }

@@ -102,7 +102,7 @@ const MaintenanceRequest = ({
 
                   <li className="flex justify-between">
                     <div className="text-color-black">
-                      {scheduling?.description}
+                      {scheduling?.checkup?.description}
                     </div>
                     <div className="text-color-darkest font-bold">Grátis</div>
                   </li>
@@ -128,8 +128,8 @@ const MaintenanceRequest = ({
             </h5>
             <div className="p-4 bg-white border">
               <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
-                {scheduling?.services.length === 0 && <p>-</p>}
-                {scheduling?.services.map((item, index) => (
+                {scheduling?.checkup?.services.length === 0 && <p>-</p>}
+                {scheduling?.checkup?.services.map((item, index) => (
                   <div key={index} className="padding-bottom-10">
                     <p className="text-bold">{item.name}</p>
                     {item.items.map((subItem, subIndex) => (
@@ -175,14 +175,14 @@ const MaintenanceRequest = ({
               </h5>
               <div className="p-4 bg-white border card">
                 <p className="m-0 text-size-h5">
-                  {scheduling?.scheduleTime?.toLocaleDateString("pt-BR", {
+                  {scheduling?.date?.toLocaleDateString("pt-BR", {
                     year: "numeric",
                     month: "long",
                     day: "numeric",
                   })}
                 </p>
                 <p className="m-0">
-                  {scheduling?.scheduleTime?.toLocaleTimeString("pt-BR", {
+                  {scheduling?.date?.toLocaleTimeString("pt-BR", {
                     hour: "2-digit",
                     minute: "2-digit",
                   })}

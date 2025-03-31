@@ -1,8 +1,8 @@
 import { AssetSummaryDto, UptimeAssetDto } from "../dtos/assetDto";
-import { AssetSummary, UptimeAsset } from "../models/asset";
+import { Asset } from "../models/asset";
 import ApiService from "../services/api";
 
-export const fetchAssets = async (): Promise<AssetSummary[]> => {
+export const fetchAssets = async (): Promise<Asset[]> => {
     const apiService = new ApiService();
     
     try {
@@ -16,7 +16,7 @@ export const fetchAssets = async (): Promise<AssetSummary[]> => {
     }
 }
 
-export const fetchUptimeAssets = async (chassisList: string[]): Promise<UptimeAsset[]> => {
+export const fetchUptimeAssets = async (chassisList: string[]): Promise<Asset[]> => {
     const apiService = new ApiService();
     
     try {
@@ -33,7 +33,7 @@ export const fetchUptimeAssets = async (chassisList: string[]): Promise<UptimeAs
     }
 }
 
-export const updateUptimeAsset = async (asset: UptimeAsset): Promise<boolean> => {
+export const updateUptimeAsset = async (asset: Partial<Asset>): Promise<boolean> => {
     const apiService = new ApiService();
     
     try {

@@ -7,7 +7,7 @@ import {
   fetchPastDueMaintenance,
 } from "../../../../api/fetchBigNumbers";
 import { fetchAssets } from "../../../../api/fetchAssets";
-import { AssetSummary } from "../../../../models/asset";
+import { Asset } from "../../../../models/asset";
 
 export interface IBigNumberProps {
   assetIds: string[];
@@ -15,7 +15,7 @@ export interface IBigNumberProps {
 }
 
 export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
-  const [initialAssetIds, setInitialAssetIds] = useState<AssetSummary[]>([]);
+  const [initialAssetIds, setInitialAssetIds] = useState<Asset[]>([]);
 
   const [previousStateFlag, setPreviousStateFlag] = useState<boolean>(false);
   const [previousAssetIds, setPreviousAssetIds] = useState<string[]>([]);

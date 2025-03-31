@@ -7,9 +7,24 @@ import { driverDto } from "./driverDto";
 export const SchedulingDto = (data: any): Scheduling => {
   return {
     id: data.id,
-    type: SchedulingType.PREVENTIVA, //data.checkup.checkupType.name,
-    description: data?.checkup ? `Revisão de ${data.checkup.range?.start.toLocaleString("pt-Br")} km` : `Revisão realizada com ${data.schedule?.odometer.toLocaleString("pt-Br")} km`, //`${data.checkup.desc ?? ''}  ${data.checkup?.range?.end || data.checkup?.range?.start ? `(${data.checkup?.range?.end || data.checkup?.range?.start} km)` : ''}`,
-    shortDescription: data?.checkup ? `Revisão de ${data.checkup.range?.start.toLocaleString("pt-Br")} km` : `Revisão realizada com ${data.schedule?.odometer.toLocaleString("pt-Br")} km`, //data.checkup.desc ?? '',
+    checkup: {
+      id: data.checkup?.id,
+      name: data?.checkup ? `Revisão de ${data.checkup.range?.start.toLocaleString("pt-Br")} km` : `Revisão realizada com ${data.schedule?.odometer.toLocaleString("pt-Br")} km`,
+      description: data?.checkup ? `Revisão de ${data.checkup.range?.start.toLocaleString("pt-Br")} km` : `Revisão realizada com ${data.schedule?.odometer.toLocaleString("pt-Br")} km`,
+      odometer:data.checkup.range?.start,
+      hourmeter: null,
+      services: (data.checkup?.checkupType.services ?? []).map((service: any) => ({
+        name: service.name,
+        items: service.items,
+      })),
+      aditionalServices: (data.checkup?.aditionalServices ?? []).map((service: any) => ({
+        id: service.id,
+        name: service.name,
+        price: service.price,
+      })),
+      parts: data.checkup?.parts,
+      type: SchedulingType.PREVENTIVA,
+    },
     asset: AssetDto(data.vehicleSchedule),
     driver: driverDto(data.vehicleSchedule.driver),
     observation: data.vehicleSchedule.generalObservations,
@@ -18,11 +33,7 @@ export const SchedulingDto = (data: any): Scheduling => {
       data.consultant?.lastName ?? ""
     }`,
     dealership: dealershipDto(data.vehicleSchedule.dealership),
-    scheduleTime: new Date(data.schedule.scheduledDate),
-    services: (data.checkup?.checkupType.services ?? []).map((service: any) => ({
-      name: service.name,
-      items: service.items,
-    })),
+    date: new Date(data.schedule.scheduledDate),
     otherServices: (data.vehicleSchedule.otherServices?.services ?? []).map(
       (service: any) => service.name
     ),
@@ -30,6 +41,5 @@ export const SchedulingDto = (data: any): Scheduling => {
     campaigns: data.campaigns,
     scheduledBy: data.scheduledBy,
     maintenanceStatus: data.vehicleSchedule.maintenance?.statusId,
-    parts: data.checkup?.parts,
   };
 };

@@ -9,7 +9,7 @@ import VehicleAlerts from "../../../../components/vehicleAlerts";
 import PeriodicReviews from "../../../../components/periodicReviews";
 import Inspections from "../../../../components/inspections";
 
-import { Asset, UptimeAsset } from "../../../../models/asset";
+import { Asset } from "../../../../models/asset";
 
 import ToSchedule from "./toSchedule";
 import NextScheduling from "./nextScheduling";
@@ -95,7 +95,7 @@ interface IMaintenanceTableProps {
   handleSearchValueChange: (searchValue: string) => void;
   setSearchValue: (searchValue: string) => void;
   searchValue: string;
-  uptimeAssets: UptimeAsset[];
+  uptimeAssets: Asset[];
 }
 
 const MaintenanceTable = ({ assets, uptimeAssets }: IMaintenanceTableProps) => {
@@ -493,12 +493,7 @@ const MaintenanceTable = ({ assets, uptimeAssets }: IMaintenanceTableProps) => {
                             <>
                               {asset.odometer.toLocaleString("pt-BR") + " km"}
                               <div className="text-size-11 margin-top-5 text-color-highlight">
-                                Atualizado em{" "}
-                                {asset?.vehicleMetric?.metricDates?.odometer
-                                  ? new Date(
-                                      asset.vehicleMetric.metricDates.odometer
-                                    ).toLocaleDateString("pt-BR")
-                                  : ""}
+                                Atualizado em {asset?.lastOdometerUpdate?.toLocaleDateString("pt-BR") ?? ''}
                               </div>
                             </>
                           ) : getUptimeAsset(asset, uptimeAssets)?.odometer ? (
@@ -545,12 +540,7 @@ const MaintenanceTable = ({ assets, uptimeAssets }: IMaintenanceTableProps) => {
                             <>
                               {asset.hourmeter.toLocaleString("pt-BR") + " h"}
                               <div className="text-size-11 margin-top-5 text-color-highlight">
-                                Atualizado em{" "}
-                                {asset?.vehicleMetric?.metricDates?.hourMeter
-                                  ? new Date(
-                                      asset.vehicleMetric.metricDates.hourMeter
-                                    ).toLocaleDateString("pt-BR")
-                                  : ""}
+                                Atualizado em {asset?.lastHourmeterUpdate?.toLocaleDateString("pt-BR") ?? ''}
                               </div>
                             </>
                           ) : getUptimeAsset(asset, uptimeAssets)?.hourmeter ? (
@@ -715,7 +705,7 @@ const MaintenanceTable = ({ assets, uptimeAssets }: IMaintenanceTableProps) => {
                               className="rio text-center"
                               style={preventBreakRow}
                             >
-                              {asset?.plans?.length > 0 ? (
+                              {(asset?.plans ?? []).length > 0 ? (
                                 <span className="text-color-gray">
                                   {asset.plans
                                     ?.map((plan) => plan.name)
@@ -780,16 +770,16 @@ const MaintenanceTable = ({ assets, uptimeAssets }: IMaintenanceTableProps) => {
                         if (col === "ultimaRevisao") {
                           return (
                             <div className="ultima-revisao">
-                              {asset.lastCheckup && (
+                              {asset.schedulings?.last && (
                                 <div
                                   className="display-flex flex-column"
                                   key={assetIndex}
                                 >
                                   <span className="flex items-center justify-between">
-                                    {asset.lastCheckup.checkup.name}
+                                    {asset.schedulings?.last?.checkup?.name}
                                     <span
                                       className={
-                                        asset.lastCheckup.date
+                                        asset.schedulings?.last?.date
                                           ? "rioglyph-ok-circle text-color-status-available"
                                           : ""
                                       }
@@ -797,12 +787,12 @@ const MaintenanceTable = ({ assets, uptimeAssets }: IMaintenanceTableProps) => {
                                   </span>
                                   <span
                                     className={
-                                      asset.lastCheckup.date
+                                      asset.schedulings?.last?.date
                                         ? "text-color-info"
                                         : "text-color-secondary"
                                     }
                                   >
-                                    {!asset.lastCheckup.date ? "" : `Realizada em ${asset.lastCheckup.date.toLocaleDateString("pt-BR")}`}
+                                    {!asset.schedulings?.last?.date ? "" : `Realizada em ${asset.schedulings?.last?.date.toLocaleDateString("pt-BR")}`}
                                   </span>
                                 </div>
                               )}

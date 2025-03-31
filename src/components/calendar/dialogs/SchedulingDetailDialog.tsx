@@ -29,7 +29,7 @@ const SchedulingDetailDialog = ({
           </label>
           <div className="mt-1 p-2 border schedule-data__info">
             <div className="truncate">
-              {scheduling?.driver.name}
+              {scheduling?.driver?.name}
             </div>
           </div>
         </div>
@@ -39,7 +39,7 @@ const SchedulingDetailDialog = ({
           </label>
           <div className="mt-1 p-2 border schedule-data__info">
             <div className="truncate">
-              {scheduling?.driver.license}
+              {scheduling?.driver?.license}
             </div>
           </div>
         </div>
@@ -49,7 +49,7 @@ const SchedulingDetailDialog = ({
           </label>
           <div className="mt-1 p-2 border schedule-data__info">
             <div className="truncate">
-              {scheduling?.driver.phone}
+              {scheduling?.driver?.phone}
             </div>
           </div>
         </div>
@@ -59,7 +59,7 @@ const SchedulingDetailDialog = ({
           </label>
           <div className="mt-1 p-2 border schedule-data__info">
             <div className="truncate">
-              {scheduling?.driver.email}
+              {scheduling?.driver?.email}
             </div>
           </div>
         </div>
@@ -75,18 +75,18 @@ const SchedulingDetailDialog = ({
 
           <div className="flex-1 padding-left-10">
             <p className="text-color-black text-size-16 font-medium m-0">
-              {scheduling?.asset.name} | Placa: {scheduling?.asset.licensePlate}
+              {scheduling?.asset?.name} | Placa: {scheduling?.asset?.licensePlate}
             </p>
             <p className="text-color-status-resting text-size-14 m-0">
-              Chassi - {scheduling?.asset.chassis}
+              Chassi - {scheduling?.asset?.chassis}
               <br />
-              Odômetro: {scheduling?.asset.odometer} km | Horímetro:{" "}
-              {scheduling?.asset.hourmeter} h
+              Odômetro: {scheduling?.asset?.odometer} km | Horímetro:{" "}
+              {scheduling?.asset?.hourmeter} h
             </p>
           </div>
 
           <div className="flex gap-6 margin-bottom-20">
-            {scheduling?.asset.tags?.map((tag, index) => (
+            {scheduling?.asset?.tags?.map((tag, index) => (
               <span key={index} className="px-2 py-1 green-tag">
                 {tag}
               </span>
@@ -107,7 +107,7 @@ const SchedulingDetailDialog = ({
 
               <li className="flex justify-between">
                 <div className="text-color-black">
-                  {scheduling?.description}
+                  {scheduling?.checkup?.description}
                 </div>
                 <div className="text-bold">Grátis</div>
               </li>
@@ -145,8 +145,8 @@ const SchedulingDetailDialog = ({
         </h5>
         <div className="p-4 bg-white border">
           <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
-            {scheduling?.services.length === 0 && <p>-</p>}
-            {scheduling?.services.map((item, index) => (
+            {scheduling?.checkup?.services.length === 0 && <p>-</p>}
+            {scheduling?.checkup?.services.map((item, index) => (
               <div key={index} className="padding-bottom-10">
                 <p className="text-bold">{item.name}</p>
                 {item.items.map((subItem, subIndex) => (
@@ -200,8 +200,8 @@ const SchedulingDetailDialog = ({
             Concessionária
           </h5>
           <div className="p-4 bg-white border card">
-            <p className="m-0 text-size-h5">{scheduling?.dealership.name}</p>
-            <p className="m-0">{scheduling?.dealership.address}</p>
+            <p className="m-0 text-size-h5">{scheduling?.dealership?.name}</p>
+            <p className="m-0">{scheduling?.dealership?.address}</p>
           </div>
         </div>
 
@@ -211,14 +211,14 @@ const SchedulingDetailDialog = ({
           </h5>
           <div className="p-4 bg-white border card">
             <p className="m-0 text-size-h5">
-              {scheduling?.scheduleTime.toLocaleDateString("pt-BR", {
+              {scheduling?.date.toLocaleDateString("pt-BR", {
                 day: "2-digit",
                 month: "long",
                 year: "numeric",
               })}
             </p>
             <p className="m-0">
-              {scheduling?.scheduleTime.toLocaleTimeString([], {
+              {scheduling?.date.toLocaleTimeString([], {
                 hour: "2-digit",
                 minute: "2-digit",
               })}

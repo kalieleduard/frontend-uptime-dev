@@ -8,7 +8,6 @@ import { Select, Spinner } from "@rio-cloud/rio-uikit";
 
 import {
   Asset,
-  AssetSummary,
   CampaignsDetails,
 } from "../../../../../models/asset";
 import { Driver } from "../../../../../models/driver";
@@ -37,7 +36,7 @@ export interface IAssetAndDriverForm {
 
 interface IAssetsAndDriversProps {
   setStep: (step: number) => void;
-  assets: AssetSummary[];
+  assets: Asset[];
   form?: IAssetAndDriverForm;
   setForm: (form: IAssetAndDriverForm) => void;
 }
@@ -57,7 +56,7 @@ const AssetsAndDriversForm = ({
 
   const [showComments, setShowComments] = useState(false);
 
-  const [filteredAssets, setFilteredAssets] = useState<AssetSummary[]>([]);
+  const [filteredAssets, setFilteredAssets] = useState<Asset[]>([]);
 
   useEffect(() => {
     const fetchData = async () => {

@@ -4,7 +4,7 @@ import Page from "../../../Page";
 
 import { Loading } from "../../../../../utils/loading";
 
-import { AssetSummary } from "../../../../../models/asset";
+import { Asset } from "../../../../../models/asset";
 import { MechanicalAssistance } from "../../../../../models/mechanicalAssistance";
 
 import DealershipForm from "./components/dealershipForm";
@@ -21,7 +21,7 @@ const Assistance = () => {
 
   const [step, setStep] = useState(1);
   const [assistance, setAssistance] = useState<MechanicalAssistance | null>();
-  const [assets, setAssets] = useState<AssetSummary[]>([]);
+  const [assets, setAssets] = useState<Asset[]>([]);
 
   const [searchParams] = useSearchParams();
 

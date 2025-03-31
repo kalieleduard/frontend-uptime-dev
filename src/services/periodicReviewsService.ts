@@ -1,7 +1,7 @@
-import { ScheduleCheckup } from "../models/checkup";
+import { Scheduling } from "../models/schedule";
 
-export const isOverdueCheckup = (scheduleCheckup: ScheduleCheckup): boolean => {
+export const isOverdueCheckup = (scheduling: Scheduling): boolean => {
     const today = new Date();
-    const checkupDate = scheduleCheckup.date;
-    return !!checkupDate && !scheduleCheckup.done && checkupDate < today;
+    const schedulingDate = scheduling.date;
+    return !!schedulingDate && !(scheduling.maintenanceStatus && scheduling.maintenanceStatus === 'FINISHED') && schedulingDate < today;
 }

@@ -3,13 +3,13 @@ import StatsWidget from "@rio-cloud/rio-uikit/StatsWidget";
 import StatsWidgetNumber from "@rio-cloud/rio-uikit/StatsWidgetNumber";
 import StatsWidgetSpacer from "@rio-cloud/rio-uikit/StatsWidgetSpacer";
 import { fetchVolksTotalAssets } from "../../../../../api/fetchBigNumbers";
-import { AssetSummary } from "../../../../../models/asset";
+import { Asset } from "../../../../../models/asset";
 
 const disabled = true;
 
 const VolksTotalPlanBigNumbers = (
     { assets, assetIds, setAssetIds, filter, setFilter }: 
-    { assets: AssetSummary[], assetIds: string[], setAssetIds: (e: string[]) => void, filter: string, setFilter: (e: string) => void }
+    { assets: Asset[], assetIds: string[], setAssetIds: (e: string[]) => void, filter: string, setFilter: (e: string) => void }
 ) => {
 
     const [withVolksTotalPlan, setWithVolksTotalPlan] = useState<number>(0);

@@ -362,10 +362,10 @@ const AssetsAndDriversForm = ({
                 <Select
                   placeholder="Informe o nome do motorista"
                   options={drivers.map((driver: Driver) => ({
-                    id: driver.id,
-                    label: driver.name,
+                    id: driver.id ?? '',
+                    label: driver.name ?? '',
                   }))}
-                  value={form?.driver ? [form?.driver.id] : []}
+                  value={form?.driver ? [form?.driver.id ?? ''] : []}
                   useFilter
                   noItemMessage="Nenhum motorista encontrado"
                   onChange={(e) => chooseDriver(e?.id ?? "", drivers)}

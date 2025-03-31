@@ -31,7 +31,7 @@ const NewSchedulingDetailDialog = ({
                 </label>
                 <div className="mt-1 p-2 border schedule-data__info">
                   <div className="truncate">
-                    {item?.driver.name ?? '-'}
+                    {item?.driver?.name ?? '-'}
                   </div>
                 </div>
               </div>
@@ -41,7 +41,7 @@ const NewSchedulingDetailDialog = ({
                 </label>
                 <div className="mt-1 p-2 border schedule-data__info">
                   <div className="truncate">
-                    {item?.driver.license ?? '-'}
+                    {item?.driver?.license ?? '-'}
                   </div>
                 </div>
               </div>
@@ -51,7 +51,7 @@ const NewSchedulingDetailDialog = ({
                 </label>
                 <div className="mt-1 p-2 border schedule-data__info">
                   <div className="truncate">
-                    {item?.driver.phone ?? '-'}
+                    {item?.driver?.phone ?? '-'}
                   </div>
                 </div>
               </div>
@@ -61,7 +61,7 @@ const NewSchedulingDetailDialog = ({
                 </label>
                 <div className="mt-1 p-2 border schedule-data__info">
                   <div className="truncate">
-                    {item?.driver.email ?? '-'}
+                    {item?.driver?.email ?? '-'}
                   </div>
                 </div>
               </div>
@@ -77,18 +77,18 @@ const NewSchedulingDetailDialog = ({
 
                 <div className="flex-1 padding-left-10">
                   <p className="text-color-black text-size-16 font-medium m-0">
-                    {item?.asset.name} | Placa: {item?.asset.licensePlate}
+                    {item?.asset?.name} | Placa: {item?.asset?.licensePlate}
                   </p>
                   <p className="text-color-status-resting text-size-14 m-0">
-                    Chassi - {item?.asset.chassis}
+                    Chassi - {item?.asset?.chassis}
                     <br />
-                    Odômetro: {item?.asset.odometer} km | Horímetro:{" "}
-                    {item?.asset.hourmeter} h
+                    Odômetro: {item?.asset?.odometer} km | Horímetro:{" "}
+                    {item?.asset?.hourmeter} h
                   </p>
                 </div>
 
                 <div className="flex gap-6 margin-bottom-20">
-                  {item?.asset.tags?.map((tag, index) => (
+                  {item?.asset?.tags?.map((tag, index) => (
                     <span key={index} className="px-2 py-1 green-tag">
                       {tag}
                     </span>
@@ -112,7 +112,7 @@ const NewSchedulingDetailDialog = ({
 
                     <li className="flex justify-between">
                       <div className="text-color-black">
-                        {item?.description}
+                        {item?.checkup?.description}
                       </div>
                       <div className="text-bold">Grátis</div>
                     </li>
@@ -143,8 +143,8 @@ const NewSchedulingDetailDialog = ({
               </h5>
               <div className="p-4 bg-white border">
                 <div className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
-                  {item?.services.length === 0 && <p>-</p>}
-                  {item?.services.map((item, index) => (
+                  {item?.checkup?.services.length === 0 && <p>-</p>}
+                  {item?.checkup?.services.map((item, index) => (
                     <div key={index} className="padding-bottom-10">
                       <p className="text-bold">{item.name}</p>
                       {item.items.map((subItem, subIndex) => (
@@ -198,8 +198,8 @@ const NewSchedulingDetailDialog = ({
                   Concessionária
                 </h5>
                 <div className="p-4 bg-white border card">
-                  <p className="m-0 text-size-h5">{item?.dealership.name}</p>
-                  <p className="m-0">{item?.dealership.address}</p>
+                  <p className="m-0 text-size-h5">{item?.dealership?.name}</p>
+                  <p className="m-0">{item?.dealership?.address}</p>
                 </div>
               </div>
 
@@ -209,14 +209,14 @@ const NewSchedulingDetailDialog = ({
                 </h5>
                 <div className="p-4 bg-white border card">
                   <p className="m-0 text-size-h5">
-                    {item?.scheduleTime.toLocaleDateString("pt-BR", {
+                    {item?.date.toLocaleDateString("pt-BR", {
                       day: "2-digit",
                       month: "long",
                       year: "numeric",
                     })}
                   </p>
                   <p className="m-0">
-                    {item?.scheduleTime.toLocaleTimeString([], {
+                    {item?.date.toLocaleTimeString([], {
                       hour: "2-digit",
                       minute: "2-digit",
                     })}

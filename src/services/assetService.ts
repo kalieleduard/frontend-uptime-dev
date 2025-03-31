@@ -1,6 +1,12 @@
 import axios from "axios";
-import { Asset, AssetGeoLocation, UptimeAsset } from "../models/asset";
-import { DealershipAddress } from "../models/dealership";
+import { Asset, AssetGeoLocation } from "../models/asset";
+
+interface IDealershipAddress {
+  address: string;
+  neighborhood: string;
+  city: string;
+  state: string;
+}
 
 export const getGeoLocationByAddress = async (
   address: string
@@ -31,7 +37,7 @@ export const getGeoLocationByAddress = async (
 export const getAddressByGeoLocation = async (
   lat?: number,
   lng?: number
-): Promise<DealershipAddress> => {
+): Promise<IDealershipAddress> => {
   if (!lat || !lng)
     return { address: "", neighborhood: "", city: "", state: "" };
 
@@ -61,12 +67,12 @@ export const getAddressByGeoLocation = async (
   }
 };
 
-export const getUptimeAsset = (asset: Asset, uptimeAssest: UptimeAsset[]): UptimeAsset | undefined => {
+export const getUptimeAsset = (asset: Asset, uptimeAssest: Asset[]): Asset | undefined => {
   const found = uptimeAssest.find((u) => u.chassis === asset.chassis);
   return found;
 }
 
-export const assetHasMetrics = (asset: Asset, uptimeAssests: UptimeAsset[]): boolean => {
+export const assetHasMetrics = (asset: Asset, uptimeAssests: Asset[]): boolean => {
   if (asset.odometer && asset.hourmeter) return true;
 
   const foundAsset = getUptimeAsset(asset, uptimeAssests);

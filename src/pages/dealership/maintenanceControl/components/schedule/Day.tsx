@@ -55,7 +55,7 @@ const Day = ({
     if (!daySchedule) return undefined;
 
     const task = daySchedule.schedulings.find((task) => {
-      const taskDate = new Date(task.scheduleTime);
+      const taskDate = new Date(task.date);
       return taskDate.getHours() === hour;
     });
     return task ? (

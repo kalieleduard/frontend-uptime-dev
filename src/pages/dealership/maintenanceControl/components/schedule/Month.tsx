@@ -35,8 +35,8 @@ const Month = ({ currentDate, consultantMonthSchedule, setCurrentDate, setSchedu
                                 if(day > 0) {
                                     const date = new Date(currentDate.getFullYear(), currentDate.getMonth(), day);
                                     hasScheduling = !!consultantMonthSchedule.find((scheduling: Scheduling) => 
-                                        scheduling.scheduleTime.getDate() === date.getDate() &&
-                                        scheduling.scheduleTime.getMonth() === date.getMonth()
+                                        scheduling.date.getDate() === date.getDate() &&
+                                        scheduling.date.getMonth() === date.getMonth()
                                     );
                                 }
                                 return (

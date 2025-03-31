@@ -7,7 +7,7 @@ export const getMaintenanceDaySchedule = async (date: Date, monthSchedulings: Sc
 		date,
 		schedulings: monthSchedulings
 			.filter((scheduling: Scheduling) => 
-				scheduling.scheduleTime.getDate() === date.getDate()
+				scheduling.date.getDate() === date.getDate()
 			)
 	};
 };
@@ -64,9 +64,9 @@ export const getDailySchedulingCounts = (daySchedule: DaySchedule): number[] => 
 	let correctiveCount = 0;
 
 	daySchedule.schedulings.forEach(scheduling => {
-		if (scheduling.type === SchedulingType.PREVENTIVA) {
+		if (scheduling.checkup?.type === SchedulingType.PREVENTIVA) {
 			preventiveCount++;
-		} else if (scheduling.type === SchedulingType.CORRETIVA) {
+		} else if (scheduling.checkup?.type === SchedulingType.CORRETIVA) {
 			correctiveCount++;
 		}
 	});
@@ -80,9 +80,9 @@ export const getWeeklySchedulingCounts = (weekSchedule: WeekSchedule): number[] 
 
 	weekSchedule.days.forEach(daySchedule => {
 		daySchedule.schedulings.forEach(scheduling => {
-			if (scheduling.type === SchedulingType.PREVENTIVA) {
+			if (scheduling.checkup?.type === SchedulingType.PREVENTIVA) {
 				preventiveCount++;
-			} else if (scheduling.type === SchedulingType.CORRETIVA) {
+			} else if (scheduling.checkup?.type === SchedulingType.CORRETIVA) {
 				correctiveCount++;
 			}
 		});
@@ -96,9 +96,9 @@ export const getMonthlySchedulingCounts = (monthSchedulings: Scheduling[]): numb
 	let correctiveCount = 0;
 
 	monthSchedulings.forEach(scheduling => {
-		if (scheduling.type === SchedulingType.PREVENTIVA) {
+		if (scheduling.checkup?.type === SchedulingType.PREVENTIVA) {
 			preventiveCount++;
-		} else if (scheduling.type === SchedulingType.CORRETIVA) {
+		} else if (scheduling.checkup?.type === SchedulingType.CORRETIVA) {
 			correctiveCount++;
 		}
 	});

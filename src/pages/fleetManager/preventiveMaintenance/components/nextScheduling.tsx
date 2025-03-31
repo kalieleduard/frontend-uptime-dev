@@ -11,18 +11,18 @@ interface IToScheduleProps {
 const NextScheduling = ({ asset, hasMetrics }: IToScheduleProps) => {
     const navigate = useNavigate();
 
-    const availableToSchedule = !asset.nextCheckup?.date && asset?.nextCheckup?.checkup?.name && !asset.nextCheckup.maintenanceStatus;
-    const scheduled = asset.nextCheckup?.date && !asset.nextCheckup.maintenanceStatus;
-    const inMaintenance = asset.nextCheckup?.maintenanceStatus && asset.nextCheckup?.maintenanceStatus !== 'FINISHED';
+    const availableToSchedule = !asset.schedulings?.next?.date && asset?.schedulings?.next?.checkup?.name && !asset.schedulings?.next.maintenanceStatus;
+    const scheduled = asset.schedulings?.next?.date && !asset.schedulings?.next.maintenanceStatus;
+    const inMaintenance = asset.schedulings?.next?.maintenanceStatus && asset.schedulings?.next?.maintenanceStatus !== 'FINISHED';
 
     return (
         <>
             {scheduled || inMaintenance || (hasMetrics && availableToSchedule) ?
                 <div className="flex items-center justify-between padding-bottom-10">
                     <span className="truncate">
-                        {asset?.nextCheckup?.checkup?.name || ''}
+                        {asset?.schedulings?.next?.checkup?.name || ''}
                     </span>
-                    {asset?.nextCheckup ? <CheckupInfo scheduling={asset?.nextCheckup} /> : null}
+                    {asset?.schedulings?.next ? <CheckupInfo scheduling={asset?.schedulings?.next} /> : null}
                 </div> : null
             }
             
@@ -37,7 +37,7 @@ const NextScheduling = ({ asset, hasMetrics }: IToScheduleProps) => {
             
             {scheduled ?
                 <span>
-                    Agendada para {asset.nextCheckup?.date?.toLocaleDateString("pt-BR")}
+                    Agendada para {asset.schedulings?.next?.date?.toLocaleDateString("pt-BR")}
                 </span> : null
             }
             

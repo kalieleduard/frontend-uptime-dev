@@ -6,17 +6,10 @@ export interface Dealership {
     distance?: number;
     city?: string;
     state?: string;
-    geoLocation: {
+    geoLocation?: {
         lat: number;
         lng: number;
     };
-}
-
-export interface DealershipAddress {
-    address: string;
-    neighborhood: string;
-    city: string;
-    state: string;
 }
 
 export interface DealershipConsultant {

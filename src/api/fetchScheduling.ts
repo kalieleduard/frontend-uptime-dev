@@ -1,6 +1,5 @@
 import { SchedulingDto } from "../dtos/schedulingDto";
 import { Scheduling } from "../models/schedule";
-import { MainSchedule } from "../models/scheduleList";
 import ApiService from "../services/api";
 
 export const fetchScheduling = async (schedulingId: string): Promise<Scheduling | undefined> => {
@@ -16,24 +15,6 @@ export const fetchScheduling = async (schedulingId: string): Promise<Scheduling 
       return undefined;
   }
 }
-
-export const fetchScheduleList = async (): Promise<MainSchedule[]> => {
-  const apiService = new ApiService();
-  try {
-    const response = await apiService.get<MainSchedule[]>(
-      `/schedules/checkups/schedules-by-user`
-    );
-    if (response.status === 200) {
-      return response.data;
-    } else {
-      console.warn("Unexpected status code:", response.status);
-      return [];
-    }
-  } catch (error) {
-    console.error("Error fetching schedule list:", error);
-    return [];
-  }
-};
 
 export const fetchDeletedSchedule = async (id: string): Promise<any[]> => {
   const apiService = new ApiService();
@@ -55,6 +36,24 @@ export const fetchDeletedSchedule = async (id: string): Promise<any[]> => {
       "Error fetching deleted schedule list:",
       error.response?.data || error.message || error
     );
+    return [];
+  }
+};
+
+export const fetchSchedulings = async (): Promise<Scheduling[]> => {
+  const apiService = new ApiService();
+  try {
+    const response = await apiService.get<any[]>(
+      `/schedules/checkups/schedules-by-user`
+    );
+    if (response.status === 200) {
+      return response.data.map(SchedulingDto);
+    } else {
+      console.warn("Unexpected status code:", response.status);
+      return [];
+    }
+  } catch (error) {
+    console.error("Error fetching schedule list:", error);
     return [];
   }
 };

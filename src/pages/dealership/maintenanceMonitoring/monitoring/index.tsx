@@ -444,8 +444,8 @@ const MaintenanceMonitoring = () => {
             <div className="container bg-white padding-20 width-100pct margin-top-20">
               <h3>Progresso da manutenção</h3>
               <p>
-                Data do agendamento: {scheduling?.scheduleTime ? 
-                  scheduling?.scheduleTime.toLocaleDateString("pt-BR", {day: "2-digit", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }) : 
+                Data do agendamento: {scheduling?.date ? 
+                  scheduling?.date.toLocaleDateString("pt-BR", {day: "2-digit", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }) : 
                   "Não informada"
                 }
               </p>

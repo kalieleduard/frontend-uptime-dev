@@ -8,7 +8,7 @@ import "./styles.scss";
 
 interface AtosSidebarProps {
 	tags: Tag[];
-	assets: Asset[];
+	assets: AtosAsset[];
 	selectedTags: string[];
 	selectedAssets: string[];
 	onSelectionChange: (selection: { groups: string[]; items: string[] }) => void;
@@ -19,7 +19,7 @@ interface Tag {
 	name: string;
 }
 
-export interface Asset {
+export interface AtosAsset {
 	id: string;
 	name?: string;
 	type: string;
@@ -59,7 +59,7 @@ const CustomSidebar = ({
 		return { tagId, assetId };
 	};
 
-	const areAllTagAssetsSelected = useCallback((tagId: string, tagAssets: Asset[], selectedAssets: Set<string>): boolean => {
+	const areAllTagAssetsSelected = useCallback((tagId: string, tagAssets: AtosAsset[], selectedAssets: Set<string>): boolean => {
 		return tagAssets.every((asset) => selectedAssets.has(createTagAssetId(tagId, asset.id)));
 	}, []);
 
@@ -125,7 +125,7 @@ const CustomSidebar = ({
 
 	// groups assets by their associated tags, mapping each tag to its corresponding assets
 	const assetsByTag = useMemo(() => {
-		return tags.reduce((acc: Record<string, { tag: Tag; assets: Asset[] }>, tag) => {
+		return tags.reduce((acc: Record<string, { tag: Tag; assets: AtosAsset[] }>, tag) => {
 			const tagAssets = assets.filter((asset) => asset.groupIds.some((t) => t === tag.id));
 			if (tagAssets.length > 0) {
 				acc[tag.id] = { tag, assets: tagAssets };
@@ -175,7 +175,7 @@ const CustomSidebar = ({
 					acc[tagId] = { tag, assets };
 				}
 			} else {
-				const matchingAssets = assets.filter((asset: Asset) => asset.chassis && asset.chassis.toLowerCase().includes(searchQuery));
+				const matchingAssets = assets.filter((asset: AtosAsset) => asset.chassis && asset.chassis.toLowerCase().includes(searchQuery));
 				if (matchingAssets.length > 0) {
 					acc[tagId] = { tag, assets: matchingAssets };
 				}
@@ -186,7 +186,7 @@ const CustomSidebar = ({
 	}, [assetsByTag, searchQuery, viewMode]);
 
 	const calculateTagIndeterminateState = useCallback(
-		(tagId: string, tagAssets: Asset[], selectedAssets: Set<string>, selectedTags: Set<string>): boolean => {
+		(tagId: string, tagAssets: AtosAsset[], selectedAssets: Set<string>, selectedTags: Set<string>): boolean => {
 			// Don't show indeterminate if tag is fully selected
 			if (selectedTags.has(tagId)) return false;
 
@@ -199,7 +199,7 @@ const CustomSidebar = ({
 
 	const rowData = useMemo(() => {
 		if (viewMode === "assets" && searchQuery) {
-			const matchingAssets = assets.filter((asset: Asset) => {
+			const matchingAssets = assets.filter((asset: AtosAsset) => {
 				return asset.chassis && asset.chassis.toLowerCase().includes(searchQuery.toLowerCase());
 			});
 
@@ -575,7 +575,7 @@ const CustomSidebar = ({
 		let filteredAssets = assets.filter((item) => !item.groupIds.some((group) => group === "empty"));
 
 		if (searchQuery) {
-			filteredAssets = assets.filter((asset: Asset) => {
+			filteredAssets = assets.filter((asset: AtosAsset) => {
 				return asset.chassis && asset.chassis.toLowerCase().includes(searchQuery.toLowerCase());
 			});
 		}

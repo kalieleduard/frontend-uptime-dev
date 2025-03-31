@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
 import isEmpty from "lodash/fp/isEmpty";
 import TreeCategory from "@rio-cloud/rio-uikit/TreeCategory";
-import { AssetGroup, AssetSummary } from "../../models/asset";
+import { AssetGroup, Asset } from "../../models/asset";
 import { fetchAssets } from "../../api/fetchAssets";
 import { fetchAssetGroups } from "../../api/fetchAssetGroups";
-import AtosSidebar, { Asset } from "./AtosSidebar";
+import AtosSidebar, { AtosAsset } from "./AtosSidebar";
 
 import "./styles.scss";
 
@@ -19,7 +19,7 @@ interface IAssetsTreeProps {
 }
 
 const AssetTreeSidebar = (props: IAssetsTreeProps) => {
-  const [assets, setAssets] = useState<AssetSummary[]>([]);
+  const [assets, setAssets] = useState<Asset[]>([]);
   const [assetGroups, setAssetGroups] = useState<AssetGroup[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, ] = useState<string | null>(null);
@@ -37,7 +37,7 @@ const AssetTreeSidebar = (props: IAssetsTreeProps) => {
         assets.map((asset) => ({
           ...asset,
           groupIds: 
-            asset.groupIds.length === 0 || !(groups.some(group => asset.groupIds.includes(group.id))) ? 
+            asset.groupIds?.length === 0 || !(groups.some(group => asset.groupIds?.includes(group.id))) ? 
               ['ungruped'] : asset.groupIds,
         }))
       );
@@ -57,7 +57,7 @@ const AssetTreeSidebar = (props: IAssetsTreeProps) => {
 
     if(groups.length > 0) {
       props.setAssetIds(
-        assets.filter(asset => groups.some((group: any) => asset.groupIds.includes(group))).map(asset => asset.id)
+        assets.filter(asset => groups.some((group: any) => asset.groupIds?.includes(group))).map(asset => asset.id)
       );
     }
   };
@@ -92,17 +92,17 @@ const AssetTreeSidebar = (props: IAssetsTreeProps) => {
               assetGroups.map(group => ({
                 id: group.id,
                 name: group.name,
-                count: assets.filter(asset => asset.groupIds.includes(group.id)).length,
+                count: assets.filter(asset => asset.groupIds?.includes(group.id)).length,
               }))
             } 
             assets={
               assets.map(asset => ({
                 id: asset.id,
                 name: asset.name,
-                type: asset.type,
+                type: "",
                 groupIds: asset.groupIds,
                 chassis: asset.chassis,
-              })) as Asset[]
+              })) as AtosAsset[]
             } 
             selectedTags={props.groupIds} 
             selectedAssets={props.assetIds} 

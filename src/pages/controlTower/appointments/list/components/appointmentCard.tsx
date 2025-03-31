@@ -33,7 +33,7 @@ const AppointmentCard = ({
           <div className="flex items-center space-x-2 w-9/12">
             <span className="text-size-18 font-semibold text-color-map-marker-asset flex items-center w-3/12 truncate">
               <span className="rioglyph rioglyph-calendar text-color-map-marker-asset"></span>
-              {appointment.scheduleTime.toLocaleDateString("pt-BR", {
+              {appointment.date.toLocaleDateString("pt-BR", {
                 day: "2-digit",
                 month: "long",
                 year: "numeric",
@@ -43,7 +43,7 @@ const AppointmentCard = ({
               <div className="flex items-center justify-center gap-5 schedule-tags__card">
                 <span className="rioglyph rioglyph-time-alt"></span>
                 <span>
-                  {appointment.scheduleTime.toLocaleTimeString("pt-BR", {
+                  {appointment.date.toLocaleTimeString("pt-BR", {
                     hour: "2-digit",
                     minute: "2-digit",
                   })}
@@ -52,12 +52,12 @@ const AppointmentCard = ({
 
               <div className="flex items-center justify-center gap-5 schedule-tags__card truncate">
                 <span className="rioglyph rioglyph-workshop"></span>
-                <span>{appointment.dealership.name}</span>
+                <span>{appointment.dealership?.name}</span>
               </div>
 
               <div className="flex items-center justify-center gap-5 schedule-tags__card truncate">
                 <span className="rioglyph rioglyph-pin"></span>
-                <span>{appointment.dealership.address}</span>
+                <span>{appointment.dealership?.address}</span>
               </div>
             </div>
           </div>
@@ -159,10 +159,10 @@ const AppointmentCard = ({
               />
               <div className="flex flex-col">
                 <span className="text-size-14 font-semibold text-color-highlight-darkest">
-                  {appointment.asset.name}
+                  {appointment.asset?.name}
                 </span>
                 <span className="text-size-14 font-normal text-text-color-darker">
-                  Chassi - {appointment.asset.chassis}
+                  Chassi - {appointment.asset?.chassis}
                 </span>
               </div>
             </div>

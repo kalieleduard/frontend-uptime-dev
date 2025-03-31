@@ -18,11 +18,11 @@ const DaySchedulings = ({ dayTitle, tasks }: IDaySchedulingsProps) => {
 						<div className="text-bold flex">
 							<div className="bg-highlight-darker rounded-circle width-10 height-10 margin-3"></div>
 							<div className="padding-left-5">
-								{task.asset.name || task.asset.model}
+								{task.asset?.name || task.asset?.model}
 							</div>
 						</div>
 						<div className="text-medium text-right">
-							{new Date(task.scheduleTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+							{new Date(task.date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
 						</div>
 					</div>
 				))}

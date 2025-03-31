@@ -1,10 +1,10 @@
 import Button from "@rio-cloud/rio-uikit/Button";
 import Dialog from "@rio-cloud/rio-uikit/Dialog";
 
-import { ScheduleCheckup } from "../../../../models/checkup";
+import { Scheduling } from "../../../../models/schedule";
 
 interface ICheckupDetailDialogProps {
-    scheduling?: ScheduleCheckup;
+    scheduling?: Scheduling;
     showCheckupDetailDialog: boolean;
     setShowCheckupDetailDialog: (show: boolean) => void;
 }

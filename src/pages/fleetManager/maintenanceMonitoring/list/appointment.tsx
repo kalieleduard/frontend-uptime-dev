@@ -26,7 +26,7 @@ const Appointment = ({ appointment, goBack }: IAppointmentProps) => {
             </label>
             <div className="mt-1 p-2 border schedule-data__info">
               <div className="truncate">
-                {appointment.driver.name}
+                {appointment.driver?.name}
               </div>
             </div>
           </div>
@@ -36,7 +36,7 @@ const Appointment = ({ appointment, goBack }: IAppointmentProps) => {
             </label>
             <div className="mt-1 p-2 border schedule-data__info">
               <div className="truncate">
-                {appointment.driver.license}
+                {appointment.driver?.license}
               </div>
             </div>
           </div>
@@ -46,7 +46,7 @@ const Appointment = ({ appointment, goBack }: IAppointmentProps) => {
             </label>
             <div className="mt-1 p-2 border schedule-data__info">
               <div className="truncate">
-                {appointment.driver.phone}
+                {appointment.driver?.phone}
               </div>
             </div>
           </div>
@@ -56,7 +56,7 @@ const Appointment = ({ appointment, goBack }: IAppointmentProps) => {
             </label>
             <div className="mt-1 p-2 border schedule-data__info">
               <div className="truncate">
-                {appointment.driver.email}
+                {appointment.driver?.email}
               </div>
             </div>
           </div>
@@ -72,24 +72,24 @@ const Appointment = ({ appointment, goBack }: IAppointmentProps) => {
 
             <div className="flex-1 padding-left-10">
               <p className="text-color-black text-size-16 font-medium m-0">
-                {appointment.asset.name} | Placa:{" "}
-                {appointment.asset.licensePlate}
+                {appointment.asset?.name} | Placa:{" "}
+                {appointment.asset?.licensePlate}
               </p>
               <p className="text-color-status-resting text-size-14 m-0">
-                Chassi - {appointment.asset.chassis}
+                Chassi - {appointment.asset?.chassis}
                 <br />
-                Odômetro: {appointment.asset.odometer} km | Horímetro:{" "}
-                {appointment.asset.hourmeter}
+                Odômetro: {appointment.asset?.odometer} km | Horímetro:{" "}
+                {appointment.asset?.hourmeter}
               </p>
             </div>
 
-            {(appointment.asset.plans?.length ?? 0) > 0 && (
+            {(appointment.asset?.plans?.length ?? 0) > 0 && (
               <div className="flex gap-6 margin-bottom-20">
                 <span className="px-2 py-1 green-tag">RIO</span>
                 <span className="px-2 py-1 green-tag">Em Garantia</span>
-                {appointment.asset.volksTotalPlan && (
+                {appointment.asset?.volksTotalPlan && (
                   <span className="px-2 py-1 bg-white white-tag">
-                    Volkstotal {appointment.asset.volksTotalPlan}
+                    Volkstotal {appointment.asset?.volksTotalPlan}
                   </span>
                 )}
               </div>
@@ -106,7 +106,7 @@ const Appointment = ({ appointment, goBack }: IAppointmentProps) => {
 
                 <li className="flex justify-between">
                   <div className="text-color-black">
-                    {appointment.shortDescription}
+                    {appointment.checkup?.description}
                   </div>
                   <div className="text-color-black font-bold">Grátis</div>
                 </li>
@@ -135,8 +135,8 @@ const Appointment = ({ appointment, goBack }: IAppointmentProps) => {
           </h5>
           <div className="p-4 bg-white border">
             <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
-              {appointment?.services.length === 0 && <p>-</p>}
-              {appointment.services.map((item, index) => (
+              {appointment?.checkup?.services.length === 0 && <p>-</p>}
+              {appointment.checkup?.services.map((item, index) => (
                 <div key={index} className="padding-bottom-10">
                   <p className="text-bold">{item.name}</p>
                   {item.items.map((subItem, subIndex) => (
@@ -189,8 +189,8 @@ const Appointment = ({ appointment, goBack }: IAppointmentProps) => {
               Concessionária
             </h5>
             <div className="p-4 bg-white border card">
-              <p className="m-0 text-size-h5">{appointment.dealership.name}</p>
-              <p className="m-0">{appointment.dealership.address}</p>
+              <p className="m-0 text-size-h5">{appointment.dealership?.name}</p>
+              <p className="m-0">{appointment.dealership?.address}</p>
             </div>
           </div>
 
@@ -200,14 +200,14 @@ const Appointment = ({ appointment, goBack }: IAppointmentProps) => {
             </h5>
             <div className="p-4 bg-white border card">
               <p className="m-0 text-size-h5">
-                {appointment.scheduleTime.toLocaleDateString("pt-BR", {
+                {appointment.date.toLocaleDateString("pt-BR", {
                   year: "numeric",
                   month: "long",
                   day: "2-digit",
                 })}
               </p>
               <p className="m-0">
-                {appointment.scheduleTime.toLocaleTimeString("pt-BR", {
+                {appointment.date.toLocaleTimeString("pt-BR", {
                   hour: "2-digit",
                   minute: "2-digit",
                 })}

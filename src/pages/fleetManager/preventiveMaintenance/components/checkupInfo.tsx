@@ -1,14 +1,11 @@
+import { useState } from "react";
 import OverlayTrigger from "@rio-cloud/rio-uikit/OverlayTrigger";
 import Tooltip from "@rio-cloud/rio-uikit/Tooltip";
 import CheckupDetailDialog from "../dialogs/checkupDetailDialog";
-import { useEffect, useState } from "react";
-import { Asset } from "../../../../models/asset";
-import { Checkup, ScheduleCheckup } from "../../../../models/checkup";
 import { Scheduling } from "../../../../models/schedule";
-import { fetchCheckup } from "../../../../api/fetchCheckup";
 
 interface ICheckupInfoProps {
-    scheduling?: ScheduleCheckup;
+    scheduling?: Scheduling;
 }
 
 const CheckupInfo = ({ scheduling }: ICheckupInfoProps) => {

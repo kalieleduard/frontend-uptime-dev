@@ -3,7 +3,7 @@ import StatsWidget from "@rio-cloud/rio-uikit/StatsWidget";
 import StatsWidgetNumber from "@rio-cloud/rio-uikit/StatsWidgetNumber";
 import StatsWidgetSpacer from "@rio-cloud/rio-uikit/StatsWidgetSpacer";
 import { fetchAssetsByRioPlans, fetchRioAssets } from "../../../../../api/fetchBigNumbers";
-import { AssetSummary } from "../../../../../models/asset";
+import { Asset } from "../../../../../models/asset";
 
 const RioPlanBigNumbers = (
     { 
@@ -24,7 +24,7 @@ const RioPlanBigNumbers = (
         setToPreviousData,
     }: 
     { 
-        initialAssetIds: AssetSummary[], 
+        initialAssetIds: Asset[], 
         assetIds: string[], 
         setAssetIds: (e: string[]) => void, 
         filter: string, 

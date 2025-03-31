@@ -3,7 +3,7 @@ import StatsWidget from "@rio-cloud/rio-uikit/StatsWidget";
 import StatsWidgetNumber from "@rio-cloud/rio-uikit/StatsWidgetNumber";
 import StatsWidgetSpacer from "@rio-cloud/rio-uikit/StatsWidgetSpacer";
 import { fetchAvailableToSchedule, fetchInProgress, fetchDelayedMaintenance, fetchScheduled } from "../../../../../api/fetchBigNumbers";
-import { AssetSummary } from "../../../../../models/asset";
+import { Asset } from "../../../../../models/asset";
 
 const MaintenanceBigNumbers = (
     { 
@@ -27,8 +27,8 @@ const MaintenanceBigNumbers = (
         setToPreviousData,
     }: 
     { 
-        initialAssetIds: AssetSummary[], 
-        assets: AssetSummary[], 
+        initialAssetIds: Asset[], 
+        assets: Asset[], 
         assetIds: string[], 
         setAssetIds: (e: string[]) => void, 
         filter: string, 

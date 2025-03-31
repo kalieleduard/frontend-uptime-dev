@@ -5,7 +5,7 @@ import MaintenanceBigNumbers from "./maintenanceBigNumbers";
 import RioPlanBigNumbers from "./rioPlanBigNumbers";
 import VolksTotalPlanBigNumbers from "./volksTotalPlanBigNumbers";
 import { fetchAssets } from "../../../../../api/fetchAssets";
-import { AssetSummary } from "../../../../../models/asset";
+import { Asset } from "../../../../../models/asset";
 
 import "./styles.scss";
 
@@ -16,8 +16,8 @@ interface IBigNumbersProps {
 
 const BigNumbers = ({ assetIds, setAssetIds }: IBigNumbersProps) => {
   const [filter, setFilter] = useState<string>("");
-  const [assets, setAssets] = useState<AssetSummary[]>([]);
-  const [initialAssetIds, setInitialAssetIds] = useState<AssetSummary[]>([]);
+  const [assets, setAssets] = useState<Asset[]>([]);
+  const [initialAssetIds, setInitialAssetIds] = useState<Asset[]>([]);
 
   const [previousStateFlag, setPreviousStateFlag] = useState<boolean>(false);
   const [previousAssetIds, setPreviousAssetIds] = useState<string[]>([]);

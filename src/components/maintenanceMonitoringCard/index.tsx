@@ -106,10 +106,10 @@ const MaintenanceMonitoringCard = (props: IAppointmentCardProps) => {
                             />
                             <div className="flex flex-col">
                                 <span className="text-size-14 font-semibold text-color-highlight-darkest">
-                                    {props.schedule?.asset.name}
+                                    {props.schedule?.asset?.name}
                                 </span>
                                 <span className="text-size-14 font-normal text-text-color-darker">
-                                    Chassi - {props.schedule?.asset.chassis}
+                                    Chassi - {props.schedule?.asset?.chassis}
                                 </span>
                             </div>
                         </div>

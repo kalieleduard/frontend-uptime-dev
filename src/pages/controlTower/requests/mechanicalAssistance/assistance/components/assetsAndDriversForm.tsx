@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Select, Spinner } from "@rio-cloud/rio-uikit";
 
-import { AssetSummary } from "../../../../../../models/asset";
+import { Asset } from "../../../../../../models/asset";
 
 import { fetchMaintenance } from "../../../../../../api/fetchMaintenance";
 import { fetchUptimeAssets } from "../../../../../../api/fetchAssets";
@@ -17,7 +17,7 @@ import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
 
 interface IAssetsAndDriversProps {
   setStep: (step: number) => void;
-  assets: AssetSummary[];
+  assets: Asset[];
   assistance?: MechanicalAssistance | null;
   setAssistance: (assistance: MechanicalAssistance) => void;
 }
@@ -28,7 +28,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
   const [loading, setLoading] = useState(false);
   const [saveLoading, setSaveLoading] = useState(false);
   const [assetId, setAssetId] = useState("");
-  const [filteredAssets, setFilteredAssets] = useState<AssetSummary[]>([]);
+  const [filteredAssets, setFilteredAssets] = useState<Asset[]>([]);
 
   const [priority, setPriority] = useState(0);
 

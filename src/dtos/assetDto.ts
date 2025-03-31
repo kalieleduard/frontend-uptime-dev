@@ -1,7 +1,9 @@
-import { Asset, AssetSummary, UptimeAsset } from "../models/asset";
+import { SchedulingType } from "../enums/taskType";
+import { Asset } from "../models/asset";
+import { Scheduling } from "../models/schedule";
 import { getGroupIdByName } from "../services/groupService";
 import { AssetPlanDto } from "./assetPlanDto";
-import { ScheduleCheckupDto } from "./scheduleCheckupDto";
+import { CheckupDto } from "./checkupDto";
 
 export const AssetDto = (data: any): Asset => {
   return {
@@ -10,52 +12,64 @@ export const AssetDto = (data: any): Asset => {
     model: data.vehicle.vehicleModel,
     chassis: data.vehicle.chassis,
     odometer: data.vehicle.odometer,
-    lastOdometerUpdate: data.vehicle.odometer ? new Date() : undefined,
+    lastOdometerUpdate: data.vehicle.vehicleMetric?.metricDates?.odometer ? new Date(data.vehicle.vehicleMetric?.metricDates?.odometer) : undefined,
     hourmeter: data.vehicle.hourMeter,
-    lastHourmeterUpdate: data.vehicle.hourMeter ? new Date() : undefined,
+    lastHourmeterUpdate: data.vehicle.vehicleMetric?.metricDates?.hourMeter ? new Date(data.vehicle.vehicleMetric?.metricDates?.hourMeter) : undefined,
     year: data.vehicle.vehicleYear,
     licensePlate: data.vehicle.plate,
     plans: (data.plans || data.vehiclePlan)?.map(AssetPlanDto),
     volksTotalPlan: data.volksTotal,
-    madeCheckups: data.madeCheckups?.map(ScheduleCheckupDto) ?? [],
-    madeOilChangeCheckups: data.madeOilCheckups?.map(ScheduleCheckupDto) ?? [],
-    lastCheckup: data.lastVehicleCheckup
-      ? ScheduleCheckupDto(data.lastVehicleCheckup)
-      : undefined,
-    nextCheckups: data.nextCheckups?.map(ScheduleCheckupDto) ?? [],
-    nextOilChangeCheckups: data.nextOilCheckups?.map(ScheduleCheckupDto) ?? [],
-    previousCheckups: data.previousCheckups?.map(ScheduleCheckupDto) ?? [],
-    nextCheckup: data.nextVehicleCheckup
-      ? ScheduleCheckupDto({
-          ...data.nextVehicleCheckup,
-          schedule: data.nextVehicleCheckup.schedule,
-        })
-      : undefined,
-    checkupActions: data.autoWorkshopActivitiesAmount ?? 0,
     score: data.vehicleScore ?? "-",
     groupName: data.vehicle.vehicleGroup,
     group: data.vehicle.vehicleGroupId ?? getGroupIdByName(data.vehicle.vehicleGroup),
-    groups: data.groups,
+    groupIds: data.groups,
     warrantyStatus: data.warrantyStatus,
     status: data.status,
     geoLocation: data.geoLocation,
     campaigns: data.campaigns,
-    vehicleMetric: data.vehicle,
+    schedulings: {
+      made: data.madeCheckups?.map(AssetSchedulingDto) ?? [],
+      previous: data.previousCheckups?.map(AssetSchedulingDto) ?? [],
+      last: data.lastVehicleCheckup ? AssetSchedulingDto(data.lastVehicleCheckup) : undefined,
+      allNext: data.nextCheckups?.map(AssetSchedulingDto) ?? [],
+      next: data.nextVehicleCheckup ? AssetSchedulingDto({...data.nextVehicleCheckup, schedule: data.nextVehicleCheckup.schedule }) : undefined,
+    }
   };
 };
 
-export const AssetSummaryDto = (data: any): AssetSummary => {
+export const AssetSchedulingDto = (data: any): Scheduling => {
+  return {
+      id: data.id,
+      checkup: CheckupDto({ ...data.checkup, odometer: data.schedule?.odometer, type: SchedulingType.PREVENTIVA, hourMeter: data.schedule?.hourMeter }),
+      hourmeter: data.schedule?.hourMeter,
+      odometer: data.schedule?.odometer,
+      asset: undefined,
+      driver: undefined,
+      date: data.maintenance?.statusId === 'FINISHED' ?
+          data.maintenance?.checkoutDate && new Date(data.maintenance?.checkoutDate) :
+          data.schedule?.scheduledDate && new Date(data.schedule.scheduledDate),
+      os: data.maintenance?.serviceOrder,
+      isSigned: true,
+      maintenanceStatus: data.maintenance?.statusId,
+  };
+}
+
+export const AssetSummaryDto = (data: any): Asset => {
   return {
     id: data.id,
     name: data.name,
     type: data.type,
     groupIds: data.groupIds,
     chassis: data.identification,
-    assetSummary: true,
+    odometer: 0,
+    hourmeter: 0,
+    model: '',
+    year: 0,
+    licensePlate: '',
   };
 };
 
-export const UptimeAssetDto = (data: any): UptimeAsset => {
+export const UptimeAssetDto = (data: any): Asset => {
   return {
     chassis: data.chassis,
     odometer: data.odometer,
@@ -66,5 +80,10 @@ export const UptimeAssetDto = (data: any): UptimeAsset => {
     lastHourmeterUpdate: data.lastHourmeterUpdate
       ? new Date(data.lastHourmeterUpdate)
       : undefined,
+    id: '',
+    name: '',
+    model: '',
+    year: 0,
+    licensePlate: '',
   };
 };

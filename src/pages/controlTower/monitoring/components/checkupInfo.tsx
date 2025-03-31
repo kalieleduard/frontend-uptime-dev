@@ -3,10 +3,10 @@ import OverlayTrigger from "@rio-cloud/rio-uikit/OverlayTrigger";
 import Tooltip from "@rio-cloud/rio-uikit/Tooltip";
 
 import CheckupDetailDialog from "../dialogs/checkupDetailDialog";
-import { ScheduleCheckup } from "../../../../models/checkup";
+import { Scheduling } from "../../../../models/schedule";
 
 interface ICheckupInfoProps {
-    scheduling?: ScheduleCheckup;
+    scheduling?: Scheduling;
 }
 
 const CheckupInfo = ({ scheduling }: ICheckupInfoProps) => {

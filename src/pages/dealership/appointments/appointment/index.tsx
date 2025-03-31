@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
 import AppointmentForm, { IAssetAndDriverForm, IDateAndConsultantForm } from "./components/appointmentForm";
 import AppointmentSummary from "./components/appointmentSummary";
-import { AssetSummary } from "../../../../models/asset";
+import { Asset } from "../../../../models/asset";
 import { Loading } from "../../../../utils/loading";
 import { dealershipMockData } from "./mock-data";
 import { useSelector } from "react-redux";
 import { getUserProfile } from "../../../../configuration/login/loginSlice";
 import { Dealership } from "../../../../models/dealership";
 import { fetchAssets } from "../../../../api/fetchAssets";
-import { fetchScheduleList, fetchScheduling } from "../../../../api/fetchScheduling";
+import { fetchSchedulings, fetchScheduling } from "../../../../api/fetchScheduling";
 import { useSearchParams } from "react-router-dom";
 import { createAppointmentFormFromScheduling } from "../../../../services/schedulingService";
 import { Checkup } from "../../../../models/checkup";
@@ -35,7 +35,7 @@ const Appointment = () => {
 		dateAndConsultant: {},
 	  });
 
-	const [assets, setAssets] = useState<AssetSummary[]>([]);
+	const [assets, setAssets] = useState<Asset[]>([]);
 
 	const [searchParams] = useSearchParams();
 	const [appointmentId, setAppointmentId] = useState<string | undefined>(undefined);
@@ -44,10 +44,10 @@ const Appointment = () => {
 		const fetchData = async () => {
 			setLoading(true);
 
-			const schedulings = await fetchScheduleList();
+			const schedulings = await fetchSchedulings();
 			const assets = await fetchAssets();
 			
-			setAssets(assets.filter(asset => !schedulings.find(scheduling => scheduling.vehicleSchedule.vehicle.assetId === asset.id)));
+			setAssets(assets.filter(asset => !schedulings.find(scheduling => scheduling.asset?.id === asset.id)));
 
 			const schedulingId = searchParams.get("scheduling-id");
 			let appointmentToUpdate: any = undefined;

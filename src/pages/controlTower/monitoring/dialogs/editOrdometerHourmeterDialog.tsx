@@ -39,7 +39,7 @@ export const EditOrdometerHourmeterDialog = (props: IEditOrdometerHourmeterDialo
                                     const response = await updateUptimeAsset({
                                         chassis: props.asset.chassis,
                                         [props.type]: value,
-                                        [props.type === 'odometer' ? 'lastOdometerUpdate' : 'lastHourmeterUpdate']: now
+                                        [props.type === 'odometer' ? 'lastOdometerUpdate' : 'lastHourmeterUpdate']: now,
                                     });
 
                                     if(!response) throw new Error();

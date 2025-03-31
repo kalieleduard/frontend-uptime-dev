@@ -1,4 +1,4 @@
-import { ScheduleCheckup } from "./checkup";
+import { Scheduling } from "./schedule";
 
 export interface Asset {
   id: string;
@@ -11,32 +11,21 @@ export interface Asset {
   lastOdometerUpdate?: Date;
   hourmeter: number;
   lastHourmeterUpdate?: Date;
-  plans: AssetPlan[];
+  plans?: AssetPlan[];
   volksTotalPlan?: string;
-  madeCheckups: ScheduleCheckup[];
-  previousCheckups: ScheduleCheckup[];
-  madeOilChangeCheckups?: ScheduleCheckup[];
-  lastCheckup?: ScheduleCheckup;
-  nextCheckups: ScheduleCheckup[];
-  nextOilChangeCheckups?: ScheduleCheckup[];
-  nextCheckup?: ScheduleCheckup;
-  checkupActions?: number;
   score?: number;
   group?: string;
   groupName?: string;
-  groups?: string[];
+  groupIds?: string[];
   warrantyStatus?: string;
   status?: string;
   geoLocation?: AssetGeoLocation;
   campaigns?: VehicleCampaigns;
   tags?: string[];
-  vehicleMetric: any;
+  schedulings?: AssetSchedulings;
+  type?: string;
 }
 
-export interface MetricDates {
-  hourMeter: string;
-  odometer: string;
-}
 export interface VehicleCampaigns {
   list: CampaignsDetails[];
   number: number;
@@ -67,24 +56,15 @@ export interface AssetGroup {
   name: string;
 }
 
-export interface AssetSummary {
-  id: string;
-  name: string;
-  type: string;
-  groupIds: string[];
-  chassis: string;
-  assetSummary?: boolean;
-}
-
 export interface AssetGeoLocation {
   lat: number;
   lng: number;
 }
 
-export interface UptimeAsset {
-  chassis: string;
-  odometer?: number;
-  hourmeter?: number;
-  lastOdometerUpdate?: Date;
-  lastHourmeterUpdate?: Date;
+export interface AssetSchedulings {
+  made?: Scheduling[];
+  previous?: Scheduling[];
+  last?: Scheduling;
+  allNext?: Scheduling[];
+  next?: Scheduling;
 }

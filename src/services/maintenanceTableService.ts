@@ -18,26 +18,26 @@ export interface IMaintenanceFilter {
 export const maintenanceFilter = (asset: Asset, filter: IMaintenanceFilter): boolean => {
     let filterResult = true;
 
-    const checkupScheduleInfo = asset.nextCheckups[0];
+    const checkupScheduleInfo = asset.schedulings?.allNext?.[0];
 
     if (filter.toSchedule) 
         filterResult = filterResult && (checkupScheduleInfo?.date == null);
     
     if (filter.overdue) 
-        filterResult = filterResult && ((checkupScheduleInfo?.date != null) && (checkupScheduleInfo?.date < new Date()) && checkupScheduleInfo?.status !== "Em manutenção");
+        filterResult = filterResult && ((checkupScheduleInfo?.date != null) && (checkupScheduleInfo?.date < new Date()) && (checkupScheduleInfo?.maintenanceStatus !== null && checkupScheduleInfo?.maintenanceStatus === 'FINISHED'));
         
     if (filter.scheduled)
-        filterResult = filterResult && ((checkupScheduleInfo?.date != null) && checkupScheduleInfo?.status !== "Em manutenção");
+        filterResult = filterResult && ((checkupScheduleInfo?.date != null) && (checkupScheduleInfo?.maintenanceStatus !== null && checkupScheduleInfo?.maintenanceStatus === 'FINISHED'));
         
     if (filter.inProgress)
-        filterResult = filterResult && (checkupScheduleInfo?.status === "Em manutenção");
+        filterResult = filterResult && ((checkupScheduleInfo?.maintenanceStatus !== null && checkupScheduleInfo?.maintenanceStatus !== 'FINISHED'));
     
     return filterResult;
 }
 
-export const hasRioPlan = (asset: Asset): boolean => asset.plans.length > 0;
+export const hasRioPlan = (asset: Asset): boolean => (asset.plans ?? []).length > 0;
 
-export const rioPlanFilter = (asset: Asset, planId: string): boolean => asset.plans.some(plan => plan.id === planId);
+export const rioPlanFilter = (asset: Asset, planId: string): boolean => (asset.plans ?? []).some(plan => plan.id === planId);
 
 export const hasVolksTotalPlan = (asset: Asset): boolean => asset.volksTotalPlan !== '';
 

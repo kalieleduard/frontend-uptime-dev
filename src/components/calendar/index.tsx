@@ -103,7 +103,7 @@ const Calendar = ({ closeSidebar }: IICalendarProps) => {
       const hasScheduling =
         monthSchedule.filter(
           (scheduling) =>
-            scheduling.scheduleTime.getDate() ===
+            scheduling.date.getDate() ===
             new Date(year, month, date).getDate()
         ).length > 0;
 
@@ -185,7 +185,7 @@ const Calendar = ({ closeSidebar }: IICalendarProps) => {
             {monthSchedule
               .filter(
                 (scheduling) =>
-                  scheduling.scheduleTime.getDate() === currentDate.getDate()
+                  scheduling.date.getDate() === currentDate.getDate()
               )
               .map((scheduling, index) => (
                 <Card

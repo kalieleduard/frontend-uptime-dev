@@ -1,7 +1,7 @@
 import { useState, SetStateAction } from "react";
 import { Asset } from "../../models/asset";
-import { ScheduleCheckup } from "../../models/checkup";
 import Card from "./card";
+import { Scheduling } from "../../models/schedule";
 
 interface IOilChangeProps {
   asset: Asset | null;
@@ -74,14 +74,8 @@ const OilChange = ({ asset }: IOilChangeProps) => {
             Próximas trocas
           </h3>
           <div className="grid grid-cols-2 gap-6 scrollable">
-            {asset?.nextOilChangeCheckups
-              ?.sort((a, b) =>
-                order === "up"
-                  ? b.checkup.odometer - a.checkup.odometer
-                  : a.checkup.odometer - b.checkup.odometer
-              )
-              ?.map((scheduleCheckup: ScheduleCheckup) => (
-                <Card scheduleCheckup={scheduleCheckup} isOilChange={true} />
+            {[].map((scheduleCheckup: Scheduling) => (
+                <Card scheduling={scheduleCheckup} isOilChange={true} />
               ))}
           </div>
         </>
@@ -93,14 +87,8 @@ const OilChange = ({ asset }: IOilChangeProps) => {
             Trocas realizadas
           </h3>
           <div className="grid grid-cols-2 gap-6 scrollable">
-            {asset?.madeOilChangeCheckups
-              ?.sort((a, b) =>
-                order === "up"
-                  ? b.checkup.odometer - a.checkup.odometer
-                  : a.checkup.odometer - b.checkup.odometer
-              )
-              .map((scheduleCheckup: ScheduleCheckup) => (
-                <Card scheduleCheckup={scheduleCheckup} isOilChange={true} />
+            {[].map((scheduleCheckup: Scheduling) => (
+                <Card scheduling={scheduleCheckup} isOilChange={true} />
               ))}
           </div>
         </>

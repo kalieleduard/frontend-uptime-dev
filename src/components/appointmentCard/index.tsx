@@ -27,13 +27,13 @@ const AppointmentCard = (props: IAppointmentCardProps) => {
                     <div className="flex items-center space-x-2 w-9/12">
                         <span className="text-size-18 font-semibold text-color-map-marker-asset flex items-center w-3/12 truncate">
                             <span className="rioglyph rioglyph-calendar text-color-map-marker-asset"></span>
-                            {props.schedule?.scheduleTime.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" })}
+                            {props.schedule?.date.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" })}
                         </span>
                         <div className="flex gap-6 schedule-tags w-9/12 media_leftRow">
                             <div className="flex items-center justify-center gap-5 schedule-tags__card">
                                 <span className="rioglyph rioglyph-time-alt"></span>
                                 <span>
-                                    {props.schedule?.scheduleTime.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
+                                    {props.schedule?.date.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
                                 </span>
                             </div>
 
@@ -144,10 +144,10 @@ const AppointmentCard = (props: IAppointmentCardProps) => {
                             />
                             <div className="flex flex-col">
                                 <span className="text-size-14 font-semibold text-color-highlight-darkest">
-                                    {props.schedule?.asset.name}
+                                    {props.schedule?.asset?.name}
                                 </span>
                                 <span className="text-size-14 font-normal text-text-color-darker">
-                                    Chassi - {props.schedule?.asset.chassis}
+                                    Chassi - {props.schedule?.asset?.chassis}
                                 </span>
                             </div>
                         </div>

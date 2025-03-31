@@ -1,7 +1,7 @@
 import { useState, SetStateAction } from "react";
 import Card from "./card";
-import { ScheduleCheckup } from "../../models/checkup";
 import { Asset } from "../../models/asset";
+import { Scheduling } from "../../models/schedule";
 
 interface ICheckupsProps {
   asset: Asset | null;
@@ -71,18 +71,16 @@ const Checkups = ({ asset }: ICheckupsProps) => {
 
       {activeTab === "tab1" && (
         <>
-          <div
-            className="grid grid-cols-2 gap-6 scrollable"
-            key={asset?.nextCheckup?.id}
-          >
-            {asset?.nextCheckups
-              .sort((a, b) =>
+          <div className="grid grid-cols-2 gap-6 scrollable">
+            {asset?.schedulings?.allNext
+              ?.filter((scheduling: Scheduling) => scheduling.checkup !== null)
+              ?.sort((a, b) =>
                 order === "up"
-                  ? b.checkup.odometer - a.checkup.odometer
-                  : a.checkup.odometer - b.checkup.odometer
+                  ? b.checkup!.odometer - a.checkup!.odometer
+                  : a.checkup!.odometer - b.checkup!.odometer
               )
-              .map((scheduleCheckup: ScheduleCheckup) => (
-                <Card scheduleCheckup={scheduleCheckup} isOilChange={false} />
+              .map((scheduleCheckup: Scheduling) => (
+                <Card scheduling={scheduleCheckup} isOilChange={false} />
               ))}
           </div>
         </>
@@ -90,44 +88,38 @@ const Checkups = ({ asset }: ICheckupsProps) => {
 
       {activeTab === "tab2" && (
         <>
-          <div
-            className="grid grid-cols-2 gap-6 scrollable"
-            key={asset?.nextCheckup?.id}
-          >
-            {Array.isArray(asset?.previousCheckups) &&
-              asset?.previousCheckups
-                .sort((a, b) =>
-                  order === "up"
-                    ? b.checkup.odometer - a.checkup.odometer
-                    : a.checkup.odometer - b.checkup.odometer
-                )
-                .map((scheduleCheckup: ScheduleCheckup, index) => (
-                  <Card
-                    scheduleCheckup={{ ...scheduleCheckup, done: true }}
-                    isOilChange={false}
-                    index={index + 1}
-                  />
-                ))}
+          <div className="grid grid-cols-2 gap-6 scrollable">
+            {asset?.schedulings?.previous
+              ?.filter((scheduling: Scheduling) => scheduling.checkup !== null)
+              ?.sort((a, b) =>
+                order === "up"
+                  ? b.checkup!.odometer - a.checkup!.odometer
+                  : a.checkup!.odometer - b.checkup!.odometer
+              )
+              .map((scheduleCheckup: Scheduling, index) => (
+                <Card
+                  scheduling={{ ...scheduleCheckup, maintenanceStatus: 'FINISHED' }}
+                  isOilChange={false}
+                  index={index + 1}
+                />
+              ))}
           </div>
         </>
       )}
 
       {activeTab === "tab3" && (
         <>
-          <div
-            className="grid grid-cols-2 gap-6 scrollable"
-            key={asset?.nextCheckup?.id}
-          >
-            {Array.isArray(asset?.previousCheckups) &&
-              asset?.previousCheckups
-                .sort((a, b) =>
-                  order === "up"
-                    ? b.checkup.odometer - a.checkup.odometer
-                    : a.checkup.odometer - b.checkup.odometer
-                )
-                .map((scheduleCheckup: ScheduleCheckup) => (
-                  <Card scheduleCheckup={scheduleCheckup} isOilChange={false} />
-                ))}
+          <div className="grid grid-cols-2 gap-6 scrollable">
+          {asset?.schedulings?.previous
+              ?.filter((scheduling: Scheduling) => scheduling.checkup !== null)
+              ?.sort((a, b) =>
+                order === "up"
+                  ? b.checkup!.odometer - a.checkup!.odometer
+                  : a.checkup!.odometer - b.checkup!.odometer
+              )
+              .map((scheduleCheckup: Scheduling) => (
+                <Card scheduling={scheduleCheckup} isOilChange={false} />
+              ))}
           </div>
         </>
       )}

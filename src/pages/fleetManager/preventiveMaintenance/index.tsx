@@ -6,7 +6,7 @@ import { debounce } from "lodash";
 import { fetchMaintenance } from "../../../api/fetchMaintenance";
 import { fetchAssets, fetchUptimeAssets } from "../../../api/fetchAssets";
 
-import { Asset, UptimeAsset } from "../../../models/asset";
+import { Asset } from "../../../models/asset";
 
 import BigNumbers from "./components/bigNumbers";
 import MaintenanceTable from "./components/maintenanceTable";
@@ -19,7 +19,7 @@ const PreventiveMaintenanceContent = (props: any) => {
 
   const [assets, setAssets] = useState<Asset[]>([]);
   const [filteredAssets, setFilteredAssets] = useState<Asset[]>([]);
-  const [uptimeAssets, setUptimeAssets] = useState<UptimeAsset[]>([]);
+  const [uptimeAssets, setUptimeAssets] = useState<Asset[]>([]);
 
   const [page, setPage] = useState<number>(0);
   const [assetIdsPaged, setAssetIdsPaged] = useState<string[][]>([]);

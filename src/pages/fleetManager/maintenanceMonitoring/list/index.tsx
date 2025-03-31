@@ -50,8 +50,8 @@ export const MonitoringListContent = (props: any) => {
       [...appointments, ...appointmentsFetched]
         .sort((a, b) =>
           sortDirection === "asc"
-            ? moment(a.scheduleTime).diff(moment(b.scheduleTime))
-            : moment(b.scheduleTime).diff(moment(a.scheduleTime))
+            ? moment(a.date).diff(moment(b.date))
+            : moment(b.date).diff(moment(a.date))
         )
     );
     setShowLoadMore(!(appointmentsFetched.length < 20));
