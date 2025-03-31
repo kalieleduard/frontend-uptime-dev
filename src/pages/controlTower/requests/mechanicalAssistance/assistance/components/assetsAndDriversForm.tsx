@@ -50,7 +50,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
       setLoading(false);
     };
 
-    if (!props.assistance?.assetId) fetchData();
+    if (!props.assistance?.asset?.id) fetchData();
   }, [props.assistance]);
 
   const chooseAsset = async (assetId: string) => {
@@ -78,31 +78,31 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
 
     props.setAssistance({
       ...props.assistance,
-      chassis: asset.chassis,
-      assetId: asset.id,
-      vehicle: {
-        ...props.assistance?.vehicle,
+      asset: {
+        ...props.assistance?.asset,
+        id: asset.id,
+        chassis: asset.chassis,
         name: asset.name,
         plans: asset.plans,
         group: asset.group,
-        customer: props.assistance?.vehicle?.customer ?? '',
-        contactType: props.assistance?.vehicle?.contactType ?? '',
-        vehiclePlate: asset.licensePlate,
-        vehicleModel: asset.model,
-        vehicleYear: asset.year,
+        licensePlate: asset.licensePlate,
+        model: asset.model,
+        year: asset.year,
         odometer: asset.odometer,
-        hourMeter: asset.hourmeter,
-        lat: asset.geoLocation?.lat,
-        lng: asset.geoLocation?.lng,
+        hourmeter: asset.hourmeter,
+        // lat: asset.geoLocation?.lat,
+        // lng: asset.geoLocation?.lng,
       },
       driver: props.assistance?.driver || {
         name: "",
-        cnh: "",
+        license: "",
         email: "",
         phone: "",
       },
       occurrence: {
         ...props.assistance?.occurrence,
+        customer: props.assistance?.occurrence?.customer ?? '',
+        contactType: props.assistance?.occurrence?.contactType ?? '',
         origin: props.assistance?.occurrence?.origin ?? '',
         subject: props.assistance?.occurrence?.subject ?? '',
         mainOccurrence: props.assistance?.occurrence?.mainOccurrence ?? '',
@@ -128,12 +128,12 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
     const assistance = props.assistance;
     return !!(
       assistance?.priority &&
-      assistance?.vehicle?.customer &&
-      assistance?.vehicle?.vehicleType &&
-      assistance?.vehicle?.contactType &&
-      assistance?.vehicle?.requestedCountry &&
+      assistance?.occurrence?.customer &&
+      assistance?.asset?.type &&
+      assistance?.occurrence?.contactType &&
+      assistance?.occurrence?.requestedCountry &&
       assistance?.driver?.name &&
-      assistance?.driver?.cnh &&
+      assistance?.driver?.license &&
       assistance?.driver?.email &&
       assistance?.driver?.phone &&
       assistance?.occurrence?.hasBound !== undefined &&
@@ -177,7 +177,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
         <div className="border rounded padding-15 margin-top-20 assistance-page__fieldset">
           <h6 className="text-bold text-size-16">Informações do veículo</h6>
 
-          {(!assetId && !props.assistance?.assetId) ? (
+          {(!assetId && !props.assistance?.asset?.id) ? (
             <div className="flex justify-between w-full gap-6 mt-5">
               <div className="form-group form-group-lg w-full">
                 <label htmlFor="placa">
@@ -222,7 +222,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
             </div>
           ) : null}
 
-          {(props.assistance?.assetId || assetId) ? (
+          {(props.assistance?.asset?.id || assetId) ? (
             <div className="border rounded padding-15 margin-top-20 assistance-page__fieldset">
               <div className="flex items-center gap-4">
                 <img
@@ -233,14 +233,14 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
 
                 <div className="flex-1 padding-left-10">
                   <p className="text-color-black text-size-16 font-medium m-0">
-                    {props.assistance?.vehicle?.name ?? props.assistance?.vehicle?.vehicleModel}
+                    {props.assistance?.asset?.name ?? props.assistance?.asset?.model}
                   </p>
                   <p className="text-color-status-resting text-size-14 m-0">
-                    Chassi - {props.assistance?.chassis}
+                    Chassi - {props.assistance?.asset?.chassis}
                   </p>
                 </div>
 
-                {(props.assistance?.vehicle?.plans?.length ?? 0) > 0 && (
+                {(props.assistance?.asset?.plans?.length ?? 0) > 0 && (
                   <div className="flex gap-6 margin-bottom-20">
                     <span className="px-2 py-1 green-tag">RIO</span>
                     <span className="px-2 py-1 green-tag">Em Garantia</span>
@@ -258,9 +258,9 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                   id="customer"
                   className="form-control"
                   type="text"
-                  value={props.assistance?.vehicle?.customer}
+                  value={props.assistance?.occurrence?.customer}
                   disabled={loading}
-                  onChange={(e) => setAssistanceAttributeValue("vehicle", { ...props.assistance?.vehicle, customer: e.target.value })}
+                  onChange={(e) => setAssistanceAttributeValue("occurrence", { ...props.assistance?.occurrence, customer: e.target.value })}
                 />
               </div>
             </div>
@@ -272,9 +272,9 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                   id="vehicleType"
                   className="form-control no-controls"
                   type="text"
-                  value={props.assistance?.vehicle?.vehicleType}
+                  value={props.assistance?.asset?.type}
                   disabled={loading}
-                  onChange={(e) => setAssistanceAttributeValue("vehicle", { ...props.assistance?.vehicle, vehicleType: e.target.value })}
+                  onChange={(e) => setAssistanceAttributeValue("asset", { ...props.assistance?.asset, type: e.target.value })}
                 />
               </div>
             </div>
@@ -288,9 +288,9 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                   id="contactType"
                   className="form-control"
                   type="text"
-                  value={props.assistance?.vehicle?.contactType}
+                  value={props.assistance?.occurrence?.contactType}
                   disabled={loading}
-                  onChange={(e) => setAssistanceAttributeValue("vehicle", { ...props.assistance?.vehicle, contactType: e.target.value })}
+                  onChange={(e) => setAssistanceAttributeValue("occurrence", { ...props.assistance?.occurrence, contactType: e.target.value })}
                 />
               </div>
             </div>
@@ -302,9 +302,9 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                   id="requestedCountry"
                   className="form-control no-controls"
                   type="text"
-                  value={props.assistance?.vehicle?.requestedCountry}
+                  value={props.assistance?.occurrence?.requestedCountry}
                   disabled={loading}
-                  onChange={(e) => setAssistanceAttributeValue("vehicle", { ...props.assistance?.vehicle, requestedCountry: e.target.value })}
+                  onChange={(e) => setAssistanceAttributeValue("occurrence", { ...props.assistance?.occurrence, requestedCountry: e.target.value })}
                 />
               </div>
             </div>
@@ -317,7 +317,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                 id="placa"
                 className="form-control"
                 type="text"
-                value={props.assistance?.vehicle?.vehiclePlate}
+                value={props.assistance?.asset?.licensePlate}
                 disabled
               />
             </div>
@@ -328,7 +328,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                 id="model"
                 className="form-control"
                 type="text"
-                value={props.assistance?.vehicle?.vehicleModel}
+                value={props.assistance?.asset?.model}
                 disabled
               />
             </div>
@@ -339,7 +339,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                 id="year"
                 className="form-control"
                 type="text"
-                value={props.assistance?.vehicle?.vehicleYear}
+                value={props.assistance?.asset?.year}
                 disabled
               />
             </div>
@@ -353,9 +353,9 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                   id="odometer"
                   className="form-control"
                   type="text"
-                  value={props.assistance?.vehicle?.odometer}
+                  value={props.assistance?.asset?.odometer}
                   disabled={loading}
-                  onChange={(e) => setAssistanceAttributeValue("vehicle", { ...props.assistance?.vehicle, odometer: Number(e.target.value) })}
+                  onChange={(e) => setAssistanceAttributeValue("asset", { ...props.assistance?.asset, odometer: Number(e.target.value) })}
                 />
               </div>
             </div>
@@ -367,9 +367,9 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                   id="hourmeter"
                   className="form-control no-controls"
                   type="number"
-                  value={props.assistance?.vehicle?.hourMeter}
+                  value={props.assistance?.asset?.hourmeter}
                   disabled={loading}
-                  onChange={(e) => setAssistanceAttributeValue("vehicle", { ...props.assistance?.vehicle, hourMeter: Number(e.target.value) })}
+                  onChange={(e) => setAssistanceAttributeValue("asset", { ...props.assistance?.asset, hourmeter: Number(e.target.value) })}
                 />
               </div>
             </div>
@@ -398,8 +398,8 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                     type="text"
                     placeholder="CNH do motorista"
                     maxLength={12}
-                    value={props.assistance?.driver?.cnh}
-                    onChange={(e) => setAssistanceAttributeValue("driver", { ...props.assistance?.driver, cnh: e.target.value })}
+                    value={props.assistance?.driver?.license}
+                    onChange={(e) => setAssistanceAttributeValue("driver", { ...props.assistance?.driver, license: e.target.value })}
                   />
                 </div>
               </div>
@@ -738,7 +738,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
               className="px-4 py-2 btn btn-default"
               disabled={!isValidForm()}
               onClick={async () => {
-                const vehicleLocation = await getAddressByGeoLocation(props.assistance?.vehicle?.lat, props.assistance?.vehicle?.lng);
+                const vehicleLocation = await getAddressByGeoLocation(props.assistance?.asset?.geoLocation?.lat, props.assistance?.asset?.geoLocation?.lng);
                 setAssistanceAttributeValue("activation", {
                   expectedStartDate: new Date(),
                   expectedEndDate: new Date(new Date().getTime() + 4 * 60 * 60 * 1000),
@@ -753,8 +753,8 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                     neighbourhood: vehicleLocation?.neighborhood,
                     city: vehicleLocation?.city,
                     state: vehicleLocation?.state,
-                    latitude: props.assistance?.vehicle?.lat,
-                    longitude: props.assistance?.vehicle?.lng,
+                    latitude: props.assistance?.asset?.geoLocation?.lat,
+                    longitude: props.assistance?.asset?.geoLocation?.lng,
                   },
                   status: "",
                   steps: [],

@@ -91,8 +91,8 @@ const StepDialog = (props: IStepDialogProps) => {
           </div>
 
           <div className="text-gray-700 mb-4">
-            <p className="font-semibold">{props.assistance?.vehicle?.name || props.assistance?.vehicle?.vehicleModel} &nbsp; | &nbsp; Placa: {props.assistance?.vehicle?.vehiclePlate}</p>
-            <p className="text-gray-500">Chassi - {props.assistance?.chassis}</p>
+            <p className="font-semibold">{props.assistance?.asset?.name || props.assistance?.asset?.model} &nbsp; | &nbsp; Placa: {props.assistance?.asset?.licensePlate}</p>
+            <p className="text-gray-500">Chassi - {props.assistance?.asset?.chassis}</p>
           </div>
 
           <div className="space-y-6">

@@ -8,7 +8,44 @@ export const openMechanicalAssistance = async (mechanicalAssistance: MechanicalA
         await apiService.post<any>(
             `/assistance`, 
             {
-                ...mechanicalAssistance,
+                "assetId": mechanicalAssistance.asset?.id,
+                "chassis": mechanicalAssistance.asset?.chassis,
+                "vehicle": {
+                    "customer": mechanicalAssistance.occurrence?.customer,
+                    "vehicleType": mechanicalAssistance.asset?.type,
+                    "contactType": mechanicalAssistance.occurrence?.contactType,
+                    "requestedCountry": mechanicalAssistance.occurrence?.requestedCountry,
+                    "vehiclePlate": mechanicalAssistance.asset?.licensePlate,
+                    "vehicleModel": mechanicalAssistance.asset?.model,
+                    "vehicleYear": mechanicalAssistance.asset?.year,
+                    "odometer": mechanicalAssistance.asset?.odometer,
+                    "hourMeter": mechanicalAssistance.asset?.hourmeter,
+                },
+                "driver": {
+                    "name": mechanicalAssistance.driver?.name,
+                    "cnh": mechanicalAssistance.driver?.license,
+                    "email": mechanicalAssistance.driver?.email,
+                    "phone": mechanicalAssistance.driver?.phone,
+                },
+                "occurrence": {
+                    "hasBound": mechanicalAssistance.occurrence?.hasBound,
+                    "origin": mechanicalAssistance.occurrence?.origin,
+                    "subject": mechanicalAssistance.occurrence?.subject,
+                    "mainOccurrence": mechanicalAssistance.occurrence?.mainOccurrence,
+                    "customerRequest": mechanicalAssistance.occurrence?.customerRequest,
+                    "dtcs": mechanicalAssistance.occurrence?.dtcs?.map((el) => ({
+                        "module": el.module,
+                        "dtcName": el.dtcName,
+                        "fmi": el.fmi,
+                    })),
+                    "diagnosis": mechanicalAssistance.occurrence?.diagnosis,
+                    "partsCode": mechanicalAssistance.occurrence?.partsCode,
+                    "givenSolution": mechanicalAssistance.occurrence?.givenSolution,
+                    "load": mechanicalAssistance.occurrence?.load,
+                    "loadWeight": mechanicalAssistance.occurrence?.loadWeight,
+                    "criticalLoad": mechanicalAssistance.occurrence?.criticalLoad,
+                },
+                "priority": mechanicalAssistance.priority,
                 "dispatch": mechanicalAssistance.activation ? {
                     "dealershipId": mechanicalAssistance.activation?.dealership.id,
                     "vehicleLocation": {

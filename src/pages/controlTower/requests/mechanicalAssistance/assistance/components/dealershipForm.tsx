@@ -51,7 +51,7 @@ const DealershipForm = (props: IDealershipProps) => {
 
         fetchData();
 
-        if (props.assistance?.vehicle?.lat && props.assistance?.vehicle?.lng) {
+        if (props.assistance?.asset?.geoLocation?.lat && props.assistance?.asset?.geoLocation?.lng) {
             updateAddress();
         } else {
             setEnableLocation(true);
@@ -65,7 +65,7 @@ const DealershipForm = (props: IDealershipProps) => {
     }
 
     const getDealershipsByGeolocation = async () => {
-        const dealerships = await fetchDealershipsByGeolocation(props.assistance?.vehicle?.lat || -23.550573750495325, props.assistance?.vehicle?.lng || -46.64411772565403);
+        const dealerships = await fetchDealershipsByGeolocation(props.assistance?.asset?.geoLocation?.lat || -23.550573750495325, props.assistance?.asset?.geoLocation?.lng || -46.64411772565403);
         setDealerships(dealerships);
     }
 
@@ -76,27 +76,29 @@ const DealershipForm = (props: IDealershipProps) => {
 
     const updateGeoLocation = async (city: string) => {
         const geoLocation = await getGeoLocationByAddress(`${addressForm.address}, ${addressForm.neighborhood}, ${city}, ${addressForm.state.split('_')[1]}`);
-        if (props.assistance?.assetId) {
+        if (props.assistance?.asset?.id) {
             props.setAssistance({
                 ...props.assistance,
-                vehicle: {
-                    ...props.assistance.vehicle,
-                    lat: geoLocation.lat,
-                    lng: geoLocation.lng,
+                asset: {
+                    ...props.assistance.asset,
+                    geoLocation: {
+                        lat: geoLocation.lat,
+                        lng: geoLocation.lng,
+                    }
                 }
             });
         }
     }
 
     const updateAddress = async () => {
-        const address = await getAddressByGeoLocation(props.assistance?.vehicle?.lat, props.assistance?.vehicle?.lng);
+        const address = await getAddressByGeoLocation(props.assistance?.asset?.geoLocation?.lat, props.assistance?.asset?.geoLocation?.lng);
         setAddressForm({
             address: address.address,
             neighborhood: address.neighborhood,
             city: address.city,
             state: address.state
         });
-        if(props.assistance?.vehicle?.lat && props.assistance?.vehicle?.lng) await getDealershipsByGeolocation();
+        if(props.assistance?.asset?.geoLocation?.lat && props.assistance?.asset?.geoLocation?.lng) await getDealershipsByGeolocation();
         else await getDealershipsByStateAndCity();
     }
 
@@ -132,7 +134,7 @@ const DealershipForm = (props: IDealershipProps) => {
                         <input
                             id="lat"
                             placeholder="Latitude"
-                            value={props.assistance?.vehicle?.lat || '-'}
+                            value={props.assistance?.asset?.geoLocation?.lat || '-'}
                             className="form-control"
                             disabled
                         />
@@ -143,7 +145,7 @@ const DealershipForm = (props: IDealershipProps) => {
                         <input
                             id="lng"
                             placeholder="Longitude"
-                            value={props.assistance?.vehicle?.lng || '-'}
+                            value={props.assistance?.asset?.geoLocation?.lng || '-'}
                             className="form-control"
                             disabled
                         />
@@ -173,7 +175,7 @@ const DealershipForm = (props: IDealershipProps) => {
                         </div>
                     ))}
                     
-                    {props.assistance?.vehicle?.lat && props.assistance?.vehicle?.lng && !enableLocation ?
+                    {props.assistance?.asset?.geoLocation?.lat && props.assistance?.asset?.geoLocation?.lng && !enableLocation ?
                         <>
                             <div className="form-group">
                                 <label htmlFor='state'>Estado:</label>
@@ -313,7 +315,7 @@ const DealershipForm = (props: IDealershipProps) => {
                                     onClick={async () => {
                                         setLoading(true);
                                         if (!showSearchConcessionaria) {
-                                            if(props.assistance?.vehicle?.lat && props.assistance?.vehicle?.lng) await getDealershipsByGeolocation();
+                                            if(props.assistance?.asset?.geoLocation?.lat && props.assistance?.asset?.geoLocation?.lng) await getDealershipsByGeolocation();
                                             else await getDealershipsByStateAndCity();
                                         }
                                         
@@ -364,7 +366,7 @@ const DealershipForm = (props: IDealershipProps) => {
                                             dealerships
                                                 .filter((foundDealership: Dealership) => foundDealership.name.toLowerCase().includes(searchDealershipTerm.toLowerCase()))
                                                 .map((foundDealership: Dealership) => {
-                                                    foundDealership.distance = getDistanceBetweenTwoLocations({lat: props.assistance?.vehicle?.lat!, lng: props.assistance?.vehicle?.lng!}, foundDealership?.geoLocation);
+                                                    foundDealership.distance = getDistanceBetweenTwoLocations({lat: props.assistance?.asset?.geoLocation?.lat!, lng: props.assistance?.asset?.geoLocation?.lng!}, foundDealership?.geoLocation);
                                                     return foundDealership;
                                                 })
                                                 .sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0))
@@ -458,14 +460,14 @@ const DealershipForm = (props: IDealershipProps) => {
                         credentials={{
                             apikey: import.meta.env.VITE_HERE_MAPS_API_KEY,
                         }}
-                        center={{ lat: props.assistance?.vehicle?.lat || -23.550573750495325, lng: props.assistance?.vehicle?.lng || -46.64411772565403 }}
+                        center={{ lat: props.assistance?.asset?.geoLocation?.lat || -23.550573750495325, lng: props.assistance?.asset?.geoLocation?.lng || -46.64411772565403 }}
                         zoom={10}
                         hideMapSettings
                     >
                         <Marker
                             position={{
-                                lat: props.assistance?.vehicle?.lat || -23.550573750495325,
-                                lng: props.assistance?.vehicle?.lng || -46.64411772565403
+                                lat: props.assistance?.asset?.geoLocation?.lat || -23.550573750495325,
+                                lng: props.assistance?.asset?.geoLocation?.lng || -46.64411772565403
                             }}
                             icon={
                                 <SingleMapMarker iconNames={['truck']} markerColor='bg-map-marker-asset' active />

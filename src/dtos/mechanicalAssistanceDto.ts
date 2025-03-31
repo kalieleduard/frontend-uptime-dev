@@ -3,26 +3,31 @@ import { ActivationHistoricLog, ActivationStep, MechanicalAssistance } from "../
 export const MechanicalAssistanceDto = (data: any): MechanicalAssistance => {
   return {
     id: data.id,
-    assetId: data.assetId,
-    chassis: data.chassis ?? '',
-    vehicle: {
-      customer: data.vehicle?.customer ?? '',
-      vehicleType: data.vehicle?.vehicleType,
-      contactType: data.vehicle?.contactType ?? '',
-      requestedCountry: data.vehicle?.requestedCountry,
-      vehiclePlate: data.vehicle?.vehiclePlate,
-      vehicleModel: data.vehicle?.vehicleModel,
-      vehicleYear: data.vehicle?.vehicleYear,
+    asset: {
+      id: data.assetId,
+      name: '',
+      chassis: data.chassis,
+      type: data.vehicle?.vehicleType,
+      licensePlate: data.vehicle?.vehiclePlate,
+      model: data.vehicle?.vehicleModel,
+      group: data.vehicle?.group,
+      year: data.vehicle?.vehicleYear,
       odometer: data.vehicle?.odometer,
-      hourMeter: data.vehicle?.hourMeter,
+      hourmeter: data.vehicle?.hourMeter,
+      geoLocation: {
+        lat: data.vehicle?.lat,
+        lng: data.vehicle?.lng,
+      }
     },
     driver: {
       name: data.driver?.name,
-      cnh: data.driver?.cnh,
+      license: data.driver?.cnh,
       email: data.driver?.email,
       phone: data.driver?.phone,
     },
     occurrence: {
+      customer: data.vehicle?.customer ?? '',
+      contactType: data.vehicle?.contactType ?? '',
       hasBound: data.occurrence?.hasBound,
       origin: data.occurrence?.origin ?? '',
       subject: data.occurrence?.subject ?? '',

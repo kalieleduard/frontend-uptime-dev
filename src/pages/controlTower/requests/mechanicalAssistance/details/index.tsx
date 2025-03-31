@@ -17,17 +17,19 @@ const Details = () => {
       const data = await fetchMechanicalAssistance(id!);
       if (!data) history.back();
 
-      const [assetsFetched] = await fetchMaintenance({ ids: [data?.assetId!] });
+      const [assetsFetched] = await fetchMaintenance({ ids: [data?.asset?.id!] });
       if (!assetsFetched.length) history.back();
       const asset = assetsFetched[0];
 
       setAssistance({
         ...data!,
-        vehicle: {
-          ...data!.vehicle!,
+        asset: {
+          ...data!.asset!,
           name: asset.name,
-          lat: asset.geoLocation?.lat,
-          lng: asset.geoLocation?.lng,
+          geoLocation: {
+            lat: asset.geoLocation?.lat ?? 0,
+            lng: asset.geoLocation?.lng ?? 0,
+          },
         }
       });
       setLoading(false);
@@ -66,7 +68,7 @@ const Details = () => {
                 </label>
                 <div className="summary-field">
                   <div className="truncate">
-                    {assistance?.driver?.cnh}
+                    {assistance?.driver?.license}
                   </div>
                 </div>
               </div>
@@ -102,19 +104,18 @@ const Details = () => {
 
                 <div className="flex-1 padding-left-10">
                   <p className="text-color-black text-size-16 font-medium m-0">
-                    {assistance?.vehicle?.name} | Placa:{" "}
-                    {assistance?.vehicle?.vehiclePlate}
+                    {assistance?.asset?.name || assistance?.asset?.model} | Placa: {assistance?.asset?.licensePlate}
                   </p>
                   <p className="text-color-status-resting text-size-14 m-0">
-                    Chassi - {assistance?.chassis}
+                    Chassi - {assistance?.asset?.chassis}
                     <br />
-                    Odômetro: {assistance?.vehicle?.odometer?.toLocaleString('pt-Br')} km
+                    Odômetro: {assistance?.asset?.odometer?.toLocaleString('pt-Br')} km
                     | Horímetro:{" "}
-                    {assistance?.vehicle?.hourMeter?.toLocaleString('pt-Br')}
+                    {assistance?.asset?.hourmeter?.toLocaleString('pt-Br')}
                   </p>
                 </div>
 
-                {(assistance?.vehicle?.plans?.length ?? 0) >
+                {(assistance?.asset?.plans?.length ?? 0) >
                   0 && (
                     <div className="flex gap-6 margin-bottom-20">
                       <span className="px-2 py-1 green-tag">RIO</span>
@@ -144,7 +145,7 @@ const Details = () => {
 
                 <div className="my-2">Local do veículo: {assistance?.activation?.vehicleLocation?.street} {assistance?.activation?.vehicleLocation?.neighbourhood}, {assistance?.activation?.vehicleLocation?.city}, {assistance?.activation?.vehicleLocation?.state}</div>
 
-                <div className="my-2">Latitude: {assistance?.vehicle?.lat} | Latitude: {assistance?.vehicle?.lng}</div>
+                <div className="my-2">Latitude: {assistance?.asset?.geoLocation?.lat} | Latitude: {assistance?.asset?.geoLocation?.lng}</div>
               </div>
             </div>
 

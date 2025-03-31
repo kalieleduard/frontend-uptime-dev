@@ -4,40 +4,17 @@ import { Driver } from "./driver";
 
 export interface MechanicalAssistance {
   id?: string;
-  assetId?: string;
-  chassis: string;
-  vehicle: MechanicalAssistanceVehicle;
-  driver: MechanicalAssistanceDriver;
+  asset?: Asset;
+  driver: Driver;
   occurrence: MechanicalAssistanceOccurrence;
   priority: number;
   activation?: MechanicalAssistanceActivation;
 }
 
-interface MechanicalAssistanceVehicle {
-  name?: string;
-  plans?: any[];
-  group?: string;
+interface MechanicalAssistanceOccurrence {
   customer: string;
-  vehicleType?: string;
   contactType: string;
   requestedCountry?: string;
-  vehiclePlate?: string;
-  vehicleModel?: string;
-  vehicleYear?: number;
-  odometer?: number;
-  hourMeter?: number;
-  lat?: number,
-  lng?: number,
-}
-
-interface MechanicalAssistanceDriver {
-  name?: string;
-  cnh?: string;
-  email?: string;
-  phone?: string;
-}
-
-interface MechanicalAssistanceOccurrence {
   hasBound?: boolean,
   origin: string,
   subject: string,

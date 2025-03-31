@@ -70,8 +70,8 @@ const AssistanceActivationCard = (props: IAssistanceActivationCardProps) => {
                     />
 
                     <div className="mr-8">
-                        <p className="text-gray-800 font-semibold">{props.assistance?.vehicle?.name || props.assistance?.vehicle?.vehicleModel} | Placa: <span className="font-bold">{props.assistance?.vehicle?.vehiclePlate}</span></p>
-                        <p className="text-gray-500">Chassi - {props.assistance?.chassis}</p>
+                        <p className="text-gray-800 font-semibold">{props.assistance?.asset?.name || props.assistance?.asset?.model} | Placa: <span className="font-bold">{props.assistance?.asset?.licensePlate}</span></p>
+                        <p className="text-gray-500">Chassi - {props.assistance?.asset?.chassis}</p>
                     </div>
 
                     <div>
