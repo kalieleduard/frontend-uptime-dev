@@ -148,7 +148,7 @@ const MonitoringListContent = () => {
           <MaintenanceMonitoringCard
             schedule={appointment}
             userType="dealership"
-            ticket={tickets?.find(ticket => ticket.maintenanceScheduleId === appointment.id)}
+            ticket={tickets?.find(ticket => ticket.schedulingId === appointment.id)}
           />
         ))}
 

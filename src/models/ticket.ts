@@ -15,7 +15,7 @@ export interface TicketRequest {
   schedulingId: string;
   checkIn?: Date;
   checkOut?: Date;
-  checkupChecklist?: ICheckupChecklist[];
+  checkupChecklist?: CheckupChecklist[];
 }
 
 export interface TicketScreening {
@@ -50,14 +50,14 @@ export interface TicketRepair {
   report?: string;
 }
 
-export interface IChecklistItem {
+export interface ChecklistItem {
   id: string;
   name: string;
   ok: boolean;
 }
-export interface ICheckupChecklist {
+export interface CheckupChecklist {
   name: string;
-  items: IChecklistItem[];
+  items: ChecklistItem[];
 }
 
 export interface TicketInspection {
@@ -83,8 +83,8 @@ export interface TicketAsset {
 
 export interface Ticket {
   id?: string;
-  maintenanceScheduleId?: string;
-  scheduleDate?: Date;
+  schedulingId?: string;
+  schedulingDate?: Date;
   hasReview?: boolean;
   step?: MaintenanceMonitoringStepsEnum;
   timeline?: MaintenanceMonitoringTimelineStep[];

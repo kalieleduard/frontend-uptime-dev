@@ -148,7 +148,7 @@ export const MonitoringListContent = (props: any) => {
           <MaintenanceMonitoringCard
             schedule={appointment}
             userType="control-tower"
-            ticket={tickets?.find(ticket => ticket.maintenanceScheduleId === appointment.id)}
+            ticket={tickets?.find(ticket => ticket.schedulingId === appointment.id)}
           />
         ))}
 

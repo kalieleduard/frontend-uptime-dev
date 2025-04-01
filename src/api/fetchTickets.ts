@@ -1,6 +1,6 @@
 import { ticketDto } from "../dtos/ticketDto";
 import {
-  ICheckupChecklist,
+  CheckupChecklist,
   Ticket,
   TicketInspection,
   TicketRelease,
@@ -246,7 +246,7 @@ export const putInspection = async ({
 }: {
   ticketId: string;
   inspection: TicketInspection;
-  checklist?: ICheckupChecklist[] | undefined;
+  checklist?: CheckupChecklist[] | undefined;
 }): Promise<void> => {
   const apiService = new ApiService();
   try {

@@ -23,13 +23,13 @@ const MaintenanceMonitoringCard = (props: IAppointmentCardProps) => {
                     <div className="flex items-center space-x-2 w-9/12">
                         <span className="text-size-18 font-semibold text-color-map-marker-asset flex items-center w-3/12 truncate">
                             <span className="rioglyph rioglyph-calendar text-color-map-marker-asset"></span>
-                            {props.ticket?.scheduleDate?.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" })}
+                            {props.ticket?.schedulingDate?.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" })}
                         </span>
                         <div className="flex gap-6 schedule-tags w-9/12 media_leftRow">
                             <div className="flex items-center justify-center gap-5 schedule-tags__card">
                                 <span className="rioglyph rioglyph-time-alt"></span>
                                 <span>
-                                    {props.ticket?.scheduleDate?.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
+                                    {props.ticket?.schedulingDate?.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
                                 </span>
                             </div>
 

@@ -1,11 +1,11 @@
 import { Checkbox, Dialog, Divider } from "@rio-cloud/rio-uikit";
 import { Asset } from "../../../../../models/asset";
-import { ICheckupChecklist } from "../../../../../models/ticket";
+import { CheckupChecklist } from "../../../../../models/ticket";
 
 interface IInspectionChecklistDialogProps {
     showDialog: boolean;
     onClose: () => void;
-    services: ICheckupChecklist[];
+    services: CheckupChecklist[];
     asset: Asset;
 }
 export const InspectionChecklistDialog = ({ showDialog, onClose, services, asset }: IInspectionChecklistDialogProps) => {
