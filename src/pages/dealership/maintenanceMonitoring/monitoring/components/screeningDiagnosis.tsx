@@ -18,6 +18,8 @@ import OverlayTrigger from "@rio-cloud/rio-uikit/OverlayTrigger";
 import { ScreeningChecklistDialog } from "../dialogs/screeningChecklistDialog";
 import { Asset } from "../../../../../models/asset";
 import moment from "moment";
+import "moment/locale/pt-br";
+moment.locale("pt-br");
 import { formatFileSize } from "../../../../../utils/imageSizeUtils";
 
 const accept = {
@@ -323,7 +325,7 @@ const ScreeningDiagnosis = ({
                 id="dataHoraOs"
                 dateFormat="DD-MM-YYYY"
                 timeFormat="HH:mm"
-                // locale="pt-BR"
+                locale="pt-BR"
                 value={screening?.serviceOrderDate}
                 onChange={(result: Moment | string) =>
                   setScreening({

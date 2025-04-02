@@ -15,6 +15,8 @@ import ConfirmDialog from "../../../../../components/dialogs/ConfirmDialog";
 import Tooltip from "@rio-cloud/rio-uikit/Tooltip";
 import OverlayTrigger from "@rio-cloud/rio-uikit/OverlayTrigger";
 import moment from "moment";
+import "moment/locale/pt-br";
+moment.locale("pt-br");
 import { formatFileSize } from "../../../../../utils/imageSizeUtils";
 
 const accept = {
@@ -58,8 +60,9 @@ const Repair = ({ ticketId, repair, setRepair }: IRepairProps) => {
               <DatePicker
                 id="data"
                 inputProps={{ placeholder: "--/--/----" }}
-                dateFormat="YYYY-MM-DD"
+                dateFormat="DD-MM-YYYY"
                 timeFormat={false}
+                locale="pt-br"
                 value={repair?.repairDate}
                 onChange={(result: Moment | string) => {
                   if (typeof result === "string") {
