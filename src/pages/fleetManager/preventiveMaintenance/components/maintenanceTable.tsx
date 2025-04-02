@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import classNames from "classnames";
 import TableToolbar from "@rio-cloud/rio-uikit/TableToolbar";
 import TableSettingsDialog from "@rio-cloud/rio-uikit/TableSettingsDialog";
@@ -145,6 +145,8 @@ const MaintenanceTable = ({ assets, uptimeAssets }: IMaintenanceTableProps) => {
   const [toggled, setToggle] = useState(false);
 
   const [, setStateUpdatedAt] = useState(new Date().getTime());
+  const [scrolledClass, setScrolledClass] = useState(false);
+  const scrollableTableRef = useRef<HTMLDivElement | null>(null);
 
   useEsc(() => setToggle(false));
 
@@ -368,6 +370,25 @@ const MaintenanceTable = ({ assets, uptimeAssets }: IMaintenanceTableProps) => {
     }
   }, []);
 
+  useEffect(() => {
+    const scrollContainer = document.querySelector(".scrollbar-view");
+    if (!scrollContainer) return;
+
+    const handleScroll = () => {
+      const scrollPosition = scrollContainer.scrollTop;
+      const threshold = 270;
+      const hasScrolled = scrollPosition > threshold;
+      setScrolledClass(hasScrolled);
+    };
+
+    scrollContainer.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+
+    return () => {
+      scrollContainer.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
+
   const isAlert = (assetId: string) => {
     if (!assetId && !data.length) return false;
     const filteredData = data?.filter((alert) => alert?.vehicleId === assetId);
@@ -513,7 +534,10 @@ const MaintenanceTable = ({ assets, uptimeAssets }: IMaintenanceTableProps) => {
                             <>
                               {asset.odometer.toLocaleString("pt-BR") + " km"}
                               <div className="text-size-11 margin-top-5 text-color-highlight">
-                                Atualizado em {asset?.lastOdometerUpdate?.toLocaleDateString("pt-BR") ?? ''}
+                                Atualizado em{" "}
+                                {asset?.lastOdometerUpdate?.toLocaleDateString(
+                                  "pt-BR"
+                                ) ?? ""}
                               </div>
                             </>
                           ) : getUptimeAsset(asset, uptimeAssets)?.odometer ? (
@@ -560,7 +584,10 @@ const MaintenanceTable = ({ assets, uptimeAssets }: IMaintenanceTableProps) => {
                             <>
                               {asset.hourmeter.toLocaleString("pt-BR") + " h"}
                               <div className="text-size-11 margin-top-5 text-color-highlight">
-                                Atualizado em {asset?.lastHourmeterUpdate?.toLocaleDateString("pt-BR") ?? ''}
+                                Atualizado em{" "}
+                                {asset?.lastHourmeterUpdate?.toLocaleDateString(
+                                  "pt-BR"
+                                ) ?? ""}
                               </div>
                             </>
                           ) : getUptimeAsset(asset, uptimeAssets)?.hourmeter ? (
@@ -612,7 +639,11 @@ const MaintenanceTable = ({ assets, uptimeAssets }: IMaintenanceTableProps) => {
           </table>
         </div>
 
-        <div className="scrollabe-table">
+        <div
+          className={`scrollabe-table ${scrolledClass ? "scrolled-ativo" : ""}`}
+          ref={scrollableTableRef}
+          data-scrolled={scrolledClass}
+        >
           <table className={tableClassNames} style={{ minWidth: "1650px" }}>
             <colgroup>
               {secondTableColumnOrder.map((column) =>
@@ -808,7 +839,11 @@ const MaintenanceTable = ({ assets, uptimeAssets }: IMaintenanceTableProps) => {
                                         : "text-color-secondary"
                                     }
                                   >
-                                    {!asset.schedulings?.last?.date ? "" : `Realizada em ${asset.schedulings?.last?.date.toLocaleDateString("pt-BR")}`}
+                                    {!asset.schedulings?.last?.date
+                                      ? ""
+                                      : `Realizada em ${asset.schedulings?.last?.date.toLocaleDateString(
+                                          "pt-BR"
+                                        )}`}
                                   </span>
                                 </div>
                               )}
@@ -822,7 +857,13 @@ const MaintenanceTable = ({ assets, uptimeAssets }: IMaintenanceTableProps) => {
                                 className="display-flex flex-column"
                                 key={assetIndex}
                               >
-                                <NextScheduling asset={asset} hasMetrics={assetHasMetrics(asset, uptimeAssets)} />
+                                <NextScheduling
+                                  asset={asset}
+                                  hasMetrics={assetHasMetrics(
+                                    asset,
+                                    uptimeAssets
+                                  )}
+                                />
                               </div>
                             </div>
                           );

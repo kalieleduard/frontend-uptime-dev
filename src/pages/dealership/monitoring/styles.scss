@@ -9,6 +9,15 @@
   z-index: 5;
   box-shadow: 5px 0px 20px #0c0c0d66;
 
+  thead {
+    position: sticky;
+    border: 2px solid;
+    width: 100%;
+    top: -30px;
+    background: #e5ebf0;
+    z-index: 99;
+  }
+
   @media (max-width: 1366px) {
     width: 50%;
   }
@@ -59,10 +68,9 @@
 .scrollabe-table {
   width: 100%;
   overflow-x: scroll;
+  overflow-y: visible;
   scrollbar-width: none;
-  overflow-y: hidden;
   margin-left: 46.7%;
-  // transform: rotateX(180deg);
   cursor: grab;
 
   &:active {
@@ -92,6 +100,17 @@
 .scrollabe-table table {
   min-width: 1650px;
   overflow: scroll;
+}
+
+.scrolled-ativo {
+  position: relative;
+  overflow: visible;
+  thead {
+    position: sticky;
+    top: -30px;
+    background: #e5ebf0;
+    z-index: 10;
+  }
 }
 
 .chassi-info {
