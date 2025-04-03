@@ -1,8 +1,8 @@
 import { Dialog } from "@rio-cloud/rio-uikit";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { userType } from "..";
-import { fetchDeletedSchedule } from "../../../api/fetchScheduleList";
+import { userType } from "../../../../../../../../components/maintenanceMonitoringCard";
+import { fetchDeletedSchedule } from "../../../../../../../../api/fetchScheduling";
 
 interface IDeleteAppointmentDialogProps {
     scheduleId?: string;
