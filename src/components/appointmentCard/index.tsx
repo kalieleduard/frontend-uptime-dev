@@ -8,9 +8,7 @@ export type userType = 'fleet-manager' | 'dealership' | 'control-tower';
 
 interface IAppointmentCardProps {
     schedule?: Scheduling;
-    setAppointment: (schedule: Scheduling | undefined) => void;
     userType: userType;
-    deleteAppointment: (scheduleId: string) => void;
 }
 
 const AppointmentCard = (props: IAppointmentCardProps) => {
@@ -71,7 +69,7 @@ const AppointmentCard = (props: IAppointmentCardProps) => {
 
                                         <div
                                             className="popover-item flex items-center cursor-pointer"
-                                            onClick={() => props.setAppointment(props.schedule)}
+                                            onClick={() => navigate(`/${props.userType}/appointments/${props.schedule?.id}`)}
                                         >
                                             <span className="text-color-darkest text-size-h4 rioglyph rioglyph-eye-option"></span>
                                             <span className="text-color-darkest text-size-14 font-semibold">
@@ -169,10 +167,6 @@ const AppointmentCard = (props: IAppointmentCardProps) => {
                 showDialog={deleteAppointmentDialog}
                 handleClose={() => setDeleteAppointmentDialog(false)} 
                 userType={props.userType}
-                deleteAppointment={(scheduleId: string) => {
-                    setDeleteAppointmentDialog(false);
-                    props.deleteAppointment(scheduleId)
-                }}
             />
         </>
     );
