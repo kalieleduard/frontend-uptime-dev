@@ -9,10 +9,10 @@ export const fetchManuals = async (chassis: string): Promise<any> => {
       return response.data.result || [];
     } else {
       console.warn("Unexpected response status:", response.status);
-      return [];
+      throw new Error(response.data.message);
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error("Error fetching manuals:", error);
-    return [];
+    throw new Error(error.message);
   }
 };

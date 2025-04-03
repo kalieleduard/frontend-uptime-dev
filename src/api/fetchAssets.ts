@@ -1,5 +1,5 @@
 import { AssetSummaryDto, UptimeAssetDto } from "../dtos/assetDto";
-import { Asset } from "../models/asset";
+import { Asset, AssetConnectStatus, AssetPlan, AssetPlanList } from "../models/asset";
 import ApiService from "../services/api";
 
 export const fetchAssets = async (): Promise<Asset[]> => {
@@ -42,5 +42,33 @@ export const updateUptimeAsset = async (asset: Partial<Asset>): Promise<boolean>
     } catch (error) {
         console.error(error);
         return false;
+    }
+}
+
+export const fetchAssetsConnectionStatus = async (assetIds: string[]): Promise<AssetConnectStatus[]> => {
+    const apiService = new ApiService();
+
+    try {
+        const response = await apiService.post<AssetConnectStatus[]>(`/assets/connection-status`, { assetIds });
+        if (response.status === 200) {
+            return response.data;
+        } else return [];
+    } catch (error) {
+        console.error(error);
+        return [];
+    }
+}
+
+export const fetchAssetsPlans = async (assetIds: string[]): Promise<AssetPlanList[]> => {
+    const apiService = new ApiService();
+
+    try {
+        const response = await apiService.post<AssetPlanList[]>(`/assets/plans`, { assetIds });
+        if (response.status === 200) {
+            return response.data;
+        } else return [];
+    } catch (error) {
+        console.error(error);
+        return [];
     }
 }

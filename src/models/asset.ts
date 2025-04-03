@@ -68,3 +68,13 @@ export interface AssetSchedulings {
   allNext?: Scheduling[];
   next?: Scheduling;
 }
+
+export interface AssetConnectStatus {
+  assetId: string;
+  connection: string;
+}
+
+export interface AssetPlanList {
+  assetId: string;
+  plan: AssetPlan[];
+}
