@@ -38,7 +38,7 @@ const PreventiveMaintenanceContent = (props: any) => {
       <div style={{ marginTop: 50 }}>
         {
           loading ?
-            <SkeletonTable searchValue={''} /> :
+            <SkeletonTable /> :
             <>
               <MaintenanceTable assets={assets} uptimeAssets={uptimeAssets} assetsConnectionStatus={assetsConnectionStatus} assetsPlans={assetsPlans} />
               {

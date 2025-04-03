@@ -8,7 +8,7 @@ import Inspections from "../../../../components/inspections";
 import ToSchedule from "./toSchedule";
 import NextScheduling from "./nextScheduling";
 
-import { Asset, AssetConnectStatus, AssetPlanList } from "../../../../models/asset";
+import { Asset, AssetConnectStatus } from "../../../../models/asset";
 
 import { ManualDialog } from "../dialogs/manualDialog";
 import { EditOrdometerHourmeterDialog } from "../dialogs/editOrdometerHourmeterDialog";
@@ -29,7 +29,6 @@ import "../styles.scss";
 interface IMaintenanceTableProps {
   assets: Asset[];
   uptimeAssets: Asset[];
-  assetsPlans: AssetPlanList[];
   assetsConnectionStatus: AssetConnectStatus[];
 }
 
@@ -283,26 +282,6 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                           )
                             ? "Conectado"
                             : "Não conectado"}
-                        </div>}
-
-                      {column.value === "rio" &&
-                        <div className="rio text-center" style={{ whiteSpace: "nowrap" }}>
-                          {(props.assetsPlans.find(el => el.assetId === asset.id)?.plan ?? []).length > 0 ?
-                            <span className="text-color-gray">
-                              {(props.assetsPlans.find(el => el.assetId === asset.id)?.plan ?? []).map((plan) => plan.name).join(", ")}
-                            </span> :
-                            <button
-                              type="button"
-                              className="btn btn-primary"
-                              disabled
-                            // onClick={() => navigate("https://latam-marketplace.rio.cloud/customerCenter/services")}
-                            >
-                              <span
-                                className="rioglyph rioglyph-shopping-cart"
-                                aria-hidden="true"
-                              ></span>
-                            </button>
-                          }
                         </div>}
 
                       {column.value === "statusGarantia" &&

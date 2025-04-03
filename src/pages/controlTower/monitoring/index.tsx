@@ -9,14 +9,12 @@ import EmptyTable from "./components/emptyTable";
 
 import useMaintenance from "../../../hooks/useMainteinance";
 import useAssetsConnectionStatus from "../../../hooks/useAssetsConnectionStatus";
-import useAssetsPlans from "../../../hooks/useAssetsPlans";
 import useUptimeAssets from "../../../hooks/useUptimeAsset";
 
 const MonitoringContent = (props: any) => {
 
     const { loading, loadMoreLoading, loadAssetsPaged, assets, getMoreAssets, page, setPage, assetIdsPaged } = useMaintenance(props.assetIds);
     const { uptimeAssets, getUptimeAssets } = useUptimeAssets();
-    const { assetsPlans, getAssetsPlans } = useAssetsPlans();
     const { assetsConnectionStatus, getAssetsConnectionStatus } = useAssetsConnectionStatus();
 
     useEffect(() => {
@@ -25,7 +23,6 @@ const MonitoringContent = (props: any) => {
 
     useEffect(() => {
         getUptimeAssets(assetIdsPaged[page]);
-        getAssetsPlans(assetIdsPaged[page]);
         getAssetsConnectionStatus(assetIdsPaged[page]);
     }, [assetIdsPaged, page]);
 
@@ -38,9 +35,9 @@ const MonitoringContent = (props: any) => {
             <div style={{ marginTop: 30 }}>
                 {
                     loading ?
-                        <SkeletonTable searchValue={''} /> :
+                        <SkeletonTable /> :
                         <>
-                            <MaintenanceTable assets={assets} uptimeAssets={uptimeAssets} assetsConnectionStatus={assetsConnectionStatus} assetsPlans={assetsPlans} />
+                            <MaintenanceTable assets={assets} uptimeAssets={uptimeAssets} assetsConnectionStatus={assetsConnectionStatus} />
                             {
                                 (assets.length > 0) && (loadMoreLoading ?
                                     <SkeletonTable onlyRows /> :

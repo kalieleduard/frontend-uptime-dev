@@ -58,11 +58,6 @@ export const scrollableColumns = [
         details: { width: 80, defaultWidth: 80, maxWidth: 100 },
     },
     {
-        value: "rio",
-        label: 'RIO',
-        details: { width: 180, defaultWidth: 180, maxWidth: 180 },
-    },
-    {
         value: "volksTotal",
         label: 'Volks Total',
         details: { width: 100, defaultWidth: 100, maxWidth: 120 },
