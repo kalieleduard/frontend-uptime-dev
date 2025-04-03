@@ -3,6 +3,117 @@
     padding: 0 !important;
   }
 
+  .search-filter {
+    .search-group {
+      width: 260px;
+
+      input {
+        width: 100%;
+        height: 36px;
+      }
+    }
+
+    .select-group {
+      width: 95px;
+
+      .select.dropdown {
+        button {
+          width: 120px;
+          height: 36px;
+          border-color: #30b4c0;
+
+          .caret:before {
+            color: #30b4c0;
+          }
+        }
+      }
+
+      .dropdown-toggle {
+        .selected-option-text {
+          overflow: auto;
+          white-space: inherit;
+          text-overflow: inherit;
+          width: auto;
+          margin: 0;
+          color: #30b4c0;
+        }
+      }
+    }
+  }
+
+  .schedule-tags {
+    &__card {
+      border: 2px solid #cef0f3;
+      background-color: #f3fbfc80;
+      border-radius: 12px;
+      height: 48px;
+      padding: 0 8px;
+
+      .rioglyph {
+        font-size: 18px;
+        color: #344054;
+        background-color: #ffffff;
+        border: 1px solid #e4e7ec;
+        border-radius: 6px;
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      span {
+        &:last-child {
+          font-size: 16px;
+          color: #344054;
+          font-weight: 600;
+        }
+      }
+    }
+  }
+
+  .payment-info {
+    border: 1px solid #fedf89;
+    background-color: #fffaeb;
+    color: #b54708;
+    font-weight: 500;
+    font-size: 12px;
+    padding: 2px 8px;
+    margin: 0;
+  }
+
+  .waiting-winch {
+    border: 1px solid #4b80a6;
+    background-color: #f5f8fb;
+    color: #4b80a6;
+    font-weight: 500;
+    font-size: 12px;
+    padding: 2px 8px;
+    margin: 0;
+  }
+
+  .payment-method {
+    background-color: #ecfdf3;
+    border: 1px solid #d0d5dd;
+    width: 261px;
+    height: 40px;
+    border-radius: 8px;
+
+    .price-value {
+      color: #363f72;
+      background-color: #f8f9fc;
+      border: 1px solid #d5d9eb;
+      border-radius: 50px;
+      height: 24px;
+      padding: 0 8px;
+    }
+  }
+
+  .full-schedule {
+    border: 1px solid #e4e7ec;
+    border-radius: 8px;
+  }
+
   .assistance-page {
     label {
       font-weight: 500 !important;

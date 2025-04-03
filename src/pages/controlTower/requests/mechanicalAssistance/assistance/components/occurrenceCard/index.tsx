@@ -59,16 +59,16 @@ const OccurrenceCard = () => {
                 overlay={
                   <Popover id={`popover-positioned-${placement}`}>
                     <div className="popover-item flex items-center cursor-pointer">
-                      <span className="text-color-darkest rioglyph rioglyph-calendar"></span>
+                      <span className="flex items-center justify-center text-color-darkest text-size-h4 rioglyph rioglyph-eye-option"></span>
                       <span className="text-color-darkest text-size-14 font-semibold">
-                        Reagendar
+                        Ver detalhes
                       </span>
                     </div>
 
                     <div className="popover-item flex items-center cursor-pointer">
-                      <span className="text-color-darkest text-size-h4 rioglyph rioglyph-eye-option"></span>
+                      <span className="flex items-center justify-center text-color-darkest rioglyph rioglyph-pencil-square"></span>
                       <span className="text-color-darkest text-size-14 font-semibold">
-                        Ver detalhes
+                        Editar informações
                       </span>
                     </div>
 
@@ -76,9 +76,9 @@ const OccurrenceCard = () => {
                       className="popover-item flex items-center cursor-pointer"
                       onClick={() => setDeleteAppointmentDialog(true)}
                     >
-                      <span className="text-color-darkest text-size-h4 rioglyph rioglyph-remove-circle"></span>
+                      <span className="flex items-center justify-center text-color-darkest text-size-12 height-20 border border-width-2 border-color-darkest rounded-circle rioglyph rioglyph-arrow-up"></span>
                       <span className="text-color-darkest text-size-14 font-semibold">
-                        Cancelar
+                        Editar etapas
                       </span>
                     </div>
                   </Popover>
@@ -190,16 +190,16 @@ const OccurrenceCard = () => {
                 overlay={
                   <Popover id={`popover-positioned-${placement}`}>
                     <div className="popover-item flex items-center cursor-pointer">
-                      <span className="text-color-darkest rioglyph rioglyph-calendar"></span>
+                      <span className="flex items-center justify-center text-color-darkest text-size-h4 rioglyph rioglyph-eye-option"></span>
                       <span className="text-color-darkest text-size-14 font-semibold">
-                        Reagendar
+                        Ver detalhes
                       </span>
                     </div>
 
                     <div className="popover-item flex items-center cursor-pointer">
-                      <span className="text-color-darkest text-size-h4 rioglyph rioglyph-eye-option"></span>
+                      <span className="flex items-center justify-center text-color-darkest rioglyph rioglyph-pencil-square"></span>
                       <span className="text-color-darkest text-size-14 font-semibold">
-                        Ver detalhes
+                        Editar informações
                       </span>
                     </div>
 
@@ -207,9 +207,9 @@ const OccurrenceCard = () => {
                       className="popover-item flex items-center cursor-pointer"
                       onClick={() => setDeleteAppointmentDialog(true)}
                     >
-                      <span className="text-color-darkest text-size-h4 rioglyph rioglyph-remove-circle"></span>
+                      <span className="flex items-center justify-center text-color-darkest text-size-12 height-20 border border-width-2 border-color-darkest rounded-circle rioglyph rioglyph-arrow-up"></span>
                       <span className="text-color-darkest text-size-14 font-semibold">
-                        Cancelar
+                        Editar etapas
                       </span>
                     </div>
                   </Popover>
@@ -338,16 +338,16 @@ const OccurrenceCard = () => {
                 overlay={
                   <Popover id={`popover-positioned-${placement}`}>
                     <div className="popover-item flex items-center cursor-pointer">
-                      <span className="text-color-darkest rioglyph rioglyph-calendar"></span>
+                      <span className="flex items-center justify-center text-color-darkest text-size-h4 rioglyph rioglyph-eye-option"></span>
                       <span className="text-color-darkest text-size-14 font-semibold">
-                        Reagendar
+                        Ver detalhes
                       </span>
                     </div>
 
                     <div className="popover-item flex items-center cursor-pointer">
-                      <span className="text-color-darkest text-size-h4 rioglyph rioglyph-eye-option"></span>
+                      <span className="flex items-center justify-center text-color-darkest rioglyph rioglyph-pencil-square"></span>
                       <span className="text-color-darkest text-size-14 font-semibold">
-                        Ver detalhes
+                        Editar informações
                       </span>
                     </div>
 
@@ -355,9 +355,9 @@ const OccurrenceCard = () => {
                       className="popover-item flex items-center cursor-pointer"
                       onClick={() => setDeleteAppointmentDialog(true)}
                     >
-                      <span className="text-color-darkest text-size-h4 rioglyph rioglyph-remove-circle"></span>
+                      <span className="flex items-center justify-center text-color-darkest text-size-12 height-20 border border-width-2 border-color-darkest rounded-circle rioglyph rioglyph-arrow-up"></span>
                       <span className="text-color-darkest text-size-14 font-semibold">
-                        Cancelar
+                        Editar etapas
                       </span>
                     </div>
                   </Popover>
