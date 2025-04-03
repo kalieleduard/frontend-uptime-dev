@@ -15,19 +15,19 @@ import useUptimeAssets from "../../../hooks/useUptimeAsset";
 
 const PreventiveMaintenanceContent = (props: any) => {
   const { loading, loadMoreLoading, loadAssetsPaged, assets, getMoreAssets, page, setPage, assetIdsPaged } = useMaintenance(props.assetIds);
-    const { uptimeAssets, getUptimeAssets } = useUptimeAssets();
-    const { assetsPlans, getAssetsPlans } = useAssetsPlans();
-    const { assetsConnectionStatus, getAssetsConnectionStatus } = useAssetsConnectionStatus();
+  const { uptimeAssets, getUptimeAssets } = useUptimeAssets();
+  const { assetsPlans, getAssetsPlans } = useAssetsPlans();
+  const { assetsConnectionStatus, getAssetsConnectionStatus } = useAssetsConnectionStatus();
 
-    useEffect(() => {
-        loadAssetsPaged()
-    }, [props.assetIds]);
-    
-    useEffect(() => {
-        getUptimeAssets(assetIdsPaged[page]);
-        getAssetsPlans(assetIdsPaged[page]);
-        getAssetsConnectionStatus(assetIdsPaged[page]);
-    }, [assetIdsPaged, page]);
+  useEffect(() => {
+    loadAssetsPaged()
+  }, [props.assetIds]);
+
+  useEffect(() => {
+    getUptimeAssets(assetIdsPaged[page]);
+    getAssetsPlans(assetIdsPaged[page]);
+    getAssetsConnectionStatus(assetIdsPaged[page]);
+  }, [assetIdsPaged, page]);
 
   return (
     <>

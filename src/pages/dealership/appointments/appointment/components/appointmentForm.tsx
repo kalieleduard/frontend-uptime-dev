@@ -30,6 +30,7 @@ import { fetchUptimeAssets } from "../../../../../api/fetchAssets";
 import "../styles.scss";
 import { debounce } from "lodash";
 import { IAppointmentForm } from "..";
+import useAssetGeoLocation from "../../../../../hooks/useAssetGeoLocation";
 
 export interface IAssetAndDriverForm {
   asset?: Asset;
@@ -97,6 +98,8 @@ const AppointmentForm = ({
 
   // const [disableAssetModel, setDisableAssetModel] = useState(false);
   const [disableAssetGroup, setDisableAssetGroup] = useState(false);
+
+  const { getAssetGeoLocation } = useAssetGeoLocation();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -180,6 +183,9 @@ const AppointmentForm = ({
     const [assetsFetched] = await fetchMaintenance({ ids: [assetId] });
     if (!assetsFetched.length) return;
     let asset = assetsFetched[0];
+
+    const geoLocation = await getAssetGeoLocation(assetId);
+    asset.geoLocation = geoLocation;
 
     if (!asset.odometer || !asset.hourmeter) {
       const uptimeAssets = await fetchUptimeAssets([asset.chassis]);

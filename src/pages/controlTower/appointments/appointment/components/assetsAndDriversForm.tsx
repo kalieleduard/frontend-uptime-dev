@@ -22,6 +22,7 @@ import { fetchMaintenance } from "../../../../../api/fetchMaintenance";
 import { fetchUptimeAssets } from "../../../../../api/fetchAssets";
 
 import { formatPhoneNumber } from "../../../../../utils/phoneUtils";
+import useAssetGeoLocation from "../../../../../hooks/useAssetGeoLocation";
 
 export interface IAssetAndDriverForm {
   asset?: Asset;
@@ -58,6 +59,8 @@ const AssetsAndDriversForm = ({
 
   const [filteredAssets, setFilteredAssets] = useState<Asset[]>([]);
 
+  const { getAssetGeoLocation } = useAssetGeoLocation()
+
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
@@ -80,6 +83,9 @@ const AssetsAndDriversForm = ({
 
     const asset = assetsFetched[0];
     if (form) form.asset = asset;
+
+    const geoLocation = await getAssetGeoLocation(assetId);
+    asset.geoLocation = geoLocation;
 
     if (!asset.odometer || !asset.hourmeter) {
       const uptimeAssets = await fetchUptimeAssets([asset.chassis]);

@@ -1,5 +1,5 @@
 import { AssetSummaryDto, UptimeAssetDto } from "../dtos/assetDto";
-import { Asset, AssetConnectStatus, AssetPlan, AssetPlanList } from "../models/asset";
+import { Asset, AssetConnectStatus, AssetGeoLocation, AssetPlan, AssetPlanList } from "../models/asset";
 import ApiService from "../services/api";
 
 export const fetchAssets = async (): Promise<Asset[]> => {
@@ -77,5 +77,19 @@ export const fetchAssetsPlans = async (assetIds: string[]): Promise<AssetPlanLis
     } catch (error) {
         console.error(error);
         return [];
+    }
+}
+
+export const fetchAssetGeoLocation = async (assetId: string): Promise<AssetGeoLocation | null> => {
+    const apiService = new ApiService();
+
+    try {
+        const response = await apiService.get<any>(`/assets/${assetId}/geo-location`);
+        if (response.status === 200) {
+            return response.data;
+        } else return null;
+    } catch (error) {
+        console.error(error);
+        return null;
     }
 }

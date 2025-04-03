@@ -18,6 +18,7 @@ import { fetchMaintenance } from "../../../../../api/fetchMaintenance";
 import { formatPhoneNumber } from "../../../../../utils/phoneUtils";
 import { fetchUptimeAssets } from "../../../../../api/fetchAssets";
 import { debounce } from "lodash";
+import useAssetGeoLocation from "../../../../../hooks/useAssetGeoLocation";
 
 export interface IAssetAndDriverForm {
   asset?: Asset;
@@ -51,6 +52,8 @@ const AssetsAndDriversForm = ({
   // const [disableAssetModel, setDisableAssetModel] = useState(false);
   const [disableAssetGroup, setDisableAssetGroup] = useState(false);
 
+  const { getAssetGeoLocation } = useAssetGeoLocation();
+
   useEffect(() => {
     const fetchData = async () => {
       const queryParams = new URLSearchParams(window.location.search);
@@ -66,6 +69,9 @@ const AssetsAndDriversForm = ({
     if (!assetsFetched.length) return;
     let asset = assetsFetched[0];
 
+    const geoLocation = await getAssetGeoLocation(assetId);
+    asset.geoLocation = geoLocation;
+    
     if (!asset.odometer || !asset.hourmeter) {
       const uptimeAssets = await fetchUptimeAssets([asset.chassis]);
       const uptimeAsset = uptimeAssets[0];
