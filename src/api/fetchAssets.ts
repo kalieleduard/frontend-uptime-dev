@@ -63,9 +63,16 @@ export const fetchAssetsPlans = async (assetIds: string[]): Promise<AssetPlanLis
     const apiService = new ApiService();
 
     try {
-        const response = await apiService.post<AssetPlanList[]>(`/assets/plans`, { assetIds });
+        const response = await apiService.post<any[]>(`/assets/plans`, { assetIds });
         if (response.status === 200) {
-            return response.data;
+            console.log(response.data.map(assetPlan => ({
+                assetId: assetPlan.assetId,
+                plan: (assetPlan.plan ?? []).map((plan: any) => ({ id: plan.productId, name: plan.productName }))
+            })));
+            return response.data.map(assetPlan => ({
+                assetId: assetPlan.assetId,
+                plan: (assetPlan.plan ?? []).map((plan: any) => ({ id: plan.productId, name: plan.productName }))
+            }));
         } else return [];
     } catch (error) {
         console.error(error);

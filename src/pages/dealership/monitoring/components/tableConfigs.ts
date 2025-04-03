@@ -39,7 +39,7 @@ export const scrollableColumns = [
     },
     {
         value: "score",
-        label: 'Vehicle score',
+        label: 'Score',
         details: { width: 80, defaultWidth: 80, maxWidth: 130 },
     },
     {

@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { TableToolbar } from "@rio-cloud/rio-uikit";
 
 import VehicleAlerts from "../../../../components/vehicleAlerts";
 import PeriodicReviews from "../../../../components/periodicReviews";
@@ -32,8 +34,9 @@ interface IMaintenanceTableProps {
 }
 
 const MaintenanceTable = (props: IMaintenanceTableProps) => {
+  const navigate = useNavigate();
   const [, setStateUpdatedAt] = useState(new Date().getTime());
-  
+
   const { hasAlert, handleAlertSidebar, handleCloseAlertSidebar, alertSidebar, alert } = useAssetAlert(props.assets.map((asset) => asset.id));
   const { assetManuals, assetManualsSidebar, handleAssetManualsSidebar, handleCloseAssetManualsSidebar } = useAssetManuals();
   const { hasCampaign, handleCampaignsSidebar, handleCloseCampaignSidebar, campaignSidebar, campaigns, campaignsAssetId } = useAssetCampaign();
@@ -42,13 +45,33 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
 
   return (
     <div id="TableCommonDemo">
+
+      <TableToolbar>
+        <div className="table-toolbar-container">
+          <div className="table-toolbar-group-right">
+            <div className="table-toolbar-column table-toolbar-column-spacer">
+              <button
+                type="button"
+                className="btn bg-highlight-darker padding-7"
+                onClick={() => navigate(`/dealership/appointments/appointment`)}
+              >
+                <span className="text-capitalize padding-right-5">
+                  Criar agendamento
+                </span>
+                <span className="rioglyph rioglyph-plus-sign" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </TableToolbar>
+
       <div className="tables-row">
 
         <div className="tables-row__fixed">
           <table className="table table-layout-fixed table-bordered">
             <colgroup>{fixedColumns.map((column) => renderTableCaption(column.value, column.details))}</colgroup>
             <thead>
-              <tr>{fixedColumns.map((column) => renderTableHead(column.value, column.label, 'veiculo', () => {}))}</tr>
+              <tr>{fixedColumns.map((column) => renderTableHead(column.value, column.label, 'veiculo', () => { }))}</tr>
             </thead>
             <tbody>
               {props.assets.map((asset: Asset, assetIndex: number) => (
@@ -57,11 +80,11 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                     <td
                       key={`${column.value}-${assetIndex}-${colIndex}`}
                       data-field={column.label}
-                      style={column.value !== "veiculo" ? {whiteSpace: "nowrap"} : {}}
+                      style={column.value !== "veiculo" ? { whiteSpace: "nowrap" } : {}}
                     >
-                      {column.value === "agendamento" && 
+                      {column.value === "agendamento" &&
                         <ToSchedule asset={asset} hasMetrics={assetHasMetrics(asset, props.uptimeAssets)} />}
-                      
+
                       {column.value === "veiculo" &&
                         <div className="warning-vehicle">
                           <span className="vehicle-name" title={asset.name}>
@@ -80,17 +103,17 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                             </button>
                           ) : null}
                         </div>}
-                        
-                      {column.value === "chassi" && 
+
+                      {column.value === "chassi" &&
                         <button
                           type="button"
                           onClick={() => handleAssetManualsSidebar(asset.chassis)}
                         >
                           <span className="chassi-info">{asset.chassis}</span>
                         </button>
-                      } 
-                      
-                      {column.value === "odometro" && 
+                      }
+
+                      {column.value === "odometro" &&
                         <div className="text-center">
                           {asset.odometer ? (
                             <>
@@ -132,8 +155,8 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                           )}
                         </div>
                       }
-                      
-                      {column.value === "horimetro" && 
+
+                      {column.value === "horimetro" &&
                         <div className="text-center">
                           {asset.hourmeter ? (
                             <>
@@ -188,24 +211,24 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
           ref={scrollableTableRef}
           data-scrolled={scrolledClass}
         >
-          <table 
-            className="table table-layout-fixed table-column-overflow-hidden table-bordered table-head-filled" 
+          <table
+            className="table table-layout-fixed table-column-overflow-hidden table-bordered table-head-filled"
             style={{ minWidth: "1650px" }}
           >
             <colgroup>
               {scrollableColumns.map((column) => renderTableCaption(column.value, column.details))}
             </colgroup>
             <thead>
-              <tr>{scrollableColumns.map((column) => renderTableHead(column.value, column.label, 'veiculo', () => {}))}</tr>
+              <tr>{scrollableColumns.map((column) => renderTableHead(column.value, column.label, 'veiculo', () => { }))}</tr>
             </thead>
             <tbody>
               {props.assets.map((asset: Asset, assetIndex: number) => (
                 <tr key={assetIndex}>
                   {scrollableColumns.map((column) => (
                     <td key={column.value}>
-                      
+
                       {column.value === "acoes" ?
-                        hasCampaign(asset) ? 
+                        hasCampaign(asset) ?
                           <div
                             className="acoes-oficina cursor-pointer"
                             onClick={() => handleCampaignsSidebar(asset)}
@@ -220,7 +243,7 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                           <div className="acoes-oficina cursor-pointer">
                             <span className="rioglyph rioglyph-calendar-today" />
                           </div>
-                      : null}
+                        : null}
 
                       {column.value === "revisoes" &&
                         <div className="revisoes-periodicas">
@@ -249,10 +272,10 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                               )
                                 ? "rioglyph rioglyph-wifi text-color-status-available padding-right-5"
                                 : ["Offline", "Desconectado"].includes(
-                                    props.assetsConnectionStatus.find(el => el.assetId === asset.id)?.connection ?? ""
-                                  )
-                                ? "rioglyph rioglyph-wifi-off padding-right-5"
-                                : undefined
+                                  props.assetsConnectionStatus.find(el => el.assetId === asset.id)?.connection ?? ""
+                                )
+                                  ? "rioglyph rioglyph-wifi-off padding-right-5"
+                                  : undefined
                             }
                           ></span>
                           {["Online", "Conectado"].includes(
@@ -263,8 +286,8 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                         </div>}
 
                       {column.value === "rio" &&
-                        <div className="rio text-center" style={{whiteSpace: "nowrap"}}>
-                          {(props.assetsPlans.find(el => el.assetId === asset.id)?.plan ?? []).length > 0 ? 
+                        <div className="rio text-center" style={{ whiteSpace: "nowrap" }}>
+                          {(props.assetsPlans.find(el => el.assetId === asset.id)?.plan ?? []).length > 0 ?
                             <span className="text-color-gray">
                               {(props.assetsPlans.find(el => el.assetId === asset.id)?.plan ?? []).map((plan) => plan.name).join(", ")}
                             </span> :
@@ -272,7 +295,7 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                               type="button"
                               className="btn btn-primary"
                               disabled
-                              // onClick={() => navigate("https://latam-marketplace.rio.cloud/customerCenter/services")}
+                            // onClick={() => navigate("https://latam-marketplace.rio.cloud/customerCenter/services")}
                             >
                               <span
                                 className="rioglyph rioglyph-shopping-cart"
@@ -342,8 +365,8 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                                 {!asset.schedulings?.last?.date
                                   ? ""
                                   : `Realizada em ${asset.schedulings?.last?.date.toLocaleDateString(
-                                      "pt-BR"
-                                    )}`}
+                                    "pt-BR"
+                                  )}`}
                               </span>
                             </div>
                           )}
@@ -359,7 +382,7 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                             )}
                           />
                         </div>}
-                        
+
                     </td>
                   ))}
                 </tr>
@@ -369,7 +392,7 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
         </div>
 
       </div>
-      
+
       {alertSidebar && <VehicleAlerts vehicleData={alert} closeSidebar={handleCloseAlertSidebar} />}
       {assetManualsSidebar && <ManualDialog show={assetManualsSidebar} close={handleCloseAssetManualsSidebar} manuals={assetManuals!} />}
       {campaignSidebar && <Inspections inspectionsData={{ list: campaigns?.list }} closeSidebar={handleCloseCampaignSidebar} assetId={campaignsAssetId!} userRole="dealership" />}

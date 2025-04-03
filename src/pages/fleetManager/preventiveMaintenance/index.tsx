@@ -1,106 +1,33 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect } from "react";
 import { LoadMoreButton } from "@rio-cloud/rio-uikit";
+
 import AppLayout from "../../../layout/AppLayout";
-import { debounce } from "lodash";
-
-import { fetchMaintenance } from "../../../api/fetchMaintenance";
-import { fetchAssets, fetchUptimeAssets } from "../../../api/fetchAssets";
-
-import { Asset } from "../../../models/asset";
 
 import BigNumbers from "./components/bigNumbers";
 import MaintenanceTable from "./components/maintenanceTable";
 import EmptyTable from "./components/emptyTable";
 import SkeletonTable from "./components/skeletonTable";
 
+import useAssetsConnectionStatus from "../../../hooks/useAssetsConnectionStatus";
+import useAssetsPlans from "../../../hooks/useAssetsPlans";
+import useMaintenance from "../../../hooks/useMainteinance";
+import useUptimeAssets from "../../../hooks/useUptimeAsset";
+
 const PreventiveMaintenanceContent = (props: any) => {
-  const [loading, setLoading] = useState<boolean>(true);
-  const [loadMoreLoading, setLoadMoreLoading] = useState<boolean>(false);
+  const { loading, loadMoreLoading, loadAssetsPaged, assets, getMoreAssets, page, setPage, assetIdsPaged } = useMaintenance(props.assetIds);
+    const { uptimeAssets, getUptimeAssets } = useUptimeAssets();
+    const { assetsPlans, getAssetsPlans } = useAssetsPlans();
+    const { assetsConnectionStatus, getAssetsConnectionStatus } = useAssetsConnectionStatus();
 
-  const [assets, setAssets] = useState<Asset[]>([]);
-  const [filteredAssets, setFilteredAssets] = useState<Asset[]>([]);
-  const [uptimeAssets, setUptimeAssets] = useState<Asset[]>([]);
-
-  const [page, setPage] = useState<number>(0);
-  const [assetIdsPaged, setAssetIdsPaged] = useState<string[][]>([]);
-
-  const fetchAssetsData = async (pagedIds: string[][]) => {
-    setLoading(true);
-    const [assets,] = await fetchMaintenance({
-      ids: pagedIds[page],
-      // groupIds: props.groupIds,
-      limit: 500,
-    });
-    setAssets(assets);
-    setFilteredAssets(assets);
-    setAssetIdsPaged(pagedIds);
-    setLoading(false);
-
-    // Get uptime assets
-    const newUptimeAssets = await fetchUptimeAssets(assets.map(asset => asset.chassis));
-    setUptimeAssets([...uptimeAssets, ...newUptimeAssets]);
-  };
-
-  useEffect(() => {
-
-    if (props.assetIds.length > 0) {
-      const chunkSize = 50;
-      const pagedIds = [];
-      for (let i = 0; i < props.assetIds.length; i += chunkSize) {
-        pagedIds.push(props.assetIds.slice(i, i + chunkSize));
-      }
-      fetchAssetsData(pagedIds);
-    } else {
-      setAssets([]);
-      setFilteredAssets([]);
-      setPage(0);
-      setAssetIdsPaged([]);
-    }
-  }, [props.assetIds, props.groupIds]);
-
-  const fetchTableData = async () => {
-    setLoadMoreLoading(true);
-    const [assetsFetched,] = await fetchMaintenance({
-      ids: assetIdsPaged[page + 1],
-      // groupIds: props.groupIds,
-      limit: 500,
-      lastAssetId: assets?.[assets.length - 1]?.id
-    });
-    setPage(page + 1);
-    setAssets([...assets, ...assetsFetched]);
-    setFilteredAssets([...assets, ...assetsFetched]);
-    setLoadMoreLoading(false);
-
-    // Get uptime assets
-    const newUptimeAssets = await fetchUptimeAssets(assetsFetched.map(asset => asset.chassis));
-    setUptimeAssets([...uptimeAssets, ...newUptimeAssets]);
-  };
-
-  const [previousAssetIds, setPreviousAssetIds] = useState<string[]>([]);
-  const [searchValue, setSearchValue] = useState('');
-  const handleSearchValueChange = useMemo(
-    () => debounce(async (chassis: string) => {
-      setLoading(true);
-
-      if (chassis === '') {
-        props.setAssetIds(previousAssetIds);
-        setPreviousAssetIds([]);
-      } else {
-        if (previousAssetIds.length) setPreviousAssetIds(previousAssetIds);
-        else setPreviousAssetIds(props.assetIds);
-
-        const allAssets = await fetchAssets();
-        const filterdAssets = allAssets.filter(asset => asset.chassis.toLowerCase().includes(chassis.trim().toLocaleLowerCase()));
-
-        const chunkSize = 50;
-        const pagedIds = [];
-        for (let i = 0; i < filterdAssets.length; i += chunkSize) {
-          pagedIds.push(filterdAssets.slice(i, i + chunkSize).map(asset => asset.id));
-        }
-        fetchAssetsData(pagedIds);
-      }
-    }, 500), [props.assetIds],
-  );
+    useEffect(() => {
+        loadAssetsPaged()
+    }, [props.assetIds]);
+    
+    useEffect(() => {
+        getUptimeAssets(assetIdsPaged[page]);
+        getAssetsPlans(assetIdsPaged[page]);
+        getAssetsConnectionStatus(assetIdsPaged[page]);
+    }, [assetIdsPaged, page]);
 
   return (
     <>
@@ -111,19 +38,13 @@ const PreventiveMaintenanceContent = (props: any) => {
       <div style={{ marginTop: 50 }}>
         {
           loading ?
-            <SkeletonTable searchValue={searchValue} /> :
+            <SkeletonTable searchValue={''} /> :
             <>
-              <MaintenanceTable
-                assets={filteredAssets}
-                handleSearchValueChange={handleSearchValueChange}
-                setSearchValue={setSearchValue}
-                searchValue={searchValue}
-                uptimeAssets={uptimeAssets}
-              />
+              <MaintenanceTable assets={assets} uptimeAssets={uptimeAssets} assetsConnectionStatus={assetsConnectionStatus} assetsPlans={assetsPlans} />
               {
                 (assets.length > 0) && (loadMoreLoading ?
                   <SkeletonTable onlyRows /> :
-                  <LoadMoreButton loaded={assets.length} total={props.assetIds.length} onLoadMore={fetchTableData} loadMoreMessage='Carregar mais' noMoreMessage='Tudo carregado' />)
+                  <LoadMoreButton loaded={assets.length} total={props.assetIds.length} onLoadMore={getMoreAssets} loadMoreMessage='Carregar mais' noMoreMessage='Tudo carregado' />)
               }
 
               {assets.length === 0 && <EmptyTable />}

@@ -46,7 +46,7 @@ const secondTableColumnOrder = [
 const secondTableColumnLabels: ColumnLabel = {
   // acoes: "Campanhas de Campo",
   revisoes: "Revisões Periódicas",
-  score: "Vehicle score",
+  score: "Score",
   grupoManutencao: "Grupo Manutencao",
   statusGarantia: "Status Garantia",
   rio: "RIO",

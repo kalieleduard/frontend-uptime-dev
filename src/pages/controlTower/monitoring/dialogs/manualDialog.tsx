@@ -1,30 +1,19 @@
 import { ClearableInput, Dialog } from "@rio-cloud/rio-uikit";
-import { Loading } from "../../../../utils/loading";
-
-interface IManuals {
-    chassis?: string;
-    year?: number;
-    manuals?: { name: string; downloadLink: string }[];
-}
+import { IAssetManuals } from "../../../../hooks/useAssetManuals";
 
 interface IManualDialogProps {
-    showManualModal: boolean;
-    setShowManualModal: (show: boolean) => void;
-    manuals: IManuals;
-    setManuals: (manuals: IManuals) => void;
-    setChassisSearch: (chassis: string) => void;
-    isLoading: boolean;
+    show: boolean;
+    close: () => void;
+    manuals: IAssetManuals;
 }
 
-export const ManualDialog = ({ showManualModal, setChassisSearch, setManuals, setShowManualModal, manuals, isLoading }: IManualDialogProps) => {
+export const ManualDialog = (props: IManualDialogProps) => {
     return (
         <Dialog
-          show={showManualModal}
+          show={props.show}
           title="Buscar Manuais por Chassi"
           onCloseValidation={() => {
-            setShowManualModal(false);
-            setManuals({});
-            setChassisSearch("");
+            props.close();
             return true;
           }}
           showCloseButton
@@ -37,7 +26,7 @@ export const ManualDialog = ({ showManualModal, setChassisSearch, setManuals, se
                   <div className="input-group">
                     <ClearableInput
                       id="chassi-search"
-                      value={manuals.chassis || ""}
+                      value={props.manuals.chassis || ""}
                       disabled
                     />
                   </div>
@@ -48,7 +37,7 @@ export const ManualDialog = ({ showManualModal, setChassisSearch, setManuals, se
                     <input
                       id="ano"
                       type="number"
-                      value={manuals?.year}
+                      value={props.manuals?.year}
                       className="form-control no-controls"
                       disabled
                     />
@@ -56,11 +45,7 @@ export const ManualDialog = ({ showManualModal, setChassisSearch, setManuals, se
                 </div>
               </div>
 
-              {isLoading ? (
-                <div className="text-center mt-4">
-                  <Loading label="Carregando..." />
-                </div>
-              ) : manuals.manuals && manuals.manuals.length > 0 ? (
+              {props.manuals.manuals && props.manuals.manuals.length > 0 ? (
                 <table className="table table-bordered mt-4">
                   <thead>
                     <tr>
@@ -69,7 +54,7 @@ export const ManualDialog = ({ showManualModal, setChassisSearch, setManuals, se
                     </tr>
                   </thead>
                   <tbody>
-                    {manuals.manuals.map((manual, index) => (
+                    {props.manuals.manuals.map((manual, index) => (
                       <tr key={index}>
                         <td>{manual.name}</td>
                         <td className="text-center">
