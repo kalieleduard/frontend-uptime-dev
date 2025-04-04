@@ -517,7 +517,7 @@ const AssetsAndDriversForm = ({
             </div>
           </div>
 
-          {form?.asset && form?.schedulingTypes?.length ? (
+          {form?.asset?.chassis !== '-' && form?.schedulingTypes?.length ? (
             <div
               style={{
                 backgroundColor: "#ECFDF3",

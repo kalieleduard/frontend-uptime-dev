@@ -602,7 +602,7 @@ const AppointmentForm = ({
                     </div>
                   </div> : null}
 
-                {form?.assetsAndDrivers?.asset &&
+                {form?.assetsAndDrivers?.asset?.chassis !== '-' &&
                   form?.schedulingTypes?.length ? (
                   <div
                     style={{
