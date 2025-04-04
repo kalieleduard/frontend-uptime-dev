@@ -1,10 +1,10 @@
 import { Dialog } from "@rio-cloud/rio-uikit";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { userType } from "../../../../../../../../components/maintenanceMonitoringCard";
-import { fetchDeletedSchedule } from "../../../../../../../../api/fetchScheduling";
+import { userType } from "../../../../../../components/maintenanceMonitoringCard";
+import { fetchDeletedSchedule } from "../../../../../../api/fetchScheduling";
 
-interface IDeleteAppointmentDialogProps {
+interface IDeleteMechanicalAssistanceDialogProps {
     scheduleId?: string;
     showDialog: boolean;
     handleClose: () => void;
@@ -14,7 +14,7 @@ interface IDeleteAppointmentDialogProps {
 
 type DialogContent = "confirm" | "success";
 
-const DeleteAppointmentDialog = (props: IDeleteAppointmentDialogProps) => {
+const DeleteMechanicalAssistanceDialog = (props: IDeleteMechanicalAssistanceDialogProps) => {
     const navigate = useNavigate();
     const [dialogContent, setDialogContent] = useState<DialogContent>("confirm");
     const [loading, setLoading] = useState(false);
@@ -125,4 +125,4 @@ const DeleteAppointmentDialog = (props: IDeleteAppointmentDialogProps) => {
     );
 }
 
-export default DeleteAppointmentDialog;
+export default DeleteMechanicalAssistanceDialog;

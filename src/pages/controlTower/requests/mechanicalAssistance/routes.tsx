@@ -1,12 +1,13 @@
 import { Route, Routes } from "react-router-dom";
 
-import Assistance from "./assistance";
+import MechanicalAssistanceList from "./list";
+import MechanicalAssistanceForm from "./assistance";
 import Details from "./details";
 
 const ControlTowerMechanicalAssistanceRoutes = () => (
 	<Routes>
-		{/* <Route path="/" element={<AppointmentList />} /> */}
-		<Route path="/assistance" element={<Assistance />} />
+		<Route path="/" element={<MechanicalAssistanceList />} />
+		<Route path="/assistance" element={<MechanicalAssistanceForm />} />
 		<Route path="/assistance/:id" element={<Details />} />
 	</Routes>
 );

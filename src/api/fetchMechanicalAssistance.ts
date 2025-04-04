@@ -6,7 +6,7 @@ export const fetchMechanicalAssistanceList = async (page?: number, sortDirection
     const apiService = new ApiService();
     
     try {
-        const response = await apiService.get<any>(`/assistance/by-chassis-list?limit=20&page=${page || 1}&sortDirection=${sortDirection || "asc"}&queryChassis=${queryChassis || ""}&date=${date || ""}`);
+        const response = await apiService.post<any>(`/assistance/by-chassis-list?limit=20&page=${page || 1}&sortDirection=${sortDirection || "asc"}&queryChassis=${queryChassis || ""}&date=${date || ""}`, {});
         if (response.status === 200) {
             return response.data.map(MechanicalAssistanceDto);
         } else return [];

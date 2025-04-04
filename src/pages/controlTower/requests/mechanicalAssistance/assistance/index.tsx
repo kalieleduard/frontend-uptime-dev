@@ -1,114 +1,93 @@
-import { useState } from "react";
-import { ClearableInput, Select } from "@rio-cloud/rio-uikit";
-import DatePicker from "@rio-cloud/rio-uikit/DatePicker";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import Page from "../../../Page";
+
 import { Loading } from "../../../../../utils/loading";
+
+import { Asset } from "../../../../../models/asset";
+import { MechanicalAssistance } from "../../../../../models/mechanicalAssistance";
+
+import DealershipForm from "./components/dealershipForm";
+import AssistanceSummary from "./components/assistanceSummary";
+import AssetsAndDriversForm from "./components/assetsAndDriversForm";
+
+import { fetchAssets } from "../../../../../api/fetchAssets";
+import { fetchMechanicalAssistance } from "../../../../../api/fetchMechanicalAssistance";
+
 import "./styles.scss";
-import moment from "../../../../../utils/momentConfig";
-import OccurrenceCard from "./components/occurrenceCard";
-import { BigNumbers } from "./components/bigNumbers";
 
-const Assistance = () => {
-  const [loading, setLoading] = useState(false);
-  const [selectedDate, setSelectedDate] = useState<moment.Moment | null>(null);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [datePickerKey, setDatePickerKey] = useState<number>(0);
-  const [sortType, setSortType] = useState<string | undefined>("asc");
+const MechanicalAssistanceForm = () => {
+  const [loading, setLoading] = useState(true);
 
-  const handleDateChange = (date: moment.Moment | string) => {
-    if (moment.isMoment(date)) {
-      setSelectedDate(date);
+  const [step, setStep] = useState(1);
+  const [assistance, setAssistance] = useState<MechanicalAssistance | null>();
+  const [assets, setAssets] = useState<Asset[]>([]);
+
+  const [searchParams] = useSearchParams();
+
+  useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+      const assets = await fetchAssets();
+      setAssets(assets);
+
+      const assistanceId = searchParams.get("assistance-id");
+      if (assistanceId) {
+        const assistance = await fetchMechanicalAssistance(assistanceId);
+        if(assistance) {
+          // setAssistanceForm(createAppointmentFormFromScheduling(assistance, []));
+          // setStep(3);
+          setAssistance(assistance);
+        }
+      }
+
+      setLoading(false);
     }
-  };
 
-  const clearDateFilter = () => {
-    setSelectedDate(null);
-    setDatePickerKey((prevKey) => prevKey + 1);
-  };
+    fetchData()
+  }, []);
 
   return (
     <div className="assistance">
       <Page>
         <div className="min-h-screen w-full flex justify-center">
-          {loading ? (
-            <Loading label="Carregando dados..." />
-          ) : (
-            <div className="flex flex-column w-full">
-              <BigNumbers />
-              <div className="flex flex-column w-full">
-                <div className="w-full">
-                  <h3 className="text-size-h4 insert-title">
-                    Minhas Solicitações
-                  </h3>
-                </div>
-                <div className="flex gap-6 margin-top-15 w-full search-filter">
-                  <div className="form-group search-group">
-                    <div className="input-group">
-                      <span className="input-group-addon">
-                        <span
-                          className="rioglyph rioglyph-search"
-                          aria-hidden="true"
-                        />
-                      </span>
-                      <ClearableInput
-                        id="5"
-                        placeholder="Busque por chassi"
-                        onChange={(value: string) => setSearchTerm(value)}
-                      />
-                    </div>
-                  </div>
+          {
+            loading ?
+              <Loading label="Carregando dados..." /> :
+              <div className="w-full h-full bg-white">
+                <div className="stepsSchedule">
 
-                  <div className="form-group search-group relative">
-                    <DatePicker
-                      key={datePickerKey}
-                      id="date-picker"
-                      inputProps={{ placeholder: "Escolha a data" }}
-                      dateFormat="DD-MM-YYYY"
-                      timeFormat={false}
-                      locale="pt-br"
-                      onChange={handleDateChange}
-                      value={selectedDate || undefined}
+                  {step === 1 &&
+                    <AssetsAndDriversForm
+                      setStep={setStep}
+                      assets={assets}
+                      assistance={assistance}
+                      setAssistance={setAssistance}
                     />
+                  }
 
-                    {selectedDate && (
-                      <span
-                        className="rioglyph rioglyph-remove-sign absolute right-10 top-10 cursor-pointer text-color-gray"
-                        onClick={clearDateFilter}
-                      />
-                    )}
-                  </div>
-
-                  <div className="form-group select-group">
-                    <Select
-                      id="sort-type"
-                      options={[
-                        {
-                          id: "desc",
-                          label: <span>Decrescente</span>,
-                          selected: true,
-                        },
-                        {
-                          id: "asc",
-                          label: <span>Crescente</span>,
-                          selected: false,
-                        },
-                      ]}
-                      onChange={(selected) => setSortType(selected?.id)}
+                  {step === 2 &&
+                    <DealershipForm
+                      assistance={assistance}
+                      setAssistance={setAssistance}
+                      setStep={setStep}
                     />
-                  </div>
+                  }
+
+                  {step === 3 && (
+                    <AssistanceSummary
+                      assistance={assistance}
+                      setStep={setStep}
+                      assistanceId={assistance?.id}
+                    />
+                  )}
                 </div>
               </div>
-              <OccurrenceCard />
-              <div className="w-full margin-top-50 padding-top-30">
-                <h3 className="text-size-h4 insert-title">Finalizados</h3>
-              </div>
-              <OccurrenceCard />
-            </div>
-          )}
+          }
         </div>
       </Page>
     </div>
   );
 };
 
-export default Assistance;
+export default MechanicalAssistanceForm;
