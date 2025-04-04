@@ -8,7 +8,7 @@ function useAssetAlert(assetIds: string[]) {
 
     useEffect(() => {
         getAlerts(assetIds);
-      }, [assetIds]);
+    }, []);
 
     const getAlerts = async (assetIds: string[]) => {
         const today = new Date();

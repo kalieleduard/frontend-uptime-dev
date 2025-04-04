@@ -1,81 +1,21 @@
-import { useEffect, useMemo, useState } from "react";
-import { fetchSchedulingByChassisList } from "../../../../api/fetchScheduling";
 import Page from "../../Page";
-import { Scheduling } from "../../../../models/schedule";
-import { Ticket } from "../../../../models/ticket";
 import { Button, ClearableInput, DatePicker, Select } from "@rio-cloud/rio-uikit";
 import MaintenanceMonitoringCard from "../../../../components/maintenanceMonitoringCard";
 import MaintenanceMonitoringCardSkeleton from "../../../../components/maintenanceMonitoringCard/maintenanceMonitoringCardSkeleton";
 import moment from "moment";
-import { debounce } from "lodash";
+
+import useTickets from "../../../../hooks/useTickets";
 
 import "./styles.scss";
-import { fetchFleetTickets } from "../../../../api/fetchTickets";
 
 export const MonitoringListContent = (props: any) => {
-  const [loading, setLoading] = useState<boolean>(true);
-  const [showLoadMore, setShowLoadMore] = useState<boolean>(false);
-  const [page, setPage] = useState(1);
-  const [appointments, setAppointments] = useState<Scheduling[] | null>();
-  const [tickets, setTickets] = useState<Ticket[] | null>(null);
-
-  const [searchTerm, setSearchTerm] = useState<string>("");
-  const [sortDirection, setSortDirection] = useState<string>("asc");
-  const [selectedDate, setSelectedDate] = useState<moment.Moment | null>(null);
-  const [datePickerKey, setDatePickerKey] = useState<number>(0);
-
-  useEffect(() => {
-    setAppointments(null);
-    setPage(1);
-    fetchAppointments(1, [], sortDirection, searchTerm, selectedDate?.format("YYYY-MM-DD"));
-  }, []);
-
-  const fetchAppointments = async (page: number, appointments: Scheduling[], sortDirection: string, queryChassis: string, date?: string) => {
-    setLoading(true);
-    const ticketsFetched: Ticket[] = await fetchFleetTickets(
-      page,
-      sortDirection,
-      queryChassis,
-      date,
-    );
-    setTickets([...(tickets ?? []), ...ticketsFetched]);
-
-    let appointmentsFetched: Scheduling[] = await fetchSchedulingByChassisList(
-      ticketsFetched
-        .map(ticket => ticket.asset?.chassis)
-        .filter(chassis => chassis != null)
-    );
-    setAppointments(
-      [...appointments, ...appointmentsFetched]
-        .sort((a, b) =>
-          sortDirection === "asc"
-            ? moment(a.date).diff(moment(b.date))
-            : moment(b.date).diff(moment(a.date))
-        )
-    );
-    setShowLoadMore(!(appointmentsFetched.length < 20));
-    setLoading(false);
-  };
-
-  const searchByChassis = useMemo(() => debounce(async (searchTerm: string) => fetchAppointments(1, [], sortDirection, searchTerm, selectedDate?.format("YYYY-MM-DD")), 500), []);
-
-  const handleDateChange = (date: moment.Moment | string) => {
-    if (moment.isMoment(date)) {
-      setSelectedDate(date);
-      console.log(date);
-      setAppointments(null);
-      setPage(1);
-      fetchAppointments(1, [], sortDirection, searchTerm, date.format("YYYY-MM-DD"));
-    }
-  };
-
-  const clearDateFilter = () => {
-    setSelectedDate(null);
-    setAppointments(null);
-    setPage(1);
-    fetchAppointments(1, [], sortDirection, searchTerm);
-    setDatePickerKey((prevKey) => prevKey + 1);
-  };
+  const {
+    tickets, getTickets,
+    sortDirection, setSortDirection,
+    searchByChassis,
+    date, setDate, datePickerKey, clearDateFilter,
+    loading, hasMoreData
+  } = useTickets("control-tower");
 
   return (
     <div className="maintenance-monitoring-list">
@@ -88,12 +28,7 @@ export const MonitoringListContent = (props: any) => {
             <ClearableInput
               id="5"
               placeholder="Busque por chassi"
-              onChange={(value: string) => {
-                setAppointments(null);
-                setPage(1);
-                searchByChassis(value);
-                setSearchTerm(value);
-              }}
+              onChange={(value: string) => searchByChassis(value)}
             />
           </div>
         </div>
@@ -106,11 +41,11 @@ export const MonitoringListContent = (props: any) => {
             dateFormat="DD-MM-YYYY"
             timeFormat={false}
             locale="pt-br"
-            onChange={handleDateChange}
-            value={selectedDate || undefined}
+            onChange={(value) => moment.isMoment(value) ? setDate(value) : setDate(null)}
+            value={date || undefined}
           />
 
-          {selectedDate && (
+          {date && (
             <span
               className="rioglyph rioglyph-remove-sign absolute right-10 top-10 cursor-pointer text-color-gray"
               onClick={clearDateFilter}
@@ -126,44 +61,36 @@ export const MonitoringListContent = (props: any) => {
               { id: "desc", label: <span>Decrescente</span>, selected: false },
             ]}
             value={[sortDirection]}
-            onChange={(selected) => {
-              setSortDirection(selected?.id ?? 'asc');
-              setAppointments(null);
-              setPage(1);
-              fetchAppointments(1, [], selected?.id ?? 'asc', searchTerm, selectedDate?.format("YYYY-MM-DD"));
-            }}
+            onChange={(selected) => setSortDirection(selected?.id ?? 'asc')}
           />
         </div>
       </div>
 
-      {appointments && appointments.length === 0 ?
+      {!loading && tickets && tickets.length === 0 ?
         <div className="flex justify-center padding-top-10">
           <span className="text-color-gray">
             Sem manutenções no momento.
           </span>
         </div> : null}
 
-      {appointments && appointments
-        .map((appointment) => (
+      {tickets && tickets
+        .map((ticket) => (
           <MaintenanceMonitoringCard
-            schedule={appointment}
+            schedule={ticket.scheduling}
             userType="control-tower"
-            ticket={tickets?.find(ticket => ticket.schedulingId === appointment.id)}
+            ticket={ticket.ticket}
           />
         ))}
 
       {loading ? Array.from({ length: 10 }).map((_, index) => <MaintenanceMonitoringCardSkeleton id={index.toString()} />) : null}
 
-      {showLoadMore && !loading ?
+      {hasMoreData && !loading ?
         <div className="flex justify-center padding-top-20">
           <Button
             bsStyle={Button.PRIMARY}
             variant={Button.VARIANT_LINK}
             iconName='rioglyph-arrow-down'
-            onClick={() => {
-              setPage((prevPage) => prevPage + 1);
-              fetchAppointments(page + 1, appointments || [], sortDirection, searchTerm, selectedDate?.format("YYYY-MM-DD"));
-            }}
+            onClick={() => getTickets()}
           >
             Carregar mais
           </Button>
