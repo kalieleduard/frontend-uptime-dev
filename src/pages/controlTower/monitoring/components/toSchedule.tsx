@@ -25,7 +25,7 @@ const ToSchedule = ({asset, hasMetrics}: IToScheduleProps) => {
                 //     else setShowScheduleModal(true)
                 // }}
             >
-                <span className={`rioglyph rioglyph-calendar ${!asset.schedulings?.next?.date && hasMetrics ? 'active' : ''}`} />
+                <span className={`rioglyph rioglyph-calendar ${!asset.schedulings?.next?.date && hasMetrics && asset.chassis !== '-'? 'active' : ''}`} />
             </button>
 
             <ToScheduleDialog
