@@ -3,6 +3,7 @@ import { ActivationHistoricLog, ActivationStep, MechanicalAssistance } from "../
 export const MechanicalAssistanceDto = (data: any): MechanicalAssistance => {
   return {
     id: data.id,
+    createdAt: data.createAt ? new Date(data.createAt) : undefined,
     asset: {
       id: data.assetId ?? '',
       name: '',
@@ -48,8 +49,8 @@ export const MechanicalAssistanceDto = (data: any): MechanicalAssistance => {
     },
     priority: data.priority ?? 0,
     activation: {
-      expectedStartDate: new Date(data.dispatch?.expectedStartDate),
-      expectedEndDate: new Date(data.dispatch?.expectedEndDate),
+      expectedStartDate: data.dispatch?.expectedStartDate ? new Date(data.dispatch?.expectedStartDate) : undefined,
+      expectedEndDate: data.dispatch?.expectedEndDate ? new Date(data.dispatch?.expectedEndDate) : undefined,
       dealership: { 
         id: data.dispatch?.dealership?.dealershipId, 
         name: data.dispatch?.dealership?.fantasyName, 

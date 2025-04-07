@@ -18,13 +18,20 @@ const MechanicalAssistanceCard = ({mechanicalAssistance}: {mechanicalAssistance:
               </span>
               <div className="flex flex-column padding-left-10">
                 <span>Guincho</span>
-                <span>10 de Outubro de 2024</span>
+                <span>{mechanicalAssistance.createdAt?.toLocaleDateString('pt-Br', { day: "2-digit",  month: "long", year: "numeric" })}</span>
               </div>
             </div>
             <div className="flex gap-6">
               <div className="flex items-center justify-center gap-5 schedule-tags__card truncate">
                 <span className="rioglyph rioglyph-time-alt padding-x-15 margin-right-5"></span>
-                <span className="truncate margin-right-10">08:00 - 12:00</span>
+                <span className="truncate margin-right-10">
+                    <span className="text-text-color-darker">
+                    {mechanicalAssistance.activation?.expectedStartDate ?
+                      `${mechanicalAssistance.activation?.expectedStartDate?.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} - ${mechanicalAssistance.activation?.expectedEndDate?.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` :
+                      `${mechanicalAssistance.createdAt?.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} - ${new Date((mechanicalAssistance.createdAt?.getTime() ?? 0) + 4 * 60 * 60 * 1000)?.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`
+                      }
+                    </span>
+                </span>
               </div>
 
               {mechanicalAssistance.activation?.dealership?.name && <div className="flex items-center justify-center gap-5 schedule-tags__card truncate">

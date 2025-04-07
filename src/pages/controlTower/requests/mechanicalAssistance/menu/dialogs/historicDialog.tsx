@@ -20,9 +20,9 @@ const HistoricDialog = (props: IHistoricDialogProps) => {
           <div className="text-gray-700 mb-8">
             <p>Socorro mecânico</p>
             <p>
-              {props.assistance?.activation?.expectedStartDate.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })} 
+              {props.assistance?.activation?.expectedStartDate?.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })} 
               &nbsp; | &nbsp; 
-              {props.assistance?.activation?.expectedStartDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} - {props.assistance?.activation?.expectedEndDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} 
+              {props.assistance?.activation?.expectedStartDate?.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} - {props.assistance?.activation?.expectedEndDate?.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} 
               &nbsp; | &nbsp; 
               {props.assistance?.activation?.dealership?.name}
             </p>
