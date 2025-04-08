@@ -7,8 +7,10 @@ import "./styles.scss";
 import moment from "../../../../../utils/momentConfig";
 import OccurrenceCard from "./components/occurrenceCard";
 import { BigNumbers } from "./components/bigNumbers";
+import { useNavigate } from "react-router-dom";
 
 const Assistance = () => {
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [selectedDate, setSelectedDate] = useState<moment.Moment | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -105,6 +107,15 @@ const Assistance = () => {
               <OccurrenceCard />
             </div>
           )}
+          <button
+            onClick={() =>
+              navigate(
+                "/control-tower/requests/mechanical-assistance/assistance/new"
+              )
+            }
+          >
+            Nova Solicitação
+          </button>
         </div>
       </Page>
     </div>

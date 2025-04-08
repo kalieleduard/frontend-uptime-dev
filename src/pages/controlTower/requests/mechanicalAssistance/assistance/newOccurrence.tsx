@@ -16,7 +16,7 @@ import { fetchMechanicalAssistance } from "../../../../../api/fetchMechanicalAss
 
 import "./styles.scss";
 
-const Assistance = () => {
+const NewAssistance = () => {
   const [loading, setLoading] = useState(true);
 
   const [step, setStep] = useState(1);
@@ -34,7 +34,7 @@ const Assistance = () => {
       const assistanceId = searchParams.get("assistance-id");
       if (assistanceId) {
         const assistance = await fetchMechanicalAssistance(assistanceId);
-        if(assistance) {
+        if (assistance) {
           // setAssistanceForm(createAppointmentFormFromScheduling(assistance, []));
           // setStep(3);
           setAssistance(assistance);
@@ -42,52 +42,51 @@ const Assistance = () => {
       }
 
       setLoading(false);
-    }
+    };
 
-    fetchData()
+    fetchData();
   }, []);
 
   return (
     <div className="assistance">
       <Page>
         <div className="min-h-screen w-full flex justify-center">
-          {
-            loading ?
-              <Loading label="Carregando dados..." /> :
-              <div className="w-full h-full bg-white">
-                <div className="stepsSchedule">
+          {loading ? (
+            <Loading label="Carregando dados..." />
+          ) : (
+            <div className="w-full h-full bg-white">
+              <div className="stepsSchedule">
+                {step === 1 && (
+                  <AssetsAndDriversForm
+                    setStep={setStep}
+                    assets={assets}
+                    assistance={assistance}
+                    setAssistance={setAssistance}
+                  />
+                )}
 
-                  {step === 1 &&
-                    <AssetsAndDriversForm
-                      setStep={setStep}
-                      assets={assets}
-                      assistance={assistance}
-                      setAssistance={setAssistance}
-                    />
-                  }
+                {step === 2 && (
+                  <DealershipForm
+                    assistance={assistance}
+                    setAssistance={setAssistance}
+                    setStep={setStep}
+                  />
+                )}
 
-                  {step === 2 &&
-                    <DealershipForm
-                      assistance={assistance}
-                      setAssistance={setAssistance}
-                      setStep={setStep}
-                    />
-                  }
-
-                  {step === 3 && (
-                    <AssistanceSummary
-                      assistance={assistance}
-                      setStep={setStep}
-                      assistanceId={assistance?.id}
-                    />
-                  )}
-                </div>
+                {step === 3 && (
+                  <AssistanceSummary
+                    assistance={assistance}
+                    setStep={setStep}
+                    assistanceId={assistance?.id}
+                  />
+                )}
               </div>
-          }
+            </div>
+          )}
         </div>
       </Page>
     </div>
   );
 };
 
-export default Assistance;
+export default NewAssistance;

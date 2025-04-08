@@ -8,12 +8,16 @@ import { fetchMaintenance } from "../../../../../../api/fetchMaintenance";
 import { fetchUptimeAssets } from "../../../../../../api/fetchAssets";
 
 import AssistanceActivationCard from "./assistanceActivationCard";
-import { MechanicalAssistance, MechanicalAssistanceDtc } from "../../../../../../models/mechanicalAssistance";
+import {
+  MechanicalAssistance,
+  MechanicalAssistanceDtc,
+} from "../../../../../../models/mechanicalAssistance";
 import { formatPhoneNumber } from "../../../../../../utils/phoneUtils";
 
 import { getAddressByGeoLocation } from "../../../../../../services/assetService";
 import { openMechanicalAssistance } from "../../../../../../api/mechanicalAssistance";
 import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
+import RefundTable from "./refundTable";
 
 interface IAssetsAndDriversProps {
   setStep: (step: number) => void;
@@ -101,14 +105,14 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
       },
       occurrence: {
         ...props.assistance?.occurrence,
-        customer: props.assistance?.occurrence?.customer ?? '',
-        contactType: props.assistance?.occurrence?.contactType ?? '',
-        origin: props.assistance?.occurrence?.origin ?? '',
-        subject: props.assistance?.occurrence?.subject ?? '',
-        mainOccurrence: props.assistance?.occurrence?.mainOccurrence ?? '',
-        customerRequest: props.assistance?.occurrence?.customerRequest ?? '',
+        customer: props.assistance?.occurrence?.customer ?? "",
+        contactType: props.assistance?.occurrence?.contactType ?? "",
+        origin: props.assistance?.occurrence?.origin ?? "",
+        subject: props.assistance?.occurrence?.subject ?? "",
+        mainOccurrence: props.assistance?.occurrence?.mainOccurrence ?? "",
+        customerRequest: props.assistance?.occurrence?.customerRequest ?? "",
         dtcs: props.assistance?.occurrence?.dtcs ?? [],
-        diagnosis: props.assistance?.occurrence?.diagnosis ?? '',
+        diagnosis: props.assistance?.occurrence?.diagnosis ?? "",
         loadWeight: props.assistance?.occurrence?.loadWeight ?? 0,
       },
       priority: props.assistance?.priority ?? priority,
@@ -143,12 +147,11 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
       assistance?.occurrence?.diagnosis &&
       assistance?.occurrence?.loadWeight
     );
-  }
+  };
 
   return (
     <>
       <div className="assistance-page p-10 h-[70vh] overflow-auto">
-
         <div className="flex">
           <div className="assistance-page__header">
             <h2 className="text-size-h2 text-color-black font-semibold text-uppercase">
@@ -168,8 +171,15 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                 { id: "2", label: "Média", value: 2 },
                 { id: "3", label: "Alta", value: 3 },
               ]}
-              value={props.assistance?.priority ? [props.assistance?.priority.toString()] : []}
-              onChange={(e) => [setAssistanceAttributeValue("priority", e?.value), setPriority(e?.value ?? 0)]}
+              value={
+                props.assistance?.priority
+                  ? [props.assistance?.priority.toString()]
+                  : []
+              }
+              onChange={(e) => [
+                setAssistanceAttributeValue("priority", e?.value),
+                setPriority(e?.value ?? 0),
+              ]}
             />
           </div>
         </div>
@@ -177,7 +187,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
         <div className="border rounded padding-15 margin-top-20 assistance-page__fieldset">
           <h6 className="text-bold text-size-16">Informações do veículo</h6>
 
-          {(!assetId && !props.assistance?.asset?.id) ? (
+          {!assetId && !props.assistance?.asset?.id ? (
             <div className="flex justify-between w-full gap-6 mt-5">
               <div className="form-group form-group-lg w-full">
                 <label htmlFor="placa">
@@ -222,7 +232,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
             </div>
           ) : null}
 
-          {(props.assistance?.asset?.id || assetId) ? (
+          {props.assistance?.asset?.id || assetId ? (
             <div className="border rounded padding-15 margin-top-20 assistance-page__fieldset">
               <div className="flex items-center gap-4">
                 <img
@@ -233,7 +243,8 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
 
                 <div className="flex-1 padding-left-10">
                   <p className="text-color-black text-size-16 font-medium m-0">
-                    {props.assistance?.asset?.name ?? props.assistance?.asset?.model}
+                    {props.assistance?.asset?.name ??
+                      props.assistance?.asset?.model}
                   </p>
                   <p className="text-color-status-resting text-size-14 m-0">
                     Chassi - {props.assistance?.asset?.chassis}
@@ -260,7 +271,12 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                   type="text"
                   value={props.assistance?.occurrence?.customer}
                   disabled={loading}
-                  onChange={(e) => setAssistanceAttributeValue("occurrence", { ...props.assistance?.occurrence, customer: e.target.value })}
+                  onChange={(e) =>
+                    setAssistanceAttributeValue("occurrence", {
+                      ...props.assistance?.occurrence,
+                      customer: e.target.value,
+                    })
+                  }
                 />
               </div>
             </div>
@@ -274,7 +290,12 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                   type="text"
                   value={props.assistance?.asset?.type}
                   disabled={loading}
-                  onChange={(e) => setAssistanceAttributeValue("asset", { ...props.assistance?.asset, type: e.target.value })}
+                  onChange={(e) =>
+                    setAssistanceAttributeValue("asset", {
+                      ...props.assistance?.asset,
+                      type: e.target.value,
+                    })
+                  }
                 />
               </div>
             </div>
@@ -290,7 +311,12 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                   type="text"
                   value={props.assistance?.occurrence?.contactType}
                   disabled={loading}
-                  onChange={(e) => setAssistanceAttributeValue("occurrence", { ...props.assistance?.occurrence, contactType: e.target.value })}
+                  onChange={(e) =>
+                    setAssistanceAttributeValue("occurrence", {
+                      ...props.assistance?.occurrence,
+                      contactType: e.target.value,
+                    })
+                  }
                 />
               </div>
             </div>
@@ -304,7 +330,12 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                   type="text"
                   value={props.assistance?.occurrence?.requestedCountry}
                   disabled={loading}
-                  onChange={(e) => setAssistanceAttributeValue("occurrence", { ...props.assistance?.occurrence, requestedCountry: e.target.value })}
+                  onChange={(e) =>
+                    setAssistanceAttributeValue("occurrence", {
+                      ...props.assistance?.occurrence,
+                      requestedCountry: e.target.value,
+                    })
+                  }
                 />
               </div>
             </div>
@@ -355,7 +386,12 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                   type="text"
                   value={props.assistance?.asset?.odometer}
                   disabled={loading}
-                  onChange={(e) => setAssistanceAttributeValue("asset", { ...props.assistance?.asset, odometer: Number(e.target.value) })}
+                  onChange={(e) =>
+                    setAssistanceAttributeValue("asset", {
+                      ...props.assistance?.asset,
+                      odometer: Number(e.target.value),
+                    })
+                  }
                 />
               </div>
             </div>
@@ -369,7 +405,12 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                   type="number"
                   value={props.assistance?.asset?.hourmeter}
                   disabled={loading}
-                  onChange={(e) => setAssistanceAttributeValue("asset", { ...props.assistance?.asset, hourmeter: Number(e.target.value) })}
+                  onChange={(e) =>
+                    setAssistanceAttributeValue("asset", {
+                      ...props.assistance?.asset,
+                      hourmeter: Number(e.target.value),
+                    })
+                  }
                 />
               </div>
             </div>
@@ -385,7 +426,12 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                   type="text"
                   placeholder="Nome do motorista"
                   value={props.assistance?.driver?.name}
-                  onChange={(e) => setAssistanceAttributeValue("driver", { ...props.assistance?.driver, name: e.target.value })}
+                  onChange={(e) =>
+                    setAssistanceAttributeValue("driver", {
+                      ...props.assistance?.driver,
+                      name: e.target.value,
+                    })
+                  }
                 />
               </div>
 
@@ -399,7 +445,12 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                     placeholder="CNH do motorista"
                     maxLength={12}
                     value={props.assistance?.driver?.license}
-                    onChange={(e) => setAssistanceAttributeValue("driver", { ...props.assistance?.driver, license: e.target.value })}
+                    onChange={(e) =>
+                      setAssistanceAttributeValue("driver", {
+                        ...props.assistance?.driver,
+                        license: e.target.value,
+                      })
+                    }
                   />
                 </div>
               </div>
@@ -418,13 +469,20 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                     type="text"
                     placeholder="E-mail do motorista"
                     value={props.assistance?.driver?.email}
-                    onChange={(e) => setAssistanceAttributeValue("driver", { ...props.assistance?.driver, email: e.target.value })}
+                    onChange={(e) =>
+                      setAssistanceAttributeValue("driver", {
+                        ...props.assistance?.driver,
+                        email: e.target.value,
+                      })
+                    }
                   />
                 </div>
               </div>
 
               <div className="form-group form-group-lg w-1/2">
-                <label htmlFor="telefoneMotorista">Telefone do motorista*</label>
+                <label htmlFor="telefoneMotorista">
+                  Telefone do motorista*
+                </label>
                 <div className="input-group">
                   <span className="input-group-addon">
                     <span className="rioglyph rioglyph-earphone text-color-black"></span>
@@ -436,8 +494,13 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                     placeholder="Telefone do motorista"
                     value={props.assistance?.driver?.phone}
                     onChange={(e) => {
-                      const formattedPhoneNumber = formatPhoneNumber(e.target.value);
-                      setAssistanceAttributeValue("driver", { ...props.assistance?.driver, phone: formattedPhoneNumber })
+                      const formattedPhoneNumber = formatPhoneNumber(
+                        e.target.value
+                      );
+                      setAssistanceAttributeValue("driver", {
+                        ...props.assistance?.driver,
+                        phone: formattedPhoneNumber,
+                      });
                     }}
                   />
                 </div>
@@ -461,9 +524,18 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                       { id: "no", label: "Não", value: false },
                     ]}
                     value={
-                      props.assistance?.occurrence?.hasBound === true ? ["yes"] : 
-                        props.assistance?.occurrence?.hasBound === false ? ["no"] : [""]}
-                    onChange={(e) => setAssistanceAttributeValue("occurrence", { ...props.assistance?.occurrence, hasBound: e?.value })}
+                      props.assistance?.occurrence?.hasBound === true
+                        ? ["yes"]
+                        : props.assistance?.occurrence?.hasBound === false
+                        ? ["no"]
+                        : [""]
+                    }
+                    onChange={(e) =>
+                      setAssistanceAttributeValue("occurrence", {
+                        ...props.assistance?.occurrence,
+                        hasBound: e?.value,
+                      })
+                    }
                   />
                 </div>
 
@@ -476,8 +548,17 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                       { id: "phone", label: "Telefone" },
                       { id: "whatsapp", label: "Whatsapp" },
                     ]}
-                    value={props.assistance?.occurrence?.origin ? [props.assistance?.occurrence?.origin] : []}
-                    onChange={(e) => setAssistanceAttributeValue("occurrence", { ...props.assistance?.occurrence, origin: e?.id })}
+                    value={
+                      props.assistance?.occurrence?.origin
+                        ? [props.assistance?.occurrence?.origin]
+                        : []
+                    }
+                    onChange={(e) =>
+                      setAssistanceAttributeValue("occurrence", {
+                        ...props.assistance?.occurrence,
+                        origin: e?.id,
+                      })
+                    }
                   />
                 </div>
               </div>
@@ -492,7 +573,12 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                       type="text"
                       placeholder="Assunto"
                       value={props.assistance?.occurrence?.subject}
-                      onChange={(e) => setAssistanceAttributeValue("occurrence", { ...props.assistance?.occurrence, subject: e.target.value })}
+                      onChange={(e) =>
+                        setAssistanceAttributeValue("occurrence", {
+                          ...props.assistance?.occurrence,
+                          subject: e.target.value,
+                        })
+                      }
                     />
                   </div>
                 </div>
@@ -506,7 +592,12 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                       type="text"
                       placeholder="Ocorrência principal"
                       value={props.assistance?.occurrence?.mainOccurrence}
-                      onChange={(e) => setAssistanceAttributeValue("occurrence", { ...props.assistance?.occurrence, mainOccurrence: e.target.value })}
+                      onChange={(e) =>
+                        setAssistanceAttributeValue("occurrence", {
+                          ...props.assistance?.occurrence,
+                          mainOccurrence: e.target.value,
+                        })
+                      }
                     />
                   </div>
                 </div>
@@ -514,7 +605,6 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
 
               <div className="flex justify-between gap-6">
                 <div className="form-group form-group-lg w-1/2">
-
                   <div>
                     <label htmlFor="assunto">
                       Reclamação / Solicitação do cliente*
@@ -525,7 +615,12 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                         placeholder="Reclamação / Solicitação do cliente."
                         style={{ height: "100px" }}
                         value={props.assistance?.occurrence?.customerRequest}
-                        onChange={(e) => setAssistanceAttributeValue("occurrence", { ...props.assistance?.occurrence, customerRequest: e.target.value })}
+                        onChange={(e) =>
+                          setAssistanceAttributeValue("occurrence", {
+                            ...props.assistance?.occurrence,
+                            customerRequest: e.target.value,
+                          })
+                        }
                       ></textarea>
                     </div>
                   </div>
@@ -538,7 +633,12 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                         placeholder="Diagnóstico"
                         style={{ height: "100px" }}
                         value={props.assistance?.occurrence?.diagnosis}
-                        onChange={(e) => setAssistanceAttributeValue("occurrence", { ...props.assistance?.occurrence, diagnosis: e.target.value })}
+                        onChange={(e) =>
+                          setAssistanceAttributeValue("occurrence", {
+                            ...props.assistance?.occurrence,
+                            diagnosis: e.target.value,
+                          })
+                        }
                       ></textarea>
                     </div>
                   </div>
@@ -551,15 +651,20 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                         placeholder="Código de peças"
                         style={{ height: "100px" }}
                         value={props.assistance?.occurrence?.partsCode}
-                        onChange={(e) => setAssistanceAttributeValue("occurrence", { ...props.assistance?.occurrence, partsCode: e.target.value })}
+                        onChange={(e) =>
+                          setAssistanceAttributeValue("occurrence", {
+                            ...props.assistance?.occurrence,
+                            partsCode: e.target.value,
+                          })
+                        }
                       ></textarea>
                     </div>
                   </div>
                 </div>
 
                 <div className="form-group form-group-lg w-1/2">
-                  {(props.assistance?.occurrence?.dtcs ?? [])
-                    .map((dtc: MechanicalAssistanceDtc, index: number) => {
+                  {(props.assistance?.occurrence?.dtcs ?? []).map(
+                    (dtc: MechanicalAssistanceDtc, index: number) => {
                       return (
                         <div className="flex gap-6">
                           <div className="form-group form-group-lg w-1/3">
@@ -571,17 +676,15 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                               placeholder="Módulo"
                               value={dtc.module}
                               onChange={(e) => {
-                                setAssistanceAttributeValue(
-                                  "occurrence",
-                                  {
-                                    ...props.assistance?.occurrence,
-                                    dtcs: props.assistance?.occurrence?.dtcs
-                                      .map((el, i) => {
-                                        if (i !== index) return el;
-                                        return { ...el, module: e.target.value }
-                                      })
-                                  }
-                                )
+                                setAssistanceAttributeValue("occurrence", {
+                                  ...props.assistance?.occurrence,
+                                  dtcs: props.assistance?.occurrence?.dtcs.map(
+                                    (el, i) => {
+                                      if (i !== index) return el;
+                                      return { ...el, module: e.target.value };
+                                    }
+                                  ),
+                                });
                               }}
                             />
                           </div>
@@ -596,17 +699,18 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                                 placeholder="DTC"
                                 value={dtc.dtcName}
                                 onChange={(e) => {
-                                  setAssistanceAttributeValue(
-                                    "occurrence",
-                                    {
-                                      ...props.assistance?.occurrence,
-                                      dtcs: props.assistance?.occurrence?.dtcs
-                                        .map((el, i) => {
-                                          if (i !== index) return el;
-                                          return { ...el, dtcName: e.target.value }
-                                        })
-                                    }
-                                  )
+                                  setAssistanceAttributeValue("occurrence", {
+                                    ...props.assistance?.occurrence,
+                                    dtcs: props.assistance?.occurrence?.dtcs.map(
+                                      (el, i) => {
+                                        if (i !== index) return el;
+                                        return {
+                                          ...el,
+                                          dtcName: e.target.value,
+                                        };
+                                      }
+                                    ),
+                                  });
                                 }}
                               />
                             </div>
@@ -622,34 +726,34 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                                 placeholder="FMI"
                                 value={dtc.fmi}
                                 onChange={(e) => {
-                                  setAssistanceAttributeValue(
-                                    "occurrence",
-                                    {
-                                      ...props.assistance?.occurrence,
-                                      dtcs: props.assistance?.occurrence?.dtcs
-                                        .map((el, i) => {
-                                          if (i !== index) return el;
-                                          return { ...el, fmi: e.target.value }
-                                        })
-                                    }
-                                  )
+                                  setAssistanceAttributeValue("occurrence", {
+                                    ...props.assistance?.occurrence,
+                                    dtcs: props.assistance?.occurrence?.dtcs.map(
+                                      (el, i) => {
+                                        if (i !== index) return el;
+                                        return { ...el, fmi: e.target.value };
+                                      }
+                                    ),
+                                  });
                                 }}
                               />
                             </div>
                           </div>
-                        </div>);
-                    })}
-
+                        </div>
+                      );
+                    }
+                  )}
 
                   <div
                     className="padding-top-10 flex items-center gap-2 cursor-pointer py-6 ml-2"
                     onClick={() => {
-                      setAssistanceAttributeValue(
-                        "occurrence",
-                        {
-                          ...props.assistance?.occurrence,
-                          dtcs: [...(props.assistance?.occurrence?.dtcs ?? []), { module: '', dtcName: '', fmi: '' }]
-                        })
+                      setAssistanceAttributeValue("occurrence", {
+                        ...props.assistance?.occurrence,
+                        dtcs: [
+                          ...(props.assistance?.occurrence?.dtcs ?? []),
+                          { module: "", dtcName: "", fmi: "" },
+                        ],
+                      });
                     }}
                   >
                     <span className="rioglyph rioglyph-plus text-color-primary border rounded-circle border-width-2 border-color-primary mr-2"></span>
@@ -669,7 +773,12 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                       placeholder="Reparo/solução dada"
                       style={{ height: "100px" }}
                       value={props.assistance?.occurrence?.givenSolution}
-                      onChange={(e) => setAssistanceAttributeValue("occurrence", { ...props.assistance?.occurrence, givenSolution: e.target.value })}
+                      onChange={(e) =>
+                        setAssistanceAttributeValue("occurrence", {
+                          ...props.assistance?.occurrence,
+                          givenSolution: e.target.value,
+                        })
+                      }
                     ></textarea>
                   </div>
                 </div>{" "}
@@ -685,7 +794,12 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                       type="text"
                       placeholder="Carga"
                       value={props.assistance?.occurrence?.load}
-                      onChange={(e) => setAssistanceAttributeValue("occurrence", { ...props.assistance?.occurrence, load: e.target.value })}
+                      onChange={(e) =>
+                        setAssistanceAttributeValue("occurrence", {
+                          ...props.assistance?.occurrence,
+                          load: e.target.value,
+                        })
+                      }
                     />
                   </div>
                 </div>
@@ -699,7 +813,12 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                       type="text"
                       placeholder="Peso da carga"
                       value={props.assistance?.occurrence?.loadWeight}
-                      onChange={(e) => setAssistanceAttributeValue("occurrence", { ...props.assistance?.occurrence, loadWeight: Number(e.target.value) })}
+                      onChange={(e) =>
+                        setAssistanceAttributeValue("occurrence", {
+                          ...props.assistance?.occurrence,
+                          loadWeight: Number(e.target.value),
+                        })
+                      }
                     />
                   </div>
                 </div>
@@ -712,8 +831,17 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                       { id: "yes", label: "Sim", value: true },
                       { id: "no", label: "Não", value: false },
                     ]}
-                    value={props.assistance?.occurrence?.criticalLoad ? ["yes"] : ["no"]}
-                    onChange={(e) => setAssistanceAttributeValue("occurrence", { ...props.assistance?.occurrence, criticalLoad: e?.value })}
+                    value={
+                      props.assistance?.occurrence?.criticalLoad
+                        ? ["yes"]
+                        : ["no"]
+                    }
+                    onChange={(e) =>
+                      setAssistanceAttributeValue("occurrence", {
+                        ...props.assistance?.occurrence,
+                        criticalLoad: e?.value,
+                      })
+                    }
                   />
                 </div>
               </div>
@@ -731,17 +859,25 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
         <div className="border rounded padding-15 margin-top-20 assistance-page__fieldset">
           {props.assistance && props.assistance.activation ? (
             <div className="cursor-pointer" onClick={() => props.setStep(2)}>
-              <AssistanceActivationCard assistance={props.assistance} hasMenu={false} />
+              <AssistanceActivationCard
+                assistance={props.assistance}
+                hasMenu={false}
+              />
             </div>
           ) : (
             <button
               className="px-4 py-2 btn btn-default"
               disabled={!isValidForm()}
               onClick={async () => {
-                const vehicleLocation = await getAddressByGeoLocation(props.assistance?.asset?.geoLocation?.lat, props.assistance?.asset?.geoLocation?.lng);
+                const vehicleLocation = await getAddressByGeoLocation(
+                  props.assistance?.asset?.geoLocation?.lat,
+                  props.assistance?.asset?.geoLocation?.lng
+                );
                 setAssistanceAttributeValue("activation", {
                   expectedStartDate: new Date(),
-                  expectedEndDate: new Date(new Date().getTime() + 4 * 60 * 60 * 1000),
+                  expectedEndDate: new Date(
+                    new Date().getTime() + 4 * 60 * 60 * 1000
+                  ),
                   dealership: {
                     id: "",
                     name: "",
@@ -760,13 +896,23 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                   steps: [],
                 });
 
-                props.setStep(2)
+                props.setStep(2);
               }}
             >
               Atribuir novo acionamento
             </button>
           )}
         </div>
+
+        <section className="refund">
+          <div className="text-size-h3 text-color-black font-semibold pt-20">
+            Reembolso
+          </div>
+          <p className="text-color-status-resting text-size-16">
+            Listagem de reembolsos atribuídos
+          </p>
+          <RefundTable viewType={"TABLE"} />
+        </section>
       </div>
 
       <div className="flex justify-between navigation-buttons step-1 border-t border-gray-300 shadow-md pt-10">
@@ -785,8 +931,9 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
             try {
               await openMechanicalAssistance(props.assistance!);
               setSaveLoading(false);
-              navigate('/control-tower/requests/mechanical-assistance/assistance');
-
+              navigate(
+                "/control-tower/requests/mechanical-assistance/assistance"
+              );
             } catch (error: any) {
               setSaveLoading(false);
               setErrorDialog({
@@ -796,7 +943,9 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
               });
             }
           }}
-          className={`px-4 py-2 btn btn-primary ${saveLoading ? "btn-loading disabled" : ""}`}
+          className={`px-4 py-2 btn btn-primary ${
+            saveLoading ? "btn-loading disabled" : ""
+          }`}
         >
           Salvar
         </button>
