@@ -563,7 +563,7 @@ const AssetsAndDriversForm = ({
           </div>
 
           {
-            form?.asset && 
+            form?.asset?.chassis !== '-' && 
             form?.schedulingTypes?.length && 
             (form?.schedulingTypes?.includes('preventive') || form?.schedulingTypes?.includes('workshopActions'))
             ? (

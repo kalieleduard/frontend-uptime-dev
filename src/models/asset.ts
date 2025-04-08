@@ -78,3 +78,11 @@ export interface AssetPlanList {
   assetId: string;
   plan: AssetPlan[];
 }
+
+export interface AssetMetrics {
+  assetId: string;
+  odometer?: number;
+  lastOdometerUpdate?: Date;
+  hourmeter?: number;
+  lastHourmeterUpdate?: Date;
+}

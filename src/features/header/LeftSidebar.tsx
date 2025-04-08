@@ -23,13 +23,10 @@ const LeftSidebar = (props: SidebarDemosProps) => {
   const [selectAssetIds, setSelectAssetIds] = useState<string[]>([]);
   const [selectGroupIds, setSelectGroupIds] = useState<string[]>([]);
 
-  const hideAssetTreeFromRoutes = [
-    '/fleet-manager/maintenance-monitoring',
-    '/fleet-manager/appointments',
-  ];
+  const showAssetTreeFromRoutes = [ '/fleet-manager/preventive-maintenance'];
   const location = useLocation();
   const currentRoute = location.pathname;
-  const hideAssetTree = hideAssetTreeFromRoutes.some(route => currentRoute.includes(route));
+  const showAssetTree = showAssetTreeFromRoutes.some(route => currentRoute.includes(route));
 
   const handleCalendar = () => {
     setShowCalendar(!showCalendar);
@@ -52,7 +49,7 @@ const LeftSidebar = (props: SidebarDemosProps) => {
     <ApplicationLayout.Sidebar>
       <div className="icons-col">
         {
-          !hideAssetTree ?
+          showAssetTree ?
           <span
             className="rioglyph rioglyph-truck"
             onClick={toggleSidebarLeft}
@@ -67,7 +64,7 @@ const LeftSidebar = (props: SidebarDemosProps) => {
             className="rioglyph rioglyph-calendar"
           ></span>
           {
-            !hideAssetTree &&
+            showAssetTree &&
             <span
               className={
                 showSidebarLeft
@@ -97,12 +94,12 @@ const LeftSidebar = (props: SidebarDemosProps) => {
         onBackdropClick={toggleSidebarLeft}
       >
         <div className="w-full">
-          <AssetTreeSidebar
+          {showAssetTree && <AssetTreeSidebar
             assetIds={props.assetIds}
             setAssetIds={(e: string[]) => props.assetIds.length ? setSelectAssetIds(e) : props.setAssetIds(e)}
             groupIds={props.groupIds}
             setGroupIds={(e: string[]) =>  props.assetIds.length ? setSelectGroupIds(e) : props.setGroupIds(e)}
-          />
+          />}
         </div>
       </Sidebar>
     </ApplicationLayout.Sidebar>

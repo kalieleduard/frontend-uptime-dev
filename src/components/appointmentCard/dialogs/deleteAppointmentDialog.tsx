@@ -9,7 +9,6 @@ interface IDeleteAppointmentDialogProps {
     showDialog: boolean;
     handleClose: () => void;
     userType: userType;
-    deleteAppointment: (scheduleId: string) => void
 }
 
 type DialogContent = "confirm" | "success";
@@ -111,8 +110,8 @@ const DeleteAppointmentDialog = (props: IDeleteAppointmentDialogProps) => {
                     <Dialog.Footer>
                         <p
                             onClick={() => {
-                                props.deleteAppointment(props.scheduleId!);
-                                setDialogContent("confirm");
+                                props.handleClose();
+                                window.location.reload();
                             }}
                             className="text-bold text-size-16 cursor-pointer text-color-primary"
                         >

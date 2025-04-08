@@ -1,4 +1,4 @@
-const AppointmentCardSkeleton = ({id}: {id: string}) => {
+const MechanicalAssistanceCardSkeleton = ({id}: {id: string}) => {
     return (
         <>
             <div
@@ -8,7 +8,7 @@ const AppointmentCardSkeleton = ({id}: {id: string}) => {
                 <div className="flex padding-top-10 justify-between items-center mb-4">
                     <div className="flex items-center space-x-2 w-9/12">
                         <span className="text-size-18 font-semibold text-color-map-marker-asset flex items-center w-3/12 truncate">
-                            <div className="w-3/4 h-8 bg-gray-300 rounded" />
+                            <div className="w-3/4 h-16 bg-gray-300 rounded" />
                         </span>
                         <div className="flex gap-6 schedule-tags w-9/12 media_leftRow">
                             <div className="w-1/6 h-16 bg-gray-300 rounded" />
@@ -24,26 +24,30 @@ const AppointmentCardSkeleton = ({id}: {id: string}) => {
                 <hr className="border-gray-200 my-2" />
 
                 <div className="flex items-start justify-between mb-4 padding-top-25">
-                    <div className="flex space-x-2 w-9/12">
-                        <div className="w-1/4 h-16 bg-gray-300 rounded margin-right-10" />
-                        <div className="w-1/6 h-16 bg-gray-300 rounded" />
-                    </div>
-                    <div className="w-3/12 flex items-center justify-end">
+                    <div className="w-3/12 flex items-center">
                         <div className="flex gap-6 items-center">
                             <div className="w-16 h-16 rounded-full bg-gray-300" />
                             <div className="flex flex-col">
-                                <div className="width-100 h-8 bg-gray-300 rounded margin-bottom-10" />
-                                <div className="width-200 h-8 bg-gray-300 rounded" />
+                                <div className="width-150 h-8 bg-gray-300 rounded margin-bottom-10" />
+                                <div className="width-250 h-8 bg-gray-300 rounded" />
                             </div>
                         </div>
                     </div>
-                </div>
-                <div className="display-flex gap-20 margin-top-25 margin-bottom-15">
-                    <div className="w-1/6 h-16 bg-gray-300 rounded" />
+                    <div className="flex space-x-2 w-9/12">
+                        <div className="flex flex-col">
+                            <div className="width-150 h-8 bg-gray-300 rounded margin-bottom-10" />
+                            <div className="width-250 h-8 bg-gray-300 rounded" />
+                        </div>
+                        <div className="w-1/4 margin-right-10" />
+                        <div className="flex flex-col">
+                            <div className="width-150 h-8 bg-gray-300 rounded margin-bottom-10" />
+                            <div className="width-250 h-8 bg-gray-300 rounded" />
+                        </div>
+                    </div>
                 </div>
             </div>
         </>
     );
 }
 
-export default AppointmentCardSkeleton;
+export default MechanicalAssistanceCardSkeleton;

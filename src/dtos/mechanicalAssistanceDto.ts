@@ -3,17 +3,18 @@ import { ActivationHistoricLog, ActivationStep, MechanicalAssistance } from "../
 export const MechanicalAssistanceDto = (data: any): MechanicalAssistance => {
   return {
     id: data.id,
+    createdAt: data.createAt ? new Date(data.createAt) : undefined,
     asset: {
-      id: data.assetId,
+      id: data.assetId ?? '',
       name: '',
       chassis: data.chassis,
       type: data.vehicle?.vehicleType,
-      licensePlate: data.vehicle?.vehiclePlate,
-      model: data.vehicle?.vehicleModel,
+      licensePlate: data.vehicle?.vehiclePlate ?? data.vehicle?.plate,
+      model: data.vehicle?.vehicleModel ?? data.vehicle?.model,
       group: data.vehicle?.group,
-      year: data.vehicle?.vehicleYear,
-      odometer: data.vehicle?.odometer,
-      hourmeter: data.vehicle?.hourMeter,
+      year: data.vehicle?.vehicleYear ?? 0,
+      odometer: data.vehicle?.odometer ?? 0,
+      hourmeter: data.vehicle?.hourMeter ?? 0,
       geoLocation: {
         lat: data.vehicle?.lat,
         lng: data.vehicle?.lng,
@@ -48,8 +49,8 @@ export const MechanicalAssistanceDto = (data: any): MechanicalAssistance => {
     },
     priority: data.priority ?? 0,
     activation: {
-      expectedStartDate: new Date(data.dispatch?.expectedStartDate),
-      expectedEndDate: new Date(data.dispatch?.expectedEndDate),
+      expectedStartDate: data.dispatch?.expectedStartDate ? new Date(data.dispatch?.expectedStartDate) : undefined,
+      expectedEndDate: data.dispatch?.expectedEndDate ? new Date(data.dispatch?.expectedEndDate) : undefined,
       dealership: { 
         id: data.dispatch?.dealership?.dealershipId, 
         name: data.dispatch?.dealership?.fantasyName, 

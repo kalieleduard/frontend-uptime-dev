@@ -1,14 +1,19 @@
-import { useState } from "react";
-import { OverlayTrigger, Popover } from "@rio-cloud/rio-uikit";
-import { Scheduling } from "../../../../../../../models/schedule";
+import { Dialog, OverlayTrigger, Popover } from "@rio-cloud/rio-uikit";
 import { useNavigate } from "react-router-dom";
-import DeleteAppointmentDialog from "./dialogs/deleteAppointmentDialog";
+import { MechanicalAssistance } from "../../../../../../models/mechanicalAssistance";
+import { useState } from "react";
+import ViewAssistanceLogs from "../dialogs/viewAssistanceLogs";
+import { set } from "lodash";
 
-const OccurrenceCard = () => {
-  const placements = ["left"] as const;
+const MechanicalAssistanceCard = ({
+  mechanicalAssistance,
+}: {
+  mechanicalAssistance: MechanicalAssistance;
+}) => {
   const navigate = useNavigate();
-  const [deleteAppointmentDialog, setDeleteAppointmentDialog] =
-    useState<boolean>(false);
+  const [showDialog, setShowDialog] = useState(false);
+  const onClose = () => setShowDialog(false);
+
   return (
     <>
       <div className="bg-white p-6 w-full margin-top-25 full-schedule">
@@ -22,26 +27,68 @@ const OccurrenceCard = () => {
               </span>
               <div className="flex flex-column padding-left-10">
                 <span>Guincho</span>
-                <span>10 de Outubro de 2024</span>
+                <span>
+                  {mechanicalAssistance.createdAt?.toLocaleDateString("pt-Br", {
+                    day: "2-digit",
+                    month: "long",
+                    year: "numeric",
+                  })}
+                </span>
               </div>
             </div>
             <div className="flex gap-6">
               <div className="flex items-center justify-center gap-5 schedule-tags__card truncate">
                 <span className="rioglyph rioglyph-time-alt padding-x-15 margin-right-5"></span>
-                <span className="truncate margin-right-10">08:00 - 12:00</span>
+                <span className="truncate margin-right-10">
+                  <span className="text-text-color-darker">
+                    {mechanicalAssistance.activation?.expectedStartDate
+                      ? `${mechanicalAssistance.activation?.expectedStartDate?.toLocaleTimeString(
+                          "pt-BR",
+                          { hour: "2-digit", minute: "2-digit" }
+                        )} - ${mechanicalAssistance.activation?.expectedEndDate?.toLocaleTimeString(
+                          "pt-BR",
+                          { hour: "2-digit", minute: "2-digit" }
+                        )}`
+                      : `${mechanicalAssistance.createdAt?.toLocaleTimeString(
+                          "pt-BR",
+                          { hour: "2-digit", minute: "2-digit" }
+                        )} - ${new Date(
+                          (mechanicalAssistance.createdAt?.getTime() ?? 0) +
+                            4 * 60 * 60 * 1000
+                        )?.toLocaleTimeString("pt-BR", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}`}
+                  </span>
+                </span>
               </div>
 
-              <div className="flex items-center justify-center gap-5 schedule-tags__card truncate">
-                <span className="rioglyph rioglyph-workshop padding-x-15 margin-right-5"></span>
-                <span className="truncate margin-right-10">Dibracam</span>
-              </div>
+              {mechanicalAssistance.activation?.dealership?.name && (
+                <div className="flex items-center justify-center gap-5 schedule-tags__card truncate">
+                  <span className="rioglyph rioglyph-workshop padding-x-15 margin-right-5"></span>
+                  <span className="truncate margin-right-10">
+                    {mechanicalAssistance.activation?.dealership?.name}
+                  </span>
+                </div>
+              )}
 
-              <div className="flex items-center justify-center gap-5 schedule-tags__card truncate">
-                <span className="rioglyph rioglyph-pin padding-x-15 margin-right-5"></span>
-                <span className="truncate margin-right-10">São Paulo, SP</span>
-              </div>
+              {mechanicalAssistance.activation?.dealership?.city && (
+                <div className="flex items-center justify-center gap-5 schedule-tags__card truncate">
+                  <span className="rioglyph rioglyph-pin padding-x-15 margin-right-5"></span>
+                  <span className="truncate margin-right-10">
+                    {mechanicalAssistance.activation?.dealership?.city},{" "}
+                    {mechanicalAssistance.activation?.dealership?.state}
+                  </span>
+                </div>
+              )}
 
-              <div className="flex items-center justify-center gap-5 schedule-tags__card truncate">
+              <div
+                className="flex items-center justify-center gap-5 schedule-tags__card truncate"
+                onClick={() => {
+                  setShowDialog(true);
+                }}
+                style={{ cursor: "pointer" }}
+              >
                 <span className="rioglyph rioglyph-time-alt padding-x-15 margin-right-5"></span>
                 <span className="truncate margin-right-10">Ver log</span>
               </div>
@@ -51,44 +98,50 @@ const OccurrenceCard = () => {
             <span className="flex items-center justify-center rounded-full waiting-winch text-center">
               Aguardando confirmação de guincho
             </span>
-            {placements.map((placement) => (
-              <OverlayTrigger
-                trigger="click"
-                key={placement}
-                placement={placement}
-                overlay={
-                  <Popover id={`popover-positioned-${placement}`}>
-                    <div className="popover-item flex items-center cursor-pointer">
-                      <span className="flex items-center justify-center text-color-darkest text-size-h4 rioglyph rioglyph-eye-option"></span>
-                      <span className="text-color-darkest text-size-14 font-semibold">
-                        Ver detalhes
-                      </span>
-                    </div>
+            <OverlayTrigger
+              trigger="click"
+              key="left"
+              placement="left"
+              overlay={
+                <Popover id={`popover-positioned-left`}>
+                  <div
+                    className="popover-item flex items-center cursor-pointer"
+                    onClick={() =>
+                      navigate(
+                        `/control-tower/requests/mechanical-assistance/assistance/${mechanicalAssistance.id}`
+                      )
+                    }
+                  >
+                    <span className="flex items-center justify-center text-color-darkest text-size-h4 rioglyph rioglyph-eye-option"></span>
+                    <span className="text-color-darkest text-size-14 font-semibold">
+                      Ver detalhes
+                    </span>
+                  </div>
 
-                    <div className="popover-item flex items-center cursor-pointer">
-                      <span className="flex items-center justify-center text-color-darkest rioglyph rioglyph-pencil-square"></span>
-                      <span className="text-color-darkest text-size-14 font-semibold">
-                        Editar informações
-                      </span>
-                    </div>
+                  <div className="popover-item flex items-center cursor-pointer">
+                    <span className="flex items-center justify-center text-color-darkest rioglyph rioglyph-pencil-square"></span>
+                    <span className="text-color-darkest text-size-14 font-semibold">
+                      Editar informações
+                    </span>
+                  </div>
 
-                    <div
-                      className="popover-item flex items-center cursor-pointer"
-                      onClick={() => setDeleteAppointmentDialog(true)}
-                    >
-                      <span className="flex items-center justify-center text-color-darkest text-size-12 height-20 border border-width-2 border-color-darkest rounded-circle rioglyph rioglyph-arrow-up"></span>
-                      <span className="text-color-darkest text-size-14 font-semibold">
-                        Editar etapas
-                      </span>
-                    </div>
-                  </Popover>
-                }
-              >
-                <div>
-                  <span className="rioglyph rioglyph-option-vertical cursor-pointer"></span>
-                </div>
-              </OverlayTrigger>
-            ))}{" "}
+                  <div
+                    className="popover-item flex items-center cursor-pointer"
+                    // onClick={() => setDeleteAppointmentDialog(true)}
+                    onClick={() => {}}
+                  >
+                    <span className="flex items-center justify-center text-color-darkest text-size-12 height-20 border border-width-2 border-color-darkest rounded-circle rioglyph rioglyph-arrow-up"></span>
+                    <span className="text-color-darkest text-size-14 font-semibold">
+                      Editar etapas
+                    </span>
+                  </div>
+                </Popover>
+              }
+            >
+              <div>
+                <span className="rioglyph rioglyph-option-vertical cursor-pointer"></span>
+              </div>
+            </OverlayTrigger>
           </div>
         </div>
 
@@ -105,27 +158,35 @@ const OccurrenceCard = () => {
                 />
                 <div className="flex flex-col">
                   <span className="text-size-14 font-semibold text-color-highlight-darkest">
-                    Meteor VW29.530 2024 | Placa: LSN4I49
+                    {mechanicalAssistance.asset?.model} | Placa:{" "}
+                    {mechanicalAssistance.asset?.licensePlate}
                   </span>
                   <span className="text-size-14 font-normal text-text-color-darker">
-                    Chassi - 9536G8241LR021010
+                    Chassi - {mechanicalAssistance.asset?.chassis}
                   </span>
                 </div>
               </div>
             </div>
-            <div className="flex flex-col w-6/12">
-              <div className="flex gap-6 items-center">
-                <div className="flex flex-col">
-                  <span className="text-size-14 font-semibold text-color-highlight-darkest">
-                    Localização do veículo
-                  </span>
-                  <span className="text-size-14 font-normal text-text-color-darker">
-                    SP 176, KM 23 - Sentido Sul | Baeta Neves, São Bernardo do
-                    Campo - São Paulo, SP
-                  </span>
+
+            {mechanicalAssistance.activation?.vehicleLocation?.street && (
+              <div className="flex flex-col w-6/12">
+                <div className="flex gap-6 items-center">
+                  <div className="flex flex-col">
+                    <span className="text-size-14 font-semibold text-color-highlight-darkest">
+                      Localização do veículo
+                    </span>
+                    <span className="text-size-14 font-normal text-text-color-darker">
+                      {mechanicalAssistance.activation?.vehicleLocation?.street}
+                      {
+                        mechanicalAssistance.activation?.vehicleLocation?.city
+                      },{" "}
+                      {mechanicalAssistance.activation?.vehicleLocation?.state}
+                    </span>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
+
             <div className="flex flex-col w-4/12">
               <div className="flex gap-6 items-center">
                 <div className="flex flex-col">
@@ -133,7 +194,7 @@ const OccurrenceCard = () => {
                     Motorista
                   </span>
                   <span className="text-size-14 font-normal text-text-color-darker">
-                    Henrique de Sá
+                    {mechanicalAssistance.driver?.name}
                   </span>
                 </div>
               </div>
@@ -142,7 +203,16 @@ const OccurrenceCard = () => {
         </div>
       </div>
 
-      <div className="bg-white p-6 w-full margin-top-25 full-schedule">
+      {showDialog && (
+        <ViewAssistanceLogs
+          showDialog={true}
+          handleClose={() => {
+            setShowDialog(false);
+          }}
+        />
+      )}
+
+      {/*<div className="bg-white p-6 w-full margin-top-25 full-schedule">
         <div className="flex padding-top-10 justify-between items-center mb-4">
           <div className="flex items-center space-x-2 w-9/12">
             <div className="flex gap-4 w-3/12">
@@ -182,44 +252,43 @@ const OccurrenceCard = () => {
             <span className="flex items-center justify-center rounded-full payment-info text-center">
               Atribuir nova concessionária
             </span>
-            {placements.map((placement) => (
-              <OverlayTrigger
-                trigger="click"
-                key={placement}
-                placement={placement}
-                overlay={
-                  <Popover id={`popover-positioned-${placement}`}>
-                    <div className="popover-item flex items-center cursor-pointer">
-                      <span className="flex items-center justify-center text-color-darkest text-size-h4 rioglyph rioglyph-eye-option"></span>
-                      <span className="text-color-darkest text-size-14 font-semibold">
-                        Ver detalhes
-                      </span>
-                    </div>
+            <OverlayTrigger
+              trigger="click"
+              key="left"
+              placement="left"
+              overlay={
+                <Popover id={`popover-positioned-left`}>
+                  <div className="popover-item flex items-center cursor-pointer">
+                    <span className="flex items-center justify-center text-color-darkest text-size-h4 rioglyph rioglyph-eye-option"></span>
+                    <span className="text-color-darkest text-size-14 font-semibold">
+                      Ver detalhes
+                    </span>
+                  </div>
 
-                    <div className="popover-item flex items-center cursor-pointer">
-                      <span className="flex items-center justify-center text-color-darkest rioglyph rioglyph-pencil-square"></span>
-                      <span className="text-color-darkest text-size-14 font-semibold">
-                        Editar informações
-                      </span>
-                    </div>
+                  <div className="popover-item flex items-center cursor-pointer">
+                    <span className="flex items-center justify-center text-color-darkest rioglyph rioglyph-pencil-square"></span>
+                    <span className="text-color-darkest text-size-14 font-semibold">
+                      Editar informações
+                    </span>
+                  </div>
 
-                    <div
-                      className="popover-item flex items-center cursor-pointer"
-                      onClick={() => setDeleteAppointmentDialog(true)}
-                    >
-                      <span className="flex items-center justify-center text-color-darkest text-size-12 height-20 border border-width-2 border-color-darkest rounded-circle rioglyph rioglyph-arrow-up"></span>
-                      <span className="text-color-darkest text-size-14 font-semibold">
-                        Editar etapas
-                      </span>
-                    </div>
-                  </Popover>
-                }
-              >
-                <div>
-                  <span className="rioglyph rioglyph-option-vertical cursor-pointer"></span>
-                </div>
-              </OverlayTrigger>
-            ))}{" "}
+                  <div
+                    className="popover-item flex items-center cursor-pointer"
+                    // onClick={() => setDeleteAppointmentDialog(true)}
+                    onClick={() => { }}
+                  >
+                    <span className="flex items-center justify-center text-color-darkest text-size-12 height-20 border border-width-2 border-color-darkest rounded-circle rioglyph rioglyph-arrow-up"></span>
+                    <span className="text-color-darkest text-size-14 font-semibold">
+                      Editar etapas
+                    </span>
+                  </div>
+                </Popover>
+              }
+            >
+              <div>
+                <span className="rioglyph rioglyph-option-vertical cursor-pointer"></span>
+              </div>
+            </OverlayTrigger>
           </div>
         </div>
 
@@ -330,44 +399,43 @@ const OccurrenceCard = () => {
             <span className="flex items-center justify-center rounded-full payment-info text-center">
               Novo Horário proposto
             </span>
-            {placements.map((placement) => (
-              <OverlayTrigger
-                trigger="click"
-                key={placement}
-                placement={placement}
-                overlay={
-                  <Popover id={`popover-positioned-${placement}`}>
-                    <div className="popover-item flex items-center cursor-pointer">
-                      <span className="flex items-center justify-center text-color-darkest text-size-h4 rioglyph rioglyph-eye-option"></span>
-                      <span className="text-color-darkest text-size-14 font-semibold">
-                        Ver detalhes
-                      </span>
-                    </div>
+            <OverlayTrigger
+              trigger="click"
+              key="left"
+              placement="left"
+              overlay={
+                <Popover id={`popover-positioned-left`}>
+                  <div className="popover-item flex items-center cursor-pointer">
+                    <span className="flex items-center justify-center text-color-darkest text-size-h4 rioglyph rioglyph-eye-option"></span>
+                    <span className="text-color-darkest text-size-14 font-semibold">
+                      Ver detalhes
+                    </span>
+                  </div>
 
-                    <div className="popover-item flex items-center cursor-pointer">
-                      <span className="flex items-center justify-center text-color-darkest rioglyph rioglyph-pencil-square"></span>
-                      <span className="text-color-darkest text-size-14 font-semibold">
-                        Editar informações
-                      </span>
-                    </div>
+                  <div className="popover-item flex items-center cursor-pointer">
+                    <span className="flex items-center justify-center text-color-darkest rioglyph rioglyph-pencil-square"></span>
+                    <span className="text-color-darkest text-size-14 font-semibold">
+                      Editar informações
+                    </span>
+                  </div>
 
-                    <div
-                      className="popover-item flex items-center cursor-pointer"
-                      onClick={() => setDeleteAppointmentDialog(true)}
-                    >
-                      <span className="flex items-center justify-center text-color-darkest text-size-12 height-20 border border-width-2 border-color-darkest rounded-circle rioglyph rioglyph-arrow-up"></span>
-                      <span className="text-color-darkest text-size-14 font-semibold">
-                        Editar etapas
-                      </span>
-                    </div>
-                  </Popover>
-                }
-              >
-                <div>
-                  <span className="rioglyph rioglyph-option-vertical cursor-pointer"></span>
-                </div>
-              </OverlayTrigger>
-            ))}{" "}
+                  <div
+                    className="popover-item flex items-center cursor-pointer"
+                    // onClick={() => setDeleteAppointmentDialog(true)}
+                    onClick={() => { }}
+                  >
+                    <span className="flex items-center justify-center text-color-darkest text-size-12 height-20 border border-width-2 border-color-darkest rounded-circle rioglyph rioglyph-arrow-up"></span>
+                    <span className="text-color-darkest text-size-14 font-semibold">
+                      Editar etapas
+                    </span>
+                  </div>
+                </Popover>
+              }
+            >
+              <div>
+                <span className="rioglyph rioglyph-option-vertical cursor-pointer"></span>
+              </div>
+            </OverlayTrigger>
           </div>
         </div>
 
@@ -439,7 +507,7 @@ const OccurrenceCard = () => {
             </div>
           </div>
         </div>
-      </div>
+      </div>*/}
 
       {/* <DeleteAppointmentDialog
         scheduleId={props.schedule?.id}
@@ -455,4 +523,4 @@ const OccurrenceCard = () => {
   );
 };
 
-export default OccurrenceCard;
+export default MechanicalAssistanceCard;

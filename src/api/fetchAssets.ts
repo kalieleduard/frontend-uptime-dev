@@ -1,5 +1,5 @@
 import { AssetSummaryDto, UptimeAssetDto } from "../dtos/assetDto";
-import { Asset, AssetConnectStatus, AssetGeoLocation, AssetPlan, AssetPlanList } from "../models/asset";
+import { Asset, AssetConnectStatus, AssetGeoLocation, AssetMetrics, AssetPlanList } from "../models/asset";
 import ApiService from "../services/api";
 
 export const fetchAssets = async (): Promise<Asset[]> => {
@@ -65,10 +65,6 @@ export const fetchAssetsPlans = async (assetIds: string[]): Promise<AssetPlanLis
     try {
         const response = await apiService.post<any[]>(`/assets/plans`, { assetIds });
         if (response.status === 200) {
-            console.log(response.data.map(assetPlan => ({
-                assetId: assetPlan.assetId,
-                plan: (assetPlan.plan ?? []).map((plan: any) => ({ id: plan.productId, name: plan.productName }))
-            })));
             return response.data.map(assetPlan => ({
                 assetId: assetPlan.assetId,
                 plan: (assetPlan.plan ?? []).map((plan: any) => ({ id: plan.productId, name: plan.productName }))
@@ -91,5 +87,25 @@ export const fetchAssetGeoLocation = async (assetId: string): Promise<AssetGeoLo
     } catch (error) {
         console.error(error);
         return null;
+    }
+}
+
+export const fetchAssetMetrics = async (assetIds: string[]): Promise<AssetMetrics[]> => {
+    const apiService = new ApiService();
+
+    try {
+        const response = await apiService.post<any[]>(`/assets/metrics`, { assetIds });
+        if (response.status === 200) {
+            return response.data.map((metric: any) => ({
+                assetId: metric.assetId,
+                odometer: metric.vehicleMetrics?.odometer,
+                lastOdometerUpdate: metric.vehicleMetrics?.dates?.odometer ? new Date(metric.vehicleMetrics?.metricDates?.odometer) : undefined,
+                hourmeter: metric.vehicleMetrics?.hourMeter,
+                lastHourmeterUpdate: metric.vehicleMetrics?.dates?.hourMeter ? new Date(metric.vehicleMetrics?.metricDates?.hourMeter) : undefined,
+            }));
+        } else return [];
+    } catch (error) {
+        console.error(error);
+        return [];
     }
 }

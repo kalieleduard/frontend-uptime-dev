@@ -18,6 +18,12 @@ export const fetchCheckup = async (checkupId: string): Promise<Checkup | undefin
 
 export const fetchCheckupByMetricAndModel = async (odometer: number, hourmeter: number, chassis: string, group: string): Promise<Checkup | undefined> => {
     const apiService = new ApiService();
+
+    // Mock chassis
+    if(chassis === '-') {
+        chassis = '1A2B3C4D5E6F7G8H9';
+        group = '4';
+    }
     
     try {
         const response = await apiService.get<any>(`/checkups/by-model-group?odometer=${odometer}&hourMeter=${hourmeter}&chassis=${chassis}&maintenanceGroup=${group}`);

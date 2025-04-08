@@ -9,6 +9,7 @@ export interface MechanicalAssistance {
   occurrence: MechanicalAssistanceOccurrence;
   priority: number;
   activation?: MechanicalAssistanceActivation;
+  createdAt?: Date;
 }
 
 interface MechanicalAssistanceOccurrence {
@@ -36,8 +37,8 @@ export interface MechanicalAssistanceDtc {
 }
 
 export interface MechanicalAssistanceActivation {
-  expectedStartDate: Date;
-  expectedEndDate: Date;
+  expectedStartDate?: Date;
+  expectedEndDate?: Date;
   dealership: Dealership;
   vehicleLocation: ActivationVehicleLocation;
   status?: string;
