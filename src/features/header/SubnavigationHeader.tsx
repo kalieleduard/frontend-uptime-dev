@@ -45,12 +45,9 @@ const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
               {
                 key: "Historico",
                 route: (
-                  <span
-                    style={{ pointerEvents: "none" }}
-                    className="text-color-gray"
-                  >
+                  <NavLink to="/fleet-manager/history">
                     Histórico
-                  </span>
+                  </NavLink>
                 ),
               },
             ]}

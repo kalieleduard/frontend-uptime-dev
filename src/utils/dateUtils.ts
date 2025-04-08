@@ -155,3 +155,16 @@ export const convertTimeToMinutes = (time: string): number => {
 	const [hours, minutes] = time.split(":").map(Number);
 	return hours * 60 + minutes;
 };
+
+/**
+ * Converts a time string in the format "HH:mm" to a Date object.
+ *
+ * @param time - The time string to convert.
+ * @returns {Date} The Date object representing the time.
+ */
+export const diffBetweenDates = (startDate: Date, endDate: Date): string => {
+	const diffMs = endDate.getTime() - startDate.getTime();
+	const hours = Math.floor(diffMs / (1000 * 60 * 60));
+	const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+	return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+}

@@ -3,6 +3,7 @@ import Monitoring from "./monitoring";
 import ControlTowerMaintenanceMonitoringRoutes from "./maintenanceMonitoring/routes";
 import ControlTowerAppointmentsRoutes from "./appointments/routes";
 import ControlTowerRequestsRoutes from "./requests/routes";
+import History from "./history";
 
 const ControlTowerRoutes = () => (
   <Routes>
@@ -11,6 +12,7 @@ const ControlTowerRoutes = () => (
     <Route path="/maintenance-monitoring/*" index element={<ControlTowerMaintenanceMonitoringRoutes />} />
     <Route path="/appointments/*" index element={<ControlTowerAppointmentsRoutes />} />
     <Route path="/requests/*" index element={<ControlTowerRequestsRoutes />} />
+    <Route path="/history" index element={<History />} />
   </Routes>
 );
 
