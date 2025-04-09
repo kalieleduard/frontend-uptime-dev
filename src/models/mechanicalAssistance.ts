@@ -47,6 +47,7 @@ export interface MechanicalAssistanceActivation {
 }
 
 export interface ActivationStep {
+  id?: string;
   step: string;
   date?: Date;
   responsible: string;

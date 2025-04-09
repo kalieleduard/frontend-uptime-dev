@@ -1,9 +1,9 @@
-import { Dialog, OverlayTrigger, Popover } from "@rio-cloud/rio-uikit";
+import { OverlayTrigger, Popover } from "@rio-cloud/rio-uikit";
 import { useNavigate } from "react-router-dom";
 import { MechanicalAssistance } from "../../../../../../models/mechanicalAssistance";
 import { useState } from "react";
-import ViewAssistanceLogs from "../dialogs/viewAssistanceLogs";
-import { set } from "lodash";
+import StepDialog from "../dialogs/stepDialog";
+import { LogsButton } from "./logsButton";
 
 const MechanicalAssistanceCard = ({
   mechanicalAssistance,
@@ -11,8 +11,8 @@ const MechanicalAssistanceCard = ({
   mechanicalAssistance: MechanicalAssistance;
 }) => {
   const navigate = useNavigate();
-  const [showDialog, setShowDialog] = useState(false);
-  const onClose = () => setShowDialog(false);
+  
+  const [stepDialog, setStepDialog] = useState(false);
 
   return (
     <>
@@ -20,13 +20,13 @@ const MechanicalAssistanceCard = ({
         <div className="flex padding-top-10 justify-between items-center mb-4">
           <div className="flex items-center space-x-2 w-9/12">
             <div className="flex gap-4 w-3/12">
-              <span className="text-size-18 font-semibold text-color-map-marker-asset flex items-center truncate">
+              {/* <span className="text-size-18 font-semibold text-color-map-marker-asset flex items-center truncate">
                 <span className="padding-10 border rounded">
                   <img src="/assets/images/clipboard.svg" alt="" />
                 </span>
-              </span>
+              </span> */}
               <div className="flex flex-column padding-left-10">
-                <span>Guincho</span>
+                <span>Socorro Mecânico</span>
                 <span>
                   {mechanicalAssistance.createdAt?.toLocaleDateString("pt-Br", {
                     day: "2-digit",
@@ -82,22 +82,13 @@ const MechanicalAssistanceCard = ({
                 </div>
               )}
 
-              <div
-                className="flex items-center justify-center gap-5 schedule-tags__card truncate"
-                onClick={() => {
-                  setShowDialog(true);
-                }}
-                style={{ cursor: "pointer" }}
-              >
-                <span className="rioglyph rioglyph-time-alt padding-x-15 margin-right-5"></span>
-                <span className="truncate margin-right-10">Ver log</span>
-              </div>
+              <LogsButton mechanicalAssistance={mechanicalAssistance} />
             </div>
           </div>
           <div className="w-3/12 flex items-center gap-6 justify-end">
-            <span className="flex items-center justify-center rounded-full waiting-winch text-center">
+            {/* <span className="flex items-center justify-center rounded-full waiting-winch text-center">
               Aguardando confirmação de guincho
-            </span>
+            </span> */}
             <OverlayTrigger
               trigger="click"
               key="left"
@@ -127,8 +118,7 @@ const MechanicalAssistanceCard = ({
 
                   <div
                     className="popover-item flex items-center cursor-pointer"
-                    // onClick={() => setDeleteAppointmentDialog(true)}
-                    onClick={() => {}}
+                    onClick={() => setStepDialog(true)}
                   >
                     <span className="flex items-center justify-center text-color-darkest text-size-12 height-20 border border-width-2 border-color-darkest rounded-circle rioglyph rioglyph-arrow-up"></span>
                     <span className="text-color-darkest text-size-14 font-semibold">
@@ -203,14 +193,11 @@ const MechanicalAssistanceCard = ({
         </div>
       </div>
 
-      {showDialog && (
-        <ViewAssistanceLogs
-          showDialog={true}
-          handleClose={() => {
-            setShowDialog(false);
-          }}
-        />
-      )}
+      <StepDialog
+        assistance={mechanicalAssistance}
+        open={stepDialog}
+        onClose={() => setStepDialog(false)}
+      />
 
       {/*<div className="bg-white p-6 w-full margin-top-25 full-schedule">
         <div className="flex padding-top-10 justify-between items-center mb-4">

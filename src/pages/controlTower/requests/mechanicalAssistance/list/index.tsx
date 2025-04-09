@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import moment from "moment";
 import { Button, ClearableInput, Select } from "@rio-cloud/rio-uikit";
 import DatePicker from "@rio-cloud/rio-uikit/DatePicker";
@@ -12,6 +13,9 @@ import useMechanicalAssistanceList from "../../../../../hooks/useMechanicalAssis
 import "./styles.scss";
 
 const MechanicalAssistanceList = () => {
+
+  const navigate = useNavigate();
+
   const {
     mechanicalAssistanceList, getMechanicalAssistanceList,
     sortDirection, setSortDirection,
@@ -83,6 +87,19 @@ const MechanicalAssistanceList = () => {
               </div>
             </div>
 
+            <div className="ml-auto">
+              <button
+                type="button"
+                className="btn bg-highlight-darker padding-7"
+                onClick={() => navigate(`/control-tower/requests/mechanical-assistance/assistance`)}
+              >
+                <span className="text-capitalize padding-right-5">
+                  Nova ocorrência
+                </span>
+                <span className="rioglyph rioglyph-plus-sign" aria-hidden="true" />
+              </button>
+            </div>
+
             {/* <MechanicalAssistanceCard />
 
             <div className="w-full margin-top-50 padding-top-30">
@@ -96,7 +113,7 @@ const MechanicalAssistanceList = () => {
                   Não existem socorro mecanico solicitado.
                 </span>
               </div> : null}
-            
+
             {mechanicalAssistanceList && mechanicalAssistanceList
               .map((mechanicalAssistance) => (
                 <MechanicalAssistanceCard mechanicalAssistance={mechanicalAssistance} />

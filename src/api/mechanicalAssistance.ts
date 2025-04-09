@@ -1,4 +1,4 @@
-import { MechanicalAssistance, MechanicalAssistanceActivation } from "../models/mechanicalAssistance";
+import { ActivationStep, MechanicalAssistance, MechanicalAssistanceActivation } from "../models/mechanicalAssistance";
 import ApiService from "../services/api";
 
 export const openMechanicalAssistance = async (mechanicalAssistance: MechanicalAssistance): Promise<void> => {
@@ -72,6 +72,44 @@ export const updateMechanicalAssistanceActivation = async (
 
     try {
         await apiService.put<any>(`/assistance/${mechanicalAssistanceId}/activation`, mechanicalAssistanceActivation);
+    } catch (error: any) {
+        throw new Error(error.response?.data?.message ?? 'Verifique os dados e tente novamente');
+    }
+}
+
+export const addMechanicalAssistanceActivationStep = async (mechanicalAssistanceId: string, step: ActivationStep, index: number) => {
+    const apiService = new ApiService();
+
+    try {
+        await apiService.post<any>(
+            `/assistance/${mechanicalAssistanceId}/dispatch/create-step`,
+            {
+                name: step.step,
+                updateAt: step.date?.toISOString().split("T")[0],
+                done: step.done,
+                assignedTo: step.responsible,
+                indexAt: index,
+            }
+        )
+    } catch (error: any) {
+        throw new Error(error.response?.data?.message ?? 'Verifique os dados e tente novamente');
+    }
+}
+
+export const updateMechanicalAssistanceActivationStep = async (mechanicalAssistanceId: string, step: ActivationStep, index: number) => {
+    const apiService = new ApiService();
+
+    try {
+        await apiService.put<any>(
+            `/assistance/${mechanicalAssistanceId}/dispatch/${step.id}`,
+            {
+                name: step.step,
+                updateAt: step.date?.toISOString().split("T")[0],
+                done: step.done,
+                assignedTo: step.responsible,
+                index
+            }
+        )
     } catch (error: any) {
         throw new Error(error.response?.data?.message ?? 'Verifique os dados e tente novamente');
     }

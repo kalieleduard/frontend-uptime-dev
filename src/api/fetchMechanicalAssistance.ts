@@ -1,5 +1,5 @@
 import { MechanicalAssistanceDto } from "../dtos/mechanicalAssistanceDto";
-import { MechanicalAssistance } from "../models/mechanicalAssistance";
+import { ActivationHistoricLog, MechanicalAssistance } from "../models/mechanicalAssistance";
 import ApiService from "../services/api";
 
 export const fetchMechanicalAssistanceList = async (page?: number, sortDirection?: string, queryChassis?: string, date?: string): Promise<MechanicalAssistance[]> => {
@@ -27,5 +27,27 @@ export const fetchMechanicalAssistance = async (mechanicalAssistanceId: string):
     } catch (error) {
         console.error(error);
         return undefined;
+    }
+}
+
+export const fetchMechanicalAssistanceHistory = async (mechanicalAssistanceId: string): Promise<ActivationHistoricLog[]> => {
+    const apiService = new ApiService();
+    
+    try {
+        const response = await apiService.get<any>(`/assistance/${mechanicalAssistanceId}/history`);
+        if (response.status === 200) {
+            return response.data.map((el: any) => ({
+                log: el.stateDescription,
+                expectedDate: new Date(el.date),
+                expectedStart: new Date(el.date),
+                expectedEnd: new Date(el.date),
+                date: new Date(el.date),
+                responsible: el.userHistory.isTower ? 'Torre de controle' : el.userHistory.dealershipName,
+                done: false
+            }));
+        } else return [];
+    } catch (error) {
+        console.error(error);
+        return [];
     }
 }
