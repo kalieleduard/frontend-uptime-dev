@@ -10,6 +10,7 @@ export interface MechanicalAssistance {
   priority: number;
   activation?: MechanicalAssistanceActivation;
   createdAt?: Date;
+  scheduledBy?: string;
 }
 
 interface MechanicalAssistanceOccurrence {

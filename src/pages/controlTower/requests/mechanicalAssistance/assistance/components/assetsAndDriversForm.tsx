@@ -1,6 +1,8 @@
+import { useSelector } from "react-redux";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Select, Spinner } from "@rio-cloud/rio-uikit";
+import { getUserProfile } from "../../../../../../configuration/login/loginSlice";
 
 import { Asset } from "../../../../../../models/asset";
 
@@ -27,6 +29,8 @@ interface IAssetsAndDriversProps {
 }
 
 const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
+  const userProfile = useSelector(getUserProfile);
+  
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(false);
@@ -929,7 +933,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
             setLoading(true);
 
             try {
-              await openMechanicalAssistance(props.assistance!);
+              await openMechanicalAssistance(props.assistance!, userProfile);
               setSaveLoading(false);
               navigate(
                 "/control-tower/requests/mechanical-assistance/assistance"

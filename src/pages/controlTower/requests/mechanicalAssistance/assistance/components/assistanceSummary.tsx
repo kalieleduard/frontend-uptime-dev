@@ -1,7 +1,12 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useSelector } from "react-redux";
+import { getUserProfile } from "../../../../../../configuration/login/loginSlice";
+
 import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
+
 import { MechanicalAssistance } from "../../../../../../models/mechanicalAssistance";
+
 import { openMechanicalAssistance } from "../../../../../../api/mechanicalAssistance";
 
 import '../styles.scss';
@@ -14,6 +19,8 @@ interface IAssistanceSummaryProps {
 
 const AssistanceSummary = (props: IAssistanceSummaryProps) => {
   const navigate = useNavigate();
+
+  const userProfile = useSelector(getUserProfile);
 
   const [loading, setLoading] = useState(false);
 
@@ -173,7 +180,7 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
               setLoading(true);
 
               try {
-                await openMechanicalAssistance(props.assistance!);
+                await openMechanicalAssistance(props.assistance!, userProfile);
                 setLoading(false);
                 navigate('/control-tower/requests/mechanical-assistance/assistance');
 

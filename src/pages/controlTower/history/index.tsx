@@ -89,7 +89,7 @@ const History = () => {
                 return (
                   <Fragment key={data.id}>
                     <tr className='compactRow h-24'>
-                      {data.type === 'TICKET' && renderTicketTableRow(data.data as Ticket)}
+                      {data.type === 'TICKET' && renderTicketTableRow(data.data as Ticket, data.scheduling)}
                       {data.type === 'ASSISTANCE' && renderAssistanceTableRow(data.data as MechanicalAssistance)}
                       <td className='table-action' onClick={() => handleToggleRow(data.id)}>
                         <span>

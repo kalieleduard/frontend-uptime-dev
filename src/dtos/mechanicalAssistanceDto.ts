@@ -4,6 +4,7 @@ export const MechanicalAssistanceDto = (data: any): MechanicalAssistance => {
   return {
     id: data.id,
     createdAt: data.createAt ? new Date(data.createAt) : undefined,
+    scheduledBy: data.scheduledBy,
     asset: {
       id: data.assetId ?? '',
       name: '',

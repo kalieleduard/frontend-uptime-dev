@@ -3,6 +3,7 @@ import ApiService from "../services/api";
 
 import { MechanicalAssistanceDto } from "../dtos/mechanicalAssistanceDto";
 import { ticketDto } from "../dtos/ticketDto";
+import { SchedulingDto } from "../dtos/schedulingDto";
 
 export const fetchHistory = async (page?: number, sortDirection?: string, queryChassis?: string, date?: string): Promise<IHistory[]> => {
     const apiService = new ApiService();
@@ -16,7 +17,9 @@ export const fetchHistory = async (page?: number, sortDirection?: string, queryC
                 if(history.type === "TICKET") data = ticketDto(history.ticket);
                 if(history.type === "ASSISTANCE") data = MechanicalAssistanceDto(history.assistance);
 
-                return { id: crypto.randomUUID(), type: history.type, date: new Date(history.date), data };
+                const scheduling = history?.scheduling ? SchedulingDto(history.scheduling) : undefined;
+
+                return { id: crypto.randomUUID(), type: history.type, date: new Date(history.date), data, scheduling };
             });
         } else {
             console.warn("Unexpected status code:", response.status);

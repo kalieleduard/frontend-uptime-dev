@@ -1,8 +1,13 @@
 import { ActivationStep, MechanicalAssistance, MechanicalAssistanceActivation } from "../models/mechanicalAssistance";
 import ApiService from "../services/api";
+import { fetchUser } from "./fetchUser";
 
-export const openMechanicalAssistance = async (mechanicalAssistance: MechanicalAssistance): Promise<void> => {
+export const openMechanicalAssistance = async (mechanicalAssistance: MechanicalAssistance, userProfile: any): Promise<void> => {
     const apiService = new ApiService();
+
+    let user;
+    const userId = userProfile?.sub?.split(":")[1];
+    if (userId) user = await fetchUser(userId);
 
     try {
         await apiService.post<any>(
@@ -10,6 +15,7 @@ export const openMechanicalAssistance = async (mechanicalAssistance: MechanicalA
             {
                 "assetId": mechanicalAssistance.asset?.id,
                 "chassis": mechanicalAssistance.asset?.chassis,
+                "scheduledBy": user?.name,
                 "vehicle": {
                     "customer": mechanicalAssistance.occurrence?.customer,
                     "vehicleType": mechanicalAssistance.asset?.type,

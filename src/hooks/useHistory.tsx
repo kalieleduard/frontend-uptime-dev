@@ -16,7 +16,8 @@ export interface IHistory {
     id: string;
     type: HistoryTypeEnum;
     date: Date;
-    data?: Scheduling | Ticket | MechanicalAssistance;
+    data?: Ticket | MechanicalAssistance;
+    scheduling?: Scheduling;
 }
 
 function useHistory(userType: userType) {
@@ -70,7 +71,7 @@ function useHistory(userType: userType) {
         }
     };
 
-    const renderTicketTableRow = (ticket: Ticket) => {
+    const renderTicketTableRow = (ticket: Ticket, scheduling?: Scheduling) => {
         return (
             <>
                 <td>
@@ -80,9 +81,14 @@ function useHistory(userType: userType) {
                 <td>{ticket.asset?.chassis}</td>
                 <td>OCOR02931</td>
                 <td>991112</td>
-                <td>-</td>
+                <td>{scheduling?.totalPrice ?? '-'}</td>
                 <td>{ticket.schedulingDate?.toLocaleDateString('pt-Br')}</td>
-                <td className="text-bold">-</td>
+                <td className="text-bold">
+                    <div className="flex">
+                        <span className="width-25 mr-6 aspect-ratio-1 bg-light display-flex rounded-circle" />
+                        <span>{scheduling?.scheduledBy ?? '-'}</span>
+                    </div>
+                </td>
                 <td>
                     <div>
                         <span className="rioglyph rioglyph-document text-size-16 mr-4 text-color-gray"></span>
@@ -103,12 +109,12 @@ function useHistory(userType: userType) {
             <tr className='extendedRow' key={ticket.id}>
                 <td colSpan={9} className="bg-highlight-decent">
                     <div className="flex justify-between w-full">
-                        <div className="flex-1 pr-4 pl-4 w-[14.25%] text-bold pt-4 truncate">Ação de oficina</div>
-                        <div className="flex-1 pr-4 pl-4 w-[14.25%]">
+                        <div className="pr-4 pl-4  w-[10%] text-bold pt-4 truncate">Ação de oficina</div>
+                        <div className="pr-4 pl-4  w-[15%]">
                             <div className="text-medium">Data</div>
                             <div className="truncate">{ticket.schedulingDate?.toLocaleDateString('pt-Br')} - {ticket.schedulingDate?.toLocaleTimeString('pt-Br')}</div>
                         </div>
-                        <div className="flex-1 pr-4 pl-4 w-[14.25%]">
+                        <div className="pr-4 pl-4 w-[19%]">
                             <div className="text-medium truncate">Tempo em Abertura de chamado:</div>
                             {(() => {
                                 if (ticket.request?.checkIn && ticket.request?.checkOut) 
@@ -116,7 +122,7 @@ function useHistory(userType: userType) {
                                 return "-";
                             })()}
                         </div>
-                        <div className="flex-1 pr-4 pl-4 w-[14.25%]">
+                        <div className="pr-4 pl-4 w-[17%]">
                             <div className="text-medium truncate">Tempo em Triagem diagnose:</div>
                             {(() => {
                                 if (ticket.screening?.checkIn && ticket.screening?.checkOut) 
@@ -124,7 +130,7 @@ function useHistory(userType: userType) {
                                 return "-";
                             })()}
                         </div>
-                        <div className="flex-1 pr-4 pl-4 w-[14.25%]">
+                        <div className="pr-4 pl-4  w-[12%]">
                             <div className="text-medium truncate">Tempo em Reparo:</div>
                             {(() => {
                                 if (ticket.repair?.checkIn && ticket.repair?.checkOut) 
@@ -132,7 +138,7 @@ function useHistory(userType: userType) {
                                 return "-";
                             })()}
                         </div>
-                        <div className="flex-1 pr-4 pl-4 w-[14.25%]">
+                        <div className="pr-4 pl-4  w-[13%]">
                             <div className="text-medium truncate">Tempo em Inspeção:</div>
                             {(() => {
                                 if (ticket.inspection?.checkIn && ticket.inspection?.checkOut) 
@@ -140,7 +146,7 @@ function useHistory(userType: userType) {
                                 return "-";
                             })()}
                         </div>
-                        <div className="flex-1 pr-4 pl-4 w-[14.25%]">
+                        <div className="pr-4 pl-4  w-[13%]">
                             <div className="text-medium truncate">Tempo em Liberação:</div>
                             {(() => {
                                 if (ticket.release?.checkIn && ticket.release?.checkOut) 
@@ -166,7 +172,7 @@ function useHistory(userType: userType) {
                 <td>991112</td>
                 <td>-</td>
                 <td>{assistance.createdAt?.toLocaleDateString('pt-Br')}</td>
-                <td className="text-bold">-</td>
+                <td className="text-bold">{assistance.scheduledBy ?? '-'}</td>
                 <td>
                 <div>
                     <span className="rioglyph rioglyph-document text-size-16 mr-4 text-color-gray"></span>
@@ -187,28 +193,28 @@ function useHistory(userType: userType) {
             <tr className='extendedRow' key={assistance.id}>
                 <td colSpan={9} className="bg-highlight-decent">
                     <div className="flex justify-between w-full">
-                        <div className="flex-1 pr-4 pl-4 w-[7%] text-bold pt-4 truncate">Socorro mecânico</div>
-                        <div className="flex-1 pr-4 pl-4 w-[7%]">
+                        <div className="pr-4 pl-4 w-[15%] text-bold pt-4 truncate">Socorro mecânico</div>
+                        <div className="pr-4 pl-4 w-[15%]">
                             <div className="text-medium">Data</div>
                             <div className="truncate">{assistance.createdAt?.toLocaleDateString('pt-Br')} - {assistance.createdAt?.toLocaleTimeString('pt-Br')}</div>
                         </div>
-                        <div className="flex-1 pr-4 pl-4 w-[14.25%]">
+                        <div className="pr-4 pl-4 w-[18%]">
                             <div className="text-medium truncate">Tempo em Abertura de chamado:</div>
                             -
                         </div>
-                        <div className="flex-1 pr-4 pl-4 w-[14.25%]">
+                        <div className="pr-4 pl-4 w-[14.25%]">
                             <div className="text-medium truncate">Tempo em Atribuição:</div>
                             -
                         </div>
-                        <div className="flex-1 pr-4 pl-4 w-[14.25%]">
+                        <div className="pr-4 pl-4 w-[14.25%]">
                             <div className="text-medium truncate">Tempo em Deslocamento:</div>
                             -
                         </div>
-                        <div className="flex-1 pr-4 pl-4 w-[14.25%]">
+                        <div className="pr-4 pl-4 w-[14.25%]">
                             <div className="text-medium truncate">Tempo em Checkpoint:</div>
                             -
                         </div>
-                        <div className="flex-1 pr-4 pl-4">
+                        <div className="pr-4 pl-4">
                             <div className="text-medium truncate">Tempo em Deslocamento até a oficina:</div>
                             -
                         </div>
