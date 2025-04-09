@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ActivationStep, MechanicalAssistance } from "../models/mechanicalAssistance";
-import { addMechanicalAssistanceActivationStep, updateMechanicalAssistanceActivation, updateMechanicalAssistanceActivationStep } from "../api/mechanicalAssistance";
+import { addMechanicalAssistanceActivationStep, deleteMechanicalAssistanceActivationStep, updateMechanicalAssistanceActivation, updateMechanicalAssistanceActivationStep } from "../api/mechanicalAssistance";
+import { fetchMechanicalAssistance } from "../api/fetchMechanicalAssistance";
 
-function useMechanicalAssistanceStep(mechanicalAssistance?: MechanicalAssistance | null) {
+function useMechanicalAssistanceStep(mechanicalAssistance?: MechanicalAssistance | null, open?: boolean) {
 
     const [menuIndex, setMenuIndex] = useState<number>(-1);
     const [addStepIndex, setAddStepIndex] = useState<number>(-1);
@@ -16,6 +17,16 @@ function useMechanicalAssistanceStep(mechanicalAssistance?: MechanicalAssistance
         setMenuIndex(-1);
     }
 
+    useEffect(() => {
+        const fetchSteps = async (assistanceId: string) => {
+            const assistance = await fetchMechanicalAssistance(assistanceId);
+            if (assistance) {
+                setSteps(assistance.activation?.steps ?? []);
+            }
+        }
+        if(open && mechanicalAssistance?.id) fetchSteps(mechanicalAssistance.id);
+    }, [open]);
+
     const addStepAfter = (index: number) => {
         setAddStepIndex(index);
         setAddStepPosition('after');
@@ -23,6 +34,7 @@ function useMechanicalAssistanceStep(mechanicalAssistance?: MechanicalAssistance
     }
 
     const deleteStep = (index: number) => {
+        if(mechanicalAssistance?.id) deleteMechanicalAssistanceActivationStep(mechanicalAssistance.id, steps[index])
         const newSteps = [...steps];
         newSteps.splice(index, 1);
         setSteps(newSteps);
@@ -43,7 +55,7 @@ function useMechanicalAssistanceStep(mechanicalAssistance?: MechanicalAssistance
                 mechanicalAssistance?.id, 
                 {
                     ...newSteps[index],
-                    done: !newSteps[index].done,
+                    done: newSteps[index].done,
                     date: new Date(),
                     responsible: 'Torre de controle'
                 },
@@ -58,7 +70,7 @@ function useMechanicalAssistanceStep(mechanicalAssistance?: MechanicalAssistance
         setNewStep('');
     }
 
-    const handleAddStep = (position: string, index: number) => {
+    const handleAddStep = async (position: string, index: number) => {
         const newSteps = [...steps];
         if (position === 'before') {
             newSteps.splice(index, 0, {
@@ -78,7 +90,7 @@ function useMechanicalAssistanceStep(mechanicalAssistance?: MechanicalAssistance
         setAddStepPosition('');
         setNewStep('');
         if(mechanicalAssistance?.id) {
-            addMechanicalAssistanceActivationStep(
+            const id = await addMechanicalAssistanceActivationStep(
                 mechanicalAssistance?.id, 
                 {
                     step: newStep,
@@ -86,7 +98,16 @@ function useMechanicalAssistanceStep(mechanicalAssistance?: MechanicalAssistance
                     done: false
                 },
                 position === 'before' ? index : index + 1,
-            )
+            );
+            if (id) {
+                const updatedSteps = [...newSteps];
+                const stepIndex = position === 'before' ? index : index + 1;
+                updatedSteps[stepIndex] = {
+                    ...updatedSteps[stepIndex],
+                    id: id
+                };
+                setSteps(updatedSteps);
+            }
         }
     }
 

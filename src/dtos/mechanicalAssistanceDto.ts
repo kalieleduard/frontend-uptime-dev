@@ -76,9 +76,10 @@ export const MechanicalAssistanceDto = (data: any): MechanicalAssistance => {
 
 export const StepDto = (data: any): ActivationStep => {
   return {
-    step: data.step,
-    date: data.date ? new Date(data.date) : undefined,
-    responsible: data.responsible,
+    id: data.id,
+    step: data.name,
+    date: data.updateAt ? new Date(data.updateAt) : undefined,
+    responsible: data.assignedTo,
     done: data.done,
   };
 }

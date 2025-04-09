@@ -77,11 +77,11 @@ export const updateMechanicalAssistanceActivation = async (
     }
 }
 
-export const addMechanicalAssistanceActivationStep = async (mechanicalAssistanceId: string, step: ActivationStep, index: number) => {
+export const addMechanicalAssistanceActivationStep = async (mechanicalAssistanceId: string, step: ActivationStep, index: number): Promise<string> => {
     const apiService = new ApiService();
 
     try {
-        await apiService.post<any>(
+        const response = await apiService.post<any>(
             `/assistance/${mechanicalAssistanceId}/dispatch/create-step`,
             {
                 name: step.step,
@@ -91,6 +91,7 @@ export const addMechanicalAssistanceActivationStep = async (mechanicalAssistance
                 indexAt: index,
             }
         )
+        return response.data.id;
     } catch (error: any) {
         throw new Error(error.response?.data?.message ?? 'Verifique os dados e tente novamente');
     }
@@ -104,12 +105,22 @@ export const updateMechanicalAssistanceActivationStep = async (mechanicalAssista
             `/assistance/${mechanicalAssistanceId}/dispatch/${step.id}`,
             {
                 name: step.step,
-                updateAt: step.date?.toISOString().split("T")[0],
+                updateAt: step.date?.toISOString(),
                 done: step.done,
                 assignedTo: step.responsible,
                 index
             }
         )
+    } catch (error: any) {
+        throw new Error(error.response?.data?.message ?? 'Verifique os dados e tente novamente');
+    }
+}
+
+export const deleteMechanicalAssistanceActivationStep = async (mechanicalAssistanceId: string, step: ActivationStep) => {
+    const apiService = new ApiService();
+
+    try {
+        await apiService.delete<any>(`/assistance/${mechanicalAssistanceId}/dispatch/${step.id}`)
     } catch (error: any) {
         throw new Error(error.response?.data?.message ?? 'Verifique os dados e tente novamente');
     }

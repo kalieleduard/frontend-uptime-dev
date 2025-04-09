@@ -16,7 +16,7 @@ const StepDialog = (props: IStepDialogProps) => {
     addStepBefore, addStepAfter,
     deleteStep, markStepStatus,
     handleCancelAddStep, handleAddStep,
-  } = useMechanicalAssistanceStep(props.assistance);
+  } = useMechanicalAssistanceStep(props.assistance, props.open);
 
   const addStepComponent = (index: number, position: string) => {
     if (addStepIndex === index && addStepPosition === position) {
