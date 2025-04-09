@@ -75,13 +75,13 @@ function useMechanicalAssistanceStep(mechanicalAssistance?: MechanicalAssistance
         if (position === 'before') {
             newSteps.splice(index, 0, {
                 step: newStep,
-                responsible: 'Torre de controle',
+                responsible: '',
                 done: false
             });
         } else {
             newSteps.splice(index + 1, 0, {
                 step: newStep,
-                responsible: 'Torre de controle',
+                responsible: '',
                 done: false
             });
         }

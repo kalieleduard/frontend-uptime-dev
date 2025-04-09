@@ -6,7 +6,7 @@ export const openMechanicalAssistance = async (mechanicalAssistance: MechanicalA
 
     try {
         await apiService.post<any>(
-            `/assistance`, 
+            `/assistance`,
             {
                 "assetId": mechanicalAssistance.asset?.id,
                 "chassis": mechanicalAssistance.asset?.chassis,
@@ -101,11 +101,14 @@ export const updateMechanicalAssistanceActivationStep = async (mechanicalAssista
     const apiService = new ApiService();
 
     try {
+        const updatedDate = new Date(step.date!);
+        updatedDate.setHours(updatedDate.getHours() - 3);
+
         await apiService.put<any>(
             `/assistance/${mechanicalAssistanceId}/dispatch/${step.id}`,
             {
                 name: step.step,
-                updateAt: step.date?.toISOString(),
+                updateAt: updatedDate.toISOString(),
                 done: step.done,
                 assignedTo: step.responsible,
                 index
