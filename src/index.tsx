@@ -13,7 +13,7 @@ import { DEFAULT_LOCALE } from "./configuration/lang/lang";
 import ErrorFallback from "./components/errorTreatment/ErrorFallback";
 
 import { Main } from "./pages";
-import DealershipRoutes from "./pages/dealership/routes";
+import DealershipRoutes from "./pages/dealership/consultant/routes";
 import FleetManagerRoutes from "./pages/fleetManager/routes";
 import ControlTowerRoutes from "./pages/controlTower/routes";
 
