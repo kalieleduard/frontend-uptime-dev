@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Select, Spinner } from "@rio-cloud/rio-uikit";
 import Checkbox from "@rio-cloud/rio-uikit/Checkbox";
-import Page from "../../Page";
+import Page from "../../../Page";
 import Dialog from "@rio-cloud/rio-uikit/Dialog";
 import { addHours } from "date-fns";
 
@@ -11,26 +11,26 @@ import {
   getFirstDayOfWeek,
   getLastDayOfWeek,
   getStringWeekDaysStartingFromDate,
-} from "../../../../../utils/dateUtils";
+} from "../../../../../../utils/dateUtils";
 
-import { Asset } from "../../../../../models/asset";
-import { Driver } from "../../../../../models/driver";
+import { Asset } from "../../../../../../models/asset";
+import { Driver } from "../../../../../../models/driver";
 import {
   Checkup,
   CheckupAdicionalService,
   CheckupService,
-} from "../../../../../models/checkup";
-import { DealershipConsultant } from "../../../../../models/dealership";
+} from "../../../../../../models/checkup";
+import { DealershipConsultant } from "../../../../../../models/dealership";
 
-import { fetchCheckupByMetricAndModel } from "../../../../../api/fetchCheckup";
-import { fetchMaintenance } from "../../../../../api/fetchMaintenance";
-import { fetchConsultants } from "../../../../../api/fetchConsultants";
-import { fetchUptimeAssets } from "../../../../../api/fetchAssets";
+import { fetchCheckupByMetricAndModel } from "../../../../../../api/fetchCheckup";
+import { fetchMaintenance } from "../../../../../../api/fetchMaintenance";
+import { fetchConsultants } from "../../../../../../api/fetchConsultants";
+import { fetchUptimeAssets } from "../../../../../../api/fetchAssets";
 
 import "../styles.scss";
 import { debounce } from "lodash";
 import { IAppointmentForm } from "..";
-import useAssetGeoLocation from "../../../../../hooks/useAssetGeoLocation";
+import useAssetGeoLocation from "../../../../../../hooks/useAssetGeoLocation";
 
 export interface IAssetAndDriverForm {
   asset?: Asset;

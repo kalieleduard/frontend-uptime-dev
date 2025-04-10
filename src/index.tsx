@@ -13,9 +13,11 @@ import { DEFAULT_LOCALE } from "./configuration/lang/lang";
 import ErrorFallback from "./components/errorTreatment/ErrorFallback";
 
 import { Main } from "./pages";
-import DealershipRoutes from "./pages/dealership/consultant/routes";
-import FleetManagerRoutes from "./pages/fleetManager/routes";
+
 import ControlTowerRoutes from "./pages/controlTower/routes";
+import DealershipRoutes from "./pages/dealership/consultant/routes";
+import DealershipMechanicRoutes from "./pages/dealership/mechanic/routes";
+import FleetManagerRoutes from "./pages/fleetManager/routes";
 
 import "./index.css";
 
@@ -40,6 +42,7 @@ const App = () => {
             <Route path="/" index element={<Main />} />
             <Route path="/fleet-manager/*" index element={<FleetManagerRoutes />} />
             <Route path="/dealership/*" index element={<DealershipRoutes />} />
+            <Route path="/dealership/mechanic/*" index element={<DealershipMechanicRoutes />} />
             <Route path="/control-tower/*" index element={<ControlTowerRoutes />} />
           </Routes>
         </BrowserRouter>

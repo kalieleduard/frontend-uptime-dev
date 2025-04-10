@@ -23,7 +23,7 @@ const LeftSidebar = (props: SidebarProps) => {
   const [selectAssetIds, setSelectAssetIds] = useState<string[]>([]);
   const [selectGroupIds, setSelectGroupIds] = useState<string[]>([]);
 
-  const showAssetTreeFromRoutes = [ '/dealership/monitoring' ];
+  const showAssetTreeFromRoutes = [ '' ];
   const location = useLocation();
   const currentRoute = location.pathname;
   const showAssetTree = showAssetTreeFromRoutes.some(route => currentRoute.includes(route));

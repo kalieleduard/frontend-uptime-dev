@@ -1,17 +1,17 @@
 import { useEffect, useState } from "react";
 import AppointmentForm, { IAssetAndDriverForm, IDateAndConsultantForm } from "./components/appointmentForm";
 import AppointmentSummary from "./components/appointmentSummary";
-import { Asset } from "../../../../models/asset";
-import { Loading } from "../../../../utils/loading";
+import { Asset } from "../../../../../models/asset";
+import { Loading } from "../../../../../utils/loading";
 import { dealershipMockData } from "./mock-data";
 import { useSelector } from "react-redux";
-import { getUserProfile } from "../../../../configuration/login/loginSlice";
-import { Dealership } from "../../../../models/dealership";
-import { fetchAssets } from "../../../../api/fetchAssets";
-import { fetchSchedulings, fetchScheduling } from "../../../../api/fetchScheduling";
+import { getUserProfile } from "../../../../../configuration/login/loginSlice";
+import { Dealership } from "../../../../../models/dealership";
+import { fetchAssets } from "../../../../../api/fetchAssets";
+import { fetchSchedulings, fetchScheduling } from "../../../../../api/fetchScheduling";
 import { useSearchParams } from "react-router-dom";
-import { createAppointmentFormFromScheduling } from "../../../../services/schedulingService";
-import { Checkup } from "../../../../models/checkup";
+import { createAppointmentFormFromScheduling } from "../../../../../services/schedulingService";
+import { Checkup } from "../../../../../models/checkup";
 
 export interface IAppointmentForm {
   assetsAndDrivers?: IAssetAndDriverForm;

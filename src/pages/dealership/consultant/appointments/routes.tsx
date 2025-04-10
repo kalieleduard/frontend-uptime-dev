@@ -1,7 +1,7 @@
 import { Route, Routes } from "react-router-dom";
 
 import AppointmentList from "./list";
-import Appointment from "../appointment";
+import Appointment from "./appointment";
 import Details from "./details";
 
 const DealershipAppointmentsRoutes = () => (

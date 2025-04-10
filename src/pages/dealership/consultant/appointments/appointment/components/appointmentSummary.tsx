@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { useSelector } from "react-redux";
-import Page from "../../Page";
-import { getUserProfile } from "../../../../../configuration/login/loginSlice";
-import { makeAnAppointment } from "../../../../../api/appointments";
-import ErrorDialog from "../../../../../components/dialogs/ErrorDialog";
-import { AppointmentCreatedByEnum } from "../../../../../enums/appointmentCreatedBy";
-import { rescheduleAnAppointment } from "../../../../../api/appointments";
+import Page from "../../../Page";
+import { getUserProfile } from "../../../../../../configuration/login/loginSlice";
+import { makeAnAppointment } from "../../../../../../api/appointments";
+import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
+import { AppointmentCreatedByEnum } from "../../../../../../enums/appointmentCreatedBy";
+import { rescheduleAnAppointment } from "../../../../../../api/appointments";
 import { IAppointmentForm } from "..";
 import SuccessDialog from "../dialogs/successDialog";
 
