@@ -1,69 +1,28 @@
-import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
 import Page from "../../Page";
 
 import { Loading } from "../../../../utils/loading";
+
 import { Asset } from "../../../../models/asset";
 import { Dealership } from "../../../../models/dealership";
 
-import AssetsAndDriversForm, { IAssetAndDriverForm } from "./components/assetsAndDriversForm";
+import AssetsAndDriversForm from "./components/assetsAndDriversForm";
 import DealershipForm from "./components/dealershipForm";
-import DateAndConsultantForm, { IDateAndConsultantForm } from "./components/dateAndConsultantForm";
+import DateAndConsultantForm from "./components/dateAndConsultantForm";
 import AppointmentSummary from "./components/appointmentSummary";
 
-import { fetchAssets } from "../../../../api/fetchAssets";
-import { fetchSchedulings, fetchScheduling } from "../../../../api/fetchScheduling";
-
-import { createAppointmentFormFromScheduling } from "../../../../services/schedulingService";
+import { IAssetAndDriverForm, IDateAndConsultantForm, useSchedulingForm } from "../../../../hooks/useSchedulingForm";
 
 import "./styles.scss";
 
-export interface IAppointmentForm {
-  assetsAndDrivers?: IAssetAndDriverForm;
-  dealership?: Dealership;
-  dateAndConsultant?: IDateAndConsultantForm;
-}
-
 const Appointment = () => {
-  const [loading, setLoading] = useState(true);
 
-  const [step, setStep] = useState(1);
-  const [appointmentForm, setAppointmentForm] = useState<IAppointmentForm>({
-    assetsAndDrivers: {
-      driver: { id: "", name: "-", license: "", phone: "", email: "" }
-    },
-    dealership: { id: "", name: "", address: "", geoLocation: { lat: 0, lng: 0 } },
-    dateAndConsultant: {},
-  });
-  const [appointmentId, setAppointmentId] = useState<string | null>(null);
-
-  const [assets, setAssets] = useState<Asset[]>([]);
-
-  const [searchParams] = useSearchParams();
-
-  useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-      
-      const schedulings = await fetchSchedulings();
-      const assets = await fetchAssets();
-      setAssets(assets.filter(asset => !schedulings.find(scheduling => scheduling.asset?.id === asset.id)));
-
-      const schedulingId = searchParams.get("scheduling-id");
-      if (schedulingId) {
-        const appointment = await fetchScheduling(schedulingId);
-        if(appointment) {
-          setAppointmentForm(createAppointmentFormFromScheduling(appointment, []));
-          setStep(3);
-          setAppointmentId(schedulingId);
-        }
-      }
-
-      setLoading(false);
-    }
-
-    fetchData()
-  }, []);
+  const {
+    loading,
+    step, setStep,
+    assets,
+    appointmentForm, setAppointmentForm,
+    appointmentId,
+  } = useSchedulingForm();
 
   return (
     <div className="appointment">
@@ -88,19 +47,19 @@ const Appointment = () => {
                     <DealershipForm
                       asset={appointmentForm?.assetsAndDrivers?.asset}
                       setAsset={(asset: Asset) => {
-                          setAppointmentForm({ 
-                            ...appointmentForm, 
-                            assetsAndDrivers: { ...appointmentForm?.assetsAndDrivers, asset }
-                          })
+                        setAppointmentForm({
+                          ...appointmentForm,
+                          assetsAndDrivers: { ...appointmentForm?.assetsAndDrivers, asset }
+                        })
                       }}
                       dealership={appointmentForm?.dealership}
-                      setDealership={(dealership: Dealership) =>  setAppointmentForm({ ...appointmentForm, dealership })}
+                      setDealership={(dealership: Dealership) => setAppointmentForm({ ...appointmentForm, dealership })}
                       setStep={setStep}
                     />
                   }
 
                   {step === 3 && (
-                    <DateAndConsultantForm 
+                    <DateAndConsultantForm
                       dealership={appointmentForm?.dealership}
                       setStep={setStep}
                       form={appointmentForm?.dateAndConsultant}

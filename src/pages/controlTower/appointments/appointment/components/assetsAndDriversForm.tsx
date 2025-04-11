@@ -1,39 +1,13 @@
-import { useEffect, useMemo, useState } from "react";
-import { debounce } from "lodash";
-
 import Checkbox from "@rio-cloud/rio-uikit/Checkbox";
 import Multiselect from "@rio-cloud/rio-uikit/Multiselect";
 import Switch from "@rio-cloud/rio-uikit/Switch";
 import { Select, Spinner } from "@rio-cloud/rio-uikit";
 
-import {
-  Asset,
-  CampaignsDetails,
-} from "../../../../../models/asset";
-import { Driver } from "../../../../../models/driver";
-import {
-  Checkup,
-  CheckupAdicionalService,
-  CheckupService,
-} from "../../../../../models/checkup";
-
-import { fetchCheckupByMetricAndModel } from "../../../../../api/fetchCheckup";
-import { fetchMaintenance } from "../../../../../api/fetchMaintenance";
-import { fetchUptimeAssets } from "../../../../../api/fetchAssets";
+import { Asset, CampaignsDetails } from "../../../../../models/asset";
+import { CheckupService } from "../../../../../models/checkup";
 
 import { formatPhoneNumber } from "../../../../../utils/phoneUtils";
-import useAssetGeoLocation from "../../../../../hooks/useAssetGeoLocation";
-
-export interface IAssetAndDriverForm {
-  asset?: Asset;
-  scheduleByDriver?: boolean;
-  checkup?: Checkup;
-  driver?: Driver;
-  schedulingTypes?: string[];
-  aditionalServices?: CheckupAdicionalService[];
-  comments?: string | null;
-  obs?: string;
-}
+import { IAssetAndDriverForm, useSchedulingFormAsset } from "../../../../../hooks/useSchedulingForm";
 
 interface IAssetsAndDriversProps {
   setStep: (step: number) => void;
@@ -42,156 +16,19 @@ interface IAssetsAndDriversProps {
   setForm: (form: IAssetAndDriverForm) => void;
 }
 
-const AssetsAndDriversForm = ({
-  setStep,
-  assets,
-  form,
-  setForm,
-}: IAssetsAndDriversProps) => {
-  const [loading, setLoading] = useState(false);
+const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
 
-  // const [disableAssetModel, setDisableAssetModel] = useState(false);
-  const [disableAssetGroup, setDisableAssetGroup] = useState(false);
-
-  const [assetId, setAssetId] = useState("");
-
-  const [showComments, setShowComments] = useState(false);
-
-  const [filteredAssets, setFilteredAssets] = useState<Asset[]>([]);
-
-  const { getAssetGeoLocation } = useAssetGeoLocation()
-
-  useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-      const queryParams = new URLSearchParams(window.location.search);
-      const assetId = queryParams.get("asset");
-      if (assetId) {
-        await chooseAsset(assetId);
-        setAssetId(assetId);
-      }
-      setLoading(false);
-    };
-
-    if (!form?.asset) fetchData();
-  }, [form]);
-
-  const chooseAsset = async (assetId: string) => {
-    setLoading(true);
-    const [assetsFetched] = await fetchMaintenance({ ids: [assetId] });
-    if (!assetsFetched.length) return;
-
-    const asset = assetsFetched[0];
-    if (form) form.asset = asset;
-
-    const geoLocation = await getAssetGeoLocation(assetId);
-    asset.geoLocation = geoLocation;
-
-    if (!asset.odometer || !asset.hourmeter) {
-      const uptimeAssets = await fetchUptimeAssets([asset.chassis]);
-      const uptimeAsset = uptimeAssets[0];
-      if (!asset.odometer && uptimeAsset?.odometer) {
-        asset.odometer = uptimeAsset?.odometer;
-        asset.lastOdometerUpdate = uptimeAsset?.lastOdometerUpdate;
-      }
-
-      if (!asset.hourmeter && uptimeAsset?.hourmeter) {
-        asset.hourmeter = uptimeAsset?.hourmeter;
-        asset.lastHourmeterUpdate = uptimeAsset?.lastHourmeterUpdate;
-      }
-    }
-
-    chooseCheckup(asset);
-    setDisableAssetGroup(!!asset.group);
-    setLoading(false);
-  };
-
-  const chooseCheckup = async (asset: Asset | undefined) => {
-    const checkup = asset
-      ? await fetchCheckupByMetricAndModel(
-        asset?.odometer ?? "",
-        asset?.hourmeter ?? "",
-        asset?.chassis ?? "",
-        asset?.group ?? ""
-      )
-      : undefined;
-    setForm({
-      ...form,
-      checkup,
-      asset,
-    });
-  };
-
-  const getCheckupByMetric = async (
-    odometer: number,
-    hourmeter: number,
-    chassis: string,
-    group: string
-  ) => {
-    return await fetchCheckupByMetricAndModel(
-      odometer,
-      hourmeter,
-      chassis,
-      group
-    );
-  };
-
-  const formIsValid = (): boolean => {
-    return !!(
-      form?.asset &&
-      form?.asset.hourmeter &&
-      form?.asset.odometer &&
-      form?.checkup &&
-      form?.schedulingTypes &&
-      form?.schedulingTypes.length > 0
-    );
-  };
-
-  const aditionalServices = [
-    {
-      id: "fluid-analysis",
-      name: "Análise de fluído (Predic)",
-      price: 50,
-    },
-    {
-      id: "filter-cleaning",
-      name: "Limpeza de filtro (Limpar Auto)",
-      price: 10,
-    },
-    {
-      id: "break-cleaning",
-      name: "Limpeza de freios (Limpar Auto)",
-      price: 60,
-    },
-    {
-      id: "oxi-sanitization",
-      name: "Oxisanitização (Motran)",
-      price: 10,
-    },
-  ];
-
-  const setCheckup = useMemo(
-    () => debounce(async (metricValue: number, metricType: string, asset?: Asset) => {
-      setLoading(true);
-      const checkup = await getCheckupByMetric(
-        metricType === 'odometer' ? metricValue : asset?.odometer ?? 0,
-        metricType === 'hourmeter' ? metricValue : asset?.hourmeter ?? 0,
-        asset?.chassis ?? "",
-        asset?.group ?? ""
-      );
-      setForm({
-        ...form,
-        checkup,
-        asset: asset
-          ? {
-            ...asset,
-            [metricType]: metricValue,
-          }
-          : undefined,
-      });
-      setLoading(false);
-    }, 500), [],
-  );
+  const {
+    loading,
+    searchAssetTerm, setSearchAssetTerm,
+    setAssetId, assetId, chooseAsset, disableAssetGroup,
+    filteredAssets,
+    showComments, setShowComments,
+    setCheckup,
+    aditionalServices,
+    setCheckupByGroupId,
+    formIsValid,
+  } = useSchedulingFormAsset(props.setForm, props.form);
 
   return (
     <>
@@ -218,43 +55,31 @@ const AssetsAndDriversForm = ({
                   type="text"
                   className="form-control"
                   placeholder="Buscar veículo pelo nome..."
-                  onChange={(e) => {
-                    if (!e) setFilteredAssets([]);
-                    else {
-                      const filteredAssets = assets
-                        .filter((asset) =>
-                          asset.chassis !== '-' &&
-                          asset.name
-                            .toLowerCase()
-                            .includes(e.target.value.toLowerCase())
-                        )
-                        .slice(0, 20);
-                      setFilteredAssets(filteredAssets);
-                    }
-                  }}
+                  value={searchAssetTerm}
+                  onChange={(e) => setSearchAssetTerm(e.target.value)}
                 />
-                {filteredAssets.length > 0 && (
+                {searchAssetTerm && !assetId && (
                   <div className="absolute bg-white rounded shadow p-2 mt-2 z-10 w-[98%] max-h-80 overflow-y-auto">
-                    {filteredAssets.map((asset) => (
-                      <div
-                        key={asset.id}
-                        className="p-2 mb-2 cursor-pointer"
-                        onClick={async () => {
-                          await chooseAsset(asset.id);
-                          setAssetId(asset.id);
-                          setFilteredAssets([]);
-                        }}
-                      >
-                        {asset.name} (chassi: {asset.chassis})
-                      </div>
-                    ))}
+                    {filteredAssets(props.assets)
+                      .map((asset) => (
+                        <div
+                          key={asset.id}
+                          className="p-2 mb-2 cursor-pointer"
+                          onClick={async () => {
+                            await chooseAsset(asset.id);
+                            setAssetId(asset.id);
+                          }}
+                        >
+                          {asset.name} (chassi: {asset.chassis})
+                        </div>
+                      ))}
                   </div>
                 )}
               </div>
             </div>
           )}
 
-          {form?.asset && assetId && (
+          {props.form?.asset && assetId && (
             <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
               <div className="flex items-center gap-4">
                 <img
@@ -265,14 +90,14 @@ const AssetsAndDriversForm = ({
 
                 <div className="flex-1 padding-left-10">
                   <p className="text-color-black text-size-16 font-medium m-0">
-                    {form?.asset.name}
+                    {props.form?.asset.name}
                   </p>
                   <p className="text-color-status-resting text-size-14 m-0">
-                    Chassi - {form?.asset.chassis}
+                    Chassi - {props.form?.asset.chassis}
                   </p>
                 </div>
 
-                {(form?.asset?.plans?.length ?? 0) > 0 && (
+                {(props.form?.asset?.plans?.length ?? 0) > 0 && (
                   <div className="flex gap-6 margin-bottom-20">
                     <span className="px-2 py-1 green-tag">RIO</span>
                     <span className="px-2 py-1 green-tag">Em Garantia</span>
@@ -289,7 +114,7 @@ const AssetsAndDriversForm = ({
                 id="placa"
                 className="form-control"
                 type="text"
-                value={form?.asset?.licensePlate}
+                value={props.form?.asset?.licensePlate}
                 disabled
               />
             </div>
@@ -300,7 +125,7 @@ const AssetsAndDriversForm = ({
                 id="model"
                 className="form-control"
                 type="text"
-                value={form?.asset?.model}
+                value={props.form?.asset?.model}
                 disabled
               />
             </div>
@@ -316,29 +141,10 @@ const AssetsAndDriversForm = ({
                   { id: '3', label: "Severo" },
                   { id: '4', label: "Especial" },
                 ].map((group: any) => ({ id: group.id, label: group.label }))}
-                value={form?.asset?.group ? [form?.asset?.group] : []}
+                value={props.form?.asset?.group ? [props.form?.asset?.group] : []}
                 useFilter
                 noItemMessage="Nenhum grupo encontrado"
-                onChange={async (e) => {
-                  setLoading(true);
-                  const checkup = await getCheckupByMetric(
-                    form?.asset?.odometer ?? 0,
-                    form?.asset?.hourmeter ?? 0,
-                    form?.asset?.chassis ?? "",
-                    e?.id ?? ""
-                  );
-                  setForm({
-                    ...form,
-                    checkup,
-                    asset: form?.asset
-                      ? {
-                        ...form.asset,
-                        group: e?.id ?? "",
-                      }
-                      : undefined,
-                  });
-                  setLoading(false);
-                }}
+                onChange={async (e) => setCheckupByGroupId(e?.id)}
                 disabled={disableAssetGroup}
               />
             </div>
@@ -352,20 +158,20 @@ const AssetsAndDriversForm = ({
                   id="odometer"
                   className="form-control"
                   type="text"
-                  value={form?.asset?.odometer}
+                  value={props.form?.asset?.odometer}
                   disabled={loading}
                   onChange={async (e) => {
-                    setForm({
-                      ...form,
-                      asset: form?.asset
+                    props.setForm({
+                      ...props.form,
+                      asset: props.form?.asset
                         ? {
-                          ...form.asset,
+                          ...props.form.asset,
                           odometer: Number(e.target.value),
-                          group: form?.asset?.group,
+                          group: props.form?.asset?.group,
                         }
                         : undefined,
                     });
-                    setCheckup(Number(e.target.value), 'odometer', form?.asset);
+                    setCheckup(Number(e.target.value), 'odometer', props.form?.asset);
                   }}
                 />
               </div>
@@ -378,20 +184,20 @@ const AssetsAndDriversForm = ({
                   id="hourmeter"
                   className="form-control no-controls"
                   type="number"
-                  value={form?.asset?.hourmeter}
+                  value={props.form?.asset?.hourmeter}
                   disabled={loading}
                   onChange={(e) => {
-                    setForm({
-                      ...form,
-                      asset: form?.asset
+                    props.setForm({
+                      ...props.form,
+                      asset: props.form?.asset
                         ? {
-                          ...form.asset,
+                          ...props.form.asset,
                           hourmeter: Number(e.target.value),
-                          group: form?.asset?.group,
+                          group: props.form?.asset?.group,
                         }
                         : undefined,
                     });
-                    setCheckup(Number(e.target.value), 'hourmeter', form?.asset);
+                    setCheckup(Number(e.target.value), 'hourmeter', props.form?.asset);
                   }}
                 />
               </div>
@@ -407,13 +213,13 @@ const AssetsAndDriversForm = ({
                   className="form-control"
                   type="text"
                   placeholder="Nome do motorista"
-                  value={form?.driver?.name ?? ""}
+                  value={props.form?.driver?.name ?? ""}
                   onChange={(e) => {
-                    setForm({
-                      ...form,
-                      driver: form?.driver
+                    props.setForm({
+                      ...props.form,
+                      driver: props.form?.driver
                         ? {
-                          ...form.driver,
+                          ...props.form.driver,
                           name: e.target.value,
                         }
                         : undefined,
@@ -431,13 +237,13 @@ const AssetsAndDriversForm = ({
                     type="text"
                     placeholder="CNH do motorista"
                     maxLength={12}
-                    value={form?.driver?.license ?? ""}
+                    value={props.form?.driver?.license ?? ""}
                     onChange={(e) => {
-                      setForm({
-                        ...form,
-                        driver: form?.driver
+                      props.setForm({
+                        ...props.form,
+                        driver: props.form?.driver
                           ? {
-                            ...form.driver,
+                            ...props.form.driver,
                             license: e.target.value,
                           }
                           : undefined,
@@ -460,19 +266,19 @@ const AssetsAndDriversForm = ({
                     className="form-control"
                     type="text"
                     placeholder="E-mail do motorista"
-                    value={form?.driver?.email}
+                    value={props.form?.driver?.email}
                     onChange={(e) => {
-                      setForm({
-                        ...form,
-                        driver: form?.driver
+                      props.setForm({
+                        ...props.form,
+                        driver: props.form?.driver
                           ? {
-                            ...form.driver,
+                            ...props.form.driver,
                             email: e.target.value,
                           }
                           : undefined,
                       });
                     }}
-                    disabled={form?.scheduleByDriver}
+                    disabled={props.form?.scheduleByDriver}
                   />
                 </div>
               </div>
@@ -488,22 +294,22 @@ const AssetsAndDriversForm = ({
                     className="form-control"
                     type="text"
                     placeholder="Telefone do motorista"
-                    value={form?.driver?.phone}
+                    value={props.form?.driver?.phone}
                     onChange={(e) => {
                       const formattedPhoneNumber = formatPhoneNumber(
                         e.target.value
                       );
-                      setForm({
-                        ...form,
-                        driver: form?.driver
+                      props.setForm({
+                        ...props.form,
+                        driver: props.form?.driver
                           ? {
-                            ...form.driver,
+                            ...props.form.driver,
                             phone: formattedPhoneNumber,
                           }
                           : undefined,
                       });
                     }}
-                    disabled={form?.scheduleByDriver}
+                    disabled={props.form?.scheduleByDriver}
                   />
                 </div>
               </div>
@@ -526,28 +332,28 @@ const AssetsAndDriversForm = ({
                 { id: "preventive", label: "Preventiva" },
                 { id: "workshopActions", label: "Campanhas de Campo" },
               ].map((option) => {
-                if (option.id === "preventive" && !form?.checkup) return null;
+                if (option.id === "preventive" && !props.form?.checkup) return null;
                 if (
                   option.id === "workshopActions" &&
-                  !form?.asset?.campaigns?.list?.length
+                  !props.form?.asset?.campaigns?.list?.length
                 )
                   return null;
                 return (
                   <div className="avalilable-revisions border rounded">
                     <Checkbox
                       onChange={() => {
-                        setForm({
-                          ...form,
-                          schedulingTypes: form?.schedulingTypes?.includes(
+                        props.setForm({
+                          ...props.form,
+                          schedulingTypes: props.form?.schedulingTypes?.includes(
                             option.id
                           )
-                            ? form?.schedulingTypes.filter(
+                            ? props.form?.schedulingTypes.filter(
                               (type) => type !== option.id
                             )
-                            : [...(form?.schedulingTypes ?? []), option.id],
+                            : [...(props.form?.schedulingTypes ?? []), option.id],
                         });
                       }}
-                      checked={form?.schedulingTypes?.includes(option.id)}
+                      checked={props.form?.schedulingTypes?.includes(option.id)}
                       custom
                       className="padding-y-5 padding-x-10"
                     >
@@ -563,63 +369,63 @@ const AssetsAndDriversForm = ({
           </div>
 
           {
-            form?.asset?.chassis !== '-' && 
-            form?.schedulingTypes?.length && 
-            (form?.schedulingTypes?.includes('preventive') || form?.schedulingTypes?.includes('workshopActions'))
-            ? (
-            <div
-              style={{
-                backgroundColor: "#ECFDF3",
-                color: "#067647",
-                borderColor: "#ABEFC6",
-              }}
-              className="border rounded padding-15 margin-top-20"
-            >
-              {form?.schedulingTypes?.includes("preventive") &&
-                form?.checkup && (
-                  <div className="margin-bottom-20">
-                    <div className="text-bold">
-                      {form?.checkup?.description}
-                    </div>
-                    {(form?.checkup?.services ?? []).map(
-                      (service: CheckupService) => (
-                        <div className="padding-left-10 padding-top-10">
-                          {service.name}
+            props.form?.asset?.chassis !== '-' &&
+              props.form?.schedulingTypes?.length &&
+              (props.form?.schedulingTypes?.includes('preventive') || props.form?.schedulingTypes?.includes('workshopActions'))
+              ? (
+                <div
+                  style={{
+                    backgroundColor: "#ECFDF3",
+                    color: "#067647",
+                    borderColor: "#ABEFC6",
+                  }}
+                  className="border rounded padding-15 margin-top-20"
+                >
+                  {props.form?.schedulingTypes?.includes("preventive") &&
+                    props.form?.checkup && (
+                      <div className="margin-bottom-20">
+                        <div className="text-bold">
+                          {props.form?.checkup?.description}
                         </div>
-                      )
-                    )}
-                    {form?.checkup?.parts?.length ?
-                      <>
-                        <div className="text-bold padding-top-10">
-                          Lista de peças a serem trocadas
-                        </div>
-                        {(form?.checkup?.parts ?? []).map((part) => (
-                          <div className="padding-left-10 padding-top-10">
-                            {part.qtd}x Cód.: {part.code} - {part.description}
-                          </div>
-                        ))}
-                      </>
-                      : null}
-                  </div>
-                )}
-
-              {form?.schedulingTypes?.includes("workshopActions") && (
-                <>
-                  <div className="text-bold">Campanhas de campo</div>
-                  {(form?.asset?.campaigns?.list ?? []).map(
-                    (campaign: CampaignsDetails) => (
-                      <div className="padding-left-10 padding-top-10">
-                        {campaign.name}
+                        {(props.form?.checkup?.services ?? []).map(
+                          (service: CheckupService) => (
+                            <div className="padding-left-10 padding-top-10">
+                              {service.name}
+                            </div>
+                          )
+                        )}
+                        {props.form?.checkup?.parts?.length ?
+                          <>
+                            <div className="text-bold padding-top-10">
+                              Lista de peças a serem trocadas
+                            </div>
+                            {(props.form?.checkup?.parts ?? []).map((part) => (
+                              <div className="padding-left-10 padding-top-10">
+                                {part.qtd}x Cód.: {part.code} - {part.description}
+                              </div>
+                            ))}
+                          </>
+                          : null}
                       </div>
-                    )
+                    )}
+
+                  {props.form?.schedulingTypes?.includes("workshopActions") && (
+                    <>
+                      <div className="text-bold">Campanhas de campo</div>
+                      {(props.form?.asset?.campaigns?.list ?? []).map(
+                        (campaign: CampaignsDetails) => (
+                          <div className="padding-left-10 padding-top-10">
+                            {campaign.name}
+                          </div>
+                        )
+                      )}
+                    </>
                   )}
-                </>
-              )}
-            </div>
-          ) : null}
+                </div>
+              ) : null}
         </div>
 
-        {form?.schedulingTypes?.includes("preventive") ?
+        {props.form?.schedulingTypes?.includes("preventive") ?
           <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
             <div className="flex justify-between">
               <h6 className="text-bold text-size-16">Contratação de serviços</h6>
@@ -628,7 +434,7 @@ const AssetsAndDriversForm = ({
                   Total
                 </span>
                 <span className="font-bold text-size-14 padding-left-5 padding-right-5 margin-left-10 total-value__value">
-                  {(form?.aditionalServices ?? [])
+                  {(props.form?.aditionalServices ?? [])
                     .reduce((acc, service) => acc + service.price, 0)
                     .toLocaleString("pt-BR", {
                       style: "currency",
@@ -653,19 +459,19 @@ const AssetsAndDriversForm = ({
                   }))}
                   className="select-icon"
                   onChange={(response: any) => {
-                    setForm({
-                      ...form,
+                    props.setForm({
+                      ...props.form,
                       aditionalServices: aditionalServices.filter((service) =>
                         response.includes(service.id)
                       ),
                     });
                   }}
-                  value={form?.aditionalServices?.map((service) => service.id)}
+                  value={props.form?.aditionalServices?.map((service) => service.id)}
                   noItemMessage="Nenhum serviço adicional encontrado para essa revisão"
                 />
                 <div className="services-cost">
                   <span className="font-bold text-size-14 padding-left-5 padding-right-5 margin-left-10 total-value__value">
-                    {(form?.aditionalServices ?? [])
+                    {(props.form?.aditionalServices ?? [])
                       .reduce((acc, service) => acc + service.price, 0)
                       .toLocaleString("pt-BR", {
                         style: "currency",
@@ -677,12 +483,12 @@ const AssetsAndDriversForm = ({
                   <Switch
                     onChange={() => {
                       setShowComments(!showComments);
-                      setForm({
-                        ...form,
+                      props.setForm({
+                        ...props.form,
                         comments: null,
                       });
                     }}
-                    checked={showComments || !!form?.comments}
+                    checked={showComments || !!props.form?.comments}
                     labelPosition="right"
                     color="secondary"
                   >
@@ -691,15 +497,15 @@ const AssetsAndDriversForm = ({
                     </span>
                   </Switch>
                 </div>
-                {(showComments || !!form?.comments) && (
+                {(showComments || !!props.form?.comments) && (
                   <div className="text-comments margin-top-20">
                     <textarea
                       className="form-control"
                       placeholder="Comentário..."
-                      value={form?.comments ?? undefined}
+                      value={props.form?.comments ?? undefined}
                       onChange={(e) => {
-                        setForm({
-                          ...form,
+                        props.setForm({
+                          ...props.form,
                           comments: e.target.value,
                         });
                       }}
@@ -709,31 +515,6 @@ const AssetsAndDriversForm = ({
               </div>
             </div>
 
-            {/* <div className="info-group">
-                            <p className="text-color-status-resting text-size-16 padding-top-10 padding-bottom-5">
-                            Cesta de peças
-                            </p>
-
-                            <div className="add-services cart-row">
-                            <Multiselect
-                                placeholder="Compre peças para este agendamento"
-                                options={services.map((service) => ({
-                                id: service.id,
-                                label: service.label,
-                                value: service.value,
-                                }))}
-                                className="select-icon"
-                                onChange={(response: any) =>
-                                Notification.info(JSON.stringify(response))
-                                }
-                            />
-                            <div className="services-cost">
-                                <span className="font-bold text-size-14 padding-left-5 padding-right-5 margin-left-10 total-value__value">
-                                R$ 0,00
-                                </span>
-                            </div>
-                            </div>
-                        </div> */}
           </div> : null}
 
         <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
@@ -747,10 +528,10 @@ const AssetsAndDriversForm = ({
                 <textarea
                   className="form-control"
                   placeholder="Detalhe o que está acontecendo com o veículo..."
-                  value={form?.obs}
+                  value={props.form?.obs}
                   onChange={(e) => {
-                    setForm({
-                      ...form,
+                    props.setForm({
+                      ...props.form,
                       obs: e.target.value,
                     });
                   }}
@@ -762,7 +543,7 @@ const AssetsAndDriversForm = ({
       </div>
       <div className="page-info flex justify-between padding-15">
         <span className="text-color-status-resting font-size-14">
-          Passo <strong className="text-color-danger">1</strong> de {form?.schedulingTypes?.includes('assistance') ? 3 : 4}
+          Passo <strong className="text-color-danger">1</strong> de {props.form?.schedulingTypes?.includes('assistance') ? 3 : 4}
         </span>
         <span className="text-color-status-resting font-size-14">
           Informações do veículo e serviços
@@ -778,7 +559,7 @@ const AssetsAndDriversForm = ({
         </button>
         <button
           disabled={!formIsValid()}
-          onClick={() => setStep(2)}
+          onClick={() => props.setStep(2)}
           className="px-4 py-2 btn btn-primary"
         >
           Próxima etapa

@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import RadioButton from '@rio-cloud/rio-uikit/RadioButton';
 import Checkbox from '@rio-cloud/rio-uikit/Checkbox';
 import Map from '@rio-cloud/rio-uikit/Map';
@@ -7,11 +6,13 @@ import { Select } from '@rio-cloud/rio-uikit';
 import SingleMapMarker from '@rio-cloud/rio-uikit/SingleMapMarker';
 
 import { cities, getDistanceBetweenTwoLocations, states } from '../../../../../utils/locationUtils';
-import { fetchDealershipsByGeolocation, fetchDealershipsByStateAndCity, fetchFavoritesDealerships } from '../../../../../api/fetchDealerships';
-import { favoriteDealership, removeFavoriteDealership } from '../../../../../api/favoriteDealership';
+
 import { Dealership } from '../../../../../models/dealership';
 import { Asset } from '../../../../../models/asset';
-import { getAddressByGeoLocation, getGeoLocationByAddress } from '../../../../../services/assetService';
+
+import { favoriteDealership, removeFavoriteDealership } from '../../../../../api/favoriteDealership';
+
+import { useSchedulingFormDealership } from '../../../../../hooks/useSchedulingForm';
 
 import '../styles.scss';
 
@@ -23,77 +24,18 @@ interface IDealershipProps {
     setDealership: (dealership: Dealership) => void;
 }
 
-const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }: IDealershipProps) => {
+const DealershipForm = (props: IDealershipProps) => {
 
-    const [activeTab, setActiveTab] = useState<"favorites" | "newDealership">("favorites");
-    const [showSearchConcessionaria, setShowSearchConcessionaria] = useState<boolean>(false);
-    const [enableLocation, setEnableLocation] = useState<boolean>(false);
-
-    const [favorites, setFavorites] = useState<Dealership[]>([]);
-    const [dealerships, setDealerships] = useState<Dealership[]>([]);
-    const [searchDealershipTerm, setSearchDealershipTerm] = useState<string>('');
-    const [loading, setLoading] = useState<boolean>(false);
-
-    const [addressForm, setAddressForm] = useState<Record<'address' | 'neighborhood' | 'state' | 'city', string>>({
-        address: dealership?.address ?? '',
-        neighborhood: dealership?.neighborhood ?? '',
-        state: dealership?.state ?? '',
-        city: dealership?.city ?? '',
-    });
-
-
-    useEffect(() => {
-        const fetchData = async () => {
-            const favorites = await fetchFavoritesDealerships();
-            setFavorites(favorites);
-        }
-
-        fetchData();
-
-        if (asset?.geoLocation?.lat && asset?.geoLocation?.lng) {
-            updateAddress();
-        } else {
-            setEnableLocation(true);
-        }
-
-    }, []);
-
-    const getFavoritesDealerships = async () => {
-        const favorites = await fetchFavoritesDealerships();
-        setFavorites(favorites);
-    }
-
-    const getDealershipsByGeolocation = async () => {
-        const dealerships = await fetchDealershipsByGeolocation(asset?.geoLocation?.lat || -23.550573750495325, asset?.geoLocation?.lng || -46.64411772565403);
-        setDealerships(dealerships);
-    }
-
-    const getDealershipsByStateAndCity = async () => {
-        const dealerships = await fetchDealershipsByStateAndCity(addressForm.state.split('_')[1], addressForm.city);
-        setDealerships(dealerships);
-    }
-
-    const updateGeoLocation = async (city: string) => {
-        const geoLocation = await getGeoLocationByAddress(`${addressForm.address}, ${addressForm.neighborhood}, ${city}, ${addressForm.state.split('_')[1]}`);
-        if (asset?.id) {
-            setAsset({
-                ...asset,
-                geoLocation
-            });
-        }
-    }
-
-    const updateAddress = async () => {
-        const address = await getAddressByGeoLocation(asset?.geoLocation?.lat, asset?.geoLocation?.lng);
-        setAddressForm({
-            address: address.address,
-            neighborhood: address.neighborhood,
-            city: address.city,
-            state: address.state
-        });
-        if(asset?.geoLocation?.lat && asset?.geoLocation?.lng) await getDealershipsByGeolocation();
-        else await getDealershipsByStateAndCity();
-    }
+    const {
+        activeTab, setActiveTab,
+        showSearchConcessionaria, setShowSearchConcessionaria,
+        enableLocation, setEnableLocation,
+        favorites, dealerships,
+        searchDealershipTerm, setSearchDealershipTerm,
+        loading, setLoading,
+        addressForm, setAddressForm,
+        updateGeoLocation, getFavoritesDealerships, getDealershipsByGeolocation, getDealershipsByStateAndCity,
+    } = useSchedulingFormDealership(props.dealership, props.asset, props.setAsset);
 
     return (
         <div className="flex chooseConcessionaria h-[85vh]">
@@ -127,7 +69,7 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                         <input
                             id="lat"
                             placeholder="Latitude"
-                            value={asset?.geoLocation?.lat || '-'}
+                            value={props.asset?.geoLocation?.lat || '-'}
                             className="form-control"
                             disabled
                         />
@@ -138,7 +80,7 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                         <input
                             id="lng"
                             placeholder="Longitude"
-                            value={asset?.geoLocation?.lng || '-'}
+                            value={props.asset?.geoLocation?.lng || '-'}
                             className="form-control"
                             disabled
                         />
@@ -167,8 +109,8 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                             />
                         </div>
                     ))}
-                    
-                    {asset?.geoLocation?.lat && asset?.geoLocation?.lng && !enableLocation ?
+
+                    {props.asset?.geoLocation?.lat && props.asset?.geoLocation?.lng && !enableLocation ?
                         <>
                             <div className="form-group">
                                 <label htmlFor='state'>Estado:</label>
@@ -206,7 +148,7 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                                     disabled={!enableLocation}
                                 />
                             </div>
-                            
+
                             <div className="form-group select-group">
                                 <label htmlFor='city'>Cidade:</label>
                                 <Select
@@ -253,7 +195,7 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                         {favorites.map((favoriteDealership, index) => (
                             <li
                                 key={index}
-                                className={`flex items-center justify-between border card-concessionaria ${dealership?.id === favoriteDealership.id
+                                className={`flex items-center justify-between border card-concessionaria ${props.dealership?.id === favoriteDealership.id
                                     ? "selected"
                                     : "border-gray-300"
                                     }`}
@@ -277,8 +219,8 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                                             <span className="rioglyph rioglyph-heart text-size-16 text-color-danger"></span>
                                         </button>
                                         <RadioButton
-                                            checked={dealership?.id === favoriteDealership.id}
-                                            onChange={() => setDealership(favoriteDealership)}
+                                            checked={props.dealership?.id === favoriteDealership.id}
+                                            onChange={() => props.setDealership(favoriteDealership)}
                                         />
                                     </div>
                                     <p className="text-size-14 padding-top-10 p-5">
@@ -298,10 +240,10 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                                     onClick={async () => {
                                         setLoading(true);
                                         if (!showSearchConcessionaria) {
-                                            if(asset?.geoLocation?.lat && asset?.geoLocation?.lng) await getDealershipsByGeolocation();
+                                            if (props.asset?.geoLocation?.lat && props.asset?.geoLocation?.lng) await getDealershipsByGeolocation();
                                             else await getDealershipsByStateAndCity();
                                         }
-                                        
+
                                         setShowSearchConcessionaria(!showSearchConcessionaria)
                                         setLoading(false);
                                     }}
@@ -345,56 +287,54 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                                             </div>
                                         )}
 
-                                        {
-                                            dealerships
-                                                .filter((foundDealership: Dealership) => foundDealership.name.toLowerCase().includes(searchDealershipTerm.toLowerCase()))
-                                                .map((foundDealership: Dealership) => {
-                                                    foundDealership.distance = getDistanceBetweenTwoLocations(asset?.geoLocation, foundDealership?.geoLocation);
-                                                    return foundDealership;
-                                                })
-                                                .sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0))
-                                                .map((foundDealership: Dealership) =>
-                                                    <div className={`flex concessionaria-options w-full ${foundDealership.id === dealership?.id ? "selected" : ""}`}>
-                                                        <RadioButton
-                                                            name="radios"
-                                                            id="optionsRadios1"
-                                                            value="option1"
-                                                            checked={foundDealership.id === dealership?.id}
-                                                            onChange={() => setDealership(foundDealership)}
-                                                        >
-                                                        </RadioButton>
-                                                        <span className="text-size-14 w-[90%] text-ellipsis whitespace-nowrap overflow-hidden">
-                                                            <strong className="text-size-14">
-                                                                {foundDealership.name}
-                                                            </strong>
-                                                            <span className="card-km text-size-14 font-semibold">
-                                                                {foundDealership.distance} Km
-                                                            </span>
-                                                            {foundDealership.address}
+                                        {dealerships
+                                            .filter((foundDealership: Dealership) => foundDealership.name.toLowerCase().includes(searchDealershipTerm.toLowerCase()))
+                                            .map((foundDealership: Dealership) => {
+                                                foundDealership.distance = getDistanceBetweenTwoLocations(props.asset?.geoLocation, foundDealership?.geoLocation);
+                                                return foundDealership;
+                                            })
+                                            .sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0))
+                                            .map((foundDealership: Dealership) =>
+                                                <div className={`flex concessionaria-options w-full ${foundDealership.id === props.dealership?.id ? "selected" : ""}`}>
+                                                    <RadioButton
+                                                        name="radios"
+                                                        id="optionsRadios1"
+                                                        value="option1"
+                                                        checked={foundDealership.id === props.dealership?.id}
+                                                        onChange={() => props.setDealership(foundDealership)}
+                                                    >
+                                                    </RadioButton>
+                                                    <span className="text-size-14 w-[90%] text-ellipsis whitespace-nowrap overflow-hidden">
+                                                        <strong className="text-size-14">
+                                                            {foundDealership.name}
+                                                        </strong>
+                                                        <span className="card-km text-size-14 font-semibold">
+                                                            {foundDealership.distance} Km
                                                         </span>
-                                                        <button
-                                                            className='align-right'
-                                                            onClick={async () => {
-                                                                if (favorites.some((favDealership: Dealership) => favDealership.id === foundDealership.id))
-                                                                    await removeFavoriteDealership(foundDealership.id);
-                                                                else
-                                                                    await favoriteDealership(foundDealership.id);
-                                                                await getFavoritesDealerships();
-                                                            }}
-                                                        >
-                                                            <span
-                                                                className={
-                                                                    `rioglyph rioglyph-heart 
+                                                        {foundDealership.address}
+                                                    </span>
+                                                    <button
+                                                        className='align-right'
+                                                        onClick={async () => {
+                                                            if (favorites.some((favDealership: Dealership) => favDealership.id === foundDealership.id))
+                                                                await removeFavoriteDealership(foundDealership.id);
+                                                            else
+                                                                await favoriteDealership(foundDealership.id);
+                                                            await getFavoritesDealerships();
+                                                        }}
+                                                    >
+                                                        <span
+                                                            className={
+                                                                `rioglyph rioglyph-heart 
                                                                         ${favorites.some((favDealership: Dealership) => favDealership.id === foundDealership.id) ?
-                                                                        `text-color-danger` :
-                                                                        `text-color-light`
-                                                                    }
+                                                                    `text-color-danger` :
+                                                                    `text-color-light`
+                                                                }
                                                                     `}
-                                                            />
-                                                        </button>
-                                                    </div>
-                                                )
-                                        }
+                                                        />
+                                                    </button>
+                                                </div>
+                                            )}
                                     </div>
                                 )}
                             </div>
@@ -413,14 +353,14 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                     </span>
                 </div>
                 <div className="flex justify-between navigation-buttons">
-                    <button onClick={() => setStep(1)}>
+                    <button onClick={() => props.setStep(1)}>
                         <span className="rioglyph rioglyph-arrow-left text-size-16"></span>{" "}
                         Voltar
                     </button>
                     <button
-                        onClick={() => setStep(3)}
+                        onClick={() => props.setStep(3)}
                         className="px-4 py-2 btn btn-primary"
-                        disabled={!dealership || dealership.id === ''}
+                        disabled={!props.dealership || props.dealership.id === ''}
                     >
                         Próxima etapa
                     </button>
@@ -433,14 +373,14 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                         credentials={{
                             apikey: import.meta.env.VITE_HERE_MAPS_API_KEY,
                         }}
-                        center={{ lat: asset?.geoLocation?.lat || -23.550573750495325, lng: asset?.geoLocation?.lng || -46.64411772565403 }}
+                        center={{ lat: props.asset?.geoLocation?.lat || -23.550573750495325, lng: props.asset?.geoLocation?.lng || -46.64411772565403 }}
                         zoom={10}
                         hideMapSettings
                     >
                         <Marker
                             position={{
-                                lat: asset?.geoLocation?.lat || -23.550573750495325,
-                                lng: asset?.geoLocation?.lng || -46.64411772565403
+                                lat: props.asset?.geoLocation?.lat || -23.550573750495325,
+                                lng: props.asset?.geoLocation?.lng || -46.64411772565403
                             }}
                             icon={
                                 <SingleMapMarker iconNames={['truck']} markerColor='bg-map-marker-asset' active />
