@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import RadioButton from '@rio-cloud/rio-uikit/RadioButton';
 import Checkbox from '@rio-cloud/rio-uikit/Checkbox';
 import Map from '@rio-cloud/rio-uikit/Map';
@@ -7,11 +6,13 @@ import { Select } from '@rio-cloud/rio-uikit';
 import SingleMapMarker from '@rio-cloud/rio-uikit/SingleMapMarker';
 
 import { cities, getDistanceBetweenTwoLocations, states } from '../../../../../utils/locationUtils';
-import { fetchDealershipsByGeolocation, fetchDealershipsByStateAndCity, fetchFavoritesDealerships } from '../../../../../api/fetchDealerships';
+
 import { favoriteDealership, removeFavoriteDealership } from '../../../../../api/favoriteDealership';
+
 import { Dealership } from '../../../../../models/dealership';
 import { Asset } from '../../../../../models/asset';
-import { getAddressByGeoLocation, getGeoLocationByAddress } from '../../../../../services/assetService';
+
+import { useSchedulingFormDealership } from '../../../../../hooks/useSchedulingForm';
 
 import '../styles.scss';
 
@@ -25,75 +26,16 @@ interface IDealershipProps {
 
 const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }: IDealershipProps) => {
 
-    const [activeTab, setActiveTab] = useState<"favorites" | "newDealership">("favorites");
-    const [showSearchConcessionaria, setShowSearchConcessionaria] = useState<boolean>(false);
-    const [enableLocation, setEnableLocation] = useState<boolean>(false);
-
-    const [favorites, setFavorites] = useState<Dealership[]>([]);
-    const [dealerships, setDealerships] = useState<Dealership[]>([]);
-    const [searchDealershipTerm, setSearchDealershipTerm] = useState<string>('');
-    const [loading, setLoading] = useState<boolean>(false);
-
-    const [addressForm, setAddressForm] = useState<Record<'address' | 'neighborhood' | 'state' | 'city', string>>({
-        address: dealership?.address ?? '',
-        neighborhood: dealership?.neighborhood ?? '',
-        state: dealership?.state ?? '',
-        city: dealership?.city ?? '',
-    });
-
-
-    useEffect(() => {
-        const fetchData = async () => {
-            const favorites = await fetchFavoritesDealerships();
-            setFavorites(favorites);
-        }
-
-        fetchData();
-
-        if (asset?.geoLocation?.lat && asset?.geoLocation?.lng) {
-            updateAddress();
-        } else {
-            setEnableLocation(true);
-        }
-
-    }, []);
-
-    const getFavoritesDealerships = async () => {
-        const favorites = await fetchFavoritesDealerships();
-        setFavorites(favorites);
-    }
-
-    const getDealershipsByGeolocation = async () => {
-        const dealerships = await fetchDealershipsByGeolocation(asset?.geoLocation?.lat || 0, asset?.geoLocation?.lng || 0);
-        setDealerships(dealerships);
-    }
-
-    const getDealershipsByStateAndCity = async () => {
-        const dealerships = await fetchDealershipsByStateAndCity(addressForm.state.split('_')[1], addressForm.city);
-        setDealerships(dealerships);
-    }
-
-    const updateGeoLocation = async (city: string) => {
-        const geoLocation = await getGeoLocationByAddress(`${addressForm.address}, ${addressForm.neighborhood}, ${city}, ${addressForm.state.split('_')[1]}`);
-        if (asset?.id) {
-            setAsset({
-                ...asset,
-                geoLocation
-            });
-        }
-    }
-
-    const updateAddress = async () => {
-        const address = await getAddressByGeoLocation(asset?.geoLocation?.lat, asset?.geoLocation?.lng);
-        setAddressForm({
-            address: address.address,
-            neighborhood: address.neighborhood,
-            city: address.city,
-            state: address.state
-        });
-        if(asset?.geoLocation?.lat && asset?.geoLocation?.lng) await getDealershipsByGeolocation();
-        else await getDealershipsByStateAndCity();
-    }
+    const {
+        activeTab, setActiveTab,
+        showSearchConcessionaria, setShowSearchConcessionaria,
+        enableLocation, setEnableLocation,
+        favorites, dealerships,
+        searchDealershipTerm, setSearchDealershipTerm,
+        loading, setLoading,
+        addressForm, setAddressForm,
+        updateGeoLocation, getFavoritesDealerships, getDealershipsByGeolocation, getDealershipsByStateAndCity,
+    } = useSchedulingFormDealership(dealership, asset, setAsset);
 
     return (
         <div className="flex chooseConcessionaria h-[85vh]">

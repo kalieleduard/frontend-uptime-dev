@@ -1,15 +1,14 @@
 import Checkbox from "@rio-cloud/rio-uikit/Checkbox";
 import { IAppointmentForm } from "..";
-import {
-  makeAnAppointment,
-  rescheduleAnAppointment,
-} from "../../../../../api/appointments";
-import { useState } from "react";
-import { useSelector } from "react-redux";
+
+import { makeAnAppointment, rescheduleAnAppointment } from "../../../../../api/appointments";
+
 import SuccessDialog from "../dialogs/successDialog";
 import ErrorDialog from "../../../../../components/dialogs/ErrorDialog";
+
 import { AppointmentCreatedByEnum } from "../../../../../enums/appointmentCreatedBy";
-import { getUserProfile } from "../../../../../configuration/login/loginSlice";
+
+import { useSchedulingFormSummary } from "../../../../../hooks/useSchedulingForm";
 
 interface IAppointmentSummaryProps {
   appointmentForm?: IAppointmentForm;
@@ -22,13 +21,13 @@ const AppointmentSummary = ({
   setStep,
   schedulingId,
 }: IAppointmentSummaryProps) => {
-  const userProfile = useSelector(getUserProfile);
-
-  const [loading, setLoading] = useState(false);
-  const [acceptedTerms, setAcceptedTerms] = useState(false);
-
-  const [successDialogOpen, setSuccessDialogOpen] = useState(false);
-  const [errorDialog, setErrorDialog] = useState({ show: false, title: '', body: '' });
+  const {
+    userProfile,
+    loading, setLoading,
+    acceptedTerms, setAcceptedTerms,
+    successDialogOpen, setSuccessDialogOpen,
+    errorDialog, setErrorDialog,
+  } = useSchedulingFormSummary();
 
   return (
     <div className="scheduling-page resume-section p-10">
@@ -172,7 +171,7 @@ const AppointmentSummary = ({
           <div className="p-4 bg-white border">
             <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
               {
-                appointmentForm?.assetsAndDrivers?.checkup?.services.length === 0 && 
+                appointmentForm?.assetsAndDrivers?.checkup?.services.length === 0 &&
                 (appointmentForm?.assetsAndDrivers?.checkup?.parts ?? []).length === 0 &&
                 <p>-</p>
               }

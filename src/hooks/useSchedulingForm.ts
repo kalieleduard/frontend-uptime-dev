@@ -21,6 +21,7 @@ import { fetchConsultants } from "../api/fetchConsultants";
 import { useSearchParams } from "react-router-dom";
 import { fetchScheduling, fetchSchedulings } from "../api/fetchScheduling";
 import { createAppointmentFormFromScheduling } from "../services/schedulingService";
+import { fetchDrivers } from "../api/fetchDrivers";
 
 export interface IAppointmentForm {
     assetsAndDrivers?: IAssetAndDriverForm;
@@ -40,6 +41,7 @@ export function useSchedulingForm() {
     });
     const [appointmentId, setAppointmentId] = useState<string | null>(null);
     const [assets, setAssets] = useState<Asset[]>([]);
+    const [drivers, setDrivers] = useState<Driver[]>([]);
 
     const [searchParams] = useSearchParams();
 
@@ -48,8 +50,12 @@ export function useSchedulingForm() {
             setLoading(true);
 
             const schedulings = await fetchSchedulings();
-            const assets = await fetchAssets();
+            const [assets, drivers] = await Promise.all([
+                fetchAssets(),
+                fetchDrivers(),
+            ]);
             setAssets(assets.filter(asset => !schedulings.find(scheduling => scheduling.asset?.id === asset.id)));
+            setDrivers(drivers);
 
             const schedulingId = searchParams.get("scheduling-id");
             if (schedulingId) {
@@ -70,7 +76,7 @@ export function useSchedulingForm() {
     return {
         loading,
         step, setStep,
-        assets,
+        assets, drivers,
         appointmentForm, setAppointmentForm,
         appointmentId,
     }
@@ -242,6 +248,16 @@ export function useSchedulingFormAsset(setForm: (form: IAssetAndDriverForm) => v
         setLoading(false);
     }
 
+    const checkIfUserIsDriver = (userProfile: any | null, drivers: Driver[]): boolean => {
+        const driverId = userProfile?.sub?.split(":")[1];
+        return drivers.some((driver) => driver.id === driverId);
+    };
+
+    const chooseDriver = (driverId: string, drivers: Driver[]) => {
+        const driver = drivers.find((driver) => driver.id === driverId);
+        setForm({ ...form, driver });
+    };
+
     return {
         loading,
         searchAssetTerm, setSearchAssetTerm,
@@ -252,6 +268,7 @@ export function useSchedulingFormAsset(setForm: (form: IAssetAndDriverForm) => v
         aditionalServices,
         setCheckupByGroupId,
         formIsValid,
+        checkIfUserIsDriver, chooseDriver
     }
 }
 

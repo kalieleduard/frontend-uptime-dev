@@ -1,23 +1,13 @@
-import { useEffect, useState } from "react";
-import {
-  Dealership,
-  DealershipConsultant,
-} from "../../../../../models/dealership";
-import {
-  addDays,
-  getFirstDayOfWeek,
-  getLastDayOfWeek,
-  getStringWeekDaysStartingFromDate,
-} from "../../../../../utils/dateUtils";
-import { fetchConsultants } from "../../../../../api/fetchConsultants";
 import RadioButton from "@rio-cloud/rio-uikit/RadioButton";
-import { Loading } from "../../../../../utils/loading";
 import { OverlayTrigger, Tooltip } from "@rio-cloud/rio-uikit";
 
-export interface IDateAndConsultantForm {
-  scheduleDate?: Date;
-  consultant?: DealershipConsultant;
-}
+import { fetchConsultants } from "../../../../../api/fetchConsultants";
+
+import { Loading } from "../../../../../utils/loading";
+
+import { Dealership } from "../../../../../models/dealership";
+
+import { IDateAndConsultantForm, useSchedulingFormDateAndConsultant } from "../../../../../hooks/useSchedulingForm";
 
 export interface IDateAndConsultantFormProps {
   dealership?: Dealership;
@@ -34,78 +24,14 @@ const DateAndConsultantForm = ({
   setAppointmentForm,
   isReschedule,
 }: IDateAndConsultantFormProps) => {
-  const [consultantloading, setConsultantLoading] = useState<boolean>(false);
-  const [consultants, setConsultants] = useState<DealershipConsultant[]>([]);
-  const [date, setDate] = useState<Date | undefined>();
 
-  const [firstWeekDay, setFirstWeekDay] = useState<Date>(
-    getFirstDayOfWeek(new Date())
-  );
-  const [weekDays, setWeekDays] = useState<any[]>([]);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      setConsultantLoading(true);
-      const consultants = await fetchConsultants(
-        addDays(new Date(), 1),
-        dealership?.id ?? ""
-      );
-      setConsultants(consultants);
-      setDate(form?.scheduleDate ?? addDays(new Date(), 1));
-      setConsultantLoading(false);
-    };
-
-    setWeekDays(
-      getStringWeekDaysStartingFromDate(firstWeekDay).map((date, index) => ({
-        date: addDays(firstWeekDay, index),
-        weekDay: date.split(" ")[0],
-        day: date.split(" ")[1],
-      }))
-    );
-
-    fetchData();
-  }, []);
-
-  const previousWeek = () => {
-    const lastDayOfPreviousWeek = addDays(firstWeekDay, -1);
-    const firstWeekDayOfPreviousWeek = getFirstDayOfWeek(lastDayOfPreviousWeek);
-    setWeekDays(
-      getStringWeekDaysStartingFromDate(firstWeekDayOfPreviousWeek).map(
-        (date, index) => ({
-          date: addDays(firstWeekDayOfPreviousWeek, index),
-          weekDay: date.split(" ")[0],
-          day: date.split(" ")[1],
-        })
-      )
-    );
-    setFirstWeekDay(firstWeekDayOfPreviousWeek);
-  };
-
-  const nextWeek = () => {
-    const lastWeekDay = getLastDayOfWeek(firstWeekDay);
-    const firstDayOfNextWeek = addDays(lastWeekDay, +1);
-    setWeekDays(
-      getStringWeekDaysStartingFromDate(firstDayOfNextWeek).map(
-        (date, index) => ({
-          date: addDays(firstDayOfNextWeek, index),
-          weekDay: date.split(" ")[0],
-          day: date.split(" ")[1],
-        })
-      )
-    );
-    setFirstWeekDay(firstDayOfNextWeek);
-  };
-
-  const getAvailableHours = (selectedDate: Date) => {
-    const dayOfWeek = selectedDate.getDay();
-    if (dayOfWeek === 0) {
-      return [];
-    } else if (dayOfWeek === 6) {
-      return Array.from({ length: 5 }, (_, i) => i + 8);
-    } else {
-      return Array.from({ length: 11 }, (_, i) => i + 8);
-    }
-  };
+  const {
+    consultantloading, setConsultantLoading,
+    consultants, setConsultants,
+    date, setDate,
+    firstWeekDay, weekDays,
+    previousWeek, nextWeek, getAvailableHours,
+  } = useSchedulingFormDateAndConsultant(dealership, form);
 
   return (
     <>
@@ -159,14 +85,13 @@ const DateAndConsultantForm = ({
                 <button
                   key={`${weekDay.weekDay}_${weekDay.day}`}
                   className={`flex flex-col items-center gap-5 p-2 w-12 h-16 rounded-lg text-sm transition-all 
-                                        ${
-                                          weekDay.day ===
-                                          (form?.scheduleDate || date)
-                                            ?.getDate()
-                                            .toString()
-                                            ? "active-date text-white"
-                                            : "hover:bg-gray-200"
-                                        }`}
+                                        ${weekDay.day ===
+                      (form?.scheduleDate || date)
+                        ?.getDate()
+                        .toString()
+                      ? "active-date text-white"
+                      : "hover:bg-gray-200"
+                    }`}
                   onClick={async () => {
                     setConsultantLoading(true);
                     setAppointmentForm({
@@ -187,14 +112,7 @@ const DateAndConsultantForm = ({
                     {weekDay.weekDay}
                   </span>
                   <span
-                    className={`
-                                            font-medium flex items-center justify-center text-size-14 day-card
-                                            ${
-                                              weekDay.date < new Date()
-                                                ? "bg-lighter"
-                                                : ""
-                                            }
-                                        `}
+                    className={`font-medium flex items-center justify-center text-size-14 day-card ${weekDay.date < new Date() ? "bg-lighter" : ""}`}
                   >
                     {weekDay.day}
                   </span>
@@ -237,15 +155,15 @@ const DateAndConsultantForm = ({
                       {getAvailableHours(date || new Date()).map((hour) => (
                         <td key={hour} className="p-1 border-b text-center">
                           {!date ||
-                          consultant.scheduleDates
-                            ?.map((scheduleDate) =>
-                              scheduleDate.toLocaleString("pt-Br")
-                            )
-                            ?.includes(
-                              new Date(
-                                date.setHours(hour, 0, 0, 0)
-                              ).toLocaleString("pt-Br")
-                            ) ? (
+                            consultant.scheduleDates
+                              ?.map((scheduleDate) =>
+                                scheduleDate.toLocaleString("pt-Br")
+                              )
+                              ?.includes(
+                                new Date(
+                                  date.setHours(hour, 0, 0, 0)
+                                ).toLocaleString("pt-Br")
+                              ) ? (
                             <OverlayTrigger
                               placement="top"
                               overlay={

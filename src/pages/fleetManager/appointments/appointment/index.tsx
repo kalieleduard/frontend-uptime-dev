@@ -1,23 +1,15 @@
-import { useSearchParams } from "react-router-dom";
-import { useEffect, useState } from "react";
 import AppLayout from "../../../../layout/AppLayout";
-import AssetsAndDriversForm, {
-  IAssetAndDriverForm,
-} from "./components/assetsAndDriversForm";
 import DealershipForm from "./components/dealershipForm";
-import { Asset } from "../../../../models/asset";
-import { Driver } from "../../../../models/driver";
-import { fetchDrivers } from "../../../../api/fetchDrivers";
 import { Loading } from "../../../../utils/loading";
+
 import { Dealership } from "../../../../models/dealership";
-import DateAndConsultantForm, {
-  IDateAndConsultantForm,
-} from "./components/dateAndConsultantForm";
+import { Asset } from "../../../../models/asset";
+
+import AssetsAndDriversForm from "./components/assetsAndDriversForm";
+import DateAndConsultantForm from "./components/dateAndConsultantForm";
 import AppointmentSummary from "./components/appointmentSummary";
 
-import { fetchScheduling } from "../../../../api/fetchScheduling";
-import { fetchAssets } from "../../../../api/fetchAssets";
-import { createAppointmentFormFromScheduling } from "../../../../services/schedulingService";
+import { IAssetAndDriverForm, IDateAndConsultantForm, useSchedulingForm } from "../../../../hooks/useSchedulingForm";
 
 import "./styles.scss";
 
@@ -29,56 +21,13 @@ export interface IAppointmentForm {
 }
 
 const Appointment = () => {
-  const [loading, setLoading] = useState(true);
-
-  const [step, setStep] = useState(1);
-  const [appointmentForm, setAppointmentForm] = useState<IAppointmentForm>({
-    assetsAndDrivers: {
-      driver: {
-        id: "",
-        name: "",
-        phone: "",
-        email: "",
-        license: "",
-      },
-    },
-  });
-  const [appointmentId, setAppointmentId] = useState<string | null>(null);
-
-  const [assets, setAssets] = useState<Asset[]>([]);
-  const [drivers, setDrivers] = useState<Driver[]>([]);
-
-  const [searchParams] = useSearchParams();
-
-  useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-
-      const [assets, drivers] = await Promise.all([
-        fetchAssets(),
-        fetchDrivers(),
-      ]);
-
-      setAssets(assets);
-      setDrivers(drivers);
-
-      const schedulingId = searchParams.get("scheduling-id");
-      if (schedulingId) {
-        const appointment = await fetchScheduling(schedulingId);
-        if (appointment) {
-          setAppointmentForm(
-            createAppointmentFormFromScheduling(appointment, drivers)
-          );
-          setStep(3);
-          setAppointmentId(schedulingId);
-        }
-      }
-
-      setLoading(false);
-    };
-
-    fetchData();
-  }, []);
+  const {
+    loading,
+    step, setStep,
+    drivers,
+    appointmentForm, setAppointmentForm,
+    appointmentId,
+  } = useSchedulingForm();
 
   return (
     <div className="appointment">
