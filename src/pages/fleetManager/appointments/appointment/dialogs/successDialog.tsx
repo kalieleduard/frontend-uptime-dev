@@ -1,9 +1,9 @@
 import { Dialog } from "@rio-cloud/rio-uikit";
-import { IAppointmentForm } from "..";
 import { useEffect, useState } from "react";
 import { fetchUser, IUserProfile } from "../../../../../api/fetchUser";
 import { useSelector } from "react-redux";
 import { getUserProfile } from "../../../../../configuration/login/loginSlice";
+import { IAppointmentForm } from "../../../../../hooks/useSchedulingForm";
 
 enum ExternalCalendar {
   Outlook = "Outlook",

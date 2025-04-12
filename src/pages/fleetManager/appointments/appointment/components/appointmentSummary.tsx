@@ -1,5 +1,4 @@
 import Checkbox from "@rio-cloud/rio-uikit/Checkbox";
-import { IAppointmentForm } from "..";
 
 import { makeAnAppointment, rescheduleAnAppointment } from "../../../../../api/appointments";
 
@@ -8,7 +7,7 @@ import ErrorDialog from "../../../../../components/dialogs/ErrorDialog";
 
 import { AppointmentCreatedByEnum } from "../../../../../enums/appointmentCreatedBy";
 
-import { useSchedulingFormSummary } from "../../../../../hooks/useSchedulingForm";
+import { IAppointmentForm, useSchedulingFormSummary } from "../../../../../hooks/useSchedulingForm";
 
 interface IAppointmentSummaryProps {
   appointmentForm?: IAppointmentForm;
