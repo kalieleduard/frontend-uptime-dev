@@ -1,34 +1,35 @@
 import { useSelector } from "react-redux";
 import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { debounce } from "lodash";
 import { getUserProfile } from "../configuration/login/loginSlice";
 
 import { fetchMaintenance } from "../api/fetchMaintenance";
 import { fetchAssets, fetchUptimeAssets } from "../api/fetchAssets";
+import { fetchCheckupByMetricAndModel } from "../api/fetchCheckup";
+import { fetchDealershipsByGeolocation, fetchDealershipsByStateAndCity, fetchFavoritesDealerships } from "../api/fetchDealerships";
+import { fetchConsultants } from "../api/fetchConsultants";
+import { fetchScheduling, fetchSchedulings } from "../api/fetchScheduling";
+import { fetchDrivers } from "../api/fetchDrivers";
 
 import { Asset } from "../models/asset";
 import { Checkup, CheckupAdicionalService } from "../models/checkup";
 import { Driver } from "../models/driver";
 import { Dealership, DealershipConsultant } from "../models/dealership";
 
-import { fetchCheckupByMetricAndModel } from "../api/fetchCheckup";
-import { fetchDealershipsByGeolocation, fetchDealershipsByStateAndCity, fetchFavoritesDealerships } from "../api/fetchDealerships";
 
 import useAssetGeoLocation from "./useAssetGeoLocation";
+
 import { getAddressByGeoLocation, getGeoLocationByAddress } from "../services/assetService";
 import { addDays, getFirstDayOfWeek, getLastDayOfWeek, getStringWeekDaysStartingFromDate } from "../utils/dateUtils";
-import { fetchConsultants } from "../api/fetchConsultants";
-import { useSearchParams } from "react-router-dom";
-import { fetchScheduling, fetchSchedulings } from "../api/fetchScheduling";
 import { createAppointmentFormFromScheduling } from "../services/schedulingService";
-import { fetchDrivers } from "../api/fetchDrivers";
 
 export interface IAppointmentForm {
     assetsAndDrivers?: IAssetAndDriverForm;
     dealership?: Dealership;
+    schedulingTypes?: string[];
     dateAndConsultant?: IDateAndConsultantForm;
 }
-
 export function useSchedulingForm() {
     const [loading, setLoading] = useState(true);
     const [step, setStep] = useState(1);

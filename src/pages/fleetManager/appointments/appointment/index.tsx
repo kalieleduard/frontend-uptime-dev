@@ -13,13 +13,6 @@ import { IAssetAndDriverForm, IDateAndConsultantForm, useSchedulingForm } from "
 
 import "./styles.scss";
 
-export interface IAppointmentForm {
-  assetsAndDrivers?: IAssetAndDriverForm;
-  dealership?: Dealership;
-  schedulingTypes?: string[];
-  dateAndConsultant?: IDateAndConsultantForm;
-}
-
 const Appointment = () => {
   const {
     loading,
