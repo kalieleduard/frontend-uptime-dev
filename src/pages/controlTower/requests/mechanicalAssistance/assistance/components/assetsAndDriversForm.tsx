@@ -19,7 +19,7 @@ import { formatPhoneNumber } from "../../../../../../utils/phoneUtils";
 import { getAddressByGeoLocation } from "../../../../../../services/assetService";
 import { openMechanicalAssistance } from "../../../../../../api/mechanicalAssistance";
 import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
-import RefundTable from "./refundTable";
+import Refund from "./refundTable";
 
 interface IAssetsAndDriversProps {
   setStep: (step: number) => void;
@@ -908,21 +908,22 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
           )}
         </div>
 
-        <section className="refund">
+        {/* {props.assistance?.activation?.refund && <section className="refund"> */}
+        {<section className="refund">
           <div className="text-size-h3 text-color-black font-semibold pt-20">
             Reembolso
           </div>
           <p className="text-color-status-resting text-size-16">
             Listagem de reembolsos atribuídos
           </p>
-          <RefundTable viewType={"TABLE"} />
-        </section>
+          <Refund viewType={"TABLE"} refund={props.assistance?.activation?.refund} />
+        </section>}
       </div>
 
       <div className="flex justify-between navigation-buttons step-1 border-t border-gray-300 shadow-md pt-10">
         <button
-          disabled
-          className="px-4 py-2 rounded-lg font-semibold button-color cursor-not-allowed"
+          onClick={() => navigate('/control-tower/requests/mechanical-assistance')}
+          className="px-4 py-2 rounded-lg font-semibold button-color cursor-pointer"
         >
           <span className="rioglyph rioglyph-arrow-left text-size-16"></span>{" "}
           Voltar

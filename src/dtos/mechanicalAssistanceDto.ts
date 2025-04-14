@@ -71,6 +71,14 @@ export const MechanicalAssistanceDto = (data: any): MechanicalAssistance => {
       status: data.dispatch?.status,
       steps: data.dispatch?.steps?.map(StepDto),
       logs: data.dispatch?.logs?.map(HistoricLogDto),
+      refund: {
+        protocol: data.dispatch?.refund?.protocol,
+        customerName: data.dispatch?.refund?.customerName,
+        city: data.dispatch?.refund?.city,
+        state: data.dispatch?.refund?.state,
+        releasePayment: data.dispatch?.refund?.releasePayment,
+        paidBy: data.dispatch?.refund?.paidBy,
+      },
     },
   };
 };
