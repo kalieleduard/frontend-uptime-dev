@@ -76,8 +76,8 @@ interface ActivationVehicleLocation {
 }
 
 export interface ActivationRefund {
-  protocol?: string;
-  customerName?: string;
+  protocolNumber?: string;
+  customer?: string;
   city?: string;
   state?: string;
   releasePayment?: string;

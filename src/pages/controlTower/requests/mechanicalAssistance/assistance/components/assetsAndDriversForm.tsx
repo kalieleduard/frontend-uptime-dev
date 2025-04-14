@@ -908,8 +908,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
           )}
         </div>
 
-        {/* {props.assistance?.activation?.refund && <section className="refund"> */}
-        {<section className="refund">
+        {props.assistance?.activation?.refund && <section className="refund">
           <div className="text-size-h3 text-color-black font-semibold pt-20">
             Reembolso
           </div>
