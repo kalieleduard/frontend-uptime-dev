@@ -49,7 +49,7 @@ export const MechanicalAssistanceDto = (data: any): MechanicalAssistance => {
       criticalLoad: data.occurrence?.criticalLoad,
     },
     priority: data.priority ?? 0,
-    activation: {
+    activation: data.dispatch ? {
       expectedStartDate: data.dispatch?.expectedStartDate ? new Date(data.dispatch?.expectedStartDate) : undefined,
       expectedEndDate: data.dispatch?.expectedEndDate ? new Date(data.dispatch?.expectedEndDate) : undefined,
       dealership: { 
@@ -71,7 +71,15 @@ export const MechanicalAssistanceDto = (data: any): MechanicalAssistance => {
       status: data.dispatch?.status,
       steps: data.dispatch?.steps?.map(StepDto),
       logs: data.dispatch?.logs?.map(HistoricLogDto),
-    },
+      refund: data.dispatch?.refund ? {
+        protocolNumber: data.dispatch?.refund?.protocolNumber,
+        customer: data.dispatch?.refund?.customer,
+        city: data.dispatch?.refund?.city,
+        state: data.dispatch?.refund?.state,
+        releasePayment: data.dispatch?.refund?.releasePayment,
+        paidBy: data.dispatch?.refund?.paidBy ? 'Sim' : 'Não',
+      } : undefined,
+    } : undefined,
   };
 };
 

@@ -5,6 +5,8 @@ import { useParams } from "react-router-dom";
 import { fetchMechanicalAssistance } from "../../../../../api/fetchMechanicalAssistance";
 import { Loading } from "../../../../../utils/loading";
 import { fetchMaintenance } from "../../../../../api/fetchMaintenance";
+import AssistanceActivationCard from "../assistance/components/assistanceActivationCard";
+import Refund from "../assistance/components/refundTable";
 
 const Details = () => {
   const [loading, setLoading] = useState(false);
@@ -179,6 +181,25 @@ const Details = () => {
                 </div>
               </div>
             </div>
+
+            {assistance?.activation && <div>
+              <div className="text-size-h3 text-color-black font-semibold pt-20">
+                Acionamento
+              </div>
+              <div className="border rounded padding-15 margin-top-20 assistance-page__fieldset">
+                <AssistanceActivationCard
+                  assistance={assistance}
+                  hasMenu={false}
+                />
+              </div>
+            </div>}
+
+            {assistance?.activation?.refund && <div className="refund">
+              <div className="text-size-h3 text-color-black font-semibold pt-20">
+                Reembolso
+              </div>
+              <Refund viewType={"TABLE"} refund={assistance?.activation?.refund} />
+            </div>}
 
             <div className="flex justify-between navigation-buttons step-4">
               <button className="back-btn" onClick={() => history.back()}>

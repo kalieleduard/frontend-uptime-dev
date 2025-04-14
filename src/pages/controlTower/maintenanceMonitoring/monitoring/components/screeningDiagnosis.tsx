@@ -502,7 +502,6 @@ const ScreeningDiagnosis = ({
                     </div>
                   )}
                 </div>
-                ;
               </div>
             </div>
           </div>

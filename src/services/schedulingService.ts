@@ -1,7 +1,7 @@
 import { Scheduling } from "../models/schedule";
 import { Driver } from "../models/driver";
 import { cities, states } from "../utils/locationUtils";
-import { IAppointmentForm } from "../pages/fleetManager/appointments/appointment";
+import { IAppointmentForm } from "../hooks/useSchedulingForm";
 
 export const createAppointmentFormFromScheduling = (scheduling: Scheduling, drivers: Driver[]): IAppointmentForm => {
     const dealershipState = scheduling.dealership?.state ? states.find((state: any) => state.state === scheduling.dealership?.state) : null;

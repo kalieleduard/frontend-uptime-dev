@@ -1,13 +1,16 @@
-import { useState } from "react";
-import { useSelector } from "react-redux";
 import Page from "../../../Page";
-import { getUserProfile } from "../../../../../../configuration/login/loginSlice";
-import { makeAnAppointment } from "../../../../../../api/appointments";
+
 import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
-import { AppointmentCreatedByEnum } from "../../../../../../enums/appointmentCreatedBy";
+
+import { makeAnAppointment } from "../../../../../../api/appointments";
 import { rescheduleAnAppointment } from "../../../../../../api/appointments";
-import { IAppointmentForm } from "..";
+
+import { AppointmentCreatedByEnum } from "../../../../../../enums/appointmentCreatedBy";
+
 import SuccessDialog from "../dialogs/successDialog";
+
+import { IAppointmentForm } from "../../../../../../hooks/useSchedulingForm";
+import { useConsultantSchedulingFormSummary } from "../../../../../../hooks/useConsultantSchedulingForm";
 
 interface IAppointmentSummaryProps {
   goBackToForm: () => void;
@@ -20,15 +23,13 @@ const AppointmentSummary = ({
   appointment,
   appointmentId,
 }: IAppointmentSummaryProps) => {
-  const userProfile = useSelector(getUserProfile);
-  const [loading, setLoading] = useState(false);
-  const [successDialogOpen, setSuccessDialogOpen] = useState(false);
 
-  const [errorDialog, setErrorDialog] = useState({
-    show: false,
-    title: "",
-    body: "",
-  });
+  const {
+    userProfile,
+    loading, setLoading,
+    successDialogOpen, setSuccessDialogOpen,
+    errorDialog, setErrorDialog,
+  } = useConsultantSchedulingFormSummary();
 
   return (
     <Page>

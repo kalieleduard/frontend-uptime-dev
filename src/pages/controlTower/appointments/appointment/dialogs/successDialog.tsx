@@ -1,14 +1,9 @@
 import { Dialog } from "@rio-cloud/rio-uikit";
-import { IAppointmentForm } from "..";
 import { useEffect, useState } from "react";
 import { fetchUser, IUserProfile } from "../../../../../api/fetchUser";
 import { useSelector } from "react-redux";
 import { getUserProfile } from "../../../../../configuration/login/loginSlice";
-
-enum ExternalCalendar {
-  Outlook = "Outlook",
-  Google = "Google",
-}
+import { IAppointmentForm } from "../../../../../hooks/useSchedulingForm";
 
 interface ISuccessDialogProps {
   open: boolean;
@@ -16,11 +11,7 @@ interface ISuccessDialogProps {
   routeWhenClose?: string;
 }
 
-const SuccessDialog = ({
-  open,
-  appointmentForm,
-  routeWhenClose,
-}: ISuccessDialogProps) => {
+const SuccessDialog = (props: ISuccessDialogProps) => {
   const userProfile = useSelector(getUserProfile);
   const [scheduleDate, setScheduleDate] = useState<Date>();
   const [user, setUser] = useState<IUserProfile>();
@@ -34,61 +25,20 @@ const SuccessDialog = ({
       }
     };
 
-    if (appointmentForm?.dateAndConsultant?.scheduleDate)
+    if (props.appointmentForm?.dateAndConsultant?.scheduleDate)
       setScheduleDate(
-        new Date(appointmentForm?.dateAndConsultant?.scheduleDate?.getTime())
+        new Date(props.appointmentForm?.dateAndConsultant?.scheduleDate?.getTime())
       );
 
     fetchData();
-  }, [open]);
-
-  const setAppointmentToExternalCalendar = (
-    externalCalendar: ExternalCalendar
-  ) => {
-    if (scheduleDate) {
-      const scheduleStartDate = scheduleDate;
-      const scheduleEndDate = new Date(scheduleDate.getTime() + 60 * 60 * 1000);
-
-      const title = `Agendamento de Manutenção - ${appointmentForm?.assetsAndDrivers?.checkup?.name} - Chassi: ${appointmentForm?.assetsAndDrivers?.asset?.chassis}`;
-      const location = `Concessionária: ${appointmentForm?.dealership?.name}`;
-      const description = `<html><strong>Veículo:</strong> ${appointmentForm?.assetsAndDrivers?.asset?.name} <br /><br /> <strong>Chassi:</strong> ${appointmentForm?.assetsAndDrivers?.asset?.chassis} <br /><br /> <strong>Motorista:</strong> ${appointmentForm?.assetsAndDrivers?.driver?.name}</html>`;
-
-      let startDate = "";
-      let endDate = "";
-      let url = "";
-
-      switch (externalCalendar) {
-        case ExternalCalendar.Outlook:
-          startDate = new Date(scheduleStartDate.getTime() - 3 * 60 * 60 * 1000)
-            .toISOString()
-            .split(".")[0];
-          endDate = new Date(scheduleEndDate.getTime() - 3 * 60 * 60 * 1000)
-            .toISOString()
-            .split(".")[0];
-          url = `https://outlook.office.com/calendar/0/deeplink/compose?subject=${title}&location=${location}&startdt=${startDate}&enddt=${endDate}&body=${description}`;
-          break;
-
-        case ExternalCalendar.Google:
-          startDate =
-            scheduleStartDate.toISOString().replace(/[-:]/g, "").split(".")[0] +
-            "Z";
-          endDate =
-            scheduleEndDate.toISOString().replace(/[-:]/g, "").split(".")[0] +
-            "Z";
-          url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&location=${location}&dates=${startDate}/${endDate}&details=${description}`;
-          break;
-      }
-
-      window.open(url, "_blank");
-    }
-  };
+  }, [props.open]);
 
   return (
     <Dialog
-      show={open}
+      show={props.open}
       title="Agendamento realizado"
       onClose={() =>
-        (window.location.href = routeWhenClose ?? "/fleet-manager")
+        (window.location.href = props.routeWhenClose ?? "/fleet-manager")
       }
       bsSize="sm"
       body={
@@ -123,10 +73,10 @@ const SuccessDialog = ({
 
             <div className="flex-1 padding-left-10">
               <p className="text-color-black text-bold text-size-16 m-0">
-                {appointmentForm?.assetsAndDrivers?.asset?.name}
+                {props.appointmentForm?.assetsAndDrivers?.asset?.name}
               </p>
               <p className="text-color-dark text-size-16 m-0">
-                Chassi - {appointmentForm?.assetsAndDrivers?.asset?.chassis}
+                Chassi - {props.appointmentForm?.assetsAndDrivers?.asset?.chassis}
               </p>
             </div>
           </div>
@@ -168,26 +118,6 @@ const SuccessDialog = ({
           </div>
 
           <hr />
-
-          {/* <div className="text-color-dark text-decoration-underline flex">
-                        <div 
-                            className='display-flex align-items-center margin-right-10 cursor-pointer'
-                            onClick={() => setAppointmentToExternalCalendar(ExternalCalendar.Outlook)}
-                        >
-                            <img src="/assets/images/outlook-icon.svg" alt="Outlook icon" />
-                        </div>
-
-                        <div 
-                            className='display-flex align-items-center margin-right-10 cursor-pointer'
-                            onClick={() => setAppointmentToExternalCalendar(ExternalCalendar.Google)}
-                        >
-                            <img src="/assets/images/google-icon.svg" alt="Google icon" />
-                        </div>
-
-                        <div style={{ lineHeight: '34px' }}>
-                            Adicionar a minha agenda pessoal
-                        </div>
-                    </div> */}
         </div>
       }
       footer={
@@ -195,7 +125,7 @@ const SuccessDialog = ({
           type="button"
           className="btn btn-primary btn-link"
           onClick={() =>
-            (window.location.href = routeWhenClose ?? "/control-tower")
+            (window.location.href = props.routeWhenClose ?? "/control-tower")
           }
         >
           Fechar

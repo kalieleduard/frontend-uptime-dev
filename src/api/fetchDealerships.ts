@@ -20,7 +20,7 @@ export const fetchDealershipsByGeolocation = async (lat: number, lng: number): P
     const apiService = new ApiService();
     
     try {
-        const response = await apiService.get<any>(`/dealerships/geo?latitude=${lat}&longitude=${lng}&maxDistance=50`);
+        const response = await apiService.get<any>(`/dealerships/geo?latitude=${lat}&longitude=${lng}&maxDistance=100`);
         if (response.status === 200) {
             return response.data.map(dealershipDto);
         } else return [];

@@ -1,13 +1,8 @@
 import { StatusBar } from "@rio-cloud/rio-uikit";
-import {
-  MaintenanceMonitoringStepsEnum,
-  MaintenanceMonitoringStatusEnum,
-} from "../../../../../../enums/maintenanceMonitoring";
-import {
-  MaintenanceMonitoringTimelineStep,
-  Ticket,
-} from "../../../../../../models/ticket";
-import { convertTimeToMinutes } from "../../../../../../utils/dateUtils";
+import { MaintenanceMonitoringStatusEnum } from "../../../../../../enums/maintenanceMonitoring";
+import { MaintenanceMonitoringTimelineStep, Ticket } from "../../../../../../models/ticket";
+
+import { useConsultantTicketFormTimeline } from "../../../../../../hooks/useConsultantTicketForm";
 
 import "../index.css";
 
@@ -36,61 +31,13 @@ const Timeline = ({
   startStep,
   finishStep,
 }: ITimelineProps) => {
-  const getStepIcon = (step: MaintenanceMonitoringStepsEnum) => {
-    switch (step) {
-      case MaintenanceMonitoringStepsEnum.TICKET:
-        return "rioglyph-warning-sign";
-      case MaintenanceMonitoringStepsEnum.SCREENING:
-        return "rioglyph-transfer";
-      case MaintenanceMonitoringStepsEnum.REPAIR:
-        return "rioglyph-workshop";
-      case MaintenanceMonitoringStepsEnum.INSPECTION:
-        return "rioglyph-maintenance-components";
-      case MaintenanceMonitoringStepsEnum.RELEASE:
-        return "rioglyph-area-out";
-      default:
-        return "";
-    }
-  };
-
-  const getFormattedTime = (time: number): string => {
-    return `${
-      time < 60
-        ? `${time} min`
-        : `${Math.floor(time / 60)
-            .toString()
-            .padStart(2, "0")} h ${(time % 60).toString().padStart(2, "0")} min`
-    }`;
-  };
-
-  const getStepEstimatedTime = (
-    step: MaintenanceMonitoringTimelineStep
-  ): number => {
-    const getStringTime = () => {
-      switch (step.step) {
-        case MaintenanceMonitoringStepsEnum.SCREENING:
-          return ticket?.screening?.estimatedTimeTroubleshooting || "00:00";
-        case MaintenanceMonitoringStepsEnum.REPAIR:
-          return ticket?.repair?.estimatedTime || "00:00";
-        case MaintenanceMonitoringStepsEnum.INSPECTION:
-          return ticket?.inspection?.estimatedTime || "00:00";
-        case MaintenanceMonitoringStepsEnum.RELEASE:
-          return ticket?.release?.estimatedTime || "00:00";
-        default:
-          return "00:00";
-      }
-    };
-
-    return convertTimeToMinutes(getStringTime()) ?? step.estimatedTime;
-  };
-
-  const getStepTime = (step: MaintenanceMonitoringTimelineStep): number => {
-    const stepTime =
-      step.status === MaintenanceMonitoringStatusEnum.IN_PROGRESS
-        ? progressTime
-        : step.time;
-    return stepTime ?? 0;
-  };
+  
+  const {
+    getStepIcon,
+    getFormattedTime,
+    getStepEstimatedTime,
+    getStepTime,
+} = useConsultantTicketFormTimeline(ticket, progressTime);
 
   return (
     <div>

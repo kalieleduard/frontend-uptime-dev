@@ -1,5 +1,5 @@
 import { AppointmentCreatedByEnum } from "../enums/appointmentCreatedBy";
-import { IAppointmentForm } from "../pages/fleetManager/appointments/appointment";
+import { IAppointmentForm } from "../hooks/useSchedulingForm";
 import ApiService from "../services/api";
 import { fetchUser } from "./fetchUser";
 

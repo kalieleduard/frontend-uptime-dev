@@ -1,35 +1,17 @@
 import Checkbox from "@rio-cloud/rio-uikit/Checkbox";
 import Multiselect from "@rio-cloud/rio-uikit/Multiselect";
 import Switch from "@rio-cloud/rio-uikit/Switch";
-import { useEffect, useMemo, useState } from "react";
-import { useSelector } from "react-redux";
-import { Asset, CampaignsDetails } from "../../../../../models/asset";
 import Select from "@rio-cloud/rio-uikit/Select";
-import { Driver } from "../../../../../models/driver";
-import {
-  Checkup,
-  CheckupAdicionalService,
-  CheckupService,
-} from "../../../../../models/checkup";
-import { fetchCheckupByMetricAndModel } from "../../../../../api/fetchCheckup";
-import { getUserProfile } from "../../../../../configuration/login/loginSlice";
 import { Spinner } from "@rio-cloud/rio-uikit";
-import { fetchMaintenance } from "../../../../../api/fetchMaintenance";
-import { formatPhoneNumber } from "../../../../../utils/phoneUtils";
-import { fetchUptimeAssets } from "../../../../../api/fetchAssets";
-import { debounce } from "lodash";
-import useAssetGeoLocation from "../../../../../hooks/useAssetGeoLocation";
+import { useSelector } from "react-redux";
+import { getUserProfile } from "../../../../../configuration/login/loginSlice";
 
-export interface IAssetAndDriverForm {
-  asset?: Asset;
-  scheduleByDriver?: boolean;
-  checkup?: Checkup;
-  driver?: Driver;
-  schedulingTypes?: string[];
-  aditionalServices?: CheckupAdicionalService[];
-  comments?: string | null;
-  obs?: string;
-}
+import { Driver } from "../../../../../models/driver";
+import { CheckupService } from "../../../../../models/checkup";
+
+import { formatPhoneNumber } from "../../../../../utils/phoneUtils";
+
+import { IAssetAndDriverForm, useSchedulingFormAsset } from "../../../../../hooks/useSchedulingForm";
 
 interface IAssetsAndDriversProps {
   setStep: (step: number) => void;
@@ -45,144 +27,154 @@ const AssetsAndDriversForm = ({
   setAppointmentForm,
 }: IAssetsAndDriversProps) => {
   const userProfile = useSelector(getUserProfile);
+  const {
+      loading,
+      disableAssetGroup,
+      showComments, setShowComments,
+      setCheckup,
+      aditionalServices,
+      setCheckupByGroupId,
+      formIsValid,
+      checkIfUserIsDriver, chooseDriver
+    } = useSchedulingFormAsset(setAppointmentForm, form);
 
-  const [showComments, setShowComments] = useState(false);
-  const [loading, setLoading] = useState(false);
+  // const [showComments, setShowComments] = useState(false);
+  // const [loading, setLoading] = useState(false);
 
-  // const [disableAssetModel, setDisableAssetModel] = useState(false);
-  const [disableAssetGroup, setDisableAssetGroup] = useState(false);
+  // // const [disableAssetModel, setDisableAssetModel] = useState(false);
+  // const [disableAssetGroup, setDisableAssetGroup] = useState(false);
 
-  const { getAssetGeoLocation } = useAssetGeoLocation();
+  // const { getAssetGeoLocation } = useAssetGeoLocation();
 
-  useEffect(() => {
-    const fetchData = async () => {
-      const queryParams = new URLSearchParams(window.location.search);
-      const assetId = queryParams.get("asset");
-      if (assetId) await chooseAsset(assetId);
-    };
+  // useEffect(() => {
+  //   const fetchData = async () => {
+  //     const queryParams = new URLSearchParams(window.location.search);
+  //     const assetId = queryParams.get("asset");
+  //     if (assetId) await chooseAsset(assetId);
+  //   };
 
-    if (!form?.asset) fetchData();
-  }, []);
+  //   if (!form?.asset) fetchData();
+  // }, []);
 
-  const chooseAsset = async (assetId: string) => {
-    const [assetsFetched] = await fetchMaintenance({ ids: [assetId] });
-    if (!assetsFetched.length) return;
-    let asset = assetsFetched[0];
+  // const chooseAsset = async (assetId: string) => {
+  //   const [assetsFetched] = await fetchMaintenance({ ids: [assetId] });
+  //   if (!assetsFetched.length) return;
+  //   let asset = assetsFetched[0];
 
-    const geoLocation = await getAssetGeoLocation(assetId);
-    asset.geoLocation = geoLocation;
+  //   const geoLocation = await getAssetGeoLocation(assetId);
+  //   asset.geoLocation = geoLocation;
     
-    if (!asset.odometer || !asset.hourmeter) {
-      const uptimeAssets = await fetchUptimeAssets([asset.chassis]);
-      const uptimeAsset = uptimeAssets[0];
-      if (!asset.odometer && uptimeAsset?.odometer) {
-        asset.odometer = uptimeAsset?.odometer;
-        asset.lastOdometerUpdate = uptimeAsset?.lastOdometerUpdate;
-      }
+  //   if (!asset.odometer || !asset.hourmeter) {
+  //     const uptimeAssets = await fetchUptimeAssets([asset.chassis]);
+  //     const uptimeAsset = uptimeAssets[0];
+  //     if (!asset.odometer && uptimeAsset?.odometer) {
+  //       asset.odometer = uptimeAsset?.odometer;
+  //       asset.lastOdometerUpdate = uptimeAsset?.lastOdometerUpdate;
+  //     }
 
-      if (!asset.hourmeter && uptimeAsset?.hourmeter) {
-        asset.hourmeter = uptimeAsset?.hourmeter;
-        asset.lastHourmeterUpdate = uptimeAsset?.lastHourmeterUpdate;
-      }
-    }
+  //     if (!asset.hourmeter && uptimeAsset?.hourmeter) {
+  //       asset.hourmeter = uptimeAsset?.hourmeter;
+  //       asset.lastHourmeterUpdate = uptimeAsset?.lastHourmeterUpdate;
+  //     }
+  //   }
 
-    setAppointmentForm({ ...form, asset });
-    setDisableAssetGroup(!!asset.group);
-    chooseCheckup(asset);
-  };
+  //   setAppointmentForm({ ...form, asset });
+  //   setDisableAssetGroup(!!asset.group);
+  //   chooseCheckup(asset);
+  // };
 
-  const chooseCheckup = async (asset: Asset | undefined) => {
-    const checkup = asset
-      ? await fetchCheckupByMetricAndModel(
-        asset?.odometer ?? "",
-        asset?.hourmeter ?? "",
-        asset?.chassis ?? "",
-        asset?.group ?? ""
-      )
-      : undefined;
-    setAppointmentForm({ ...form, checkup, asset });
-  };
+  // const chooseCheckup = async (asset: Asset | undefined) => {
+  //   const checkup = asset
+  //     ? await fetchCheckupByMetricAndModel(
+  //       asset?.odometer ?? "",
+  //       asset?.hourmeter ?? "",
+  //       asset?.chassis ?? "",
+  //       asset?.group ?? ""
+  //     )
+  //     : undefined;
+  //   setAppointmentForm({ ...form, checkup, asset });
+  // };
 
-  const getCheckupByMetric = async (
-    odometer: number,
-    hourmeter: number,
-    chassis: string,
-    group: string
-  ) => {
-    return await fetchCheckupByMetricAndModel(
-      odometer,
-      hourmeter,
-      chassis,
-      group
-    );
-  };
+  // const getCheckupByMetric = async (
+  //   odometer: number,
+  //   hourmeter: number,
+  //   chassis: string,
+  //   group: string
+  // ) => {
+  //   return await fetchCheckupByMetricAndModel(
+  //     odometer,
+  //     hourmeter,
+  //     chassis,
+  //     group
+  //   );
+  // };
 
-  const chooseDriver = (driverId: string, drivers: Driver[]) => {
-    const driver = drivers.find((driver) => driver.id === driverId);
-    setAppointmentForm({ ...form, driver });
-  };
+  // const chooseDriver = (driverId: string, drivers: Driver[]) => {
+  //   const driver = drivers.find((driver) => driver.id === driverId);
+  //   setAppointmentForm({ ...form, driver });
+  // };
 
-  const formIsValid = (): boolean => {
-    return !!(
-      form?.asset &&
-      form?.asset.hourmeter &&
-      form?.asset.odometer &&
-      form?.checkup &&
-      form?.schedulingTypes &&
-      form?.schedulingTypes.length > 0
-    );
-  };
+  // const formIsValid = (): boolean => {
+  //   return !!(
+  //     form?.asset &&
+  //     form?.asset.hourmeter &&
+  //     form?.asset.odometer &&
+  //     form?.checkup &&
+  //     form?.schedulingTypes &&
+  //     form?.schedulingTypes.length > 0
+  //   );
+  // };
 
-  const checkIfUserIsDriver = (): boolean => {
-    const driverId = userProfile?.sub?.split(":")[1];
-    return drivers.some((driver) => driver.id === driverId);
-  };
+  // const checkIfUserIsDriver = (): boolean => {
+  //   const driverId = userProfile?.sub?.split(":")[1];
+  //   return drivers.some((driver) => driver.id === driverId);
+  // };
 
-  const aditionalServices = [
-    {
-      id: "fluid-analysis",
-      name: "Análise de fluído (Predic)",
-      price: 50,
-    },
-    {
-      id: "filter-cleaning",
-      name: "Limpeza de filtro (Limpar Auto)",
-      price: 10,
-    },
-    {
-      id: "break-cleaning",
-      name: "Limpeza de freios (Limpar Auto)",
-      price: 60,
-    },
-    {
-      id: "oxi-sanitization",
-      name: "Oxisanitização (Motran)",
-      price: 10,
-    },
-  ];
+  // const aditionalServices = [
+  //   {
+  //     id: "fluid-analysis",
+  //     name: "Análise de fluído (Predic)",
+  //     price: 50,
+  //   },
+  //   {
+  //     id: "filter-cleaning",
+  //     name: "Limpeza de filtro (Limpar Auto)",
+  //     price: 10,
+  //   },
+  //   {
+  //     id: "break-cleaning",
+  //     name: "Limpeza de freios (Limpar Auto)",
+  //     price: 60,
+  //   },
+  //   {
+  //     id: "oxi-sanitization",
+  //     name: "Oxisanitização (Motran)",
+  //     price: 10,
+  //   },
+  // ];
 
-  const setCheckup = useMemo(
-      () => debounce(async (metricValue: number, metricType: string, asset?: Asset) => {
-        setLoading(true);
-        const checkup = await getCheckupByMetric(
-          metricType === 'odometer' ? metricValue : asset?.odometer ?? 0,
-          metricType === 'hourmeter' ? metricValue : asset?.hourmeter ?? 0,
-          asset?.chassis ?? "",
-          asset?.group ?? ""
-        );
-        setAppointmentForm({
-          ...form,
-          checkup,
-          asset: asset
-            ? {
-              ...asset,
-              [metricType]: metricValue,
-            }
-            : undefined,
-        });
-        setLoading(false);
-      }, 500), [],
-    );
+  // const setCheckup = useMemo(
+  //     () => debounce(async (metricValue: number, metricType: string, asset?: Asset) => {
+  //       setLoading(true);
+  //       const checkup = await getCheckupByMetric(
+  //         metricType === 'odometer' ? metricValue : asset?.odometer ?? 0,
+  //         metricType === 'hourmeter' ? metricValue : asset?.hourmeter ?? 0,
+  //         asset?.chassis ?? "",
+  //         asset?.group ?? ""
+  //       );
+  //       setAppointmentForm({
+  //         ...form,
+  //         checkup,
+  //         asset: asset
+  //           ? {
+  //             ...asset,
+  //             [metricType]: metricValue,
+  //           }
+  //           : undefined,
+  //       });
+  //       setLoading(false);
+  //     }, 500), [],
+  //   );
 
   return (
     <>
@@ -263,26 +255,7 @@ const AssetsAndDriversForm = ({
                 value={form?.asset?.group ? [form?.asset?.group] : []}
                 useFilter
                 noItemMessage="Nenhum grupo encontrado"
-                onChange={async (e) => {
-                  setLoading(true);
-                  const checkup = await getCheckupByMetric(
-                    form?.asset?.odometer ?? 0,
-                    form?.asset?.hourmeter ?? 0,
-                    form?.asset?.chassis ?? "",
-                    e?.id ?? ""
-                  );
-                  setLoading(false);
-                  setAppointmentForm({
-                    ...form,
-                    checkup,
-                    asset: form?.asset
-                      ? {
-                        ...form?.asset,
-                        group: e?.id ?? "",
-                      }
-                      : undefined,
-                  })
-                }}
+                onChange={(e) => setCheckupByGroupId(e?.id)}
                 disabled={disableAssetGroup}
               />
             </div>
@@ -343,7 +316,7 @@ const AssetsAndDriversForm = ({
           </div>
 
           <div className="flex flex-column">
-            {checkIfUserIsDriver() && (
+            {checkIfUserIsDriver(userProfile, drivers) && (
               <Checkbox
                 id="checkbox-motorista"
                 checked={form?.scheduleByDriver}

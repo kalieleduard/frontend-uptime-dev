@@ -1,15 +1,9 @@
 import Checkbox from "@rio-cloud/rio-uikit/Checkbox";
-import { IAppointmentForm } from "..";
-import {
-  makeAnAppointment,
-  rescheduleAnAppointment,
-} from "../../../../../api/appointments";
-import { useState } from "react";
-import { useSelector } from "react-redux";
-import { getUserProfile } from "../../../../../configuration/login/loginSlice";
+import { makeAnAppointment, rescheduleAnAppointment } from "../../../../../api/appointments";
 import SuccessDialog from "../dialogs/successDialog";
 import ErrorDialog from "../../../../../components/dialogs/ErrorDialog";
 import { AppointmentCreatedByEnum } from "../../../../../enums/appointmentCreatedBy";
+import { IAppointmentForm, useSchedulingFormSummary } from "../../../../../hooks/useSchedulingForm";
 
 interface IAppointmentSummaryProps {
   appointmentForm?: IAppointmentForm;
@@ -17,18 +11,14 @@ interface IAppointmentSummaryProps {
   schedulingId: string | null;
 }
 
-const AppointmentSummary = ({
-  appointmentForm,
-  setStep,
-  schedulingId,
-}: IAppointmentSummaryProps) => {
-  const userProfile = useSelector(getUserProfile);
-
-  const [loading, setLoading] = useState(false);
-  const [acceptedTerms, setAcceptedTerms] = useState(false);
-
-  const [successDialogOpen, setSuccessDialogOpen] = useState(false);
-  const [errorDialog, setErrorDialog] = useState({ show: false, title: '', body: '' });
+const AppointmentSummary = (props: IAppointmentSummaryProps) => {
+  const {
+    userProfile,
+    loading, setLoading,
+    acceptedTerms, setAcceptedTerms,
+    successDialogOpen, setSuccessDialogOpen,
+    errorDialog, setErrorDialog,
+  } = useSchedulingFormSummary();
 
   return (
     <div className="scheduling-page resume-section p-10">
@@ -47,7 +37,7 @@ const AppointmentSummary = ({
             </label>
             <div className="mt-1 p-2 border schedule-data__info">
               <div className="truncate">
-                {appointmentForm?.assetsAndDrivers?.driver?.name}
+                {props.appointmentForm?.assetsAndDrivers?.driver?.name}
               </div>
             </div>
           </div>
@@ -57,7 +47,7 @@ const AppointmentSummary = ({
             </label>
             <div className="mt-1 p-2 border schedule-data__info">
               <div className="truncate">
-                {appointmentForm?.assetsAndDrivers?.driver?.license}
+                {props.appointmentForm?.assetsAndDrivers?.driver?.license}
               </div>
             </div>
           </div>
@@ -67,7 +57,7 @@ const AppointmentSummary = ({
             </label>
             <div className="mt-1 p-2 border schedule-data__info">
               <div className="truncate">
-                {appointmentForm?.assetsAndDrivers?.driver?.phone}
+                {props.appointmentForm?.assetsAndDrivers?.driver?.phone}
               </div>
             </div>
           </div>
@@ -77,7 +67,7 @@ const AppointmentSummary = ({
             </label>
             <div className="mt-1 p-2 border schedule-data__info">
               <div className="truncate">
-                {appointmentForm?.assetsAndDrivers?.driver?.email}
+                {props.appointmentForm?.assetsAndDrivers?.driver?.email}
               </div>
             </div>
           </div>
@@ -93,29 +83,29 @@ const AppointmentSummary = ({
 
             <div className="flex-1 padding-left-10">
               <p className="text-color-black text-size-16 font-medium m-0">
-                {appointmentForm?.assetsAndDrivers?.asset?.name} | Placa:{" "}
-                {appointmentForm?.assetsAndDrivers?.asset?.licensePlate}
+                {props.appointmentForm?.assetsAndDrivers?.asset?.name} | Placa:{" "}
+                {props.appointmentForm?.assetsAndDrivers?.asset?.licensePlate}
               </p>
               <p className="text-color-status-resting text-size-14 m-0">
-                Chassi - {appointmentForm?.assetsAndDrivers?.asset?.chassis}
+                Chassi - {props.appointmentForm?.assetsAndDrivers?.asset?.chassis}
                 <br />
                 Odômetro: {
-                  appointmentForm?.assetsAndDrivers?.asset?.odometer
+                  props.appointmentForm?.assetsAndDrivers?.asset?.odometer
                 }{" "}
                 km | Horímetro:{" "}
-                {appointmentForm?.assetsAndDrivers?.asset?.hourmeter}
+                {props.appointmentForm?.assetsAndDrivers?.asset?.hourmeter}
               </p>
             </div>
 
-            {(appointmentForm?.assetsAndDrivers?.asset?.plans?.length ?? 0) >
+            {(props.appointmentForm?.assetsAndDrivers?.asset?.plans?.length ?? 0) >
               0 && (
                 <div className="flex gap-6 margin-bottom-20">
                   <span className="px-2 py-1 green-tag">RIO</span>
                   <span className="px-2 py-1 green-tag">Em Garantia</span>
-                  {appointmentForm?.assetsAndDrivers?.asset?.volksTotalPlan && (
+                  {props.appointmentForm?.assetsAndDrivers?.asset?.volksTotalPlan && (
                     <span className="px-2 py-1 bg-white white-tag">
                       Volkstotal{" "}
-                      {appointmentForm?.assetsAndDrivers?.asset?.volksTotalPlan}
+                      {props.appointmentForm?.assetsAndDrivers?.asset?.volksTotalPlan}
                     </span>
                   )}
                 </div>
@@ -126,7 +116,7 @@ const AppointmentSummary = ({
             <div className="car-workshop">
               <ul className="flex flex-column gap-5 m-0">
                 {
-                  (appointmentForm?.assetsAndDrivers?.schedulingTypes ?? []).includes('workshopActions') &&
+                  (props.appointmentForm?.assetsAndDrivers?.schedulingTypes ?? []).includes('workshopActions') &&
                   <li className="flex justify-between">
                     <div className="text-color-black">Campanhas de campo</div>
                     <div className="text-color-black font-bold">Grátis</div>
@@ -135,23 +125,16 @@ const AppointmentSummary = ({
 
                 <li className="flex justify-between">
                   <div className="text-color-black">
-                    {appointmentForm?.assetsAndDrivers?.checkup?.description}
+                    {props.appointmentForm?.assetsAndDrivers?.checkup?.description}
                   </div>
                   <div className="text-color-black font-bold">Grátis</div>
                 </li>
-
-                {/* <li className="flex justify-between">
-                                    <div className="text-color-black">
-                                        Total em peças
-                                    </div>
-                                    <div className="text-color-black">R$4.628,00</div>
-                                </li> */}
 
                 <li className="flex justify-between">
                   <div className="text-color-black">Total em serviços</div>
                   <div className="text-color-black">
                     {(
-                      appointmentForm?.assetsAndDrivers?.aditionalServices ?? []
+                      props.appointmentForm?.assetsAndDrivers?.aditionalServices ?? []
                     )
                       .reduce((acc, service) => acc + service.price, 0)
                       .toLocaleString("pt-BR", {
@@ -172,11 +155,11 @@ const AppointmentSummary = ({
           <div className="p-4 bg-white border">
             <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
               {
-                appointmentForm?.assetsAndDrivers?.checkup?.services.length === 0 && 
-                (appointmentForm?.assetsAndDrivers?.checkup?.parts ?? []).length === 0 &&
+                props.appointmentForm?.assetsAndDrivers?.checkup?.services.length === 0 && 
+                (props.appointmentForm?.assetsAndDrivers?.checkup?.parts ?? []).length === 0 &&
                 <p>-</p>
               }
-              {appointmentForm?.assetsAndDrivers?.checkup?.services.map(
+              {props.appointmentForm?.assetsAndDrivers?.checkup?.services.map(
                 (item, index) => (
                   <div key={index} className="padding-bottom-10">
                     <p className="text-bold">{item.name}</p>
@@ -189,10 +172,10 @@ const AppointmentSummary = ({
                 )
               )}
 
-              {appointmentForm?.assetsAndDrivers?.checkup?.aditionalServices?.length ?
+              {props.appointmentForm?.assetsAndDrivers?.checkup?.aditionalServices?.length ?
                 <div className="padding-bottom-10">
                   <p className="text-bold">Serviços complementares</p>
-                  {appointmentForm?.assetsAndDrivers?.checkup?.aditionalServices.map(
+                  {props.appointmentForm?.assetsAndDrivers?.checkup?.aditionalServices.map(
                     (item, index) => (
                       <p key={index} className="padding-left-20">
                         {item.name}
@@ -201,10 +184,10 @@ const AppointmentSummary = ({
                   )}
                 </div> : null}
 
-              {appointmentForm?.assetsAndDrivers?.checkup?.parts?.length ?
+              {props.appointmentForm?.assetsAndDrivers?.checkup?.parts?.length ?
                 <div className="padding-bottom-10">
                   <p className="text-bold">Peças</p>
-                  {appointmentForm?.assetsAndDrivers?.checkup?.parts.map(
+                  {props.appointmentForm?.assetsAndDrivers?.checkup?.parts.map(
                     (item, index) => (
                       <p key={index} className="padding-left-20 py-2">
                         {item.qtd}x Cód.: {item.code} - {item.description}
@@ -213,11 +196,11 @@ const AppointmentSummary = ({
                   )}
                 </div> : null}
 
-              {(appointmentForm?.assetsAndDrivers?.schedulingTypes ?? []).includes('workshopActions') &&
+              {(props.appointmentForm?.assetsAndDrivers?.schedulingTypes ?? []).includes('workshopActions') &&
                 <div className="padding-bottom-10">
                   <p className="text-bold">Campanhas de Campo</p>
                   {
-                    (appointmentForm?.assetsAndDrivers?.asset?.campaigns?.list ?? [])
+                    (props.appointmentForm?.assetsAndDrivers?.asset?.campaigns?.list ?? [])
                       .map((subItem, subIndex) => (
                         <p key={subIndex} className="padding-left-20">
                           {subItem.name}
@@ -238,14 +221,14 @@ const AppointmentSummary = ({
           </div>
           <div className="p-4 bg-white border">
             <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
-              {appointmentForm?.assetsAndDrivers?.aditionalServices?.map(
+              {props.appointmentForm?.assetsAndDrivers?.aditionalServices?.map(
                 (item, index) => (
                   <div key={index}>
                     <p>{item.name}</p>
                   </div>
                 )
               )}
-              {(appointmentForm?.assetsAndDrivers?.aditionalServices ?? []).length === 0 && <p>-</p>}
+              {(props.appointmentForm?.assetsAndDrivers?.aditionalServices ?? []).length === 0 && <p>-</p>}
             </ul>
           </div>
         </div>
@@ -257,7 +240,7 @@ const AppointmentSummary = ({
           <div className="p-4 bg-white border">
             <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
               <li className="flex justify-between">
-                <span>{appointmentForm?.assetsAndDrivers?.obs || '-'}</span>
+                <span>{props.appointmentForm?.assetsAndDrivers?.obs || '-'}</span>
               </li>
             </ul>
           </div>
@@ -270,9 +253,9 @@ const AppointmentSummary = ({
             </h5>
             <div className="p-4 bg-white border card">
               <p className="m-0 text-size-h5">
-                {appointmentForm?.dealership?.name}
+                {props.appointmentForm?.dealership?.name}
               </p>
-              <p className="m-0">{appointmentForm?.dealership?.address}</p>
+              <p className="m-0">{props.appointmentForm?.dealership?.address}</p>
             </div>
           </div>
 
@@ -282,13 +265,13 @@ const AppointmentSummary = ({
             </h5>
             <div className="p-4 bg-white border card">
               <p className="m-0 text-size-h5">
-                {appointmentForm?.dateAndConsultant?.scheduleDate?.toLocaleDateString(
+                {props.appointmentForm?.dateAndConsultant?.scheduleDate?.toLocaleDateString(
                   "pt-BR",
                   { year: "numeric", month: "long", day: "numeric" }
                 )}
               </p>
               <p className="m-0">
-                {appointmentForm?.dateAndConsultant?.scheduleDate?.toLocaleTimeString(
+                {props.appointmentForm?.dateAndConsultant?.scheduleDate?.toLocaleTimeString(
                   "pt-BR",
                   { hour: "2-digit", minute: "2-digit" }
                 )}
@@ -302,7 +285,7 @@ const AppointmentSummary = ({
             </h5>
             <div className="p-4 bg-white border card">
               <p className="m-0 text-size-h5">
-                {appointmentForm?.dateAndConsultant?.consultant?.name}
+                {props.appointmentForm?.dateAndConsultant?.consultant?.name}
               </p>
             </div>
           </div>
@@ -326,7 +309,7 @@ const AppointmentSummary = ({
         </div>
 
         <div className="flex justify-between navigation-buttons step-4">
-          <button className="back-btn" onClick={() => setStep(3)}>
+          <button className="back-btn" onClick={() => props.setStep(3)}>
             Voltar
           </button>
           <button
@@ -336,9 +319,9 @@ const AppointmentSummary = ({
               setLoading(true);
 
               try {
-                schedulingId
-                  ? await rescheduleAnAppointment(appointmentForm!, schedulingId, AppointmentCreatedByEnum.MANAGER)
-                  : await makeAnAppointment(appointmentForm!, userProfile, AppointmentCreatedByEnum.MANAGER);
+                props.schedulingId
+                  ? await rescheduleAnAppointment(props.appointmentForm!, props.schedulingId, AppointmentCreatedByEnum.MANAGER)
+                  : await makeAnAppointment(props.appointmentForm!, userProfile, AppointmentCreatedByEnum.MANAGER);
                 setSuccessDialogOpen(true);
                 setLoading(false);
               } catch (error: any) {
@@ -354,7 +337,7 @@ const AppointmentSummary = ({
 
       <SuccessDialog
         open={successDialogOpen}
-        appointmentForm={appointmentForm}
+        appointmentForm={props.appointmentForm}
       />
 
       <ErrorDialog

@@ -45,6 +45,7 @@ export interface MechanicalAssistanceActivation {
   status?: string;
   steps?: ActivationStep[];
   logs?: ActivationHistoricLog[];
+  refund?: ActivationRefund;
 }
 
 export interface ActivationStep {
@@ -72,4 +73,13 @@ interface ActivationVehicleLocation {
   state?: string;
   latitude?: number;
   longitude?: number;
+}
+
+export interface ActivationRefund {
+  protocolNumber?: string;
+  customer?: string;
+  city?: string;
+  state?: string;
+  releasePayment?: string;
+  paidBy?: string;
 }

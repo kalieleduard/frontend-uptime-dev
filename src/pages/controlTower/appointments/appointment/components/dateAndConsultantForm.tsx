@@ -1,23 +1,13 @@
-import { useEffect, useState } from "react";
 import RadioButton from "@rio-cloud/rio-uikit/RadioButton";
-import {
-  addDays,
-  getFirstDayOfWeek,
-  getLastDayOfWeek,
-  getStringWeekDaysStartingFromDate,
-} from "../../../../../utils/dateUtils";
-import { Loading } from "../../../../../utils/loading";
-import {
-  Dealership,
-  DealershipConsultant,
-} from "../../../../../models/dealership";
-import { fetchConsultants } from "../../../../../api/fetchConsultants";
 import { OverlayTrigger, Tooltip } from "@rio-cloud/rio-uikit";
 
-export interface IDateAndConsultantForm {
-  scheduleDate?: Date;
-  consultant?: DealershipConsultant;
-}
+import { Loading } from "../../../../../utils/loading";
+
+import { Dealership } from "../../../../../models/dealership";
+
+import { fetchConsultants } from "../../../../../api/fetchConsultants";
+
+import { IDateAndConsultantForm, useSchedulingFormDateAndConsultant } from "../../../../../hooks/useSchedulingForm";
 
 export interface IDateAndConsultantFormProps {
   dealership?: Dealership;
@@ -27,85 +17,15 @@ export interface IDateAndConsultantFormProps {
   setForm: (form: IDateAndConsultantForm) => void;
 }
 
-const DateAndConsultantForm = ({
-  dealership,
-  setStep,
-  form,
-  isReschedule,
-  setForm,
-}: IDateAndConsultantFormProps) => {
-  const [consultantloading, setConsultantLoading] = useState<boolean>(false);
-  const [consultants, setConsultants] = useState<DealershipConsultant[]>([]);
-  const [date, setDate] = useState<Date | undefined>();
+const DateAndConsultantForm = (props: IDateAndConsultantFormProps) => {
 
-  const [firstWeekDay, setFirstWeekDay] = useState<Date>(
-    getFirstDayOfWeek(new Date())
-  );
-  const [weekDays, setWeekDays] = useState<any[]>([]);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      setConsultantLoading(true);
-      const consultants = await fetchConsultants(
-        addDays(new Date(), 1),
-        dealership?.id ?? ""
-      );
-      setConsultants(consultants);
-      setDate(form?.scheduleDate ?? addDays(new Date(), 1));
-      setConsultantLoading(false);
-    };
-
-    setWeekDays(
-      getStringWeekDaysStartingFromDate(firstWeekDay).map((date, index) => ({
-        date: addDays(firstWeekDay, index),
-        weekDay: date.split(" ")[0],
-        day: date.split(" ")[1],
-      }))
-    );
-
-    fetchData();
-  }, []);
-
-  const previousWeek = () => {
-    const lastDayOfPreviousWeek = addDays(firstWeekDay, -1);
-    const firstWeekDayOfPreviousWeek = getFirstDayOfWeek(lastDayOfPreviousWeek);
-    setWeekDays(
-      getStringWeekDaysStartingFromDate(firstWeekDayOfPreviousWeek).map(
-        (date, index) => ({
-          date: addDays(firstWeekDayOfPreviousWeek, index),
-          weekDay: date.split(" ")[0],
-          day: date.split(" ")[1],
-        })
-      )
-    );
-    setFirstWeekDay(firstWeekDayOfPreviousWeek);
-  };
-
-  const nextWeek = () => {
-    const lastWeekDay = getLastDayOfWeek(firstWeekDay);
-    const firstDayOfNextWeek = addDays(lastWeekDay, +1);
-    setWeekDays(
-      getStringWeekDaysStartingFromDate(firstDayOfNextWeek).map(
-        (date, index) => ({
-          date: addDays(firstDayOfNextWeek, index),
-          weekDay: date.split(" ")[0],
-          day: date.split(" ")[1],
-        })
-      )
-    );
-    setFirstWeekDay(firstDayOfNextWeek);
-  };
-
-  const getAvailableHours = (selectedDate: Date) => {
-    const dayOfWeek = selectedDate.getDay();
-    if (dayOfWeek === 0) {
-      return [];
-    } else if (dayOfWeek === 6) {
-      return Array.from({ length: 5 }, (_, i) => i + 8);
-    } else {
-      return Array.from({ length: 11 }, (_, i) => i + 8);
-    }
-  };
+  const {
+    consultantloading, setConsultantLoading,
+    consultants, setConsultants,
+    date, setDate,
+    firstWeekDay, weekDays,
+    previousWeek, nextWeek, getAvailableHours,
+  } = useSchedulingFormDateAndConsultant(props.dealership, props.form);
 
   return (
     <>
@@ -126,10 +46,10 @@ const DateAndConsultantForm = ({
                 <div className="border border-gray-300 rounded p-2">
                   <span className="rioglyph rioglyph-workshop" />
                 </div>
-                {dealership?.name}
+                {props.dealership?.name}
               </h3>
             </div>
-            <p className="text-size-14 p-6">{dealership?.address}</p>
+            <p className="text-size-14 p-6">{props.dealership?.address}</p>
           </div>
         </div>
 
@@ -159,25 +79,24 @@ const DateAndConsultantForm = ({
                 <button
                   key={`${weekDay.weekDay}_${weekDay.day}`}
                   className={`flex flex-col items-center gap-5 p-2 w-12 h-16 rounded-lg text-sm transition-all 
-                                        ${
-                                          weekDay.day ===
-                                          (form?.scheduleDate || date)
-                                            ?.getDate()
-                                            .toString()
-                                            ? "active-date text-white"
-                                            : "hover:bg-gray-200"
-                                        }`}
+                                        ${weekDay.day ===
+                      (props.form?.scheduleDate || date)
+                        ?.getDate()
+                        .toString()
+                      ? "active-date text-white"
+                      : "hover:bg-gray-200"
+                    }`}
                   onClick={async () => {
                     setConsultantLoading(true);
-                    setForm({
-                      ...form,
+                    props.setForm({
+                      ...props.form,
                       scheduleDate: undefined,
                       consultant: undefined,
                     });
                     setDate(weekDay.date);
                     const consultants = await fetchConsultants(
                       weekDay.date,
-                      dealership?.id ?? ""
+                      props.dealership?.id ?? ""
                     );
                     setConsultants(consultants);
                     setConsultantLoading(false);
@@ -188,14 +107,7 @@ const DateAndConsultantForm = ({
                     {weekDay.weekDay}
                   </span>
                   <span
-                    className={`
-                                            font-medium flex items-center justify-center text-size-14 day-card
-                                            ${
-                                              weekDay.date < new Date()
-                                                ? "bg-lighter"
-                                                : ""
-                                            }
-                                        `}
+                    className={`font-medium flex items-center justify-center text-size-14 day-card ${weekDay.date < new Date() ? "bg-lighter" : ""}`}
                   >
                     {weekDay.day}
                   </span>
@@ -238,15 +150,15 @@ const DateAndConsultantForm = ({
                       {getAvailableHours(date || new Date()).map((hour) => (
                         <td key={hour} className="p-1 border-b text-center">
                           {!date ||
-                          consultant.scheduleDates
-                            ?.map((scheduleDate) =>
-                              scheduleDate.toLocaleString("pt-Br")
-                            )
-                            ?.includes(
-                              new Date(
-                                date.setHours(hour, 0, 0, 0)
-                              ).toLocaleString("pt-Br")
-                            ) ? (
+                            consultant.scheduleDates
+                              ?.map((scheduleDate) =>
+                                scheduleDate.toLocaleString("pt-Br")
+                              )
+                              ?.includes(
+                                new Date(
+                                  date.setHours(hour, 0, 0, 0)
+                                ).toLocaleString("pt-Br")
+                              ) ? (
                             <OverlayTrigger
                               placement="top"
                               overlay={
@@ -264,9 +176,9 @@ const DateAndConsultantForm = ({
                               className="form-radio"
                               name="time-slot"
                               onChange={() => {
-                                if (date && form) {
-                                  setForm({
-                                    ...form,
+                                if (date && props.form) {
+                                  props.setForm({
+                                    ...props.form,
                                     consultant: consultant.id
                                       ? consultant
                                       : undefined,
@@ -295,7 +207,7 @@ const DateAndConsultantForm = ({
         )}
       </div>
       <div className="page-info flex justify-between padding-15">
-        {!isReschedule ? (
+        {!props.isReschedule ? (
           <span className="text-color-status-resting font-size-14">
             Passo <strong className="text-color-danger">3</strong> de 4
           </span>
@@ -307,8 +219,8 @@ const DateAndConsultantForm = ({
         </span>
       </div>
       <div className="flex justify-between navigation-buttons step-1">
-        {!isReschedule ? (
-          <button onClick={() => setStep(2)}>
+        {!props.isReschedule ? (
+          <button onClick={() => props.setStep(2)}>
             <span className="rioglyph rioglyph-arrow-left text-size-16"></span>{" "}
             Voltar
           </button>
@@ -316,11 +228,11 @@ const DateAndConsultantForm = ({
           <span />
         )}
         <button
-          onClick={() => setStep(4)}
+          onClick={() => props.setStep(4)}
           className="px-4 py-2 btn btn-primary"
-          disabled={!form?.scheduleDate}
+          disabled={!props.form?.scheduleDate}
         >
-          Finalizar {isReschedule ? "reagendamento" : "agendamento"}
+          Finalizar {props.isReschedule ? "reagendamento" : "agendamento"}
         </button>
       </div>
     </>
