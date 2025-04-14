@@ -1,11 +1,11 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 
-import MechanicSchedule from "./schedule";
+import MechanicSchedule from "./requests";
 
 const DealershipMechanicRoutes = () => (
   <Routes>
-    <Route path="/" element={<Navigate to="/dealership/mechanic/schedule" />} />
-    <Route path="/schedule" element={<MechanicSchedule />} />
+    <Route path="/" element={<Navigate to="/dealership/mechanic/requests" />} />
+    <Route path="/requests" element={<MechanicSchedule />} />
   </Routes>
 );
 

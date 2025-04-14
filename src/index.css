@@ -100,3 +100,7 @@ code {
 .popover-over-popover {
   z-index: 1100 !important;
 }
+
+.bg-yellow {
+  background-color: #ffd21f !important;
+}
