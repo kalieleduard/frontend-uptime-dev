@@ -66,7 +66,7 @@ export interface ActivationHistoricLog {
   done: boolean
 }
 
-interface ActivationVehicleLocation {
+export interface ActivationVehicleLocation {
   street?: string;
   neighbourhood?: string;
   city?: string;

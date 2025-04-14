@@ -21,7 +21,7 @@ export const openMechanicalAssistance = async (mechanicalAssistance: MechanicalA
                     "vehicleType": mechanicalAssistance.asset?.type,
                     "contactType": mechanicalAssistance.occurrence?.contactType,
                     "requestedCountry": mechanicalAssistance.occurrence?.requestedCountry,
-                    "vehiclePlate": mechanicalAssistance.asset?.licensePlate,
+                    "vehiclePlate": mechanicalAssistance.asset?.licensePlate || '-',
                     "vehicleModel": mechanicalAssistance.asset?.model,
                     "vehicleYear": mechanicalAssistance.asset?.year,
                     "odometer": mechanicalAssistance.asset?.odometer,
@@ -59,8 +59,8 @@ export const openMechanicalAssistance = async (mechanicalAssistance: MechanicalA
                         "neighbourhood": mechanicalAssistance.activation?.vehicleLocation.neighbourhood,
                         "city": mechanicalAssistance.activation?.vehicleLocation.city,
                         "state": mechanicalAssistance.activation?.vehicleLocation.state,
-                        "latitude": mechanicalAssistance.activation?.vehicleLocation.latitude,
-                        "longitude": mechanicalAssistance.activation?.vehicleLocation.longitude
+                        "latitude": mechanicalAssistance.activation?.vehicleLocation.latitude ?? mechanicalAssistance.asset?.geoLocation?.lat,
+                        "longitude": mechanicalAssistance.activation?.vehicleLocation.longitude ?? mechanicalAssistance.asset?.geoLocation?.lng,
                     }
                 } : null
             },

@@ -8,7 +8,7 @@ function useMechanicalAssistanceHistory(mechanicalAssistanceId: string) {
 
     const getMechanicalAssistanceHistory = async () => {
         const data = await fetchMechanicalAssistanceHistory(mechanicalAssistanceId);
-        setHistory([...history, ...data]);
+        setHistory(data);
     }
 
     return { 

@@ -1,5 +1,4 @@
 import { Dialog } from "@rio-cloud/rio-uikit";
-import { useState } from "react";
 import { ActivationHistoricLog, MechanicalAssistance } from "../../../../../../models/mechanicalAssistance";
 
 interface ILogsDialogProps {
@@ -31,16 +30,7 @@ const LogsDialog = (props: ILogsDialogProps) => {
                         "pt-BR",
                         { hour: "2-digit", minute: "2-digit" }
                       )}`
-                    : `${props.mechanicalAssistance.createdAt?.toLocaleTimeString(
-                        "pt-BR",
-                        { hour: "2-digit", minute: "2-digit" }
-                      )} - ${new Date(
-                        (props.mechanicalAssistance.createdAt?.getTime() ?? 0) +
-                          4 * 60 * 60 * 1000
-                      )?.toLocaleTimeString("pt-BR", {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}`} | {props.mechanicalAssistance.activation?.dealership?.name}
+                    : ``} | {props.mechanicalAssistance.activation?.dealership?.name}
               </span>
             </div>
             <div className="flex flex-col padding-top-20 padding-bottom-20 border-b">
@@ -59,11 +49,11 @@ const LogsDialog = (props: ILogsDialogProps) => {
                       <span className={`w-1/12 text-size-18 bg-lighter rounded-circle width-30 height-30 flex items-center justify-center rioglyph ${log.done ? 'rioglyph-ok' : 'rioglyph-time-alt'}`}></span>
                       <div className="w-4/12 flex flex-col padding-left-10 border-r">
                         <span>{log.log}</span>
-                        <span>{log.expectedDate?.toLocaleDateString('pt-Br')} - {log.expectedStart?.toLocaleDateString('pt-Br', { hour: '2-digit', minute: '2-digit' })} - {log.expectedEnd?.toLocaleDateString('pt-Br', { hour: '2-digit', minute: '2-digit' })}</span>
+                        <span>{log.expectedDate?.toLocaleDateString('pt-Br')} - {log.expectedStart?.toLocaleTimeString('pt-Br', { hour: '2-digit', minute: '2-digit' })} - {log.expectedEnd?.toLocaleTimeString('pt-Br', { hour: '2-digit', minute: '2-digit' })}</span>
                       </div>
                       <div className="w-4/12 flex flex-col padding-left-10 border-r">
                         <span>Data:</span>
-                        <span>{log.date?.toLocaleDateString('pt-Br')} - {log.date?.toLocaleDateString('pt-Br', { hour: '2-digit', minute: '2-digit' })}</span>
+                        <span>{log.date?.toLocaleDateString('pt-Br')} - {log.date?.toLocaleTimeString('pt-Br', { hour: '2-digit', minute: '2-digit' })}</span>
                       </div>
                       <span className="w-3/12 text-medium padding-left-10">
                         {log.responsible}

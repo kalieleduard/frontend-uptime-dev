@@ -9,8 +9,8 @@ export type IRefundProps = {
 
 const Refund = (props: IRefundProps) => {
   const columns = [
-    { key: "protocol", label: "Nº Protocolo" },
-    { key: "customerName", label: "Cliente (Ocorrência)" },,
+    { key: "protocolNumber", label: "Nº Protocolo" },
+    { key: "customer", label: "Cliente (Ocorrência)" },,
     { key: "city", label: "Cidade SOS (Acionamento)" },,
     { key: "state", label: "Estado" },
     { key: "releasePayment", label: "Liberar pagamento" },,
@@ -19,7 +19,6 @@ const Refund = (props: IRefundProps) => {
 
   const tableClassNames = classNames(
     "table",
-    "table-layout-fixed",
     "table-column-overflow-hidden",
     "table-bordered",
     "table-sticky",

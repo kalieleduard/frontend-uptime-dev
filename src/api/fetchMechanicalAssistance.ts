@@ -38,10 +38,10 @@ export const fetchMechanicalAssistanceHistory = async (mechanicalAssistanceId: s
         if (response.status === 200) {
             return response.data.map((el: any) => ({
                 log: el.stateDescription,
-                expectedDate: new Date(el.date),
-                expectedStart: new Date(el.date),
-                expectedEnd: new Date(el.date),
-                date: new Date(el.date),
+                expectedDate: new Date(new Date(el.date).getTime() - 3 * 60 * 60 * 1000),
+                expectedStart: new Date(new Date(el.date).getTime() - 3 * 60 * 60 * 1000),
+                expectedEnd: new Date(new Date(el.date).getTime() - 3 * 60 * 60 * 1000),
+                date: new Date(new Date(el.date).getTime() - 3 * 60 * 60 * 1000),
                 responsible: el.userHistory.isTower ? 'Torre de controle' : el.userHistory.dealershipName,
                 done: false
             }));

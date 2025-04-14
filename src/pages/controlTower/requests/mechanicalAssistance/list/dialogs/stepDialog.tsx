@@ -12,7 +12,7 @@ const StepDialog = (props: IStepDialogProps) => {
 
   const {
     menuIndex, setMenuIndex, 
-    steps, addStepIndex, addStepPosition, newStep, setNewStep,
+    steps, addStepIndex, addStepPosition, newStep, setNewStep, newStepLoading,
     addStepBefore, addStepAfter,
     deleteStep, markStepStatus,
     handleCancelAddStep, handleAddStep,
@@ -23,21 +23,22 @@ const StepDialog = (props: IStepDialogProps) => {
         return <div className="display-flex justify-content-between">
             <input
                 type="text"
-                placeholder="Novo deslocamento"
+                placeholder="Nova etapa"
                 className="form-control px-4 py-2 border border-gray-300 rounded-md text-gray-700"
                 value={newStep}
                 onChange={(e) => setNewStep(e.target.value)}
+                disabled={newStepLoading}
             />
 
             <button
-                type="button" className="btn btn-danger btn-link w-[150px]"
+                type="button" className="btn btn-danger btn-link w-[150px]" disabled={newStepLoading}
                 onClick={() => handleCancelAddStep()}
             >
                 <span className="text-bold">Cancelar</span>
             </button>
 
             <button
-                type="button" className="btn btn-primary btn-link w-[200px]"
+                type="button" className={`btn btn-primary btn-link w-[200px] ${newStepLoading ? 'btn-loading' : ''}`} disabled={newStepLoading}
                 onClick={() => handleAddStep(position, index)}
             >
                 <span className="text-bold mr-4">Confirmar etapa</span>

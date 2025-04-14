@@ -22,14 +22,14 @@ const AssistanceActivationCard = (props: IAssistanceActivationCardProps) => {
                                 <div>{props.assistance?.activation?.expectedStartDate?.toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' })}</div>
                             </div>
                         </span>
-                        <span className="flex items-center gap-1 bg-highlight-lightest px-3 py-2 rounded text-gray-700 border-2 border-color-highlight-lighter mr-4">
+                        {props.assistance?.activation?.expectedStartDate && <span className="flex items-center gap-1 bg-highlight-lightest px-3 py-2 rounded text-gray-700 border-2 border-color-highlight-lighter mr-4">
                             <div className="px-2 py-1 rounded-lg border border-gray-200 mr-2 bg-white">
                                 <span className="rioglyph rioglyph-time-alt text-size-18"></span>
                             </div>
                             <span className="text-medium">
                                 {props.assistance?.activation?.expectedStartDate?.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} - {props.assistance?.activation?.expectedEndDate?.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
                             </span>
-                        </span>
+                        </span>}
 
                         <span className="flex items-center gap-1 bg-highlight-lightest px-3 py-2 rounded text-gray-700 border-2 border-color-highlight-lighter mr-4">
                             <div className="px-2 py-1 rounded-lg border border-gray-200 mr-2 bg-white">

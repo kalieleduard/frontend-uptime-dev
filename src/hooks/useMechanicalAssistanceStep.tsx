@@ -9,6 +9,7 @@ function useMechanicalAssistanceStep(mechanicalAssistance?: MechanicalAssistance
     const [addStepIndex, setAddStepIndex] = useState<number>(-1);
     const [addStepPosition, setAddStepPosition] = useState<string>('');
     const [newStep, setNewStep] = useState<string>('');
+    const [newStepLoading, setNewStepLoading] = useState<boolean>(false);
     const [steps, setSteps] = useState<ActivationStep[]>([]);
 
     const addStepBefore = (index: number) => {
@@ -71,6 +72,7 @@ function useMechanicalAssistanceStep(mechanicalAssistance?: MechanicalAssistance
     }
 
     const handleAddStep = async (position: string, index: number) => {
+        setNewStepLoading(true);
         const newSteps = [...steps];
         if (position === 'before') {
             newSteps.splice(index, 0, {
@@ -85,10 +87,6 @@ function useMechanicalAssistanceStep(mechanicalAssistance?: MechanicalAssistance
                 done: false
             });
         }
-        setSteps(newSteps);
-        setAddStepIndex(-1);
-        setAddStepPosition('');
-        setNewStep('');
         if(mechanicalAssistance?.id) {
             const id = await addMechanicalAssistanceActivationStep(
                 mechanicalAssistance?.id, 
@@ -107,13 +105,21 @@ function useMechanicalAssistanceStep(mechanicalAssistance?: MechanicalAssistance
                     id: id
                 };
                 setSteps(updatedSteps);
+                // setSteps(newSteps);
+                setAddStepIndex(-1);
+                setAddStepPosition('');
+                setNewStep('');
             }
+            
+            setNewStepLoading(false);
+        } else {
+            setNewStepLoading(false);
         }
     }
 
     return {
         menuIndex, setMenuIndex,
-        steps, addStepIndex, addStepPosition, newStep, setNewStep,
+        steps, addStepIndex, addStepPosition, newStep, setNewStep, newStepLoading,
         addStepBefore, addStepAfter,
         deleteStep, markStepStatus,
         handleCancelAddStep, handleAddStep

@@ -7,6 +7,7 @@ import { Loading } from "../../../../../utils/loading";
 import { fetchMaintenance } from "../../../../../api/fetchMaintenance";
 import AssistanceActivationCard from "../assistance/components/assistanceActivationCard";
 import Refund from "../assistance/components/refundTable";
+import { getAddressByGeoLocation } from "../../../../../services/assetService";
 
 const Details = () => {
   const [loading, setLoading] = useState(false);
@@ -22,6 +23,15 @@ const Details = () => {
       const [assetsFetched] = await fetchMaintenance({ ids: [data?.asset?.id!] });
       if (!assetsFetched.length) history.back();
       const asset = assetsFetched[0];
+
+      if(data?.activation && !data.activation.vehicleLocation?.city) {
+        const address = await getAddressByGeoLocation(data.activation.vehicleLocation?.latitude, data.activation.vehicleLocation?.longitude);
+        data.activation.vehicleLocation = {
+          ...data.activation.vehicleLocation,
+          ...address,
+          street: address.address,
+        }
+      }
 
       setAssistance({
         ...data!,

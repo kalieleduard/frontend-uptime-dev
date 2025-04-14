@@ -447,7 +447,10 @@ const DealershipForm = (props: IDealershipProps) => {
                     <button
                         onClick={() => props.setStep(3)}
                         className="px-4 py-2 btn btn-primary"
-                        disabled={!props.assistance?.activation?.dealership || !props.assistance?.activation?.dealership.id}
+                        disabled={
+                            !props.assistance?.activation?.dealership || !props.assistance?.activation?.dealership.id ||
+                            (!props.assistance?.asset?.geoLocation?.lat || !props.assistance?.asset?.geoLocation?.lng)
+                        }
                     >
                         Próxima etapa
                     </button>

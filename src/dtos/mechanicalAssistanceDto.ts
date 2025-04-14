@@ -1,9 +1,10 @@
 import { ActivationHistoricLog, ActivationStep, MechanicalAssistance } from "../models/mechanicalAssistance";
 
 export const MechanicalAssistanceDto = (data: any): MechanicalAssistance => {
+  const createdAt = data.createAt ? new Date(new Date(data?.createAt).getTime() - 3 * 60 * 60 * 1000) : undefined;
   return {
     id: data.id,
-    createdAt: data.createAt ? new Date(data.createAt) : undefined,
+    createdAt: createdAt,
     scheduledBy: data.scheduledBy,
     asset: {
       id: data.assetId ?? '',
@@ -50,8 +51,12 @@ export const MechanicalAssistanceDto = (data: any): MechanicalAssistance => {
     },
     priority: data.priority ?? 0,
     activation: data.dispatch ? {
-      expectedStartDate: data.dispatch?.expectedStartDate ? new Date(data.dispatch?.expectedStartDate) : undefined,
-      expectedEndDate: data.dispatch?.expectedEndDate ? new Date(data.dispatch?.expectedEndDate) : undefined,
+      expectedStartDate: data.dispatch?.expectedStartDate ? 
+        new Date(data.dispatch?.expectedStartDate) : 
+          data.dispatch?.createdAt ?? undefined,
+      expectedEndDate: data.dispatch?.expectedEndDate ? 
+        new Date(data.dispatch?.expectedEndDate) : 
+        createdAt ? new Date(createdAt.getTime() + 4 * 60 * 60 * 1000) : undefined,
       dealership: { 
         id: data.dispatch?.dealership?.dealershipId, 
         name: data.dispatch?.dealership?.fantasyName, 
@@ -76,8 +81,8 @@ export const MechanicalAssistanceDto = (data: any): MechanicalAssistance => {
         customer: data.dispatch?.refund?.customer,
         city: data.dispatch?.refund?.city,
         state: data.dispatch?.refund?.state,
-        releasePayment: data.dispatch?.refund?.releasePayment,
-        paidBy: data.dispatch?.refund?.paidBy ? 'Sim' : 'Não',
+        releasePayment: data.dispatch?.refund?.releasePayment ? 'Sim' : 'Não',
+        paidBy: data.dispatch?.refund?.paidBy,
       } : undefined,
     } : undefined,
   };

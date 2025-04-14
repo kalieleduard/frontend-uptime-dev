@@ -116,7 +116,7 @@ const MechanicalAssistanceCard = ({
                     </span>
                   </div>
 
-                  <div
+                  {mechanicalAssistance.activation && <div
                     className="popover-item flex items-center cursor-pointer"
                     onClick={() => setStepDialog(true)}
                   >
@@ -124,7 +124,7 @@ const MechanicalAssistanceCard = ({
                     <span className="text-color-darkest text-size-14 font-semibold">
                       Editar etapas
                     </span>
-                  </div>
+                  </div>}
                 </Popover>
               }
             >
