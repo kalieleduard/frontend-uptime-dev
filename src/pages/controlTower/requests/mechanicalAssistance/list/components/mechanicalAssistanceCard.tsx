@@ -109,6 +109,7 @@ const MechanicalAssistanceCard = ({
                     </span>
                   </div>
 
+                  {/*
                   <div className="popover-item flex items-center cursor-pointer">
                     <span className="flex items-center justify-center text-color-darkest rioglyph rioglyph-pencil-square"></span>
                     <span className="text-color-darkest text-size-14 font-semibold">
@@ -125,6 +126,7 @@ const MechanicalAssistanceCard = ({
                       Editar etapas
                     </span>
                   </div>}
+                  */}
                 </Popover>
               }
             >
