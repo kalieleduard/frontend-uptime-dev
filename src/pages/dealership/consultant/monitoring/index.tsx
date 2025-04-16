@@ -11,26 +11,27 @@ import useUptimeAssets from "../../../../hooks/useUptimeAsset";
 import useAssetsConnectionStatus from "../../../../hooks/useAssetsConnectionStatus";
 import useMaintenance from "../../../../hooks/useMainteinance";
 
-const MonitoringContent = (props: any) => {
+const MonitoringContent = () => {
 
-    const { loading, loadMoreLoading, loadAssetsPaged, assets, getMoreAssets, page, setPage, assetIdsPaged } = useMaintenance(props.assetIds);
+    const { allSummaryAssets, assetIds, loading, loadMoreLoading, loadAssetsPaged, assets, getMoreAssets, page, assetIdsPaged } = useMaintenance();
     const { uptimeAssets, getUptimeAssets } = useUptimeAssets();
     const { assetsConnectionStatus, getAssetsConnectionStatus } = useAssetsConnectionStatus();
 
     useEffect(() => {
         loadAssetsPaged()
-    }, [props.assetIds]);
+    }, []);
     
     useEffect(() => {
-        getUptimeAssets(assetIdsPaged[page]);
-        getAssetsConnectionStatus(assetIdsPaged[page]);
+        getUptimeAssets(assetIdsPaged[page]?.map((asset: any) => asset.identification));
+        getAssetsConnectionStatus(assetIdsPaged[page]?.map((asset: any) => asset.id));
     }, [assetIdsPaged, page]);
 
     return (
         <>
             <BigNumbers
-                assetIds={props.assetIds}
-                setAssetIds={(e: string[]) => [setPage(0), props.setAssetIds(e)]}
+                assets={allSummaryAssets}
+                assetIds={assetIds}
+                setAssetIds={(assetIds: string[] | undefined) => loadAssetsPaged(assetIds)}
             />
             <div style={{ marginTop: 30 }}>
                 {
@@ -41,7 +42,7 @@ const MonitoringContent = (props: any) => {
                             {
                                 (assets.length > 0) && (loadMoreLoading ?
                                     <SkeletonTable onlyRows /> :
-                                    <LoadMoreButton loaded={assets.length} total={props.assetIds.length} onLoadMore={getMoreAssets} loadMoreMessage='Carregar mais' noMoreMessage='Tudo carregado' />)
+                                    <LoadMoreButton loaded={assets.length} total={assetIds.length} onLoadMore={getMoreAssets} loadMoreMessage='Carregar mais' noMoreMessage='Tudo carregado' />)
                             }
 
                             {assets.length === 0 && <EmptyTable />}

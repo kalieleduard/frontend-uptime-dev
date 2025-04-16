@@ -95,6 +95,7 @@ const LeftSidebar = (props: SidebarDemosProps) => {
       >
         <div className="w-full">
           {showAssetTree && <AssetTreeSidebar
+            showAssetTree={showSidebarLeft}
             assetIds={props.assetIds}
             setAssetIds={(e: string[]) => props.assetIds.length ? setSelectAssetIds(e) : props.setAssetIds(e)}
             groupIds={props.groupIds}

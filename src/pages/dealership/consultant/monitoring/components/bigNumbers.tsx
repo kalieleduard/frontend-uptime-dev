@@ -6,88 +6,40 @@ import {
   fetchInProgress,
   fetchPastDueMaintenance,
 } from "../../../../../api/fetchBigNumbers";
-import { fetchAssets } from "../../../../../api/fetchAssets";
-import { Asset } from "../../../../../models/asset";
+import { IAssetSummary } from "../../../../../api/fetchMaintenance";
 
 export interface IBigNumberProps {
+  assets: IAssetSummary[];
   assetIds: string[];
-  setAssetIds: (e: string[]) => void;
+  setAssetIds: (e: string[] | undefined) => void;
 }
 
-export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
-  const [initialAssetIds, setInitialAssetIds] = useState<Asset[]>([]);
+export const BigNumbers = ({ assets, assetIds, setAssetIds }: IBigNumberProps) => {
+  const [dataLoaded, setDataLoaded] = useState<boolean>(false);
 
-  const [previousStateFlag, setPreviousStateFlag] = useState<boolean>(false);
-  const [previousAssetIds, setPreviousAssetIds] = useState<string[]>([]);
-  const [
-    previousCriticalAtentionScoresAssetIds,
-    setPreviousCriticalAtentionScoresAssetIds,
-  ] = useState<string[]>([]);
-  const [
-    previousPrimaryAtentionScoresAssetIds,
-    setPreviousPrimaryAtentionScoresAssetIds,
-  ] = useState<string[]>([]);
-  const [previousInProgressAssetIds, setPreviousInProgressAssetIds] = useState<
-    string[]
-  >([]);
-  const [previousDueMaintenanceAssetIds, setPreviousDueMaintenanceAssetIds] =
-    useState<string[]>([]);
-  const [previousToScheduleAssetIds, setPreviousToScheduleAssetIds] = useState<
-    string[]
-  >([]);
+  const [bigNumberFilter, setBigNumberFilter] = useState<BigNumberFilterEnum | undefined>();
 
-  const [bigNumberFilter, setBigNumberFilter] = useState<
-    BigNumberFilterEnum | undefined
-  >();
+  const [criticalAttencionScoresLoading, setCriticalAttentionScoresLoading] = useState<boolean>(true);
+  const [criticalAttencionScoresAssetIds, setCriticalAttentionScoresAssetIds] = useState<string[]>([]);
 
-  const [criticalAttencionScoresLoading, setCriticalAttentionScoresLoading] =
-    useState<boolean>(true);
-  const [criticalAttencionScoresAssetIds, setCriticalAttentionScoresAssetIds] =
-    useState<string[]>([]);
-
-  const [primaryAttencionScoresLoading, setPrimaryAttentionScoresLoading] =
-    useState<boolean>(true);
-  const [primaryAttencionScoresAssetIds, setPrimaryAttentionScoresAssetIds] =
-    useState<string[]>([]);
+  const [primaryAttencionScoresLoading, setPrimaryAttentionScoresLoading] = useState<boolean>(true);
+  const [primaryAttencionScoresAssetIds, setPrimaryAttentionScoresAssetIds] = useState<string[]>([]);
 
   const [inProgressLoading, setInProgressLoading] = useState<boolean>(true);
   const [inProgressAssetIds, setInProgressAssetIds] = useState<string[]>([]);
 
-  const [dueMaintenanceLoading, setDueMaintenanceLoading] =
-    useState<boolean>(true);
-  const [dueMaintenanceAssetIds, setDueMaintenanceAssetIds] = useState<
-    string[]
-  >([]);
+  const [dueMaintenanceLoading, setDueMaintenanceLoading] = useState<boolean>(false);
+  const [dueMaintenanceAssetIds, setDueMaintenanceAssetIds] = useState<string[]>([]);
 
   const [toScheduleLoading, setToScheduleLoading] = useState<boolean>(true);
   const [toScheduleAssetIds, setToScheduleAssetIds] = useState<string[]>([]);
 
   useEffect(() => {
     const fetchData = async () => {
-      if (bigNumberFilter !== BigNumberFilterEnum.CRITICAL)
-        setCriticalAttentionScoresLoading(true);
-      if (bigNumberFilter !== BigNumberFilterEnum.PRIMARY)
-        setPrimaryAttentionScoresLoading(true);
-      if (bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE)
-        setInProgressLoading(true);
-      if (bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE_DUE)
-        setDueMaintenanceLoading(false);
-      if (bigNumberFilter !== BigNumberFilterEnum.SCHEDULING)
-        setToScheduleLoading(true);
-
-      const assets = await fetchAssets();
-      setInitialAssetIds(assets.filter((asset) => assetIds.includes(asset.id)));
-
       const fetchAttentionScoresPromise = fetchAttentionScores(assetIds);
-      const fetchInProgressPromise = fetchInProgress(assetIds, assets);
-      const fetchPastDueMaintenancePromise = fetchPastDueMaintenance(
-        assetIds,
-        assets
-      );
-      const fetchAvailableToSchedulePromise = fetchAvailableToSchedule(
-        assetIds,
-        assets
-      );
+      const fetchInProgressPromise = fetchInProgress(assets);
+      const fetchPastDueMaintenancePromise = fetchPastDueMaintenance(assetIds, assets);
+      const fetchAvailableToSchedulePromise = fetchAvailableToSchedule(assets);
 
       fetchAttentionScoresPromise.then(([primaryScores, criticalScores]) => {
         setCriticalAttentionScoresAssetIds(criticalScores[1]);
@@ -113,35 +65,16 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
           setToScheduleLoading(false);
         }
       );
+
+      setDataLoaded(true);
     };
 
-    if (assetIds.length && !previousStateFlag) fetchData();
-
-    setPreviousStateFlag(false);
+    if (assetIds.length && !dataLoaded) fetchData();
   }, [assetIds]);
 
-  const setPreviousData = () => {
-    setPreviousAssetIds(initialAssetIds.map((el) => el.id));
-    setPreviousCriticalAtentionScoresAssetIds(criticalAttencionScoresAssetIds);
-    setPreviousPrimaryAtentionScoresAssetIds(primaryAttencionScoresAssetIds);
-    setPreviousInProgressAssetIds(inProgressAssetIds);
-    setPreviousDueMaintenanceAssetIds(dueMaintenanceAssetIds);
-    setPreviousToScheduleAssetIds(toScheduleAssetIds);
-  };
-
-  const setToPreviousData = () => {
-    setPreviousStateFlag(true);
-    setAssetIds(previousAssetIds);
-    setCriticalAttentionScoresAssetIds(previousCriticalAtentionScoresAssetIds);
-    setPrimaryAttentionScoresAssetIds(previousPrimaryAtentionScoresAssetIds);
-    setInProgressAssetIds(previousInProgressAssetIds);
-    setDueMaintenanceAssetIds(previousDueMaintenanceAssetIds);
-    setToScheduleAssetIds(previousToScheduleAssetIds);
-  };
-
   return (
-    <div className="overflow-x-auto padding-20 w-full flex justify-center">
-      <div className="flex gap-25">
+    <div className="overflow-x-auto padding-20 w-full">
+      <div className="flex gap-25 justify-center">
         {[
           {
             title: "VEÍCULOS EM ATENÇÃO CRÍTICA",
@@ -160,10 +93,9 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
               if (bigNumberFilter !== BigNumberFilterEnum.CRITICAL)
                 [
                   setBigNumberFilter(BigNumberFilterEnum.CRITICAL),
-                  setPreviousData(),
                   setAssetIds(criticalAttencionScoresAssetIds),
                 ];
-              else setToPreviousData(), setBigNumberFilter(undefined);
+              else [setBigNumberFilter(undefined), setAssetIds(undefined)];
             },
           },
           {
@@ -183,10 +115,9 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
               if (bigNumberFilter !== BigNumberFilterEnum.PRIMARY)
                 [
                   setBigNumberFilter(BigNumberFilterEnum.PRIMARY),
-                  setPreviousData(),
                   setAssetIds(primaryAttencionScoresAssetIds),
                 ];
-              else setToPreviousData(), setBigNumberFilter(undefined);
+              else [setBigNumberFilter(undefined), setAssetIds(undefined)];
             },
           },
           {
@@ -206,10 +137,9 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
               if (bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE)
                 [
                   setBigNumberFilter(BigNumberFilterEnum.MAINTENANCE),
-                  setPreviousData(),
                   setAssetIds(inProgressAssetIds),
                 ];
-              else setToPreviousData(), setBigNumberFilter(undefined);
+              else [setBigNumberFilter(undefined), setAssetIds(undefined)];
             },
           },
           // {
@@ -261,10 +191,9 @@ export const BigNumbers = ({ assetIds, setAssetIds }: IBigNumberProps) => {
               if (bigNumberFilter !== BigNumberFilterEnum.SCHEDULING)
                 [
                   setBigNumberFilter(BigNumberFilterEnum.SCHEDULING),
-                  setPreviousData(),
                   setAssetIds(toScheduleAssetIds),
                 ];
-              else setToPreviousData(), setBigNumberFilter(undefined);
+              else [setBigNumberFilter(undefined), setAssetIds(undefined)];
             },
           },
         ].map((bigNumber, index) =>

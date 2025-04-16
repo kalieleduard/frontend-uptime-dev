@@ -63,7 +63,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
 
   const chooseAsset = async (assetId: string) => {
     setLoading(true);
-    const [assetsFetched] = await fetchMaintenance({ ids: [assetId] });
+    const [assetsFetched] = await fetchMaintenance([{ id: assetId, identification: '', name: '' }]);
     if (!assetsFetched.length) return;
 
     const asset = assetsFetched[0];

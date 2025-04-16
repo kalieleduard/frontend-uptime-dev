@@ -7,51 +7,37 @@ import { Asset } from "../../../../../models/asset";
 
 const RioPlanBigNumbers = (
     { 
-        initialAssetIds, 
         assetIds, 
         setAssetIds, 
         filter, 
         setFilter,
-        previousStateFlag,
-        setPreviousStateFlag,
         withRioPlanAssetIds,
         setWithRioPlanAssetIds,
         withoutRioPlanAssetIds,
         setWithoutRioPlanAssetIds,
         byRioPlan,
         setByRioPlan,
-        setPreviousData,
-        setToPreviousData,
     }: 
     { 
-        initialAssetIds: Asset[], 
         assetIds: string[], 
-        setAssetIds: (e: string[]) => void, 
+        setAssetIds: (e: string[] | undefined) => void, 
         filter: string, 
         setFilter: (e: string) => void,
-        previousStateFlag: boolean,
-        setPreviousStateFlag: (e: boolean) => void,
         withRioPlanAssetIds: string[],
         setWithRioPlanAssetIds: (e: string[]) => void,
         withoutRioPlanAssetIds: string[],
         setWithoutRioPlanAssetIds: (e: string[]) => void,
         byRioPlan: { [key: string]: string[] },
         setByRioPlan: (e: { [key: string]: string[] }) => void,
-        setPreviousData: () => void,
-        setToPreviousData: () => void,
     }
 ) => {
-
+    const [dataLoaded, setDataLoaded] = useState<boolean>(false);
     const [withRioPlanLoading, setWithRioPlanLoading] = useState<boolean>(true);
     const [withoutRioPlanLoading, setWithoutRioPlanLoading] = useState<boolean>(true);
     const [byRioPlanLoading, setByRioPlanLoading] = useState<boolean>(true);
     
     useEffect(() => {
         const fetchData = async () => {
-            setWithRioPlanLoading(true);
-            setWithoutRioPlanLoading(true);
-            setByRioPlanLoading(true);
-
             const fetchWithRioPlanPromise = fetchRioAssets(assetIds);
             const fetchByRioPlanPromise = fetchAssetsByRioPlans(assetIds);
 
@@ -67,12 +53,13 @@ const RioPlanBigNumbers = (
                 setByRioPlan(byRioPlan);
                 setByRioPlanLoading(false);
             })
+            
+            setDataLoaded(true);
         }
 
-        if(assetIds.length && !previousStateFlag) fetchData();
+        if(assetIds.length && !dataLoaded) fetchData();
 
-        setPreviousStateFlag(false);
-    }, [initialAssetIds]);
+    }, [assetIds]);
 
     return (
         <StatsWidget className="card">
@@ -82,16 +69,16 @@ const RioPlanBigNumbers = (
                     className={`${withRioPlanLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== 'withRioPlan' ? `` : 'cursor-pointer'}`}
                     value={withRioPlanLoading ?
                         <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
-                        <span className={filter !== '' && filter !== 'withRioPlan' ? `text-light` : 'text-color-status-driving'}>{withRioPlanAssetIds.length}</span>
+                        <span className={filter !== '' && filter !== 'withRioPlan' ? `text-color-lighter` : 'text-color-status-driving'}>{withRioPlanAssetIds.length}</span>
                     }
                     label={withRioPlanLoading ?
                         <div className="width-70 h-8 bg-gray-300 rounded"></div> :
-                        <span className={filter !== '' && filter !== 'withRioPlan' ? `text-light` : ''}>Com RIO</span>
+                        <span className={filter !== '' && filter !== 'withRioPlan' ? `text-color-lighter` : ''}>Com RIO</span>
                     }
                     onClick={() => {
                         if(filter !== 'withRioPlan' && filter !== '') return;
-                        if(filter !== 'withRioPlan') [setFilter('withRioPlan'), setPreviousData(), setAssetIds(withRioPlanAssetIds)];
-                        else setToPreviousData(), setFilter('');
+                        if(filter !== 'withRioPlan') [setFilter('withRioPlan'), setAssetIds(withRioPlanAssetIds)];
+                        else [setFilter(''), setAssetIds(undefined)];
                     }}
                 />
                 <StatsWidgetSpacer />
@@ -99,16 +86,16 @@ const RioPlanBigNumbers = (
                     className={`${withoutRioPlanLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== 'withoutRioPlan' ? `` : 'cursor-pointer'}`}
                     value={withoutRioPlanLoading ?
                         <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
-                        <span className={filter !== '' && filter !== 'withoutRioPlan' ? `text-light` : 'text-color-danger'}>{withoutRioPlanAssetIds.length}</span>
+                        <span className={filter !== '' && filter !== 'withoutRioPlan' ? `text-color-lighter` : 'text-color-danger'}>{withoutRioPlanAssetIds.length}</span>
                     }
                     label={withoutRioPlanLoading ?
                         <div className="width-70 h-8 bg-gray-300 rounded"></div> :
-                        <span className={filter !== '' && filter !== 'withoutRioPlan' ? `text-light` : ''}>Sem RIO</span>
+                        <span className={filter !== '' && filter !== 'withoutRioPlan' ? `text-color-lighter` : ''}>Sem RIO</span>
                     }
                     onClick={() => {
                         if(filter !== 'withoutRioPlan' && filter !== '') return;
-                        if(filter !== 'withoutRioPlan') [setFilter('withoutRioPlan'), setPreviousData(), setAssetIds(withoutRioPlanAssetIds)];
-                        else setToPreviousData(), setFilter('');
+                        if(filter !== 'withoutRioPlan') [setFilter('withoutRioPlan'), setAssetIds(withoutRioPlanAssetIds.slice(0,5))];
+                        else [setFilter(''), setAssetIds(undefined)];
                     }}
                 />
             </StatsWidget.Body>
@@ -120,16 +107,16 @@ const RioPlanBigNumbers = (
                                 className={`${byRioPlanLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== `rioPlan_${key}` ? `` : 'cursor-pointer'} margin-top-10`}
                                 value={byRioPlanLoading ?
                                     <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
-                                    <span className={filter !== '' && filter !== `rioPlan_${key}` ? `text-light` : ''}>{byRioPlan[key].length}</span>
+                                    <span className={filter !== '' && filter !== `rioPlan_${key}` ? `text-color-lighter` : ''}>{byRioPlan[key].length}</span>
                                 }
                                 label={byRioPlanLoading ?
                                     <div className="width-70 h-8 bg-gray-300 rounded"></div> :
-                                    <span className={filter !== '' && filter !== `rioPlan_${key}` ? `text-light` : ''}>{key}</span>
+                                    <span className={filter !== '' && filter !== `rioPlan_${key}` ? `text-color-lighter` : ''}>{key}</span>
                                 }
                                 onClick={() => {
                                     if(filter !== `rioPlan_${key}` && filter !== '') return;
-                                    if(filter !== `rioPlan_${key}`) [setFilter(`rioPlan_${key}`), setPreviousData(), setAssetIds(byRioPlan[key])];
-                                    else setToPreviousData(), setFilter('');
+                                    if(filter !== `rioPlan_${key}`) [setFilter(`rioPlan_${key}`), setAssetIds(byRioPlan[key])];
+                                    else [setFilter(''), setAssetIds(undefined)];
                                 }}
                             />
                             {index !== (Object.keys(byRioPlan).length - 1) && <StatsWidgetSpacer />}

@@ -8,8 +8,8 @@ import { Asset } from "../../../../../models/asset";
 const disabled = true;
 
 const VolksTotalPlanBigNumbers = (
-    { assets, assetIds, setAssetIds, filter, setFilter }: 
-    { assets: Asset[], assetIds: string[], setAssetIds: (e: string[]) => void, filter: string, setFilter: (e: string) => void }
+    { assetIds, setAssetIds, filter, setFilter }: 
+    { assetIds: string[], setAssetIds: (e: string[] | undefined) => void, filter: string, setFilter: (e: string) => void }
 ) => {
 
     const [withVolksTotalPlan, setWithVolksTotalPlan] = useState<number>(0);
@@ -49,17 +49,17 @@ const VolksTotalPlanBigNumbers = (
                     className={`${withVolksTotalPlanLoading ? `animate-pulse` : ``} ${disabled || (filter !== '' && filter !== 'withVolksTotalPlan') ? `` : 'cursor-pointer'}`}
                     value={withVolksTotalPlanLoading ?
                         <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
-                        <span className={disabled || (filter !== '' && filter !== 'withVolksTotalPlan') ? `text-light` : 'text-color-status-driving'}>{withVolksTotalPlan}</span>
+                        <span className={disabled || (filter !== '' && filter !== 'withVolksTotalPlan') ? `text-color-light` : 'text-color-status-driving'}>{withVolksTotalPlan}</span>
                     }
                     label={withVolksTotalPlanLoading ?
                         <div className="width-70 h-8 bg-gray-300 rounded"></div> :
-                        <span className={disabled || (filter !== '' && filter !== 'withVolksTotalPlan') ? `text-light` : ''}>Com VolksTotal</span>
+                        <span className={disabled || (filter !== '' && filter !== 'withVolksTotalPlan') ? `text-color-light` : ''}>Com VolksTotal</span>
                     }
                     onClick={() => {
                         if(disabled) return;
                         if(filter !== 'withVolksTotalPlan' && filter !== '') return;
                         if(filter !== 'withVolksTotalPlan') [setFilter('withVolksTotalPlan'), setAssetIds(withVolksTotalPlanAssetIds)];
-                        else setAssetIds(assets.map(el => el.id)), setFilter('');
+                        else setAssetIds(undefined), setFilter('');
                     }}
                 />
                 <StatsWidgetSpacer />
@@ -67,17 +67,17 @@ const VolksTotalPlanBigNumbers = (
                     className={`${withoutVolksTotalPlanLoading ? `animate-pulse` : ``} ${disabled || (filter !== '' && filter !== 'withoutVolksTotalPlan') ? `` : 'cursor-pointer'}`}
                     value={withoutVolksTotalPlanLoading ?
                         <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
-                        <span className={disabled || (filter !== '' && filter !== 'withoutVolksTotalPlan') ? `text-light` : 'text-color-status-driving'}>{withoutVolksTotalPlan}</span>
+                        <span className={disabled || (filter !== '' && filter !== 'withoutVolksTotalPlan') ? `text-color-light` : 'text-color-status-driving'}>{withoutVolksTotalPlan}</span>
                     }
                     label={withoutVolksTotalPlanLoading ?
                         <div className="width-70 h-8 bg-gray-300 rounded"></div> :
-                        <span className={disabled || (filter !== '' && filter !== 'withoutVolksTotalPlan') ? `text-light` : ''}>Sem VolksTotal</span>
+                        <span className={disabled || (filter !== '' && filter !== 'withoutVolksTotalPlan') ? `text-color-light` : ''}>Sem VolksTotal</span>
                     }
                     onClick={() => {
                         if(disabled) return;
                         if(filter !== 'withoutVolksTotalPlan' && filter !== '') return;
                         if(filter !== 'withoutVolksTotalPlan') [setFilter('withoutVolksTotalPlan'), setAssetIds(withoutVolksTotalPlanAssetIds)];
-                        else setAssetIds(assets.map(el => el.id)), setFilter('');
+                        else setAssetIds(undefined), setFilter('');
                     }}
                 />
             </StatsWidget.Body>

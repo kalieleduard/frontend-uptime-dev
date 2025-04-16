@@ -1,38 +1,47 @@
 import { useState } from "react";
 import { Asset } from "../models/asset";
-import { fetchMaintenance } from "../api/fetchMaintenance";
+import { fetchMaintenance, IAssetSummary } from "../api/fetchMaintenance";
+import { fetchAssets } from "../api/fetchAssets";
 
-function useMaintenance(assetIds: string[]) {
+function useMaintenance(ids?: string[]) {
+    const [assetIds, setAssetIds] = useState<string[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [loadMoreLoading, setLoadMoreLoading] = useState<boolean>(false);
     const [page, setPage] = useState<number>(0);
 
+    const [allAssets, setAllAssets] = useState<Asset[]>([]);
+    const [allSummaryAssets, setAllSummaryAssets] = useState<IAssetSummary[]>([]);
     const [assets, setAssets] = useState<Asset[]>([]);
-    const [assetIdsPaged, setAssetIdsPaged] = useState<string[][]>([]);
+    const [assetIdsPaged, setAssetIdsPaged] = useState<IAssetSummary[][]>([]);
 
-    const loadAssetsPaged = () => {
-        if(assetIds.length) {
-            const chunkSize = 50;
-            const pagedIds = [];
-            for (let i = 0; i < assetIds.length; i += chunkSize) {
-                pagedIds.push(assetIds.slice(i, i + chunkSize));
-            }
-            setAssetIdsPaged(pagedIds);
-            getAssets(pagedIds);
-        } else {
-            setAssets([]);
-            setAssetIdsPaged([]);
-            setPage(0);
+    const loadAssetsPaged = async (filteredAssetIds?: string[]) => {
+        const fetchedAssets = allAssets.length ? allAssets : await fetchAssets();
+        if(!allAssets.length) setAllAssets(fetchedAssets);
+
+        const assetIds = filteredAssetIds !== undefined && filteredAssetIds !== null ? filteredAssetIds : fetchedAssets.map(asset => asset.id);
+        setAssetIds(assetIds);
+        
+        const assetsSummary = fetchedAssets.map(asset => ({
+            id: filteredAssetIds ? (filteredAssetIds.includes(asset.id) ? asset.id : '') : asset.id,
+            identification: asset.chassis,
+            name: asset.name,
+        })).filter(el => el.id !== '');
+        setAllSummaryAssets(assetsSummary);
+        const chunkSize = 50;
+        const pagedIds = [];
+        for (let i = 0; i < assetIds.length; i += chunkSize) {
+            pagedIds.push(assetsSummary.slice(i, i + chunkSize));
         }
+        
+        setAssetIdsPaged(pagedIds);
+        setPage(0);
+        getAssets(pagedIds, 0);
     }
 
-    const getAssets = async (pagedIds: string[][]) => {
-        if(!pagedIds[page]?.length) return;
+    const getAssets = async (pagedIds: IAssetSummary[][], localPage?: number) => {
+        // if(!pagedIds[localPage ?? page]?.length) return;
         setLoading(true);
-        const [data,] = await fetchMaintenance({
-            ids: pagedIds[page],
-            limit: 500,
-        });
+        const [data,] = await fetchMaintenance(pagedIds[localPage ?? page]);
         setAssets(data);
         setLoading(false);
     }
@@ -40,15 +49,12 @@ function useMaintenance(assetIds: string[]) {
     const getMoreAssets = async () => {
         setPage(page + 1);
         setLoadMoreLoading(true);
-        const [data,] = await fetchMaintenance({
-            ids: assetIdsPaged[page],
-            limit: 500,
-        });
+        const [data,] = await fetchMaintenance(assetIdsPaged[page]);
         setAssets([...assets, ...data]);
         setLoadMoreLoading(false);
     }
 
-    return { loading, loadMoreLoading, loadAssetsPaged, assets, getMoreAssets, page, setPage, assetIdsPaged }
+    return { allSummaryAssets, assetIds, loading, loadMoreLoading, loadAssetsPaged, assets, getMoreAssets, page, assetIdsPaged }
 }
 
 export default useMaintenance;

@@ -177,7 +177,7 @@ export function useConsultantSchedulingFormAssetDriverAndDate(assets: Asset[], f
   };
 
   const chooseAsset = async (assetId: string) => {
-    const [assetsFetched] = await fetchMaintenance({ ids: [assetId] });
+    const [assetsFetched] = await fetchMaintenance([{id: assetId, identification: "", name: ""}]);
     if (!assetsFetched.length) return;
     let asset = assetsFetched[0];
 

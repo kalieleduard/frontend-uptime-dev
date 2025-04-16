@@ -1,37 +1,23 @@
 import { AssetDto } from "../dtos/assetDto";
 import { Asset } from "../models/asset";
 import { BigNumber } from "../models/bigNumbers";
-import ApiV2Service from "../services/apiV2";
+import ApiService from "../services/api";
 
-export const fetchMaintenance = async ({
-  ids,
-  groupIds,
-  limit,
-  lastAssetId,
-  chassis,
-}: {
-  ids?: string[];
-  groupIds?: string[];
-  limit?: number;
-  lastAssetId?: string;
-  chassis?: string;
-}): Promise<[Asset[], BigNumber?]> => {
-  const apiService = new ApiV2Service();
+export interface IAssetSummary {
+  id: string;
+  identification: string;
+  name: string;
+}
+export const fetchMaintenance = async (assetsSummary: IAssetSummary[]): Promise<[Asset[], BigNumber?]> => {
+  const apiService = new ApiService();
 
   try {
-    const query: string[] = [
-      ids?.length ? `assetIds=${ids.join(",")}` : "",
-      groupIds?.length ? `groupIds=${groupIds.join(",")}` : "",
-      limit ? `limit=${limit}` : "",
-      lastAssetId ? `after=${lastAssetId}` : "",
-      chassis ? `chassis=${chassis}` : "",
-    ].filter(Boolean);
-
-    const response = await apiService.get<any>(
-      `/maintenance?${query.join("&")}`
-    );
+    const response = await apiService.post<any>(`/maintenance`, {assets: assetsSummary});
     if (response.status === 200) {
-      const assets = response.data.list.map(AssetDto);
+      const assets = response.data.list.map((el: any) => {
+        const asset = assetsSummary.find((asset: IAssetSummary) => asset.id === el.vehicle.assetId);
+        return AssetDto({...el, vehicle: { ...el.vehicle, chassis: asset?.identification, name: asset?.name }});
+      });
       return [
         assets,
         //BigNumberDto(response.data.bigNumbers, assets)
