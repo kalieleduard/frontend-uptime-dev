@@ -39,7 +39,12 @@ const PreventiveMaintenanceContent = (props: any) => {
     <>
       {loading ? 
         <BigNumbers assetIds={[]} setAssetIds={() => {}} assets={[]} /> : 
-        <BigNumbers assetIds={assetIds} setAssetIds={(assetIds: string[] | undefined) => loadAssetsPaged(assetIds)} assets={allSummaryAssets} disabled={disableBigNumber} />
+        <BigNumbers 
+          assetIds={assetIds} 
+          setAssetIds={(assetIds: string[] | undefined) => loadAssetsPaged(assetIds, undefined, allAssets)} 
+          assets={allSummaryAssets} 
+          disabled={disableBigNumber} 
+        />
       }
       <div style={{ marginTop: 50 }}>
         {

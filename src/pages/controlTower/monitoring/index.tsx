@@ -37,7 +37,7 @@ const MonitoringContent = (props: any) => {
             <BigNumbers
                 assets={allSummaryAssets}
                 assetIds={assetIds}
-                setAssetIds={(assetIds: string[] | undefined) => loadAssetsPaged(assetIds)}
+                setAssetIds={(assetIds: string[] | undefined) => loadAssetsPaged(assetIds, undefined, allAssets)}
                 disabled={disableBigNumber}
             />
             <div style={{ marginTop: 30 }}>
