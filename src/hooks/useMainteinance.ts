@@ -52,7 +52,7 @@ function useMaintenance(ids?: string[]) {
     const getMoreAssets = async () => {
         setPage(page + 1);
         setLoadMoreLoading(true);
-        const [data,] = await fetchMaintenance(assetIdsPaged[page]);
+        const [data,] = await fetchMaintenance(assetIdsPaged[page + 1]);
         setAssets([...assets, ...data]);
         setLoadMoreLoading(false);
     }
