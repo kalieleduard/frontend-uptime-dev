@@ -33,7 +33,10 @@ const PreventiveMaintenanceContent = () => {
 
   return (
     <>
-      {loading ? <BigNumbers assetIds={[]} setAssetIds={() => {}} assets={[]} /> : <BigNumbers assetIds={assetIds} setAssetIds={() => {}} assets={allSummaryAssets} />}
+      {loading ? 
+        <BigNumbers assetIds={[]} setAssetIds={() => {}} assets={[]} /> : 
+        <BigNumbers assetIds={assetIds} setAssetIds={(assetIds: string[] | undefined) => loadAssetsPaged(assetIds)} assets={allSummaryAssets} />
+      }
       <div style={{ marginTop: 50 }}>
         {
           loading ?
