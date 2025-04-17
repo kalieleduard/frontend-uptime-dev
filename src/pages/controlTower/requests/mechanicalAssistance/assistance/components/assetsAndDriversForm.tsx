@@ -36,6 +36,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
   const [loading, setLoading] = useState(false);
   const [saveLoading, setSaveLoading] = useState(false);
   const [assetId, setAssetId] = useState("");
+  const [identification, setIdentification] = useState("");
   const [filteredAssets, setFilteredAssets] = useState<Asset[]>([]);
 
   const [priority, setPriority] = useState(0);
@@ -51,9 +52,12 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
       setLoading(true);
       const queryParams = new URLSearchParams(window.location.search);
       const assetId = queryParams.get("asset");
-      if (assetId) {
-        await chooseAsset(assetId);
+      const identification = queryParams.get("chassis");
+      const name = queryParams.get("name");
+      if (assetId && identification) {
+        await chooseAsset(assetId, identification, name ?? '');
         setAssetId(assetId);
+        setIdentification(identification);
       }
       setLoading(false);
     };
@@ -61,9 +65,9 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
     if (!props.assistance?.asset?.id) fetchData();
   }, [props.assistance]);
 
-  const chooseAsset = async (assetId: string) => {
+  const chooseAsset = async (assetId: string, identification: string, name: string) => {
     setLoading(true);
-    const [assetsFetched] = await fetchMaintenance([{ id: assetId, identification: '', name: '' }]);
+    const [assetsFetched] = await fetchMaintenance([{ id: assetId, identification, name }]);
     if (!assetsFetched.length) return;
 
     const asset = assetsFetched[0];
@@ -222,7 +226,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                         key={asset.id}
                         className="p-2 mb-2 cursor-pointer"
                         onClick={async () => {
-                          await chooseAsset(asset.id);
+                          await chooseAsset(asset.id, asset.chassis, asset.name);
                           setAssetId(asset.id);
                           setFilteredAssets([]);
                         }}

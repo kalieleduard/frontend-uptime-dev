@@ -84,7 +84,7 @@ const AppointmentForm = ({
                         }
                         useFilter
                         noItemMessage="Nenhum veículo encontrado"
-                        onChange={(e) => chooseAsset(e?.id ?? "", e?.chassis ?? "")}
+                        onChange={(e) => chooseAsset(e?.id ?? "", e?.chassis ?? "", e?.label ?? '')}
                         inputAddon="rioglyph rioglyph-search"
                         disabled={!!appointmentId}
                       />

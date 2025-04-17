@@ -119,8 +119,9 @@ export function useSchedulingFormAsset(setForm: (form: IAssetAndDriverForm) => v
             const queryParams = new URLSearchParams(window.location.search);
             const assetId = queryParams.get("asset");
             const identification = queryParams.get("chassis");
+            const name = queryParams.get("name");
             if (assetId && identification) {
-                await chooseAsset(assetId, identification);
+                await chooseAsset(assetId, identification, name ?? '');
                 setAssetId(assetId);
                 setIdentification(identification);
             }
@@ -130,9 +131,9 @@ export function useSchedulingFormAsset(setForm: (form: IAssetAndDriverForm) => v
         if (!form?.asset) fetchData();
     }, [form]);
 
-    const chooseAsset = async (assetId: string, identification: string) => {
+    const chooseAsset = async (assetId: string, identification: string, name: string) => {
         setLoading(true);
-        const [assetsFetched] = await fetchMaintenance([{id: assetId, identification, name: ""}]);
+        const [assetsFetched] = await fetchMaintenance([{id: assetId, identification, name}]);
         if (!assetsFetched.length) return;
 
         const asset = assetsFetched[0];

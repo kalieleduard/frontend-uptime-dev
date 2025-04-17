@@ -19,7 +19,7 @@ const ToSchedule = ({asset, hasMetrics}: IToScheduleProps) => {
             <button 
                 type="button" 
                 disabled={!!asset.schedulings?.next?.date || !asset.odometer}
-                onClick={() => navigate(`/dealership/appointments/appointment?asset=${asset.id}&chassis=${asset.chassis}`)}
+                onClick={() => navigate(`/dealership/appointments/appointment?asset=${asset.id}&chassis=${asset.chassis}&name=${asset.name || asset.model}`)}
                 // Hide the button if the asset has no volksTotalPlan (back after the volkstotal info is available)
                 // onClick={() => {
                 //     if(asset?.volksTotalPlan) navigate(`/dealership/appointments/appointment?asset=${asset.id}`)

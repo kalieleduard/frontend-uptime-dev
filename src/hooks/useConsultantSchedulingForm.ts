@@ -103,11 +103,12 @@ export function useConsultantSchedulingFormAssetDriverAndDate(assets: Asset[], f
     const fetchData = async () => {
       const assetId = searchParams.get("asset");
       const identification = searchParams.get("chassis");
+      const name = searchParams.get("name");
       if (assetId && identification) {
         setLoading(true);
         setAssetId(assetId);
         setIdentification(identification);
-        await chooseAsset(assetId, identification);
+        await chooseAsset(assetId, identification, name ?? '');
         setLoading(false);
       }
     };
@@ -179,8 +180,8 @@ export function useConsultantSchedulingFormAssetDriverAndDate(assets: Asset[], f
     setShowDialog(false);
   };
 
-  const chooseAsset = async (assetId: string, identification: string) => {
-    const [assetsFetched] = await fetchMaintenance([{id: assetId, identification, name: ""}]);
+  const chooseAsset = async (assetId: string, identification: string, name: string) => {
+    const [assetsFetched] = await fetchMaintenance([{id: assetId, identification, name}]);
     if (!assetsFetched.length) return;
     let asset = assetsFetched[0];
 
