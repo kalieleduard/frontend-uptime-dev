@@ -75,6 +75,7 @@ const AppointmentForm = ({
                           .map((asset: Asset) => ({
                             id: asset.id,
                             label: asset.name,
+                            chassis: asset.chassis
                           }))}
                         value={
                           form?.assetsAndDrivers?.asset
@@ -83,7 +84,7 @@ const AppointmentForm = ({
                         }
                         useFilter
                         noItemMessage="Nenhum veículo encontrado"
-                        onChange={(e) => chooseAsset(e?.id ?? "")}
+                        onChange={(e) => chooseAsset(e?.id ?? "", e?.chassis ?? "")}
                         inputAddon="rioglyph rioglyph-search"
                         disabled={!!appointmentId}
                       />
