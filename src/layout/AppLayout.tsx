@@ -3,14 +3,14 @@ import ApplicationLayout from "@rio-cloud/rio-uikit/ApplicationLayout";
 import AppHeader from "../features/header/AppHeader";
 import { AppContext } from "./AppContext";
 import SubnavigationHeader from "../features/header/SubnavigationHeader";
-
-import "./App.css";
 import LeftSidebar from "../features/header/LeftSidebar";
 import React from "react";
 import { checkRole } from "../services/roleService";
 import { UserRoleEnum } from "../enums/role";
-import { Loading } from "../utils/loading";
 import useAssets from "../hooks/useAssets";
+import { Spinner } from "@rio-cloud/rio-uikit";
+
+import "./App.css";
 
 interface IHeaderProps {
   children: ReactNode;
@@ -33,7 +33,7 @@ const AppLayout = ({ children }: IHeaderProps) => {
   const [groupIds, setGroupIds] = useState<string[]>([]);
 
   return !allAssets.length ?
-    <Loading label="Carregando..." /> :
+    <Spinner show text='Carregando...' isFullScreen /> :
     <AppContext.Provider value={{ sidebarRef }}>
       <ApplicationLayout data-testid="app-layout">
         <ApplicationLayout.Header>

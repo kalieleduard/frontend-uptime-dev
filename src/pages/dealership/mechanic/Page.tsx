@@ -8,8 +8,8 @@ import AppHeader from "../../../features/header/AppHeader";
 import LeftSidebar from "./LeftSidebar";
 import { UserRoleEnum } from "../../../enums/role";
 import { checkRole } from "../../../services/roleService";
-import { Loading } from "../../../utils/loading";
 import useAssets from "../../../hooks/useAssets";
+import { Spinner } from "@rio-cloud/rio-uikit";
 
 interface ISubnavitationHeaderProps {
   children: ReactNode;
@@ -39,7 +39,7 @@ const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
   ];
 
   return !allAssets.length ? (
-    <Loading label="Carregando..." />
+    <Spinner show text='Carregando...' isFullScreen />
   ) : (
     <ApplicationLayout.Body
       className="uikitDemo"
