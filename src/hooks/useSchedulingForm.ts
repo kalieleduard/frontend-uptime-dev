@@ -5,7 +5,7 @@ import { debounce } from "lodash";
 import { getUserProfile } from "../configuration/login/loginSlice";
 
 import { fetchMaintenance } from "../api/fetchMaintenance";
-import { fetchAssets, fetchUptimeAssets } from "../api/fetchAssets";
+import { fetchUptimeAssets } from "../api/fetchAssets";
 import { fetchCheckupByMetricAndModel } from "../api/fetchCheckup";
 import { fetchDealershipsByGeolocation, fetchDealershipsByStateAndCity, fetchFavoritesDealerships } from "../api/fetchDealerships";
 import { fetchConsultants } from "../api/fetchConsultants";
@@ -19,6 +19,7 @@ import { Dealership, DealershipConsultant } from "../models/dealership";
 
 
 import useAssetGeoLocation from "./useAssetGeoLocation";
+import useAssets from "./useAssets";
 
 import { getAddressByGeoLocation, getGeoLocationByAddress } from "../services/assetService";
 import { addDays, getFirstDayOfWeek, getLastDayOfWeek, getStringWeekDaysStartingFromDate } from "../utils/dateUtils";
@@ -41,6 +42,7 @@ export function useSchedulingForm() {
         dateAndConsultant: {},
     });
     const [appointmentId, setAppointmentId] = useState<string | null>(null);
+    const {allAssets} = useAssets();
     const [assets, setAssets] = useState<Asset[]>([]);
     const [drivers, setDrivers] = useState<Driver[]>([]);
 
@@ -51,11 +53,8 @@ export function useSchedulingForm() {
             setLoading(true);
 
             const schedulings = await fetchSchedulings();
-            const [assets, drivers] = await Promise.all([
-                fetchAssets(),
-                fetchDrivers(),
-            ]);
-            setAssets(assets.filter(asset => !schedulings.find(scheduling => scheduling.asset?.id === asset.id)));
+            const drivers = await fetchDrivers();
+            setAssets(allAssets.filter(asset => !schedulings.find(scheduling => scheduling.asset?.id === asset.id)));
             setDrivers(drivers);
 
             const schedulingId = searchParams.get("scheduling-id");

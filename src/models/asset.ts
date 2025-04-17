@@ -1,5 +1,14 @@
 import { Scheduling } from "./schedule";
 
+export interface SummaryAsset {
+  groupIds: string[];
+  id: string;
+  identification: string;
+  name?: string;
+  status?: any;
+  type?: string;
+}
+
 export interface Asset {
   id: string;
   name: string;

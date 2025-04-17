@@ -1,5 +1,5 @@
 import { Checkbox } from "@rio-cloud/rio-uikit";
-import { ChangeEvent, memo, useMemo } from "react";
+import { ChangeEvent, memo, useMemo, useState } from "react";
 import { Virtuoso } from "react-virtuoso";
 import AssetRow from "./AssetRow";
 
@@ -35,6 +35,8 @@ const TagRow = memo(
 		onTagToggle,
 		onAssetSelect,
 	}: TagRowProps) => {
+		const [page, setPage] = useState(0);
+
 		const getRowHeight = (content: string) => {
 			return content.length > 33 ? 56 : 41;
 		};
@@ -75,7 +77,22 @@ const TagRow = memo(
 						</div>
 					</div>
 				</div>
-				{isExpanded && (
+				{assets
+					.slice(0, (page + 1) * 100)
+					.map((asset) => <AssetRow
+						key={asset.id}
+						asset={asset}
+						tagName={tagName}
+						isTagSelected={isTagSelected}
+						isAssetSelected={isAssetSelected}
+						onAssetSelect={onAssetSelect}
+					/>)}
+					{assets.length > (page + 1) * 100 && (
+						<div className="LoadMore cursor-pointer text-center py-8 text-color-primary" onClick={() => setPage(page + 1)}>
+							Carregar mais
+						</div>
+					)}
+				{/* {isExpanded && (
 					<Virtuoso
 						style={{ height: totalHeight }}
 						totalCount={assets.length}
@@ -94,7 +111,7 @@ const TagRow = memo(
 							);
 						}}
 					/>
-				)}
+				)} */}
 			</div>
 		);
 	},

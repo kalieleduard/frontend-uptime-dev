@@ -16,7 +16,7 @@ const Appointments = () => {
     searchByChassis,
     date, setDate, datePickerKey, clearDateFilter,
     loading, hasMoreData
-  } = useSchedulingList('control-tower');
+  } = useSchedulingList('dealership');
 
   return <>
     <div className="flex gap-6 margin-top-15 search-filter">

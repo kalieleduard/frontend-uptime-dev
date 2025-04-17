@@ -59,7 +59,7 @@ export const AssetSummaryDto = (data: any): Asset => {
     id: data.id,
     name: data.name,
     type: data.type,
-    groupIds: data.groupIds,
+    groupIds: data.groupIds?.length ? data.groupIds : ['ungruped'],
     chassis: data.identification,
     odometer: 0,
     hourmeter: 0,

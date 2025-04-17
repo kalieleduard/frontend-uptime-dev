@@ -2,9 +2,11 @@ import { useState, useEffect } from "react";
 import isEmpty from "lodash/fp/isEmpty";
 import TreeCategory from "@rio-cloud/rio-uikit/TreeCategory";
 import { AssetGroup, Asset } from "../../models/asset";
-import { fetchAssets } from "../../api/fetchAssets";
 import { fetchAssetGroups } from "../../api/fetchAssetGroups";
 import AtosSidebar, { AtosAsset } from "./AtosSidebar";
+import { Loading } from "../../utils/loading";
+
+import useAssets from "../../hooks/useAssets";
 
 import "./styles.scss";
 
@@ -16,30 +18,24 @@ interface IAssetsTreeProps {
   groupIds: string[];
   setAssetIds: (assetIds: string[]) => void;
   setGroupIds: (groupIds: string[]) => void;
-  showAssetTree: boolean;
 }
 
 const AssetTreeSidebar = (props: IAssetsTreeProps) => {
+  const { allAssets } = useAssets();
   const [assets, setAssets] = useState<Asset[]>([]);
   const [assetGroups, setAssetGroups] = useState<AssetGroup[]>([]);
   const [loading, setLoading] = useState(true);
   const [error,] = useState<string | null>(null);
+  const [dataLoaded, setDataLoaded] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
-
-      const [assets, groups] = await Promise.all([
-        fetchAssets(),
-        fetchAssetGroups(),
-      ]);
-
+      const groups = await fetchAssetGroups();
       setAssets(
-        assets.map((asset) => ({
+        allAssets.map((asset: Asset) => ({
           ...asset,
-          groupIds: 
-            asset.groupIds?.length === 0 || !(groups.some(group => asset.groupIds?.includes(group.id))) ? 
-              ['ungruped'] : asset.groupIds,
+          groupIds: asset.groupIds?.length === 0 || !(groups.some(group => asset.groupIds?.includes(group.id))) ? ['ungruped'] : asset.groupIds,
         }))
       );
       props.setAssetIds(assets.map(asset => asset.id));
@@ -47,10 +43,11 @@ const AssetTreeSidebar = (props: IAssetsTreeProps) => {
       setAssetGroups([...groups, { id: "ungruped", name: "Desagrupadas" }]);
 
       setLoading(false);
+      setDataLoaded(true);
     };
 
-    if(props.showAssetTree) fetchData();
-  }, [props.showAssetTree]);
+    if (!dataLoaded) fetchData();
+  }, []);
 
   const handleSelectAsset = ({ items, groups }: any) => {
     props.setAssetIds(items);
@@ -64,7 +61,7 @@ const AssetTreeSidebar = (props: IAssetsTreeProps) => {
   };
 
   if (loading) {
-    return <div className="loading-indicator">Carregando...</div>;
+    return <Loading label="Carregando..." />;
   }
 
   if (error) {
@@ -74,37 +71,34 @@ const AssetTreeSidebar = (props: IAssetsTreeProps) => {
   return (
     <div className="display-flex flex-wrap gap-25 overflow-auto">
       <div className="w-full" style={{ height: 'calc(100vh - 50px)' }}>
-        {props.showAssetTree && (
-          <>
-            <TreeCategory
-              key={CATEGORY_FILTER}
-              id={CATEGORY_FILTER}
-              label="Filter"
-              icon="rioglyph-filter"
-            />
+        <TreeCategory
+          key={CATEGORY_FILTER}
+          id={CATEGORY_FILTER}
+          label="Filter"
+          icon="rioglyph-filter"
+        />
 
-            <TreeCategory
-              key={CATEGORY_ASSETS}
-              id={CATEGORY_ASSETS}
-              label="Assets"
-              icon="rioglyph-truck"
-              hasSelection={!isEmpty([]) || !isEmpty([])}
-            >
-              <AtosSidebar
-                tags={
-                  assetGroups.map(group => ({
-                    id: group.id,
-                    name: group.name,
-                    count: assets.filter(asset => asset.groupIds?.includes(group.id)).length,
-                  }))
-                }
-                assets={assets as AtosAsset[]}
-                selectedTags={props.groupIds}
-                selectedAssets={props.assetIds}
-                onSelectionChange={handleSelectAsset}
-              />
-            </TreeCategory>
-          </>)}
+        <TreeCategory
+          key={CATEGORY_ASSETS}
+          id={CATEGORY_ASSETS}
+          label="Assets"
+          icon="rioglyph-truck"
+          hasSelection={!isEmpty(props.assetIds) || !isEmpty(props.groupIds)}
+        >
+          <AtosSidebar
+            tags={
+              assetGroups.map(group => ({
+                id: group.id,
+                name: group.name,
+                count: assets.filter(asset => asset.groupIds?.includes(group.id)).length,
+              }))
+            }
+            assets={assets as AtosAsset[]}
+            selectedTags={props.groupIds}
+            selectedAssets={props.assetIds}
+            onSelectionChange={handleSelectAsset}
+          />
+        </TreeCategory>
       </div>
     </div>
   );

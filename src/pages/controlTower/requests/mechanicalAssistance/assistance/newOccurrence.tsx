@@ -11,16 +11,17 @@ import DealershipForm from "./components/dealershipForm";
 import AssistanceSummary from "./components/assistanceSummary";
 import AssetsAndDriversForm from "./components/assetsAndDriversForm";
 
-import { fetchAssets } from "../../../../../api/fetchAssets";
 import { fetchMechanicalAssistance } from "../../../../../api/fetchMechanicalAssistance";
 
 import "./styles.scss";
+import useAssets from "../../../../../hooks/useAssets";
 
 const NewAssistance = () => {
   const [loading, setLoading] = useState(true);
 
   const [step, setStep] = useState(1);
   const [assistance, setAssistance] = useState<MechanicalAssistance | null>();
+  const {allAssets} = useAssets();
   const [assets, setAssets] = useState<Asset[]>([]);
 
   const [searchParams] = useSearchParams();
@@ -28,8 +29,7 @@ const NewAssistance = () => {
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
-      const assets = await fetchAssets();
-      setAssets(assets);
+      setAssets(allAssets);
 
       const assistanceId = searchParams.get("assistance-id");
       if (assistanceId) {

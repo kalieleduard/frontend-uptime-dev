@@ -5,7 +5,7 @@ import { debounce } from "lodash";
 import { getUserProfile } from "../configuration/login/loginSlice";
 
 import { fetchMaintenance } from "../api/fetchMaintenance";
-import { fetchAssets, fetchUptimeAssets } from "../api/fetchAssets";
+import { fetchUptimeAssets } from "../api/fetchAssets";
 import { fetchCheckupByMetricAndModel } from "../api/fetchCheckup";
 import { fetchConsultants } from "../api/fetchConsultants";
 import { fetchScheduling, fetchSchedulings } from "../api/fetchScheduling";
@@ -17,9 +17,12 @@ import { addDays, getFirstDayOfWeek, getLastDayOfWeek, getStringWeekDaysStarting
 import { createAppointmentFormFromScheduling } from "../services/schedulingService";
 import { addHours } from "date-fns";
 import { IAppointmentForm } from "./useSchedulingForm";
+import useAssets from "./useAssets";
 
 export function useConsultantSchedulingForm(dealershipMockData: any[]) {
   const userProfile = useSelector(getUserProfile);
+  
+  const { allAssets } = useAssets();
 
   const [step, setStep] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -39,9 +42,8 @@ export function useConsultantSchedulingForm(dealershipMockData: any[]) {
       setLoading(true);
 
       const schedulings = await fetchSchedulings();
-      const assets = await fetchAssets();
 
-      setAssets(assets.filter(asset => !schedulings.find(scheduling => scheduling.asset?.id === asset.id)));
+      setAssets(allAssets.filter(asset => !schedulings.find(scheduling => scheduling.asset?.id === asset.id)));
 
       const schedulingId = searchParams.get("scheduling-id");
       let appointmentToUpdate: any = undefined;

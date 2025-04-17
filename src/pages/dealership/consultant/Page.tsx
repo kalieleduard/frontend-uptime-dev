@@ -9,20 +9,21 @@ import LeftSidebar from "./LeftSidebar";
 import { UserRoleEnum } from "../../../enums/role";
 import { checkRole } from "../../../services/roleService";
 import { Loading } from "../../../utils/loading";
+import useAssets from "../../../hooks/useAssets";
 
 interface ISubnavitationHeaderProps {
   children: ReactNode;
 }
 
 const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
-  const [loading, setLoading] = useState(true);
+  const { allAssets, getAssets } = useAssets()
 
   useEffect(() => {
     const checkUserRole = async () => {
-      await checkRole(UserRoleEnum.CONSULTANT);
-      setLoading(false);
-    };
-
+      await checkRole(UserRoleEnum.CONSULTANT)
+      getAssets();
+    }
+    
     checkUserRole();
   }, []);
 
@@ -37,7 +38,7 @@ const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
     { key: "dealership/appointments", value: "Agendamentos" },
   ];
 
-  return loading ? (
+  return !allAssets.length ? (
     <Loading label="Carregando..." />
   ) : (
     <ApplicationLayout.Body

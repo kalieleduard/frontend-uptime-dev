@@ -10,18 +10,19 @@ import React from "react";
 import { checkRole } from "../services/roleService";
 import { UserRoleEnum } from "../enums/role";
 import { Loading } from "../utils/loading";
+import useAssets from "../hooks/useAssets";
 
 interface IHeaderProps {
   children: ReactNode;
 }
 
 const AppLayout = ({ children }: IHeaderProps) => {
-  const [loading, setLoading] = useState(true);
+  const { allAssets, getAssets } = useAssets()
 
   useEffect(() => {
     const checkUserRole = async () => {
       await checkRole(UserRoleEnum.MANAGER)
-      setLoading(false);
+      getAssets();
     }
     
     checkUserRole();
@@ -31,7 +32,7 @@ const AppLayout = ({ children }: IHeaderProps) => {
   const [assetIds, setAssetIds] = useState<string[]>([]);
   const [groupIds, setGroupIds] = useState<string[]>([]);
 
-  return loading ?
+  return !allAssets.length ?
     <Loading label="Carregando..." /> :
     <AppContext.Provider value={{ sidebarRef }}>
       <ApplicationLayout data-testid="app-layout">

@@ -46,6 +46,9 @@ const CustomSidebar = ({
 
 	const [truckCount, setTruckCount] = useState(0);
 	const [busCount, setBusCount] = useState(0);
+	const [vanCount, setVanCount] = useState(0);
+	const [trailerCount, setTrailerCount] = useState(0);
+	const [carCount, setCarCount] = useState(0);
 
 	const initialized = useRef(false);
 	const isInitialized = useRef(false);
@@ -582,17 +585,29 @@ const CustomSidebar = ({
 
 		let truckCountTemp = 0;
 		let busCountTemp = 0;
+		let vanCountTemp = 0;
+		let trailerCountTemp = 0;
+		let carCountTemp = 0;
 
 		filteredAssets.forEach((vehicle) => {
 			if (vehicle.type === "truck") {
 				truckCountTemp += 1;
 			} else if (vehicle.type === "bus") {
 				busCountTemp += 1;
+			} else if (vehicle.type === "van") {
+				vanCountTemp += 1;
+			} else if (vehicle.type === "trailer") {
+				trailerCountTemp += 1;
+			} else if (vehicle.type === "car") {
+				carCountTemp += 1;
 			}
 		});
 
 		setTruckCount(truckCountTemp);
 		setBusCount(busCountTemp);
+		setVanCount(vanCountTemp);
+		setTrailerCount(trailerCountTemp);
+		setCarCount(carCountTemp);
 	}, [searchQuery, viewMode, assets]);
 
 	const shouldShowHeader = useMemo(() => {
@@ -730,6 +745,24 @@ const CustomSidebar = ({
 									<div className="TypeCounter display-flex align-items-center user-select-none margin-right-2 cursor-pointer">
 										<span className="rioglyph rioglyph-bus text-size-16 margin-right-2"></span>
 										<span className="TreeLabelCount label label-condensed label-muted label-filled">{busCount}</span>
+									</div>
+								)}
+								{vanCount >= 1 && (
+									<div className="TypeCounter display-flex align-items-center user-select-none margin-right-2 cursor-pointer">
+										<span className="rioglyph rioglyph-van text-size-16 margin-right-2"></span>
+										<span className="TreeLabelCount label label-condensed label-muted label-filled">{vanCount}</span>
+									</div>
+								)}
+								{trailerCount >= 1 && (
+									<div className="TypeCounter display-flex align-items-center user-select-none margin-right-2 cursor-pointer">
+										<span className="rioglyph rioglyph-trailer text-size-16 margin-right-2"></span>
+										<span className="TreeLabelCount label label-condensed label-muted label-filled">{trailerCount}</span>
+									</div>
+								)}
+								{carCount >= 1 && (
+									<div className="TypeCounter display-flex align-items-center user-select-none margin-right-2 cursor-pointer">
+										<span className="rioglyph rioglyph-car text-size-16 margin-right-2"></span>
+										<span className="TreeLabelCount label label-condensed label-muted label-filled">{carCount}</span>
 									</div>
 								)}
 							</div>

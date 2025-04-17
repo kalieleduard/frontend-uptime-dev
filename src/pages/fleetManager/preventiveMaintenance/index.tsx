@@ -12,19 +12,21 @@ import useAssetsConnectionStatus from "../../../hooks/useAssetsConnectionStatus"
 import useAssetsPlans from "../../../hooks/useAssetsPlans";
 import useMaintenance from "../../../hooks/useMainteinance";
 import useUptimeAssets from "../../../hooks/useUptimeAsset";
+import useAssets from "../../../hooks/useAssets";
 
 const PreventiveMaintenanceContent = (props: any) => {
+  const { allAssets } = useAssets();
   const { allSummaryAssets, assetIds, loading, loadMoreLoading, loadAssetsPaged, assets, getMoreAssets, page, assetIdsPaged, disableBigNumber } = useMaintenance();
   const { uptimeAssets, getUptimeAssets } = useUptimeAssets();
   const { assetsPlans, getAssetsPlans } = useAssetsPlans();
   const { assetsConnectionStatus, getAssetsConnectionStatus } = useAssetsConnectionStatus();
 
   useEffect(() => {
-    loadAssetsPaged();
+    loadAssetsPaged(undefined, undefined, allAssets);
   }, []);
   
   useEffect(() => {
-    if(props.assetIds.length) loadAssetsPaged(props.assetIds, true);
+    if(props.assetIds.length) loadAssetsPaged(props.assetIds, true, allAssets);
   }, [props.assetIds]);
 
   useEffect(() => {

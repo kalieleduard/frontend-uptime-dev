@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Asset } from "../models/asset";
 import { fetchMaintenance, IAssetSummary } from "../api/fetchMaintenance";
-import { fetchAssets } from "../api/fetchAssets";
 
 function useMaintenance(ids?: string[]) {
     const [assetIds, setAssetIds] = useState<string[]>([]);
@@ -9,16 +8,16 @@ function useMaintenance(ids?: string[]) {
     const [loadMoreLoading, setLoadMoreLoading] = useState<boolean>(false);
     const [page, setPage] = useState<number>(0);
 
-    const [allAssets, setAllAssets] = useState<Asset[]>([]);
+    // const [allAssets, setAllAssets] = useState<Asset[]>([]);
     const [allSummaryAssets, setAllSummaryAssets] = useState<IAssetSummary[]>([]);
     const [assets, setAssets] = useState<Asset[]>([]);
     const [assetIdsPaged, setAssetIdsPaged] = useState<IAssetSummary[][]>([]);
 
     const [disableBigNumber, setDisableBigNumber] = useState<boolean>(false)
 
-    const loadAssetsPaged = async (filteredAssetIds?: string[], filteredByAssetTree?: boolean) => {
-        const fetchedAssets = allAssets.length ? allAssets : await fetchAssets();
-        if(!allAssets.length) setAllAssets(fetchedAssets);
+    const loadAssetsPaged = async (filteredAssetIds?: string[], filteredByAssetTree?: boolean, allAssets?: Asset[]) => {
+        if(!allAssets?.length) return;
+        const fetchedAssets = allAssets;
 
         const assetIds = filteredAssetIds !== undefined && filteredAssetIds !== null ? filteredAssetIds : fetchedAssets.map(asset => asset.id);
         setAssetIds(assetIds);
@@ -26,7 +25,7 @@ function useMaintenance(ids?: string[]) {
         const assetsSummary = fetchedAssets.map(asset => ({
             id: filteredAssetIds ? (filteredAssetIds.includes(asset.id) ? asset.id : '') : asset.id,
             identification: asset.chassis,
-            name: asset.name,
+            name: asset.name ?? "",
         })).filter(el => el.id !== '');
         setAllSummaryAssets(assetsSummary);
         const chunkSize = 50;

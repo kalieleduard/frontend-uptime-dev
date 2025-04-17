@@ -10,19 +10,21 @@ import EmptyTable from "./components/emptyTable";
 import useMaintenance from "../../../hooks/useMainteinance";
 import useAssetsConnectionStatus from "../../../hooks/useAssetsConnectionStatus";
 import useUptimeAssets from "../../../hooks/useUptimeAsset";
+import useAssets from "../../../hooks/useAssets";
 
 const MonitoringContent = (props: any) => {
 
+    const { allAssets } = useAssets();
     const { allSummaryAssets, assetIds, loading, loadMoreLoading, loadAssetsPaged, assets, getMoreAssets, page, assetIdsPaged, disableBigNumber } = useMaintenance();
     const { uptimeAssets, getUptimeAssets } = useUptimeAssets();
     const { assetsConnectionStatus, getAssetsConnectionStatus } = useAssetsConnectionStatus();
 
     useEffect(() => {
-        loadAssetsPaged()
-    }, []);
-
-    useEffect(() => {
-        if(props.assetIds.length) loadAssetsPaged(props.assetIds, true);
+        loadAssetsPaged(undefined, undefined, allAssets);
+      }, []);
+      
+      useEffect(() => {
+        if(props.assetIds.length) loadAssetsPaged(props.assetIds, true, allAssets);
       }, [props.assetIds]);
 
     useEffect(() => {

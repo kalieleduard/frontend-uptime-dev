@@ -93,13 +93,12 @@ const LeftSidebar = (props: SidebarProps) => {
         onBackdropClick={toggleSidebarLeft}
       >
         <div className="w-full">
-          {showAssetTree && <AssetTreeSidebar
-            showAssetTree={showSidebarLeft}
+          <AssetTreeSidebar
             assetIds={props.assetIds}
             setAssetIds={(e: string[]) => props.assetIds.length ? setSelectAssetIds(e) : props.setAssetIds(e)}
             groupIds={props.groupIds}
             setGroupIds={(e: string[]) =>  props.assetIds.length ? setSelectGroupIds(e) : props.setGroupIds(e)}
-          />}
+          />
         </div>
       </Sidebar>
     </ApplicationLayout.Sidebar>
