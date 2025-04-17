@@ -158,7 +158,7 @@ export const fetchAvailableToSchedule = async (assets: IAssetSummary[]): Promise
         responses.forEach((response: any) => {
             if (response.status === 200) {
                 total += response.data.total ?? 0;
-                availableToScheduleAssetIds = [...availableToScheduleAssetIds, ...getAssetIdsByChassisList(assets, response.data.chassisList)];
+                availableToScheduleAssetIds = [...availableToScheduleAssetIds, ...getAssetIdsByChassisListFromAssetSummary(assets, response.data.chassisList)];
             }
         });
 

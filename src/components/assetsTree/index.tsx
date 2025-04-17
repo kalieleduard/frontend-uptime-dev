@@ -34,7 +34,14 @@ const AssetTreeSidebar = (props: IAssetsTreeProps) => {
         fetchAssetGroups(),
       ]);
 
-      setAssets(assets);
+      setAssets(
+        assets.map((asset) => ({
+          ...asset,
+          groupIds: 
+            asset.groupIds?.length === 0 || !(groups.some(group => asset.groupIds?.includes(group.id))) ? 
+              ['ungruped'] : asset.groupIds,
+        }))
+      );
       props.setAssetIds(assets.map(asset => asset.id));
 
       setAssetGroups([...groups, { id: "ungruped", name: "Desagrupadas" }]);

@@ -13,17 +13,19 @@ import useAssetsPlans from "../../../hooks/useAssetsPlans";
 import useMaintenance from "../../../hooks/useMainteinance";
 import useUptimeAssets from "../../../hooks/useUptimeAsset";
 
-import { Asset } from "../../../models/asset";
-
-const PreventiveMaintenanceContent = () => {
-  const { allSummaryAssets, assetIds, loading, loadMoreLoading, loadAssetsPaged, assets, getMoreAssets, page, assetIdsPaged } = useMaintenance();
+const PreventiveMaintenanceContent = (props: any) => {
+  const { allSummaryAssets, assetIds, loading, loadMoreLoading, loadAssetsPaged, assets, getMoreAssets, page, assetIdsPaged, disableBigNumber } = useMaintenance();
   const { uptimeAssets, getUptimeAssets } = useUptimeAssets();
   const { assetsPlans, getAssetsPlans } = useAssetsPlans();
   const { assetsConnectionStatus, getAssetsConnectionStatus } = useAssetsConnectionStatus();
 
   useEffect(() => {
-    loadAssetsPaged()
+    loadAssetsPaged();
   }, []);
+  
+  useEffect(() => {
+    if(props.assetIds.length) loadAssetsPaged(props.assetIds, true);
+  }, [props.assetIds]);
 
   useEffect(() => {
     getUptimeAssets(assetIdsPaged[page]?.map((asset: any) => asset.identification));
@@ -35,7 +37,7 @@ const PreventiveMaintenanceContent = () => {
     <>
       {loading ? 
         <BigNumbers assetIds={[]} setAssetIds={() => {}} assets={[]} /> : 
-        <BigNumbers assetIds={assetIds} setAssetIds={(assetIds: string[] | undefined) => loadAssetsPaged(assetIds)} assets={allSummaryAssets} />
+        <BigNumbers assetIds={assetIds} setAssetIds={(assetIds: string[] | undefined) => loadAssetsPaged(assetIds)} assets={allSummaryAssets} disabled={disableBigNumber} />
       }
       <div style={{ marginTop: 50 }}>
         {

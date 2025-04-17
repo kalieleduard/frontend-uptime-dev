@@ -12,9 +12,10 @@ export interface IBigNumberProps {
   assets: IAssetSummary[];
   assetIds: string[];
   setAssetIds: (e: string[] | undefined) => void;
+  disabled?: boolean,
 }
 
-export const BigNumbers = ({ assets, assetIds, setAssetIds }: IBigNumberProps) => {
+export const BigNumbers = ({ assets, assetIds, setAssetIds, disabled }: IBigNumberProps) => {
   const [dataLoaded, setDataLoaded] = useState<boolean>(false);
 
   const [bigNumberFilter, setBigNumberFilter] = useState<BigNumberFilterEnum | undefined>();
@@ -72,22 +73,27 @@ export const BigNumbers = ({ assets, assetIds, setAssetIds }: IBigNumberProps) =
     if (assetIds.length && !dataLoaded) fetchData();
   }, [assetIds]);
 
+  const getBigNumberValue = (bigNumberAssetIds: string[]): number => {
+    if(!disabled) return bigNumberAssetIds.length;
+    return bigNumberAssetIds.filter((id: string) => assetIds.includes(id)).length;
+  }
+
   return (
     <div className="overflow-x-auto padding-20 w-full">
       <div className="flex gap-25 justify-center">
         {[
           {
             title: "VEÍCULOS EM ATENÇÃO CRÍTICA",
-            value: criticalAttencionScoresAssetIds.length,
+            value: getBigNumberValue(criticalAttencionScoresAssetIds),
             color: "danger",
             choosed: bigNumberFilter === BigNumberFilterEnum.CRITICAL,
             isLoading: criticalAttencionScoresLoading,
-            enableToFilter: true,
-            disabled: false,
+            enableToFilter: disabled ? false : true,
+            disabled: disabled ? true : false,
             onFilter: () => {
               if (
-                bigNumberFilter !== BigNumberFilterEnum.CRITICAL &&
-                bigNumberFilter !== undefined
+                (bigNumberFilter !== BigNumberFilterEnum.CRITICAL &&
+                bigNumberFilter !== undefined) || disabled
               )
                 return;
               if (bigNumberFilter !== BigNumberFilterEnum.CRITICAL)
@@ -100,16 +106,16 @@ export const BigNumbers = ({ assets, assetIds, setAssetIds }: IBigNumberProps) =
           },
           {
             title: "VEÍCULOS EM ATENÇÃO BÁSICA",
-            value: primaryAttencionScoresAssetIds.length,
+            value: getBigNumberValue(primaryAttencionScoresAssetIds),
             color: "warning",
             choosed: bigNumberFilter === BigNumberFilterEnum.PRIMARY,
             isLoading: primaryAttencionScoresLoading,
-            enableToFilter: true,
-            disabled: false,
+            enableToFilter: disabled ? false : true,
+            disabled: disabled ? true : false,
             onFilter: () => {
               if (
-                bigNumberFilter !== BigNumberFilterEnum.PRIMARY &&
-                bigNumberFilter !== undefined
+                (bigNumberFilter !== BigNumberFilterEnum.PRIMARY &&
+                bigNumberFilter !== undefined) || disabled
               )
                 return;
               if (bigNumberFilter !== BigNumberFilterEnum.PRIMARY)
@@ -122,16 +128,16 @@ export const BigNumbers = ({ assets, assetIds, setAssetIds }: IBigNumberProps) =
           },
           {
             title: "MANUTENÇÕES INICIADAS",
-            value: inProgressAssetIds.length,
+            value: getBigNumberValue(inProgressAssetIds),
             color: "highlight",
             choosed: bigNumberFilter === BigNumberFilterEnum.MAINTENANCE,
             isLoading: inProgressLoading,
-            enableToFilter: true,
-            disabled: false,
+            enableToFilter: disabled ? false : true,
+            disabled: disabled ? true : false,
             onFilter: () => {
               if (
-                bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE &&
-                bigNumberFilter !== undefined
+                (bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE &&
+                bigNumberFilter !== undefined) || disabled
               )
                 return;
               if (bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE)
@@ -148,7 +154,7 @@ export const BigNumbers = ({ assets, assetIds, setAssetIds }: IBigNumberProps) =
           //   color: "danger",
           //   choosed: bigNumberFilter === BigNumberFilterEnum.MAINTENANCE_DUE,
           //   isLoading: dueMaintenanceLoading,
-          //   enableToFilter: true,
+          //   enableToFilter: disabled ? false : true,
           //   disabled: true,
           //   onFilter: () => {
           //     // if (bigNumberFilter !== BigNumberFilterEnum.MAINTENANCE_DUE && bigNumberFilter !== undefined) return;
@@ -176,16 +182,16 @@ export const BigNumbers = ({ assets, assetIds, setAssetIds }: IBigNumberProps) =
           // },
           {
             title: "VEÍCULOS COM PRÓXIMAS REVISÕES",
-            value: toScheduleAssetIds.length,
+            value: getBigNumberValue(toScheduleAssetIds),
             color: "highlight",
             choosed: bigNumberFilter === BigNumberFilterEnum.SCHEDULING,
             isLoading: toScheduleLoading,
-            enableToFilter: true,
-            disabled: false,
+            enableToFilter: disabled ? false : true,
+            disabled: disabled ? true : false,
             onFilter: () => {
               if (
-                bigNumberFilter !== BigNumberFilterEnum.SCHEDULING &&
-                bigNumberFilter !== undefined
+                (bigNumberFilter !== BigNumberFilterEnum.SCHEDULING &&
+                bigNumberFilter !== undefined) || disabled
               )
                 return;
               if (bigNumberFilter !== BigNumberFilterEnum.SCHEDULING)

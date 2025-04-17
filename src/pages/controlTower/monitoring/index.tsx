@@ -11,15 +11,19 @@ import useMaintenance from "../../../hooks/useMainteinance";
 import useAssetsConnectionStatus from "../../../hooks/useAssetsConnectionStatus";
 import useUptimeAssets from "../../../hooks/useUptimeAsset";
 
-const MonitoringContent = () => {
+const MonitoringContent = (props: any) => {
 
-    const { allSummaryAssets, assetIds, loading, loadMoreLoading, loadAssetsPaged, assets, getMoreAssets, page, assetIdsPaged } = useMaintenance();
+    const { allSummaryAssets, assetIds, loading, loadMoreLoading, loadAssetsPaged, assets, getMoreAssets, page, assetIdsPaged, disableBigNumber } = useMaintenance();
     const { uptimeAssets, getUptimeAssets } = useUptimeAssets();
     const { assetsConnectionStatus, getAssetsConnectionStatus } = useAssetsConnectionStatus();
 
     useEffect(() => {
         loadAssetsPaged()
     }, []);
+
+    useEffect(() => {
+        if(props.assetIds.length) loadAssetsPaged(props.assetIds, true);
+      }, [props.assetIds]);
 
     useEffect(() => {
         getUptimeAssets(assetIdsPaged[page]?.map((asset: any) => asset.identification));
@@ -32,6 +36,7 @@ const MonitoringContent = () => {
                 assets={allSummaryAssets}
                 assetIds={assetIds}
                 setAssetIds={(assetIds: string[] | undefined) => loadAssetsPaged(assetIds)}
+                disabled={disableBigNumber}
             />
             <div style={{ marginTop: 30 }}>
                 {

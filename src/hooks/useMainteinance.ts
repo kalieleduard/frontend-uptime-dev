@@ -14,7 +14,9 @@ function useMaintenance(ids?: string[]) {
     const [assets, setAssets] = useState<Asset[]>([]);
     const [assetIdsPaged, setAssetIdsPaged] = useState<IAssetSummary[][]>([]);
 
-    const loadAssetsPaged = async (filteredAssetIds?: string[]) => {
+    const [disableBigNumber, setDisableBigNumber] = useState<boolean>(false)
+
+    const loadAssetsPaged = async (filteredAssetIds?: string[], filteredByAssetTree?: boolean) => {
         const fetchedAssets = allAssets.length ? allAssets : await fetchAssets();
         if(!allAssets.length) setAllAssets(fetchedAssets);
 
@@ -36,6 +38,8 @@ function useMaintenance(ids?: string[]) {
         setAssetIdsPaged(pagedIds);
         setPage(0);
         getAssets(pagedIds, 0);
+
+        if(filteredByAssetTree) setDisableBigNumber(fetchedAssets.length !== assetsSummary.length);
     }
 
     const getAssets = async (pagedIds: IAssetSummary[][], localPage?: number) => {
@@ -54,7 +58,7 @@ function useMaintenance(ids?: string[]) {
         setLoadMoreLoading(false);
     }
 
-    return { allSummaryAssets, assetIds, loading, loadMoreLoading, loadAssetsPaged, assets, getMoreAssets, page, assetIdsPaged }
+    return { allSummaryAssets, assetIds, loading, loadMoreLoading, loadAssetsPaged, assets, getMoreAssets, page, assetIdsPaged, disableBigNumber }
 }
 
 export default useMaintenance;

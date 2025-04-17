@@ -12,9 +12,10 @@ interface IBigNumbersProps {
   assetIds: string[];
   setAssetIds: (e: string[] | undefined) => void;
   assets: IAssetSummary[];
+  disabled?: boolean;
 }
 
-const BigNumbers = ({ assetIds, setAssetIds, assets }: IBigNumbersProps) => {
+const BigNumbers = ({ assetIds, setAssetIds, assets, disabled }: IBigNumbersProps) => {
   const [filter, setFilter] = useState<string>("");
 
   // Rio big numbers 
@@ -46,6 +47,7 @@ const BigNumbers = ({ assetIds, setAssetIds, assets }: IBigNumbersProps) => {
           setScheduledAssetIds={setScheduledAssetIds}
           underMaintenanceAssetIds={underMaintenanceAssetIds}
           setUnderMaintenanceAssetIds={setUnderMaintenanceAssetIds}
+          disabled={disabled}
         />
 
         <RioPlanBigNumbers
@@ -59,6 +61,7 @@ const BigNumbers = ({ assetIds, setAssetIds, assets }: IBigNumbersProps) => {
           setWithoutRioPlanAssetIds={setWithoutRioPlanAssetIds}
           byRioPlan={byRioPlan}
           setByRioPlan={setByRioPlan}
+          disabled={disabled}
         />
 
         <VolksTotalPlanBigNumbers
@@ -66,6 +69,7 @@ const BigNumbers = ({ assetIds, setAssetIds, assets }: IBigNumbersProps) => {
           assetIds={assetIds}
           filter={filter}
           setFilter={setFilter}
+          disabled={disabled}
         />
 
       </StatsWidgets>

@@ -3,15 +3,14 @@ import StatsWidget from "@rio-cloud/rio-uikit/StatsWidget";
 import StatsWidgetNumber from "@rio-cloud/rio-uikit/StatsWidgetNumber";
 import StatsWidgetSpacer from "@rio-cloud/rio-uikit/StatsWidgetSpacer";
 import { fetchAvailableToSchedule, fetchInProgress, fetchDelayedMaintenance, fetchScheduled } from "../../../../../api/fetchBigNumbers";
-import { Asset } from "../../../../../models/asset";
 import { IAssetSummary } from "../../../../../api/fetchMaintenance";
 
 const MaintenanceBigNumbers = (
-    { 
-        assets, 
-        setAssetIds, 
-        assetIds, 
-        filter, 
+    {
+        assets,
+        setAssetIds,
+        assetIds,
+        filter,
         setFilter,
         toScheduleAssetIds,
         setToScheduleAssetIds,
@@ -21,22 +20,24 @@ const MaintenanceBigNumbers = (
         setScheduledAssetIds,
         underMaintenanceAssetIds,
         setUnderMaintenanceAssetIds,
-    }: 
-    { 
-        assets: IAssetSummary[], 
-        setAssetIds: (e: string[] | undefined) => void, 
-        assetIds: string[], 
-        filter: string, 
-        setFilter: (e: string) => void,
-        toScheduleAssetIds: string[],
-        setToScheduleAssetIds: (e: string[]) => void,
-        delayedMaintenanceAssetIds: string[],
-        setDelayedMaintenanceAssetIds: (e: string[]) => void,
-        scheduledAssetIds: string[],
-        setScheduledAssetIds: (e: string[]) => void,
-        underMaintenanceAssetIds: string[],
-        setUnderMaintenanceAssetIds: (e: string[]) => void,
-    }
+        disabled,
+    }:
+        {
+            assets: IAssetSummary[],
+            setAssetIds: (e: string[] | undefined) => void,
+            assetIds: string[],
+            filter: string,
+            setFilter: (e: string) => void,
+            toScheduleAssetIds: string[],
+            setToScheduleAssetIds: (e: string[]) => void,
+            delayedMaintenanceAssetIds: string[],
+            setDelayedMaintenanceAssetIds: (e: string[]) => void,
+            scheduledAssetIds: string[],
+            setScheduledAssetIds: (e: string[]) => void,
+            underMaintenanceAssetIds: string[],
+            setUnderMaintenanceAssetIds: (e: string[]) => void,
+            disabled?: boolean,
+        }
 ) => {
     const [dataLoaded, setDataLoaded] = useState<boolean>(false);
     const [toScheduleLoading, setToScheduleLoading] = useState<boolean>(true);
@@ -65,18 +66,22 @@ const MaintenanceBigNumbers = (
                 setDelayedMaintenanceAssetIds(assetIds);
                 setDelayedMaintenanceLoading(false);
             });
-            
+
             fetchScheduledPromise.then(([, assetIds]) => {
                 setScheduledAssetIds(assetIds);
                 setScheduledLoading(false);
             });
-            
+
             setDataLoaded(true);
         }
-        
-        if(assetIds.length && !dataLoaded) fetchData();
 
+        if (assetIds.length && !dataLoaded) fetchData();
     }, [assetIds]);
+
+    const getBigNumberValue = (bigNumberAssetIds: string[]): number => {
+        if (!disabled) return bigNumberAssetIds.length;
+        return bigNumberAssetIds.filter((id: string) => assetIds.includes(id)).length;
+    }
 
     return (
         <StatsWidget className="card">
@@ -86,16 +91,16 @@ const MaintenanceBigNumbers = (
                     className={`${toScheduleLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== 'toSchedule' ? `` : 'cursor-pointer'}`}
                     value={toScheduleLoading ?
                         <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
-                        <span className={filter !== '' && filter !== 'toSchedule' ? `text-color-lighter` : 'text-color-status-driving'}>{toScheduleAssetIds.length}</span>
+                        <span className={(filter !== '' && filter !== 'toSchedule') || disabled ? `text-color-lighter` : 'text-color-status-driving'}>{getBigNumberValue(toScheduleAssetIds)}</span>
                     }
                     label={toScheduleLoading ?
                         <div className="width-70 h-8 bg-gray-300 rounded"></div> :
-                        <span className={filter !== '' && filter !== 'toSchedule' ? `text-color-lighter` : ''}>Agendar</span>
+                        <span className={(filter !== '' && filter !== 'toSchedule') || disabled ? `text-color-lighter` : ''}>Agendar</span>
                     }
                     onClick={() => {
-                        if(filter !== 'toSchedule' && filter !== '') return;
-                        if(filter !== 'toSchedule') [setFilter('toSchedule'), setAssetIds(toScheduleAssetIds)];
-                        else [setFilter(''), setAssetIds(undefined)];
+                        if ((filter !== 'toSchedule' && filter !== '') || disabled) return;
+                        if (filter !== 'toSchedule') [setFilter('toSchedule'), setAssetIds(toScheduleAssetIds)];
+                        else[setFilter(''), setAssetIds(undefined)];
                     }}
                 />
                 <StatsWidgetSpacer />
@@ -103,16 +108,16 @@ const MaintenanceBigNumbers = (
                     className={`${delayedMaintenanceLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== 'delayedMaintenance' ? `` : 'cursor-pointer'}`}
                     value={delayedMaintenanceLoading ?
                         <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
-                        <span className={filter !== '' && filter !== 'delayedMaintenance' ? `text-color-lighter` : 'text-color-danger'}>{delayedMaintenanceAssetIds.length}</span>
+                        <span className={(filter !== '' && filter !== 'delayedMaintenance') || disabled ? `text-color-lighter` : 'text-color-danger'}>{getBigNumberValue(delayedMaintenanceAssetIds)}</span>
                     }
                     label={delayedMaintenanceLoading ?
                         <div className="width-70 h-8 bg-gray-300 rounded"></div> :
-                        <span className={filter !== '' && filter !== 'delayedMaintenance' ? `text-color-lighter` : ''}>Atrasadas</span>
+                        <span className={(filter !== '' && filter !== 'delayedMaintenance') || disabled ? `text-color-lighter` : ''}>Atrasadas</span>
                     }
                     onClick={() => {
-                        if(filter !== 'delayedMaintenance' && filter !== '') return;
-                        if(filter !== 'delayedMaintenance') [setFilter('delayedMaintenance'), setAssetIds(delayedMaintenanceAssetIds)]
-                        else [setFilter(''), setAssetIds(undefined)];
+                        if ((filter !== 'delayedMaintenance' && filter !== '') || disabled) return;
+                        if (filter !== 'delayedMaintenance') [setFilter('delayedMaintenance'), setAssetIds(delayedMaintenanceAssetIds)]
+                        else[setFilter(''), setAssetIds(undefined)];
                     }}
                 />
             </StatsWidget.Body>
@@ -121,16 +126,16 @@ const MaintenanceBigNumbers = (
                     className={`${scheduledLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== 'scheduled' ? `` : 'cursor-pointer'}`}
                     value={scheduledLoading ?
                         <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
-                        <span className={filter !== '' && filter !== 'scheduled' ? `text-color-lighter` : ''}>{scheduledAssetIds.length}</span>
+                        <span className={(filter !== '' && filter !== 'scheduled') || disabled ? `text-color-lighter` : ''}>{getBigNumberValue(scheduledAssetIds)}</span>
                     }
                     label={scheduledLoading ?
                         <div className="width-100 h-8 bg-gray-300 rounded"></div> :
-                        <span className={filter !== '' && filter !== 'scheduled' ? `text-color-lighter` : ''}>Agendadas</span>
+                        <span className={(filter !== '' && filter !== 'scheduled') || disabled ? `text-color-lighter` : ''}>Agendadas</span>
                     }
                     onClick={() => {
-                        if(filter !== 'scheduled' && filter !== '') return;
-                        if(filter !== 'scheduled') [setFilter('scheduled'), setAssetIds(scheduledAssetIds)]
-                        else [setFilter(''), setAssetIds(undefined)];
+                        if ((filter !== 'scheduled' && filter !== '') || disabled) return;
+                        if (filter !== 'scheduled') [setFilter('scheduled'), setAssetIds(scheduledAssetIds)]
+                        else[setFilter(''), setAssetIds(undefined)];
                     }}
                 />
                 <StatsWidgetSpacer />
@@ -138,16 +143,16 @@ const MaintenanceBigNumbers = (
                     className={`${underMaintenanceLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== 'underMaintenance' ? `` : 'cursor-pointer'}`}
                     value={underMaintenanceLoading ?
                         <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
-                        <span className={filter !== '' && filter !== 'underMaintenance' ? `text-color-lighter` : ''}>{underMaintenanceAssetIds.length}</span>
+                        <span className={(filter !== '' && filter !== 'underMaintenance') || disabled ? `text-color-lighter` : ''}>{getBigNumberValue(underMaintenanceAssetIds)}</span>
                     }
                     label={underMaintenanceLoading ?
                         <div className="width-100 h-8 bg-gray-300 rounded"></div> :
-                        <span className={filter !== '' && filter !== 'underMaintenance' ? `text-color-lighter` : ''}>Em manutenção</span>
+                        <span className={(filter !== '' && filter !== 'underMaintenance') || disabled ? `text-color-lighter` : ''}>Em manutenção</span>
                     }
                     onClick={() => {
-                        if(filter !== 'underMaintenance' && filter !== '') return;
-                        if(filter !== 'underMaintenance') [setFilter('underMaintenance'), setAssetIds(underMaintenanceAssetIds)]
-                        else [setFilter(''), setAssetIds(undefined)];
+                        if ((filter !== 'underMaintenance' && filter !== '') || disabled) return;
+                        if (filter !== 'underMaintenance') [setFilter('underMaintenance'), setAssetIds(underMaintenanceAssetIds)]
+                        else[setFilter(''), setAssetIds(undefined)];
                     }}
                 />
             </StatsWidget.Body>
