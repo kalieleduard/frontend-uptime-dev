@@ -66,7 +66,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                           key={asset.id}
                           className="p-2 mb-2 cursor-pointer"
                           onClick={async () => {
-                            await chooseAsset(asset.id);
+                            await chooseAsset(asset.id, asset.chassis);
                             setAssetId(asset.id);
                           }}
                         >

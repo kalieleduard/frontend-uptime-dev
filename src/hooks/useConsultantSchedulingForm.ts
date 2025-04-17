@@ -84,6 +84,7 @@ export function useConsultantSchedulingForm(dealershipMockData: any[]) {
 export function useConsultantSchedulingFormAssetDriverAndDate(assets: Asset[], form: IAppointmentForm, setForm: (form: IAppointmentForm) => void) {
   const [searchParams] = useSearchParams();
   const [assetId, setAssetId] = useState<string>('');
+  const [identification, setIdentification] = useState<string>('');
   const [firstWeekDay, setFirstWeekDay] = useState<Date>(
     getFirstDayOfWeek(new Date())
   );
@@ -101,10 +102,12 @@ export function useConsultantSchedulingFormAssetDriverAndDate(assets: Asset[], f
   useEffect(() => {
     const fetchData = async () => {
       const assetId = searchParams.get("asset");
-      if (assetId) {
+      const identification = searchParams.get("chassis");
+      if (assetId && identification) {
         setLoading(true);
         setAssetId(assetId);
-        await chooseAsset(assetId);
+        setIdentification(identification);
+        await chooseAsset(assetId, identification);
         setLoading(false);
       }
     };
@@ -176,8 +179,8 @@ export function useConsultantSchedulingFormAssetDriverAndDate(assets: Asset[], f
     setShowDialog(false);
   };
 
-  const chooseAsset = async (assetId: string) => {
-    const [assetsFetched] = await fetchMaintenance([{id: assetId, identification: "", name: ""}]);
+  const chooseAsset = async (assetId: string, identification: string) => {
+    const [assetsFetched] = await fetchMaintenance([{id: assetId, identification, name: ""}]);
     if (!assetsFetched.length) return;
     let asset = assetsFetched[0];
 

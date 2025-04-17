@@ -20,7 +20,7 @@ const Details = () => {
       const data = await fetchMechanicalAssistance(id!);
       if (!data) history.back();
 
-      const [assetsFetched] = await fetchMaintenance([{ id: data?.asset?.id!, identification: '', name: '' }]);
+      const [assetsFetched] = await fetchMaintenance([{ id: data?.asset?.id!, identification: data?.asset?.chassis!, name: data?.asset?.name! }]);
       if (!assetsFetched.length) history.back();
       const asset = assetsFetched[0];
 

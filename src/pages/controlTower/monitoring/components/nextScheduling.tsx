@@ -29,7 +29,7 @@ const NextScheduling = ({ asset, hasMetrics }: IToScheduleProps) => {
             {hasMetrics && availableToSchedule && asset.chassis !== '-' ?
                 <span
                     className="text-color-success cursor-pointer"
-                    onClick={() => navigate(`/control-tower/appointments/appointment?asset=${asset.id}`)}
+                    onClick={() => navigate(`/control-tower/appointments/appointment?asset=${asset.id}&chassis=${asset.chassis}`)}
                 >
                     Disponível para agendar
                 </span> : null
