@@ -31,8 +31,8 @@ const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
     { key: "control-tower/monitoring", value: "Monitoramento" },
     { key: "control-tower/maintenance-monitoring", value: "Acompanhamento da manutenção" },
     { key: "control-tower/appointments", value: "Agendamentos" },
-    { key: "control-tower/requests/mechanical-assistance", value: "Solicitações" },
-    { key: "control-tower/history", value: "Histórico" },
+    // { key: "control-tower/requests/mechanical-assistance", value: "Solicitações" },
+    // { key: "control-tower/history", value: "Histórico" },
   ];
 
   return !allAssets.length ? (

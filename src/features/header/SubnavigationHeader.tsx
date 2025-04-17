@@ -42,14 +42,14 @@ const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
                   </NavLink>
                 ),
               },
-              {
-                key: "Historico",
-                route: (
-                  <NavLink to="/fleet-manager/history">
-                    Histórico
-                  </NavLink>
-                ),
-              },
+              // {
+              //   key: "Historico",
+              //   route: (
+              //     <NavLink to="/fleet-manager/history">
+              //       Histórico
+              //     </NavLink>
+              //   ),
+              // },
             ]}
           />
         </ApplicationLayoutBodyNavigation>

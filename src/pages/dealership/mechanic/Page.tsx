@@ -30,11 +30,8 @@ const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
   const navItems = [
     { key: "dealership/monitoring", value: "Monitoramento" },
     { key: "dealership/maintenance-control", value: "Controle de manutenções" },
-    {
-      key: "dealership/maintenance-monitoring",
-      value: "Acompanhamento da manutenção",
-    },
-    { key: "dealership/mechanic/requests", value: "Controle de mecânicos" },
+    { key: "dealership/maintenance-monitoring", value: "Acompanhamento da manutenção" },
+    // { key: "dealership/mechanic/requests", value: "Controle de mecânicos" },
     { key: "dealership/appointments", value: "Agendamentos" },
   ];
 
