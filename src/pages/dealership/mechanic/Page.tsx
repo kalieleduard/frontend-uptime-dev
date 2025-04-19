@@ -16,17 +16,6 @@ interface ISubnavitationHeaderProps {
 }
 
 const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
-  const { allAssets, getAssets } = useAssets()
-
-  useEffect(() => {
-    const checkUserRole = async () => {
-      await checkRole(UserRoleEnum.CONSULTANT)
-      getAssets();
-    }
-    
-    checkUserRole();
-  }, []);
-
   const navItems = [
     { key: "dealership/monitoring", value: "Monitoramento" },
     { key: "dealership/maintenance-control", value: "Controle de manutenções" },
@@ -35,9 +24,7 @@ const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
     { key: "dealership/appointments", value: "Agendamentos" },
   ];
 
-  return !allAssets.length ? (
-    <Spinner show text='Carregando...' isFullScreen />
-  ) : (
+  return (
     <ApplicationLayout.Body
       className="uikitDemo"
       navigation={
@@ -61,12 +48,25 @@ interface IHeaderProps {
 }
 
 const Page = ({ children }: IHeaderProps) => {
+  const { allAssets, getAssets } = useAssets()
+
+  useEffect(() => {
+    const checkUserRole = async () => {
+      await checkRole(UserRoleEnum.CONSULTANT)
+      getAssets();
+    }
+    
+    checkUserRole();
+  }, []);
+
   const sidebarRef = useRef<HTMLDivElement>(null);
 
   const [assetIds, setAssetIds] = useState<string[]>([]);
   const [groupIds, setGroupIds] = useState<string[]>([]);
 
-  return (
+  return !allAssets.length ? (
+    <Spinner show text='Carregando...' isFullScreen />
+  ) : (
     <AppContext.Provider value={{ sidebarRef }}>
       <ApplicationLayout className="MyServiceLayout bg-lighter height-500">
         <ApplicationLayout.Header>
