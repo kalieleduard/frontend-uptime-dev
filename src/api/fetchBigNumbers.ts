@@ -1,4 +1,3 @@
-import { Asset } from "../models/asset";
 import ApiService from "../services/api";
 import { getAssetIdsByChassisList, getAssetIdsByChassisListFromAssetSummary } from "../utils/assetUtils";
 import { IAssetSummary } from "./fetchMaintenance";
