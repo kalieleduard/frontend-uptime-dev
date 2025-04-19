@@ -1,7 +1,7 @@
 import { Checkbox, ClearableInput, Select, SimpleTooltip, Spinner } from "@rio-cloud/rio-uikit";
 import { debounce } from "lodash";
 import { ChangeEvent, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Virtuoso } from "react-virtuoso";
+// import { Virtuoso } from "react-virtuoso";
 import TagRow from "./components/TagRow";
 
 import "./styles.scss";
@@ -777,8 +777,9 @@ const CustomSidebar = ({
 					transform: viewMode !== "tags" && searchQuery ? "translateY(-41px)" : undefined,
 				}}
 			>
-				<div style={{ height: "100%" }}>
-					<Virtuoso style={{ height: "100%" }} totalCount={rowData.length} itemContent={(index) => <TagRow {...rowData[index]} />} />
+				<div style={{ height: "100%", overflowY: "auto" }}>
+					{rowData.map((tag) => <TagRow key={tag.tagId} {...tag} />)}
+					{/* <Virtuoso style={{ height: "100%" }} totalCount={rowData.length} itemContent={(index) => <TagRow {...rowData[index]} />} /> */}
 				</div>
 			</div>
 		</div>

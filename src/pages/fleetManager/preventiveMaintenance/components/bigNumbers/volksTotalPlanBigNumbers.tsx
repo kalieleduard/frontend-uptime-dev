@@ -3,10 +3,11 @@ import StatsWidget from "@rio-cloud/rio-uikit/StatsWidget";
 import StatsWidgetNumber from "@rio-cloud/rio-uikit/StatsWidgetNumber";
 import StatsWidgetSpacer from "@rio-cloud/rio-uikit/StatsWidgetSpacer";
 import { fetchVolksTotalAssets } from "../../../../../api/fetchBigNumbers";
+import { IAssetSummary } from "../../../../../api/fetchMaintenance";
 
 const VolksTotalPlanBigNumbers = (
-    { assetIds, setAssetIds, filter, setFilter, disabled }: 
-    { assetIds: string[], setAssetIds: (e: string[] | undefined) => void, filter: string, setFilter: (e: string) => void, disabled?: boolean }
+    { assets, assetIds, setAssetIds, filter, setFilter, disabled }: 
+    { assets: IAssetSummary[], assetIds: string[], setAssetIds: (e: string[] | undefined) => void, filter: string, setFilter: (e: string) => void, disabled?: boolean }
 ) => {
     disabled = true;
     const [dataLoaded, setDataLoaded] = useState<boolean>(false)
@@ -19,17 +20,18 @@ const VolksTotalPlanBigNumbers = (
 
     useEffect(() => {
         const fetchData = async () => {
-            const fetchWithVolksTotalPlanPromise = fetchVolksTotalAssets(assetIds);
+            const fetchWithVolksTotalPlanPromise = fetchVolksTotalAssets(assets);
 
-            fetchWithVolksTotalPlanPromise.then(([, volksTotalAssetIds]) => {
+            fetchWithVolksTotalPlanPromise.then(([, volksTotalAssetIds, withoutVolksTotalAssetIds]) => {
                 setWithVolksTotalPlanAssetIds(volksTotalAssetIds);
-                setWithoutVolksTotalPlanAssetIds(assetIds.filter(id => !volksTotalAssetIds.includes(id)));
+                setWithoutVolksTotalPlanAssetIds(withoutVolksTotalAssetIds);
 
                 setWithVolksTotalPlanLoading(false);
                 setWithoutVolksTotalPlanLoading(false);
+                
+                setDataLoaded(true);
             });
 
-            setDataLoaded(true);
         }
 
         if (assetIds.length && !dataLoaded) fetchData();
@@ -48,7 +50,7 @@ const VolksTotalPlanBigNumbers = (
                     className={`${withVolksTotalPlanLoading ? `animate-pulse` : ``} ${disabled || (filter !== '' && filter !== 'withVolksTotalPlan') ? `` : 'cursor-pointer'}`}
                     value={withVolksTotalPlanLoading ?
                         <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
-                        <span className={disabled || ((filter !== '' && filter !== 'withVolksTotalPlan') || disabled) ? `text-color-light` : 'text-color-status-driving'}>{getBigNumberValue(withVolksTotalPlanAssetIds)}</span>
+                        <span className={disabled || ((filter !== '' && filter !== 'withVolksTotalPlan') || disabled) ? `text-color-light` : 'text-color-status-driving'}>{withVolksTotalPlanAssetIds.length}</span>
                     }
                     label={withVolksTotalPlanLoading ?
                         <div className="width-70 h-8 bg-gray-300 rounded"></div> :
@@ -66,7 +68,7 @@ const VolksTotalPlanBigNumbers = (
                     className={`${withoutVolksTotalPlanLoading ? `animate-pulse` : ``} ${disabled || (filter !== '' && filter !== 'withoutVolksTotalPlan') ? `` : 'cursor-pointer'}`}
                     value={withoutVolksTotalPlanLoading ?
                         <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
-                        <span className={disabled || ((filter !== '' && filter !== 'withoutVolksTotalPlan') || disabled) ? `text-color-light` : 'text-color-status-driving'}>{getBigNumberValue(withoutVolksTotalPlanAssetIds)}</span>
+                        <span className={disabled || ((filter !== '' && filter !== 'withoutVolksTotalPlan') || disabled) ? `text-color-light` : 'text-color-status-driving'}>{withoutVolksTotalPlanAssetIds.length}</span>
                     }
                     label={withoutVolksTotalPlanLoading ?
                         <div className="width-70 h-8 bg-gray-300 rounded"></div> :
