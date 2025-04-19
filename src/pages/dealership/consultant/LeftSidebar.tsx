@@ -1,5 +1,5 @@
 import ApplicationLayout from "@rio-cloud/rio-uikit/ApplicationLayout";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import ChatMessages from "../../../components/chatMessages";
 import Calendar from "../../../components/calendar";
 import { Sidebar } from "@rio-cloud/rio-uikit";
@@ -20,9 +20,6 @@ const LeftSidebar = (props: SidebarProps) => {
   const [showCalendar, setShowCalendar] = useState(false);
   const [showSidebarLeft, setShowSidebarLeft] = useState(false);
 
-  const [selectAssetIds, setSelectAssetIds] = useState<string[]>([]);
-  const [selectGroupIds, setSelectGroupIds] = useState<string[]>([]);
-
   const showAssetTreeFromRoutes = [ '/dealership/monitoring' ];
   const location = useLocation();
   const currentRoute = location.pathname;
@@ -32,18 +29,7 @@ const LeftSidebar = (props: SidebarProps) => {
     setShowCalendar(!showCalendar);
   };
 
-  const toggleSidebarLeft = () => {
-    if (showSidebarLeft) {
-      setShowSidebarLeft(false);
-      props.setAssetIds(selectAssetIds);
-      props.setGroupIds(selectGroupIds);
-    } else setShowSidebarLeft(true);
-  };
-
-  useEffect(() => {
-    setSelectAssetIds(props.assetIds);
-    setSelectGroupIds(props.groupIds);
-  }, [props.assetIds, props.groupIds]);
+  const toggleSidebarLeft = () => setShowSidebarLeft(!showSidebarLeft);
 
   return (
     <ApplicationLayout.Sidebar>
@@ -95,9 +81,9 @@ const LeftSidebar = (props: SidebarProps) => {
         <div className="w-full">
           <AssetTreeSidebar
             assetIds={props.assetIds}
-            setAssetIds={(e: string[]) => props.assetIds.length ? setSelectAssetIds(e) : props.setAssetIds(e)}
+            setAssetIds={props.setAssetIds}
             groupIds={props.groupIds}
-            setGroupIds={(e: string[]) =>  props.assetIds.length ? setSelectGroupIds(e) : props.setGroupIds(e)}
+            setGroupIds={props.setGroupIds}
           />
         </div>
       </Sidebar>

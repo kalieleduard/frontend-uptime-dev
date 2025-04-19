@@ -1,5 +1,5 @@
 import ApplicationLayout from "@rio-cloud/rio-uikit/ApplicationLayout";
-import { useState } from "react";
+import { ReactNode, useState } from "react";
 import ChatMessages from "../../components/chatMessages";
 import Calendar from "../../components/calendar";
 import Sidebar from "@rio-cloud/rio-uikit/Sidebar";
@@ -29,9 +29,7 @@ const LeftSidebar = (props: SidebarDemosProps) => {
     setShowCalendar(!showCalendar);
   };
 
-  const toggleSidebarLeft = () => {
-    setShowSidebarLeft(!showSidebarLeft);
-  };
+  const toggleSidebarLeft = () => setShowSidebarLeft(!showSidebarLeft);
 
   return (
     <ApplicationLayout.Sidebar>
