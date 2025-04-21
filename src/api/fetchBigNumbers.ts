@@ -1,4 +1,3 @@
-import { Asset } from "../models/asset";
 import ApiService from "../services/api";
 import { getAssetIdsByChassisList, getAssetIdsByChassisListFromAssetSummary } from "../utils/assetUtils";
 import { IAssetSummary } from "./fetchMaintenance";
@@ -287,18 +286,22 @@ export const fetchAssetsByRioPlans = async (assetIds: string[]): Promise<{ [key:
     }
 }
 
-export const fetchVolksTotalAssets = async (assetIds: string[]): Promise<[number, string[]]> => {
+export const fetchVolksTotalAssets = async (assets: IAssetSummary[]): Promise<[number, string[], string[]]> => {
     const apiService = new ApiService();
     
     try {
         let total = 0;
         let volksTotalAssetIds: string[] = [];
+        let withouVolksTotalAssetIds: string[] = [];
 
         const chunkSize = 25000;
         const promises = [];
-        for (let i = 0; i < assetIds.length; i += chunkSize) {
-            const chunk = assetIds.slice(i, i + chunkSize);
-            promises.push(apiService.post<any>(`/big-numbers/vehicle/volks-total`, { assetIds: chunk }));
+        for (let i = 0; i < assets.length; i += chunkSize) {
+            const chunk = assets.slice(i, i + chunkSize);
+            promises.push(apiService.post<any>(
+                `/big-numbers/vehicle/volks-total`, 
+                { assets: chunk.map(el => ({ id: el.id, identification: el.identification })).filter(el => el.id && el.identification) })
+            );
         }
         
         const responses = await Promise.all(promises);
@@ -308,10 +311,12 @@ export const fetchVolksTotalAssets = async (assetIds: string[]): Promise<[number
                 volksTotalAssetIds = [...volksTotalAssetIds, ...(response.data?.chassisList ?? [])];
             }
         });
+        
+        withouVolksTotalAssetIds = assets.filter(el => !volksTotalAssetIds.includes(el.id)).map(el => el.id);
 
-        return [total, volksTotalAssetIds];
+        return [total, volksTotalAssetIds, withouVolksTotalAssetIds];
     } catch (error) {
         console.error(error);
-        return [0, []];
+        return [0, [], []];
     }
 }

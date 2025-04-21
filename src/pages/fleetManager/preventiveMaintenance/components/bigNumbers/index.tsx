@@ -66,6 +66,7 @@ const BigNumbers = ({ assetIds, setAssetIds, assets, disabled }: IBigNumbersProp
 
         <VolksTotalPlanBigNumbers
           setAssetIds={setAssetIds}
+          assets={assets}
           assetIds={assetIds}
           filter={filter}
           setFilter={setFilter}

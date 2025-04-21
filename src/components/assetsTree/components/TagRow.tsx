@@ -1,9 +1,11 @@
 import { Checkbox } from "@rio-cloud/rio-uikit";
-import { ChangeEvent, memo, useMemo, useState } from "react";
-import { Virtuoso } from "react-virtuoso";
+import { ChangeEvent, memo, useEffect, useMemo, useRef, useState } from "react";
+// import { Virtuoso } from "react-virtuoso";
 import AssetRow from "./AssetRow";
 
 import "../styles.scss";
+
+const LIMIT = 100;
 
 interface TagRowProps {
 	tagId: string;
@@ -35,18 +37,18 @@ const TagRow = memo(
 		onTagToggle,
 		onAssetSelect,
 	}: TagRowProps) => {
-		const [page, setPage] = useState(0);
+		const [page, setPage] = useState(1);
 
-		const getRowHeight = (content: string) => {
-			return content.length > 33 ? 56 : 41;
-		};
+		// const getRowHeight = (content: string) => {
+		// 	return content.length > 33 ? 56 : 41;
+		// };
 
-		const totalHeight = useMemo(() => {
-			return assets.reduce((acc: number, asset: { name: string }) => {
-				const content = asset.name;
-				return acc + getRowHeight(content);
-			}, 0);
-		}, [assets]);
+		// const totalHeight = useMemo(() => {
+		// 	return assets.reduce((acc: number, asset: { name: string }) => {
+		// 		const content = asset.name;
+		// 		return acc + getRowHeight(content);
+		// 	}, 0);
+		// }, [assets]);
 
 		return (
 			<div
@@ -78,7 +80,7 @@ const TagRow = memo(
 					</div>
 				</div>
 				{assets
-					.slice(0, (page + 1) * 100)
+					.slice(0, page * LIMIT)
 					.map((asset) => <AssetRow
 						key={asset.id}
 						asset={asset}
@@ -87,11 +89,12 @@ const TagRow = memo(
 						isAssetSelected={isAssetSelected}
 						onAssetSelect={onAssetSelect}
 					/>)}
-					{assets.length > (page + 1) * 100 && (
-						<div className="LoadMore cursor-pointer text-center py-8 text-color-primary" onClick={() => setPage(page + 1)}>
-							Carregar mais
-						</div>
-					)}
+				{assets.slice(0, page * LIMIT).length < assets.length && 
+					<div 
+						className="LoadMore cursor-pointer text-center py-8 text-color-primary" 
+						onClick={() => setPage(prev => prev + 1)}
+					>Carregar mais</div>
+				}
 				{/* {isExpanded && (
 					<Virtuoso
 						style={{ height: totalHeight }}
