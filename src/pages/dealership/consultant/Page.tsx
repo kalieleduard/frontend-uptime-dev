@@ -19,7 +19,10 @@ const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
   const navItems = [
     { key: "dealership/monitoring", value: "Monitoramento" },
     { key: "dealership/maintenance-control", value: "Controle de manutenções" },
-    { key: "dealership/maintenance-monitoring", value: "Acompanhamento da manutenção" },
+    {
+      key: "dealership/maintenance-monitoring",
+      value: "Acompanhamento da manutenção",
+    },
     // { key: "dealership/mechanic/requests", value: "Controle de mecânicos" },
     { key: "dealership/appointments", value: "Agendamentos" },
   ];
@@ -48,13 +51,13 @@ interface IHeaderProps {
 }
 
 const Page = ({ children }: IHeaderProps) => {
-  const { allAssets, getAssets } = useAssets()
+  const { allAssets, getAssets } = useAssets();
 
   useEffect(() => {
     const checkUserRole = async () => {
-      await checkRole(UserRoleEnum.CONSULTANT)
+      await checkRole(UserRoleEnum.CONSULTANT);
       getAssets();
-    }
+    };
 
     checkUserRole();
   }, []);
@@ -65,7 +68,7 @@ const Page = ({ children }: IHeaderProps) => {
   const [groupIds, setGroupIds] = useState<string[]>([]);
 
   return !allAssets.length ? (
-    <Spinner show text='Carregando...' isFullScreen />
+    <Spinner show text="Carregando..." isFullScreen />
   ) : (
     <AppContext.Provider value={{ sidebarRef }}>
       <ApplicationLayout className="MyServiceLayout bg-lighter height-500">

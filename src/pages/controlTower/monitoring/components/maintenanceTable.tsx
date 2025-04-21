@@ -69,6 +69,7 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
     periodicReviewSidebar,
     assetPeriodicReviews,
   } = useAssetPeriodicReview();
+  const { scrolledClass, scrollableTableRef } = useTableScroll();
 
   return (
     <div id="TableCommonDemo">
@@ -283,7 +284,11 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
           </table>
         </div>
 
-        <div className={`scrollabe-table`}>
+        <div
+          className={`scrollabe-table ${scrolledClass ? "scrolled-ativo" : ""}`}
+          ref={scrollableTableRef}
+          data-scrolled={scrolledClass}
+        >
           <table
             className="table table-layout-fixed table-column-overflow-hidden table-bordered table-head-filled"
             style={{ minWidth: "1650px" }}
