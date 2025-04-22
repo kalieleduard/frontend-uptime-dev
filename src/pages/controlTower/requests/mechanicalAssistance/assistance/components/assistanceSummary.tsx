@@ -182,7 +182,7 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
               try {
                 await openMechanicalAssistance(props.assistance!, userProfile);
                 setLoading(false);
-                navigate('/control-tower/requests/mechanical-assistance/assistance');
+                navigate('/control-tower/requests/mechanical-assistance');
 
               } catch (error: any) {
                 setLoading(false);

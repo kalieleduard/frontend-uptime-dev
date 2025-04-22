@@ -13,8 +13,9 @@ import AssetsAndDriversForm from "./components/assetsAndDriversForm";
 
 import { fetchMechanicalAssistance } from "../../../../../api/fetchMechanicalAssistance";
 
-import "./styles.scss";
 import useAssets from "../../../../../hooks/useAssets";
+
+import "./styles.scss";
 
 const MechanicalAssistanceForm = () => {
   const [loading, setLoading] = useState(true);
