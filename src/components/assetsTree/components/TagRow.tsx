@@ -73,8 +73,7 @@ const TagRow = memo(
 								<div className="TreeLabelCount label margin-left-10 margin-right-10 label-muted label-filled label-condensed">{assetsCount}</div>
 							</div>
 							<div
-								onClick={onTagToggle}
-								className={`TreeLabelExpander margin-inline-10 rioglyph text-size-12 ${isExpanded ? "rioglyph-chevron-up" : "rioglyph-chevron-down"}`}
+								className={`margin-inline-10 rioglyph text-size-12 ${isExpanded ? "rioglyph-chevron-up" : "rioglyph-chevron-down"}`}
 							/>
 						</div>
 					</div>

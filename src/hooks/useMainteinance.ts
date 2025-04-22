@@ -22,11 +22,17 @@ function useMaintenance(ids?: string[]) {
         const assetIds = filteredAssetIds !== undefined && filteredAssetIds !== null ? filteredAssetIds : fetchedAssets.map(asset => asset.id);
         setAssetIds(assetIds);
         
-        const assetsSummary = fetchedAssets.map(asset => ({
-            id: filteredAssetIds ? (filteredAssetIds.includes(asset.id) ? asset.id : '') : asset.id,
-            identification: asset.chassis,
-            name: asset.name ?? "",
-        })).filter(el => el.id !== '');
+        const assetIdSet = new Set(assetIds);
+        const assetsSummary = fetchedAssets
+            .filter(asset => assetIdSet.has(asset.id))
+            .map(asset => ({
+                id: asset.id,
+                identification: asset.chassis,
+                name: asset.name ?? "",
+            }));
+            
+        if(filteredByAssetTree) setDisableBigNumber(fetchedAssets.length !== assetsSummary.length);
+
         setAllSummaryAssets(assetsSummary);
         const chunkSize = 50;
         const pagedIds = [];
@@ -38,7 +44,6 @@ function useMaintenance(ids?: string[]) {
         setPage(0);
         getAssets(pagedIds, 0);
 
-        if(filteredByAssetTree) setDisableBigNumber(fetchedAssets.length !== assetsSummary.length);
     }
 
     const getAssets = async (pagedIds: IAssetSummary[][], localPage?: number) => {
