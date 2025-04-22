@@ -49,7 +49,7 @@ export const openMechanicalAssistance = async (mechanicalAssistance: MechanicalA
                     "givenSolution": mechanicalAssistance.occurrence?.givenSolution,
                     "load": mechanicalAssistance.occurrence?.load,
                     "loadWeight": mechanicalAssistance.occurrence?.loadWeight,
-                    "criticalLoad": mechanicalAssistance.occurrence?.criticalLoad,
+                    "criticalLoad": mechanicalAssistance.occurrence?.criticalLoad ?? false,
                 },
                 "priority": mechanicalAssistance.priority,
                 "dispatch": mechanicalAssistance.activation ? {
@@ -61,6 +61,10 @@ export const openMechanicalAssistance = async (mechanicalAssistance: MechanicalA
                         "state": mechanicalAssistance.activation?.vehicleLocation.state,
                         "latitude": mechanicalAssistance.activation?.vehicleLocation.latitude ?? mechanicalAssistance.asset?.geoLocation?.lat,
                         "longitude": mechanicalAssistance.activation?.vehicleLocation.longitude ?? mechanicalAssistance.asset?.geoLocation?.lng,
+                    },
+                    "refund": {
+                        "city": mechanicalAssistance.activation?.vehicleLocation.city,
+                        "state": mechanicalAssistance.activation?.vehicleLocation.state,
                     }
                 } : null
             },

@@ -31,6 +31,7 @@ export const MechanicalAssistanceDto = (data: any): MechanicalAssistance => {
     occurrence: {
       customer: data.vehicle?.customer ?? '',
       contactType: data.vehicle?.contactType ?? '',
+      requestedCountry: data.vehicle?.requestedCountry ?? '',
       hasBound: data.occurrence?.hasBound,
       origin: data.occurrence?.origin ?? '',
       subject: data.occurrence?.subject ?? '',
@@ -79,8 +80,8 @@ export const MechanicalAssistanceDto = (data: any): MechanicalAssistance => {
       refund: data.dispatch?.refund ? {
         protocolNumber: data.dispatch?.refund?.protocolNumber,
         customer: data.dispatch?.refund?.customer,
-        city: data.dispatch?.refund?.city,
-        state: data.dispatch?.refund?.state,
+        city: data.dispatch?.vehicleLocation?.city,
+        state: data.dispatch?.vehicleLocation?.state,
         releasePayment: data.dispatch?.refund?.releasePayment ? 'Sim' : 'Não',
         paidBy: data.dispatch?.refund?.paidBy,
       } : undefined,

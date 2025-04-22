@@ -208,7 +208,16 @@ const Details = () => {
               <div className="text-size-h3 text-color-black font-semibold pt-20">
                 Reembolso
               </div>
-              <Refund viewType={"TABLE"} refund={assistance?.activation?.refund} />
+              <Refund
+                viewType={"TABLE"} 
+                refund={
+                  {
+                    ...assistance?.activation?.refund,
+                    city: assistance?.activation?.vehicleLocation?.city,
+                    state: assistance?.activation?.vehicleLocation?.state,
+                  }
+                } 
+              />
             </div>}
 
             <div className="flex justify-between navigation-buttons step-4">

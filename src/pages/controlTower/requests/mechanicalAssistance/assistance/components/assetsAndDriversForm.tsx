@@ -30,7 +30,7 @@ interface IAssetsAndDriversProps {
 
 const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
   const userProfile = useSelector(getUserProfile);
-  
+
   const navigate = useNavigate();
 
   const [loading, setLoading] = useState(false);
@@ -126,6 +126,35 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
       priority: props.assistance?.priority ?? priority,
     });
   };
+
+  const removeAsset = () => {
+    setAssetId("");
+    setIdentification("");
+    props.setAssistance({
+      ...props.assistance,
+      asset: undefined,
+      driver: props.assistance?.driver || {
+        name: "",
+        license: "",
+        email: "",
+        phone: "",
+      },
+      occurrence: {
+        ...props.assistance?.occurrence,
+        customer: props.assistance?.occurrence?.customer ?? "",
+        contactType: props.assistance?.occurrence?.contactType ?? "",
+        origin: props.assistance?.occurrence?.origin ?? "",
+        subject: props.assistance?.occurrence?.subject ?? "",
+        mainOccurrence: props.assistance?.occurrence?.mainOccurrence ?? "",
+        customerRequest: props.assistance?.occurrence?.customerRequest ?? "",
+        dtcs: props.assistance?.occurrence?.dtcs ?? [],
+        diagnosis: props.assistance?.occurrence?.diagnosis ?? "",
+        loadWeight: props.assistance?.occurrence?.loadWeight ?? 0,
+      },
+      priority: props.assistance?.priority ?? priority,
+      activation: undefined,
+    });
+  }
 
   const setAssistanceAttributeValue = (key: string, value: any) => {
     if (props.assistance) {
@@ -241,7 +270,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
           ) : null}
 
           {props.assistance?.asset?.id || assetId ? (
-            <div className="border rounded padding-15 margin-top-20 assistance-page__fieldset">
+            <div className="border rounded padding-15 margin-top-20 assistance-page__fieldset relative">
               <div className="flex items-center gap-4">
                 <img
                   src="/assets/images/vehicle-thumb.png"
@@ -251,8 +280,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
 
                 <div className="flex-1 padding-left-10">
                   <p className="text-color-black text-size-16 font-medium m-0">
-                    {props.assistance?.asset?.name ??
-                      props.assistance?.asset?.model}
+                    {props.assistance?.asset?.name || props.assistance?.asset?.model}
                   </p>
                   <p className="text-color-status-resting text-size-14 m-0">
                     Chassi - {props.assistance?.asset?.chassis}
@@ -266,6 +294,13 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                   </div>
                 )}
               </div>
+
+              <button
+                className="absolute top-2 right-2 text-color-black bg-transparent border-none cursor-pointer p-4"
+                onClick={removeAsset}
+              >
+                <span className="rioglyph rioglyph-remove"></span>
+              </button>
             </div>
           ) : null}
 
@@ -535,8 +570,8 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                       props.assistance?.occurrence?.hasBound === true
                         ? ["yes"]
                         : props.assistance?.occurrence?.hasBound === false
-                        ? ["no"]
-                        : [""]
+                          ? ["no"]
+                          : [""]
                     }
                     onChange={(e) =>
                       setAssistanceAttributeValue("occurrence", {
@@ -919,7 +954,14 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
           <p className="text-color-status-resting text-size-16">
             Listagem de reembolsos atribuídos
           </p>
-          <Refund viewType={"TABLE"} refund={props.assistance?.activation?.refund} />
+          <Refund
+            viewType={"TABLE"}
+            refund={{
+              ...props.assistance?.activation?.refund,
+              city: props.assistance?.activation?.vehicleLocation?.city,
+              state: props.assistance?.activation?.vehicleLocation?.state,
+            }}
+          />
         </section>}
       </div>
 
@@ -951,9 +993,8 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
               });
             }
           }}
-          className={`px-4 py-2 btn btn-primary ${
-            saveLoading ? "btn-loading disabled" : ""
-          }`}
+          className={`px-4 py-2 btn btn-primary ${saveLoading ? "btn-loading disabled" : ""
+            }`}
         >
           Salvar
         </button>

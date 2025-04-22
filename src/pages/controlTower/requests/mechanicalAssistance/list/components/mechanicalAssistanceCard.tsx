@@ -109,8 +109,14 @@ const MechanicalAssistanceCard = ({
                     </span>
                   </div>
 
-                  {/*
-                  <div className="popover-item flex items-center cursor-pointer">
+                  <div 
+                    className="popover-item flex items-center cursor-pointer"
+                    onClick={() =>
+                      navigate(
+                        `/control-tower/requests/mechanical-assistance/assistance?assistance-id=${mechanicalAssistance.id}`
+                      )
+                    }
+                  >
                     <span className="flex items-center justify-center text-color-darkest rioglyph rioglyph-pencil-square"></span>
                     <span className="text-color-darkest text-size-14 font-semibold">
                       Editar informações
@@ -126,7 +132,6 @@ const MechanicalAssistanceCard = ({
                       Editar etapas
                     </span>
                   </div>}
-                  */}
                 </Popover>
               }
             >

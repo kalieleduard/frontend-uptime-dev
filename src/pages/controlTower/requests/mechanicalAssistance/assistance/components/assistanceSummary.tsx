@@ -93,7 +93,7 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
 
             <div className="flex-1 padding-left-10">
               <p className="text-color-black text-size-16 font-medium m-0">
-                {props.assistance?.asset?.name} | Placa {props.assistance?.asset?.licensePlate}
+                {props.assistance?.asset?.name || props.assistance?.asset?.model} | Placa {props.assistance?.asset?.licensePlate}
               </p>
               <p className="text-color-status-resting text-size-14 m-0">
                 Chassi - {props.assistance?.asset?.chassis}
@@ -128,11 +128,16 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
             Local do veículo
           </label>
           <div className="summary-field">
-            <div className="my-2">Data inicial: {props.assistance?.activation?.expectedStartDate?.toLocaleDateString('pt-Br')} | Data final: {props.assistance?.activation?.expectedEndDate?.toLocaleDateString('pt-Br')}</div>
+            {
+              props.assistance?.activation?.expectedStartDate ?
+                <>
+                  <div className="my-2">Data inicial: {props.assistance?.activation?.expectedStartDate?.toLocaleDateString('pt-Br')} | Data final: {props.assistance?.activation?.expectedEndDate?.toLocaleDateString('pt-Br')}</div>
+                  
+                  <div className="my-2">Hora inicial: {props.assistance?.activation?.expectedStartDate?.toLocaleTimeString('pt-Br', { hour: '2-digit', minute: '2-digit' })} | Hora final: {props.assistance?.activation?.expectedEndDate?.toLocaleTimeString('pt-Br', { hour: '2-digit', minute: '2-digit' })}</div>
+                </> : null
+            }
             
-            <div className="my-2">Hora inicial: {props.assistance?.activation?.expectedStartDate?.toLocaleTimeString('pt-Br', { hour: '2-digit', minute: '2-digit' })} | Hora final: {props.assistance?.activation?.expectedEndDate?.toLocaleTimeString('pt-Br', { hour: '2-digit', minute: '2-digit' })}</div>
-            
-            <div className="my-2">Local do veículo: {props.assistance?.activation?.vehicleLocation?.street} {props.assistance?.activation?.vehicleLocation?.neighbourhood}, {props.assistance?.activation?.vehicleLocation?.city}, {props.assistance?.activation?.vehicleLocation?.state}</div>
+            <div className="my-2">Local do veículo: {[props.assistance?.activation?.vehicleLocation?.street, props.assistance?.activation?.vehicleLocation?.neighbourhood, `${props.assistance?.activation?.vehicleLocation?.city} - ${props.assistance?.activation?.vehicleLocation?.state}`].filter(Boolean).join(', ')}</div>
             
             <div className="my-2">Latitude: {props.assistance?.asset?.geoLocation?.lat} | Latitude: {props.assistance?.asset?.geoLocation?.lng}</div>
           </div>
@@ -163,8 +168,8 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
           <div className="summary-field">
             <div className="my-2 text-bold">{props.assistance?.activation?.dealership?.name}</div>
             <div className="my-2">
-              {props.assistance?.activation?.dealership?.address}, {props.assistance?.activation?.dealership?.neighborhood}, {' '}
-              {props.assistance?.activation?.dealership?.city} - {props.assistance?.activation?.dealership?.state},
+              {[props.assistance?.activation?.dealership?.address, props.assistance?.activation?.dealership?.neighborhood, 
+              `${props.assistance?.activation?.dealership?.city} - ${props.assistance?.activation?.dealership?.state}`].filter(Boolean).join(", ")}
             </div>
           </div>
         </div>

@@ -16,13 +16,14 @@ import { fetchMechanicalAssistance } from "../../../../../api/fetchMechanicalAss
 import useAssets from "../../../../../hooks/useAssets";
 
 import "./styles.scss";
+import { getAddressByGeoLocation } from "../../../../../services/assetService";
 
 const MechanicalAssistanceForm = () => {
   const [loading, setLoading] = useState(true);
 
   const [step, setStep] = useState(1);
   const [assistance, setAssistance] = useState<MechanicalAssistance | null>();
-  const {allAssets} = useAssets();
+  const { allAssets } = useAssets();
   const [assets, setAssets] = useState<Asset[]>([]);
 
   const [searchParams] = useSearchParams();
@@ -36,8 +37,20 @@ const MechanicalAssistanceForm = () => {
       if (assistanceId) {
         const assistance = await fetchMechanicalAssistance(assistanceId);
         if (assistance) {
-          // setAssistanceForm(createAppointmentFormFromScheduling(assistance, []));
-          // setStep(3);
+          
+          if (assistance.activation && !assistance.activation.vehicleLocation?.city) {
+            const address = await getAddressByGeoLocation(assistance.activation.vehicleLocation?.latitude, assistance.activation.vehicleLocation?.longitude);
+            assistance.activation.vehicleLocation = {
+              ...assistance.activation.vehicleLocation,
+              ...address,
+              street: address.address,
+            }
+            assistance.asset!.geoLocation = { 
+              lat: assistance.activation.vehicleLocation?.latitude ?? 0, 
+              lng: assistance.activation.vehicleLocation?.longitude ?? 0 
+            };
+          }
+          
           setAssistance(assistance);
         }
       }
