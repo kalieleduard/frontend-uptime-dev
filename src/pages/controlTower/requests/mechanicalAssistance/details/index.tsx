@@ -1,54 +1,14 @@
-import { useEffect, useState } from "react";
 import Page from "../../../Page";
-import { MechanicalAssistance } from "../../../../../models/mechanicalAssistance";
-import { useParams } from "react-router-dom";
-import { fetchMechanicalAssistance } from "../../../../../api/fetchMechanicalAssistance";
 import { Loading } from "../../../../../utils/loading";
-import { fetchMaintenance } from "../../../../../api/fetchMaintenance";
 import AssistanceActivationCard from "../assistance/components/assistanceActivationCard";
 import Refund from "../assistance/components/refundTable";
-import { getAddressByGeoLocation } from "../../../../../services/assetService";
+import useMechanicalAssistanceDetails from "../../../../../hooks/useMechanicalAssistanceDetails";
 
 const Details = () => {
-  const [loading, setLoading] = useState(false);
-  const [assistance, setAssistance] = useState<MechanicalAssistance>();
-  const { id } = useParams<{ id: string }>();
-
-  useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-      const data = await fetchMechanicalAssistance(id!);
-      if (!data) history.back();
-
-      const [assetsFetched] = await fetchMaintenance([{ id: data?.asset?.id!, identification: data?.asset?.chassis!, name: data?.asset?.name! }]);
-      if (!assetsFetched.length) history.back();
-      const asset = assetsFetched[0];
-
-      if(data?.activation && !data.activation.vehicleLocation?.city) {
-        const address = await getAddressByGeoLocation(data.activation.vehicleLocation?.latitude, data.activation.vehicleLocation?.longitude);
-        data.activation.vehicleLocation = {
-          ...data.activation.vehicleLocation,
-          ...address,
-          street: address.address,
-        }
-      }
-
-      setAssistance({
-        ...data!,
-        asset: {
-          ...data!.asset!,
-          name: asset.name,
-          geoLocation: {
-            lat: asset.geoLocation?.lat ?? 0,
-            lng: asset.geoLocation?.lng ?? 0,
-          },
-        }
-      });
-      setLoading(false);
-    }
-
-    if (id) fetchData();
-  }, []);
+  const {
+    loading,
+    assistance,
+  } = useMechanicalAssistanceDetails();
 
   return (
     <Page>
@@ -151,13 +111,16 @@ const Details = () => {
                 Local do veículo
               </label>
               <div className="summary-field">
-                <div className="my-2">Data inicial: {assistance?.activation?.expectedStartDate?.toLocaleDateString('pt-Br')} | Data final: {assistance?.activation?.expectedEndDate?.toLocaleDateString('pt-Br')}</div>
+                {assistance?.activation?.expectedStartDate ?
+                  <>
+                    <div className="my-2">Data inicial: {assistance?.activation?.expectedStartDate?.toLocaleDateString('pt-Br')} | Data final: {assistance?.activation?.expectedEndDate?.toLocaleDateString('pt-Br')}</div>
 
-                <div className="my-2">Hora inicial: {assistance?.activation?.expectedStartDate?.toLocaleTimeString('pt-Br', { hour: '2-digit', minute: '2-digit' })} | Hora final: {assistance?.activation?.expectedEndDate?.toLocaleTimeString('pt-Br', { hour: '2-digit', minute: '2-digit' })}</div>
+                    <div className="my-2">Hora inicial: {assistance?.activation?.expectedStartDate?.toLocaleTimeString('pt-Br', { hour: '2-digit', minute: '2-digit' })} | Hora final: {assistance?.activation?.expectedEndDate?.toLocaleTimeString('pt-Br', { hour: '2-digit', minute: '2-digit' })}</div>
+                  </> : null}
 
-                <div className="my-2">Local do veículo: {assistance?.activation?.vehicleLocation?.street} {assistance?.activation?.vehicleLocation?.neighbourhood}, {assistance?.activation?.vehicleLocation?.city}, {assistance?.activation?.vehicleLocation?.state}</div>
+                <div className="my-2">Local do veículo: {[assistance?.activation?.vehicleLocation?.street, assistance?.activation?.vehicleLocation?.neighbourhood, `${assistance?.activation?.vehicleLocation?.city} - ${assistance?.activation?.vehicleLocation?.state}`].filter(Boolean).join(', ')}</div>
 
-                <div className="my-2">Latitude: {assistance?.asset?.geoLocation?.lat} | Latitude: {assistance?.asset?.geoLocation?.lng}</div>
+                <div className="my-2">Latitude: {assistance?.asset?.geoLocation?.lat || assistance?.activation?.vehicleLocation?.latitude} | Latitude: {assistance?.asset?.geoLocation?.lng || assistance?.activation?.vehicleLocation?.longitude}</div>
               </div>
             </div>
 
@@ -186,8 +149,7 @@ const Details = () => {
               <div className="summary-field">
                 <div className="my-2 text-bold">{assistance?.activation?.dealership?.name}</div>
                 <div className="my-2">
-                  {[assistance?.activation?.dealership?.address, assistance?.activation?.dealership?.neighborhood].filter(e => e).join(', ')} {' '}
-                  {assistance?.activation?.dealership?.city} - {assistance?.activation?.dealership?.state}
+                  {[assistance?.activation?.dealership?.address, assistance?.activation?.dealership?.neighborhood, `${assistance?.activation?.dealership?.city} - ${assistance?.activation?.dealership?.state}`].filter(Boolean).join(', ')} {' '}
                 </div>
               </div>
             </div>
@@ -209,14 +171,14 @@ const Details = () => {
                 Reembolso
               </div>
               <Refund
-                viewType={"TABLE"} 
+                viewType={"TABLE"}
                 refund={
                   {
                     ...assistance?.activation?.refund,
                     city: assistance?.activation?.vehicleLocation?.city,
                     state: assistance?.activation?.vehicleLocation?.state,
                   }
-                } 
+                }
               />
             </div>}
 
