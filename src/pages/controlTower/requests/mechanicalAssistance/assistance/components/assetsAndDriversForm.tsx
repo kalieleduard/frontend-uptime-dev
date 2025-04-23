@@ -1,188 +1,33 @@
-import { useSelector } from "react-redux";
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { Select, Spinner } from "@rio-cloud/rio-uikit";
-import { getUserProfile } from "../../../../../../configuration/login/loginSlice";
+import { useNavigate } from "react-router-dom";
 
-import { Asset } from "../../../../../../models/asset";
-
-import { fetchMaintenance } from "../../../../../../api/fetchMaintenance";
-import { fetchUptimeAssets } from "../../../../../../api/fetchAssets";
-
-import AssistanceActivationCard from "./assistanceActivationCard";
-import {
-  MechanicalAssistance,
-  MechanicalAssistanceDtc,
-} from "../../../../../../models/mechanicalAssistance";
 import { formatPhoneNumber } from "../../../../../../utils/phoneUtils";
 
-import { getAddressByGeoLocation } from "../../../../../../services/assetService";
-import { openMechanicalAssistance, updateMechanicalAssistance } from "../../../../../../api/mechanicalAssistance";
+import { MechanicalAssistanceDtc } from "../../../../../../models/mechanicalAssistance";
+
+import AssistanceActivationCard from "./assistanceActivationCard";
 import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
 import Refund from "./refundTable";
 
-interface IAssetsAndDriversProps {
-  setStep: (step: number) => void;
-  assets: Asset[];
-  assistanceId?: string | null;
-  assistance?: MechanicalAssistance | null;
-  setAssistance: (assistance: MechanicalAssistance) => void;
-}
+import { IAssetsAndDriversProps, useMechanicalAssistanceFormAssetsAndDrivers } from "../../../../../../hooks/useMechanicalAssistanceForm";
 
 const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
-  const userProfile = useSelector(getUserProfile);
-
   const navigate = useNavigate();
 
-  const [loading, setLoading] = useState(false);
-  const [saveLoading, setSaveLoading] = useState(false);
-  const [assetId, setAssetId] = useState("");
-  const [filteredAssets, setFilteredAssets] = useState<Asset[]>([]);
-
-  const [priority, setPriority] = useState(0);
-
-  const [errorDialog, setErrorDialog] = useState({
-    show: false,
-    title: "",
-    body: "",
-  });
-
-  useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-      const queryParams = new URLSearchParams(window.location.search);
-      const assetId = queryParams.get("asset");
-      const identification = queryParams.get("chassis");
-      const name = queryParams.get("name");
-      if (assetId && identification) {
-        await chooseAsset(assetId, identification, name ?? '');
-        setAssetId(assetId);
-      }
-      setLoading(false);
-    };
-
-    if (!props.assistance?.asset?.id) fetchData();
-  }, [props.assistance]);
-
-  const chooseAsset = async (assetId: string, identification: string, name: string) => {
-    setLoading(true);
-    const [assetsFetched] = await fetchMaintenance([{ id: assetId, identification, name }]);
-    if (!assetsFetched.length) return;
-
-    const asset = assetsFetched[0];
-
-    if (!asset.odometer || !asset.hourmeter) {
-      const uptimeAssets = await fetchUptimeAssets([asset.chassis]);
-      const uptimeAsset = uptimeAssets[0];
-      if (!asset.odometer && uptimeAsset?.odometer) {
-        asset.odometer = uptimeAsset?.odometer;
-        asset.lastOdometerUpdate = uptimeAsset?.lastOdometerUpdate;
-      }
-
-      if (!asset.hourmeter && uptimeAsset?.hourmeter) {
-        asset.hourmeter = uptimeAsset?.hourmeter;
-        asset.lastHourmeterUpdate = uptimeAsset?.lastHourmeterUpdate;
-      }
-    }
-
-    setLoading(false);
-
-    props.setAssistance({
-      ...props.assistance,
-      asset: {
-        ...props.assistance?.asset,
-        id: asset.id,
-        chassis: asset.chassis,
-        name: asset.name,
-        plans: asset.plans,
-        group: asset.group,
-        licensePlate: asset.licensePlate,
-        model: asset.model,
-        year: asset.year,
-        odometer: asset.odometer,
-        hourmeter: asset.hourmeter,
-        // lat: asset.geoLocation?.lat,
-        // lng: asset.geoLocation?.lng,
-      },
-      driver: props.assistance?.driver || {
-        name: "",
-        license: "",
-        email: "",
-        phone: "",
-      },
-      occurrence: {
-        ...props.assistance?.occurrence,
-        customer: props.assistance?.occurrence?.customer ?? "",
-        contactType: props.assistance?.occurrence?.contactType ?? "",
-        origin: props.assistance?.occurrence?.origin ?? "",
-        subject: props.assistance?.occurrence?.subject ?? "",
-        mainOccurrence: props.assistance?.occurrence?.mainOccurrence ?? "",
-        customerRequest: props.assistance?.occurrence?.customerRequest ?? "",
-        dtcs: props.assistance?.occurrence?.dtcs ?? [],
-        diagnosis: props.assistance?.occurrence?.diagnosis ?? "",
-        loadWeight: props.assistance?.occurrence?.loadWeight ?? 0,
-      },
-      priority: props.assistance?.priority ?? priority,
-    });
-  };
-
-  const removeAsset = () => {
-    setAssetId("");
-    props.setAssistance({
-      ...props.assistance,
-      asset: undefined,
-      driver: props.assistance?.driver || {
-        name: "",
-        license: "",
-        email: "",
-        phone: "",
-      },
-      occurrence: {
-        ...props.assistance?.occurrence,
-        customer: props.assistance?.occurrence?.customer ?? "",
-        contactType: props.assistance?.occurrence?.contactType ?? "",
-        origin: props.assistance?.occurrence?.origin ?? "",
-        subject: props.assistance?.occurrence?.subject ?? "",
-        mainOccurrence: props.assistance?.occurrence?.mainOccurrence ?? "",
-        customerRequest: props.assistance?.occurrence?.customerRequest ?? "",
-        dtcs: props.assistance?.occurrence?.dtcs ?? [],
-        diagnosis: props.assistance?.occurrence?.diagnosis ?? "",
-        loadWeight: props.assistance?.occurrence?.loadWeight ?? 0,
-      },
-      priority: props.assistance?.priority ?? priority,
-      activation: undefined,
-    });
-  }
-
-  const setAssistanceAttributeValue = (key: string, value: any) => {
-    if (props.assistance) {
-      props.setAssistance({
-        ...props.assistance,
-        [key]: value,
-      });
-    }
-  };
-
-  const isValidForm = (): boolean => {
-    const assistance = props.assistance;
-    return !!(
-      assistance?.priority &&
-      assistance?.occurrence?.customer &&
-      assistance?.asset?.type &&
-      assistance?.occurrence?.contactType &&
-      assistance?.occurrence?.requestedCountry &&
-      assistance?.driver?.name &&
-      assistance?.driver?.license &&
-      assistance?.driver?.email &&
-      assistance?.driver?.phone &&
-      assistance?.occurrence?.hasBound !== undefined &&
-      assistance?.occurrence?.origin &&
-      assistance?.occurrence?.subject &&
-      assistance?.occurrence?.mainOccurrence &&
-      assistance?.occurrence?.diagnosis &&
-      assistance?.occurrence?.loadWeight
-    );
-  };
+  const {
+    loading, saveLoading,
+    assetId, setAssetId,
+    filteredAssets, setFilteredAssets,
+    setPriority, setErrorDialog,
+    errorDialog,
+    filterAssets,
+    chooseAsset,
+    removeAsset,
+    setAssistanceAttributeValue,
+    isValidForm,
+    save,
+    addActivation,
+} = useMechanicalAssistanceFormAssetsAndDrivers(props);
 
   return (
     <>
@@ -232,19 +77,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                   type="text"
                   className="form-control"
                   placeholder="Buscar veículo pelo nome..."
-                  onChange={(e) => {
-                    if (!e) setFilteredAssets([]);
-                    else {
-                      const filteredAssets = props.assets
-                        .filter((asset) =>
-                          asset.name
-                            .toLowerCase()
-                            .includes(e.target.value.toLowerCase())
-                        )
-                        .slice(0, 20);
-                      setFilteredAssets(filteredAssets);
-                    }
-                  }}
+                  onChange={filterAssets}
                 />
                 {filteredAssets.length > 0 && (
                   <div className="absolute bg-white rounded shadow p-2 mt-2 z-10 w-[98%] max-h-80 overflow-y-auto">
@@ -909,36 +742,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
             <button
               className="px-4 py-2 btn btn-default"
               disabled={!isValidForm()}
-              onClick={async () => {
-                const vehicleLocation = await getAddressByGeoLocation(
-                  props.assistance?.asset?.geoLocation?.lat,
-                  props.assistance?.asset?.geoLocation?.lng
-                );
-                setAssistanceAttributeValue("activation", {
-                  expectedStartDate: new Date(),
-                  expectedEndDate: new Date(
-                    new Date().getTime() + 4 * 60 * 60 * 1000
-                  ),
-                  dealership: {
-                    id: "",
-                    name: "",
-                    phone: "",
-                    email: "",
-                  },
-                  vehicleLocation: {
-                    street: vehicleLocation?.address,
-                    neighbourhood: vehicleLocation?.neighborhood,
-                    city: vehicleLocation?.city,
-                    state: vehicleLocation?.state,
-                    latitude: props.assistance?.asset?.geoLocation?.lat,
-                    longitude: props.assistance?.asset?.geoLocation?.lng,
-                  },
-                  status: "",
-                  steps: [],
-                });
-
-                props.setStep(2);
-              }}
+              onClick={() => addActivation()}
             >
               Atribuir novo acionamento
             </button>
@@ -973,26 +777,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
         </button>
         <button
           disabled={!isValidForm() || saveLoading}
-          onClick={async () => {
-            setSaveLoading(true);
-
-            try {
-              if(props.assistanceId) await updateMechanicalAssistance(props.assistanceId, props.assistance!);
-              else await openMechanicalAssistance(props.assistance!, userProfile);
-
-              setSaveLoading(false);
-              navigate(
-                "/control-tower/requests/mechanical-assistance"
-              );
-            } catch (error: any) {
-              setSaveLoading(false);
-              setErrorDialog({
-                show: true,
-                title: "Erro ao salvar socorro mecânico",
-                body: error.message,
-              });
-            }
-          }}
+          onClick={() => save()}
           className={`px-4 py-2 btn btn-primary ${saveLoading ? "btn-loading disabled" : ""
             }`}
         >

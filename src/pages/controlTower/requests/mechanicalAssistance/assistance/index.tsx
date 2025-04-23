@@ -1,67 +1,23 @@
-import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
 import Page from "../../../Page";
 
 import { Loading } from "../../../../../utils/loading";
-
-import { Asset } from "../../../../../models/asset";
-import { MechanicalAssistance } from "../../../../../models/mechanicalAssistance";
 
 import DealershipForm from "./components/dealershipForm";
 import AssistanceSummary from "./components/assistanceSummary";
 import AssetsAndDriversForm from "./components/assetsAndDriversForm";
 
-import { fetchMechanicalAssistance } from "../../../../../api/fetchMechanicalAssistance";
-
-import useAssets from "../../../../../hooks/useAssets";
+import { useMechanicalAssistanceForm } from "../../../../../hooks/useMechanicalAssistanceForm";
 
 import "./styles.scss";
-import { getAddressByGeoLocation } from "../../../../../services/assetService";
 
 const MechanicalAssistanceForm = () => {
-  const [loading, setLoading] = useState(true);
-
-  const [step, setStep] = useState(1);
-  const [assistance, setAssistance] = useState<MechanicalAssistance | null>();
-  const [assistanceId, setAssistanceId] = useState<string | null>(null);
-  const { allAssets } = useAssets();
-  const [assets, setAssets] = useState<Asset[]>([]);
-
-  const [searchParams] = useSearchParams();
-
-  useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-      setAssets(allAssets);
-
-      const assistanceId = searchParams.get("assistance-id");
-      if (assistanceId) {
-        const assistance = await fetchMechanicalAssistance(assistanceId);
-        if (assistance) {
-          setAssistanceId(assistanceId);
-          
-          if (assistance.activation && !assistance.activation.vehicleLocation?.city) {
-            const address = await getAddressByGeoLocation(assistance.activation.vehicleLocation?.latitude, assistance.activation.vehicleLocation?.longitude);
-            assistance.activation.vehicleLocation = {
-              ...assistance.activation.vehicleLocation,
-              ...address,
-              street: address.address,
-            }
-            assistance.asset!.geoLocation = { 
-              lat: assistance.activation.vehicleLocation?.latitude ?? 0, 
-              lng: assistance.activation.vehicleLocation?.longitude ?? 0 
-            };
-          }
-          
-          setAssistance(assistance);
-        }
-      }
-
-      setLoading(false);
-    };
-
-    fetchData();
-  }, []);
+  
+  const {
+    loading,
+        step, setStep,
+        assets,
+        assistance, setAssistance, assistanceId
+  } = useMechanicalAssistanceForm();
 
   return (
     <div className="assistance">

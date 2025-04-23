@@ -1,4 +1,4 @@
-import { MechanicalAssistanceActivation, MechanicalAssistance } from "../../../../../../models/mechanicalAssistance";
+import { MechanicalAssistance } from "../../../../../../models/mechanicalAssistance";
 import Menu from "../../menu";
 
 interface IAssistanceActivationCardProps {

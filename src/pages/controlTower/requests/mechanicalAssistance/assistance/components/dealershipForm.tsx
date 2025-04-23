@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import RadioButton from '@rio-cloud/rio-uikit/RadioButton';
 import Checkbox from '@rio-cloud/rio-uikit/Checkbox';
 import Map from '@rio-cloud/rio-uikit/Map';
@@ -6,101 +5,31 @@ import Marker from '@rio-cloud/rio-uikit/Marker';
 import { Select } from '@rio-cloud/rio-uikit';
 import SingleMapMarker from '@rio-cloud/rio-uikit/SingleMapMarker';
 
+import { Dealership } from '../../../../../../models/dealership';
+
 import { cities, getDistanceBetweenTwoLocations, states } from '../../../../../../utils/locationUtils';
 
-import { fetchDealershipsByGeolocation, fetchDealershipsByStateAndCity, fetchFavoritesDealerships } from '../../../../../../api/fetchDealerships';
 import { favoriteDealership, removeFavoriteDealership } from '../../../../../../api/favoriteDealership';
 
-import { Dealership } from '../../../../../../models/dealership';
-import { MechanicalAssistance } from '../../../../../../models/mechanicalAssistance';
-
-import { getAddressByGeoLocation, getGeoLocationByAddress } from '../../../../../../services/assetService';
+import { IDealershipProps, useMechanicalAssistanceFormDealership } from '../../../../../../hooks/useMechanicalAssistanceForm';
 
 import '../styles.scss';
 
-interface IDealershipProps {
-    setStep: (step: number) => void;
-    assistance?: MechanicalAssistance | null;
-    setAssistance: (assistance: MechanicalAssistance) => void;
-}
-
 const DealershipForm = (props: IDealershipProps) => {
 
-    const [activeTab, setActiveTab] = useState<"favorites" | "newDealership">("favorites");
-    const [showSearchConcessionaria, setShowSearchConcessionaria] = useState<boolean>(false);
-    const [enableLocation, setEnableLocation] = useState<boolean>(false);
-
-    const [favorites, setFavorites] = useState<Dealership[]>([]);
-    const [dealerships, setDealerships] = useState<Dealership[]>([]);
-    const [searchDealershipTerm, setSearchDealershipTerm] = useState<string>('');
-    const [loading, setLoading] = useState<boolean>(false);
-
-    const [addressForm, setAddressForm] = useState<Record<'address' | 'neighborhood' | 'state' | 'city', string>>({
-        address: props.assistance?.activation?.dealership?.address ?? '',
-        neighborhood: props.assistance?.activation?.dealership?.neighborhood ?? '',
-        state: props.assistance?.activation?.dealership?.state ?? '',
-        city: props.assistance?.activation?.dealership?.city ?? '',
-    });
-
-
-    useEffect(() => {
-        const fetchData = async () => {
-            const favorites = await fetchFavoritesDealerships();
-            setFavorites(favorites);
-        }
-
-        fetchData();
-
-        if (props.assistance?.asset?.geoLocation?.lat && props.assistance?.asset?.geoLocation?.lng) {
-            updateAddress();
-        } else {
-            setEnableLocation(true);
-        }
-
-    }, []);
-
-    const getFavoritesDealerships = async () => {
-        const favorites = await fetchFavoritesDealerships();
-        setFavorites(favorites);
-    }
-
-    const getDealershipsByGeolocation = async () => {
-        const dealerships = await fetchDealershipsByGeolocation(props.assistance?.asset?.geoLocation?.lat || -23.550573750495325, props.assistance?.asset?.geoLocation?.lng || -46.64411772565403);
-        setDealerships(dealerships);
-    }
-
-    const getDealershipsByStateAndCity = async () => {
-        const dealerships = await fetchDealershipsByStateAndCity(addressForm.state.split('_')[1], addressForm.city);
-        setDealerships(dealerships);
-    }
-
-    const updateGeoLocation = async (city: string) => {
-        const geoLocation = await getGeoLocationByAddress(`${addressForm.address}, ${addressForm.neighborhood}, ${city}, ${addressForm.state.split('_')[1]}`);
-        if (props.assistance?.asset?.id) {
-            props.setAssistance({
-                ...props.assistance,
-                asset: {
-                    ...props.assistance.asset,
-                    geoLocation: {
-                        lat: geoLocation.lat,
-                        lng: geoLocation.lng,
-                    }
-                }
-            });
-        }
-    }
-
-    const updateAddress = async () => {
-        const address = await getAddressByGeoLocation(props.assistance?.asset?.geoLocation?.lat, props.assistance?.asset?.geoLocation?.lng);
-        setAddressForm({
-            address: address.address,
-            neighborhood: address.neighborhood,
-            city: address.city,
-            state: address.state
-        });
-        if(props.assistance?.asset?.geoLocation?.lat && props.assistance?.asset?.geoLocation?.lng) await getDealershipsByGeolocation();
-        else await getDealershipsByStateAndCity();
-    }
+    const {
+        activeTab, setActiveTab,
+        showSearchConcessionaria, setShowSearchConcessionaria,
+        enableLocation, setEnableLocation,
+        favorites,
+        dealerships,
+        searchDealershipTerm, setSearchDealershipTerm,
+        addressForm, setAddressForm,
+        loading,
+        getFavoritesDealerships,
+        updateGeoLocation,
+        chooseDealership,
+    } = useMechanicalAssistanceFormDealership(props);
 
     return (
         <div className="flex chooseConcessionaria h-[85vh]">
@@ -312,16 +241,7 @@ const DealershipForm = (props: IDealershipProps) => {
                                 <label htmlFor="1">Selecionar concessionária</label>
                                 <div
                                     className="select-concessionaria cursor-pointer flex justify-between items-center gap-6 padding-left-10 padding-right-10"
-                                    onClick={async () => {
-                                        setLoading(true);
-                                        if (!showSearchConcessionaria) {
-                                            if(props.assistance?.asset?.geoLocation?.lat && props.assistance?.asset?.geoLocation?.lng) await getDealershipsByGeolocation();
-                                            else await getDealershipsByStateAndCity();
-                                        }
-                                        
-                                        setShowSearchConcessionaria(!showSearchConcessionaria)
-                                        setLoading(false);
-                                    }}
+                                    onClick={() => chooseDealership()}
                                 >
                                     <div className="flex items-center gap-6">
                                         <img src="assets/images/building.svg" alt="" />
