@@ -74,6 +74,56 @@ export const openMechanicalAssistance = async (mechanicalAssistance: MechanicalA
     }
 }
 
+export const updateMechanicalAssistance = async (id: string, mechanicalAssistance: MechanicalAssistance): Promise<void> => {
+    const apiService = new ApiService();
+
+    try {
+        await apiService.put<any>(
+            `/assistance/${id}`,
+            {
+                "vehicle": {
+                    "customer": mechanicalAssistance.occurrence?.customer,
+                    "vehicleType": mechanicalAssistance.asset?.type,
+                    "contactType": mechanicalAssistance.occurrence?.contactType,
+                    "requestedCountry": mechanicalAssistance.occurrence?.requestedCountry,
+                    "vehiclePlate": mechanicalAssistance.asset?.licensePlate || '-',
+                    "vehicleModel": mechanicalAssistance.asset?.model,
+                    "vehicleYear": mechanicalAssistance.asset?.year,
+                    "odometer": mechanicalAssistance.asset?.odometer,
+                    "hourMeter": mechanicalAssistance.asset?.hourmeter,
+                },
+                "driver": {
+                    "name": mechanicalAssistance.driver?.name,
+                    "cnh": mechanicalAssistance.driver?.license,
+                    "email": mechanicalAssistance.driver?.email,
+                    "phone": mechanicalAssistance.driver?.phone,
+                },
+                "occurrence": {
+                    "hasBound": mechanicalAssistance.occurrence?.hasBound,
+                    "origin": mechanicalAssistance.occurrence?.origin,
+                    "subject": mechanicalAssistance.occurrence?.subject,
+                    "mainOccurrence": mechanicalAssistance.occurrence?.mainOccurrence,
+                    "customerRequest": mechanicalAssistance.occurrence?.customerRequest,
+                    "dtcs": mechanicalAssistance.occurrence?.dtcs?.map((el) => ({
+                        "module": el.module,
+                        "dtcName": el.dtcName,
+                        "fmi": el.fmi,
+                    })),
+                    "diagnosis": mechanicalAssistance.occurrence?.diagnosis,
+                    "partsCode": mechanicalAssistance.occurrence?.partsCode,
+                    "givenSolution": mechanicalAssistance.occurrence?.givenSolution,
+                    "load": mechanicalAssistance.occurrence?.load,
+                    "loadWeight": mechanicalAssistance.occurrence?.loadWeight,
+                    "criticalLoad": mechanicalAssistance.occurrence?.criticalLoad ?? false,
+                },
+                "priority": mechanicalAssistance.priority,
+            },
+        );
+    } catch (error: any) {
+        throw new Error(error.response?.data?.message ?? 'Verifique os dados e tente novamente');
+    }
+}
+
 export const updateMechanicalAssistanceActivation = async (
     mechanicalAssistanceId: string,
     mechanicalAssistanceActivation: MechanicalAssistanceActivation

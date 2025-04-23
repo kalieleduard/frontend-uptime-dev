@@ -17,13 +17,14 @@ import {
 import { formatPhoneNumber } from "../../../../../../utils/phoneUtils";
 
 import { getAddressByGeoLocation } from "../../../../../../services/assetService";
-import { openMechanicalAssistance } from "../../../../../../api/mechanicalAssistance";
+import { openMechanicalAssistance, updateMechanicalAssistance } from "../../../../../../api/mechanicalAssistance";
 import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
 import Refund from "./refundTable";
 
 interface IAssetsAndDriversProps {
   setStep: (step: number) => void;
   assets: Asset[];
+  assistanceId?: string | null;
   assistance?: MechanicalAssistance | null;
   setAssistance: (assistance: MechanicalAssistance) => void;
 }
@@ -36,7 +37,6 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
   const [loading, setLoading] = useState(false);
   const [saveLoading, setSaveLoading] = useState(false);
   const [assetId, setAssetId] = useState("");
-  const [identification, setIdentification] = useState("");
   const [filteredAssets, setFilteredAssets] = useState<Asset[]>([]);
 
   const [priority, setPriority] = useState(0);
@@ -57,7 +57,6 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
       if (assetId && identification) {
         await chooseAsset(assetId, identification, name ?? '');
         setAssetId(assetId);
-        setIdentification(identification);
       }
       setLoading(false);
     };
@@ -129,7 +128,6 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
 
   const removeAsset = () => {
     setAssetId("");
-    setIdentification("");
     props.setAssistance({
       ...props.assistance,
       asset: undefined,
@@ -295,12 +293,12 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                 )}
               </div>
 
-              <button
+              {!props.assistanceId && <button
                 className="absolute top-2 right-2 text-color-black bg-transparent border-none cursor-pointer p-4"
                 onClick={removeAsset}
               >
                 <span className="rioglyph rioglyph-remove"></span>
-              </button>
+              </button>}
             </div>
           ) : null}
 
@@ -900,8 +898,8 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
         </p>
 
         <div className="border rounded padding-15 margin-top-20 assistance-page__fieldset">
-          {props.assistance && props.assistance.activation ? (
-            <div className="cursor-pointer" onClick={() => props.setStep(2)}>
+          {props.assistanceId && props.assistance && props.assistance.activation ? (
+            <div>
               <AssistanceActivationCard
                 assistance={props.assistance}
                 hasMenu={false}
@@ -976,19 +974,21 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
         <button
           disabled={!isValidForm() || saveLoading}
           onClick={async () => {
-            setLoading(true);
+            setSaveLoading(true);
 
             try {
-              await openMechanicalAssistance(props.assistance!, userProfile);
+              if(props.assistanceId) await updateMechanicalAssistance(props.assistanceId, props.assistance!);
+              else await openMechanicalAssistance(props.assistance!, userProfile);
+
               setSaveLoading(false);
               navigate(
-                "/control-tower/requests/mechanical-assistance/assistance"
+                "/control-tower/requests/mechanical-assistance"
               );
             } catch (error: any) {
               setSaveLoading(false);
               setErrorDialog({
                 show: true,
-                title: "Erro ao abrir socorro mecânico",
+                title: "Erro ao salvar socorro mecânico",
                 body: error.message,
               });
             }

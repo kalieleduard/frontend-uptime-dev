@@ -23,6 +23,7 @@ const MechanicalAssistanceForm = () => {
 
   const [step, setStep] = useState(1);
   const [assistance, setAssistance] = useState<MechanicalAssistance | null>();
+  const [assistanceId, setAssistanceId] = useState<string | null>(null);
   const { allAssets } = useAssets();
   const [assets, setAssets] = useState<Asset[]>([]);
 
@@ -37,6 +38,7 @@ const MechanicalAssistanceForm = () => {
       if (assistanceId) {
         const assistance = await fetchMechanicalAssistance(assistanceId);
         if (assistance) {
+          setAssistanceId(assistanceId);
           
           if (assistance.activation && !assistance.activation.vehicleLocation?.city) {
             const address = await getAddressByGeoLocation(assistance.activation.vehicleLocation?.latitude, assistance.activation.vehicleLocation?.longitude);
@@ -74,6 +76,7 @@ const MechanicalAssistanceForm = () => {
                   <AssetsAndDriversForm
                     setStep={setStep}
                     assets={assets}
+                    assistanceId={assistanceId}
                     assistance={assistance}
                     setAssistance={setAssistance}
                   />
