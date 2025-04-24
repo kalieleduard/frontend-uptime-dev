@@ -4,6 +4,7 @@ import { MechanicalAssistance } from "../../../../../../models/mechanicalAssista
 import { useState } from "react";
 import StepDialog from "../dialogs/stepDialog";
 import { LogsButton } from "./logsButton";
+import { LogsMenuOption } from "./logsMenuOption";
 
 const MechanicalAssistanceCard = ({
   mechanicalAssistance,
@@ -127,11 +128,13 @@ const MechanicalAssistanceCard = ({
                     className="popover-item flex items-center cursor-pointer"
                     onClick={() => setStepDialog(true)}
                   >
-                    <span className="flex items-center justify-center text-color-darkest text-size-12 height-20 border border-width-2 border-color-darkest rounded-circle rioglyph rioglyph-arrow-up"></span>
+                    <span className="flex items-center justify-center text-color-darkest height-20 border border-width-2 border-color-darkest rounded-circle rioglyph rioglyph-arrow-up"></span>
                     <span className="text-color-darkest text-size-14 font-semibold">
                       Editar etapas
                     </span>
                   </div>}
+
+                  <LogsMenuOption mechanicalAssistance={mechanicalAssistance} />
                 </Popover>
               }
             >
