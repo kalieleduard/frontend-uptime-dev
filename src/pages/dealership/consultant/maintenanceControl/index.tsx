@@ -1,85 +1,30 @@
-import { useEffect, useState } from "react";
 import Page from "../Page";
+
 import MonthCalendar from "./components/monthCalendar";
 import NextSchedulings from "./components/nextSchedulings";
 import Schedule from "./components/schedule";
-import { getFirstDayOfWeek, getLastDayOfWeek } from "../../../../utils/dateUtils";
-import { Scheduling } from "../../../../models/schedule";
-import {
-  fetchConsultantSchedulingsByMonthAndYear,
-} from "../../../../api/fetchScheduling";
 import BigNumbers from "./components/bigNumbers";
 import NewSchedulingDetailDialog from "./components/schedule/dialogs/NewSchedulingDetailDialog";
+
+import { getFirstDayOfWeek, getLastDayOfWeek } from "../../../../utils/dateUtils";
 import { Loading } from "../../../../utils/loading";
 
+import { useDealershipConsultantSchedule } from "../../../../hooks/useDealershipConsultantSchedule";
+
 const MaintenanceControl = () => {
-  const [loading, setLoading] = useState(true);
-  const [currentDate, setCurrentDate] = useState(new Date());
-  const [scheduleSidebar, setScheduleSidebar] = useState(true);
-  const [consultantMonthSchedule, setConsultantMonthSchedule] = useState<
-    Scheduling[]
-  >([]);
-  const [scheduleViewType, setScheduleViewType] = useState("week");
-  const [showNewConsultantSchedule, setShowNewConsultantSchedule] =
-    useState(false);
-  const [newConsultantScheduleData, setNewConsultantScheduleData] = useState<
-    Scheduling[]
-  >([]);
-
-  useEffect(() => {
-    const fetchNewsSchedules = async () => {
-      try {
-        const newConsultantSchedule = await fetchConsultantSchedulingsByMonthAndYear(
-          currentDate.getMonth() + 1,
-          currentDate.getFullYear()
-        );
-        const viewedIds = JSON.parse(
-          localStorage.getItem("viewedScheduleIds") || "[]"
-        );
-        const unviewedSchedules = newConsultantSchedule.filter(
-          (schedule) => !viewedIds.includes(schedule.id)
-        );
-
-        if (unviewedSchedules.length > 0) {
-          setShowNewConsultantSchedule(true);
-          setNewConsultantScheduleData(unviewedSchedules);
-        }
-      } catch (error) {
-        console.error("Erro ao buscar novos agendamentos:", error);
-      }
-    };
-
-    const fetchSchedule = async () => {
-      try {
-        const consultantMonthSchedule = await fetchConsultantSchedulingsByMonthAndYear(
-          currentDate.getMonth() + 1,
-          currentDate.getFullYear()
-        );
-        setConsultantMonthSchedule(consultantMonthSchedule);
-      } catch (error) {
-        console.error("Erro ao buscar agendamentos:", error);
-      }
-
-      setLoading(false);
-    };
-
-    fetchSchedule();
-    fetchNewsSchedules();
-  }, [currentDate]);
-
-  const handleDialogClose = () => {
-    // Atualiza o localStorage com os IDs visualizados
-    const viewedIds = JSON.parse(
-      localStorage.getItem("viewedScheduleIds") || "[]"
-    );
-    const newIds = newConsultantScheduleData.map((schedule) => schedule.id);
-    localStorage.setItem(
-      "viewedScheduleIds",
-      JSON.stringify([...viewedIds, ...newIds])
-    );
-
-    setShowNewConsultantSchedule(false);
-  };
+  const {
+    loading,
+    currentDate,
+    scheduleSidebar,
+    consultantMonthSchedule,
+    scheduleViewType,
+    showNewConsultantSchedule,
+    newConsultantScheduleData,
+    setCurrentDate,
+    setScheduleSidebar,
+    setScheduleViewType,
+    handleDialogClose
+  } = useDealershipConsultantSchedule();
 
   return (
     <Page>
@@ -119,9 +64,7 @@ const MaintenanceControl = () => {
                   consultantMonthSchedule={consultantMonthSchedule}
                   currentDate={currentDate}
                   setCurrentDate={setCurrentDate}
-                  handleScheduleSidebar={() =>
-                    setScheduleSidebar(!scheduleSidebar)
-                  }
+                  handleScheduleSidebar={() => setScheduleSidebar(!scheduleSidebar)}
                   scheduleViewType={scheduleViewType}
                   setScheduleViewType={setScheduleViewType}
                 />
