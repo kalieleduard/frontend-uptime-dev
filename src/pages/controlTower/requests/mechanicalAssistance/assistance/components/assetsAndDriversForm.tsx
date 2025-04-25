@@ -27,7 +27,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
     isValidForm,
     save,
     addActivation,
-} = useMechanicalAssistanceFormAssetsAndDrivers(props);
+  } = useMechanicalAssistanceFormAssetsAndDrivers(props);
 
   return (
     <>
@@ -723,31 +723,35 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
           </div>
         </div>
 
-        <div className="text-size-h3 text-color-black font-semibold pt-20">
-          Acionamento
-        </div>
-        <p className="text-color-status-resting text-size-16">
-          Atribua os dados para relacionar acionamento
-        </p>
-
-        <div className="border rounded padding-15 margin-top-20 assistance-page__fieldset">
-          {props.assistanceId && props.assistance && props.assistance.activation ? (
-            <div>
-              <AssistanceActivationCard
-                assistance={props.assistance}
-                hasMenu={false}
-              />
+        {props.assistanceId && !props.assistance?.activation ? null :
+          <>
+            <div className="text-size-h3 text-color-black font-semibold pt-20">
+              Acionamento
             </div>
-          ) : (
-            <button
-              className="px-4 py-2 btn btn-default"
-              disabled={!isValidForm()}
-              onClick={() => addActivation()}
-            >
-              Atribuir novo acionamento
-            </button>
-          )}
-        </div>
+            <p className="text-color-status-resting text-size-16">
+              Atribua os dados para relacionar acionamento
+            </p>
+
+            <div className="border rounded padding-15 margin-top-20 assistance-page__fieldset">
+              {props.assistanceId && props.assistance && props.assistance.activation ? (
+                <div>
+                  <AssistanceActivationCard
+                    assistance={props.assistance}
+                    hasMenu={false}
+                  />
+                </div>
+              ) : (
+                <button
+                  className="px-4 py-2 btn btn-default"
+                  disabled={!isValidForm()}
+                  onClick={() => addActivation()}
+                >
+                  Atribuir novo acionamento
+                </button>
+              )}
+            </div>
+          </>
+        }
 
         {props.assistance?.activation?.refund && <section className="refund">
           <div className="text-size-h3 text-color-black font-semibold pt-20">
