@@ -2,17 +2,17 @@ import { MechanicalAssistanceDto } from "../dtos/mechanicalAssistanceDto";
 import { ActivationHistoricLog, MechanicalAssistance } from "../models/mechanicalAssistance";
 import ApiService from "../services/api";
 
-export const fetchMechanicalAssistanceList = async (page?: number, sortDirection?: string, queryChassis?: string, date?: string): Promise<MechanicalAssistance[]> => {
+export const fetchMechanicalAssistanceList = async (lastKey?: string | null, sortDirection?: string, queryChassis?: string, date?: string, finished?: boolean): Promise<{lastKey?: string | null, items: MechanicalAssistance[]}> => {
     const apiService = new ApiService();
     
     try {
-        const response = await apiService.post<any>(`/assistance/by-chassis-list?limit=20&page=${page || 1}&sortDirection=${sortDirection || "asc"}&queryChassis=${queryChassis || ""}&date=${date || ""}`, {});
+        const response = await apiService.get<any>(`/assistance?limit=20&lastKey=${lastKey || ''}&sortDirection=${sortDirection || "asc"}&queryChassis=${queryChassis || ""}&date=${date || ""}&state=${finished ? 'FN': 'PD'}`);
         if (response.status === 200) {
-            return response.data.map(MechanicalAssistanceDto);
-        } else return [];
+            return {items: response.data.items.map(MechanicalAssistanceDto), lastKey: response.data.lastKey};
+        } else return {lastKey: null, items: []};
     } catch (error) {
         console.error(error);
-        return [];
+        return {lastKey: null, items: []};
     }
 }
 

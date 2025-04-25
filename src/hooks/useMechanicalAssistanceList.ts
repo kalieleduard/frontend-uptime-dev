@@ -4,7 +4,7 @@ import { MechanicalAssistance } from "../models/mechanicalAssistance";
 import { fetchMechanicalAssistanceList } from "../api/fetchMechanicalAssistance";
 
 function useMechanicalAssistanceList() {
-    const [page, setPage] = useState<number>(1);
+    const [lastKey, setLastKey] = useState<string | null>();
     const [sortDirection, setSortDirection] = useState<string>("asc");
     const [queryChassis, setQueryChassis] = useState<string>("");
     const [date, setDate] = useState<moment.Moment | null>(null);
@@ -16,19 +16,19 @@ function useMechanicalAssistanceList() {
     const [mechanicalAssistanceList, setMechanicalAssistanceList] = useState<MechanicalAssistance[]>([]);
     
     useEffect(() => {
-        setPage(1);
+        setLastKey(null);
         setMechanicalAssistanceList([]);
-        getMechanicalAssistanceList(1, []);
+        getMechanicalAssistanceList(null, []);
     }, [sortDirection, queryChassis, date]);
 
     const searchByChassis = useMemo(() => debounce(async (searchTerm: string) => setQueryChassis(searchTerm), 500), []);
 
-    const getMechanicalAssistanceList = async (localPage?: number, localSchedulings?: MechanicalAssistance[]) => {
+    const getMechanicalAssistanceList = async (localLastKey?: string | null, localSchedulings?: MechanicalAssistance[]) => {
         setLoading(true);
-        const data = await fetchMechanicalAssistanceList(localPage ?? page, sortDirection, queryChassis, date?.format("YYYY-MM-DD"));
-        setMechanicalAssistanceList([...(localSchedulings ?? mechanicalAssistanceList), ...data]);
-        setPage(page + 1);
-        setHasMoreData(!(data.length < 20));
+        const data = await fetchMechanicalAssistanceList(localLastKey ?? lastKey, sortDirection, queryChassis, date?.format("YYYY-MM-DD"));
+        setMechanicalAssistanceList([...(localSchedulings ?? mechanicalAssistanceList), ...data.items]);
+        setLastKey(data.lastKey);
+        setHasMoreData(!(data.items.length < 20));
         setLoading(false);
     }
 
