@@ -7,18 +7,18 @@ import "../styles.css";
 interface ISchedulingDetailDialogProps {
   show: boolean;
   onClose: () => void;
-  newConsultantSchedule: Scheduling[];
+  unviwedSchedulings: Scheduling[];
 }
 
-const NewSchedulingDetailDialog = ({
+const UnviwedSchedulingsDialog = ({
   show,
   onClose,
-  newConsultantSchedule,
+  unviwedSchedulings,
 }: ISchedulingDetailDialogProps) => {
   const dialogContent = (
     <>
-      {newConsultantSchedule.length > 0 &&
-        newConsultantSchedule.map((item, index) => (
+      {unviwedSchedulings.length > 0 &&
+        unviwedSchedulings.map((item) => (
           <div className="padding-25">
             <div className="text-size-20 text-bold padding-bottom-25 text-color-gray">
               Protocolo AGD 001574
@@ -266,4 +266,4 @@ const NewSchedulingDetailDialog = ({
   );
 };
 
-export default NewSchedulingDetailDialog;
+export default UnviwedSchedulingsDialog;

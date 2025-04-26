@@ -145,3 +145,18 @@ export const fetchConsultantSchedulingsByMonthAndYear = async (
     return [];
   }
 };
+
+export const fetchUnviewedSchedulings = async (): Promise<Scheduling[]> => {
+  const apiService = new ApiService();
+  try {
+    const response = await apiService.get<any[]>(
+      `/schedules/checkups/schedules-by-consultant?wasViewed=false`
+    );
+    if (response.status === 200) {
+      return response.data.map(SchedulingDto);
+    } else return [];
+  } catch (error) {
+    console.error(error);
+    return [];
+  }
+}

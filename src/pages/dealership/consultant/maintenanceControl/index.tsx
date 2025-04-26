@@ -4,7 +4,7 @@ import MonthCalendar from "./components/monthCalendar";
 import NextSchedulings from "./components/nextSchedulings";
 import Schedule from "./components/schedule";
 import BigNumbers from "./components/bigNumbers";
-import NewSchedulingDetailDialog from "./components/schedule/dialogs/NewSchedulingDetailDialog";
+import UnviwedSchedulingsDialog from "./components/schedule/dialogs/UnviwedSchedulingsDialog";
 
 import { getFirstDayOfWeek, getLastDayOfWeek } from "../../../../utils/dateUtils";
 import { Loading } from "../../../../utils/loading";
@@ -18,12 +18,12 @@ const MaintenanceControl = () => {
     scheduleSidebar,
     consultantMonthSchedule,
     scheduleViewType,
-    showNewConsultantSchedule,
-    newConsultantScheduleData,
+    unviewedScheduleModal,
+    unviwedSchedulings,
     setCurrentDate,
     setScheduleSidebar,
     setScheduleViewType,
-    handleDialogClose
+    closeUnviewdSchedulingsDialog
   } = useDealershipConsultantSchedule();
 
   return (
@@ -72,13 +72,11 @@ const MaintenanceControl = () => {
             </div>
           </div>
 
-          {showNewConsultantSchedule && (
-            <NewSchedulingDetailDialog
-              show={!!showNewConsultantSchedule}
-              onClose={handleDialogClose}
-              newConsultantSchedule={newConsultantScheduleData}
-            />
-          )}
+          <UnviwedSchedulingsDialog
+            show={!!unviewedScheduleModal}
+            onClose={closeUnviewdSchedulingsDialog}
+            unviwedSchedulings={unviwedSchedulings}
+          />
         </>
       )}
     </Page>

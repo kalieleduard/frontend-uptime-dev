@@ -100,3 +100,13 @@ export const rescheduleAnAppointment = async (appointmentData: IAppointmentForm,
         throw new Error(error.response?.data?.message ?? 'Verifique os dados e tente novamente');
     }
 }
+
+export const checkSchedulingAsViewed = async (schedulingId: string): Promise<void> => {
+    const apiService = new ApiService();
+
+    try {
+        await apiService.patch<any>(`/schedules/checkups/${schedulingId}/view`, {});
+    } catch (error: any) {
+        throw new Error(error.response?.data?.message ?? 'Verifique os dados e tente novamente');
+    }
+}

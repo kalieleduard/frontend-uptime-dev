@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { DaySchedule, Scheduling, WeekSchedule } from "../models/schedule";
-import { fetchConsultantSchedulingsByMonthAndYear } from "../api/fetchScheduling";
+import { fetchConsultantSchedulingsByMonthAndYear, fetchUnviewedSchedulings } from "../api/fetchScheduling";
 import { getMaintenanceWeekSchedule } from "../services/consultantScheduleService";
 import SchedulingCard from "../pages/dealership/consultant/maintenanceControl/components/schedule/SchedulingCard";
 import { useNavigate } from "react-router-dom";
+import { checkSchedulingAsViewed } from "../api/appointments";
 
 export const useDealershipConsultantSchedule = () => {
   const [loading, setLoading] = useState(true);
@@ -11,22 +12,17 @@ export const useDealershipConsultantSchedule = () => {
   const [scheduleSidebar, setScheduleSidebar] = useState(true);
   const [consultantMonthSchedule, setConsultantMonthSchedule] = useState<Scheduling[]>([]);
   const [scheduleViewType, setScheduleViewType] = useState("week");
-  const [showNewConsultantSchedule, setShowNewConsultantSchedule] = useState(false);
-  const [newConsultantScheduleData, setNewConsultantScheduleData] = useState<Scheduling[]>([]);
+  const [unviewedScheduleModal, setUnviwedScheduleModal] = useState(false);
+  const [unviwedSchedulings, setUnviwedSchedulings] = useState<Scheduling[]>([]);
 
   useEffect(() => {
     const fetchNewsSchedules = async () => {
       try {
-        const newConsultantSchedule = await fetchConsultantSchedulingsByMonthAndYear(
-          currentDate.getMonth() + 1,
-          currentDate.getFullYear()
-        );
-        const viewedIds = JSON.parse(localStorage.getItem("viewedScheduleIds") || "[]");
-        const unviewedSchedules = newConsultantSchedule.filter((schedule) => !viewedIds.includes(schedule.id));
+        const unviewedSchedules = await fetchUnviewedSchedulings();
 
         if (unviewedSchedules.length > 0) {
-          setShowNewConsultantSchedule(true);
-          setNewConsultantScheduleData(unviewedSchedules);
+          setUnviwedScheduleModal(true);
+          setUnviwedSchedulings(unviewedSchedules);
         }
       } catch (error) {
         console.error("Erro ao buscar novos agendamentos:", error);
@@ -51,18 +47,11 @@ export const useDealershipConsultantSchedule = () => {
     fetchNewsSchedules();
   }, [currentDate]);
 
-  const handleDialogClose = () => {
-    // Atualiza o localStorage com os IDs visualizados
-    const viewedIds = JSON.parse(
-      localStorage.getItem("viewedScheduleIds") || "[]"
-    );
-    const newIds = newConsultantScheduleData.map((schedule) => schedule.id);
-    localStorage.setItem(
-      "viewedScheduleIds",
-      JSON.stringify([...viewedIds, ...newIds])
-    );
-
-    setShowNewConsultantSchedule(false);
+  const closeUnviewdSchedulingsDialog = () => {
+    for (const scheduling of unviwedSchedulings) {
+      checkSchedulingAsViewed(scheduling.id);
+    }
+    setUnviwedScheduleModal(false);
   };
 
   return {
@@ -71,12 +60,12 @@ export const useDealershipConsultantSchedule = () => {
     scheduleSidebar,
     consultantMonthSchedule,
     scheduleViewType,
-    showNewConsultantSchedule,
-    newConsultantScheduleData,
+    unviewedScheduleModal,
+    unviwedSchedulings,
+    closeUnviewdSchedulingsDialog,
     setCurrentDate,
     setScheduleSidebar,
     setScheduleViewType,
-    handleDialogClose
   }
 }
 
