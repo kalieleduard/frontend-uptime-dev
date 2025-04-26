@@ -3,7 +3,8 @@ import { MechanicalAssistance } from "../../../../../../models/mechanicalAssista
 import LogsDialog from "../dialogs/logsDialog"
 
 export interface ILogButtonProps {
-    mechanicalAssistance: MechanicalAssistance
+    mechanicalAssistance: MechanicalAssistance,
+    finished?: boolean
 }
 
 export const LogsButton = (props: ILogButtonProps) => {
@@ -16,7 +17,7 @@ export const LogsButton = (props: ILogButtonProps) => {
     return (
         <>
             <div
-                className="flex items-center justify-center gap-5 schedule-tags__card truncate"
+                className={`flex items-center justify-center gap-5 schedule-tags__card truncate ${props.finished && 'border-color-success'}`}
                 onClick={() => {
                     setHistoryModal(true);
                     getMechanicalAssistanceHistory();

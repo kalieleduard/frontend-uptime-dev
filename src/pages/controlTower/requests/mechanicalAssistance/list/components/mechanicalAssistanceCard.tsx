@@ -8,11 +8,15 @@ import { LogsMenuOption } from "./logsMenuOption";
 
 const MechanicalAssistanceCard = ({
   mechanicalAssistance,
+  finished,
+  finishAssistance,
 }: {
   mechanicalAssistance: MechanicalAssistance;
+  finished?: boolean;
+  finishAssistance?: (id: string) => void;
 }) => {
   const navigate = useNavigate();
-  
+
   const [stepDialog, setStepDialog] = useState(false);
 
   return (
@@ -38,34 +42,34 @@ const MechanicalAssistanceCard = ({
               </div>
             </div>
             <div className="flex gap-6">
-              <div className="flex items-center justify-center gap-5 schedule-tags__card truncate">
+              <div className={`flex items-center justify-center gap-5 schedule-tags__card truncate ${finished && 'border-color-success'}`}>
                 <span className="rioglyph rioglyph-time-alt padding-x-15 margin-right-5"></span>
                 <span className="truncate margin-right-10">
                   <span className="text-text-color-darker">
                     {mechanicalAssistance.activation?.expectedStartDate
                       ? `${mechanicalAssistance.activation?.expectedStartDate?.toLocaleTimeString(
-                          "pt-BR",
-                          { hour: "2-digit", minute: "2-digit" }
-                        )} - ${mechanicalAssistance.activation?.expectedEndDate?.toLocaleTimeString(
-                          "pt-BR",
-                          { hour: "2-digit", minute: "2-digit" }
-                        )}`
+                        "pt-BR",
+                        { hour: "2-digit", minute: "2-digit" }
+                      )} - ${mechanicalAssistance.activation?.expectedEndDate?.toLocaleTimeString(
+                        "pt-BR",
+                        { hour: "2-digit", minute: "2-digit" }
+                      )}`
                       : `${mechanicalAssistance.createdAt?.toLocaleTimeString(
-                          "pt-BR",
-                          { hour: "2-digit", minute: "2-digit" }
-                        )} - ${new Date(
-                          (mechanicalAssistance.createdAt?.getTime() ?? 0) +
-                            4 * 60 * 60 * 1000
-                        )?.toLocaleTimeString("pt-BR", {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}`}
+                        "pt-BR",
+                        { hour: "2-digit", minute: "2-digit" }
+                      )} - ${new Date(
+                        (mechanicalAssistance.createdAt?.getTime() ?? 0) +
+                        4 * 60 * 60 * 1000
+                      )?.toLocaleTimeString("pt-BR", {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}`}
                   </span>
                 </span>
               </div>
 
               {mechanicalAssistance.activation?.dealership?.name && (
-                <div className="flex items-center justify-center gap-5 schedule-tags__card truncate">
+                <div className={`flex items-center justify-center gap-5 schedule-tags__card truncate ${finished && 'border-color-success'}`}>
                   <span className="rioglyph rioglyph-workshop padding-x-15 margin-right-5"></span>
                   <span className="truncate margin-right-10">
                     {mechanicalAssistance.activation?.dealership?.name}
@@ -74,7 +78,7 @@ const MechanicalAssistanceCard = ({
               )}
 
               {mechanicalAssistance.activation?.dealership?.city && (
-                <div className="flex items-center justify-center gap-5 schedule-tags__card truncate">
+                <div className={`flex items-center justify-center gap-5 schedule-tags__card truncate ${finished && 'border-color-success'}`}>
                   <span className="rioglyph rioglyph-pin padding-x-15 margin-right-5"></span>
                   <span className="truncate margin-right-10">
                     {mechanicalAssistance.activation?.dealership?.city},{" "}
@@ -83,14 +87,14 @@ const MechanicalAssistanceCard = ({
                 </div>
               )}
 
-              <LogsButton mechanicalAssistance={mechanicalAssistance} />
+              <LogsButton mechanicalAssistance={mechanicalAssistance} finished={finished} />
             </div>
           </div>
           <div className="w-3/12 flex items-center gap-6 justify-end">
-            {/* <span className="flex items-center justify-center rounded-full waiting-winch text-center">
-              Aguardando confirmação de guincho
-            </span> */}
-            <OverlayTrigger
+            {finished && <span className="flex items-center justify-center rounded-full waiting-winch text-center border-color-success bg-highlight-lightest text-color-rating-4">
+              Finalizado
+            </span>}
+            {!finished && <OverlayTrigger
               trigger="click"
               key="left"
               placement="left"
@@ -110,7 +114,7 @@ const MechanicalAssistanceCard = ({
                     </span>
                   </div>
 
-                  <div 
+                  <div
                     className="popover-item flex items-center cursor-pointer"
                     onClick={() =>
                       navigate(
@@ -128,20 +132,30 @@ const MechanicalAssistanceCard = ({
                     className="popover-item flex items-center cursor-pointer"
                     onClick={() => setStepDialog(true)}
                   >
-                    <span className="flex items-center justify-center text-color-darkest height-20 border border-width-2 border-color-darkest rounded-circle rioglyph rioglyph-arrow-up"></span>
+                    <span className="flex items-center justify-center text-color-darkest rioglyph rioglyph-arrow-up border-width-2 border-color-darkest rounded-circle text-size-10 height-20"></span>
                     <span className="text-color-darkest text-size-14 font-semibold">
                       Editar etapas
                     </span>
                   </div>}
 
                   <LogsMenuOption mechanicalAssistance={mechanicalAssistance} />
+
+                  <div
+                    className="popover-item flex items-center cursor-pointer"
+                    onClick={() => finishAssistance?.(mechanicalAssistance.id ?? "")}
+                  >
+                    <span className="flex items-center justify-center text-color-darkest rioglyph rioglyph-ok"></span>
+                    <span className="text-color-darkest text-size-14 font-semibold">
+                      Finalizar ocorrência
+                    </span>
+                  </div>
                 </Popover>
               }
             >
               <div>
                 <span className="rioglyph rioglyph-option-vertical cursor-pointer"></span>
               </div>
-            </OverlayTrigger>
+            </OverlayTrigger>}
           </div>
         </div>
 

@@ -18,10 +18,13 @@ const MechanicalAssistanceList = () => {
 
   const {
     mechanicalAssistanceList, getMechanicalAssistanceList,
-    sortDirection, setSortDirection,
-    searchByChassis,
-    date, setDate, datePickerKey, clearDateFilter,
-    loading, hasMoreData
+    finishedMechanicalAssistanceList, getFinishedMechanicalAssistanceList,
+    sortDirection, setSortDirection, 
+    searchByChassis, 
+    date, setDate, datePickerKey, clearDateFilter, 
+    loading, hasMoreData,
+    finishedLoading, finishedHasMoreData,
+    finishMechanincalAssistance,
   } = useMechanicalAssistanceList();
 
   return (
@@ -100,13 +103,6 @@ const MechanicalAssistanceList = () => {
               </button>
             </div>
 
-            {/* <MechanicalAssistanceCard />
-
-            <div className="w-full margin-top-50 padding-top-30">
-              <h3 className="text-size-h4 insert-title">Finalizados</h3>
-            </div>
-            <MechanicalAssistanceCard /> */}
-
             {!loading && mechanicalAssistanceList && mechanicalAssistanceList.length === 0 ?
               <div className="flex justify-center padding-top-10">
                 <span className="text-color-gray">
@@ -116,7 +112,7 @@ const MechanicalAssistanceList = () => {
 
             {mechanicalAssistanceList && mechanicalAssistanceList
               .map((mechanicalAssistance) => (
-                <MechanicalAssistanceCard mechanicalAssistance={mechanicalAssistance} />
+                <MechanicalAssistanceCard mechanicalAssistance={mechanicalAssistance} finishAssistance={(id: string) => finishMechanincalAssistance(id)} />
               ))}
 
             {loading ? Array.from({ length: 10 }).map((_, index) => <MechanicalAssistanceCardSkeleton id={index.toString()} />) : null}
@@ -128,6 +124,37 @@ const MechanicalAssistanceList = () => {
                   variant={Button.VARIANT_LINK}
                   iconName='rioglyph-arrow-down'
                   onClick={() => getMechanicalAssistanceList()}
+                >
+                  Carregar mais
+                </Button>
+              </div> : null}
+            
+            <hr className="border-gray-300 mt-[25px]" />
+            <div className="w-full mt-[25px] padding-top-30">
+              <h3 className="text-size-h4 insert-title">Finalizados</h3>
+            </div>
+            
+            {!finishedLoading && finishedMechanicalAssistanceList && finishedMechanicalAssistanceList.length === 0 ?
+              <div className="flex justify-center padding-top-10">
+                <span className="text-color-gray">
+                  Não existem socorro mecanico solicitado.
+                </span>
+              </div> : null}
+
+            {finishedMechanicalAssistanceList && finishedMechanicalAssistanceList
+              .map((mechanicalAssistance) => (
+                <MechanicalAssistanceCard mechanicalAssistance={mechanicalAssistance} finished />
+              ))}
+
+            {finishedLoading ? Array.from({ length: 10 }).map((_, index) => <MechanicalAssistanceCardSkeleton id={index.toString()} />) : null}
+
+            {finishedHasMoreData && !finishedLoading ?
+              <div className="flex justify-center padding-top-20">
+                <Button
+                  bsStyle={Button.PRIMARY}
+                  variant={Button.VARIANT_LINK}
+                  iconName='rioglyph-arrow-down'
+                  onClick={() => getFinishedMechanicalAssistanceList()}
                 >
                   Carregar mais
                 </Button>

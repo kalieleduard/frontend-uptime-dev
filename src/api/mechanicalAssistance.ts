@@ -188,3 +188,13 @@ export const deleteMechanicalAssistanceActivationStep = async (mechanicalAssista
         throw new Error(error.response?.data?.message ?? 'Verifique os dados e tente novamente');
     }
 }
+
+export const finishAssistance = async (id: string) => {
+    const apiService = new ApiService();
+
+    try {
+        await apiService.post<any>(`/assistance/${id}/finished`, {});
+    } catch (error: any) {
+        throw new Error(error.response?.data?.message ?? 'Verifique os dados e tente novamente');
+    }
+}
