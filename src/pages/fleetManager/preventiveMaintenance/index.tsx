@@ -6,13 +6,13 @@ import AppLayout from "../../../layout/AppLayout";
 import MaintenanceTable from "./components/maintenanceTable";
 import EmptyTable from "./components/emptyTable";
 import SkeletonTable from "./components/skeletonTable";
+import BigNumbers from "../../../components/bigNumbers";
 
 import useAssetsConnectionStatus from "../../../hooks/useAssetsConnectionStatus";
 import useAssetsPlans from "../../../hooks/useAssetsPlans";
 import useMaintenance from "../../../hooks/useMainteinance";
 import useUptimeAssets from "../../../hooks/useUptimeAsset";
 import useAssets from "../../../hooks/useAssets";
-import BigNumbers from "../../../components/bigNumbers";
 
 const PreventiveMaintenanceContent = (props: any) => {
   const { allAssets } = useAssets();

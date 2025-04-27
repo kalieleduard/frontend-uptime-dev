@@ -2,10 +2,10 @@ import { useEffect } from "react";
 import { LoadMoreButton } from "@rio-cloud/rio-uikit";
 import Page from "../Page";
 
-import { BigNumbers } from "./components/bigNumbers";
 import MaintenanceTable from "./components/maintenanceTable";
 import SkeletonTable from "./components/skeletonTable";
 import EmptyTable from "./components/emptyTable";
+import BigNumbers from "../../../components/bigNumbers";
 
 import useMaintenance from "../../../hooks/useMainteinance";
 import useAssetsConnectionStatus from "../../../hooks/useAssetsConnectionStatus";
@@ -21,11 +21,11 @@ const MonitoringContent = (props: any) => {
 
     useEffect(() => {
         loadAssetsPaged(undefined, undefined, allAssets);
-      }, []);
-      
-      useEffect(() => {
-        if(props.assetIds.length) loadAssetsPaged(props.assetIds, true, allAssets);
-      }, [props.assetIds]);
+    }, []);
+
+    useEffect(() => {
+        if (props.assetIds.length) loadAssetsPaged(props.assetIds, true, allAssets);
+    }, [props.assetIds]);
 
     useEffect(() => {
         getUptimeAssets(assetIdsPaged[page]?.map((asset: any) => asset.identification));
@@ -34,12 +34,15 @@ const MonitoringContent = (props: any) => {
 
     return (
         <>
-            <BigNumbers
-                assets={allSummaryAssets}
-                assetIds={assetIds}
-                setAssetIds={(assetIds: string[] | undefined) => loadAssetsPaged(assetIds, undefined, allAssets)}
-                disabled={disableBigNumber}
-            />
+            {loading ?
+                <BigNumbers assetIds={[]} setAssetIds={() => { }} assets={[]} bigTableLoading={loading} /> :
+                <BigNumbers
+                    assetIds={assetIds}
+                    setAssetIds={(assetIds: string[] | undefined) => loadAssetsPaged(assetIds, undefined, allAssets)}
+                    assets={allSummaryAssets}
+                    disabled={disableBigNumber}
+                    bigTableLoading={loading}
+                />}
             <div style={{ marginTop: 30 }}>
                 {
                     loading ?
