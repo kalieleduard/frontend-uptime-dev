@@ -11,18 +11,20 @@ import { useMechanicalAssistanceForm } from "../../../../../hooks/useMechanicalA
 import "./styles.scss";
 
 const MechanicalAssistanceForm = () => {
-  
   const {
     loading,
-        step, setStep,
-        assets,
-        assistance, setAssistance, assistanceId
+    step,
+    setStep,
+    assets,
+    assistance,
+    setAssistance,
+    assistanceId,
   } = useMechanicalAssistanceForm();
 
   return (
     <div className="assistance">
       <Page>
-        <div className="min-h-screen w-full flex justify-center">
+        <div className="w-full flex justify-center">
           {loading ? (
             <Loading label="Carregando dados..." />
           ) : (
