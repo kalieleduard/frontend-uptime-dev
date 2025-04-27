@@ -2,23 +2,33 @@ import { Select, Spinner } from "@rio-cloud/rio-uikit";
 import { useNavigate } from "react-router-dom";
 
 import { formatPhoneNumber } from "../../../../../../utils/phoneUtils";
-
+import Checkbox from "@rio-cloud/rio-uikit/Checkbox";
 import { MechanicalAssistanceDtc } from "../../../../../../models/mechanicalAssistance";
 
 import AssistanceActivationCard from "./assistanceActivationCard";
 import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
 import Refund from "./refundTable";
 
-import { IAssetsAndDriversProps, useMechanicalAssistanceFormAssetsAndDrivers } from "../../../../../../hooks/useMechanicalAssistanceForm";
+import {
+  IAssetsAndDriversProps,
+  useMechanicalAssistanceFormAssetsAndDrivers,
+} from "../../../../../../hooks/useMechanicalAssistanceForm";
+import { useState } from "react";
 
 const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
+  const [isSosChecked, setIsSosChecked] = useState(false);
+  const [isTowChecked, setIsTowChecked] = useState(false);
   const navigate = useNavigate();
 
   const {
-    loading, saveLoading,
-    assetId, setAssetId,
-    filteredAssets, setFilteredAssets,
-    setPriority, setErrorDialog,
+    loading,
+    saveLoading,
+    assetId,
+    setAssetId,
+    filteredAssets,
+    setFilteredAssets,
+    setPriority,
+    setErrorDialog,
     errorDialog,
     filterAssets,
     chooseAsset,
@@ -86,7 +96,11 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                         key={asset.id}
                         className="p-2 mb-2 cursor-pointer"
                         onClick={async () => {
-                          await chooseAsset(asset.id, asset.chassis, asset.name);
+                          await chooseAsset(
+                            asset.id,
+                            asset.chassis,
+                            asset.name
+                          );
                           setAssetId(asset.id);
                           setFilteredAssets([]);
                         }}
@@ -111,7 +125,8 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
 
                 <div className="flex-1 padding-left-10">
                   <p className="text-color-black text-size-16 font-medium m-0">
-                    {props.assistance?.asset?.name || props.assistance?.asset?.model}
+                    {props.assistance?.asset?.name ||
+                      props.assistance?.asset?.model}
                   </p>
                   <p className="text-color-status-resting text-size-14 m-0">
                     Chassi - {props.assistance?.asset?.chassis}
@@ -126,12 +141,14 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                 )}
               </div>
 
-              {!props.assistanceId && <button
-                className="absolute top-2 right-2 text-color-black bg-transparent border-none cursor-pointer p-4"
-                onClick={removeAsset}
-              >
-                <span className="rioglyph rioglyph-remove"></span>
-              </button>}
+              {!props.assistanceId && (
+                <button
+                  className="absolute top-2 right-2 text-color-black bg-transparent border-none cursor-pointer p-4"
+                  onClick={removeAsset}
+                >
+                  <span className="rioglyph rioglyph-remove"></span>
+                </button>
+              )}
             </div>
           ) : null}
 
@@ -386,8 +403,45 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
         <div className="border rounded padding-15 margin-top-20 assistance-page__fieldset">
           <h6 className="text-bold text-size-16">Ocorrência</h6>
 
+          <div className="border rounded padding-15 margin-top-20 assistance-page__fieldset">
+            <h6 className="text-bold text-size-14">Tipo:</h6>
+            <div className="flex w-full gap-6 mt-5">
+              {[
+                { id: "sos", label: "Socorro Mecânico" },
+                { id: "tow", label: "Guincho" },
+              ].map((option) => {
+                return (
+                  <div className="avalilable-revisions border rounded">
+                    <Checkbox
+                      onChange={() => {
+                        if (option.id === "sos") {
+                          setIsSosChecked(true);
+                          setIsTowChecked(false);
+                        } else {
+                          setIsSosChecked(false);
+                          setIsTowChecked(true);
+                        }
+                      }}
+                      checked={
+                        (option.id === "sos" && isSosChecked) ||
+                        (option.id === "tow" && isTowChecked)
+                      }
+                      custom
+                      className="padding-y-10 padding-x-10"
+                    >
+                      <div className="checkbox-text-wrapper display-flex gap-10">
+                        <div className="checkbox-text" />
+                        <div className="flex-1-1">{option.label}</div>
+                      </div>
+                    </Checkbox>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="sos-content">
-            <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
+            <div className="padding-15 margin-top-20 scheduling-page__fieldset">
               <div className="flex justify-between gap-6">
                 <div className="form-group form-group-lg w-1/2">
                   <label htmlFor="model">Possui vínculo*</label>
@@ -401,8 +455,8 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                       props.assistance?.occurrence?.hasBound === true
                         ? ["yes"]
                         : props.assistance?.occurrence?.hasBound === false
-                          ? ["no"]
-                          : [""]
+                        ? ["no"]
+                        : [""]
                     }
                     onChange={(e) =>
                       setAssistanceAttributeValue("occurrence", {
@@ -723,7 +777,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
           </div>
         </div>
 
-        {props.assistanceId && !props.assistance?.activation ? null :
+        {props.assistanceId && !props.assistance?.activation ? null : (
           <>
             <div className="text-size-h3 text-color-black font-semibold pt-20">
               Acionamento
@@ -733,7 +787,9 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
             </p>
 
             <div className="border rounded padding-15 margin-top-20 assistance-page__fieldset">
-              {props.assistanceId && props.assistance && props.assistance.activation ? (
+              {props.assistanceId &&
+              props.assistance &&
+              props.assistance.activation ? (
                 <div>
                   <AssistanceActivationCard
                     assistance={props.assistance}
@@ -751,29 +807,33 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
               )}
             </div>
           </>
-        }
+        )}
 
-        {props.assistance?.activation?.refund && <section className="refund">
-          <div className="text-size-h3 text-color-black font-semibold pt-20">
-            Reembolso
-          </div>
-          <p className="text-color-status-resting text-size-16">
-            Listagem de reembolsos atribuídos
-          </p>
-          <Refund
-            viewType={"TABLE"}
-            refund={{
-              ...props.assistance?.activation?.refund,
-              city: props.assistance?.activation?.vehicleLocation?.city,
-              state: props.assistance?.activation?.vehicleLocation?.state,
-            }}
-          />
-        </section>}
+        {props.assistance?.activation?.refund && (
+          <section className="refund">
+            <div className="text-size-h3 text-color-black font-semibold pt-20">
+              Reembolso
+            </div>
+            <p className="text-color-status-resting text-size-16">
+              Listagem de reembolsos atribuídos
+            </p>
+            <Refund
+              viewType={"TABLE"}
+              refund={{
+                ...props.assistance?.activation?.refund,
+                city: props.assistance?.activation?.vehicleLocation?.city,
+                state: props.assistance?.activation?.vehicleLocation?.state,
+              }}
+            />
+          </section>
+        )}
       </div>
 
       <div className="flex justify-between navigation-buttons step-1 border-t border-gray-300 shadow-md pt-10">
         <button
-          onClick={() => navigate('/control-tower/requests/mechanical-assistance')}
+          onClick={() =>
+            navigate("/control-tower/requests/mechanical-assistance")
+          }
           className="px-4 py-2 rounded-lg font-semibold button-color cursor-pointer"
         >
           <span className="rioglyph rioglyph-arrow-left text-size-16"></span>{" "}
@@ -782,8 +842,9 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
         <button
           disabled={!isValidForm() || saveLoading}
           onClick={() => save()}
-          className={`px-4 py-2 btn btn-primary ${saveLoading ? "btn-loading disabled" : ""
-            }`}
+          className={`px-4 py-2 btn btn-primary ${
+            saveLoading ? "btn-loading disabled" : ""
+          }`}
         >
           Salvar
         </button>
