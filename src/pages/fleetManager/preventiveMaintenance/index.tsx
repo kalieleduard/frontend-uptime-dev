@@ -3,7 +3,6 @@ import { LoadMoreButton } from "@rio-cloud/rio-uikit";
 
 import AppLayout from "../../../layout/AppLayout";
 
-import BigNumbers from "./components/bigNumbers";
 import MaintenanceTable from "./components/maintenanceTable";
 import EmptyTable from "./components/emptyTable";
 import SkeletonTable from "./components/skeletonTable";
@@ -13,6 +12,7 @@ import useAssetsPlans from "../../../hooks/useAssetsPlans";
 import useMaintenance from "../../../hooks/useMainteinance";
 import useUptimeAssets from "../../../hooks/useUptimeAsset";
 import useAssets from "../../../hooks/useAssets";
+import BigNumbers from "../../../components/bigNumbers";
 
 const PreventiveMaintenanceContent = (props: any) => {
   const { allAssets } = useAssets();
@@ -38,12 +38,13 @@ const PreventiveMaintenanceContent = (props: any) => {
   return (
     <>
       {loading ? 
-        <BigNumbers assetIds={[]} setAssetIds={() => {}} assets={[]} /> : 
+        <BigNumbers assetIds={[]} setAssetIds={() => {}} assets={[]} bigTableLoading={loading} /> : 
         <BigNumbers 
           assetIds={assetIds} 
           setAssetIds={(assetIds: string[] | undefined) => loadAssetsPaged(assetIds, undefined, allAssets)} 
           assets={allSummaryAssets} 
           disabled={disableBigNumber} 
+          bigTableLoading={loading}
         />
       }
       <div style={{ marginTop: 50 }}>
