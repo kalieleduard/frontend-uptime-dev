@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { LoadMoreButton } from "@rio-cloud/rio-uikit";
 import Page from "../Page";
 
-import { BigNumbers } from "./components/bigNumbers";
+import BigNumbers from "../../../../components/bigNumbers";
 import MaintenanceTable from "./components/maintenanceTable";
 import SkeletonTable from "./components/skeletonTable";
 import EmptyTable from "./components/emptyTable";
@@ -34,12 +34,15 @@ const MonitoringContent = (props: any) => {
 
     return (
         <>
-            <BigNumbers
-                assets={allSummaryAssets}
-                assetIds={assetIds}
-                setAssetIds={(assetIds: string[] | undefined) => loadAssetsPaged(assetIds, undefined, allAssets)}
-                disabled={disableBigNumber}
-            />
+            {loading ?
+                <BigNumbers assetIds={[]} setAssetIds={() => { }} assets={[]} bigTableLoading={loading} /> :
+                <BigNumbers
+                    assetIds={assetIds}
+                    setAssetIds={(assetIds: string[] | undefined) => loadAssetsPaged(assetIds, undefined, allAssets)}
+                    assets={allSummaryAssets}
+                    disabled={disableBigNumber}
+                    bigTableLoading={loading}
+                />}
             <div style={{ marginTop: 30 }}>
                 {
                     loading ?
