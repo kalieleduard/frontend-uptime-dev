@@ -106,7 +106,7 @@ const RioPlanBigNumbers = (
                     }
                     onClick={() => {
                         if((filter !== 'withoutRioPlan' && filter !== '') || disabled) return;
-                        if(filter !== 'withoutRioPlan') [setFilter('withoutRioPlan'), setAssetIds(withoutRioPlanAssetIds.slice(0,5))];
+                        if(filter !== 'withoutRioPlan') [setFilter('withoutRioPlan'), setAssetIds(withoutRioPlanAssetIds)];
                         else [setFilter(''), setAssetIds(undefined)];
                     }}
                 />
