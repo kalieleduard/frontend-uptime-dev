@@ -1,3 +1,4 @@
+import { OverlayTrigger, Tooltip } from "@rio-cloud/rio-uikit";
 import RadioButton from '@rio-cloud/rio-uikit/RadioButton';
 import Checkbox from '@rio-cloud/rio-uikit/Checkbox';
 import Map from '@rio-cloud/rio-uikit/Map';
@@ -109,7 +110,7 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                             />
                         </div>
                     ))}
-                    
+
                     {asset?.geoLocation?.lat && asset?.geoLocation?.lng && !enableLocation ?
                         <>
                             <div className="form-group">
@@ -148,7 +149,7 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                                     disabled={!enableLocation}
                                 />
                             </div>
-                            
+
                             <div className="form-group select-group">
                                 <label htmlFor='city'>Cidade:</label>
                                 <Select
@@ -239,11 +240,11 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                                     className="select-concessionaria cursor-pointer flex justify-between items-center gap-6 padding-left-10 padding-right-10"
                                     onClick={async () => {
                                         setLoading(true);
-                                        if (!showSearchConcessionaria){
-                                            if(asset?.geoLocation?.lat && asset?.geoLocation?.lng) await getDealershipsByGeolocation();
+                                        if (!showSearchConcessionaria) {
+                                            if (asset?.geoLocation?.lat && asset?.geoLocation?.lng) await getDealershipsByGeolocation();
                                             else await getDealershipsByStateAndCity();
                                         }
-                                        
+
                                         setShowSearchConcessionaria(!showSearchConcessionaria)
                                         setLoading(false);
                                     }}
@@ -312,7 +313,22 @@ const DealershipForm = ({ setStep, asset, setAsset, dealership, setDealership }:
                                                             <span className="card-km text-size-14 font-semibold">
                                                                 {foundDealership.distance} Km
                                                             </span>
-                                                            {[foundDealership.address, foundDealership.city, foundDealership.state].filter(Boolean).join(", ")}
+                                                            <OverlayTrigger
+                                                                placement="top"
+                                                                overlay={
+                                                                    <Tooltip id="address-tooltip" allowOnTouch>
+                                                                        <div className="flex flex-col padding-10">
+                                                                            <p>
+                                                                                {[foundDealership.address, foundDealership.neighborhood, foundDealership.city, foundDealership.state].filter(Boolean).join(", ")}
+                                                                            </p>
+                                                                        </div>
+                                                                    </Tooltip>
+                                                                }
+                                                            >
+                                                                <span className="text-size-14 truncate">
+                                                                    {[foundDealership.city, foundDealership.state].filter(Boolean).join(", ")}
+                                                                </span>
+                                                            </OverlayTrigger>
                                                         </span>
                                                         <button
                                                             className='align-right'

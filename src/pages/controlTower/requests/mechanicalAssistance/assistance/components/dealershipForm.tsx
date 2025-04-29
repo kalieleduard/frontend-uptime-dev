@@ -1,3 +1,4 @@
+import { OverlayTrigger, Tooltip } from "@rio-cloud/rio-uikit";
 import RadioButton from '@rio-cloud/rio-uikit/RadioButton';
 import Checkbox from '@rio-cloud/rio-uikit/Checkbox';
 import Map from '@rio-cloud/rio-uikit/Map';
@@ -103,7 +104,7 @@ const DealershipForm = (props: IDealershipProps) => {
                             />
                         </div>
                     ))}
-                    
+
                     {props.assistance?.asset?.geoLocation?.lat && props.assistance?.asset?.geoLocation?.lng && !enableLocation ?
                         <>
                             <div className="form-group">
@@ -142,7 +143,7 @@ const DealershipForm = (props: IDealershipProps) => {
                                     disabled={!enableLocation}
                                 />
                             </div>
-                            
+
                             <div className="form-group select-group">
                                 <label htmlFor='city'>Cidade:</label>
                                 <Select
@@ -215,7 +216,7 @@ const DealershipForm = (props: IDealershipProps) => {
                                         <RadioButton
                                             checked={props.assistance?.activation?.dealership?.id === favoriteDealership.id}
                                             onChange={() => {
-                                                if(props.assistance && props.assistance.activation) {
+                                                if (props.assistance && props.assistance.activation) {
                                                     props.setAssistance({
                                                         ...props.assistance,
                                                         activation: {
@@ -286,7 +287,7 @@ const DealershipForm = (props: IDealershipProps) => {
                                             dealerships
                                                 .filter((foundDealership: Dealership) => foundDealership.name.toLowerCase().includes(searchDealershipTerm.toLowerCase()))
                                                 .map((foundDealership: Dealership) => {
-                                                    foundDealership.distance = getDistanceBetweenTwoLocations({lat: props.assistance?.asset?.geoLocation?.lat!, lng: props.assistance?.asset?.geoLocation?.lng!}, foundDealership?.geoLocation);
+                                                    foundDealership.distance = getDistanceBetweenTwoLocations({ lat: props.assistance?.asset?.geoLocation?.lat!, lng: props.assistance?.asset?.geoLocation?.lng! }, foundDealership?.geoLocation);
                                                     return foundDealership;
                                                 })
                                                 .sort((a, b) => (a.distance ?? 0) - (b.distance ?? 0))
@@ -298,7 +299,7 @@ const DealershipForm = (props: IDealershipProps) => {
                                                             value="option1"
                                                             checked={foundDealership.id === props.assistance?.activation?.dealership?.id}
                                                             onChange={() => {
-                                                                if(props.assistance && props.assistance.activation) {
+                                                                if (props.assistance && props.assistance.activation) {
                                                                     props.setAssistance({
                                                                         ...props.assistance,
                                                                         activation: {
@@ -317,7 +318,22 @@ const DealershipForm = (props: IDealershipProps) => {
                                                             <span className="card-km text-size-14 font-semibold">
                                                                 {foundDealership.distance} Km
                                                             </span>
-                                                            {[foundDealership.address, foundDealership.city, foundDealership.state].filter(Boolean).join(", ")}
+                                                            <OverlayTrigger
+                                                                placement="top"
+                                                                overlay={
+                                                                    <Tooltip id="address-tooltip" allowOnTouch>
+                                                                        <div className="flex flex-col padding-10">
+                                                                            <p>
+                                                                                {[foundDealership.address, foundDealership.neighborhood, foundDealership.city, foundDealership.state].filter(Boolean).join(", ")}
+                                                                            </p>
+                                                                        </div>
+                                                                    </Tooltip>
+                                                                }
+                                                            >
+                                                                <span className="text-size-14 truncate">
+                                                                    {[foundDealership.city, foundDealership.state].filter(Boolean).join(", ")}
+                                                                </span>
+                                                            </OverlayTrigger>
                                                         </span>
                                                         <button
                                                             className='align-right'
