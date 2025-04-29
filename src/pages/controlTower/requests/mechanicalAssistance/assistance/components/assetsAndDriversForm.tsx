@@ -182,7 +182,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                   id="customer"
                   className="form-control"
                   type="text"
-                  value={props.assistance?.occurrence?.customer}
+                  // value={props.assistance?.occurrence?.customer}
                   disabled={loading}
                   onChange={(e) =>
                     setAssistanceAttributeValue("occurrence", {

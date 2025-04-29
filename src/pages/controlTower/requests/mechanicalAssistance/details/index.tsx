@@ -8,6 +8,8 @@ import { useEffect } from "react";
 const Details = () => {
   const { loading, assistance } = useMechanicalAssistanceDetails();
 
+  console.log("assistance", assistance);
+
   return (
     <Page>
       {loading ? (
