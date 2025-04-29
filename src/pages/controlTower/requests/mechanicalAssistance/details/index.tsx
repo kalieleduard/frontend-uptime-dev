@@ -3,17 +3,16 @@ import { Loading } from "../../../../../utils/loading";
 import AssistanceActivationCard from "../assistance/components/assistanceActivationCard";
 import Refund from "../assistance/components/refundTable";
 import useMechanicalAssistanceDetails from "../../../../../hooks/useMechanicalAssistanceDetails";
+import { useEffect } from "react";
 
 const Details = () => {
-  const {
-    loading,
-    assistance,
-  } = useMechanicalAssistanceDetails();
+  const { loading, assistance } = useMechanicalAssistanceDetails();
 
   return (
     <Page>
-      {loading ?
-        <Loading label="Carregando detalhes da solicitação..." /> :
+      {loading ? (
+        <Loading label="Carregando detalhes da solicitação..." />
+      ) : (
         <div className="assistance-page resume-section p-10">
           <h2 className="text-size-h2 text-center text-color-black font-semibold padding-top-20 padding-bottom-20">
             Detalhes da solicitação
@@ -29,9 +28,7 @@ const Details = () => {
                   Motorista
                 </label>
                 <div className="summary-field">
-                  <div className="truncate">
-                    {assistance?.driver?.name}
-                  </div>
+                  <div className="truncate">{assistance?.driver?.name}</div>
                 </div>
               </div>
               <div className="col-2">
@@ -39,9 +36,7 @@ const Details = () => {
                   CNH
                 </label>
                 <div className="summary-field">
-                  <div className="truncate">
-                    {assistance?.driver?.license}
-                  </div>
+                  <div className="truncate">{assistance?.driver?.license}</div>
                 </div>
               </div>
               <div className="col-3">
@@ -49,9 +44,7 @@ const Details = () => {
                   Telefone
                 </label>
                 <div className="summary-field">
-                  <div className="truncate">
-                    {assistance?.driver?.phone}
-                  </div>
+                  <div className="truncate">{assistance?.driver?.phone}</div>
                 </div>
               </div>
               <div className="col-3">
@@ -59,9 +52,7 @@ const Details = () => {
                   E-mail
                 </label>
                 <div className="summary-field">
-                  <div className="truncate">
-                    {assistance?.driver?.email}
-                  </div>
+                  <div className="truncate">{assistance?.driver?.email}</div>
                 </div>
               </div>
             </div>
@@ -76,24 +67,25 @@ const Details = () => {
 
                 <div className="flex-1 padding-left-10">
                   <p className="text-color-black text-size-16 font-medium m-0">
-                    {assistance?.asset?.name || assistance?.asset?.model} | Placa: {assistance?.asset?.licensePlate}
+                    {assistance?.asset?.name || assistance?.asset?.model} |
+                    Placa: {assistance?.asset?.licensePlate}
                   </p>
                   <p className="text-color-status-resting text-size-14 m-0">
                     Chassi - {assistance?.asset?.chassis}
                     <br />
-                    Odômetro: {assistance?.asset?.odometer?.toLocaleString('pt-Br')} km
-                    | Horímetro:{" "}
-                    {assistance?.asset?.hourmeter?.toLocaleString('pt-Br')}
+                    Odômetro:{" "}
+                    {assistance?.asset?.odometer?.toLocaleString("pt-Br")} km |
+                    Horímetro:{" "}
+                    {assistance?.asset?.hourmeter?.toLocaleString("pt-Br")}
                   </p>
                 </div>
 
-                {(assistance?.asset?.plans?.length ?? 0) >
-                  0 && (
-                    <div className="flex gap-6 margin-bottom-20">
-                      <span className="px-2 py-1 green-tag">RIO</span>
-                      <span className="px-2 py-1 green-tag">Em Garantia</span>
-                    </div>
-                  )}
+                {(assistance?.asset?.plans?.length ?? 0) > 0 && (
+                  <div className="flex gap-6 margin-bottom-20">
+                    <span className="px-2 py-1 green-tag">RIO</span>
+                    <span className="px-2 py-1 green-tag">Em Garantia</span>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -102,7 +94,7 @@ const Details = () => {
                 Tipo de agendamento
               </label>
               <div className="summary-field">
-                SOS | Socorro mecânico
+                SOS | {assistance?.occurrence?.assistanceType}
               </div>
             </div>
 
@@ -111,16 +103,53 @@ const Details = () => {
                 Local do veículo
               </label>
               <div className="summary-field">
-                {assistance?.activation?.expectedStartDate ?
+                {assistance?.activation?.expectedStartDate ? (
                   <>
-                    <div className="my-2">Data inicial: {assistance?.activation?.expectedStartDate?.toLocaleDateString('pt-Br')} | Data final: {assistance?.activation?.expectedEndDate?.toLocaleDateString('pt-Br')}</div>
+                    <div className="my-2">
+                      Data inicial:{" "}
+                      {assistance?.activation?.expectedStartDate?.toLocaleDateString(
+                        "pt-Br"
+                      )}{" "}
+                      | Data final:{" "}
+                      {assistance?.activation?.expectedEndDate?.toLocaleDateString(
+                        "pt-Br"
+                      )}
+                    </div>
 
-                    <div className="my-2">Hora inicial: {assistance?.activation?.expectedStartDate?.toLocaleTimeString('pt-Br', { hour: '2-digit', minute: '2-digit' })} | Hora final: {assistance?.activation?.expectedEndDate?.toLocaleTimeString('pt-Br', { hour: '2-digit', minute: '2-digit' })}</div>
-                  </> : null}
+                    <div className="my-2">
+                      Hora inicial:{" "}
+                      {assistance?.activation?.expectedStartDate?.toLocaleTimeString(
+                        "pt-Br",
+                        { hour: "2-digit", minute: "2-digit" }
+                      )}{" "}
+                      | Hora final:{" "}
+                      {assistance?.activation?.expectedEndDate?.toLocaleTimeString(
+                        "pt-Br",
+                        { hour: "2-digit", minute: "2-digit" }
+                      )}
+                    </div>
+                  </>
+                ) : null}
 
-                <div className="my-2">Local do veículo: {[assistance?.activation?.vehicleLocation?.street, assistance?.activation?.vehicleLocation?.neighbourhood, `${assistance?.activation?.vehicleLocation?.city} - ${assistance?.activation?.vehicleLocation?.state}`].filter(Boolean).join(', ')}</div>
+                <div className="my-2">
+                  Local do veículo:{" "}
+                  {[
+                    assistance?.activation?.vehicleLocation?.street,
+                    assistance?.activation?.vehicleLocation?.neighbourhood,
+                    `${assistance?.activation?.vehicleLocation?.city} - ${assistance?.activation?.vehicleLocation?.state}`,
+                  ]
+                    .filter(Boolean)
+                    .join(", ")}
+                </div>
 
-                <div className="my-2">Latitude: {assistance?.asset?.geoLocation?.lat || assistance?.activation?.vehicleLocation?.latitude} | Latitude: {assistance?.asset?.geoLocation?.lng || assistance?.activation?.vehicleLocation?.longitude}</div>
+                <div className="my-2">
+                  Latitude:{" "}
+                  {assistance?.asset?.geoLocation?.lat ||
+                    assistance?.activation?.vehicleLocation?.latitude}{" "}
+                  | Latitude:{" "}
+                  {assistance?.asset?.geoLocation?.lng ||
+                    assistance?.activation?.vehicleLocation?.longitude}
+                </div>
               </div>
             </div>
 
@@ -147,40 +176,50 @@ const Details = () => {
                 Concessionária
               </label>
               <div className="summary-field">
-                <div className="my-2 text-bold">{assistance?.activation?.dealership?.name}</div>
+                <div className="my-2 text-bold">
+                  {assistance?.activation?.dealership?.name}
+                </div>
                 <div className="my-2">
-                  {[assistance?.activation?.dealership?.address, assistance?.activation?.dealership?.neighborhood, `${assistance?.activation?.dealership?.city} - ${assistance?.activation?.dealership?.state}`].filter(Boolean).join(', ')} {' '}
+                  {[
+                    assistance?.activation?.dealership?.address,
+                    assistance?.activation?.dealership?.neighborhood,
+                    `${assistance?.activation?.dealership?.city} - ${assistance?.activation?.dealership?.state}`,
+                  ]
+                    .filter(Boolean)
+                    .join(", ")}{" "}
                 </div>
               </div>
             </div>
 
-            {assistance?.activation && <div>
-              <div className="text-size-h3 text-color-black font-semibold pt-20">
-                Acionamento
+            {assistance?.activation && (
+              <div>
+                <div className="text-size-h3 text-color-black font-semibold pt-20">
+                  Acionamento
+                </div>
+                <div className="border rounded padding-15 margin-top-20 assistance-page__fieldset">
+                  <AssistanceActivationCard
+                    assistance={assistance}
+                    hasMenu={false}
+                  />
+                </div>
               </div>
-              <div className="border rounded padding-15 margin-top-20 assistance-page__fieldset">
-                <AssistanceActivationCard
-                  assistance={assistance}
-                  hasMenu={false}
-                />
-              </div>
-            </div>}
+            )}
 
-            {assistance?.activation?.refund && <div className="refund">
-              <div className="text-size-h3 text-color-black font-semibold pt-20">
-                Reembolso
-              </div>
-              <Refund
-                viewType={"TABLE"}
-                refund={
-                  {
+            {assistance?.activation?.refund && (
+              <div className="refund">
+                <div className="text-size-h3 text-color-black font-semibold pt-20">
+                  Reembolso
+                </div>
+                <Refund
+                  viewType={"TABLE"}
+                  refund={{
                     ...assistance?.activation?.refund,
                     city: assistance?.activation?.vehicleLocation?.city,
                     state: assistance?.activation?.vehicleLocation?.state,
-                  }
-                }
-              />
-            </div>}
+                  }}
+                />
+              </div>
+            )}
 
             <div className="flex justify-between navigation-buttons step-4">
               <button className="back-btn" onClick={() => history.back()}>
@@ -188,7 +227,8 @@ const Details = () => {
               </button>
             </div>
           </div>
-        </div>}
+        </div>
+      )}
     </Page>
   );
 };

@@ -9,7 +9,7 @@ import { MechanicalAssistance } from "../../../../../../models/mechanicalAssista
 
 import { openMechanicalAssistance } from "../../../../../../api/mechanicalAssistance";
 
-import '../styles.scss';
+import "../styles.scss";
 
 interface IAssistanceSummaryProps {
   assistance?: MechanicalAssistance | null;
@@ -30,6 +30,17 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
     body: "",
   });
 
+  const getAssistanceTypeText = (type: string | undefined) => {
+    switch (type) {
+      case "sos":
+        return "Socorro Mecânico";
+      case "tow":
+        return "Guincho";
+      default:
+        return type || "";
+    }
+  };
+
   return (
     <div className="assistance-page resume-section p-10">
       <h2 className="text-size-h2 text-center text-color-black font-semibold padding-top-20 padding-bottom-20">
@@ -46,9 +57,7 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
               Motorista
             </label>
             <div className="summary-field">
-              <div className="truncate">
-                {props.assistance?.driver?.name}
-              </div>
+              <div className="truncate">{props.assistance?.driver?.name}</div>
             </div>
           </div>
           <div className="col-2">
@@ -66,9 +75,7 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
               Telefone
             </label>
             <div className="summary-field">
-              <div className="truncate">
-                {props.assistance?.driver?.phone}
-              </div>
+              <div className="truncate">{props.assistance?.driver?.phone}</div>
             </div>
           </div>
           <div className="col-3">
@@ -76,9 +83,7 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
               E-mail
             </label>
             <div className="summary-field">
-              <div className="truncate">
-                {props.assistance?.driver?.email}
-              </div>
+              <div className="truncate">{props.assistance?.driver?.email}</div>
             </div>
           </div>
         </div>
@@ -93,19 +98,21 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
 
             <div className="flex-1 padding-left-10">
               <p className="text-color-black text-size-16 font-medium m-0">
-                {props.assistance?.asset?.name || props.assistance?.asset?.model} | Placa {props.assistance?.asset?.licensePlate}
+                {props.assistance?.asset?.name ||
+                  props.assistance?.asset?.model}{" "}
+                | Placa {props.assistance?.asset?.licensePlate}
               </p>
               <p className="text-color-status-resting text-size-14 m-0">
                 Chassi - {props.assistance?.asset?.chassis}
                 <br />
-                Odômetro: {props.assistance?.asset?.odometer?.toLocaleString('pt-Br')} km
+                Odômetro:{" "}
+                {props.assistance?.asset?.odometer?.toLocaleString("pt-Br")} km
                 | Horímetro:{" "}
-                {props.assistance?.asset?.hourmeter?.toLocaleString('pt-Br')}
+                {props.assistance?.asset?.hourmeter?.toLocaleString("pt-Br")}
               </p>
             </div>
 
-            {(props.assistance?.asset?.plans?.length ?? 0) >
-              0 && (
+            {(props.assistance?.asset?.plans?.length ?? 0) > 0 && (
               <div className="flex gap-6 margin-bottom-20">
                 <span className="px-2 py-1 green-tag">RIO</span>
                 <span className="px-2 py-1 green-tag">Em Garantia</span>
@@ -119,27 +126,61 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
             Tipo de agendamento
           </label>
           <div className="summary-field">
-            SOS | Socorro mecânico
+            SOS |{" "}
+            {getAssistanceTypeText(
+              props.assistance?.occurrence?.assistanceType
+            )}
           </div>
         </div>
-        
+
         <div className="mb-[32px]">
           <label className="block text-sm text-size-20 text-color-black font-bold margin-bottom-10">
             Local do veículo
           </label>
           <div className="summary-field">
-            {
-              props.assistance?.activation?.expectedStartDate ?
-                <>
-                  <div className="my-2">Data inicial: {props.assistance?.activation?.expectedStartDate?.toLocaleDateString('pt-Br')} | Data final: {props.assistance?.activation?.expectedEndDate?.toLocaleDateString('pt-Br')}</div>
-                  
-                  <div className="my-2">Hora inicial: {props.assistance?.activation?.expectedStartDate?.toLocaleTimeString('pt-Br', { hour: '2-digit', minute: '2-digit' })} | Hora final: {props.assistance?.activation?.expectedEndDate?.toLocaleTimeString('pt-Br', { hour: '2-digit', minute: '2-digit' })}</div>
-                </> : null
-            }
-            
-            <div className="my-2">Local do veículo: {[props.assistance?.activation?.vehicleLocation?.street, props.assistance?.activation?.vehicleLocation?.neighbourhood, `${props.assistance?.activation?.vehicleLocation?.city} - ${props.assistance?.activation?.vehicleLocation?.state}`].filter(Boolean).join(', ')}</div>
-            
-            <div className="my-2">Latitude: {props.assistance?.asset?.geoLocation?.lat} | Latitude: {props.assistance?.asset?.geoLocation?.lng}</div>
+            {props.assistance?.activation?.expectedStartDate ? (
+              <>
+                <div className="my-2">
+                  Data inicial:{" "}
+                  {props.assistance?.activation?.expectedStartDate?.toLocaleDateString(
+                    "pt-Br"
+                  )}{" "}
+                  | Data final:{" "}
+                  {props.assistance?.activation?.expectedEndDate?.toLocaleDateString(
+                    "pt-Br"
+                  )}
+                </div>
+
+                <div className="my-2">
+                  Hora inicial:{" "}
+                  {props.assistance?.activation?.expectedStartDate?.toLocaleTimeString(
+                    "pt-Br",
+                    { hour: "2-digit", minute: "2-digit" }
+                  )}{" "}
+                  | Hora final:{" "}
+                  {props.assistance?.activation?.expectedEndDate?.toLocaleTimeString(
+                    "pt-Br",
+                    { hour: "2-digit", minute: "2-digit" }
+                  )}
+                </div>
+              </>
+            ) : null}
+
+            <div className="my-2">
+              Local do veículo:{" "}
+              {[
+                props.assistance?.activation?.vehicleLocation?.street,
+                props.assistance?.activation?.vehicleLocation?.neighbourhood,
+                `${props.assistance?.activation?.vehicleLocation?.city} - ${props.assistance?.activation?.vehicleLocation?.state}`,
+              ]
+                .filter(Boolean)
+                .join(", ")}
+            </div>
+
+            <div className="my-2">
+              Latitude: {props.assistance?.asset?.geoLocation?.lat} | Latitude:{" "}
+              {props.assistance?.asset?.geoLocation?.lng}
+            </div>
           </div>
         </div>
 
@@ -151,7 +192,7 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
             {props.assistance?.occurrence?.customerRequest}
           </div>
         </div>
-        
+
         <div className="mb-[32px]">
           <label className="block text-sm text-size-20 text-color-black font-bold margin-bottom-10">
             Peças a serem substituídas
@@ -160,16 +201,23 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
             {props.assistance?.occurrence?.partsCode}
           </div>
         </div>
-        
+
         <div className="mb-[32px]">
           <label className="block text-sm text-size-20 text-color-black font-bold margin-bottom-10">
             Concessionária
           </label>
           <div className="summary-field">
-            <div className="my-2 text-bold">{props.assistance?.activation?.dealership?.name}</div>
+            <div className="my-2 text-bold">
+              {props.assistance?.activation?.dealership?.name}
+            </div>
             <div className="my-2">
-              {[props.assistance?.activation?.dealership?.address, props.assistance?.activation?.dealership?.neighborhood, 
-              `${props.assistance?.activation?.dealership?.city} - ${props.assistance?.activation?.dealership?.state}`].filter(Boolean).join(", ")}
+              {[
+                props.assistance?.activation?.dealership?.address,
+                props.assistance?.activation?.dealership?.neighborhood,
+                `${props.assistance?.activation?.dealership?.city} - ${props.assistance?.activation?.dealership?.state}`,
+              ]
+                .filter(Boolean)
+                .join(", ")}
             </div>
           </div>
         </div>
@@ -179,7 +227,9 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
             Voltar
           </button>
           <button
-            className={`px-4 py-2 btn btn-primary ${loading ? "btn-loading disabled" : ""}`}
+            className={`px-4 py-2 btn btn-primary ${
+              loading ? "btn-loading disabled" : ""
+            }`}
             disabled={loading}
             onClick={async () => {
               setLoading(true);
@@ -187,8 +237,7 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
               try {
                 await openMechanicalAssistance(props.assistance!, userProfile);
                 setLoading(false);
-                navigate('/control-tower/requests/mechanical-assistance');
-
+                navigate("/control-tower/requests/mechanical-assistance");
               } catch (error: any) {
                 setLoading(false);
                 setErrorDialog({

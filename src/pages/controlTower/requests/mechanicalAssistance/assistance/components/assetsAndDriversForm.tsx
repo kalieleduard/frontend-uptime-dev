@@ -14,10 +14,15 @@ import {
   useMechanicalAssistanceFormAssetsAndDrivers,
 } from "../../../../../../hooks/useMechanicalAssistanceForm";
 import { useState } from "react";
+import { validateEmail } from "../../../../../../utils/validaEmail";
 
 const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
   const [isSosChecked, setIsSosChecked] = useState(false);
   const [isTowChecked, setIsTowChecked] = useState(false);
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const [localEmail, setLocalEmail] = useState(
+    props.assistance?.driver?.email || ""
+  );
   const navigate = useNavigate();
 
   const {
@@ -133,12 +138,29 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                   </p>
                 </div>
 
-                {(props.assistance?.asset?.plans?.length ?? 0) > 0 && (
-                  <div className="flex gap-6 margin-bottom-20">
+                <div className="flex gap-6 margin-right-20">
+                  {(props.assistance?.asset?.plans?.length ?? 0) > 0 && (
                     <span className="px-2 py-1 green-tag">RIO</span>
-                    <span className="px-2 py-1 green-tag">Em Garantia</span>
-                  </div>
-                )}
+                  )}
+
+                  {props.assistance?.asset?.warrantyStatus && (
+                    <span
+                      className={`px-2 py-1 ${
+                        props.assistance.warrantyStatus !== "Em garantia"
+                          ? "red-tag"
+                          : "green-tag"
+                      }`}
+                    >
+                      {props.assistance.asset.warrantyStatus}
+                    </span>
+                  )}
+
+                  {props.assistance?.asset?.volksTotalPlan && (
+                    <span className="px-2 py-1 volksTotal-tag">
+                      {props.assistance.asset.volksTotalPlan}
+                    </span>
+                  )}
+                </div>
               </div>
 
               {!props.assistanceId && (
@@ -175,18 +197,21 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
             <div className="form-group form-group-lg w-1/2">
               <label htmlFor="vehicleType">Tipo de veículo*</label>
               <div className="input-group">
-                <input
-                  id="vehicleType"
-                  className="form-control no-controls"
-                  type="text"
-                  value={props.assistance?.asset?.type}
-                  disabled={loading}
+                <Select
+                  placeholder="Tipo de veículo"
+                  options={[
+                    { id: "1", label: "Caminhão", value: 1 },
+                    { id: "2", label: "Ônibus", value: 2 },
+                    { id: "3", label: "Carreta", value: 3 },
+                    { id: "4", label: "Van", value: 4 },
+                  ]}
                   onChange={(e) =>
                     setAssistanceAttributeValue("asset", {
                       ...props.assistance?.asset,
-                      type: e.target.value,
+                      type: e?.id,
                     })
                   }
+                  className="w-full"
                 />
               </div>
             </div>
@@ -196,18 +221,16 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
             <div className="form-group form-group-lg w-1/2">
               <label htmlFor="contactType">Tipo de contato*</label>
               <div className="input-group">
-                <input
-                  id="contactType"
-                  className="form-control"
-                  type="text"
-                  value={props.assistance?.occurrence?.contactType}
-                  disabled={loading}
+                <Select
+                  placeholder="Tipo de contato"
+                  options={[{ id: "1", label: "Cliente", value: 1 }]}
                   onChange={(e) =>
                     setAssistanceAttributeValue("occurrence", {
                       ...props.assistance?.occurrence,
-                      contactType: e.target.value,
+                      contactType: e?.id,
                     })
                   }
+                  className="w-full"
                 />
               </div>
             </div>
@@ -215,18 +238,16 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
             <div className="form-group form-group-lg w-1/2">
               <label htmlFor="requestedCountry">País solicitante*</label>
               <div className="input-group">
-                <input
-                  id="requestedCountry"
-                  className="form-control no-controls"
-                  type="text"
-                  value={props.assistance?.occurrence?.requestedCountry}
-                  disabled={loading}
+                <Select
+                  placeholder="País solicitante"
+                  options={[{ id: "1", label: "Brasil", value: 1 }]}
                   onChange={(e) =>
                     setAssistanceAttributeValue("occurrence", {
                       ...props.assistance?.occurrence,
-                      requestedCountry: e.target.value,
+                      requestedCountry: e?.id,
                     })
                   }
+                  className="w-full"
                 />
               </div>
             </div>
@@ -327,7 +348,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
               </div>
 
               <div className="form-group form-group-lg w-1/2">
-                <label htmlFor="cnh">CNH do motorista*</label>
+                <label htmlFor="cnh">CNH do motorista</label>
                 <div className="input-group">
                   <input
                     id="cnh"
@@ -347,55 +368,41 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
               </div>
             </div>
 
-            <div className="flex justify-between w-full gap-6">
-              <div className="form-group form-group-lg w-1/2">
-                <label htmlFor="emailMotorista">E-mail do motorista*</label>
-                <div className="input-group">
-                  <span className="input-group-addon">
-                    <span className="rioglyph rioglyph-envelope text-color-black"></span>
-                  </span>
-                  <input
-                    id="emailMotorista"
-                    className="form-control"
-                    type="text"
-                    placeholder="E-mail do motorista"
-                    value={props.assistance?.driver?.email}
-                    onChange={(e) =>
+            <div className="form-group form-group-lg w-1/2">
+              <label htmlFor="emailMotorista">E-mail do motorista*</label>
+              <div className="input-group">
+                <span className="input-group-addon">
+                  <span className="rioglyph rioglyph-envelope text-color-black"></span>
+                </span>
+                <input
+                  id="emailMotorista"
+                  className={`form-control ${emailError ? "is-invalid" : ""}`}
+                  type="email"
+                  placeholder="E-mail do motorista"
+                  value={localEmail}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    setLocalEmail(value);
+                    if (value === "" || validateEmail(value)) {
+                      setEmailError(null);
                       setAssistanceAttributeValue("driver", {
                         ...props.assistance?.driver,
-                        email: e.target.value,
-                      })
-                    }
-                  />
-                </div>
-              </div>
-
-              <div className="form-group form-group-lg w-1/2">
-                <label htmlFor="telefoneMotorista">
-                  Telefone do motorista*
-                </label>
-                <div className="input-group">
-                  <span className="input-group-addon">
-                    <span className="rioglyph rioglyph-earphone text-color-black"></span>
-                  </span>
-                  <input
-                    id="telefoneMotorista"
-                    className="form-control"
-                    type="text"
-                    placeholder="Telefone do motorista"
-                    value={props.assistance?.driver?.phone}
-                    onChange={(e) => {
-                      const formattedPhoneNumber = formatPhoneNumber(
-                        e.target.value
-                      );
-                      setAssistanceAttributeValue("driver", {
-                        ...props.assistance?.driver,
-                        phone: formattedPhoneNumber,
+                        email: value,
                       });
-                    }}
-                  />
-                </div>
+                    } else {
+                      setEmailError("Por favor, insira um e-mail válido");
+                    }
+                  }}
+                  onBlur={(e) => {
+                    if (e.target.value && !validateEmail(e.target.value)) {
+                      setEmailError("Por favor, insira um e-mail válido");
+                    }
+                  }}
+                />
               </div>
+              {emailError && (
+                <div className="invalid-feedback d-block">{emailError}</div>
+              )}
             </div>
           </div>
         </div>
@@ -414,13 +421,13 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                   <div className="avalilable-revisions border rounded">
                     <Checkbox
                       onChange={() => {
-                        if (option.id === "sos") {
-                          setIsSosChecked(true);
-                          setIsTowChecked(false);
-                        } else {
-                          setIsSosChecked(false);
-                          setIsTowChecked(true);
-                        }
+                        const newType = option.id === "sos" ? "sos" : "tow";
+                        setAssistanceAttributeValue("occurrence", {
+                          ...props.assistance?.occurrence,
+                          assistanceType: newType,
+                        });
+                        setIsSosChecked(option.id === "sos");
+                        setIsTowChecked(option.id === "tow");
                       }}
                       checked={
                         (option.id === "sos" && isSosChecked) ||
@@ -535,7 +542,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                 <div className="form-group form-group-lg w-1/2">
                   <div>
                     <label htmlFor="assunto">
-                      Reclamação / Solicitação do cliente*
+                      <strong>Reclamação / Solicitação do cliente*</strong>
                     </label>
                     <div className="input-group">
                       <textarea
@@ -554,7 +561,9 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                   </div>
 
                   <div className="mt-8">
-                    <label htmlFor="diagnostico">Diagnóstico*</label>
+                    <label htmlFor="diagnostico">
+                      <strong>Diagnóstico*</strong>
+                    </label>
                     <div className="input-group">
                       <textarea
                         className="form-control"
@@ -572,7 +581,9 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                   </div>
 
                   <div className="mt-8">
-                    <label htmlFor="cod-pecas">Código de peças*</label>
+                    <label htmlFor="cod-pecas">
+                      <strong>Código de peças*</strong>
+                    </label>
                     <div className="input-group">
                       <textarea
                         className="form-control"
@@ -594,7 +605,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                   {(props.assistance?.occurrence?.dtcs ?? []).map(
                     (dtc: MechanicalAssistanceDtc, index: number) => {
                       return (
-                        <div className="flex gap-6">
+                        <div className="flex gap-6" key={index}>
                           <div className="form-group form-group-lg w-1/3">
                             <label htmlFor="model">Módulo</label>
                             <input
@@ -667,6 +678,23 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                               />
                             </div>
                           </div>
+
+                          {/* Botão para remover DTC - aparece apenas a partir do segundo item */}
+                          {index > 0 && (
+                            <button
+                              className="text-color-info bg-transparent border-none cursor-pointer text-size-18"
+                              onClick={() => {
+                                setAssistanceAttributeValue("occurrence", {
+                                  ...props.assistance?.occurrence,
+                                  dtcs: props.assistance?.occurrence?.dtcs.filter(
+                                    (_, i) => i !== index
+                                  ),
+                                });
+                              }}
+                            >
+                              <span className="rioglyph rioglyph-trash"></span>
+                            </button>
+                          )}
                         </div>
                       );
                     }
@@ -694,7 +722,9 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
 
               <div className="flex justify-between gap-6">
                 <div className="form-group form-group-lg w-full">
-                  <label htmlFor="reparo-solucao">Reparo/solução dada</label>
+                  <label htmlFor="reparo-solucao">
+                    <strong>Reparo/solução dada</strong>
+                  </label>
                   <div className="input-group">
                     <textarea
                       className="form-control"
