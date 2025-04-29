@@ -224,7 +224,7 @@ const DealershipForm = (props: IDealershipProps) => {
                                         />
                                     </div>
                                     <p className="text-size-14 padding-top-10 p-5">
-                                        {favoriteDealership.address}
+                                        {[favoriteDealership.address, favoriteDealership.neighborhood, favoriteDealership.city, favoriteDealership.state].filter(Boolean).join(", ")}
                                     </p>
                                 </div>
                             </li>
@@ -311,7 +311,7 @@ const DealershipForm = (props: IDealershipProps) => {
                                                         <span className="card-km text-size-14 font-semibold">
                                                             {foundDealership.distance} Km
                                                         </span>
-                                                        {foundDealership.address}
+                                                        {[foundDealership.address, foundDealership.city, foundDealership.state].filter(Boolean).join(", ")}
                                                     </span>
                                                     <button
                                                         className='align-right'

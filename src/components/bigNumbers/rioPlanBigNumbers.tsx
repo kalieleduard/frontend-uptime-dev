@@ -2,10 +2,13 @@ import { useEffect, useState } from "react";
 import StatsWidget from "@rio-cloud/rio-uikit/StatsWidget";
 import StatsWidgetNumber from "@rio-cloud/rio-uikit/StatsWidgetNumber";
 import StatsWidgetSpacer from "@rio-cloud/rio-uikit/StatsWidgetSpacer";
-import { fetchAssetsByRioPlans, fetchRioAssets } from "../../../../../api/fetchBigNumbers";
+
+import { fetchAssetsByRioPlans, fetchRioAssets } from "../../api/fetchBigNumbers";
+import { IAssetSummary } from "../../api/fetchMaintenance";
 
 const RioPlanBigNumbers = (
     { 
+        assets,
         assetIds, 
         setAssetIds, 
         filter, 
@@ -17,8 +20,10 @@ const RioPlanBigNumbers = (
         byRioPlan,
         setByRioPlan,
         disabled,
+        bigTableLoading,
     }: 
     { 
+        assets: IAssetSummary[], 
         assetIds: string[], 
         setAssetIds: (e: string[] | undefined) => void, 
         filter: string, 
@@ -30,6 +35,7 @@ const RioPlanBigNumbers = (
         byRioPlan: { [key: string]: string[] },
         setByRioPlan: (e: { [key: string]: string[] }) => void,
         disabled?: boolean,
+        bigTableLoading?: boolean,
     }
 ) => {
     const [dataLoaded, setDataLoaded] = useState<boolean>(false);
@@ -39,8 +45,8 @@ const RioPlanBigNumbers = (
     
     useEffect(() => {
         const fetchData = async () => {
-            const fetchWithRioPlanPromise = fetchRioAssets(assetIds);
-            const fetchByRioPlanPromise = fetchAssetsByRioPlans(assetIds);
+            const fetchWithRioPlanPromise = fetchRioAssets(assets);
+            const fetchByRioPlanPromise = fetchAssetsByRioPlans(assets);
 
             fetchWithRioPlanPromise.then(([, rioAssetIds]) => {
                 setWithRioPlanAssetIds(rioAssetIds);
@@ -72,12 +78,12 @@ const RioPlanBigNumbers = (
             <StatsWidget.Header>RIO</StatsWidget.Header>
             <StatsWidget.Body className="mt-4">
                 <StatsWidgetNumber
-                    className={`${withRioPlanLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== 'withRioPlan' ? `` : 'cursor-pointer'}`}
-                    value={withRioPlanLoading ?
+                    className={`${withRioPlanLoading || bigTableLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== 'withRioPlan' ? `` : 'cursor-pointer'}`}
+                    value={withRioPlanLoading || bigTableLoading ?
                         <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
                         <span className={(filter !== '' && filter !== 'withRioPlan') || disabled ? `text-color-lighter` : 'text-color-status-driving'}>{getBigNumberValue(withRioPlanAssetIds)}</span>
                     }
-                    label={withRioPlanLoading ?
+                    label={withRioPlanLoading || bigTableLoading ?
                         <div className="width-70 h-8 bg-gray-300 rounded"></div> :
                         <span className={(filter !== '' && filter !== 'withRioPlan') || disabled ? `text-color-lighter` : ''}>Com RIO</span>
                     }
@@ -89,18 +95,18 @@ const RioPlanBigNumbers = (
                 />
                 <StatsWidgetSpacer />
                 <StatsWidgetNumber
-                    className={`${withoutRioPlanLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== 'withoutRioPlan' ? `` : 'cursor-pointer'}`}
-                    value={withoutRioPlanLoading ?
+                    className={`${withoutRioPlanLoading || bigTableLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== 'withoutRioPlan' ? `` : 'cursor-pointer'}`}
+                    value={withoutRioPlanLoading || bigTableLoading ?
                         <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
                         <span className={(filter !== '' && filter !== 'withoutRioPlan') || disabled ? `text-color-lighter` : 'text-color-danger'}>{getBigNumberValue(withoutRioPlanAssetIds)}</span>
                     }
-                    label={withoutRioPlanLoading ?
+                    label={withoutRioPlanLoading || bigTableLoading ?
                         <div className="width-70 h-8 bg-gray-300 rounded"></div> :
                         <span className={(filter !== '' && filter !== 'withoutRioPlan') || disabled ? `text-color-lighter` : ''}>Sem RIO</span>
                     }
                     onClick={() => {
                         if((filter !== 'withoutRioPlan' && filter !== '') || disabled) return;
-                        if(filter !== 'withoutRioPlan') [setFilter('withoutRioPlan'), setAssetIds(withoutRioPlanAssetIds.slice(0,5))];
+                        if(filter !== 'withoutRioPlan') [setFilter('withoutRioPlan'), setAssetIds(withoutRioPlanAssetIds)];
                         else [setFilter(''), setAssetIds(undefined)];
                     }}
                 />
@@ -110,12 +116,12 @@ const RioPlanBigNumbers = (
                     Object.keys(byRioPlan).map((key, index) => (
                         <>
                             <StatsWidgetNumber
-                                className={`${byRioPlanLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== `rioPlan_${key}` ? `` : 'cursor-pointer'} margin-top-10`}
-                                value={byRioPlanLoading ?
+                                className={`${byRioPlanLoading || bigTableLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== `rioPlan_${key}` ? `` : 'cursor-pointer'} margin-top-10`}
+                                value={byRioPlanLoading || bigTableLoading ?
                                     <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
                                     <span className={(filter !== '' && filter !== `rioPlan_${key}`) || disabled ? `text-color-lighter` : ''}>{getBigNumberValue(byRioPlan[key])}</span>
                                 }
-                                label={byRioPlanLoading ?
+                                label={byRioPlanLoading || bigTableLoading ?
                                     <div className="width-70 h-8 bg-gray-300 rounded"></div> :
                                     <span className={(filter !== '' && filter !== `rioPlan_${key}`) || disabled ? `text-color-lighter` : ''}>{key}</span>
                                 }

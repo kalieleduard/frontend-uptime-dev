@@ -4,7 +4,7 @@ import StatsWidgets from "@rio-cloud/rio-uikit/StatsWidgets";
 import MaintenanceBigNumbers from "./maintenanceBigNumbers";
 import RioPlanBigNumbers from "./rioPlanBigNumbers";
 import VolksTotalPlanBigNumbers from "./volksTotalPlanBigNumbers";
-import { IAssetSummary } from "../../../../../api/fetchMaintenance";
+import { IAssetSummary } from "../../api/fetchMaintenance";
 
 import "./styles.scss";
 
@@ -13,9 +13,10 @@ interface IBigNumbersProps {
   setAssetIds: (e: string[] | undefined) => void;
   assets: IAssetSummary[];
   disabled?: boolean;
+  bigTableLoading?: boolean;
 }
 
-const BigNumbers = ({ assetIds, setAssetIds, assets, disabled }: IBigNumbersProps) => {
+const BigNumbers = ({ assetIds, setAssetIds, assets, disabled, bigTableLoading }: IBigNumbersProps) => {
   const [filter, setFilter] = useState<string>("");
 
   // Rio big numbers 
@@ -48,9 +49,11 @@ const BigNumbers = ({ assetIds, setAssetIds, assets, disabled }: IBigNumbersProp
           underMaintenanceAssetIds={underMaintenanceAssetIds}
           setUnderMaintenanceAssetIds={setUnderMaintenanceAssetIds}
           disabled={disabled}
+          bigTableLoading={bigTableLoading}
         />
 
         <RioPlanBigNumbers
+          assets={assets}
           assetIds={assetIds}
           setAssetIds={setAssetIds}
           filter={filter}
@@ -62,6 +65,7 @@ const BigNumbers = ({ assetIds, setAssetIds, assets, disabled }: IBigNumbersProp
           byRioPlan={byRioPlan}
           setByRioPlan={setByRioPlan}
           disabled={disabled}
+          bigTableLoading={bigTableLoading}
         />
 
         <VolksTotalPlanBigNumbers
@@ -71,6 +75,7 @@ const BigNumbers = ({ assetIds, setAssetIds, assets, disabled }: IBigNumbersProp
           filter={filter}
           setFilter={setFilter}
           disabled={disabled}
+          bigTableLoading={bigTableLoading}
         />
 
       </StatsWidgets>

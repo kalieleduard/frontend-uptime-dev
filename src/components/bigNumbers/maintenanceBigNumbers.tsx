@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import StatsWidget from "@rio-cloud/rio-uikit/StatsWidget";
 import StatsWidgetNumber from "@rio-cloud/rio-uikit/StatsWidgetNumber";
 import StatsWidgetSpacer from "@rio-cloud/rio-uikit/StatsWidgetSpacer";
-import { fetchAvailableToSchedule, fetchInProgress, fetchDelayedMaintenance, fetchScheduled } from "../../../../../api/fetchBigNumbers";
-import { IAssetSummary } from "../../../../../api/fetchMaintenance";
+
+import { fetchAvailableToSchedule, fetchInProgress, fetchDelayedMaintenance, fetchScheduled } from "../../api/fetchBigNumbers";
+import { IAssetSummary } from "../../api/fetchMaintenance";
 
 const MaintenanceBigNumbers = (
     {
@@ -21,6 +22,7 @@ const MaintenanceBigNumbers = (
         underMaintenanceAssetIds,
         setUnderMaintenanceAssetIds,
         disabled,
+        bigTableLoading,
     }:
         {
             assets: IAssetSummary[],
@@ -37,6 +39,7 @@ const MaintenanceBigNumbers = (
             underMaintenanceAssetIds: string[],
             setUnderMaintenanceAssetIds: (e: string[]) => void,
             disabled?: boolean,
+            bigTableLoading?: boolean,
         }
 ) => {
     const [dataLoaded, setDataLoaded] = useState<boolean>(false);
@@ -88,12 +91,12 @@ const MaintenanceBigNumbers = (
             <StatsWidget.Header>Manutenções</StatsWidget.Header>
             <StatsWidget.Body className="mt-4">
                 <StatsWidgetNumber
-                    className={`${toScheduleLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== 'toSchedule' ? `` : 'cursor-pointer'}`}
-                    value={toScheduleLoading ?
+                    className={`${toScheduleLoading || bigTableLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== 'toSchedule' ? `` : 'cursor-pointer'}`}
+                    value={toScheduleLoading || bigTableLoading ?
                         <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
                         <span className={(filter !== '' && filter !== 'toSchedule') || disabled ? `text-color-lighter` : 'text-color-status-driving'}>{getBigNumberValue(toScheduleAssetIds)}</span>
                     }
-                    label={toScheduleLoading ?
+                    label={toScheduleLoading || bigTableLoading ?
                         <div className="width-70 h-8 bg-gray-300 rounded"></div> :
                         <span className={(filter !== '' && filter !== 'toSchedule') || disabled ? `text-color-lighter` : ''}>Agendar</span>
                     }
@@ -105,12 +108,12 @@ const MaintenanceBigNumbers = (
                 />
                 <StatsWidgetSpacer />
                 <StatsWidgetNumber
-                    className={`${delayedMaintenanceLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== 'delayedMaintenance' ? `` : 'cursor-pointer'}`}
-                    value={delayedMaintenanceLoading ?
+                    className={`${delayedMaintenanceLoading || bigTableLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== 'delayedMaintenance' ? `` : 'cursor-pointer'}`}
+                    value={delayedMaintenanceLoading || bigTableLoading ?
                         <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
                         <span className={(filter !== '' && filter !== 'delayedMaintenance') || disabled ? `text-color-lighter` : 'text-color-danger'}>{getBigNumberValue(delayedMaintenanceAssetIds)}</span>
                     }
-                    label={delayedMaintenanceLoading ?
+                    label={delayedMaintenanceLoading || bigTableLoading ?
                         <div className="width-70 h-8 bg-gray-300 rounded"></div> :
                         <span className={(filter !== '' && filter !== 'delayedMaintenance') || disabled ? `text-color-lighter` : ''}>Atrasadas</span>
                     }
@@ -123,12 +126,12 @@ const MaintenanceBigNumbers = (
             </StatsWidget.Body>
             <StatsWidget.Body>
                 <StatsWidgetNumber
-                    className={`${scheduledLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== 'scheduled' ? `` : 'cursor-pointer'}`}
-                    value={scheduledLoading ?
+                    className={`${scheduledLoading || bigTableLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== 'scheduled' ? `` : 'cursor-pointer'}`}
+                    value={scheduledLoading || bigTableLoading ?
                         <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
                         <span className={(filter !== '' && filter !== 'scheduled') || disabled ? `text-color-lighter` : ''}>{getBigNumberValue(scheduledAssetIds)}</span>
                     }
-                    label={scheduledLoading ?
+                    label={scheduledLoading || bigTableLoading ?
                         <div className="width-100 h-8 bg-gray-300 rounded"></div> :
                         <span className={(filter !== '' && filter !== 'scheduled') || disabled ? `text-color-lighter` : ''}>Agendadas</span>
                     }
@@ -140,12 +143,12 @@ const MaintenanceBigNumbers = (
                 />
                 <StatsWidgetSpacer />
                 <StatsWidgetNumber
-                    className={`${underMaintenanceLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== 'underMaintenance' ? `` : 'cursor-pointer'}`}
-                    value={underMaintenanceLoading ?
+                    className={`${underMaintenanceLoading || bigTableLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== 'underMaintenance' ? `` : 'cursor-pointer'}`}
+                    value={underMaintenanceLoading || bigTableLoading ?
                         <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
                         <span className={(filter !== '' && filter !== 'underMaintenance') || disabled ? `text-color-lighter` : ''}>{getBigNumberValue(underMaintenanceAssetIds)}</span>
                     }
-                    label={underMaintenanceLoading ?
+                    label={underMaintenanceLoading || bigTableLoading ?
                         <div className="width-100 h-8 bg-gray-300 rounded"></div> :
                         <span className={(filter !== '' && filter !== 'underMaintenance') || disabled ? `text-color-lighter` : ''}>Em manutenção</span>
                     }

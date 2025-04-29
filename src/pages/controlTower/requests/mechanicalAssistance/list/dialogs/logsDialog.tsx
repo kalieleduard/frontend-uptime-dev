@@ -16,26 +16,25 @@ const LogsDialog = (props: ILogsDialogProps) => {
         <div className="history-assistance">
           <section>
             <div className="flex flex-col">
-              <span className="text-medium">Guinho</span>
+              <span className="text-medium">Socorro Mecânico</span>
               <span className="text-medium">
-                {props.mechanicalAssistance.createdAt?.toLocaleDateString('pt-Br',{
-                    day: "2-digit",
-                    month: "long",
-                    year: "numeric",
-                  })} | {props.mechanicalAssistance.activation?.expectedStartDate
-                    ? `${props.mechanicalAssistance.activation?.expectedStartDate?.toLocaleTimeString(
-                        "pt-BR",
-                        { hour: "2-digit", minute: "2-digit" }
-                      )} - ${props.mechanicalAssistance.activation?.expectedEndDate?.toLocaleTimeString(
-                        "pt-BR",
-                        { hour: "2-digit", minute: "2-digit" }
-                      )}`
-                    : ``} | {props.mechanicalAssistance.activation?.dealership?.name}
+                {
+                  [
+                    props.mechanicalAssistance.createdAt?.toLocaleDateString('pt-Br', {day: "2-digit", month: "long", year: "numeric"}),
+                    props.mechanicalAssistance.activation?.expectedStartDate ? 
+                      `${props.mechanicalAssistance.activation?.expectedStartDate?.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })} - ${props.mechanicalAssistance.activation?.expectedEndDate?.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}` 
+                      : null,
+                    props.mechanicalAssistance.activation?.dealership?.name
+                  ].filter(Boolean).join(" | ")
+                }
               </span>
             </div>
             <div className="flex flex-col padding-top-20 padding-bottom-20 border-b">
               <span className="text-medium">
-                {props.mechanicalAssistance.asset?.name || props.mechanicalAssistance.asset?.model} | Placa: {props.mechanicalAssistance.asset?.licensePlate}
+                {[
+                  props.mechanicalAssistance.asset?.name || props.mechanicalAssistance.asset?.model,
+                  props.mechanicalAssistance.asset?.licensePlate !== '-' ? `Placa: ${props.mechanicalAssistance.asset?.licensePlate}` : null,
+                ].filter(Boolean).join(" | ")}
               </span>
               <span className="text-normal">Chassi - {props.mechanicalAssistance.asset?.chassis}</span>
             </div>

@@ -228,7 +228,7 @@ export const fetchScheduled = async (assets: IAssetSummary[]): Promise<[number, 
     }
 }
 
-export const fetchRioAssets = async (assetIds: string[]): Promise<[number, string[]]> => {
+export const fetchRioAssets = async (assets: IAssetSummary[]): Promise<[number, string[]]> => {
     const apiService = new ApiService();
     
     try {
@@ -237,16 +237,16 @@ export const fetchRioAssets = async (assetIds: string[]): Promise<[number, strin
 
         const chunkSize = 25000;
         const promises = [];
-        for (let i = 0; i < assetIds.length; i += chunkSize) {
-            const chunk = assetIds.slice(i, i + chunkSize);
-            promises.push(apiService.post<any>(`/big-numbers/vehicle/rio`, { assetIds: chunk }));
+        for (let i = 0; i < assets.length; i += chunkSize) {
+            const chunkList = assets.slice(i, i + chunkSize);
+            promises.push(apiService.post<any>(`/big-numbers/vehicle/rio`, { assetIds: chunkList.map(el => el.id), chassisList: chunkList.map(el => el.identification) }));
         }
         
         const responses = await Promise.all(promises);
         responses.forEach((response: any) => {
             if (response.status === 200) {
                 total += response.data.total ?? 0;
-                rioAssetIds = [...rioAssetIds, ...(response.data?.chassisList ?? [])];
+                rioAssetIds = [...rioAssetIds, ...getAssetIdsByChassisListFromAssetSummary(assets, response.data?.chassisList ?? [])];
             }
         });
 
@@ -257,7 +257,7 @@ export const fetchRioAssets = async (assetIds: string[]): Promise<[number, strin
     }
 }
 
-export const fetchAssetsByRioPlans = async (assetIds: string[]): Promise<{ [key: string]: string[] }> => {
+export const fetchAssetsByRioPlans = async (assets: IAssetSummary[]): Promise<{ [key: string]: string[] }> => {
     const apiService = new ApiService();
     
     try {
@@ -265,9 +265,9 @@ export const fetchAssetsByRioPlans = async (assetIds: string[]): Promise<{ [key:
 
         const chunkSize = 25000;
         const promises = [];
-        for (let i = 0; i < assetIds.length; i += chunkSize) {
-            const chunk = assetIds.slice(i, i + chunkSize);
-            promises.push(apiService.post<any>(`/big-numbers/rio`, { assetIds: chunk }));
+        for (let i = 0; i < assets.length; i += chunkSize) {
+            const chunkList = assets.slice(i, i + chunkSize);
+            promises.push(apiService.post<any>(`/big-numbers/rio`, { assetIds: chunkList.map(el => el.id), chassisList: chunkList.map(el => el.identification) }));
         }
         
         const responses = await Promise.all(promises);
@@ -308,7 +308,7 @@ export const fetchVolksTotalAssets = async (assets: IAssetSummary[]): Promise<[n
         responses.forEach((response: any) => {
             if (response.status === 200) {
                 total += response.data.total ?? 0;
-                volksTotalAssetIds = [...volksTotalAssetIds, ...(response.data?.chassisList ?? [])];
+                volksTotalAssetIds = [...volksTotalAssetIds, ...getAssetIdsByChassisListFromAssetSummary(assets, response.data.chassisList)];
             }
         });
         
