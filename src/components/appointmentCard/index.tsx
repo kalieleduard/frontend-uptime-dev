@@ -57,7 +57,7 @@ const AppointmentCard = (props: IAppointmentCardProps) => {
                                 placement={placement}
                                 overlay={
                                     <Popover id={`popover-positioned-${placement}`}>
-                                        <div
+                                        {!props.schedule?.maintenanceStatus && <div
                                             className="popover-item flex items-center cursor-pointer"
                                             onClick={() => navigate(`/${props.userType}/appointments/appointment?scheduling-id=${props.schedule?.id}`)}
                                         >
@@ -65,7 +65,7 @@ const AppointmentCard = (props: IAppointmentCardProps) => {
                                             <span className="text-color-darkest text-size-14 font-semibold">
                                                 Reagendar
                                             </span>
-                                        </div>
+                                        </div>}
 
                                         <div
                                             className="popover-item flex items-center cursor-pointer"
@@ -77,7 +77,7 @@ const AppointmentCard = (props: IAppointmentCardProps) => {
                                             </span>
                                         </div>
 
-                                        <div
+                                        {!props.schedule?.maintenanceStatus && <div
                                             className="popover-item flex items-center cursor-pointer"
                                             onClick={() => setDeleteAppointmentDialog(true)}
                                         >
@@ -85,7 +85,7 @@ const AppointmentCard = (props: IAppointmentCardProps) => {
                                             <span className="text-color-darkest text-size-14 font-semibold">
                                                 Cancelar
                                             </span>
-                                        </div>
+                                        </div>}
                                     </Popover>
                                 }
                             >
