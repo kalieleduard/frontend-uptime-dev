@@ -22,7 +22,7 @@ import {
 } from "../services/assetService";
 
 import { MechanicalAssistance } from "../models/mechanicalAssistance";
-import { Asset } from "../models/asset";
+import { Asset, AssetGeoLocation } from "../models/asset";
 import { Dealership } from "../models/dealership";
 
 import useAssets from "./useAssets";
@@ -374,6 +374,8 @@ export const useMechanicalAssistanceFormDealership = (
   const [searchDealershipTerm, setSearchDealershipTerm] = useState<string>("");
   const [loading, setLoading] = useState<boolean>(false);
 
+  const [assetGeoLocation, setAssetGeoLocation] = useState<AssetGeoLocation>();
+
   const [addressForm, setAddressForm] = useState<
     Record<"address" | "neighborhood" | "state" | "city", string>
   >({
@@ -396,6 +398,7 @@ export const useMechanicalAssistanceFormDealership = (
       props.assistance?.asset?.geoLocation?.lng
     ) {
       updateAddress();
+      setAssetGeoLocation(props.assistance?.asset?.geoLocation);
     } else {
       setEnableLocation(true);
     }
@@ -406,10 +409,10 @@ export const useMechanicalAssistanceFormDealership = (
     setFavorites(favorites);
   };
 
-  const getDealershipsByGeolocation = async () => {
+  const getDealershipsByGeolocation = async (liveLocation?: boolean) => {
     const dealerships = await fetchDealershipsByGeolocation(
-      props.assistance?.asset?.geoLocation?.lat || -23.550573750495325,
-      props.assistance?.asset?.geoLocation?.lng || -46.64411772565403
+      (liveLocation ? assetGeoLocation?.lat : props.assistance?.asset?.geoLocation?.lat) || -23.550573750495325,
+      (liveLocation ? assetGeoLocation?.lng : props.assistance?.asset?.geoLocation?.lng) || -46.64411772565403
     );
     setDealerships(dealerships);
   };
@@ -424,8 +427,7 @@ export const useMechanicalAssistanceFormDealership = (
 
   const updateGeoLocation = async (city: string) => {
     const geoLocation = await getGeoLocationByAddress(
-      `${addressForm.address}, ${addressForm.neighborhood}, ${city}, ${
-        addressForm.state.split("_")[1]
+      `${addressForm.address}, ${addressForm.neighborhood}, ${city}, ${addressForm.state.split("_")[1]
       }`
     );
     if (props.assistance?.asset?.id) {
@@ -442,22 +444,31 @@ export const useMechanicalAssistanceFormDealership = (
     }
   };
 
-  const updateAddress = async () => {
+  const updateAddress = async (liveLocation?: boolean) => {
     const address = await getAddressByGeoLocation(
-      props.assistance?.asset?.geoLocation?.lat,
-      props.assistance?.asset?.geoLocation?.lng
+      liveLocation ? assetGeoLocation?.lat : props.assistance?.asset?.geoLocation?.lat,
+      liveLocation ? assetGeoLocation?.lng : props.assistance?.asset?.geoLocation?.lng,
     );
+
     setAddressForm({
       address: address.address,
       neighborhood: address.neighborhood,
       city: address.city,
       state: address.state,
     });
-    if (
-      props.assistance?.asset?.geoLocation?.lat &&
-      props.assistance?.asset?.geoLocation?.lng
-    )
-      await getDealershipsByGeolocation();
+
+    if (liveLocation && props.assistance?.asset?.id) {
+      props.setAssistance({
+        ...props.assistance,
+        asset: {
+          ...props.assistance.asset,
+          geoLocation: assetGeoLocation,
+        },
+      });
+    }
+
+    if (props.assistance?.asset?.geoLocation?.lat && props.assistance?.asset?.geoLocation?.lng) await getDealershipsByGeolocation();
+    else if (liveLocation && assetGeoLocation?.lat && assetGeoLocation?.lng) await getDealershipsByGeolocation(true);
     else await getDealershipsByStateAndCity();
   };
 
@@ -476,13 +487,36 @@ export const useMechanicalAssistanceFormDealership = (
     setLoading(false);
   };
 
+  const handleSetEnableLocation = (value: boolean) => {
+    setEnableLocation(value);
+    if (!value) {
+      updateAddress(true);
+    } else {
+      setAddressForm({ address: '', neighborhood: '', state: '', city: '' });
+      if (props.assistance?.asset?.id) {
+        props.setAssistance({
+          ...props.assistance,
+          asset: {
+            ...props.assistance.asset,
+            geoLocation: {
+              lat: 0,
+              lng: 0,
+            },
+          },
+        });
+      }
+    }
+    setShowSearchConcessionaria(false);
+  };
+
   return {
+    assetGeoLocation,
     activeTab,
     setActiveTab,
     showSearchConcessionaria,
     setShowSearchConcessionaria,
     enableLocation,
-    setEnableLocation,
+    handleSetEnableLocation,
     favorites,
     dealerships,
     searchDealershipTerm,
