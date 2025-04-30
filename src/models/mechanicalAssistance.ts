@@ -13,6 +13,7 @@ export interface MechanicalAssistance {
   scheduledBy?: string;
   warrantyStatus?: string;
   volksTotal?: string;
+  occurType: string;
 }
 
 interface MechanicalAssistanceOccurrence {

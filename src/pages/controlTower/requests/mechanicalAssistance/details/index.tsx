@@ -8,7 +8,16 @@ import { useEffect } from "react";
 const Details = () => {
   const { loading, assistance } = useMechanicalAssistanceDetails();
 
-  console.log("assistance", assistance);
+  const getAssistanceTypeText = (type: string | undefined) => {
+    switch (type) {
+      case "A":
+        return "Socorro Mecânico";
+      case "W":
+        return "Guincho";
+      default:
+        return type || "";
+    }
+  };
 
   return (
     <Page>
@@ -96,7 +105,7 @@ const Details = () => {
                 Tipo de agendamento
               </label>
               <div className="summary-field">
-                SOS | {assistance?.occurrence?.assistanceType}
+                SOS | {getAssistanceTypeText(assistance?.occurType)}
               </div>
             </div>
 

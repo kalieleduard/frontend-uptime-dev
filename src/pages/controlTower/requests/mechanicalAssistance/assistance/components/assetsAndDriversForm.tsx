@@ -411,39 +411,41 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
           <h6 className="text-bold text-size-16">Ocorrência</h6>
 
           <div className="border rounded padding-15 margin-top-20 assistance-page__fieldset">
-            <h6 className="text-bold text-size-14">Tipo:</h6>
+            <h6 className="text-bold text-size-14">
+              Tipo:
+              {!props.assistance?.occurType && (
+                <span className="text-color-danger text-size-12 ml-2">
+                  (Selecione uma opção)
+                </span>
+              )}
+            </h6>
             <div className="flex w-full gap-6 mt-5">
               {[
-                { id: "sos", label: "Socorro Mecânico" },
-                { id: "tow", label: "Guincho" },
-              ].map((option) => {
-                return (
-                  <div className="avalilable-revisions border rounded">
-                    <Checkbox
-                      onChange={() => {
-                        const newType = option.id === "sos" ? "sos" : "tow";
-                        setAssistanceAttributeValue("occurrence", {
-                          ...props.assistance?.occurrence,
-                          assistanceType: newType,
-                        });
-                        setIsSosChecked(option.id === "sos");
-                        setIsTowChecked(option.id === "tow");
-                      }}
-                      checked={
-                        (option.id === "sos" && isSosChecked) ||
-                        (option.id === "tow" && isTowChecked)
-                      }
-                      custom
-                      className="padding-y-10 padding-x-10"
-                    >
-                      <div className="checkbox-text-wrapper display-flex gap-10">
-                        <div className="checkbox-text" />
-                        <div className="flex-1-1">{option.label}</div>
-                      </div>
-                    </Checkbox>
-                  </div>
-                );
-              })}
+                { id: "A", label: "Socorro Mecânico", value: "A" },
+                { id: "W", label: "Guincho", value: "W" },
+              ].map((option) => (
+                <div
+                  key={option.id}
+                  className="avalilable-revisions border rounded"
+                >
+                  <Checkbox
+                    onChange={() => {
+                      const newType = option.value;
+                      setAssistanceAttributeValue("occurType", newType);
+                      setIsSosChecked(newType === "A");
+                      setIsTowChecked(newType === "W");
+                    }}
+                    checked={props.assistance?.occurType === option.value}
+                    custom
+                    className="padding-y-10 padding-x-10"
+                  >
+                    <div className="checkbox-text-wrapper display-flex gap-10">
+                      <div className="checkbox-text" />
+                      <div className="flex-1-1">{option.label}</div>
+                    </div>
+                  </Checkbox>
+                </div>
+              ))}
             </div>
           </div>
 
@@ -870,7 +872,9 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
           Voltar
         </button>
         <button
-          disabled={!isValidForm() || saveLoading}
+          disabled={
+            !isValidForm() || saveLoading || !props.assistance?.occurType
+          }
           onClick={() => save()}
           className={`px-4 py-2 btn btn-primary ${
             saveLoading ? "btn-loading disabled" : ""
