@@ -1,49 +1,88 @@
-# my-fancy-project
+# Frontend Uptime
 
-## Summary
+Frontend web application for monitoring and managing vehicle maintenance using React, TypeScript, and OAuth authentication.
 
-This project was created using the @rio-cloud/create-frontend utility and is using Vite, TypeScript and all the goodies.
+## Features
 
-Please check these files if the parameters have been interpolated correctly (there should be no more occurrences of
-`CREATE_RIO_FRONTEND_*`):
+- OAuth authentication with silent refresh
+- Real-time chat messaging system
+- File upload and preview for maintenance inspections
+- Maintenance monitoring dashboard for fleet managers and dealership consultants
+- Multi-language support (pt-BR default)
 
-* [index.html](index.html)
-* [package.json](package.json)
-* [.env.production](.env.production)
+## Tech Stack
 
-Once that's done, remove this section and write your own README 🦄
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- OIDC Client (OAuth authentication)
+- Rio Cloud UI Components
 
-_Event though it's technically ignored, please make sure to update the list of OAuth scopes in [src/](src/config.ts)._
+## Prerequisites
 
-## Directory Structure
+- Node.js >= 16
+- npm or bun package manager
+- Git
 
-A short explanation of what each folder is meant for:
+## Installation
 
-- **src**
-    - **assets**: The folder for all kinds of assets, namely images videos etc.
-    - **components**: All service-specific components that are used multiple times across the service. These components
-      are generic and reusable. They do not relate to a certain feature. Imagine a custom input component with
-      validation that is used in various features for example in different forms.
-    - **configuration**: Service configuration like login, token handling, language settings, or general setup files
-      like the redux store.
-    - **data**: All relevant files for data definition to be used for the service; i.e. table configuration; initial
-      service data or configurations, date formatter, currencies, etc.
-    - **features**: The folder for all feature-relevant things. Each feature is meant to be in a dedicated subfolder
-      that co-locates feature-relevant files. Examples are header, sidebars, maps, trees, user lists, tables, forms,
-      etc. Features are rather isolated and don't interact with other features. This way, they are easy to replace,
-      remove, or change. Features are combined on pages.
-    - **hooks**: All custom hooks used across the project.
-    - **layout**: The folder for the overarching layouts as defined in `App.tsx`.
-    - **pages**: The folder for all navigable service pages. Pages are composed of features and components. For the
-      Frontend template, these are the "intro" and "more" pages. It actually represents, what is defined in the header
-      as routes. But this could also be sub-pages in some cases.
-    - **routes**: All route-related files like route definitions, route updater, route hooks etc.
-    - **services**: All service API connections, redux-toolkit-query APIs or thunks, io-ts converter, model types, etc.
-    - **utils**: Common utility files and functions.
-- **test**
-    - **integration**: All integration tests.
-    - **utils**: Utility functions that can be used in integration or unit tests tests.
+1. Clone the repository:
+    ```sh
+    git clone <repository-url>
+    cd frontend-uptime
+    ```
 
-Note: There is no dedicated root folder for all the type files on purpose, as we believe that the typings should be
-co-located to the files where they originate from. This means, that component types belong to the respective component
-folder, model types belong to the respective API in the service folder, etc.
+2. Install dependencies:
+    ```sh
+    npm install
+    ```
+
+3. Configure environment variables by copying the example file:
+    ```sh
+    cp .env.example .env
+    ```
+
+4. Update the following variables in `.env`:
+    - `AUTHORITY` - OAuth authority URL
+    - `CLIENT_ID` - OAuth client ID
+    - `REDIRECT_URI` - OAuth redirect URI
+
+## Development
+
+Start the development server:
+```sh
+npm run dev
+```
+
+## Building for Production
+
+Build the application:
+```sh
+npm run build
+```
+
+## Testing
+
+Run tests:
+```sh
+npm run test
+```
+
+## Project Structure
+
+```
+src/
+  ├── api/              # API integration services
+  ├── components/       # Reusable UI components  
+  ├── configuration/    # App configuration and setup
+  ├── features/         # Feature-specific components
+  ├── hooks/            # Custom React hooks
+  ├── models/           # TypeScript interfaces/types
+  ├── pages/            # Page components
+  └── utils/            # Utility functions
+```
+
+## License
+
+See [`LICENSE`](./LICENSE) file for details.
