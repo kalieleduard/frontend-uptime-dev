@@ -213,6 +213,7 @@ export const useMechanicalAssistanceFormAssetsAndDrivers = (
         loadWeight: props.assistance?.occurrence?.loadWeight ?? 0,
       },
       priority: props.assistance?.priority ?? priority,
+      occurType: props.assistance?.occurType || "A",
     });
   };
 
@@ -241,6 +242,7 @@ export const useMechanicalAssistanceFormAssetsAndDrivers = (
         assistanceType: props.assistance?.occurrence?.assistanceType ?? "",
       },
       priority: props.assistance?.priority ?? priority,
+      occurType: props.assistance?.occurType || "A",
       activation: undefined,
     });
   };
@@ -266,7 +268,7 @@ export const useMechanicalAssistanceFormAssetsAndDrivers = (
     const assistance = props.assistance;
     return !!(
       assistance?.priority &&
-      assistance?.occurrence?.assistanceType &&
+      assistance?.occurType &&
       assistance?.occurrence?.customer &&
       assistance?.asset?.type &&
       assistance?.occurrence?.contactType &&
@@ -284,7 +286,6 @@ export const useMechanicalAssistanceFormAssetsAndDrivers = (
 
   const save = async () => {
     setSaveLoading(true);
-
     try {
       if (props.assistanceId) {
         await updateMechanicalAssistance(props.assistanceId, props.assistance!);
@@ -440,6 +441,7 @@ export const useMechanicalAssistanceFormDealership = (
             lng: geoLocation.lng,
           },
         },
+        occurType: props.assistance?.occurType || "A",
       });
     }
   };

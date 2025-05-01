@@ -32,9 +32,9 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
 
   const getAssistanceTypeText = (type: string | undefined) => {
     switch (type) {
-      case "sos":
+      case "A":
         return "Socorro Mecânico";
-      case "tow":
+      case "W":
         return "Guincho";
       default:
         return type || "";
@@ -126,10 +126,7 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
             Tipo de agendamento
           </label>
           <div className="summary-field">
-            SOS |{" "}
-            {getAssistanceTypeText(
-              props.assistance?.occurrence?.assistanceType
-            )}
+            SOS | {getAssistanceTypeText(props.assistance?.occurType)}
           </div>
         </div>
 
@@ -168,13 +165,7 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
 
             <div className="my-2">
               Local do veículo:{" "}
-              {[
-                props.assistance?.activation?.vehicleLocation?.street,
-                props.assistance?.activation?.vehicleLocation?.neighbourhood,
-                `${props.assistance?.activation?.vehicleLocation?.city} - ${props.assistance?.activation?.vehicleLocation?.state}`,
-              ]
-                .filter(Boolean)
-                .join(", ")}
+              {props.assistance?.activation?.vehicleLocation?.city}
             </div>
 
             <div className="my-2">

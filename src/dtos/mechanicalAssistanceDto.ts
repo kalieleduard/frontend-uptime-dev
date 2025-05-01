@@ -1,14 +1,21 @@
-import { ActivationHistoricLog, ActivationStep, MechanicalAssistance } from "../models/mechanicalAssistance";
+import {
+  ActivationHistoricLog,
+  ActivationStep,
+  MechanicalAssistance,
+} from "../models/mechanicalAssistance";
 
 export const MechanicalAssistanceDto = (data: any): MechanicalAssistance => {
-  const createdAt = data.createAt ? new Date(new Date(data?.createAt).getTime() - 3 * 60 * 60 * 1000) : undefined;
+  const createdAt = data.createAt
+    ? new Date(new Date(data?.createAt).getTime() - 3 * 60 * 60 * 1000)
+    : undefined;
   return {
     id: data.id,
     createdAt: createdAt,
     scheduledBy: data.scheduledBy,
+    occurType: data.occurType,
     asset: {
-      id: data.assetId ?? '',
-      name: '',
+      id: data.assetId ?? "",
+      name: "",
       chassis: data.chassis,
       type: data.vehicle?.vehicleType,
       licensePlate: data.vehicle?.vehiclePlate ?? data.vehicle?.plate,
@@ -20,7 +27,7 @@ export const MechanicalAssistanceDto = (data: any): MechanicalAssistance => {
       geoLocation: {
         lat: data.vehicle?.lat,
         lng: data.vehicle?.lng,
-      }
+      },
     },
     driver: {
       name: data.driver?.name,
@@ -29,21 +36,20 @@ export const MechanicalAssistanceDto = (data: any): MechanicalAssistance => {
       phone: data.driver?.phone,
     },
     occurrence: {
-      customer: data.vehicle?.customer ?? '',
-      contactType: data.vehicle?.contactType ?? '',
-      requestedCountry: data.vehicle?.requestedCountry ?? '',
+      customer: data.vehicle?.customer ?? "",
+      contactType: data.vehicle?.contactType ?? "",
+      requestedCountry: data.vehicle?.requestedCountry ?? "",
       hasBound: data.occurrence?.hasBound,
-      origin: data.occurrence?.origin ?? '',
-      subject: data.occurrence?.subject ?? '',
-      mainOccurrence: data.occurrence?.mainOccurrence ?? '',
-      customerRequest: data.occurrence?.customerRequest ?? '',
-      dtcs: (data.occurrence?.dtcs ?? [])
-        .map((el: any) => ({
-          module: el.module,
-          dtcName: el.dtcName,
-          fmi: el.fmi,
-        })),
-      diagnosis: data.occurrence?.diagnosis ?? '',
+      origin: data.occurrence?.origin ?? "",
+      subject: data.occurrence?.subject ?? "",
+      mainOccurrence: data.occurrence?.mainOccurrence ?? "",
+      customerRequest: data.occurrence?.customerRequest ?? "",
+      dtcs: (data.occurrence?.dtcs ?? []).map((el: any) => ({
+        module: el.module,
+        dtcName: el.dtcName,
+        fmi: el.fmi,
+      })),
+      diagnosis: data.occurrence?.diagnosis ?? "",
       partsCode: data.occurrence?.partsCode,
       givenSolution: data.occurrence?.givenSolution,
       load: data.occurrence?.load,
@@ -51,41 +57,49 @@ export const MechanicalAssistanceDto = (data: any): MechanicalAssistance => {
       criticalLoad: data.occurrence?.criticalLoad,
     },
     priority: data.priority ?? 0,
-    activation: data.dispatch ? {
-      expectedStartDate: data.dispatch?.expectedStartDate ? 
-        new Date(data.dispatch?.expectedStartDate) : 
-          data.dispatch?.createdAt ?? undefined,
-      expectedEndDate: data.dispatch?.expectedEndDate ? 
-        new Date(data.dispatch?.expectedEndDate) : 
-        createdAt ? new Date(createdAt.getTime() + 4 * 60 * 60 * 1000) : undefined,
-      dealership: { 
-        id: data.dispatch?.dealership?.dealershipId, 
-        name: data.dispatch?.dealership?.fantasyName, 
-        address: data.dispatch?.dealership?.address, 
-        city: data.dispatch?.dealership?.city,
-        state: data.dispatch?.dealership?.state,
-        geoLocation: { lat: 0, lng: 0 }
-      },
-      vehicleLocation: {
-        street: data.dispatch?.vehicleLocation?.street,
-        neighbourhood: data.dispatch?.vehicleLocation?.neighbourhood,
-        city: data.dispatch?.vehicleLocation?.city,
-        state: data.dispatch?.vehicleLocation?.state,
-        latitude: data.dispatch?.vehicleLocation?.latitude,
-        longitude: data.dispatch?.vehicleLocation?.longitude,
-      },
-      status: data.dispatch?.status,
-      steps: data.dispatch?.steps?.map(StepDto),
-      logs: data.dispatch?.logs?.map(HistoricLogDto),
-      refund: data.dispatch?.refund ? {
-        protocolNumber: data.dispatch?.refund?.protocolNumber,
-        customer: data.dispatch?.refund?.customer,
-        city: data.dispatch?.vehicleLocation?.city,
-        state: data.dispatch?.vehicleLocation?.state,
-        releasePayment: data.dispatch?.refund?.releasePayment ? 'Sim' : 'Não',
-        paidBy: data.dispatch?.refund?.paidBy,
-      } : undefined,
-    } : undefined,
+    activation: data.dispatch
+      ? {
+          expectedStartDate: data.dispatch?.expectedStartDate
+            ? new Date(data.dispatch?.expectedStartDate)
+            : data.dispatch?.createdAt ?? undefined,
+          expectedEndDate: data.dispatch?.expectedEndDate
+            ? new Date(data.dispatch?.expectedEndDate)
+            : createdAt
+            ? new Date(createdAt.getTime() + 4 * 60 * 60 * 1000)
+            : undefined,
+          dealership: {
+            id: data.dispatch?.dealership?.dealershipId,
+            name: data.dispatch?.dealership?.fantasyName,
+            address: data.dispatch?.dealership?.address,
+            city: data.dispatch?.dealership?.city,
+            state: data.dispatch?.dealership?.state,
+            geoLocation: { lat: 0, lng: 0 },
+          },
+          vehicleLocation: {
+            street: data.dispatch?.vehicleLocation?.street,
+            neighbourhood: data.dispatch?.vehicleLocation?.neighbourhood,
+            city: data.dispatch?.vehicleLocation?.city,
+            state: data.dispatch?.vehicleLocation?.state,
+            latitude: data.dispatch?.vehicleLocation?.latitude,
+            longitude: data.dispatch?.vehicleLocation?.longitude,
+          },
+          status: data.dispatch?.status,
+          steps: data.dispatch?.steps?.map(StepDto),
+          logs: data.dispatch?.logs?.map(HistoricLogDto),
+          refund: data.dispatch?.refund
+            ? {
+                protocolNumber: data.dispatch?.refund?.protocolNumber,
+                customer: data.dispatch?.refund?.customer,
+                city: data.dispatch?.vehicleLocation?.city,
+                state: data.dispatch?.vehicleLocation?.state,
+                releasePayment: data.dispatch?.refund?.releasePayment
+                  ? "Sim"
+                  : "Não",
+                paidBy: data.dispatch?.refund?.paidBy,
+              }
+            : undefined,
+        }
+      : undefined,
   };
 };
 
@@ -97,7 +111,7 @@ export const StepDto = (data: any): ActivationStep => {
     responsible: data.assignedTo,
     done: data.done,
   };
-}
+};
 
 export const HistoricLogDto = (data: any): ActivationHistoricLog => {
   return {
@@ -109,4 +123,4 @@ export const HistoricLogDto = (data: any): ActivationHistoricLog => {
     responsible: data.responsible,
     done: data.done,
   };
-}
+};

@@ -1,7 +1,7 @@
 import { OverlayTrigger, Popover } from "@rio-cloud/rio-uikit";
 import { useNavigate } from "react-router-dom";
 import { MechanicalAssistance } from "../../../../../../models/mechanicalAssistance";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import StepDialog from "../dialogs/stepDialog";
 import { LogsButton } from "./logsButton";
 import { LogsMenuOption } from "./logsMenuOption";
@@ -19,19 +19,36 @@ const MechanicalAssistanceCard = ({
 
   const [stepDialog, setStepDialog] = useState(false);
 
+  const getAssistanceTypeText = (type: string | undefined) => {
+    switch (type) {
+      case "A":
+        return "Socorro Mecânico";
+      case "W":
+        return "Guincho";
+      default:
+        return type || "";
+    }
+  };
+
   return (
     <>
       <div className="bg-white p-6 w-full margin-top-25 full-schedule">
         <div className="flex padding-top-10 justify-between items-center mb-4">
           <div className="flex items-center space-x-2 w-9/12">
             <div className="flex gap-4 w-3/12">
-              {/* <span className="text-size-18 font-semibold text-color-map-marker-asset flex items-center truncate">
+              <span className="text-size-18 font-semibold text-color-map-marker-asset flex items-center truncate">
                 <span className="padding-10 border rounded">
-                  <img src="/assets/images/clipboard.svg" alt="" />
+                  <img
+                    style={{ width: 18, height: 18 }}
+                    src="/assets/images/clipboard.svg"
+                    alt=""
+                  />
                 </span>
-              </span> */}
+              </span>
               <div className="flex flex-column padding-left-10">
-                <span>Socorro Mecânico</span>
+                <span>
+                  {getAssistanceTypeText(mechanicalAssistance?.occurType)}
+                </span>
                 <span>
                   {mechanicalAssistance.createdAt?.toLocaleDateString("pt-Br", {
                     day: "2-digit",
@@ -42,34 +59,42 @@ const MechanicalAssistanceCard = ({
               </div>
             </div>
             <div className="flex gap-6">
-              <div className={`flex items-center justify-center gap-5 schedule-tags__card truncate ${finished && 'border-color-success'}`}>
+              <div
+                className={`flex items-center justify-center gap-5 schedule-tags__card truncate ${
+                  finished && "border-color-success"
+                }`}
+              >
                 <span className="rioglyph rioglyph-time-alt padding-x-15 margin-right-5"></span>
                 <span className="truncate margin-right-10">
                   <span className="text-text-color-darker">
                     {mechanicalAssistance.activation?.expectedStartDate
                       ? `${mechanicalAssistance.activation?.expectedStartDate?.toLocaleTimeString(
-                        "pt-BR",
-                        { hour: "2-digit", minute: "2-digit" }
-                      )} - ${mechanicalAssistance.activation?.expectedEndDate?.toLocaleTimeString(
-                        "pt-BR",
-                        { hour: "2-digit", minute: "2-digit" }
-                      )}`
+                          "pt-BR",
+                          { hour: "2-digit", minute: "2-digit" }
+                        )} - ${mechanicalAssistance.activation?.expectedEndDate?.toLocaleTimeString(
+                          "pt-BR",
+                          { hour: "2-digit", minute: "2-digit" }
+                        )}`
                       : `${mechanicalAssistance.createdAt?.toLocaleTimeString(
-                        "pt-BR",
-                        { hour: "2-digit", minute: "2-digit" }
-                      )} - ${new Date(
-                        (mechanicalAssistance.createdAt?.getTime() ?? 0) +
-                        4 * 60 * 60 * 1000
-                      )?.toLocaleTimeString("pt-BR", {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}`}
+                          "pt-BR",
+                          { hour: "2-digit", minute: "2-digit" }
+                        )} - ${new Date(
+                          (mechanicalAssistance.createdAt?.getTime() ?? 0) +
+                            4 * 60 * 60 * 1000
+                        )?.toLocaleTimeString("pt-BR", {
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}`}
                   </span>
                 </span>
               </div>
 
               {mechanicalAssistance.activation?.dealership?.name && (
-                <div className={`flex items-center justify-center gap-5 schedule-tags__card truncate ${finished && 'border-color-success'}`}>
+                <div
+                  className={`flex items-center justify-center gap-5 schedule-tags__card truncate ${
+                    finished && "border-color-success"
+                  }`}
+                >
                   <span className="rioglyph rioglyph-workshop padding-x-15 margin-right-5"></span>
                   <span className="truncate margin-right-10">
                     {mechanicalAssistance.activation?.dealership?.name}
@@ -78,7 +103,11 @@ const MechanicalAssistanceCard = ({
               )}
 
               {mechanicalAssistance.activation?.dealership?.city && (
-                <div className={`flex items-center justify-center gap-5 schedule-tags__card truncate ${finished && 'border-color-success'}`}>
+                <div
+                  className={`flex items-center justify-center gap-5 schedule-tags__card truncate ${
+                    finished && "border-color-success"
+                  }`}
+                >
                   <span className="rioglyph rioglyph-pin padding-x-15 margin-right-5"></span>
                   <span className="truncate margin-right-10">
                     {mechanicalAssistance.activation?.dealership?.city},{" "}
@@ -87,75 +116,88 @@ const MechanicalAssistanceCard = ({
                 </div>
               )}
 
-              <LogsButton mechanicalAssistance={mechanicalAssistance} finished={finished} />
+              <LogsButton
+                mechanicalAssistance={mechanicalAssistance}
+                finished={finished}
+              />
             </div>
           </div>
           <div className="w-3/12 flex items-center gap-6 justify-end">
-            {finished && <span className="flex items-center justify-center rounded-full waiting-winch text-center border-color-success bg-highlight-lightest text-color-rating-4">
-              Finalizado
-            </span>}
-            {!finished && <OverlayTrigger
-              trigger="click"
-              key="left"
-              placement="left"
-              overlay={
-                <Popover id={`popover-positioned-left`}>
-                  <div
-                    className="popover-item flex items-center cursor-pointer"
-                    onClick={() =>
-                      navigate(
-                        `/control-tower/requests/mechanical-assistance/assistance/${mechanicalAssistance.id}`
-                      )
-                    }
-                  >
-                    <span className="flex items-center justify-center text-color-darkest text-size-h4 rioglyph rioglyph-eye-option"></span>
-                    <span className="text-color-darkest text-size-14 font-semibold">
-                      Ver detalhes
-                    </span>
-                  </div>
+            {finished && (
+              <span className="flex items-center justify-center rounded-full waiting-winch text-center border-color-success bg-highlight-lightest text-color-rating-4">
+                Finalizado
+              </span>
+            )}
+            {!finished && (
+              <OverlayTrigger
+                trigger="click"
+                key="left"
+                placement="left"
+                overlay={
+                  <Popover id={`popover-positioned-left`}>
+                    <div
+                      className="popover-item flex items-center cursor-pointer"
+                      onClick={() =>
+                        navigate(
+                          `/control-tower/requests/mechanical-assistance/assistance/${mechanicalAssistance.id}`
+                        )
+                      }
+                    >
+                      <span className="flex items-center justify-center text-color-darkest text-size-h4 rioglyph rioglyph-eye-option"></span>
+                      <span className="text-color-darkest text-size-14 font-semibold">
+                        Ver detalhes
+                      </span>
+                    </div>
 
-                  <div
-                    className="popover-item flex items-center cursor-pointer"
-                    onClick={() =>
-                      navigate(
-                        `/control-tower/requests/mechanical-assistance/assistance?assistance-id=${mechanicalAssistance.id}`
-                      )
-                    }
-                  >
-                    <span className="flex items-center justify-center text-color-darkest rioglyph rioglyph-pencil-square"></span>
-                    <span className="text-color-darkest text-size-14 font-semibold">
-                      Editar informações
-                    </span>
-                  </div>
+                    <div
+                      className="popover-item flex items-center cursor-pointer"
+                      onClick={() =>
+                        navigate(
+                          `/control-tower/requests/mechanical-assistance/assistance?assistance-id=${mechanicalAssistance.id}`
+                        )
+                      }
+                    >
+                      <span className="flex items-center justify-center text-color-darkest rioglyph rioglyph-pencil-square"></span>
+                      <span className="text-color-darkest text-size-14 font-semibold">
+                        Editar informações
+                      </span>
+                    </div>
 
-                  {mechanicalAssistance.activation && <div
-                    className="popover-item flex items-center cursor-pointer"
-                    onClick={() => setStepDialog(true)}
-                  >
-                    <span className="flex items-center justify-center text-color-darkest rioglyph rioglyph-arrow-up border-width-2 border-color-darkest rounded-circle text-size-10 height-20"></span>
-                    <span className="text-color-darkest text-size-14 font-semibold">
-                      Editar etapas
-                    </span>
-                  </div>}
+                    {mechanicalAssistance.activation && (
+                      <div
+                        className="popover-item flex items-center cursor-pointer"
+                        onClick={() => setStepDialog(true)}
+                      >
+                        <span className="flex items-center justify-center text-color-darkest rioglyph rioglyph-arrow-up border-width-2 border-color-darkest rounded-circle text-size-10 height-20"></span>
+                        <span className="text-color-darkest text-size-14 font-semibold">
+                          Editar etapas
+                        </span>
+                      </div>
+                    )}
 
-                  <LogsMenuOption mechanicalAssistance={mechanicalAssistance} />
+                    <LogsMenuOption
+                      mechanicalAssistance={mechanicalAssistance}
+                    />
 
-                  <div
-                    className="popover-item flex items-center cursor-pointer"
-                    onClick={() => finishAssistance?.(mechanicalAssistance.id ?? "")}
-                  >
-                    <span className="flex items-center justify-center text-color-darkest rioglyph rioglyph-ok"></span>
-                    <span className="text-color-darkest text-size-14 font-semibold">
-                      Finalizar ocorrência
-                    </span>
-                  </div>
-                </Popover>
-              }
-            >
-              <div>
-                <span className="rioglyph rioglyph-option-vertical cursor-pointer"></span>
-              </div>
-            </OverlayTrigger>}
+                    <div
+                      className="popover-item flex items-center cursor-pointer"
+                      onClick={() =>
+                        finishAssistance?.(mechanicalAssistance.id ?? "")
+                      }
+                    >
+                      <span className="flex items-center justify-center text-color-darkest rioglyph rioglyph-ok"></span>
+                      <span className="text-color-darkest text-size-14 font-semibold">
+                        Finalizar ocorrência
+                      </span>
+                    </div>
+                  </Popover>
+                }
+              >
+                <div>
+                  <span className="rioglyph rioglyph-option-vertical cursor-pointer"></span>
+                </div>
+              </OverlayTrigger>
+            )}
           </div>
         </div>
 
