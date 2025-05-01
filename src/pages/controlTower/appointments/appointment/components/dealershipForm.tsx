@@ -54,7 +54,10 @@ const DealershipForm = (props: IDealershipProps) => {
                 <div className='padding-x-10 padding-y-20'>
                     <Checkbox
                         checked={enableLocation}
-                        onChange={() => handleSetEnableLocation(!enableLocation)}
+                        onChange={() => {
+                            console.log('enableLocation', enableLocation);
+                            handleSetEnableLocation(!enableLocation)}
+                        }
                     >
                         Inserir local manualmente
                     </Checkbox>
