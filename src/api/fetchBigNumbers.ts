@@ -110,7 +110,7 @@ export const fetchInProgress = async (): Promise<[number, string[]]> => {
         );
         if (response.status === 200) {
             total = response.data.total ?? 0;
-            inProgressAssetIds = response.data.assetsIds ?? [];
+            inProgressAssetIds = response.data.assetIds ?? [];
         }
 
         maintenanceInProgressAbortController = undefined;
@@ -166,7 +166,7 @@ export const fetchDelayedMaintenance = async (): Promise<[number, string[]]> => 
 
         if (response.status === 200) {
             total = response.data.total ?? 0;
-            delayedMaintenanceAssetIds = response.data.assetsIds ?? [];
+            delayedMaintenanceAssetIds = response.data.assetIds ?? [];
         }
 
         return [total, delayedMaintenanceAssetIds];
@@ -186,7 +186,7 @@ export const fetchScheduled = async (): Promise<[number, string[]]> => {
         const response = await apiService.post<any>(`/big-numbers/vehicle/scheduled`, { assetsIds: null });
         if (response.status === 200) {
             total = response.data.total ?? 0;
-            scheduledAssetIds = response.data.assetsIds ?? [];
+            scheduledAssetIds = response.data.assetIds ?? [];
         }
 
         return [total, scheduledAssetIds];
