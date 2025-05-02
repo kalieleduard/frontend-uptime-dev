@@ -3,7 +3,7 @@ import StatsWidget from "@rio-cloud/rio-uikit/StatsWidget";
 import StatsWidgetNumber from "@rio-cloud/rio-uikit/StatsWidgetNumber";
 import StatsWidgetSpacer from "@rio-cloud/rio-uikit/StatsWidgetSpacer";
 
-import { fetchAvailableToSchedule, fetchInProgress, fetchDelayedMaintenance, fetchScheduled } from "../../api/fetchBigNumbers";
+import { fetchInProgress, fetchDelayedMaintenance, fetchScheduled } from "../../api/fetchBigNumbers";
 import { IAssetSummary } from "../../api/fetchMaintenance";
 
 const MaintenanceBigNumbers = (
@@ -13,8 +13,6 @@ const MaintenanceBigNumbers = (
         assetIds,
         filter,
         setFilter,
-        toScheduleAssetIds,
-        setToScheduleAssetIds,
         delayedMaintenanceAssetIds,
         setDelayedMaintenanceAssetIds,
         scheduledAssetIds,
@@ -30,8 +28,6 @@ const MaintenanceBigNumbers = (
             assetIds: string[],
             filter: string,
             setFilter: (e: string) => void,
-            toScheduleAssetIds: string[],
-            setToScheduleAssetIds: (e: string[]) => void,
             delayedMaintenanceAssetIds: string[],
             setDelayedMaintenanceAssetIds: (e: string[]) => void,
             scheduledAssetIds: string[],
@@ -43,7 +39,6 @@ const MaintenanceBigNumbers = (
         }
 ) => {
     const [dataLoaded, setDataLoaded] = useState<boolean>(false);
-    const [toScheduleLoading, setToScheduleLoading] = useState<boolean>(true);
     const [delayedMaintenanceLoading, setDelayedMaintenanceLoading] = useState<boolean>(true);
     const [scheduledLoading, setScheduledLoading] = useState<boolean>(true);
     const [underMaintenanceLoading, setUnderMaintenanceLoading] = useState<boolean>(true);
@@ -51,14 +46,8 @@ const MaintenanceBigNumbers = (
     useEffect(() => {
         const fetchData = async () => {
             const fetchScheduledPromise = fetchScheduled();
-            const fetchToSchedulePromise = fetchAvailableToSchedule();
             const fetchUndeMaintenancePromise = fetchInProgress();
             const fetchDelayedMaintenancePromise = fetchDelayedMaintenance();
-
-            fetchToSchedulePromise.then(([, toScheduleassetIds]) => {
-                setToScheduleAssetIds(toScheduleassetIds);
-                setToScheduleLoading(false);
-            });
 
             fetchUndeMaintenancePromise.then(([, assetIds]) => {
                 setUnderMaintenanceAssetIds(assetIds);
@@ -86,17 +75,21 @@ const MaintenanceBigNumbers = (
         return bigNumberAssetIds.filter((id: string) => assetIds.includes(id)).length;
     }
 
+    const toScheduleAssetIds = assets
+        .filter((asset: IAssetSummary) => ![...scheduledAssetIds, ...underMaintenanceAssetIds].includes(asset.id))
+        .map((asset: IAssetSummary) => asset.id);
+
     return (
         <StatsWidget className="card">
             <StatsWidget.Header>Manutenções</StatsWidget.Header>
             <StatsWidget.Body className="mt-4">
                 <StatsWidgetNumber
-                    className={`${toScheduleLoading || bigTableLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== 'toSchedule' ? `` : 'cursor-pointer'}`}
-                    value={toScheduleLoading || bigTableLoading ?
+                    className={`${scheduledLoading || bigTableLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== 'toSchedule' ? `` : 'cursor-pointer'}`}
+                    value={scheduledLoading || bigTableLoading ?
                         <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
                         <span className={(filter !== '' && filter !== 'toSchedule') || disabled ? `text-color-lighter` : 'text-color-status-driving'}>{getBigNumberValue(toScheduleAssetIds)}</span>
                     }
-                    label={toScheduleLoading || bigTableLoading ?
+                    label={scheduledLoading || bigTableLoading ?
                         <div className="width-70 h-8 bg-gray-300 rounded"></div> :
                         <span className={(filter !== '' && filter !== 'toSchedule') || disabled ? `text-color-lighter` : ''}>Agendar</span>
                     }
