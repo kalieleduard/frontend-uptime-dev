@@ -93,11 +93,10 @@ export const fetchPastDueMaintenance = async (assetIds: string[], assets: IAsset
 }
 
 let maintenanceInProgressAbortController: AbortController | undefined;
-export const fetchInProgress = async (assets: IAssetSummary[]): Promise<[number, string[]]> => {
+export const fetchInProgress = async (): Promise<[number, string[]]> => {
     if(maintenanceInProgressAbortController) maintenanceInProgressAbortController.abort();
     maintenanceInProgressAbortController = new AbortController();
 
-    if(!assets.length) return [0, []];
     const apiService = new ApiService();
     
     try {
@@ -106,7 +105,7 @@ export const fetchInProgress = async (assets: IAssetSummary[]): Promise<[number,
 
         const response = await apiService.post<any>(
             `/big-numbers/vehicle/in-progress`, 
-            { assetIds: assets.map(el => el.id) }, 
+            { assetIds: null }, 
             { signal: maintenanceInProgressAbortController.signal }
         );
         if (response.status === 200) {
@@ -125,11 +124,9 @@ export const fetchInProgress = async (assets: IAssetSummary[]): Promise<[number,
 }
 
 let availableToScheduleAbortController: AbortController | undefined;
-export const fetchAvailableToSchedule = async (assets: IAssetSummary[]): Promise<[number, string[]]> => {
+export const fetchAvailableToSchedule = async (): Promise<[number, string[]]> => {
     if(availableToScheduleAbortController) availableToScheduleAbortController.abort();
     availableToScheduleAbortController = new AbortController();
-
-    if(!assets.length) return [0, []];
     
     const apiService = new ApiService();
     
@@ -139,7 +136,7 @@ export const fetchAvailableToSchedule = async (assets: IAssetSummary[]): Promise
 
         const response = await apiService.post<any>(
             `/big-numbers/available-to-schedule`, 
-            { assets, assetsIds: assets.map(el => el.id) },
+            { assetsIds: null },
             { signal: availableToScheduleAbortController.signal }
         );
 
@@ -158,14 +155,14 @@ export const fetchAvailableToSchedule = async (assets: IAssetSummary[]): Promise
     }
 }
 
-export const fetchDelayedMaintenance = async (assets: IAssetSummary[]): Promise<[number, string[]]> => {
+export const fetchDelayedMaintenance = async (): Promise<[number, string[]]> => {
     const apiService = new ApiService();
     
     try {
         let total = 0;
         let delayedMaintenanceAssetIds: string[] = [];
 
-        const response = await apiService.post<any>(`/big-numbers/vehicle/delayed-maintenance`, { assetsIds: assets.map(el => el.id) });
+        const response = await apiService.post<any>(`/big-numbers/vehicle/delayed-maintenance`, { assetsIds: null });
 
         if (response.status === 200) {
             total = response.data.total ?? 0;
@@ -179,14 +176,14 @@ export const fetchDelayedMaintenance = async (assets: IAssetSummary[]): Promise<
     }
 }
 
-export const fetchScheduled = async (assets: IAssetSummary[]): Promise<[number, string[]]> => {
+export const fetchScheduled = async (): Promise<[number, string[]]> => {
     const apiService = new ApiService();
     
     try {
         let total = 0;
         let scheduledAssetIds: string[] = [];
 
-        const response = await apiService.post<any>(`/big-numbers/vehicle/scheduled`, { assetsIds: assets.map(el => el.id) });
+        const response = await apiService.post<any>(`/big-numbers/vehicle/scheduled`, { assetsIds: null });
         if (response.status === 200) {
             total = response.data.total ?? 0;
             scheduledAssetIds = response.data.assetsIds ?? [];

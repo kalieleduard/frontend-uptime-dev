@@ -50,10 +50,10 @@ const MaintenanceBigNumbers = (
 
     useEffect(() => {
         const fetchData = async () => {
-            const fetchScheduledPromise = fetchScheduled(assets);
-            const fetchToSchedulePromise = fetchAvailableToSchedule(assets);
-            const fetchUndeMaintenancePromise = fetchInProgress(assets);
-            const fetchDelayedMaintenancePromise = fetchDelayedMaintenance(assets);
+            const fetchScheduledPromise = fetchScheduled();
+            const fetchToSchedulePromise = fetchAvailableToSchedule();
+            const fetchUndeMaintenancePromise = fetchInProgress();
+            const fetchDelayedMaintenancePromise = fetchDelayedMaintenance();
 
             fetchToSchedulePromise.then(([, toScheduleassetIds]) => {
                 setToScheduleAssetIds(toScheduleassetIds);
