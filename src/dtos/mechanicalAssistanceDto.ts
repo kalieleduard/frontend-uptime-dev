@@ -110,6 +110,7 @@ export const StepDto = (data: any): ActivationStep => {
     date: data.updateAt ? new Date(data.updateAt) : undefined,
     responsible: data.assignedTo,
     done: data.done,
+    isDefault: data.isDefault,
   };
 };
 
