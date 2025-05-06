@@ -25,7 +25,6 @@ const BigNumbers = ({ assetIds, setAssetIds, assets, disabled, bigTableLoading }
   const [byRioPlan, setByRioPlan] = useState<{ [key: string]: string[] }>({});
 
   // Maintenance big numbers
-  const [toScheduleAssetIds, setToScheduleAssetIds] = useState<string[]>([]);
   const [delayedMaintenanceAssetIds, setDelayedMaintenanceAssetIds] = useState<string[]>([]);
   const [scheduledAssetIds, setScheduledAssetIds] = useState<string[]>([]);
   const [underMaintenanceAssetIds, setUnderMaintenanceAssetIds] = useState<string[]>([]);
@@ -40,8 +39,6 @@ const BigNumbers = ({ assetIds, setAssetIds, assets, disabled, bigTableLoading }
           assetIds={assetIds}
           filter={filter}
           setFilter={setFilter}
-          toScheduleAssetIds={toScheduleAssetIds}
-          setToScheduleAssetIds={setToScheduleAssetIds}
           delayedMaintenanceAssetIds={delayedMaintenanceAssetIds}
           setDelayedMaintenanceAssetIds={setDelayedMaintenanceAssetIds}
           scheduledAssetIds={scheduledAssetIds}

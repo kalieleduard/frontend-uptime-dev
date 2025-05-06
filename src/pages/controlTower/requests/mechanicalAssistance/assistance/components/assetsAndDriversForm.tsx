@@ -337,7 +337,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                   className="form-control"
                   type="text"
                   placeholder="Nome do motorista"
-                  value={props.assistance?.driver?.name}
+                  // value={props.assistance?.driver?.name}
                   onChange={(e) =>
                     setAssistanceAttributeValue("driver", {
                       ...props.assistance?.driver,
@@ -753,7 +753,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                       className="form-control"
                       type="text"
                       placeholder="Carga"
-                      value={props.assistance?.occurrence?.load}
+                      // value={props.assistance?.occurrence?.load}
                       onChange={(e) =>
                         setAssistanceAttributeValue("occurrence", {
                           ...props.assistance?.occurrence,

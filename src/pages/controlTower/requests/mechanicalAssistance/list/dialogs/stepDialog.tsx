@@ -104,7 +104,12 @@ const StepDialog = (props: IStepDialogProps) => {
                           <span className="rioglyph rioglyph-time-alt rioglyph-filled text-color-lighter text-size-h3 mr-2" />
                       }
 
-                      <div className="font-medium w-[200px]">{step.step}</div>
+                      <div className="font-medium w-[200px]">{step.step}
+                        <br />
+                        {!step.isDefault ? 
+                          <div className="text-color-primary text-size-12">Etapa personalizada</div> : null
+                        }
+                      </div>
 
                       <div className="border-x px-6 w-[150px]">
                         <div>Data:</div>
@@ -123,7 +128,7 @@ const StepDialog = (props: IStepDialogProps) => {
                         <OverlayTrigger
                           show={menuIndex === index}
                           trigger="click"
-                          onToggle={() => setMenuIndex(index)}
+                          onToggle={(show) => setMenuIndex(show ? index : -1)}
                           key="menu-left"
                           placement="left"
                           overlay={
@@ -148,7 +153,7 @@ const StepDialog = (props: IStepDialogProps) => {
                                 </span>
                               </div>
 
-                              <div
+                              {step.isDefault ? null : <div
                                 className="flex items-center cursor-pointer my-4"
                                 onClick={() => deleteStep(index)}
                               >
@@ -157,7 +162,7 @@ const StepDialog = (props: IStepDialogProps) => {
                                   Excluir etapa
                                 </span>
 
-                              </div>
+                              </div>}
                             </Popover>
                           }
                         >

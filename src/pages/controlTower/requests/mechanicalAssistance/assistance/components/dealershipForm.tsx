@@ -28,12 +28,13 @@ import "../styles.scss";
 
 const DealershipForm = (props: IDealershipProps) => {
   const {
+    assetGeoLocation,
     activeTab,
     setActiveTab,
     showSearchConcessionaria,
     setShowSearchConcessionaria,
     enableLocation,
-    setEnableLocation,
+    handleSetEnableLocation,
     favorites,
     dealerships,
     searchDealershipTerm,
@@ -50,7 +51,7 @@ const DealershipForm = (props: IDealershipProps) => {
     <div className="flex chooseConcessionaria h-[85vh]">
       <div className="w-1/3 overflow-auto p-10 padding-right-20 h-[85vh] pb-[200px]">
         <h2 className="text-size-h2 text-color-black font-semibold text-uppercase">
-          2. ESCOLHA CONCESSIONÁRIA
+          2. ESCOLHA SUA CONCESSIONÁRIA
         </h2>
         <p className="text-color-status-resting text-size-16 padding-top-10">
           Escolha sua concessionária favorita ou selecione outra da lista para
@@ -61,16 +62,7 @@ const DealershipForm = (props: IDealershipProps) => {
         <div className="padding-x-10 padding-y-20">
           <Checkbox
             checked={enableLocation}
-            onChange={() => {
-              setEnableLocation(!enableLocation);
-              setAddressForm({
-                address: "",
-                neighborhood: "",
-                state: "",
-                city: "",
-              });
-              setShowSearchConcessionaria(false);
-            }}
+            onChange={() => handleSetEnableLocation(!enableLocation)}
           >
             Inserir local manualmente
           </Checkbox>
@@ -83,7 +75,11 @@ const DealershipForm = (props: IDealershipProps) => {
             <input
               id="lat"
               placeholder="Latitude"
-              value={props.assistance?.asset?.geoLocation?.lat || "-"}
+              value={
+                (enableLocation
+                  ? props.assistance?.asset?.geoLocation?.lat
+                  : assetGeoLocation?.lat) || "-"
+              }
               className="form-control"
               disabled
             />
@@ -94,7 +90,11 @@ const DealershipForm = (props: IDealershipProps) => {
             <input
               id="lng"
               placeholder="Longitude"
-              value={props.assistance?.asset?.geoLocation?.lng || "-"}
+              value={
+                (enableLocation
+                  ? props.assistance?.asset?.geoLocation?.lat
+                  : assetGeoLocation?.lng) || "-"
+              }
               className="form-control"
               disabled
             />
@@ -127,9 +127,12 @@ const DealershipForm = (props: IDealershipProps) => {
             </div>
           ))}
 
-          {props.assistance?.asset?.geoLocation?.lat &&
-          props.assistance?.asset?.geoLocation?.lng &&
-          !enableLocation ? (
+          {(props.assistance?.asset?.geoLocation?.lat &&
+            props.assistance?.asset?.geoLocation?.lng &&
+            !enableLocation) ||
+          (assetGeoLocation?.lat &&
+            assetGeoLocation?.lng &&
+            !enableLocation) ? (
             <>
               <div className="form-group">
                 <label htmlFor="state">Estado:</label>
@@ -499,23 +502,28 @@ const DealershipForm = (props: IDealershipProps) => {
               apikey: import.meta.env.VITE_HERE_MAPS_API_KEY,
             }}
             center={{
-              lat:
-                props.assistance?.asset?.geoLocation?.lat ||
-                -23.550573750495325,
-              lng:
-                props.assistance?.asset?.geoLocation?.lng || -46.64411772565403,
+              lat: enableLocation
+                ? props.assistance?.asset?.geoLocation?.lat ||
+                  -23.550573750495325
+                : assetGeoLocation?.lat || -23.550573750495325,
+              lng: enableLocation
+                ? props.assistance?.asset?.geoLocation?.lng ||
+                  -46.64411772565403
+                : assetGeoLocation?.lng || -46.64411772565403,
             }}
             zoom={10}
             hideMapSettings
           >
             <Marker
               position={{
-                lat:
-                  props.assistance?.asset?.geoLocation?.lat ||
-                  -23.550573750495325,
-                lng:
-                  props.assistance?.asset?.geoLocation?.lng ||
-                  -46.64411772565403,
+                lat: enableLocation
+                  ? props.assistance?.asset?.geoLocation?.lat ||
+                    -23.550573750495325
+                  : assetGeoLocation?.lat || -23.550573750495325,
+                lng: enableLocation
+                  ? props.assistance?.asset?.geoLocation?.lng ||
+                    -46.64411772565403
+                  : assetGeoLocation?.lng || -46.64411772565403,
               }}
               icon={
                 <SingleMapMarker

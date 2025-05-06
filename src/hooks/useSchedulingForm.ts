@@ -12,7 +12,7 @@ import { fetchConsultants } from "../api/fetchConsultants";
 import { fetchScheduling, fetchSchedulings } from "../api/fetchScheduling";
 import { fetchDrivers } from "../api/fetchDrivers";
 
-import { Asset } from "../models/asset";
+import { Asset, AssetGeoLocation } from "../models/asset";
 import { Checkup, CheckupAdicionalService } from "../models/checkup";
 import { Driver } from "../models/driver";
 import { Dealership, DealershipConsultant } from "../models/dealership";
@@ -286,6 +286,8 @@ export function useSchedulingFormDealership(dealership?: Dealership, asset?: Ass
     const [searchDealershipTerm, setSearchDealershipTerm] = useState<string>('');
     const [loading, setLoading] = useState<boolean>(false);
 
+    const [assetGeoLocation, setAssetGeoLocation] = useState<AssetGeoLocation>();
+
     const [addressForm, setAddressForm] = useState<Record<'address' | 'neighborhood' | 'state' | 'city', string>>({
         address: dealership?.address ?? '',
         neighborhood: dealership?.neighborhood ?? '',
@@ -303,6 +305,7 @@ export function useSchedulingFormDealership(dealership?: Dealership, asset?: Ass
         fetchData();
 
         if (asset?.geoLocation?.lat && asset?.geoLocation?.lng) {
+            setAssetGeoLocation(asset?.geoLocation);
             updateAddress();
         } else {
             setEnableLocation(true);
@@ -315,8 +318,11 @@ export function useSchedulingFormDealership(dealership?: Dealership, asset?: Ass
         setFavorites(favorites);
     }
 
-    const getDealershipsByGeolocation = async () => {
-        const dealerships = await fetchDealershipsByGeolocation(asset?.geoLocation?.lat || -23.550573750495325, asset?.geoLocation?.lng || -46.64411772565403);
+    const getDealershipsByGeolocation = async (liveLocation?: boolean) => {
+        const dealerships = await fetchDealershipsByGeolocation(
+            (liveLocation ? assetGeoLocation?.lat : asset?.geoLocation?.lat) || -23.550573750495325, 
+            (liveLocation ? assetGeoLocation?.lng : asset?.geoLocation?.lng) || -46.64411772565403,
+        );
         setDealerships(dealerships);
     }
 
@@ -335,22 +341,55 @@ export function useSchedulingFormDealership(dealership?: Dealership, asset?: Ass
         }
     }
 
-    const updateAddress = async () => {
-        const address = await getAddressByGeoLocation(asset?.geoLocation?.lat, asset?.geoLocation?.lng);
+    const updateAddress = async (liveLocation?: boolean) => {
+        const address = await getAddressByGeoLocation(
+            liveLocation ? assetGeoLocation?.lat : asset?.geoLocation?.lat, 
+            liveLocation ? assetGeoLocation?.lng : asset?.geoLocation?.lng
+        );
+        
         setAddressForm({
             address: address.address,
             neighborhood: address.neighborhood,
             city: address.city,
             state: address.state
         });
+
+        if (liveLocation && asset?.id && setAsset) {
+            setAsset({
+                ...asset,
+                geoLocation: assetGeoLocation,
+            });
+        }
+
         if (asset?.geoLocation?.lat && asset?.geoLocation?.lng) await getDealershipsByGeolocation();
+        else if (liveLocation && assetGeoLocation?.lat && assetGeoLocation?.lng) await getDealershipsByGeolocation(true);
         else await getDealershipsByStateAndCity();
     }
 
+    const handleSetEnableLocation = (value: boolean) => {
+        setEnableLocation(value);
+        if (!value) {
+            updateAddress(true);
+        } else {
+            setAddressForm({ address: '', neighborhood: '', state: '', city: '' });
+            if (asset?.id && setAsset) {
+                setAsset({
+                    ...asset,
+                    geoLocation: {
+                        lat: 0,
+                        lng: 0
+                    }
+                });
+            }
+        }
+        setShowSearchConcessionaria(false);
+    };
+
     return {
+        assetGeoLocation,
         activeTab, setActiveTab,
         showSearchConcessionaria, setShowSearchConcessionaria,
-        enableLocation, setEnableLocation,
+        enableLocation, handleSetEnableLocation,
         favorites, dealerships,
         searchDealershipTerm, setSearchDealershipTerm,
         loading, setLoading,

@@ -38,9 +38,9 @@ export const BigNumbers = ({ assets, assetIds, setAssetIds, disabled }: IBigNumb
   useEffect(() => {
     const fetchData = async () => {
       const fetchAttentionScoresPromise = fetchAttentionScores(assetIds);
-      const fetchInProgressPromise = fetchInProgress(assets);
+      const fetchInProgressPromise = fetchInProgress();
       const fetchPastDueMaintenancePromise = fetchPastDueMaintenance(assetIds, assets);
-      const fetchAvailableToSchedulePromise = fetchAvailableToSchedule(assets);
+      const fetchAvailableToSchedulePromise = fetchAvailableToSchedule();
 
       fetchAttentionScoresPromise.then(([primaryScores, criticalScores]) => {
         setCriticalAttentionScoresAssetIds(criticalScores[1]);

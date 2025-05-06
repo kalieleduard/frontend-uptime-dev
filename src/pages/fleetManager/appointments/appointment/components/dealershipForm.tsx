@@ -40,12 +40,13 @@ const DealershipForm = ({
   setDealership,
 }: IDealershipProps) => {
   const {
+    assetGeoLocation,
     activeTab,
     setActiveTab,
     showSearchConcessionaria,
     setShowSearchConcessionaria,
     enableLocation,
-    setEnableLocation,
+    handleSetEnableLocation,
     favorites,
     dealerships,
     searchDealershipTerm,
@@ -75,16 +76,7 @@ const DealershipForm = ({
         <div className="padding-x-10 padding-y-20">
           <Checkbox
             checked={enableLocation}
-            onChange={() => {
-              setEnableLocation(!enableLocation);
-              setAddressForm({
-                address: "",
-                neighborhood: "",
-                state: "",
-                city: "",
-              });
-              setShowSearchConcessionaria(false);
-            }}
+            onChange={() => handleSetEnableLocation(!enableLocation)}
           >
             Inserir local manualmente
           </Checkbox>
@@ -97,7 +89,11 @@ const DealershipForm = ({
             <input
               id="lat"
               placeholder="Latitude"
-              value={asset?.geoLocation?.lat || "-"}
+              value={
+                (enableLocation
+                  ? asset?.geoLocation?.lat
+                  : assetGeoLocation?.lat) || "-"
+              }
               className="form-control"
               disabled
             />
@@ -108,7 +104,11 @@ const DealershipForm = ({
             <input
               id="lng"
               placeholder="Longitude"
-              value={asset?.geoLocation?.lng || "-"}
+              value={
+                (enableLocation
+                  ? asset?.geoLocation?.lat
+                  : assetGeoLocation?.lng) || "-"
+              }
               className="form-control"
               disabled
             />
@@ -141,9 +141,12 @@ const DealershipForm = ({
             </div>
           ))}
 
-          {asset?.geoLocation?.lat &&
-          asset?.geoLocation?.lng &&
-          !enableLocation ? (
+          {(asset?.geoLocation?.lat &&
+            asset?.geoLocation?.lng &&
+            !enableLocation) ||
+          (assetGeoLocation?.lat &&
+            assetGeoLocation?.lng &&
+            !enableLocation) ? (
             <>
               <div className="form-group">
                 <label htmlFor="state">Estado:</label>
@@ -484,16 +487,24 @@ const DealershipForm = ({
               apikey: import.meta.env.VITE_HERE_MAPS_API_KEY,
             }}
             center={{
-              lat: asset?.geoLocation?.lat || -23.550573750495325,
-              lng: asset?.geoLocation?.lng || -46.64411772565403,
+              lat: enableLocation
+                ? asset?.geoLocation?.lat || -23.550573750495325
+                : assetGeoLocation?.lat || -23.550573750495325,
+              lng: enableLocation
+                ? asset?.geoLocation?.lng || -46.64411772565403
+                : assetGeoLocation?.lng || -46.64411772565403,
             }}
             zoom={10}
             hideMapSettings
           >
             <Marker
               position={{
-                lat: asset?.geoLocation?.lat || -23.550573750495325,
-                lng: asset?.geoLocation?.lng || -46.64411772565403,
+                lat: enableLocation
+                  ? asset?.geoLocation?.lat || -23.550573750495325
+                  : assetGeoLocation?.lat || -23.550573750495325,
+                lng: enableLocation
+                  ? asset?.geoLocation?.lng || -46.64411772565403
+                  : assetGeoLocation?.lng || -46.64411772565403,
               }}
               icon={
                 <SingleMapMarker

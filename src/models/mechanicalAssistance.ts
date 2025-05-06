@@ -58,6 +58,7 @@ export interface ActivationStep {
   date?: Date;
   responsible: string;
   done: boolean;
+  isDefault?: boolean;
 }
 
 export interface ActivationHistoricLog {
