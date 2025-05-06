@@ -406,6 +406,11 @@ export function useSchedulingFormDateAndConsultant(dealership?: Dealership, form
     const [consultantloading, setConsultantLoading] = useState<boolean>(false);
     const [consultants, setConsultants] = useState<DealershipConsultant[]>([]);
     const [date, setDate] = useState<Date | undefined>();
+    const [showDialog, setShowDialog] = useState(false);
+    const [dialogContent, setDialogContent] = useState({
+        title: "",
+        body: ""
+    });
 
     const [firstWeekDay, setFirstWeekDay] = useState<Date>(
         getFirstDayOfWeek(new Date())
@@ -476,12 +481,27 @@ export function useSchedulingFormDateAndConsultant(dealership?: Dealership, form
         }
     };
 
+    const handleNextStep = (setStep: (step: number) => void) => {
+        if (!form?.scheduleDate) {
+            setDialogContent({
+                title: "Atenção",
+                body: consultants.length === 0 ? "Não existe consultor cadastrado para essa concessionária. Não é possível realizar o agendamento." : "É necessário escolher um consultor e uma data antes de prosseguir."
+            });
+            setShowDialog(true);
+            return;
+        }
+        setStep(4);
+    };
+
     return {
         consultantloading, setConsultantLoading,
         consultants, setConsultants,
         date, setDate,
         firstWeekDay, weekDays,
         previousWeek, nextWeek, getAvailableHours,
+        showDialog, setShowDialog,
+        dialogContent,
+        handleNextStep
     }
 }
 
