@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { getUserProfile } from "../configuration/login/loginSlice";
@@ -26,6 +26,7 @@ import { Asset } from "../models/asset";
 import { Dealership } from "../models/dealership";
 
 import useAssets from "./useAssets";
+import { debounce } from "lodash";
 
 export const useMechanicalAssistanceForm = () => {
   const [loading, setLoading] = useState(true);
@@ -109,7 +110,7 @@ export const useMechanicalAssistanceFormAssetsAndDrivers = (
   const [filteredAssets, setFilteredAssets] = useState<Asset[]>([]);
 
   const [priority, setPriority] = useState(0);
-
+  const [localAssistance, setLocalAssistance] = useState(props.assistance);
   const [errorDialog, setErrorDialog] = useState({
     show: false,
     title: "",
@@ -247,21 +248,28 @@ export const useMechanicalAssistanceFormAssetsAndDrivers = (
     });
   };
 
-  const setAssistanceAttributeValue = (key: string, value: any) => {
-    if (props.assistance) {
-      // Preserva o assistanceType quando atualizar occurrence
-      if (key === "occurrence" && props.assistance.occurrence?.assistanceType) {
-        value = {
-          ...value,
-          assistanceType: props.assistance.occurrence.assistanceType,
-        };
-      }
+  // Sincroniza localAssistance com o prop externo quando ele mudar
+  useEffect(() => {
+    setLocalAssistance(props.assistance);
+  }, [props.assistance]);
 
-      props.setAssistance({
-        ...props.assistance,
-        [key]: value,
-      });
-    }
+  // Atualiza o estado externo com debounce
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      props.setAssistance(localAssistance ?? ({} as MechanicalAssistance));
+    }, 300); // delay ajustável
+
+    return () => clearTimeout(timeout);
+  }, [localAssistance]);
+
+  const setAssistanceAttributeValue = (key: string, value: any) => {
+    setLocalAssistance(
+      (prev) =>
+        ({
+          ...prev,
+          [key]: value,
+        } as MechanicalAssistance)
+    );
   };
 
   const isValidForm = (): boolean => {
@@ -360,6 +368,7 @@ export interface IDealershipProps {
   assistance?: MechanicalAssistance | null;
   setAssistance: (assistance: MechanicalAssistance) => void;
 }
+
 export const useMechanicalAssistanceFormDealership = (
   props: IDealershipProps
 ) => {
@@ -455,6 +464,14 @@ export const useMechanicalAssistanceFormDealership = (
       city: address.city,
       state: address.state,
     });
+
+    console.log("Dados sendo setados no formulário:", {
+      endereço: address.address,
+      bairro: address.neighborhood,
+      cidade: address.city,
+      estado: address.state,
+    });
+
     if (
       props.assistance?.asset?.geoLocation?.lat &&
       props.assistance?.asset?.geoLocation?.lng

@@ -356,7 +356,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                     type="text"
                     placeholder="CNH do motorista"
                     maxLength={12}
-                    value={props.assistance?.driver?.license}
+                    // value={props.assistance?.driver?.license}
                     onChange={(e) =>
                       setAssistanceAttributeValue("driver", {
                         ...props.assistance?.driver,
@@ -509,7 +509,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                       className="form-control"
                       type="text"
                       placeholder="Assunto"
-                      value={props.assistance?.occurrence?.subject}
+                      // value={props.assistance?.occurrence?.subject}
                       onChange={(e) =>
                         setAssistanceAttributeValue("occurrence", {
                           ...props.assistance?.occurrence,
@@ -528,7 +528,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                       className="form-control"
                       type="text"
                       placeholder="Ocorrência principal"
-                      value={props.assistance?.occurrence?.mainOccurrence}
+                      // value={props.assistance?.occurrence?.mainOccurrence}
                       onChange={(e) =>
                         setAssistanceAttributeValue("occurrence", {
                           ...props.assistance?.occurrence,
@@ -551,7 +551,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                         className="form-control"
                         placeholder="Reclamação / Solicitação do cliente."
                         style={{ height: "100px" }}
-                        value={props.assistance?.occurrence?.customerRequest}
+                        // value={props.assistance?.occurrence?.customerRequest}
                         onChange={(e) =>
                           setAssistanceAttributeValue("occurrence", {
                             ...props.assistance?.occurrence,
@@ -571,7 +571,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                         className="form-control"
                         placeholder="Diagnóstico"
                         style={{ height: "100px" }}
-                        value={props.assistance?.occurrence?.diagnosis}
+                        // value={props.assistance?.occurrence?.diagnosis}
                         onChange={(e) =>
                           setAssistanceAttributeValue("occurrence", {
                             ...props.assistance?.occurrence,
@@ -591,7 +591,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                         className="form-control"
                         placeholder="Código de peças"
                         style={{ height: "100px" }}
-                        value={props.assistance?.occurrence?.partsCode}
+                        // value={props.assistance?.occurrence?.partsCode}
                         onChange={(e) =>
                           setAssistanceAttributeValue("occurrence", {
                             ...props.assistance?.occurrence,
@@ -772,7 +772,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                       className="form-control"
                       type="text"
                       placeholder="Peso da carga"
-                      value={props.assistance?.occurrence?.loadWeight}
+                      // value={props.assistance?.occurrence?.loadWeight}
                       onChange={(e) =>
                         setAssistanceAttributeValue("occurrence", {
                           ...props.assistance?.occurrence,

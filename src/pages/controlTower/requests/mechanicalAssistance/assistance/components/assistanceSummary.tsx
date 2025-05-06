@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { getUserProfile } from "../../../../../../configuration/login/loginSlice";
@@ -40,6 +40,10 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
         return type || "";
     }
   };
+
+  useEffect(() => {
+    console.log("props.assistance", props.assistance);
+  }, [props.assistance]);
 
   return (
     <div className="assistance-page resume-section p-10">
@@ -165,7 +169,9 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
 
             <div className="my-2">
               Local do veículo:{" "}
+              {props.assistance?.activation?.vehicleLocation?.street}
               {props.assistance?.activation?.vehicleLocation?.city}
+              {props.assistance?.activation?.vehicleLocation?.state}
             </div>
 
             <div className="my-2">
