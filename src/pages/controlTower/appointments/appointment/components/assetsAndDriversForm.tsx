@@ -7,7 +7,10 @@ import { Asset, CampaignsDetails } from "../../../../../models/asset";
 import { CheckupService } from "../../../../../models/checkup";
 
 import { formatPhoneNumber } from "../../../../../utils/phoneUtils";
-import { IAssetAndDriverForm, useSchedulingFormAsset } from "../../../../../hooks/useSchedulingForm";
+import {
+  IAssetAndDriverForm,
+  useSchedulingFormAsset,
+} from "../../../../../hooks/useSchedulingForm";
 
 interface IAssetsAndDriversProps {
   setStep: (step: number) => void;
@@ -17,13 +20,17 @@ interface IAssetsAndDriversProps {
 }
 
 const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
-
   const {
     loading,
-    searchAssetTerm, setSearchAssetTerm,
-    setAssetId, assetId, chooseAsset, disableAssetGroup,
+    searchAssetTerm,
+    setSearchAssetTerm,
+    setAssetId,
+    assetId,
+    chooseAsset,
+    disableAssetGroup,
     filteredAssets,
-    showComments, setShowComments,
+    showComments,
+    setShowComments,
     setCheckup,
     aditionalServices,
     setCheckupByGroupId,
@@ -60,19 +67,22 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                 />
                 {searchAssetTerm && !assetId && (
                   <div className="absolute bg-white rounded shadow p-2 mt-2 z-10 w-[98%] max-h-80 overflow-y-auto">
-                    {filteredAssets(props.assets)
-                      .map((asset) => (
-                        <div
-                          key={asset.id}
-                          className="p-2 mb-2 cursor-pointer"
-                          onClick={async () => {
-                            await chooseAsset(asset.id, asset.chassis, (asset.name || asset.model));
-                            setAssetId(asset.id);
-                          }}
-                        >
-                          {asset.name} (chassi: {asset.chassis})
-                        </div>
-                      ))}
+                    {filteredAssets(props.assets).map((asset) => (
+                      <div
+                        key={asset.id}
+                        className="p-2 mb-2 cursor-pointer"
+                        onClick={async () => {
+                          await chooseAsset(
+                            asset.id,
+                            asset.chassis,
+                            asset.name || asset.model
+                          );
+                          setAssetId(asset.id);
+                        }}
+                      >
+                        {asset.name} (chassi: {asset.chassis})
+                      </div>
+                    ))}
                   </div>
                 )}
               </div>
@@ -136,12 +146,14 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                 id="group"
                 placeholder="Buscar grupo de manutenção..."
                 options={[
-                  { id: '1', label: "Rodoviário" },
-                  { id: '2', label: "Misto" },
-                  { id: '3', label: "Severo" },
-                  { id: '4', label: "Especial" },
+                  { id: "1", label: "Rodoviário" },
+                  { id: "2", label: "Misto" },
+                  { id: "3", label: "Severo" },
+                  { id: "4", label: "Especial" },
                 ].map((group: any) => ({ id: group.id, label: group.label }))}
-                value={props.form?.asset?.group ? [props.form?.asset?.group] : []}
+                value={
+                  props.form?.asset?.group ? [props.form?.asset?.group] : []
+                }
                 useFilter
                 noItemMessage="Nenhum grupo encontrado"
                 onChange={async (e) => setCheckupByGroupId(e?.id)}
@@ -165,13 +177,17 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                       ...props.form,
                       asset: props.form?.asset
                         ? {
-                          ...props.form.asset,
-                          odometer: Number(e.target.value),
-                          group: props.form?.asset?.group,
-                        }
+                            ...props.form.asset,
+                            odometer: Number(e.target.value),
+                            group: props.form?.asset?.group,
+                          }
                         : undefined,
                     });
-                    setCheckup(Number(e.target.value), 'odometer', props.form?.asset);
+                    setCheckup(
+                      Number(e.target.value),
+                      "odometer",
+                      props.form?.asset
+                    );
                   }}
                 />
               </div>
@@ -191,13 +207,17 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                       ...props.form,
                       asset: props.form?.asset
                         ? {
-                          ...props.form.asset,
-                          hourmeter: Number(e.target.value),
-                          group: props.form?.asset?.group,
-                        }
+                            ...props.form.asset,
+                            hourmeter: Number(e.target.value),
+                            group: props.form?.asset?.group,
+                          }
                         : undefined,
                     });
-                    setCheckup(Number(e.target.value), 'hourmeter', props.form?.asset);
+                    setCheckup(
+                      Number(e.target.value),
+                      "hourmeter",
+                      props.form?.asset
+                    );
                   }}
                 />
               </div>
@@ -219,9 +239,9 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                       ...props.form,
                       driver: props.form?.driver
                         ? {
-                          ...props.form.driver,
-                          name: e.target.value,
-                        }
+                            ...props.form.driver,
+                            name: e.target.value,
+                          }
                         : undefined,
                     });
                   }}
@@ -243,9 +263,9 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                         ...props.form,
                         driver: props.form?.driver
                           ? {
-                            ...props.form.driver,
-                            license: e.target.value,
-                          }
+                              ...props.form.driver,
+                              license: e.target.value,
+                            }
                           : undefined,
                       });
                     }}
@@ -272,9 +292,9 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                         ...props.form,
                         driver: props.form?.driver
                           ? {
-                            ...props.form.driver,
-                            email: e.target.value,
-                          }
+                              ...props.form.driver,
+                              email: e.target.value,
+                            }
                           : undefined,
                       });
                     }}
@@ -303,9 +323,9 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                         ...props.form,
                         driver: props.form?.driver
                           ? {
-                            ...props.form.driver,
-                            phone: formattedPhoneNumber,
-                          }
+                              ...props.form.driver,
+                              phone: formattedPhoneNumber,
+                            }
                           : undefined,
                       });
                     }}
@@ -332,7 +352,8 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                 { id: "preventive", label: "Preventiva" },
                 { id: "workshopActions", label: "Campanhas de Campo" },
               ].map((option) => {
-                if (option.id === "preventive" && !props.form?.checkup) return null;
+                if (option.id === "preventive" && !props.form?.checkup)
+                  return null;
                 if (
                   option.id === "workshopActions" &&
                   !props.form?.asset?.campaigns?.list?.length
@@ -344,13 +365,15 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                       onChange={() => {
                         props.setForm({
                           ...props.form,
-                          schedulingTypes: props.form?.schedulingTypes?.includes(
-                            option.id
-                          )
-                            ? props.form?.schedulingTypes.filter(
-                              (type) => type !== option.id
-                            )
-                            : [...(props.form?.schedulingTypes ?? []), option.id],
+                          schedulingTypes:
+                            props.form?.schedulingTypes?.includes(option.id)
+                              ? props.form?.schedulingTypes.filter(
+                                  (type) => type !== option.id
+                                )
+                              : [
+                                  ...(props.form?.schedulingTypes ?? []),
+                                  option.id,
+                                ],
                         });
                       }}
                       checked={props.form?.schedulingTypes?.includes(option.id)}
@@ -368,67 +391,68 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
             </div>
           </div>
 
-          {
-            props.form?.asset?.chassis !== '-' &&
-              props.form?.schedulingTypes?.length &&
-              (props.form?.schedulingTypes?.includes('preventive') || props.form?.schedulingTypes?.includes('workshopActions'))
-              ? (
-                <div
-                  style={{
-                    backgroundColor: "#ECFDF3",
-                    color: "#067647",
-                    borderColor: "#ABEFC6",
-                  }}
-                  className="border rounded padding-15 margin-top-20"
-                >
-                  {props.form?.schedulingTypes?.includes("preventive") &&
-                    props.form?.checkup && (
-                      <div className="margin-bottom-20">
-                        <div className="text-bold">
-                          {props.form?.checkup?.description}
+          {props.form?.asset?.chassis !== "-" &&
+          props.form?.schedulingTypes?.length &&
+          (props.form?.schedulingTypes?.includes("preventive") ||
+            props.form?.schedulingTypes?.includes("workshopActions")) ? (
+            <div
+              style={{
+                backgroundColor: "#ECFDF3",
+                color: "#067647",
+                borderColor: "#ABEFC6",
+              }}
+              className="border rounded padding-15 margin-top-20"
+            >
+              {props.form?.schedulingTypes?.includes("preventive") &&
+                props.form?.checkup && (
+                  <div className="margin-bottom-20">
+                    <div className="text-bold">
+                      {props.form?.checkup?.description}
+                    </div>
+                    {(props.form?.checkup?.services ?? []).map(
+                      (service: CheckupService) => (
+                        <div className="padding-left-10 padding-top-10">
+                          {service.name}
                         </div>
-                        {(props.form?.checkup?.services ?? []).map(
-                          (service: CheckupService) => (
-                            <div className="padding-left-10 padding-top-10">
-                              {service.name}
-                            </div>
-                          )
-                        )}
-                        {props.form?.checkup?.parts?.length ?
-                          <>
-                            <div className="text-bold padding-top-10">
-                              Lista de peças a serem trocadas
-                            </div>
-                            {(props.form?.checkup?.parts ?? []).map((part) => (
-                              <div className="padding-left-10 padding-top-10">
-                                {part.qtd}x Cód.: {part.code} - {part.description}
-                              </div>
-                            ))}
-                          </>
-                          : null}
-                      </div>
+                      )
                     )}
-
-                  {props.form?.schedulingTypes?.includes("workshopActions") && (
-                    <>
-                      <div className="text-bold">Campanhas de campo</div>
-                      {(props.form?.asset?.campaigns?.list ?? []).map(
-                        (campaign: CampaignsDetails) => (
+                    {props.form?.checkup?.parts?.length ? (
+                      <>
+                        <div className="text-bold padding-top-10">
+                          Lista de peças a serem trocadas
+                        </div>
+                        {(props.form?.checkup?.parts ?? []).map((part) => (
                           <div className="padding-left-10 padding-top-10">
-                            {campaign.name}
+                            {part.qtd}x Cód.: {part.code} - {part.description}
                           </div>
-                        )
-                      )}
-                    </>
+                        ))}
+                      </>
+                    ) : null}
+                  </div>
+                )}
+
+              {props.form?.schedulingTypes?.includes("workshopActions") && (
+                <>
+                  <div className="text-bold">Campanhas de campo</div>
+                  {(props.form?.asset?.campaigns?.list ?? []).map(
+                    (campaign: CampaignsDetails) => (
+                      <div className="padding-left-10 padding-top-10">
+                        {campaign.name}
+                      </div>
+                    )
                   )}
-                </div>
-              ) : null}
+                </>
+              )}
+            </div>
+          ) : null}
         </div>
 
-        {props.form?.schedulingTypes?.includes("preventive") ?
+        {props.form?.schedulingTypes?.includes("preventive") ? (
           <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
             <div className="flex justify-between">
-              <h6 className="text-bold text-size-16">Contratação de serviços</h6>
+              <h6 className="text-bold text-size-16">
+                Contratação de serviços
+              </h6>
               <div className="flex items-center padding-left-10 padding-right-10 total-value">
                 <span className="font--bold text-size-14 font-bold total-value__label">
                   Total
@@ -466,7 +490,9 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                       ),
                     });
                   }}
-                  value={props.form?.aditionalServices?.map((service) => service.id)}
+                  value={props.form?.aditionalServices?.map(
+                    (service) => service.id
+                  )}
                   noItemMessage="Nenhum serviço adicional encontrado para essa revisão"
                 />
                 <div className="services-cost">
@@ -514,8 +540,8 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                 )}
               </div>
             </div>
-
-          </div> : null}
+          </div>
+        ) : null}
 
         <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
           <div className="flex justify-between">
@@ -543,7 +569,8 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
       </div>
       <div className="page-info flex justify-between padding-15">
         <span className="text-color-status-resting font-size-14">
-          Passo <strong className="text-color-danger">1</strong> de {props.form?.schedulingTypes?.includes('assistance') ? 3 : 4}
+          Passo <strong className="text-color-danger">1</strong> de{" "}
+          {props.form?.schedulingTypes?.includes("assistance") ? 3 : 4}
         </span>
         <span className="text-color-status-resting font-size-14">
           Informações do veículo e serviços
