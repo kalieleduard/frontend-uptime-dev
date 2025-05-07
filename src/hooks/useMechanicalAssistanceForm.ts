@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { getUserProfile } from "../configuration/login/loginSlice";
@@ -26,6 +26,7 @@ import { Asset, AssetGeoLocation } from "../models/asset";
 import { Dealership } from "../models/dealership";
 
 import useAssets from "./useAssets";
+import { debounce } from "lodash";
 
 export const useMechanicalAssistanceForm = () => {
   const [loading, setLoading] = useState(true);
@@ -109,7 +110,7 @@ export const useMechanicalAssistanceFormAssetsAndDrivers = (
   const [filteredAssets, setFilteredAssets] = useState<Asset[]>([]);
 
   const [priority, setPriority] = useState(0);
-
+  const [localAssistance, setLocalAssistance] = useState(props.assistance);
   const [errorDialog, setErrorDialog] = useState({
     show: false,
     title: "",
@@ -247,21 +248,28 @@ export const useMechanicalAssistanceFormAssetsAndDrivers = (
     });
   };
 
-  const setAssistanceAttributeValue = (key: string, value: any) => {
-    if (props.assistance) {
-      // Preserva o assistanceType quando atualizar occurrence
-      if (key === "occurrence" && props.assistance.occurrence?.assistanceType) {
-        value = {
-          ...value,
-          assistanceType: props.assistance.occurrence.assistanceType,
-        };
-      }
+  // Sincroniza localAssistance com o prop externo quando ele mudar
+  useEffect(() => {
+    setLocalAssistance(props.assistance);
+  }, [props.assistance]);
 
-      props.setAssistance({
-        ...props.assistance,
-        [key]: value,
-      });
-    }
+  // Atualiza o estado externo com debounce
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      props.setAssistance(localAssistance ?? ({} as MechanicalAssistance));
+    }, 300); // delay ajustável
+
+    return () => clearTimeout(timeout);
+  }, [localAssistance]);
+
+  const setAssistanceAttributeValue = (key: string, value: any) => {
+    setLocalAssistance(
+      (prev) =>
+        ({
+          ...prev,
+          [key]: value,
+        } as MechanicalAssistance)
+    );
   };
 
   const isValidForm = (): boolean => {
@@ -360,6 +368,7 @@ export interface IDealershipProps {
   assistance?: MechanicalAssistance | null;
   setAssistance: (assistance: MechanicalAssistance) => void;
 }
+
 export const useMechanicalAssistanceFormDealership = (
   props: IDealershipProps
 ) => {
@@ -412,8 +421,12 @@ export const useMechanicalAssistanceFormDealership = (
 
   const getDealershipsByGeolocation = async (liveLocation?: boolean) => {
     const dealerships = await fetchDealershipsByGeolocation(
-      (liveLocation ? assetGeoLocation?.lat : props.assistance?.asset?.geoLocation?.lat) || -23.550573750495325,
-      (liveLocation ? assetGeoLocation?.lng : props.assistance?.asset?.geoLocation?.lng) || -46.64411772565403
+      (liveLocation
+        ? assetGeoLocation?.lat
+        : props.assistance?.asset?.geoLocation?.lat) || -23.550573750495325,
+      (liveLocation
+        ? assetGeoLocation?.lng
+        : props.assistance?.asset?.geoLocation?.lng) || -46.64411772565403
     );
     setDealerships(dealerships);
   };
@@ -428,7 +441,8 @@ export const useMechanicalAssistanceFormDealership = (
 
   const updateGeoLocation = async (city: string) => {
     const geoLocation = await getGeoLocationByAddress(
-      `${addressForm.address}, ${addressForm.neighborhood}, ${city}, ${addressForm.state.split("_")[1]
+      `${addressForm.address}, ${addressForm.neighborhood}, ${city}, ${
+        addressForm.state.split("_")[1]
       }`
     );
     if (props.assistance?.asset?.id) {
@@ -448,8 +462,12 @@ export const useMechanicalAssistanceFormDealership = (
 
   const updateAddress = async (liveLocation?: boolean) => {
     const address = await getAddressByGeoLocation(
-      liveLocation ? assetGeoLocation?.lat : props.assistance?.asset?.geoLocation?.lat,
-      liveLocation ? assetGeoLocation?.lng : props.assistance?.asset?.geoLocation?.lng,
+      liveLocation
+        ? assetGeoLocation?.lat
+        : props.assistance?.asset?.geoLocation?.lat,
+      liveLocation
+        ? assetGeoLocation?.lng
+        : props.assistance?.asset?.geoLocation?.lng
     );
 
     setAddressForm({
@@ -469,8 +487,13 @@ export const useMechanicalAssistanceFormDealership = (
       });
     }
 
-    if (props.assistance?.asset?.geoLocation?.lat && props.assistance?.asset?.geoLocation?.lng) await getDealershipsByGeolocation();
-    else if (liveLocation && assetGeoLocation?.lat && assetGeoLocation?.lng) await getDealershipsByGeolocation(true);
+    if (
+      props.assistance?.asset?.geoLocation?.lat &&
+      props.assistance?.asset?.geoLocation?.lng
+    )
+      await getDealershipsByGeolocation();
+    else if (liveLocation && assetGeoLocation?.lat && assetGeoLocation?.lng)
+      await getDealershipsByGeolocation(true);
     else await getDealershipsByStateAndCity();
   };
 
@@ -494,7 +517,7 @@ export const useMechanicalAssistanceFormDealership = (
     if (!value) {
       updateAddress(true);
     } else {
-      setAddressForm({ address: '', neighborhood: '', state: '', city: '' });
+      setAddressForm({ address: "", neighborhood: "", state: "", city: "" });
       if (props.assistance?.asset?.id) {
         props.setAssistance({
           ...props.assistance,
