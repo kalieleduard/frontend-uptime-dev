@@ -9,11 +9,20 @@ import {
 } from "../models/ticket";
 import ApiService from "../services/api";
 
-export const fetchConsultantTickets = async (page?: number, sortDirection?: string, queryChassis?: string, date?: string): Promise<Ticket[]> => {
+export const fetchConsultantTickets = async (
+  page?: number,
+  sortDirection?: string,
+  queryChassis?: string,
+  date?: string
+): Promise<Ticket[]> => {
   const apiService = new ApiService();
   try {
     const response = await apiService.get<any[]>(
-      `/maintenance/ticket/consultant-user?limit=20&page=${page || 1}&sortDirection=${sortDirection || "asc"}&queryChassis=${queryChassis || ""}&date=${date || ""}`
+      `/maintenance/ticket/consultant-user?limit=20&page=${
+        page || 1
+      }&sortDirection=${sortDirection || "asc"}&queryChassis=${
+        queryChassis || ""
+      }&date=${date || ""}`
     );
     if (response.status < 400) {
       return response.data.map(ticketDto);
@@ -27,11 +36,18 @@ export const fetchConsultantTickets = async (page?: number, sortDirection?: stri
   }
 };
 
-export const fetchFleetTickets = async (page?: number, sortDirection?: string, queryChassis?: string, date?: string): Promise<Ticket[]> => {
+export const fetchFleetTickets = async (
+  page?: number,
+  sortDirection?: string,
+  queryChassis?: string,
+  date?: string
+): Promise<Ticket[]> => {
   const apiService = new ApiService();
   try {
     const response = await apiService.get<any[]>(
-      `/maintenance/ticket/all?limit=20&page=${page || 1}&sortDirection=${sortDirection || "asc"}&queryChassis=${queryChassis || ""}&date=${date || ""}`
+      `/maintenance/ticket/all?limit=20&page=${page || 1}&sortDirection=${
+        sortDirection || "asc"
+      }&queryChassis=${queryChassis || ""}&date=${date || ""}`
     );
     if (response.status < 400) {
       return response.data.map(ticketDto);

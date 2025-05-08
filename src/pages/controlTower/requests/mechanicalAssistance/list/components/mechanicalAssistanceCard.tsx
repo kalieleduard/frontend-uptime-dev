@@ -246,7 +246,7 @@ const MechanicalAssistanceCard = ({
                 <div className="flex gap-6 items-center">
                   <div className="flex flex-col">
                     <span className="text-size-14 font-semibold text-color-highlight-darkest">
-                      Localização do veículo
+                      rodrigo
                     </span>
                     <span className="text-size-14 font-normal text-text-color-darker flex gap-6">
                       <span>

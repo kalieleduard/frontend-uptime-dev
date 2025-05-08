@@ -25,6 +25,7 @@ import {
 } from "../../../../../../hooks/useMechanicalAssistanceForm";
 
 import "../styles.scss";
+import { MechanicalAssistanceActivation } from "../../../../../../models/mechanicalAssistance";
 
 const DealershipForm = (props: IDealershipProps) => {
   const {
@@ -260,12 +261,24 @@ const DealershipForm = (props: IDealershipProps) => {
                         favoriteDealership.id
                       }
                       onChange={() => {
-                        if (props.assistance && props.assistance.activation) {
+                        if (props.assistance) {
+                          const currentLocation = enableLocation
+                            ? props.assistance.asset?.geoLocation
+                            : assetGeoLocation;
+
                           props.setAssistance({
                             ...props.assistance,
                             activation: {
-                              ...props.assistance.activation,
+                              ...(props.assistance.activation || {}),
                               dealership: favoriteDealership,
+                              vehicleLocation: {
+                                street: addressForm.address,
+                                neighbourhood: addressForm.neighborhood,
+                                city: addressForm.city,
+                                state: addressForm.state?.split("_")[1] || "",
+                                latitude: currentLocation?.lat || 0,
+                                longitude: currentLocation?.lng || 0,
+                              },
                             },
                           });
                         }
@@ -377,15 +390,25 @@ const DealershipForm = (props: IDealershipProps) => {
                               props.assistance?.activation?.dealership?.id
                             }
                             onChange={() => {
-                              if (
-                                props.assistance &&
-                                props.assistance.activation
-                              ) {
+                              if (props.assistance) {
+                                const currentLocation = enableLocation
+                                  ? props.assistance.asset?.geoLocation
+                                  : assetGeoLocation;
+
                                 props.setAssistance({
                                   ...props.assistance,
                                   activation: {
-                                    ...props.assistance.activation,
+                                    ...(props.assistance.activation || {}),
                                     dealership: foundDealership,
+                                    vehicleLocation: {
+                                      street: addressForm.address,
+                                      neighbourhood: addressForm.neighborhood,
+                                      city: addressForm.city,
+                                      state:
+                                        addressForm.state?.split("_")[1] || "",
+                                      latitude: currentLocation?.lat || 0,
+                                      longitude: currentLocation?.lng || 0,
+                                    },
                                   },
                                 });
                               }
