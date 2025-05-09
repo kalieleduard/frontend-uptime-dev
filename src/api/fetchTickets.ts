@@ -34,7 +34,7 @@ export const fetchFleetTickets = async (lastKey?: string | null, sortDirection?:
   const apiService = new ApiService();
   try {
     const response = await apiService.get<{lastKey: string | null, items: any[]}>(
-      `/maintenance/ticket/all?limit=20&lastKey=${lastKey || ''}&sortDirection=${sortDirection || "asc"}&queryChassis=${queryChassis || ""}&date=${date || ""}`
+      `/maintenance/ticket/by-account?limit=20&lastKey=${lastKey || ''}&sortDirection=${sortDirection || "asc"}&queryChassis=${queryChassis || ""}&date=${date || ""}`
     );
     if (response.status < 400) {
       return {
