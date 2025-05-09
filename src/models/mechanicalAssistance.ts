@@ -14,6 +14,7 @@ export interface MechanicalAssistance {
   warrantyStatus?: string;
   volksTotal?: string;
   occurType: string;
+  code?: string;
 }
 
 interface MechanicalAssistanceOccurrence {

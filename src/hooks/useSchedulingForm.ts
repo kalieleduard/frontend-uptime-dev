@@ -30,6 +30,7 @@ export interface IAppointmentForm {
     dealership?: Dealership;
     schedulingTypes?: string[];
     dateAndConsultant?: IDateAndConsultantForm;
+    scheduleNumber?: string;
 }
 export function useSchedulingForm() {
     const [loading, setLoading] = useState(true);

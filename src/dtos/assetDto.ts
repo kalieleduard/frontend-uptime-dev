@@ -40,6 +40,7 @@ export const AssetDto = (data: any): Asset => {
 export const AssetSchedulingDto = (data: any): Scheduling => {
   return {
       id: data.id,
+      scheduleNumber: data.scheduleNumber,
       checkup: CheckupDto({ ...data.checkup, odometer: data.schedule?.odometer, type: SchedulingType.PREVENTIVA, hourMeter: data.schedule?.hourMeter }),
       hourmeter: data.schedule?.hourMeter,
       odometer: data.schedule?.odometer,

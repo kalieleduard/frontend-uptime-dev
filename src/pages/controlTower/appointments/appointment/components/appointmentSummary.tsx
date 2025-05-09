@@ -27,7 +27,7 @@ const AppointmentSummary = (props: IAppointmentSummaryProps) => {
       </h2>
       <div className="resume-container">
         <h5 className="text-size-20 text-color-black font-bold margin-bottom-20 text-color-gray">
-          AGD 001574
+          {props.appointmentForm?.scheduleNumber}
         </h5>
 
         <div className="row schedule-data">
@@ -216,8 +216,8 @@ const AppointmentSummary = (props: IAppointmentSummaryProps) => {
             Descrição dos Serviços Contratados
           </h5>
           <div className="text-size-14 margin-bottom-10">
-            Espaço para descrever informações importantes sobre “Serviços
-            Contratados”, adicionados no agendamento.
+            Espaço para descrever informações importantes sobre "Serviços
+            Contratados", adicionados no agendamento.
           </div>
           <div className="p-4 bg-white border">
             <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">

@@ -30,7 +30,7 @@ const Details = () => {
           </h2>
           <div className="resume-container">
             <h5 className="text-size-20 text-color-black font-bold margin-bottom-20 text-color-gray">
-              AGD 001574
+              {assistance?.code}
             </h5>
 
             <div className="row">
