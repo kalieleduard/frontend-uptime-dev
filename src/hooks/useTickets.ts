@@ -65,7 +65,7 @@ function useTickets(userType: string) {
   }
 
   return {
-    tickets: filteredTickets,
+    tickets,
     getTickets,
     sortDirection,
     setSortDirection,
@@ -77,6 +77,7 @@ function useTickets(userType: string) {
     loading,
     hasMoreData,
     criticalityFilter,
+    filteredTickets,
     setCriticalityFilter
   }
 }
