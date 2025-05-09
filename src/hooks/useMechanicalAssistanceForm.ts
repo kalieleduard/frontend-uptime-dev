@@ -248,16 +248,14 @@ export const useMechanicalAssistanceFormAssetsAndDrivers = (
     });
   };
 
-  // Sincroniza localAssistance com o prop externo quando ele mudar
   useEffect(() => {
     setLocalAssistance(props.assistance);
   }, [props.assistance]);
 
-  // Atualiza o estado externo com debounce
   useEffect(() => {
     const timeout = setTimeout(() => {
       props.setAssistance(localAssistance ?? ({} as MechanicalAssistance));
-    }, 300); // delay ajustável
+    }, 300);
 
     return () => clearTimeout(timeout);
   }, [localAssistance]);

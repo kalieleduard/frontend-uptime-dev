@@ -1,6 +1,11 @@
 import moment from "moment";
 import Page from "../../Page";
-import { Button, ClearableInput, DatePicker, Select } from "@rio-cloud/rio-uikit";
+import {
+  Button,
+  ClearableInput,
+  DatePicker,
+  Select,
+} from "@rio-cloud/rio-uikit";
 import MaintenanceMonitoringCard from "../../../../../components/maintenanceMonitoringCard";
 import MaintenanceMonitoringCardSkeleton from "../../../../../components/maintenanceMonitoringCard/maintenanceMonitoringCardSkeleton";
 
@@ -10,11 +15,20 @@ import "./styles.scss";
 
 const MonitoringListContent = () => {
   const {
-    tickets, getTickets,
-    sortDirection, setSortDirection,
+    tickets,
+    filteredTickets,
+    getTickets,
+    sortDirection,
+    setSortDirection,
     searchByChassis,
-    date, setDate, datePickerKey, clearDateFilter,
-    loading, hasMoreData
+    date,
+    setDate,
+    datePickerKey,
+    clearDateFilter,
+    loading,
+    hasMoreData,
+    criticalityFilter,
+    setCriticalityFilter,
   } = useTickets("dealership");
 
   return (
@@ -41,7 +55,9 @@ const MonitoringListContent = () => {
             dateFormat="DD-MM-YYYY"
             timeFormat={false}
             locale="pt-br"
-            onChange={(value) => moment.isMoment(value) ? setDate(value) : setDate(null)}
+            onChange={(value) =>
+              moment.isMoment(value) ? setDate(value) : setDate(null)
+            }
             value={date || undefined}
           />
 
@@ -61,20 +77,59 @@ const MonitoringListContent = () => {
               { id: "desc", label: <span>Decrescente</span>, selected: false },
             ]}
             value={[sortDirection]}
-            onChange={(selected) => setSortDirection(selected?.id ?? 'asc')}
+            onChange={(selected) => setSortDirection(selected?.id ?? "asc")}
+          />
+        </div>
+
+        <div className="form-group select-group margin-lef-20">
+          <Select
+            id="criticality-filter"
+            options={[
+              {
+                id: "",
+                label: "Todas as criticidades",
+                selected: !criticalityFilter,
+              },
+              {
+                id: "1",
+                label: "Não Urgente",
+                selected: criticalityFilter === "1",
+              },
+              {
+                id: "2",
+                label: "Pouco Urgente",
+                selected: criticalityFilter === "2",
+              },
+              {
+                id: "3",
+                label: "Urgente",
+                selected: criticalityFilter === "3",
+              },
+              {
+                id: "4",
+                label: "Muito Urgente",
+                selected: criticalityFilter === "4",
+              },
+              {
+                id: "5",
+                label: "Emergência",
+                selected: criticalityFilter === "5",
+              },
+            ]}
+            value={criticalityFilter ? [criticalityFilter] : []}
+            onChange={(selected) => setCriticalityFilter(selected?.id || null)}
           />
         </div>
       </div>
 
-      {!loading && tickets && tickets.length === 0 ?
+      {!loading && tickets && tickets.length === 0 ? (
         <div className="flex justify-center padding-top-10">
-          <span className="text-color-gray">
-            Sem manutenções no momento.
-          </span>
-        </div> : null}
+          <span className="text-color-gray">Sem manutenções no momento.</span>
+        </div>
+      ) : null}
 
-      {tickets && tickets
-        .map((ticket) => (
+      {filteredTickets &&
+        filteredTickets.map((ticket) => (
           <MaintenanceMonitoringCard
             schedule={ticket.scheduling}
             userType="dealership"
@@ -82,19 +137,24 @@ const MonitoringListContent = () => {
           />
         ))}
 
-      {loading ? Array.from({ length: 10 }).map((_, index) => <MaintenanceMonitoringCardSkeleton id={index.toString()} />) : null}
+      {loading
+        ? Array.from({ length: 10 }).map((_, index) => (
+            <MaintenanceMonitoringCardSkeleton id={index.toString()} />
+          ))
+        : null}
 
-      {hasMoreData && !loading ?
+      {hasMoreData && !loading ? (
         <div className="flex justify-center padding-top-20">
           <Button
             bsStyle={Button.PRIMARY}
             variant={Button.VARIANT_LINK}
-            iconName='rioglyph-arrow-down'
+            iconName="rioglyph-arrow-down"
             onClick={() => getTickets()}
           >
             Carregar mais
           </Button>
-        </div> : null}
+        </div>
+      ) : null}
     </div>
   );
 };

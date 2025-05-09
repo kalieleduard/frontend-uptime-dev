@@ -22,6 +22,7 @@ export interface Scheduling {
   hourmeter?: number;
   os?: string;
   isSigned?: boolean;
+  criticality?: number;
 }
 
 export interface DaySchedule {

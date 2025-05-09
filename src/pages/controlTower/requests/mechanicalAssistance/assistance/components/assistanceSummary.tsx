@@ -167,11 +167,19 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
               </>
             ) : null}
 
-            <div className="my-2">
+            <div className="my-2 flex">
               Local do veículo:{" "}
-              {props.assistance?.activation?.vehicleLocation?.street}
-              {props.assistance?.activation?.vehicleLocation?.city}
-              {props.assistance?.activation?.vehicleLocation?.state}
+              <span className="flex gap-4">
+                <span>
+                  {props.assistance?.activation?.vehicleLocation?.street} -
+                </span>
+                <span>
+                  {props.assistance?.activation?.vehicleLocation?.city} -
+                </span>
+                <span>
+                  {props.assistance?.activation?.vehicleLocation?.state}
+                </span>
+              </span>
             </div>
 
             <div className="my-2">
