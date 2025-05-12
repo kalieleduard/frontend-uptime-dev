@@ -1,5 +1,6 @@
 import { UserRoleEnum } from "../enums/role";
 import ApiService from "../services/api";
+import RoutingApiService from "../services/routingApi";
 
 export interface IUserProfile {
     name: string;
@@ -38,6 +39,20 @@ export const fetchUserRole = async (): Promise<UserRoleEnum | undefined> => {
         const response = await apiService.get<any>(`/users/role`);
         if (response.status === 200) {
             return response.data.role;
+        } else return undefined;
+    } catch (error) {
+        console.error(error);
+        return undefined;
+    }
+}
+
+export const fetchUserProfileId = async (): Promise<string | undefined> => {
+    const routingApiService = new RoutingApiService();
+    
+    try {
+        const response = await routingApiService.get<any>(`/users/unique/profile`);
+        if (response.status === 200) {
+            return response.data.id;
         } else return undefined;
     } catch (error) {
         console.error(error);

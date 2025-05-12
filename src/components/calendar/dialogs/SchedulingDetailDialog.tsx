@@ -19,7 +19,7 @@ const SchedulingDetailDialog = ({
   const dialogContent = (
     <div className="padding-25">
       <div className="text-size-20 text-bold padding-bottom-25 text-color-gray">
-        Protocolo AGD 001574
+        {scheduling?.scheduleNumber}
       </div>
 
       <div className="row">
@@ -165,8 +165,8 @@ const SchedulingDetailDialog = ({
           Descrição dos Serviços Contratados
         </h5>
         <div className="text-size-14 margin-bottom-10">
-          Espaço para descrever informações importantes sobre “Serviços
-          Contratados”, adicionados no agendamento.
+          Espaço para descrever informações importantes sobre "Serviços
+          Contratados", adicionados no agendamento.
         </div>
         <div className="p-4 bg-white border">
           <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
