@@ -41,10 +41,6 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
     }
   };
 
-  useEffect(() => {
-    console.log("props.assistance", props.assistance);
-  }, [props.assistance]);
-
   return (
     <div className="assistance-page resume-section p-10">
       <h2 className="text-size-h2 text-center text-color-black font-semibold padding-top-20 padding-bottom-20">

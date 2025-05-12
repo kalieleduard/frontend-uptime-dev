@@ -43,10 +43,6 @@ const MechanicalAssistanceCard = ({
     }
   };
 
-  useEffect(() => {
-    console.log("props.mechanicalAssistance", mechanicalAssistance);
-  }, [mechanicalAssistance]);
-
   return (
     <>
       <div className="bg-white p-6 w-full margin-top-25 full-schedule">
@@ -246,7 +242,7 @@ const MechanicalAssistanceCard = ({
                 <div className="flex gap-6 items-center">
                   <div className="flex flex-col">
                     <span className="text-size-14 font-semibold text-color-highlight-darkest">
-                      rodrigo
+                      Localização do veículo
                     </span>
                     <span className="text-size-14 font-normal text-text-color-darker flex gap-6">
                       <span>
