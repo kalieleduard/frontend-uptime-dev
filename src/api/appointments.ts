@@ -58,7 +58,6 @@ export const makeAnAppointment = async (appointmentData: IAppointmentForm, userP
                         "id": appointmentData.dealership?.id,
                         "name": appointmentData.dealership?.name,
                     },
-                    "dealershipId": appointmentData.dealership?.id,
                     "autoWorkshopActivities": {
                         "id": "103",
                         "name": "Reparo dos cintos"

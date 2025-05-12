@@ -40,7 +40,7 @@ const AppointmentSummary = ({
           </h2>
           <div className="resume-container">
             <h5 className="text-size-20 text-color-black font-bold margin-bottom-20 text-color-gray">
-              AGD 001574
+              {appointment?.scheduleNumber}
             </h5>
 
             <div className="p-4 bg-lighter margin-top-20 vehicle-detais">

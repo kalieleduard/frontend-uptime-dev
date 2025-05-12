@@ -19,6 +19,10 @@ const SchedulingDetailDialog = ({
 
   const dialogContent = (
     <div className="padding-25">
+      <div className="text-size-20 text-bold padding-bottom-25 text-color-gray">
+        {scheduling?.scheduleNumber}
+      </div>
+      
       <div className="text-size-20 text-bold padding-bottom-25">
         {scheduling?.asset?.group}
       </div>

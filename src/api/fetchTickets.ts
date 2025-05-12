@@ -9,39 +9,45 @@ import {
 } from "../models/ticket";
 import ApiService from "../services/api";
 
-export const fetchConsultantTickets = async (page?: number, sortDirection?: string, queryChassis?: string, date?: string): Promise<Ticket[]> => {
+export const fetchConsultantTickets = async (lastKey?: string | null, sortDirection?: string, queryChassis?: string, date?: string): Promise<{lastKey: string | null, items: Ticket[]}> => {
   const apiService = new ApiService();
   try {
-    const response = await apiService.get<any[]>(
-      `/maintenance/ticket/consultant-user?limit=20&page=${page || 1}&sortDirection=${sortDirection || "asc"}&queryChassis=${queryChassis || ""}&date=${date || ""}`
+    const response = await apiService.get<{lastKey: string | null, items: any[]}>(
+      `/maintenance/ticket/consultant-user?limit=20&lastKey=${lastKey || ''}&sortDirection=${sortDirection || "asc"}&queryChassis=${queryChassis || ""}&date=${date || ""}`
     );
     if (response.status < 400) {
-      return response.data.map(ticketDto);
+      return {
+        lastKey: response.data.lastKey,
+        items: response.data.items.map(ticketDto)
+      };
     } else {
       console.warn("Unexpected status code:", response.status);
-      return [];
+      return { lastKey: null, items: [] };
     }
   } catch (error) {
     console.error("Error fetching tickets:", error);
-    return [];
+    return { lastKey: null, items: [] };
   }
 };
 
-export const fetchFleetTickets = async (page?: number, sortDirection?: string, queryChassis?: string, date?: string): Promise<Ticket[]> => {
+export const fetchFleetTickets = async (lastKey?: string | null, sortDirection?: string, queryChassis?: string, date?: string): Promise<{lastKey: string | null, items: Ticket[]}> => {
   const apiService = new ApiService();
   try {
-    const response = await apiService.get<any[]>(
-      `/maintenance/ticket/all?limit=20&page=${page || 1}&sortDirection=${sortDirection || "asc"}&queryChassis=${queryChassis || ""}&date=${date || ""}`
+    const response = await apiService.get<{lastKey: string | null, items: any[]}>(
+      `/maintenance/ticket/by-account?limit=20&lastKey=${lastKey || ''}&sortDirection=${sortDirection || "asc"}&queryChassis=${queryChassis || ""}&date=${date || ""}`
     );
     if (response.status < 400) {
-      return response.data.map(ticketDto);
+      return {
+        lastKey: response.data.lastKey,
+        items: response.data.items.map(ticketDto)
+      };
     } else {
       console.warn("Unexpected status code:", response.status);
-      return [];
+      return { lastKey: null, items: [] };
     }
   } catch (error) {
     console.error("Error fetching tickets:", error);
-    return [];
+    return { lastKey: null, items: [] };
   }
 };
 

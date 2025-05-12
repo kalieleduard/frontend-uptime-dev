@@ -21,7 +21,7 @@ const UnviwedSchedulingsDialog = ({
         unviwedSchedulings.map((item) => (
           <div className="padding-25">
             <div className="text-size-20 text-bold padding-bottom-25 text-color-gray">
-              Protocolo AGD 001574
+              {item.scheduleNumber}
             </div>
 
             <div className="row">
@@ -163,8 +163,8 @@ const UnviwedSchedulingsDialog = ({
                 Descrição dos Serviços Contratados
               </h5> 
               <div className="text-size-14 margin-bottom-10">
-                Espaço para descrever informações importantes sobre “Serviços
-                Contratados”, adicionados no agendamento.
+                Espaço para descrever informações importantes sobre "Serviços
+                Contratados", adicionados no agendamento.
               </div>
               <div className="p-4 bg-white border">
                 {item?.otherServices?.map((item, index) => (

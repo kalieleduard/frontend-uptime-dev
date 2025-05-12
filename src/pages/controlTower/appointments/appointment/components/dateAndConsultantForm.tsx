@@ -1,5 +1,5 @@
 import RadioButton from "@rio-cloud/rio-uikit/RadioButton";
-import { OverlayTrigger, Tooltip } from "@rio-cloud/rio-uikit";
+import { Dialog, OverlayTrigger, Tooltip, Button } from "@rio-cloud/rio-uikit";
 
 import { Loading } from "../../../../../utils/loading";
 
@@ -18,17 +18,33 @@ export interface IDateAndConsultantFormProps {
 }
 
 const DateAndConsultantForm = (props: IDateAndConsultantFormProps) => {
-
   const {
     consultantloading, setConsultantLoading,
     consultants, setConsultants,
     date, setDate,
     firstWeekDay, weekDays,
     previousWeek, nextWeek, getAvailableHours,
+    showDialog, setShowDialog,
+    dialogContent,
+    handleNextStep
   } = useSchedulingFormDateAndConsultant(props.dealership, props.form);
 
   return (
     <>
+      <Dialog
+        show={showDialog}
+        title={dialogContent.title}
+        body={dialogContent.body}
+        footer={
+          <div className='display-flex justify-content-end'>
+            <Button bsStyle='primary' onClick={() => setShowDialog(false)}>
+              Fechar
+            </Button>
+          </div>
+        }
+        bsSize={Dialog.SIZE_XS}
+        onClose={() => setShowDialog(false)}
+      />
       <div className="scheduling-page calendar-section p-10">
         <div className="scheduling-page__header">
           <h2 className="text-size-h2 text-color-black font-semibold text-uppercase">
@@ -228,9 +244,8 @@ const DateAndConsultantForm = (props: IDateAndConsultantFormProps) => {
           <span />
         )}
         <button
-          onClick={() => props.setStep(4)}
+          onClick={() => handleNextStep(props.setStep)}
           className="px-4 py-2 btn btn-primary"
-          disabled={!props.form?.scheduleDate}
         >
           Finalizar {props.isReschedule ? "reagendamento" : "agendamento"}
         </button>

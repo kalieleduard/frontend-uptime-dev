@@ -7,6 +7,7 @@ import { driverDto } from "./driverDto";
 export const SchedulingDto = (data: any): Scheduling => {
   return {
     id: data.id,
+    scheduleNumber: data.scheduleNumber,
     checkup: {
       id: data.checkup?.id,
       name: data?.checkup ? `Revisão de ${data.checkup.range?.start.toLocaleString("pt-Br")} km` : `Revisão realizada com ${data.schedule?.odometer.toLocaleString("pt-Br")} km`,
