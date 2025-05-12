@@ -77,39 +77,39 @@ export const fetchSchedulingByChassisList = async (chassisList: string[]): Promi
   }
 };
 
-export const fetchFleetSchedulings = async (page?: number, sortDirection?: string, queryChassis?: string, date?: string): Promise<Scheduling[]> => {
+export const fetchFleetSchedulings = async (lastKey?: string | null, sortDirection?: string, queryChassis?: string, date?: string): Promise<{lastKey: string | null, items: Scheduling[]}> => {
   const apiService = new ApiService();
   try {
-    const response = await apiService.get<any[]>(
-      `/schedules/checkups/all?limit=20&page=${page || 1}&sortDirection=${sortDirection || "asc"}&queryChassis=${queryChassis || ""}&date=${date || ""}`
+    const response = await apiService.get<any>(
+      `/schedules/checkups/all?limit=20&lastKey=${lastKey || ''}&sortDirection=${sortDirection || "asc"}&queryChassis=${queryChassis || ""}&date=${date || ""}`
     );
     if (response.status === 200) {
-      return response.data.map(SchedulingDto);
+      return {lastKey: response.data.lastKey, items: response.data.items.map(SchedulingDto)};
     } else {
       console.warn("Unexpected status code:", response.status);
-      return [];
+      return {lastKey: null, items: []};
     }
   } catch (error) {
     console.error("Error fetching schedule list:", error);
-    return [];
+    return {lastKey: null, items: []} ;
   }
 }
 
-export const fetchConsultantSchedulings = async (page?: number, sortDirection?: string, queryChassis?: string, date?: string): Promise<Scheduling[]> => {
+export const fetchConsultantSchedulings = async (lastKey?: string | null, sortDirection?: string, queryChassis?: string, date?: string): Promise<{lastKey: string | null, items: Scheduling[]}> => {
   const apiService = new ApiService();
   try {
-    const response = await apiService.get<any[]>(
-      `/schedules/checkups/by-consultant?limit=20&page=${page || 1}&sortDirection=${sortDirection || "asc"}&queryChassis=${queryChassis || ""}&date=${date || ""}`
+    const response = await apiService.get<any>(
+      `/schedules/checkups/by-consultant?limit=20&lastKey=${lastKey || ''}&sortDirection=${sortDirection || "asc"}&queryChassis=${queryChassis || ""}&date=${date || ""}`
     );
     if (response.status === 200) {
-      return response.data.map(SchedulingDto);
+      return {lastKey: response.data.lastKey, items: response.data.items.map(SchedulingDto)};
     } else {
       console.warn("Unexpected status code:", response.status);
-      return [];
+      return {lastKey: null, items: []};
     }
   } catch (error) {
     console.error("Error fetching schedule list:", error);
-    return [];
+    return {lastKey: null, items: []};
   }
 };
 

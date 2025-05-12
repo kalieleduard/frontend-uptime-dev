@@ -57,6 +57,7 @@ export const ticketDto = (data: any): Ticket => {
     schedulingId: data.maintenanceScheduleId,
     schedulingDate: data.scheduleDate ? new Date(data.scheduleDate) : undefined,
     hasReview: data.hasReview,
+    criticality: data.criticality,
     request: {
       schedulingId: data.maintenanceScheduleId,
       checkIn: data.ticket?.checkInDate
@@ -267,9 +268,11 @@ export const ticketDto = (data: any): Ticket => {
           : undefined,
       },
     ],
-    asset: data.vehicle ? {
-      name: data.vehicle?.name,
-      chassis: data.vehicle?.identification
-    } : undefined
+    asset: data.vehicle
+      ? {
+          name: data.vehicle?.name,
+          chassis: data.vehicle?.identification,
+        }
+      : undefined,
   };
 };

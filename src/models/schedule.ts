@@ -5,6 +5,7 @@ import { Driver } from "./driver";
 
 export interface Scheduling {
   id: string;
+  scheduleNumber?: string;
   date: Date;
   asset?: Asset;
   driver?: Driver;
@@ -22,6 +23,7 @@ export interface Scheduling {
   hourmeter?: number;
   os?: string;
   isSigned?: boolean;
+  criticality?: number;
 }
 
 export interface DaySchedule {

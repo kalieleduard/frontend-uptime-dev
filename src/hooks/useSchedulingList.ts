@@ -4,7 +4,7 @@ import { fetchConsultantSchedulings, fetchFleetSchedulings } from "../api/fetchS
 import { debounce } from "lodash";
 
 function useSchedulingList(userType: string) {
-    const [page, setPage] = useState<number>(1);
+    const [lastKey, setLastKey] = useState<string | null>();
     const [sortDirection, setSortDirection] = useState<string>("asc");
     const [queryChassis, setQueryChassis] = useState<string>("");
     const [date, setDate] = useState<moment.Moment | null>(null);
@@ -16,22 +16,22 @@ function useSchedulingList(userType: string) {
     const [schedulings, setSchedulings] = useState<Scheduling[]>([]);
 
     useEffect(() => {
-        setPage(1);
+        setLastKey(null);
         setSchedulings([]);
-        getSchedulings(1, []);
+        getSchedulings(null, []);
     }, [sortDirection, queryChassis, date]);
 
     const searchByChassis = useMemo(() => debounce(async (searchTerm: string) => setQueryChassis(searchTerm), 500), []);
 
-    const getSchedulings = async (localPage?: number, localSchedulings?: Scheduling[]) => {
+    const getSchedulings = async (localLastKey?: string | null, localSchedulings?: Scheduling[]) => {
         setLoading(true);
         const data = userType === 'dealership' ?
-            await fetchConsultantSchedulings(localPage ?? page, sortDirection, queryChassis, date?.format("YYYY-MM-DD")) :
-            await fetchFleetSchedulings(localPage ?? page, sortDirection, queryChassis, date?.format("YYYY-MM-DD"));
+            await fetchConsultantSchedulings(localLastKey ?? lastKey, sortDirection, queryChassis, date?.format("YYYY-MM-DD")) :
+            await fetchFleetSchedulings(localLastKey ?? lastKey, sortDirection, queryChassis, date?.format("YYYY-MM-DD"));
 
-        setSchedulings([...(localSchedulings ?? schedulings), ...data]);
-        setPage(page + 1);
-        setHasMoreData(!(data.length < 20));
+        setSchedulings([...(localSchedulings ?? schedulings), ...data.items]);
+        setLastKey(data.lastKey);
+        setHasMoreData(!(data.items.length < 20));
         setLoading(false);
     }
 

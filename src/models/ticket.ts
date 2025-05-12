@@ -95,4 +95,5 @@ export interface Ticket {
   release?: TicketRelease;
   status?: string;
   asset?: TicketAsset;
+  criticality?: number;
 }

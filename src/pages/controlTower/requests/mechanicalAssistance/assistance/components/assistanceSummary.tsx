@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { getUserProfile } from "../../../../../../configuration/login/loginSlice";
@@ -48,7 +48,7 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
       </h2>
       <div className="resume-container">
         <h5 className="text-size-20 text-color-black font-bold margin-bottom-20 text-color-gray">
-          AGD 001574
+          {props.assistance?.code}
         </h5>
 
         <div className="row">
@@ -163,9 +163,19 @@ const AssistanceSummary = (props: IAssistanceSummaryProps) => {
               </>
             ) : null}
 
-            <div className="my-2">
+            <div className="my-2 flex">
               Local do veículo:{" "}
-              {props.assistance?.activation?.vehicleLocation?.city}
+              <span className="flex gap-4">
+                <span>
+                  {props.assistance?.activation?.vehicleLocation?.street} -
+                </span>
+                <span>
+                  {props.assistance?.activation?.vehicleLocation?.city} -
+                </span>
+                <span>
+                  {props.assistance?.activation?.vehicleLocation?.state}
+                </span>
+              </span>
             </div>
 
             <div className="my-2">
