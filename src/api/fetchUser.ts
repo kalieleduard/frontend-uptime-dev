@@ -46,9 +46,14 @@ export const fetchUserRole = async (): Promise<UserRoleEnum | undefined> => {
     }
 }
 
-export const fetchUserProfileId = async (): Promise<string | undefined> => {
+export const fetchUserProfileId = async (userProfile: any): Promise<string | undefined> => {
+    const userId = userProfile?.sub?.split(":")[1];
+    return userId ?? undefined;
+}
+
+export const fetchRoutingUserProfileId = async (): Promise<string | undefined> => {
     const routingApiService = new RoutingApiService();
-    
+
     try {
         const response = await routingApiService.get<any>(`/users/unique/profile`);
         if (response.status === 200) {
