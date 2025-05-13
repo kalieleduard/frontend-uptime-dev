@@ -3,11 +3,11 @@ Description: Template for uploading repositories to S3
 Mappings:
   Config:
     Service:
-      Name: frontend-uptime-dev
+      Name: frontend-uptime-non-prod
     Account:
       Name: 443370685172
     Bucket:
-      Name: frontend-uptime-dev
+      Name: frontend-uptime-non-prod
 Parameters:
   TeamName:
     Type: AWS::SSM::Parameter::Value<String>
@@ -159,12 +159,12 @@ Resources:
             - s3:PutObjectVersionAcl
             - s3:DeleteObject
             Effect: Allow
-            Resource: 'arn:aws:s3:::frontend-uptime-dev/*'
+            Resource: 'arn:aws:s3:::frontend-uptime-non-prod/*'
 
           - Action:
             - s3:ListBucket
             Effect: Allow
-            Resource: 'arn:aws:s3:::frontend-uptime-dev'
+            Resource: 'arn:aws:s3:::frontend-uptime-non-prod'
 
           - Action:
             - lambda:InvokeFunction

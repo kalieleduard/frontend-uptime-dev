@@ -17,7 +17,7 @@ phases:
       - echo Node Version
       - node -v
       - echo Building the artifact...
-      - npm run build:dev
+      - npm run build:non-production
       - export CI=true
   post_build:
     commands:
