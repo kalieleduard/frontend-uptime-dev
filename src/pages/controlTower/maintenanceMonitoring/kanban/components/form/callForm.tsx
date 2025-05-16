@@ -78,8 +78,14 @@ const CallForm = (props: IForm) => {
           'driverLocation',
           'mechanicLocation',
           'towTruckLocation',
-          'diagnosisReport',
-          'troubleshootingReport'
+          'secondDiagnosisReport',
+          'secondTroubleshootingReport',
+          'thirdDiagnosisReport',
+          'thirdTroubleshootingReport',
+          'fourthDiagnosisReport',
+          'fourthTroubleshootingReport',
+          'tasNumber',
+          'tasStatus'
         ]}
         disabledFields={['createdBy', 'checkIn', 'checkOut']}
         requiredFields={callStepRequiredFields}

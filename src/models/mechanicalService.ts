@@ -10,6 +10,14 @@ export interface MechanicalServiceStep {
   checkHistory: MechanicalServiceCheck[];
   isCompleted?: boolean;
   estimatedCompletionTime?: string; // Tempo Estimado para conclusão da Etapa (ABERTO, OPCIONAL)
+  observations?: string; // Observações (ABERTO, OPCIONAL)
+  report?: string; // Relato - exibir o relato de todas as etapas
+}
+
+export interface MechanicalServiceDTCModule {
+  module: string; // Módulo/SPN/FMI (Tabela) - Digitável ou importar do RIO
+  spn: string; // Módulo/SPN/FMI (Tabela) - Digitável ou importar do RIO
+  fmi: string; // Módulo/SPN/FMI (Tabela) - Digitável ou importar do RIO
 }
 
 export interface MechanicalService {
@@ -53,9 +61,7 @@ export interface MechanicalService {
   towTruckLocation?: string; // Localização Guincho (ABERTO, OBRIGATÓRIO)
   serviceOrderNumber?: string; // Número da OS (Aberto, OPCIONAL)
   serviceOrderOpenDateTime?: Date; // Data e Hora de abertura da OS (Aberto, OPCIONAL)
-  module?: string; // Módulo/SPN/FMI (Tabela) - Digitável ou importar do RIO
-  spn?: string; // Módulo/SPN/FMI (Tabela) - Digitável ou importar do RIO
-  fmi?: string; // Módulo/SPN/FMI (Tabela) - Digitável ou importar do RIO
+  dtcModules: MechanicalServiceDTCModule[];
   estimatedRepairTime?: string; // Tempo Estimado de Reparo - Total Previsão de Liberação (OBRIGATÓRIO)
   report?: string; // Relato - exibir o relato de todas as etapas
   visualInspection?: string; // Inspeção visual (Anexo, OPCIONAL)
@@ -80,8 +86,12 @@ export interface MechanicalService {
   load?: string; // Carga (LISTA PARA SELEÇÃO, OBRIGATÓRIO)
   loadWeight?: string; // Peso da carga (ABERTO, OBRIGATÓRIO)
   isCriticalLoad?: boolean; // Carga Critica (S/N - OBRIGATÓRIO)
-  diagnosisReport?: string; // Leitura de diagnose (ABERTO, OPCIONAL)
-  troubleshootingReport?: string; // Literatura para troubleshooting (ABERTO, OPCIONAL)
+  secondDiagnosisReport?: string; // Leitura de diagnose (ABERTO, OPCIONAL)
+  thirdDiagnosisReport?: string; // Leitura de diagnose (ABERTO, OPCIONAL)
+  fourthDiagnosisReport?: string; // Leitura de diagnose (ABERTO, OPCIONAL)
+  secondTroubleshootingReport?: string; // Literatura para troubleshooting (ABERTO, OPCIONAL)
+  thirdTroubleshootingReport?: string; // Literatura para troubleshooting (ABERTO, OPCIONAL)
+  fourthTroubleshootingReport?: string; // Literatura para troubleshooting (ABERTO, OPCIONAL)
 
   steps?: MechanicalServiceStep[];
 

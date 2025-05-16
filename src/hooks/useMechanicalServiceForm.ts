@@ -34,8 +34,8 @@ export const useMechanicalServiceForm = () => {
     fetchData();
   }, []);
 
-  const setMechanicalServiceStep = (mechanicalServiceStep: MechanicalServiceSteps) => {
-    const step = (service?.steps ?? []).find(step => step.step === mechanicalServiceStep);
+  const setMechanicalServiceStep = (steps: MechanicalServiceStep[], mechanicalServiceStep: MechanicalServiceSteps) => {
+    const step = steps.find(step => step.step === mechanicalServiceStep);
     setStep(step);
   }
 

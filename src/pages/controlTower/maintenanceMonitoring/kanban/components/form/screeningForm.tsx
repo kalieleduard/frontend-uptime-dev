@@ -57,8 +57,14 @@ const ScreeningForm = (props: IForm) => {
                     'driverLocation',
                     'mechanicLocation',
                     'towTruckLocation',
-                    'diagnosisReport',
-                    'troubleshootingReport'
+                    'secondDiagnosisReport',
+                    'secondTroubleshootingReport',
+                    'thirdDiagnosisReport',
+                    'thirdTroubleshootingReport',
+                    'fourthDiagnosisReport',
+                    'fourthTroubleshootingReport',
+                    'tasNumber',
+                    'tasStatus'
                 ]}
                 disabledFields={[
                     'estimatedRepairTime',
@@ -73,6 +79,7 @@ const ScreeningForm = (props: IForm) => {
                     'load',
                     'loadWeight',
                     'isCriticalLoad',
+                    'dtcModules',
                 ]}
                 requiredFields={screeningStepRequiredFields}
                 disabledAllFields={props.disabledAllFields}

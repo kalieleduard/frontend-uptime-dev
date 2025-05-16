@@ -16,8 +16,8 @@ const ServiceChildForm = (props: IChildForm) => {
                             style={{ height: 85 }}
                             placeholder="Observações"
                             rows={3}
-                            value={props.service?.observations}
-                            onChange={(e) => props.service && props.setService({ ...props.service, observations: e.target.value })}
+                            value={props.step?.observations}
+                            onChange={(e) => props.step && props.setMechanicalServiceStepValue(props.step.step, 'observations', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('observations')}
                         />
                     </div>
@@ -204,70 +204,149 @@ const ServiceChildForm = (props: IChildForm) => {
                 )}
             </div>
 
+            {props.hiddenFields.includes('modules') ? null : (
+                <div>
+                    {props.service?.dtcModules.map((module, index) => (
+                        <div key={index} className="flex justify-between w-full gap-6">
+                            <div className="form-group form-group-lg w-full">
+                                {index === 0 ? <label htmlFor="module">Módulo</label> : null}
+                                <input
+                                    id="module"
+                                    className="form-control"
+                                    value={module.module}
+                                    onChange={(e) => props.service && props.setService({ ...props.service, dtcModules: [...props.service?.dtcModules, { ...module, module: e.target.value }] })}
+                                    disabled={props.disabledAllFields || props.disabledFields.includes('dtcModules')}
+                                />
+                            </div>
+
+                            <div className="form-group form-group-lg w-full">
+                                {index === 0 ? <label htmlFor="spn">SPN</label> : null}
+                                <input
+                                    id="spn"
+                                    className="form-control"
+                                    value={module.spn}
+                                    onChange={(e) => props.service && props.setService({ ...props.service, dtcModules: [...props.service?.dtcModules, { ...module, spn: e.target.value }] })}
+                                    disabled={props.disabledAllFields || props.disabledFields.includes('dtcModules')}
+                                />
+                            </div>
+
+                            <div className="form-group form-group-lg w-full">
+                                {index === 0 ? <label htmlFor="fmi">FMI</label> : null}
+                                <input
+                                    id="fmi"
+                                    className="form-control"
+                                    value={module.fmi}
+                                    onChange={(e) => props.service && props.setService({ ...props.service, dtcModules: [...props.service?.dtcModules, { ...module, fmi: e.target.value }] })}
+                                    disabled={props.disabledAllFields || props.disabledFields.includes('dtcModules')}
+                                />
+                            </div>
+
+                            {props.disabledAllFields || props.disabledFields.includes('dtcModules') ? null : (
+                                <div className="form-group form-group-lg">
+                                    <button 
+                                        className="text-color-info bg-transparent border-none cursor-pointer text-size-18 w-full h-full mt-5"
+                                    onClick={() => props.service && props.setService({ ...props.service, dtcModules: props.service?.dtcModules.filter((m) => m.module !== module.module) })}
+                                >
+                                    <span className="rioglyph rioglyph-trash text-color-info" />
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    ))}
+
+                    {props.disabledAllFields || props.disabledFields.includes('dtcModules') ? null : (
+                        <div
+                            className="padding-top-10 flex items-center gap-2 cursor-pointer pb-12 ml-2"
+                            onClick={() => props.service && props.setService({ ...props.service, dtcModules: [...props.service?.dtcModules, { module: "", spn: "", fmi: "" }] })}
+                        >
+                        <span className="rioglyph rioglyph-plus text-color-primary border rounded-circle border-width-2 border-color-primary mr-2"></span>
+                        <span className="text-color-primary font-bold">
+                            Adicionar DTC
+                        </span>
+                        </div>
+                    )}
+                </div>
+            )}
+
             <div className="flex justify-between w-full gap-6">
-                {props.hiddenFields.includes('module') ? null : (
-                    <div className="form-group form-group-lg w-1/3">
-                        <label htmlFor="module">Módulo{callStepRequiredFields.includes('module') ? ' *' : ''}</label>
+                {props.hiddenFields.includes('secondDiagnosisReport') ? null : (
+                    <div className="form-group form-group-lg w-1/2">
+                        <label htmlFor="secondDiagnosisReport">Leitura de diagnose{callStepRequiredFields.includes('secondDiagnosisReport') ? ' *' : ''}</label>
                         <input
-                            id="module"
+                            id="secondDiagnosisReport"
                             className="form-control"
-                            value={props.service?.module}
-                            onChange={(e) => props.service && props.setService({ ...props.service, module: e.target.value })}
-                            disabled={props.disabledAllFields || props.disabledFields.includes('module')}
+                            value={props.service?.secondDiagnosisReport}
+                            onChange={(e) => props.service && props.setService({ ...props.service, secondDiagnosisReport: e.target.value })}
+                            disabled={props.disabledAllFields || props.disabledFields.includes('secondDiagnosisReport')}
                         />
                     </div>
                 )}
 
-                {props.hiddenFields.includes('spn') ? null : (
-                    <div className="form-group form-group-lg w-1/3">
-                        <label htmlFor="spn">SPN{callStepRequiredFields.includes('spn') ? ' *' : ''}</label>
+                {props.hiddenFields.includes('secondTroubleshootingReport') ? null : (
+                    <div className="form-group form-group-lg w-1/2">
+                        <label htmlFor="secondTroubleshootingReport">Literatura para troubleshooting{callStepRequiredFields.includes('secondTroubleshootingReport') ? ' *' : ''}</label>
                         <input
-                            id="spn"
+                            id="secondTroubleshootingReport"
                             className="form-control"
-                            value={props.service?.spn}
-                            onChange={(e) => props.service && props.setService({ ...props.service, spn: e.target.value })}
-                            disabled={props.disabledAllFields || props.disabledFields.includes('spn')}
-                        />
-                    </div>
-                )}
-
-                {props.hiddenFields.includes('fmi') ? null : (
-                    <div className="form-group form-group-lg w-1/3">
-                        <label htmlFor="fmi">FMI{callStepRequiredFields.includes('fmi') ? ' *' : ''}</label>
-                        <input
-                            id="fmi"
-                            className="form-control"
-                            value={props.service?.fmi}
-                            onChange={(e) => props.service && props.setService({ ...props.service, fmi: e.target.value })}
-                            disabled={props.disabledAllFields || props.disabledFields.includes('fmi')}
+                            value={props.service?.secondTroubleshootingReport}
+                            onChange={(e) => props.service && props.setService({ ...props.service, secondTroubleshootingReport: e.target.value })}
+                            disabled={props.disabledAllFields || props.disabledFields.includes('secondTroubleshootingReport')}
                         />
                     </div>
                 )}
             </div>
 
             <div className="flex justify-between w-full gap-6">
-                {props.hiddenFields.includes('diagnosisReport') ? null : (
+                {props.hiddenFields.includes('thirdDiagnosisReport') ? null : (
                     <div className="form-group form-group-lg w-1/2">
-                        <label htmlFor="diagnosisReport">Leitura de diagnose{callStepRequiredFields.includes('diagnosisReport') ? ' *' : ''}</label>
+                        <label htmlFor="thirdDiagnosisReport">Leitura de diagnose{callStepRequiredFields.includes('thirdDiagnosisReport') ? ' *' : ''}</label>
                         <input
-                            id="diagnosisReport"
+                            id="thirdDiagnosisReport"
                             className="form-control"
-                            value={props.service?.diagnosisReport}
-                            onChange={(e) => props.service && props.setService({ ...props.service, diagnosisReport: e.target.value })}
-                            disabled={props.disabledAllFields || props.disabledFields.includes('diagnosisReport')}
+                            value={props.service?.thirdDiagnosisReport}
+                            onChange={(e) => props.service && props.setService({ ...props.service, thirdDiagnosisReport: e.target.value })}
+                            disabled={props.disabledAllFields || props.disabledFields.includes('thirdDiagnosisReport')}
                         />
                     </div>
                 )}
 
-                {props.hiddenFields.includes('troubleshootingReport') ? null : (
+                {props.hiddenFields.includes('thirdTroubleshootingReport') ? null : (
                     <div className="form-group form-group-lg w-1/2">
-                        <label htmlFor="troubleshootingReport">Literatura para troubleshooting{callStepRequiredFields.includes('troubleshootingReport') ? ' *' : ''}</label>
+                        <label htmlFor="thirdTroubleshootingReport">Literatura para troubleshooting{callStepRequiredFields.includes('thirdTroubleshootingReport') ? ' *' : ''}</label>
                         <input
-                            id="troubleshootingReport"
+                            id="thirdTroubleshootingReport"
                             className="form-control"
-                            value={props.service?.troubleshootingReport}
-                            onChange={(e) => props.service && props.setService({ ...props.service, troubleshootingReport: e.target.value })}
-                            disabled={props.disabledAllFields || props.disabledFields.includes('troubleshootingReport')}
+                            value={props.service?.thirdTroubleshootingReport}
+                            onChange={(e) => props.service && props.setService({ ...props.service, thirdTroubleshootingReport: e.target.value })}
+                            disabled={props.disabledAllFields || props.disabledFields.includes('thirdTroubleshootingReport')}
+                        />
+                    </div>
+                )}
+            </div>
+
+            <div className="flex justify-between w-full gap-6">
+                {props.hiddenFields.includes('fourthDiagnosisReport') ? null : (
+                    <div className="form-group form-group-lg w-1/2">
+                        <label htmlFor="fourthDiagnosisReport">Leitura de diagnose{callStepRequiredFields.includes('fourthDiagnosisReport') ? ' *' : ''}</label>
+                        <input
+                            id="fourthDiagnosisReport"
+                            className="form-control"
+                            value={props.service?.fourthDiagnosisReport}
+                            onChange={(e) => props.service && props.setService({ ...props.service, fourthDiagnosisReport: e.target.value })}
+                            disabled={props.disabledAllFields || props.disabledFields.includes('fourthDiagnosisReport')}
+                        />
+                    </div>
+                )}
+
+                {props.hiddenFields.includes('fourthTroubleshootingReport') ? null : (
+                    <div className="form-group form-group-lg w-1/2">
+                        <label htmlFor="fourthTroubleshootingReport">Literatura para troubleshooting{callStepRequiredFields.includes('fourthTroubleshootingReport') ? ' *' : ''}</label>
+                        <input
+                            id="fourthTroubleshootingReport"
+                            className="form-control"
+                            value={props.service?.fourthTroubleshootingReport}
+                            onChange={(e) => props.service && props.setService({ ...props.service, fourthTroubleshootingReport: e.target.value })}
+                            disabled={props.disabledAllFields || props.disabledFields.includes('fourthTroubleshootingReport')}
                         />
                     </div>
                 )}
@@ -291,17 +370,26 @@ const ServiceChildForm = (props: IChildForm) => {
                 {props.hiddenFields.includes('estimatedRepairTime') ? null : (
                     <div className="form-group form-group-lg w-full">
                         <label htmlFor="estimatedRepairTime">Previsão de Liberação</label>
-                        <DatePicker
-                            id="estimatedRepairTime"
-                            inputProps={{ placeholder: "Previsão de Liberação" }}
-                            className="pb-0 mb-0"
-                            dateFormat="DD-MM-YYYY"
-                            timeFormat={false}
-                            value={props.service?.estimatedRepairTime}
-                            onChange={(result: Moment | string) =>
-                                props.service && props.setService({ ...props.service, estimatedRepairTime: result as string })
-                            }
-                        />
+                        {props.disabledFields.includes('estimatedRepairTime') ?
+                            <input
+                                id="estimatedRepairTime"
+                                className="form-control"
+                                value={props.step?.estimatedCompletionTime}
+                                disabled={true}
+                            />
+                            :
+                            <DatePicker
+                                id="estimatedRepairTime"
+                                inputProps={{ placeholder: "Previsão de Liberação" }}
+                                className="pb-0 mb-0"
+                                dateFormat="DD-MM-YYYY"
+                                timeFormat={false}
+                                value={props.service?.estimatedRepairTime}
+                                onChange={(result: Moment | string) =>
+                                    props.service && props.setService({ ...props.service, estimatedRepairTime: result as string })
+                                }
+                            />
+                        }
                     </div>
                 )}
             </div>
@@ -316,8 +404,8 @@ const ServiceChildForm = (props: IChildForm) => {
                             style={{ height: 85 }}
                             placeholder="Relato"
                             rows={3}
-                            value={props.service?.report}
-                            onChange={(e) => props.service && props.setService({ ...props.service, report: e.target.value })}
+                            value={props.step?.report}
+                            onChange={(e) => props.step && props.setMechanicalServiceStepValue(props.step.step, 'report', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('report')}
                         />
                     </div>
@@ -409,6 +497,34 @@ const ServiceChildForm = (props: IChildForm) => {
                             value={props.service?.country}
                             onChange={(e) => props.service && props.setService({ ...props.service, country: e.target.value })}
                             disabled={props.disabledAllFields || props.disabledFields.includes('country')}
+                        />
+                    </div>
+                )}
+            </div>
+
+            <div className="flex justify-between w-full gap-6">
+                {props.hiddenFields.includes('tasNumber') ? null : (
+                    <div className="form-group form-group-lg w-1/2">
+                        <label htmlFor="tasNumber">Número TAS{callStepRequiredFields.includes('tasNumber') ? ' *' : ''}</label>
+                        <input
+                            id="tasNumber"
+                            className="form-control"
+                            value={props.service?.tasNumber}
+                            onChange={(e) => props.service && props.setService({ ...props.service, tasNumber: e.target.value })}
+                            disabled={props.disabledAllFields || props.disabledFields.includes('tasNumber')}
+                        />
+                    </div>
+                )}
+
+                {props.hiddenFields.includes('tasStatus') ? null : (
+                    <div className="form-group form-group-lg w-1/2">
+                        <label htmlFor="tasStatus">Status TAS{callStepRequiredFields.includes('tasStatus') ? ' *' : ''}</label>
+                        <input
+                            id="tasStatus"
+                            className="form-control"
+                            value={props.service?.tasStatus}
+                            onChange={(e) => props.service && props.setService({ ...props.service, tasStatus: e.target.value })}
+                            disabled={props.disabledAllFields || props.disabledFields.includes('tasStatus')}
                         />
                     </div>
                 )}

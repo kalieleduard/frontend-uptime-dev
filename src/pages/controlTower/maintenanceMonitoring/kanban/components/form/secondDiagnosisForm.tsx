@@ -61,9 +61,12 @@ const SecondDiagnosisForm = (props: IForm) => {
                 hiddenFields={[
                     'protocolOpenTime',
                     'country',
-                    'driverLocation',
-                    'mechanicLocation',
-                    'towTruckLocation',
+                    'thirdDiagnosisReport',
+                    'thirdTroubleshootingReport',
+                    'fourthDiagnosisReport',
+                    'fourthTroubleshootingReport',
+                    'tasNumber',
+                    'tasStatus'
                 ]}
                 disabledFields={[
                     'estimatedRepairTime',
@@ -76,9 +79,7 @@ const SecondDiagnosisForm = (props: IForm) => {
                     'load',
                     'loadWeight',
                     'isCriticalLoad',
-                    'module',
-                    'spn',
-                    'fmi',
+                    'dtcModules',
                 ]}
                 disabledAllFields={props.disabledAllFields}
                 requiredFields={displacementStepRequiredFields}

@@ -61,18 +61,21 @@ const DisplacementForm = (props: IForm) => {
                     'protocolOpenTime',
                     'country',
                     'partsStatus',
-                    'diagnosisReport',
-                    'troubleshootingReport',
-                    'partsStatus'
+                    'secondDiagnosisReport',
+                    'secondTroubleshootingReport',
+                    'thirdDiagnosisReport',
+                    'thirdTroubleshootingReport',
+                    'fourthDiagnosisReport',
+                    'fourthTroubleshootingReport',
+                    'tasNumber',
+                    'tasStatus'
                 ]}
                 disabledFields={[
                     'serviceCriticality',
                     'createdBy',
                     'checkIn',
                     'checkOut',
-                    'module',
-                    'spn',
-                    'fmi',
+                    'dtcModules',
                     'estimatedRepairTime',
                     'occurrenceType',
                     'hasRelatedCall',
