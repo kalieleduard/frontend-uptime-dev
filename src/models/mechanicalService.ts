@@ -1,0 +1,83 @@
+import { MechanicalServiceSteps } from "../enums/mechanicalServiceSteps";
+
+export interface MechanicalServiceCheck {
+  checkInAt: Date;
+  checkOutAt?: Date | null;
+}
+
+export interface MechanicalServiceStep {
+  step: MechanicalServiceSteps;
+  observations?: string; // Observações (ABERTO, OPCIONAL)
+  checkHistory: MechanicalServiceCheck[];
+  isCompleted?: boolean;
+}
+
+export interface MechanicalService {
+  id: string; // Service unique identifier
+  
+  // Vehicle Information
+  chassis: string; // Chassi (Aberto - OBRIGATÓRIO)
+  vehicleModel?: string; // Modelo Veículo (Automático)
+  licensePlate: string; // Placa (Automático)
+  vehicleType?: string; // Tipo de veículo (Automático)
+  vehicleName?: string; // Nome do Veículo (Automático)
+  year?: number; // Ano (AUTOMÁTICO, SE NÃO TIVER NÃO PRECISA PREENCHER)
+  saleDate?: Date; // Data de Venda (AUTOMÁTICO, SE NÃO TIVER NÃO PRECISA PREENCHER)
+  odometer?: number; // Odômetro (AUTOMÁTICO, SE NÃO TIVER PREENCHER OBRIGATORIAMENTE)
+  hourmeter?: number; // Horímetro (AUTOMÁTICO, SE NÃO TIVER PREENCHER OBRIGATORIAMENTE)
+  customer?: string; // Cliente (AUTOMÁTICO, SE NÃO TIVER PREENCHER OBRIGATORIAMENTE)
+  lessee?: string; // Locatário (ABERTO - OPCIONAL)
+  legislation?: string; // Legislação - Euro V/Euro VI/Elétrico (AUTOMÁTICO, SE NÃO TIVER NÃO PRECISA PREENCHER)
+
+  // Driver Information
+  driverName: string; // Nome do motorista (ABERTO, OBRIGATÓRIO)
+  driverLicense?: string; // CNH do motorista (ABERTO, OPCIONAL)
+  driverPhone?: string; // Telefone (ABERTO, OPCIONAL)
+
+  // Dealership Information
+  dealershipName?: string; // Nome da Concessionária (AUTOMÁTICO)
+  dn?: string; // DN (AUTOMÁTICO)
+  cnpj?: string; // CNPJ (AUTOMÁTICO)
+  location?: string; // Local (AUTOMÁTICO)
+  representative?: string; // Representante (Consultor Responsável) - (AUTOMÁTICO)
+  regional?: string; // Regional (AUTOMÁTICO)
+  cellNumber?: string; // Número da Célula (AUTOMÁTICO)
+  demarcatedArea?: string; // Área demarcada (AUTOMÁTICO)
+
+  // Service Information
+  createdBy?: string; // Atendente Chamevolks Criado por (AUTOMÁTICO) - USUÁRIO LOGADO + PERFIL
+  serviceCriticality: string; // Criticidade de atendimento (SELEÇÃO DE LISTA, OBRIGATÓRIO)
+  driverLocation?: string; // Localização Motorista (ABERTO, OBRIGATÓRIO)
+  mechanicLocation?: string; // Localização Mecânico (ABERTO, OBRIGATÓRIO)
+  towTruckLocation?: string; // Localização Guincho (ABERTO, OBRIGATÓRIO)
+  serviceOrderNumber?: string; // Número da OS (Aberto, OPCIONAL)
+  serviceOrderOpenDateTime?: Date; // Data e Hora de abertura da OS (Aberto, OPCIONAL)
+  moduleSpnFmi?: string; // Módulo/SPN/FMI (Tabela) - Digitável ou importar do RIO
+  estimatedCompletionTime?: string; // Tempo Estimado para conclusão da Etapa (ABERTO, OPCIONAL)
+  estimatedRepairTime?: string; // Tempo Estimado de Reparo - Total Previsão de Liberação (OBRIGATÓRIO)
+  report?: string; // Relato - exibir o relato de todas as etapas
+  visualInspection?: string; // Inspeção visual (Anexo, OPCIONAL)
+  partsStatus?: string; // Status Peças (Aberto - OBRIGATÓRIO)
+  serviceValidationChecklist?: string; // Validação do Serviço está OK Checklist de Inspeção (OBRIGATÓRIO)
+  isUnitStopped?: boolean; // Unidade Parada (SIM/NÃO) - OBRIGATÓRIO
+  orderNumber?: string; // Número do pedido (ABERTO, OBRIGATÓRIO)
+  partsList?: string; // Peças - LISTA DE PART-NUMBER E QUANTIDADE - (ABERTO, OBRIGATÓRIO)
+  orderStatus?: string; // Status Pedido (ABERTO, OBRIGATÓRIO)
+  partsOrderDate?: Date; // Data do Pedido da Peça (ABERTO, OBRIGATÓRIO)
+  partsEstimatedDate?: Date; // Data da Previsão da Peça (ABERTO, OBRIGATÓRIO)
+  partsDeliveryDate?: Date; // Data de entrega da peça (ABERTO, OBRIGATÓRIO)
+  occurrenceType?: string; // Tipo de Ocorrência (SOCORRO/GUINCHO) - OBRIGATÓRIO
+  protocolOpenTime?: string; // Tempo para abertura do protocolo (ABERTO, OPCIONAL)
+  tasNumber?: string; // Numero TAS (AUTOMÁTICO, INTEGRAÇÃO DYNAMICS)
+  tasStatus?: string; // Status TAS (AUTOMÁTICO, INTEGRAÇÃO DYNAMICS)
+  country?: string; // País solicitante (LISTA PARA SELEÇÃO, OBRIGATÓRIO)
+  hasRelatedCall?: boolean; // Possui vínculo (S/N. SE SIM, LISTA PARA SELEÇÃO DE OUTRO CHAMADO, OBRIGATÓRIO SE SIM)
+  origin?: string; // Origem (Canal) - LISTA PARA SELEÇÃO, OBRIGATÓRIO
+  isMainOccurrence?: boolean; // Ocorrência principal (S/N - OBRIGATÓRIO SE SIM. SELECIONAR O OUTRO CHAMADO)
+  repairSolution?: string; // Reparo/solução dada (ABERTO, OBRIGATÓRIO)
+  cargo?: string; // Carga (LISTA PARA SELEÇÃO, OBRIGATÓRIO)
+  cargoWeight?: string; // Peso da carga (ABERTO, OBRIGATÓRIO)
+  isCriticalCargo?: boolean; // Carga Critica (S/N - OBRIGATÓRIO)
+
+  steps?: MechanicalServiceStep[];
+} 
