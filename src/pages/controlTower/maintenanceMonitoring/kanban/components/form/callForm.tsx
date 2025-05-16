@@ -22,7 +22,17 @@ const CallForm = (props: IForm) => {
         service={props.service}
         setService={props.setService}
         hiddenFields={[]}
-        disabledFields={['vehicleModel', 'vehiclePlate', 'vehicleType', 'vehicleName', 'year', 'saleDate', 'odometer', 'hourmeter', 'customer']}
+        disabledFields={[
+          'vehicleModel',
+          'vehiclePlate',
+          'vehicleType',
+          'vehicleName',
+          'year',
+          'saleDate',
+          'odometer',
+          'hourmeter',
+          'customer'
+        ]}
         requiredFields={vehicleRequiredFields}
         disabledAllFields={props.disabledAllFields}
         setMechanicalServiceStepValue={props.setMechanicalServiceStepValue}
@@ -42,7 +52,16 @@ const CallForm = (props: IForm) => {
         service={props.service}
         setService={props.setService}
         hiddenFields={[]}
-        disabledFields={['dealershipName', 'dealershipDn', 'dealershipUniqueId', 'dealershipLocation', 'dealershipRepresentative', 'dealershipRegional', 'dealershipPhone', 'dealershipDemarcatedArea']}
+        disabledFields={[
+          'dealershipName',
+          'dealershipDn',
+          'dealershipUniqueId',
+          'dealershipLocation',
+          'dealershipRepresentative',
+          'dealershipRegional',
+          'dealershipPhone',
+          'dealershipDemarcatedArea'
+        ]}
         requiredFields={dealershipRequiredFields}
         disabledAllFields={props.disabledAllFields}
         setMechanicalServiceStepValue={props.setMechanicalServiceStepValue}
@@ -51,14 +70,24 @@ const CallForm = (props: IForm) => {
       <ServiceChildForm
         service={props.service}
         setService={props.setService}
-        hiddenFields={['estimatedCompletionTime', 'partsStatus', 'serviceOrderNumber', 'serviceOrderOpenDateTime', 'driverLocation', 'mechanicLocation', 'towTruckLocation']}
+        hiddenFields={[
+          'estimatedCompletionTime',
+          'partsStatus',
+          'serviceOrderNumber',
+          'serviceOrderOpenDateTime',
+          'driverLocation',
+          'mechanicLocation',
+          'towTruckLocation',
+          'diagnosisReport',
+          'troubleshootingReport'
+        ]}
         disabledFields={['createdBy', 'checkIn', 'checkOut']}
         requiredFields={callStepRequiredFields}
         step={props.step}
         disabledAllFields={props.disabledAllFields}
         setMechanicalServiceStepValue={props.setMechanicalServiceStepValue}
       />
-      
+
       {props.service?.activation && (
         <div className="mb-6 border rounded p-6">
           <ActivationCard mechanicalService={props.service} />

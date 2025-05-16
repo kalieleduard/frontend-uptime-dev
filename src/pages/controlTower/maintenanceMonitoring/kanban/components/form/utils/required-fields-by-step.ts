@@ -79,3 +79,24 @@ export const displacementStepRequiredFields = [
     'mechanicLocation',
     'towTruckLocation',
 ];
+
+export const secondDiagnosisStepRequiredFields = [
+    'serviceCriticality',
+    'createdBy',
+    'report',
+    'isUnitStopped',
+    'occurrenceType',
+    'hasRelatedCall',
+    'isMainOccurrence',
+    'origin',
+    'load',
+    'loadWeight',
+    'isCriticalLoad',
+    'orderNumber',
+    'partsList',
+    'orderStatus',
+    'partsStatus',
+    'driverLocation',
+    'mechanicLocation',
+    'towTruckLocation',
+];

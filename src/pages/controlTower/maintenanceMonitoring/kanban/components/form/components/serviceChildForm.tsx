@@ -23,7 +23,7 @@ const ServiceChildForm = (props: IChildForm) => {
                     </div>
                 )}
             </div>
-            
+
             <div className="flex justify-between w-full gap-6">
                 {props.hiddenFields.includes('driverLocation') ? null : (
                     <div className="form-group form-group-lg w-full">
@@ -246,6 +246,34 @@ const ServiceChildForm = (props: IChildForm) => {
             </div>
 
             <div className="flex justify-between w-full gap-6">
+                {props.hiddenFields.includes('diagnosisReport') ? null : (
+                    <div className="form-group form-group-lg w-1/2">
+                        <label htmlFor="diagnosisReport">Leitura de diagnose{callStepRequiredFields.includes('diagnosisReport') ? ' *' : ''}</label>
+                        <input
+                            id="diagnosisReport"
+                            className="form-control"
+                            value={props.service?.diagnosisReport}
+                            onChange={(e) => props.service && props.setService({ ...props.service, diagnosisReport: e.target.value })}
+                            disabled={props.disabledAllFields || props.disabledFields.includes('diagnosisReport')}
+                        />
+                    </div>
+                )}
+
+                {props.hiddenFields.includes('troubleshootingReport') ? null : (
+                    <div className="form-group form-group-lg w-1/2">
+                        <label htmlFor="troubleshootingReport">Literatura para troubleshooting{callStepRequiredFields.includes('troubleshootingReport') ? ' *' : ''}</label>
+                        <input
+                            id="troubleshootingReport"
+                            className="form-control"
+                            value={props.service?.troubleshootingReport}
+                            onChange={(e) => props.service && props.setService({ ...props.service, troubleshootingReport: e.target.value })}
+                            disabled={props.disabledAllFields || props.disabledFields.includes('troubleshootingReport')}
+                        />
+                    </div>
+                )}
+            </div>
+
+            <div className="flex justify-between w-full gap-6">
                 {props.hiddenFields.includes('estimatedCompletionTime') ? null : (
                     <div className="form-group form-group-lg w-full">
                         <label htmlFor="estimatedCompletionTime">Tempo Estimado para conclusão da Etapa{callStepRequiredFields.includes('estimatedCompletionTime') ? ' *' : ''}</label>
@@ -258,8 +286,8 @@ const ServiceChildForm = (props: IChildForm) => {
                         />
                     </div>
                 )}
-                
-                
+
+
                 {props.hiddenFields.includes('estimatedRepairTime') ? null : (
                     <div className="form-group form-group-lg w-full">
                         <label htmlFor="estimatedRepairTime">Previsão de Liberação</label>

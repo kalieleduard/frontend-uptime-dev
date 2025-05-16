@@ -7,6 +7,7 @@ import DealershipChildForm from "./components/dealershipChildForm";
 import ServiceChildForm from "./components/serviceChildForm";
 import { Button } from "@rio-cloud/rio-uikit";
 import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
+
 const DisplacementForm = (props: IForm) => {
 
     const [showErrorDialog, setShowErrorDialog] = useState(false);
@@ -39,7 +40,14 @@ const DisplacementForm = (props: IForm) => {
             <DealershipChildForm
                 service={props.service}
                 setService={props.setService}
-                hiddenFields={['dealershipUniqueId', 'dealershipLocation', 'dealershipRepresentative', 'dealershipRegional', 'dealershipPhone', 'dealershipDemarcatedArea']}
+                hiddenFields={[
+                    'dealershipUniqueId',
+                    'dealershipLocation',
+                    'dealershipRepresentative',
+                    'dealershipRegional',
+                    'dealershipPhone',
+                    'dealershipDemarcatedArea'
+                ]}
                 disabledFields={[]}
                 disabledAllFields={true}
                 requiredFields={dealershipRequiredFields}
@@ -49,8 +57,32 @@ const DisplacementForm = (props: IForm) => {
             <ServiceChildForm
                 service={props.service}
                 setService={props.setService}
-                hiddenFields={['protocolOpenTime', 'country', 'partsStatus']}
-                disabledFields={['serviceCriticality', 'createdBy', 'checkIn', 'checkOut', 'module', 'spn', 'fmi', 'estimatedRepairTime', 'occurrenceType', 'hasRelatedCall', 'isMainOccurrence', 'origin', 'load', 'loadWeight', 'isCriticalLoad']}
+                hiddenFields={[
+                    'protocolOpenTime',
+                    'country',
+                    'partsStatus',
+                    'diagnosisReport',
+                    'troubleshootingReport',
+                    'partsStatus'
+                ]}
+                disabledFields={[
+                    'serviceCriticality',
+                    'createdBy',
+                    'checkIn',
+                    'checkOut',
+                    'module',
+                    'spn',
+                    'fmi',
+                    'estimatedRepairTime',
+                    'occurrenceType',
+                    'hasRelatedCall',
+                    'isMainOccurrence',
+                    'origin',
+                    'load',
+                    'loadWeight',
+                    'isCriticalLoad'
+
+                ]}
                 disabledAllFields={props.disabledAllFields}
                 requiredFields={displacementStepRequiredFields}
                 step={props.step}

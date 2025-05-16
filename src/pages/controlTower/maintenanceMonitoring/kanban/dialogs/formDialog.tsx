@@ -6,6 +6,7 @@ import { useMechanicalServiceForm } from "../../../../../hooks/useMechanicalServ
 import { MechanicalServiceSteps } from "../../../../../enums/mechanicalServiceSteps";
 import ScreeningForm from "../components/form/screeningForm";
 import DisplacementForm from "../components/form/displacementForm";
+import SecondDiagnosisForm from "../components/form/secondDiagnosisForm";
 
 interface IFormDialogProps {
     showDialog: boolean;
@@ -59,6 +60,17 @@ export const FormDialog = ({ showDialog, onClose, service, step }: IFormDialogPr
                 />;
             case MechanicalServiceSteps.DISPLACEMENT:
                 return <DisplacementForm
+                    service={serviceForm}
+                    setService={setServiceForm}
+                    setMechanicalServiceStepValue={setMechanicalServiceStepValue}
+                    step={stepForm}
+                    isValidStep={isValidStep}
+                    loading={loading}
+                    save={save}
+                    onClose={onClose}
+                />;
+            case MechanicalServiceSteps.SECOND_DIAGNOSIS:
+                return <SecondDiagnosisForm
                     service={serviceForm}
                     setService={setServiceForm}
                     setMechanicalServiceStepValue={setMechanicalServiceStepValue}

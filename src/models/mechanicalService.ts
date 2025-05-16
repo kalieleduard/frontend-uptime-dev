@@ -80,6 +80,8 @@ export interface MechanicalService {
   load?: string; // Carga (LISTA PARA SELEÇÃO, OBRIGATÓRIO)
   loadWeight?: string; // Peso da carga (ABERTO, OBRIGATÓRIO)
   isCriticalLoad?: boolean; // Carga Critica (S/N - OBRIGATÓRIO)
+  diagnosisReport?: string; // Leitura de diagnose (ABERTO, OPCIONAL)
+  troubleshootingReport?: string; // Literatura para troubleshooting (ABERTO, OPCIONAL)
 
   steps?: MechanicalServiceStep[];
 

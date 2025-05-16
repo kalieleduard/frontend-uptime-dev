@@ -50,8 +50,30 @@ const ScreeningForm = (props: IForm) => {
             <ServiceChildForm
                 service={props.service}
                 setService={props.setService}
-                hiddenFields={['estimatedCompletionTime', 'protocolOpenTime', 'country', 'driverLocation', 'mechanicLocation', 'towTruckLocation']}
-                disabledFields={['estimatedRepairTime', 'serviceCriticality', 'createdBy', 'checkIn', 'checkOut', 'occurrenceType', 'hasRelatedCall', 'isMainOccurrence', 'origin', 'load', 'loadWeight', 'isCriticalLoad']}
+                hiddenFields={[
+                    'estimatedCompletionTime',
+                    'protocolOpenTime',
+                    'country',
+                    'driverLocation',
+                    'mechanicLocation',
+                    'towTruckLocation',
+                    'diagnosisReport',
+                    'troubleshootingReport'
+                ]}
+                disabledFields={[
+                    'estimatedRepairTime',
+                    'serviceCriticality',
+                    'createdBy',
+                    'checkIn',
+                    'checkOut',
+                    'occurrenceType',
+                    'hasRelatedCall',
+                    'isMainOccurrence',
+                    'origin',
+                    'load',
+                    'loadWeight',
+                    'isCriticalLoad',
+                ]}
                 requiredFields={screeningStepRequiredFields}
                 disabledAllFields={props.disabledAllFields}
                 step={props.step}
