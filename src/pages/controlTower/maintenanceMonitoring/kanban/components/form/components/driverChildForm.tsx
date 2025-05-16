@@ -1,0 +1,52 @@
+import { IChildForm } from "../../..";
+
+const DriverChildForm = (props: IChildForm) => {
+    return (
+        <div className="w-full my-6 p-6 pb-0 border rounded">
+
+            <div className="flex justify-between w-full gap-6">
+                {!props.hiddenFields.includes("driverName") && <div className="form-group form-group-lg w-1/3">
+                    <label htmlFor="driverName">Nome do motorista</label>
+                    <input
+                        type="text"
+                        className="form-control"
+                        id="driverName"
+                        placeholder="Nome do motorista"
+                        disabled={props.disabledFields.includes("driverName")}
+                        value={props.service?.driverName}
+                        onChange={(e) => props.service && props.setService({ ...props.service, driverName: e.target.value })}
+                    />
+                </div>}
+
+                {!props.hiddenFields.includes("driverLicense") && <div className="form-group form-group-lg w-1/3">
+                    <label htmlFor="driverLicense">CNH do motorista</label>
+                    <input
+                        type="text"
+                        className="form-control"
+                        id="driverLicense"
+                        placeholder="CNH do motorista"
+                        disabled={props.disabledFields.includes("driverLicense")}
+                        value={props.service?.driverLicense}
+                        onChange={(e) => props.service && props.setService({ ...props.service, driverLicense: e.target.value })}
+                    />
+                </div>}
+
+                {!props.hiddenFields.includes("driverPhone") && <div className="form-group form-group-lg w-1/3">
+                    <label htmlFor="driverPhone">Telefone do motorista</label>
+                    <input
+                        type="text"
+                        className="form-control"
+                        id="driverPhone"
+                        placeholder="Telefone do motorista"
+                        disabled={props.disabledFields.includes("driverPhone")}
+                        value={props.service?.driverPhone}
+                        onChange={(e) => props.service && props.setService({ ...props.service, driverPhone: e.target.value })}
+                    />
+                </div>}
+
+            </div>
+        </div>
+    );
+}
+
+export default DriverChildForm;
