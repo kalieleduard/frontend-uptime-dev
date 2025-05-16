@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { API_REGIONS, Client } from '@amityco/ts-sdk';
 import { IChannel, listUserChannels, updateUserName } from "../services/amityService";
-import { fetchUser, fetchUserProfileId } from "../api/fetchUser";
+import { fetchRoutingUserProfileId, fetchUser, fetchUserProfileId } from "../api/fetchUser";
+import { useSelector } from "react-redux";
+import { getUserProfile } from "../configuration/login/loginSlice";
 
 export type ChatView = "list" | "chat" | "newChat" | "appointments";
 
@@ -12,7 +14,8 @@ function useChatMessages() {
   const [showSidebar, setShowSidebar] = useState<boolean>(false);
   const [currentView, setCurrentView] = useState<ChatView>("list");
   const [userId, setUserId] = useState<string | undefined>();
-
+  const userProfile = useSelector(getUserProfile);
+  
   const sessionHandler: Amity.SessionHandler = {
     sessionWillRenewAccessToken(renewal: Amity.AccessTokenRenewal) {
       renewal.renew();
@@ -28,7 +31,12 @@ function useChatMessages() {
       }
 
       setLoadingChats(true);
-      const profileId = await fetchUserProfileId();
+
+      let profileId = await fetchRoutingUserProfileId();
+      if (!profileId) {
+        profileId = await fetchUserProfileId(userProfile);
+      }
+
       if (!profileId) {
         console.error('Failed to fetch user profile ID');
         setLoadingChats(false);

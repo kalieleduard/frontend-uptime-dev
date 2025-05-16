@@ -10,6 +10,7 @@
     "build": "tsc && vite build && rimraf ./build/mockServiceWorker.js",
     "build:production": "env-cmd -f .env.production vite build",
     "build:non-production": "env-cmd -f .env.non-production vite build",
+    "build:dev": "env-cmd -f .env.dev vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "test-dev": "vitest",
