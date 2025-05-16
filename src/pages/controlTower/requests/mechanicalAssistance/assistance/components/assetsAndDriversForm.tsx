@@ -551,6 +551,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                         className="form-control"
                         placeholder="Reclamação / Solicitação do cliente."
                         style={{ height: "100px" }}
+                        maxLength={590}
                         // value={props.assistance?.occurrence?.customerRequest}
                         onChange={(e) =>
                           setAssistanceAttributeValue("occurrence", {
@@ -571,6 +572,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                         className="form-control"
                         placeholder="Diagnóstico"
                         style={{ height: "100px" }}
+                        maxLength={590}
                         // value={props.assistance?.occurrence?.diagnosis}
                         onChange={(e) =>
                           setAssistanceAttributeValue("occurrence", {
@@ -591,6 +593,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                         className="form-control"
                         placeholder="Código de peças"
                         style={{ height: "100px" }}
+                        maxLength={590}
                         // value={props.assistance?.occurrence?.partsCode}
                         onChange={(e) =>
                           setAssistanceAttributeValue("occurrence", {
@@ -732,6 +735,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                       className="form-control"
                       placeholder="Reparo/solução dada"
                       style={{ height: "100px" }}
+                      maxLength={590}
                       value={props.assistance?.occurrence?.givenSolution}
                       onChange={(e) =>
                         setAssistanceAttributeValue("occurrence", {
