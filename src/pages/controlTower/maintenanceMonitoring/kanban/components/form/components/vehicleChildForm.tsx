@@ -12,7 +12,7 @@ const VehicleChildForm = (props: IChildForm) => {
                         type="text"
                         className="form-control"
                         placeholder="Chassis"
-                        disabled={props.disabledFields.includes("chassis")}
+                        disabled={props.disabledAllFields || props.disabledFields.includes("chassis")}
                         value={props.service?.chassis}
                         onChange={(e) => props.service && props.setService({ ...props.service, chassis: e.target.value })}
                     />
@@ -25,7 +25,7 @@ const VehicleChildForm = (props: IChildForm) => {
                         type="text"
                         className="form-control"
                         placeholder="Modelo do veículo"
-                        disabled={props.disabledFields.includes("vehicleModel")}
+                        disabled={props.disabledAllFields || props.disabledFields.includes("vehicleModel")}
                         value={props.service?.vehicleModel}
                         onChange={(e) => props.service && props.setService({ ...props.service, vehicleModel: e.target.value })}
                     />
@@ -40,7 +40,7 @@ const VehicleChildForm = (props: IChildForm) => {
                         type="text"
                         className="form-control"
                         placeholder="Placa do veículo"
-                        disabled={props.disabledFields.includes("licensePlate")}
+                        disabled={props.disabledAllFields || props.disabledFields.includes("licensePlate")}
                         value={props.service?.licensePlate}
                         onChange={(e) => props.service && props.setService({ ...props.service, licensePlate: e.target.value })}
                     />
@@ -53,7 +53,7 @@ const VehicleChildForm = (props: IChildForm) => {
                         type="text"
                         className="form-control"
                         placeholder="Tipo de veículo"
-                        disabled={props.disabledFields.includes("vehicleType")}
+                        disabled={props.disabledAllFields || props.disabledFields.includes("vehicleType")}
                         value={props.service?.vehicleType}
                         onChange={(e) => props.service && props.setService({ ...props.service, vehicleType: e.target.value })}
                     />
@@ -66,7 +66,7 @@ const VehicleChildForm = (props: IChildForm) => {
                         type="text"
                         className="form-control"
                         placeholder="Nome do veículo"
-                        disabled={props.disabledFields.includes("vehicleName")}
+                        disabled={props.disabledAllFields || props.disabledFields.includes("vehicleName")}
                         value={props.service?.vehicleName}
                         onChange={(e) => props.service && props.setService({ ...props.service, vehicleName: e.target.value })}
                     />
@@ -81,7 +81,7 @@ const VehicleChildForm = (props: IChildForm) => {
                         type="text"
                         className="form-control"
                         placeholder="Ano"
-                        disabled={props.disabledFields.includes("year")}
+                        disabled={props.disabledAllFields || props.disabledFields.includes("year")}
                         value={props.service?.year}
                         onChange={(e) => {
                             const value = e.target.value;
@@ -99,7 +99,7 @@ const VehicleChildForm = (props: IChildForm) => {
                         type="text"
                         className="form-control"
                         placeholder="Data de venda"
-                        disabled={props.disabledFields.includes("saleDate")}
+                        disabled={props.disabledAllFields || props.disabledFields.includes("saleDate")}
                     />
                 </div>}
             </div>
@@ -112,7 +112,7 @@ const VehicleChildForm = (props: IChildForm) => {
                         type="text"
                         className="form-control"
                         placeholder="Odômetro"
-                        disabled={props.disabledFields.includes("odometer")}
+                        disabled={props.disabledAllFields || props.disabledFields.includes("odometer")}
                         value={props.service?.odometer}
                         onChange={(e) => {
                             const value = e.target.value;
@@ -130,7 +130,7 @@ const VehicleChildForm = (props: IChildForm) => {
                         type="text"
                         className="form-control"
                         placeholder="Horímetro"
-                        disabled={props.disabledFields.includes("hourmeter")}
+                        disabled={props.disabledAllFields || props.disabledFields.includes("hourmeter")}
                         value={props.service?.hourmeter}
                         onChange={(e) => {
                             const value = e.target.value;
@@ -150,7 +150,7 @@ const VehicleChildForm = (props: IChildForm) => {
                         type="text"
                         className="form-control"
                         placeholder="Nome do cliente"
-                        disabled={props.disabledFields.includes("customer")}
+                        disabled={props.disabledAllFields || props.disabledFields.includes("customer")}
                         value={props.service?.customer}
                         onChange={(e) => props.service && props.setService({ ...props.service, customer: e.target.value })}
                     />
@@ -163,7 +163,7 @@ const VehicleChildForm = (props: IChildForm) => {
                         type="text"
                         className="form-control"
                         placeholder="Locatário"
-                        disabled={props.disabledFields.includes("lessee")}
+                        disabled={props.disabledAllFields || props.disabledFields.includes("lessee")}
                         value={props.service?.lessee}
                         onChange={(e) => props.service && props.setService({ ...props.service, lessee: e.target.value })}
                     />
@@ -176,7 +176,7 @@ const VehicleChildForm = (props: IChildForm) => {
                         type="text"
                         className="form-control"
                         placeholder="Legislação"
-                        disabled={props.disabledFields.includes("legislation")}
+                        disabled={props.disabledAllFields || props.disabledFields.includes("legislation")}
                         value={props.service?.legislation}
                         onChange={(e) => props.service && props.setService({ ...props.service, legislation: e.target.value })}
                     />

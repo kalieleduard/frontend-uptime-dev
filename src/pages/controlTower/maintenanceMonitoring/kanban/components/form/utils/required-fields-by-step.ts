@@ -1,4 +1,4 @@
-export const callStepRequiredFields = [
+export const vehicleRequiredFields = [
     'chassis',
     'licensePlate',
     'vehicleType',
@@ -6,7 +6,13 @@ export const callStepRequiredFields = [
     'odometer',
     'hourmeter',
     'customer',
+];
+
+export const driverRequiredFields = [
     'driverName',
+];
+
+export const dealershipRequiredFields = [
     'dealershipName',
     'dealershipDn',
     'dealershipUniqueId',
@@ -15,6 +21,9 @@ export const callStepRequiredFields = [
     'dealershipRegional',
     'dealershipPhone',
     'dealershipDemarcatedArea',
+];
+
+export const callStepRequiredFields = [
     'serviceCriticality',
     'createdBy',
     'report',
@@ -30,4 +39,43 @@ export const callStepRequiredFields = [
     'orderNumber',
     'partsList',
     'orderStatus',
+];
+
+export const screeningStepRequiredFields = [
+    'serviceCriticality',
+    'createdBy',
+    'report',
+    'isUnitStopped',
+    'occurrenceType',
+    'hasRelatedCall',
+    'isMainOccurrence',
+    'origin',
+    'load',
+    'loadWeight',
+    'isCriticalLoad',
+    'orderNumber',
+    'partsList',
+    'orderStatus',
+    'partsStatus',
+];
+
+export const displacementStepRequiredFields = [
+    'serviceCriticality',
+    'createdBy',
+    'report',
+    'isUnitStopped',
+    'occurrenceType',
+    'hasRelatedCall',
+    'isMainOccurrence',
+    'origin',
+    'load',
+    'loadWeight',
+    'isCriticalLoad',
+    'orderNumber',
+    'partsList',
+    'orderStatus',
+    'partsStatus',
+    'driverLocation',
+    'mechanicLocation',
+    'towTruckLocation',
 ];

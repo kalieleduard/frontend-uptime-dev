@@ -14,7 +14,7 @@ export const mechanicalServiceSteps = [
         label: "CHAMADO",
     },
     {
-        step: MechanicalServiceSteps.TRIAGE,
+        step: MechanicalServiceSteps.SCREENING,
         label: "TRIAGEM",
     },
     {

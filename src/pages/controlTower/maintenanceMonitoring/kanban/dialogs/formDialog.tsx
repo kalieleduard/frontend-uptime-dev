@@ -4,6 +4,8 @@ import CallForm from "../components/form/callForm";
 import { MechanicalService, MechanicalServiceStep } from "../../../../../models/mechanicalService";
 import { useMechanicalServiceForm } from "../../../../../hooks/useMechanicalServiceForm";
 import { MechanicalServiceSteps } from "../../../../../enums/mechanicalServiceSteps";
+import ScreeningForm from "../components/form/screeningForm";
+import DisplacementForm from "../components/form/displacementForm";
 
 interface IFormDialogProps {
     showDialog: boolean;
@@ -16,9 +18,9 @@ export const FormDialog = ({ showDialog, onClose, service, step }: IFormDialogPr
     const {
         service: serviceForm,
         setService: setServiceForm,
+        step: stepForm,
         setMechanicalServiceStep,
         setMechanicalServiceStepValue,
-        step: stepForm,
         isValidStep,
         loading,
         save
@@ -35,6 +37,28 @@ export const FormDialog = ({ showDialog, onClose, service, step }: IFormDialogPr
         switch (step?.step) {
             case MechanicalServiceSteps.CALL:
                 return <CallForm
+                    service={serviceForm}
+                    setService={setServiceForm}
+                    setMechanicalServiceStepValue={setMechanicalServiceStepValue}
+                    step={stepForm}
+                    isValidStep={isValidStep}
+                    loading={loading}
+                    save={save}
+                    onClose={onClose}
+                />;
+            case MechanicalServiceSteps.SCREENING:
+                return <ScreeningForm
+                    service={serviceForm}
+                    setService={setServiceForm}
+                    setMechanicalServiceStepValue={setMechanicalServiceStepValue}
+                    step={stepForm}
+                    isValidStep={isValidStep}
+                    loading={loading}
+                    save={save}
+                    onClose={onClose}
+                />;
+            case MechanicalServiceSteps.DISPLACEMENT:
+                return <DisplacementForm
                     service={serviceForm}
                     setService={setServiceForm}
                     setMechanicalServiceStepValue={setMechanicalServiceStepValue}

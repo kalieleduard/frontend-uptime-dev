@@ -1,7 +1,7 @@
 export enum MechanicalServiceSteps {
   SUMMARY = 1, // RESUMO
   CALL = 2, // CHAMADO
-  TRIAGE = 3, // TRIAGEM
+  SCREENING = 3, // TRIAGEM
   DISPLACEMENT = 4, // DESLOCAMENTO
   SECOND_DIAGNOSIS = 5, // 2ª DIAGNOSE - MECÂNICO
   REMOVAL = 6, // REMOÇÃO

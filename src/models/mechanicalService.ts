@@ -7,9 +7,9 @@ export interface MechanicalServiceCheck {
 
 export interface MechanicalServiceStep {
   step: MechanicalServiceSteps;
-  observations?: string; // Observações (ABERTO, OPCIONAL)
   checkHistory: MechanicalServiceCheck[];
   isCompleted?: boolean;
+  estimatedCompletionTime?: string; // Tempo Estimado para conclusão da Etapa (ABERTO, OPCIONAL)
 }
 
 export interface MechanicalService {
@@ -45,6 +45,7 @@ export interface MechanicalService {
   dealershipDemarcatedArea?: string; // Área demarcada (AUTOMÁTICO)
 
   // Service Information
+  observations?: string; // Observações (ABERTO, OPCIONAL)
   createdBy?: string; // Atendente Chamevolks Criado por (AUTOMÁTICO) - USUÁRIO LOGADO + PERFIL
   serviceCriticality: string; // Criticidade de atendimento (SELEÇÃO DE LISTA, OBRIGATÓRIO)
   driverLocation?: string; // Localização Motorista (ABERTO, OBRIGATÓRIO)
@@ -55,7 +56,6 @@ export interface MechanicalService {
   module?: string; // Módulo/SPN/FMI (Tabela) - Digitável ou importar do RIO
   spn?: string; // Módulo/SPN/FMI (Tabela) - Digitável ou importar do RIO
   fmi?: string; // Módulo/SPN/FMI (Tabela) - Digitável ou importar do RIO
-  estimatedCompletionTime?: string; // Tempo Estimado para conclusão da Etapa (ABERTO, OPCIONAL)
   estimatedRepairTime?: string; // Tempo Estimado de Reparo - Total Previsão de Liberação (OBRIGATÓRIO)
   report?: string; // Relato - exibir o relato de todas as etapas
   visualInspection?: string; // Inspeção visual (Anexo, OPCIONAL)
