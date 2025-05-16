@@ -1,20 +1,20 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { useSelector } from "react-redux";
-import { getUserProfile } from "../configuration/login/loginSlice";
-import { MechanicalService } from "../models/mechanicalService";
+
+import { MechanicalService, MechanicalServiceStep } from "../models/mechanicalService";
+
 import { fetchMechanicalService } from "../api/fetchMechanicalService";
 import { updateMechanicalService } from "../api/mechanicalService";
 import { createMechanicalService } from "../api/mechanicalService";
+
 import { MechanicalServiceSteps } from "../enums/mechanicalServiceSteps";
 
 export const useMechanicalServiceForm = () => {
   const [loading, setLoading] = useState(true);
-  const [step, setStep] = useState(MechanicalServiceSteps.SUMMARY);
-  const [service, setService] = useState<MechanicalService | null>(null);
   const [serviceId, setServiceId] = useState<string | null>(null);
+  const [service, setService] = useState<MechanicalService | null>(null);
+  const [step, setStep] = useState<MechanicalServiceStep>();
   const [searchParams] = useSearchParams();
-  const userProfile = useSelector(getUserProfile);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -34,178 +34,56 @@ export const useMechanicalServiceForm = () => {
     fetchData();
   }, []);
 
-  const isValidStep = (currentStep: number): boolean => {
-    if (!service) return false;
+  const setMechanicalServiceStep = (mechanicalServiceStep: MechanicalServiceSteps) => {
+    const step = (service?.steps ?? []).find(step => step.step === mechanicalServiceStep);
+    setStep(step);
+  }
 
-    switch (currentStep) {
-      case MechanicalServiceSteps.SUMMARY:
-        return !!(
-          service.chassis &&
-          service.vehicleModel &&
-          service.licensePlate &&
-          service.vehicleType &&
-          service.vehicleName &&
-          service.customer
-        );
-
-      case MechanicalServiceSteps.CALL:
-        return !!(
-          service.driverName &&
-          service.driverLocation &&
-          service.mechanicLocation &&
-          service.towTruckLocation &&
-          service.occurrenceType
-        );
-
-      case MechanicalServiceSteps.TRIAGE:
-        return !!(
-          service.serviceCriticality &&
-          service.observations &&
-          service.isUnitStopped
-        );
-
-      case MechanicalServiceSteps.DISPLACEMENT:
-        return !!(
-          service.driverLocation &&
-          service.mechanicLocation &&
-          service.towTruckLocation
-        );
-
-      case MechanicalServiceSteps.SECOND_DIAGNOSIS:
-        return !!(
-          service.moduleSpnFmi &&
-          service.report &&
-          service.visualInspection
-        );
-
-      case MechanicalServiceSteps.REMOVAL:
-        return !!(
-          service.driverLocation &&
-          service.mechanicLocation &&
-          service.towTruckLocation
-        );
-
-      case MechanicalServiceSteps.THIRD_DIAGNOSIS:
-        return !!(
-          service.moduleSpnFmi &&
-          service.report &&
-          service.visualInspection
-        );
-
-      case MechanicalServiceSteps.FOURTH_DIAGNOSIS:
-        return !!(
-          service.tasNumber &&
-          service.tasStatus &&
-          service.report
-        );
-
-      case MechanicalServiceSteps.ANALYSIS_WARRANTY:
-        return !!(
-          service.report &&
-          service.serviceValidationChecklist
-        );
-
-      case MechanicalServiceSteps.CUSTOMER_OK:
-        return !!(
-          service.report &&
-          service.serviceValidationChecklist
-        );
-
-      case MechanicalServiceSteps.PARTS:
-        return !!(
-          service.partsStatus &&
-          service.partsList &&
-          service.orderNumber
-        );
-
-      case MechanicalServiceSteps.PARTS_IN_TRANSIT:
-        return !!(
-          service.partsStatus &&
-          service.orderStatus &&
-          service.partsOrderDate
-        );
-
-      case MechanicalServiceSteps.AWAITING_REPAIR:
-        return !!(
-          service.partsStatus &&
-          service.orderStatus &&
-          service.partsEstimatedDate
-        );
-
-      case MechanicalServiceSteps.REPAIR:
-        return !!(
-          service.repairSolution &&
-          service.estimatedRepairTime &&
-          service.report
-        );
-
-      case MechanicalServiceSteps.INSPECTION:
-        return !!(
-          service.serviceValidationChecklist &&
-          service.report
-        );
-
-      case MechanicalServiceSteps.RELEASE:
-        return !!(
-          service.serviceValidationChecklist &&
-          service.report
-        );
-
-      case MechanicalServiceSteps.MECHANICAL_ASSISTANCE:
-        return !!(
-          service.driverLocation &&
-          service.mechanicLocation &&
-          service.towTruckLocation
-        );
-
-      case MechanicalServiceSteps.SHAREPOINT:
-        return true; // This step is for documentation purposes only
-
-      default:
-        return false;
+  const setMechanicalServiceStepValue = (mechanicalServiceStep: MechanicalServiceSteps, attr: string, value: any) => {
+    const steps = service?.steps ?? [];
+    const index = steps.findIndex(step => step.step === mechanicalServiceStep);
+    if (index !== -1) {
+      steps[index] = { ...steps[index], [attr]: value };
     }
-  };
+    service ? setService({ ...service, steps }) : null;
+  }
 
-  const save = async () => {
+  const isValidStep = (requiredFields: string[]): boolean => {
+    if (!service) return false;
+    return requiredFields.every(field => {
+      const value = service[field as keyof MechanicalService];
+      return value !== undefined && value !== null && value !== "";
+    });
+  }
+
+  const save = async (): Promise<boolean> => {
     setLoading(true);
     try {
+      let success;
       if (serviceId) {
-        await updateMechanicalService(service!);
+        success = await updateMechanicalService(service!);
       } else {
-        await createMechanicalService(service!);
+        success = await createMechanicalService(service!);
       }
       setLoading(false);
-      navigate("/control-tower/requests/mechanical-service");
+      return !!success;
     } catch (error: any) {
       console.error("Erro ao salvar:", error);
       setLoading(false);
       // TODO: Implement error handling
+      return false;
     }
-  };
-
-  const nextStep = () => {
-    if (isValidStep(step)) {
-      setStep(step + 1);
-    }
-  };
-
-  const previousStep = () => {
-    if (step > MechanicalServiceSteps.SUMMARY) {
-      setStep(step - 1);
-    }
-  };
+  }
 
   return {
     loading,
     step,
-    setStep,
     service,
     setService,
     serviceId,
-    MechanicalServiceSteps,
     isValidStep,
     save,
-    nextStep,
-    previousStep,
+    setMechanicalServiceStep,
+    setMechanicalServiceStepValue,
   };
 }; 

@@ -5,7 +5,7 @@ const DealershipChildForm = (props: IChildForm) => {
         <div className="w-full my-6 p-6 pb-0 border rounded">
             <div className="flex justify-between w-full gap-6">
                 <div className="form-group form-group-lg w-1/2">
-                    <label htmlFor="dealershipName">Nome da concessionária*</label>
+                    <label htmlFor="dealershipName">Nome da concessionária{props.requiredFields.includes("dealershipName") ? ' *' : ''}</label>
                     <input 
                         type="text" 
                         className="form-control" 
@@ -18,97 +18,97 @@ const DealershipChildForm = (props: IChildForm) => {
                 </div>
 
                 <div className="form-group form-group-lg w-1/2">
-                    <label htmlFor="dn">DN*</label>
+                    <label htmlFor="dn">DN{props.requiredFields.includes("dealershipDn") ? ' *' : ''}</label>
                     <input 
                         type="text" 
                         className="form-control" 
                         id="dn" 
                         placeholder="DN" 
-                        disabled={props.disabledFields.includes("dn")}
-                        value={props.service?.dn}
-                        onChange={(e) => props.service && props.setService({ ...props.service, dn: e.target.value })}
+                        disabled={props.disabledFields.includes("dealershipDn")}
+                        value={props.service?.dealershipDn}
+                        onChange={(e) => props.service && props.setService({ ...props.service, dealershipDn: e.target.value })}
                     />
                 </div>
             </div>
 
             <div className="flex justify-between w-full gap-6">
                 <div className="form-group form-group-lg w-1/3">
-                    <label htmlFor="cnpj">CNPJ*</label>
+                    <label htmlFor="cnpj">CNPJ{props.requiredFields.includes("dealershipUniqueId") ? ' *' : ''}</label>
                     <input 
                         type="text" 
                         className="form-control" 
                         id="cnpj" 
                         placeholder="CNPJ" 
-                        disabled={props.disabledFields.includes("cnpj")}
-                        value={props.service?.cnpj}
-                        onChange={(e) => props.service && props.setService({ ...props.service, cnpj: e.target.value })}
+                        disabled={props.disabledFields.includes("dealershipUniqueId")}
+                        value={props.service?.dealershipUniqueId}
+                        onChange={(e) => props.service && props.setService({ ...props.service, dealershipUniqueId: e.target.value })}
                     />
                 </div>
                 
                 <div className="form-group form-group-lg w-1/3">
-                    <label htmlFor="location">Local*</label>
+                    <label htmlFor="location">Local{props.requiredFields.includes("dealershipLocation") ? ' *' : ''}</label>
                     <input 
                         type="text" 
                         className="form-control" 
                         id="location" 
                         placeholder="Local" 
-                        disabled={props.disabledFields.includes("location")}
-                        value={props.service?.location}
-                        onChange={(e) => props.service && props.setService({ ...props.service, location: e.target.value })}
+                        disabled={props.disabledFields.includes("dealershipLocation")}
+                        value={props.service?.dealershipLocation}
+                        onChange={(e) => props.service && props.setService({ ...props.service, dealershipLocation: e.target.value })}
                     />
                 </div>
 
                 <div className="form-group form-group-lg w-1/3">
-                    <label htmlFor="representative">Representante*</label>
+                    <label htmlFor="representative">Representante{props.requiredFields.includes("dealershipRepresentative") ? ' *' : ''}</label>
                     <input 
                         type="text" 
                         className="form-control" 
                         id="representative" 
                         placeholder="Representante" 
-                        disabled={props.disabledFields.includes("representative")}
-                        value={props.service?.representative}
-                        onChange={(e) => props.service && props.setService({ ...props.service, representative: e.target.value })}
+                        disabled={props.disabledFields.includes("dealershipRepresentative")}
+                        value={props.service?.dealershipRepresentative}
+                        onChange={(e) => props.service && props.setService({ ...props.service, dealershipRepresentative: e.target.value })}
                     />
                 </div>
             </div>
 
             <div className="flex justify-between w-full gap-6">
                 <div className="form-group form-group-lg w-1/3">
-                    <label htmlFor="regional">Regional*</label>
+                    <label htmlFor="regional">Regional{props.requiredFields.includes("dealershipRegional") ? ' *' : ''}</label>
                     <input 
                         type="text" 
                         className="form-control" 
                         id="regional" 
                         placeholder="Regional" 
-                        disabled={props.disabledFields.includes("regional")}
-                        value={props.service?.regional}
-                        onChange={(e) => props.service && props.setService({ ...props.service, regional: e.target.value })}
+                        disabled={props.disabledFields.includes("dealershipRegional")}
+                        value={props.service?.dealershipRegional}
+                        onChange={(e) => props.service && props.setService({ ...props.service, dealershipRegional: e.target.value })}
                     />
                 </div>
                 
                 <div className="form-group form-group-lg w-1/3">
-                    <label htmlFor="cellNumber">Número da célula*</label>
+                    <label htmlFor="cellNumber">Número da célula{props.requiredFields.includes("dealershipPhone") ? ' *' : ''}</label>
                     <input 
                         type="text" 
                         className="form-control" 
                         id="cellNumber" 
                         placeholder="Número da célula" 
-                        disabled={props.disabledFields.includes("cellNumber")}
-                        value={props.service?.cellNumber}
-                        onChange={(e) => props.service && props.setService({ ...props.service, cellNumber: e.target.value })}
+                        disabled={props.disabledFields.includes("dealershipPhone")}
+                        value={props.service?.dealershipPhone}
+                        onChange={(e) => props.service && props.setService({ ...props.service, dealershipPhone: e.target.value })}
                     />
                 </div>
                 
                 <div className="form-group form-group-lg w-1/3">
-                    <label htmlFor="demarcatedArea">Área demarcada*</label>
+                    <label htmlFor="demarcatedArea">Área demarcada{props.requiredFields.includes("dealershipDemarcatedArea") ? ' *' : ''}</label>
                     <input 
                         type="text" 
                         className="form-control" 
                         id="demarcatedArea" 
                         placeholder="Área demarcada" 
-                        disabled={props.disabledFields.includes("demarcatedArea")}
-                        value={props.service?.demarcatedArea}
-                        onChange={(e) => props.service && props.setService({ ...props.service, demarcatedArea: e.target.value })}
+                        disabled={props.disabledFields.includes("dealershipDemarcatedArea")}
+                        value={props.service?.dealershipDemarcatedArea}
+                        onChange={(e) => props.service && props.setService({ ...props.service, dealershipDemarcatedArea: e.target.value })}
                     />
                 </div>
             </div>

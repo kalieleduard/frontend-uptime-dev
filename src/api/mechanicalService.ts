@@ -27,18 +27,3 @@ export const updateMechanicalService = async (service: MechanicalService): Promi
         return undefined;
     }
 }
-
-export const finishMechanicalService = async (chassis: string): Promise<MechanicalService | undefined> => {
-    const apiService = new ApiService();
-    try {
-        const response = await apiService.put(`/service/${chassis}/finish`, {
-            state: 'FN'
-        });
-        if (response.status === 200) {
-            return MechanicalServiceDto(response.data);
-        } else return undefined;
-    } catch (error) {
-        console.error(error);
-        return undefined;
-    }
-}

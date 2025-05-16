@@ -6,7 +6,7 @@ const VehicleChildForm = (props: IChildForm) => {
 
             <div className="flex justify-between w-full gap-6">
                 {!props.hiddenFields.includes("chassis") && <div className="form-group form-group-lg w-1/2">
-                    <label htmlFor="chassis">Chassis*</label>
+                    <label htmlFor="chassis">Chassis{props.requiredFields.includes("chassis") ? ' *' : ''}</label>
                     <input
                         id="chassis"
                         type="text"
@@ -19,7 +19,7 @@ const VehicleChildForm = (props: IChildForm) => {
                 </div>}
 
                 {!props.hiddenFields.includes("vehicleModel") && <div className="form-group form-group-lg w-1/2">
-                    <label htmlFor="vehicleModel">Modelo do veículo</label>
+                    <label htmlFor="vehicleModel">Modelo do veículo{props.requiredFields.includes("vehicleModel") ? ' *' : ''}</label>
                     <input
                         id="vehicleModel"
                         type="text"
@@ -34,7 +34,7 @@ const VehicleChildForm = (props: IChildForm) => {
 
             <div className="flex justify-between w-full gap-6">
                 {!props.hiddenFields.includes("licensePlate") && <div className="form-group form-group-lg w-1/3">
-                    <label htmlFor="licensePlate">Placa do veículo*</label>
+                    <label htmlFor="licensePlate">Placa do veículo{props.requiredFields.includes("licensePlate") ? ' *' : ''}</label>
                     <input
                         id="licensePlate"
                         type="text"
@@ -47,7 +47,7 @@ const VehicleChildForm = (props: IChildForm) => {
                 </div>}
 
                 {!props.hiddenFields.includes("vehicleType") && <div className="form-group form-group-lg w-1/3">
-                    <label htmlFor="vehicleType">Tipo de veículo*</label>
+                    <label htmlFor="vehicleType">Tipo de veículo{props.requiredFields.includes("vehicleType") ? ' *' : ''}</label>
                     <input
                         id="vehicleType"
                         type="text"
@@ -60,7 +60,7 @@ const VehicleChildForm = (props: IChildForm) => {
                 </div>}
 
                 {!props.hiddenFields.includes("vehicleName") && <div className="form-group form-group-lg w-1/3">
-                    <label htmlFor="vehicleName">Nome do veículo*</label>
+                    <label htmlFor="vehicleName">Nome do veículo{props.requiredFields.includes("vehicleName") ? ' *' : ''}</label>
                     <input
                         id="vehicleName"
                         type="text"
@@ -75,7 +75,7 @@ const VehicleChildForm = (props: IChildForm) => {
 
             <div className="flex justify-between w-full gap-6">
                 {!props.hiddenFields.includes("year") && <div className="form-group form-group-lg w-1/2">
-                    <label htmlFor="year">Ano</label>
+                    <label htmlFor="year">Ano{props.requiredFields.includes("year") ? ' *' : ''}</label>
                     <input
                         id="year"
                         type="text"
@@ -93,7 +93,7 @@ const VehicleChildForm = (props: IChildForm) => {
                 </div>}
 
                 {!props.hiddenFields.includes("saleDate") && <div className="form-group form-group-lg w-1/2">
-                    <label htmlFor="saleDate">Data de venda</label>
+                    <label htmlFor="saleDate">Data de venda{props.requiredFields.includes("saleDate") ? ' *' : ''}</label>
                     <input
                         id="saleDate"
                         type="text"
@@ -106,7 +106,7 @@ const VehicleChildForm = (props: IChildForm) => {
 
             <div className="flex justify-between w-full gap-6">
                 {!props.hiddenFields.includes("odometer") && <div className="form-group form-group-lg w-1/2">
-                    <label htmlFor="odometer">Odômetro*</label>
+                    <label htmlFor="odometer">Odômetro{props.requiredFields.includes("odometer") ? ' *' : ''}</label>
                     <input
                         id="odometer"
                         type="text"
@@ -124,7 +124,7 @@ const VehicleChildForm = (props: IChildForm) => {
                 </div>}
 
                 {!props.hiddenFields.includes("hourmeter") && <div className="form-group form-group-lg w-1/2">
-                    <label htmlFor="hourmeter">Horímetro*</label>
+                    <label htmlFor="hourmeter">Horímetro{props.requiredFields.includes("hourmeter") ? ' *' : ''}</label>
                     <input
                         id="hourmeter"
                         type="text"
@@ -144,7 +144,7 @@ const VehicleChildForm = (props: IChildForm) => {
 
             <div className="flex justify-between w-full gap-6">
                 {!props.hiddenFields.includes("customer") && <div className="form-group form-group-lg w-1/3">
-                    <label htmlFor="customer">Nome do cliente*</label>
+                    <label htmlFor="customer">Nome do cliente{props.requiredFields.includes("customer") ? ' *' : ''}</label>
                     <input
                         id="customer"
                         type="text"
@@ -157,7 +157,7 @@ const VehicleChildForm = (props: IChildForm) => {
                 </div>}
 
                 {!props.hiddenFields.includes("lessee") && <div className="form-group form-group-lg w-1/3">
-                    <label htmlFor="lessee">Locatário</ label>
+                    <label htmlFor="lessee">Locatário{props.requiredFields.includes("lessee") ? ' *' : ''}</label>
                     <input
                         id="lessee"
                         type="text"
@@ -170,7 +170,7 @@ const VehicleChildForm = (props: IChildForm) => {
                 </div>}
 
                 {!props.hiddenFields.includes("legislation") && <div className="form-group form-group-lg w-1/3">
-                    <label htmlFor="legislation">Legislação</label>
+                    <label htmlFor="legislation">Legislação{props.requiredFields.includes("legislation") ? ' *' : ''}</label>
                     <input
                         id="legislation"
                         type="text"

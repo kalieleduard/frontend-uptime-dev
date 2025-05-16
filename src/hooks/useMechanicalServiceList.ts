@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { debounce } from "lodash";
-import { MechanicalService } from "../models/mechanicalService";
+import { MechanicalService, MechanicalServiceStep } from "../models/mechanicalService";
 import { fetchMechanicalServiceList } from "../api/fetchMechanicalService";
-import { finishMechanicalService } from "../api/mechanicalService";
 import { MechanicalServiceSteps } from "../enums/mechanicalServiceSteps";
 
 export const mechanicalServiceSteps = [
@@ -82,7 +81,6 @@ export const mechanicalServiceSteps = [
 
 function useMechanicalServiceList() {
     const [lastKey, setLastKey] = useState<string | null>();
-    const [finishedLastKey, setFinishedLastKey] = useState<string | null>();
 
     const [sortDirection, setSortDirection] = useState<string>("asc");
     const [queryChassis, setQueryChassis] = useState<string>("");
@@ -90,25 +88,18 @@ function useMechanicalServiceList() {
     const [datePickerKey, setDatePickerKey] = useState<number>(0);
     
     const [loading, setLoading] = useState<boolean>(false);
-    const [finishedLoading, setFinishedLoading] = useState<boolean>(false);
     const [hasMoreData, setHasMoreData] = useState<boolean>(true);
-    const [finishedHasMoreData, setFinishedHasMoreData] = useState<boolean>(true);
 
     const [mechanicalServiceList, setMechanicalServiceList] = useState<MechanicalService[]>([]);
-    const [finishedMechanicalServiceList, setFinishedMechanicalServiceList] = useState<MechanicalService[]>([]);
 
     const [showFormDialog, setShowFormDialog] = useState<boolean>(false);
     const [selectedService, setSelectedService] = useState<MechanicalService | null>(null);
-    
+    const [selectedStep, setSelectedStep] = useState<MechanicalServiceStep | null>(null);
+
     useEffect(() => {
         setLastKey(null);
-        setFinishedLastKey(null);
-        
         setMechanicalServiceList([]);
-        setFinishedMechanicalServiceList([]);
-
         getMechanicalServiceList(null, []);
-        getFinishedMechanicalServiceList(null, []);
     }, [sortDirection, queryChassis, date]);
 
     const searchByChassis = useMemo(() => debounce(async (searchTerm: string) => setQueryChassis(searchTerm), 500), []);
@@ -116,20 +107,10 @@ function useMechanicalServiceList() {
     const getMechanicalServiceList = async (localLastKey?: string | null, localServices?: MechanicalService[]) => {
         setLoading(true);
         const data = await fetchMechanicalServiceList(localLastKey ?? lastKey, sortDirection, queryChassis, date?.format("YYYY-MM-DD"));
-        console.log("data", data);
         setMechanicalServiceList([...(localServices ?? mechanicalServiceList), ...data.items]);
         setLastKey(data.lastKey);
         setHasMoreData(!(data.items.length < 20));
         setLoading(false);
-    }
-    
-    const getFinishedMechanicalServiceList = async (localLastKey?: string | null, localServices?: MechanicalService[]) => {
-        setFinishedLoading(true);
-        const data = await fetchMechanicalServiceList(localLastKey ?? finishedLastKey, sortDirection, queryChassis, date?.format("YYYY-MM-DD"), true);
-        setFinishedMechanicalServiceList([...(localServices ?? finishedMechanicalServiceList), ...data.items]);
-        setFinishedLastKey(data.lastKey);
-        setFinishedHasMoreData(!(data.items.length < 20));
-        setFinishedLoading(false);
     }
 
     const clearDateFilter = () => {
@@ -137,23 +118,9 @@ function useMechanicalServiceList() {
         setDatePickerKey((prevKey) => prevKey + 1);
     }
 
-    const finishService = async (id: string) => {
-        console.log("Finishing service with ID:", id);
-        try {
-            await finishMechanicalService(id);
-            const mechanicalService = mechanicalServiceList.find(item => item.id === id);
-            setMechanicalServiceList((prevList) => prevList.filter(item => item.id !== id));
-            setFinishedMechanicalServiceList((prevList) => [...prevList, mechanicalService!]);
-        } catch (error) {
-            console.error("Error finishing service:", error);
-        }
-    }
-
     return {
         mechanicalServiceList,
         getMechanicalServiceList,
-        finishedMechanicalServiceList,
-        getFinishedMechanicalServiceList,
         sortDirection,
         setSortDirection,
         searchByChassis,
@@ -163,13 +130,12 @@ function useMechanicalServiceList() {
         clearDateFilter,
         loading,
         hasMoreData,
-        finishedLoading,
-        finishedHasMoreData,
-        finishService,
         showFormDialog,
         setShowFormDialog,
         selectedService,
         setSelectedService,
+        selectedStep,
+        setSelectedStep,
     }
 }
 

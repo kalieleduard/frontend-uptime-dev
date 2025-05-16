@@ -1,5 +1,5 @@
 import { MechanicalServiceSteps } from "../enums/mechanicalServiceSteps";
-
+import { MechanicalAssistanceActivation } from "./mechanicalAssistance";
 export interface MechanicalServiceCheck {
   checkInAt: Date;
   checkOutAt?: Date | null;
@@ -36,13 +36,13 @@ export interface MechanicalService {
 
   // Dealership Information
   dealershipName?: string; // Nome da Concessionária (AUTOMÁTICO)
-  dn?: string; // DN (AUTOMÁTICO)
-  cnpj?: string; // CNPJ (AUTOMÁTICO)
-  location?: string; // Local (AUTOMÁTICO)
-  representative?: string; // Representante (Consultor Responsável) - (AUTOMÁTICO)
-  regional?: string; // Regional (AUTOMÁTICO)
-  cellNumber?: string; // Número da Célula (AUTOMÁTICO)
-  demarcatedArea?: string; // Área demarcada (AUTOMÁTICO)
+  dealershipDn?: string; // DN (AUTOMÁTICO)
+  dealershipUniqueId?: string; // CNPJ (AUTOMÁTICO)
+  dealershipLocation?: string; // Local (AUTOMÁTICO)
+  dealershipRepresentative?: string; // Representante (Consultor Responsável) - (AUTOMÁTICO)
+  dealershipRegional?: string; // Regional (AUTOMÁTICO)
+  dealershipPhone?: string; // Número da Célula (AUTOMÁTICO)
+  dealershipDemarcatedArea?: string; // Área demarcada (AUTOMÁTICO)
 
   // Service Information
   createdBy?: string; // Atendente Chamevolks Criado por (AUTOMÁTICO) - USUÁRIO LOGADO + PERFIL
@@ -52,7 +52,9 @@ export interface MechanicalService {
   towTruckLocation?: string; // Localização Guincho (ABERTO, OBRIGATÓRIO)
   serviceOrderNumber?: string; // Número da OS (Aberto, OPCIONAL)
   serviceOrderOpenDateTime?: Date; // Data e Hora de abertura da OS (Aberto, OPCIONAL)
-  moduleSpnFmi?: string; // Módulo/SPN/FMI (Tabela) - Digitável ou importar do RIO
+  module?: string; // Módulo/SPN/FMI (Tabela) - Digitável ou importar do RIO
+  spn?: string; // Módulo/SPN/FMI (Tabela) - Digitável ou importar do RIO
+  fmi?: string; // Módulo/SPN/FMI (Tabela) - Digitável ou importar do RIO
   estimatedCompletionTime?: string; // Tempo Estimado para conclusão da Etapa (ABERTO, OPCIONAL)
   estimatedRepairTime?: string; // Tempo Estimado de Reparo - Total Previsão de Liberação (OBRIGATÓRIO)
   report?: string; // Relato - exibir o relato de todas as etapas
@@ -75,9 +77,11 @@ export interface MechanicalService {
   origin?: string; // Origem (Canal) - LISTA PARA SELEÇÃO, OBRIGATÓRIO
   isMainOccurrence?: boolean; // Ocorrência principal (S/N - OBRIGATÓRIO SE SIM. SELECIONAR O OUTRO CHAMADO)
   repairSolution?: string; // Reparo/solução dada (ABERTO, OBRIGATÓRIO)
-  cargo?: string; // Carga (LISTA PARA SELEÇÃO, OBRIGATÓRIO)
-  cargoWeight?: string; // Peso da carga (ABERTO, OBRIGATÓRIO)
-  isCriticalCargo?: boolean; // Carga Critica (S/N - OBRIGATÓRIO)
+  load?: string; // Carga (LISTA PARA SELEÇÃO, OBRIGATÓRIO)
+  loadWeight?: string; // Peso da carga (ABERTO, OBRIGATÓRIO)
+  isCriticalLoad?: boolean; // Carga Critica (S/N - OBRIGATÓRIO)
 
   steps?: MechanicalServiceStep[];
+
+  activation?: MechanicalAssistanceActivation;
 } 

@@ -6,7 +6,7 @@ const DriverChildForm = (props: IChildForm) => {
 
             <div className="flex justify-between w-full gap-6">
                 {!props.hiddenFields.includes("driverName") && <div className="form-group form-group-lg w-1/3">
-                    <label htmlFor="driverName">Nome do motorista</label>
+                    <label htmlFor="driverName">Nome do motorista{props.requiredFields.includes("driverName") ? ' *' : ''}</label>
                     <input
                         type="text"
                         className="form-control"
@@ -19,7 +19,7 @@ const DriverChildForm = (props: IChildForm) => {
                 </div>}
 
                 {!props.hiddenFields.includes("driverLicense") && <div className="form-group form-group-lg w-1/3">
-                    <label htmlFor="driverLicense">CNH do motorista</label>
+                    <label htmlFor="driverLicense">CNH do motorista{props.requiredFields.includes("driverLicense") ? ' *' : ''}</label>
                     <input
                         type="text"
                         className="form-control"
@@ -32,7 +32,7 @@ const DriverChildForm = (props: IChildForm) => {
                 </div>}
 
                 {!props.hiddenFields.includes("driverPhone") && <div className="form-group form-group-lg w-1/3">
-                    <label htmlFor="driverPhone">Telefone do motorista</label>
+                    <label htmlFor="driverPhone">Telefone do motorista{props.requiredFields.includes("driverPhone") ? ' *' : ''}</label>
                     <input
                         type="text"
                         className="form-control"
