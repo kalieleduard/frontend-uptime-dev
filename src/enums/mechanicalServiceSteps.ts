@@ -13,8 +13,5 @@ export enum MechanicalServiceSteps {
   PARTS_IN_TRANSIT = 12, // PEÇAS EM TRANSITO
   AWAITING_REPAIR = 13, // AGUARDANDO REPARO
   REPAIR = 14, // REPARO
-  INSPECTION = 15, // INSPEÇÃO
-  RELEASE = 16, // LIBERAÇÃO
-  MECHANICAL_ASSISTANCE = 17, // Socorro Mecânico
-  SHAREPOINT = 18, // Sharepoint
+  RELEASE = 15, // LIBERAÇÃO
 } 

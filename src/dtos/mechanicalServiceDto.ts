@@ -46,7 +46,7 @@ export const MechanicalServiceDto = (data: any): MechanicalService => {
     serviceOrderNumber: data.serviceOrderNumber,
     serviceOrderOpenDateTime: data.serviceOrderOpenDateTime,
     dtcModules: data.modules,
-    partsList: data.partsList,
+    parts: data.partsList,
     orderNumber: data.orderNumber,
     orderStatus: data.orderStatus,
   };

@@ -64,7 +64,15 @@ const ScreeningForm = (props: IForm) => {
                     'fourthDiagnosisReport',
                     'fourthTroubleshootingReport',
                     'tasNumber',
-                    'tasStatus'
+                    'tasStatus',
+                    'parts',
+                    'orderNumber',
+                    'orderStatus',
+                    'partsOrderDate',
+                    'partsEstimatedDate',
+                    'partsDeliveryDate',
+                    'serviceValidationChecklist',
+                    'repairSolution',
                 ]}
                 disabledFields={[
                     'estimatedRepairTime',

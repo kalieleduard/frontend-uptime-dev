@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { IForm } from "../..";
 import VehicleChildForm from "./components/vehicleChildForm";
-import { dealershipRequiredFields, driverRequiredFields, displacementStepRequiredFields, vehicleRequiredFields } from "./utils/required-fields-by-step";
+import { dealershipRequiredFields, driverRequiredFields, vehicleRequiredFields } from "./utils/required-fields-by-step";
 import DriverChildForm from "./components/driverChildForm";
 import DealershipChildForm from "./components/dealershipChildForm";
 import ServiceChildForm from "./components/serviceChildForm";
@@ -66,7 +66,15 @@ const SecondDiagnosisForm = (props: IForm) => {
                     'fourthDiagnosisReport',
                     'fourthTroubleshootingReport',
                     'tasNumber',
-                    'tasStatus'
+                    'tasStatus',
+                    'parts',
+                    'orderNumber',
+                    'orderStatus',
+                    'partsOrderDate',
+                    'partsEstimatedDate',
+                    'partsDeliveryDate',
+                    'serviceValidationChecklist',
+                    'repairSolution',
                 ]}
                 disabledFields={[
                     'estimatedRepairTime',
@@ -82,7 +90,7 @@ const SecondDiagnosisForm = (props: IForm) => {
                     'dtcModules',
                 ]}
                 disabledAllFields={props.disabledAllFields}
-                requiredFields={displacementStepRequiredFields}
+                requiredFields={secondDiagnosisStepRequiredFields}
                 step={props.step}
                 setMechanicalServiceStepValue={props.setMechanicalServiceStepValue}
             />

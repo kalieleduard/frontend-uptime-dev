@@ -61,7 +61,15 @@ const CustomerOkForm = (props: IForm) => {
                     'load',
                     'loadWeight',
                     'isCriticalLoad',
+                    'parts',
                     'partsStatus',
+                    'orderNumber',
+                    'orderStatus',
+                    'partsOrderDate',
+                    'partsEstimatedDate',
+                    'partsDeliveryDate',
+                    'serviceValidationChecklist',
+                    'repairSolution',
                 ]}
                 disabledFields={[
                     'estimatedRepairTime',

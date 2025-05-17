@@ -62,20 +62,8 @@ export const mechanicalServiceSteps = [
         label: "REPARO",
     },
     {
-        step: MechanicalServiceSteps.INSPECTION,
-        label: "INSPEÇÃO",
-    },
-    {
         step: MechanicalServiceSteps.RELEASE,
         label: "LIBERAÇÃO",
-    },
-    {
-        step: MechanicalServiceSteps.MECHANICAL_ASSISTANCE,
-        label: "SOCORRO MECÂNICO",
-    },
-    {
-        step: MechanicalServiceSteps.SHAREPOINT,
-        label: "SHAREPOINT",
     },
 ]
 

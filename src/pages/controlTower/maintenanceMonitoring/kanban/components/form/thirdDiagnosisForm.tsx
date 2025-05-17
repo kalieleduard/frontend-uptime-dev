@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { IForm } from "../..";
 import VehicleChildForm from "./components/vehicleChildForm";
-import { dealershipRequiredFields, driverRequiredFields, displacementStepRequiredFields, vehicleRequiredFields, secondDiagnosisStepRequiredFields } from "./utils/required-fields-by-step";
-import DriverChildForm from "./components/driverChildForm";
+import { dealershipRequiredFields, vehicleRequiredFields } from "./utils/required-fields-by-step";
 import DealershipChildForm from "./components/dealershipChildForm";
 import ServiceChildForm from "./components/serviceChildForm";
 import { Button } from "@rio-cloud/rio-uikit";
@@ -62,7 +61,15 @@ const ThirdDiagnosisForm = (props: IForm) => {
                     'loadWeight',
                     'isCriticalLoad',
                     'tasNumber',
-                    'tasStatus'
+                    'tasStatus',
+                    'parts',
+                    'orderNumber',
+                    'orderStatus',
+                    'partsOrderDate',
+                    'partsEstimatedDate',
+                    'partsDeliveryDate',
+                    'serviceValidationChecklist',
+                    'repairSolution',
                 ]}
                 disabledFields={[
                     'estimatedRepairTime',
@@ -80,7 +87,7 @@ const ThirdDiagnosisForm = (props: IForm) => {
                     'isMainOccurrence',
                 ]}
                 disabledAllFields={props.disabledAllFields}
-                requiredFields={displacementStepRequiredFields}
+                requiredFields={thirdDiagnosisStepRequiredFields}
                 step={props.step}
                 setMechanicalServiceStepValue={props.setMechanicalServiceStepValue}
             />

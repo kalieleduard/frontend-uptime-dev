@@ -58,7 +58,15 @@ const FourthDiagnosisForm = (props: IForm) => {
                     'thirdTroubleshootingReport',
                     'load',
                     'loadWeight',
-                    'isCriticalLoad'
+                    'isCriticalLoad',
+                    'parts',
+                    'orderNumber',
+                    'orderStatus',
+                    'partsOrderDate',
+                    'partsEstimatedDate',
+                    'partsDeliveryDate',
+                    'serviceValidationChecklist',
+                    'repairSolution',
                 ]}
                 disabledFields={[
                     'estimatedRepairTime',

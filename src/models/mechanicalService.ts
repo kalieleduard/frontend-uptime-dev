@@ -15,9 +15,16 @@ export interface MechanicalServiceStep {
 }
 
 export interface MechanicalServiceDTCModule {
+  id?: string;
   module: string; // Módulo/SPN/FMI (Tabela) - Digitável ou importar do RIO
   spn: string; // Módulo/SPN/FMI (Tabela) - Digitável ou importar do RIO
   fmi: string; // Módulo/SPN/FMI (Tabela) - Digitável ou importar do RIO
+}
+
+export interface MechanicalServiceParts {
+  id?: string;
+  partNumber: string; // Peças - LISTA DE PART-NUMBER E QUANTIDADE - (ABERTO, OBRIGATÓRIO)
+  quantity: string; // Quantidade (ABERTO, OBRIGATÓRIO)
 }
 
 export interface MechanicalService {
@@ -69,7 +76,7 @@ export interface MechanicalService {
   serviceValidationChecklist?: string; // Validação do Serviço está OK Checklist de Inspeção (OBRIGATÓRIO)
   isUnitStopped?: boolean; // Unidade Parada (SIM/NÃO) - OBRIGATÓRIO
   orderNumber?: string; // Número do pedido (ABERTO, OBRIGATÓRIO)
-  partsList?: string; // Peças - LISTA DE PART-NUMBER E QUANTIDADE - (ABERTO, OBRIGATÓRIO)
+  parts?: MechanicalServiceParts[]; // Peças - LISTA DE PART-NUMBER E QUANTIDADE - (ABERTO, OBRIGATÓRIO)
   orderStatus?: string; // Status Pedido (ABERTO, OBRIGATÓRIO)
   partsOrderDate?: Date; // Data do Pedido da Peça (ABERTO, OBRIGATÓRIO)
   partsEstimatedDate?: Date; // Data da Previsão da Peça (ABERTO, OBRIGATÓRIO)

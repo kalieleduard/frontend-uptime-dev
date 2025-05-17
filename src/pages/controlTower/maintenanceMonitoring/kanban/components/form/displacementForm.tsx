@@ -68,7 +68,15 @@ const DisplacementForm = (props: IForm) => {
                     'fourthDiagnosisReport',
                     'fourthTroubleshootingReport',
                     'tasNumber',
-                    'tasStatus'
+                    'tasStatus',
+                    'parts',
+                    'orderNumber',
+                    'orderStatus',
+                    'partsOrderDate',
+                    'partsEstimatedDate',
+                    'partsDeliveryDate',
+                    'serviceValidationChecklist',
+                    'repairSolution',
                 ]}
                 disabledFields={[
                     'serviceCriticality',
