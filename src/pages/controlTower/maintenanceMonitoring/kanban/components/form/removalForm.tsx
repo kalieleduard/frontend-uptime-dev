@@ -5,7 +5,6 @@ import { dealershipRequiredFields, driverRequiredFields, vehicleRequiredFields }
 import DriverChildForm from "./components/driverChildForm";
 import DealershipChildForm from "./components/dealershipChildForm";
 import ServiceChildForm from "./components/serviceChildForm";
-import { Button } from "@rio-cloud/rio-uikit";
 import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
 import { removalStepRequiredFields } from "./utils/required-fields-by-step";
 
@@ -101,8 +100,9 @@ const RemovalForm = (props: IForm) => {
             <hr className="my-6" />
 
             <div className="flex justify-end">
-                <Button
-                    className={`btn btn-primary ${props.loading ? 'btn-loading' : ''}`}
+                <button
+                    className={`btn btn-primary ${props.loading ? 'btn-loading disabled' : ''}`}
+                    type="button"
                     onClick={async () => {
                         const success = await props.save();
                         if (success) {
@@ -112,7 +112,7 @@ const RemovalForm = (props: IForm) => {
                         }
                     }}
                     disabled={props.loading || !props.isValidStep(removalStepRequiredFields) || props.disabledAllFields}
-                >Salvar</Button>
+                >Salvar</button>
             </div>
 
             <ErrorDialog

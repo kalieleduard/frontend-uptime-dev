@@ -4,7 +4,6 @@ import VehicleChildForm from "./components/vehicleChildForm";
 import { dealershipRequiredFields, vehicleRequiredFields, releaseStepRequiredFields } from "./utils/required-fields-by-step";
 import DealershipChildForm from "./components/dealershipChildForm";
 import ServiceChildForm from "./components/serviceChildForm";
-import { Button } from "@rio-cloud/rio-uikit";
 import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
 
 const ReleaseForm = (props: IForm) => {
@@ -97,8 +96,9 @@ const ReleaseForm = (props: IForm) => {
             <hr className="my-6" />
 
             <div className="flex justify-end">
-                <Button
-                    className={`btn btn-primary ${props.loading ? 'btn-loading' : ''}`}
+                <button
+                    className={`btn btn-primary ${props.loading ? 'btn-loading disabled' : ''}`}
+                    type="button"
                     onClick={async () => {
                         const success = await props.save();
                         if (success) {
@@ -108,7 +108,7 @@ const ReleaseForm = (props: IForm) => {
                         }
                     }}
                     disabled={props.loading || !props.isValidStep(releaseStepRequiredFields) || props.disabledAllFields}
-                >Salvar</Button>
+                >Salvar</button>
             </div>
 
             <ErrorDialog

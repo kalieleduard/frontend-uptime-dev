@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Dialog } from "@rio-cloud/rio-uikit";
 import { MechanicalService, MechanicalServiceStep } from "../../../../../models/mechanicalService";
 import { useMechanicalServiceForm } from "../../../../../hooks/useMechanicalServiceForm";
@@ -19,14 +19,18 @@ import AwaitingRepairForm from "../components/form/awaitingRepairForm";
 import RepairForm from "../components/form/repairForm";
 import ReleaseForm from "../components/form/releaseForm";
 
+import ChangeStepForm from "../components/changeStepForm";
+
 interface IFormDialogProps {
     showDialog: boolean;
     onClose: () => void;
     service: MechanicalService | null;
     step: MechanicalServiceStep | null;
+    checkInService: (service: MechanicalService, step: MechanicalServiceSteps) => Promise<boolean>;
+    checkOutService: (service: MechanicalService, step: MechanicalServiceSteps) => Promise<boolean>;
 }
 
-export const FormDialog = ({ showDialog, onClose, service, step }: IFormDialogProps) => {
+export const FormDialog = ({ showDialog, onClose, service, step, checkInService, checkOutService }: IFormDialogProps) => {
     const {
         service: serviceForm,
         setService: setServiceForm,
@@ -44,6 +48,8 @@ export const FormDialog = ({ showDialog, onClose, service, step }: IFormDialogPr
             setServiceForm(service);
         }
     }, [service]);
+
+    const [view, setView] = useState<"form" | "changeStep">("form");
 
     const formProps = {
         service: serviceForm,
@@ -111,9 +117,35 @@ export const FormDialog = ({ showDialog, onClose, service, step }: IFormDialogPr
             show={showDialog}
             onClose={onClose}
             showCloseButton
-            bsSize="xl"
+            bsSize="lg"
             body={(
-                form()
+                <div className="flex gap-3">
+                    <div className="w-[100px]">
+                        <div className="p-2 mb-4">
+                            <span 
+                                className={`rioglyph rioglyph-compare text-size-h1 cursor-pointer ${view === "changeStep" ? "text-color-primary" : "text-color-gray"}`} 
+                                onClick={() => setView("changeStep")}
+                            />
+                        </div>
+                        <div className="p-2 mb-4">
+                            <span 
+                                className={`rioglyph rioglyph-clipboard text-size-h1 cursor-pointer ${view === "form" ? "text-color-primary" : "text-color-gray"}`} 
+                                onClick={() => setView("form")}
+                            />
+                        </div>
+                    </div>
+                    <div className="w-full">
+                        {view === "form" ? 
+                        form() : 
+                        <ChangeStepForm 
+                            step={step?.step ?? MechanicalServiceSteps.CALL} 
+                            service={service ?? null} 
+                            checkInService={(service, step) => checkInService(service, step)} 
+                            checkOutService={(service, step) => checkOutService(service, step)} 
+                            onClose={onClose}
+                        />}
+                    </div>
+                </div>
             )}
         />
     );

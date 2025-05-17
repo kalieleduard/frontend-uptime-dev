@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Button } from "@rio-cloud/rio-uikit";
 import VehicleChildForm from "./components/vehicleChildForm";
 import DriverChildForm from "./components/driverChildForm";
 import DealershipChildForm from "./components/dealershipChildForm";
@@ -111,8 +110,9 @@ const CallForm = (props: IForm) => {
       <hr className="my-6" />
 
       <div className="flex justify-end">
-        <Button
-          className={`btn btn-primary ${props.loading ? 'btn-loading' : ''}`}
+        <button
+          className={`btn btn-primary ${props.loading ? 'btn-loading disabled' : ''}`}
+          type="button"
           onClick={async () => {
             const success = await props.save();
             if (success) {
@@ -122,7 +122,7 @@ const CallForm = (props: IForm) => {
             }
           }}
           disabled={props.loading || !props.isValidStep(callStepRequiredFields) || props.disabledAllFields}
-        >Salvar</Button>
+        >Salvar</button>
       </div>
 
       <ErrorDialog
