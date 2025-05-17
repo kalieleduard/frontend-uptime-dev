@@ -2,6 +2,7 @@ import {
   ActivationHistoricLog,
   ActivationStep,
   MechanicalAssistance,
+  MechanicalAssistanceActivation,
 } from "../models/mechanicalAssistance";
 
 export const MechanicalAssistanceDto = (data: any): MechanicalAssistance => {
@@ -57,48 +58,54 @@ export const MechanicalAssistanceDto = (data: any): MechanicalAssistance => {
       criticalLoad: data.occurrence?.criticalLoad,
     },
     priority: data.priority ?? 0,
-    activation: data.dispatch
+    activation: data.dispatch ? MechanicalAssistanceActivationDto(data.dispatch) : undefined,
+  };
+};
+
+export const MechanicalAssistanceActivationDto = (data: any): MechanicalAssistanceActivation => {
+  const createdAt = data.createAt
+    ? new Date(new Date(data?.createAt).getTime() - 3 * 60 * 60 * 1000)
+    : undefined;
+
+  return {
+    expectedStartDate: data.expectedStartDate
+      ? new Date(data.expectedStartDate)
+      : data.createdAt ?? undefined,
+    expectedEndDate: data.expectedEndDate
+      ? new Date(data.expectedEndDate)
+      : createdAt
+        ? new Date(createdAt.getTime() + 4 * 60 * 60 * 1000)
+        : undefined,
+    dealership: {
+      id: data.dealership?.dealershipId,
+      name: data.dealership?.fantasyName,
+      address: data.dealership?.address,
+      city: data.dealership?.city,
+      state: data.dealership?.state,
+      geoLocation: { lat: 0, lng: 0 },
+    },
+    vehicleLocation: {
+      street: data.vehicleLocation?.street,
+      neighbourhood: data.vehicleLocation?.neighbourhood,
+      city: data.vehicleLocation?.city,
+      state: data.vehicleLocation?.state,
+      latitude: data.vehicleLocation?.latitude,
+      longitude: data.vehicleLocation?.longitude,
+    },
+    status: data.status,
+    steps: data.steps?.map(StepDto),
+    logs: data.logs?.map(HistoricLogDto),
+    refund: data.refund
       ? {
-          expectedStartDate: data.dispatch?.expectedStartDate
-            ? new Date(data.dispatch?.expectedStartDate)
-            : data.dispatch?.createdAt ?? undefined,
-          expectedEndDate: data.dispatch?.expectedEndDate
-            ? new Date(data.dispatch?.expectedEndDate)
-            : createdAt
-            ? new Date(createdAt.getTime() + 4 * 60 * 60 * 1000)
-            : undefined,
-          dealership: {
-            id: data.dispatch?.dealership?.dealershipId,
-            name: data.dispatch?.dealership?.fantasyName,
-            address: data.dispatch?.dealership?.address,
-            city: data.dispatch?.dealership?.city,
-            state: data.dispatch?.dealership?.state,
-            geoLocation: { lat: 0, lng: 0 },
-          },
-          vehicleLocation: {
-            street: data.dispatch?.vehicleLocation?.street,
-            neighbourhood: data.dispatch?.vehicleLocation?.neighbourhood,
-            city: data.dispatch?.vehicleLocation?.city,
-            state: data.dispatch?.vehicleLocation?.state,
-            latitude: data.dispatch?.vehicleLocation?.latitude,
-            longitude: data.dispatch?.vehicleLocation?.longitude,
-          },
-          status: data.dispatch?.status,
-          steps: data.dispatch?.steps?.map(StepDto),
-          logs: data.dispatch?.logs?.map(HistoricLogDto),
-          refund: data.dispatch?.refund
-            ? {
-                protocolNumber: data.dispatch?.refund?.protocolNumber,
-                customer: data.dispatch?.refund?.customer,
-                city: data.dispatch?.vehicleLocation?.city,
-                state: data.dispatch?.vehicleLocation?.state,
-                releasePayment: data.dispatch?.refund?.releasePayment
-                  ? "Sim"
-                  : "Não",
-                paidBy: data.dispatch?.refund?.paidBy,
-              }
-            : undefined,
-        }
+        protocolNumber: data.refund?.protocolNumber,
+        customer: data.refund?.customer,
+        city: data.vehicleLocation?.city,
+        state: data.vehicleLocation?.state,
+        releasePayment: data.refund?.releasePayment
+          ? "Sim"
+          : "Não",
+        paidBy: data.refund?.paidBy,
+      }
       : undefined,
   };
 };

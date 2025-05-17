@@ -6,7 +6,7 @@ import { mechanicalServiceMocks } from "../pages/controlTower/maintenanceMonitor
 export const fetchMechanicalServiceList = async (lastKey?: string | null, sortDirection?: string, queryChassis?: string, date?: string, finished?: boolean): Promise<{lastKey?: string | null, items: MechanicalService[]}> => {
     return {
         lastKey: null,
-        items: mechanicalServiceMocks,
+        items: mechanicalServiceMocks.map((service: MechanicalService) => MechanicalServiceDto(service)),
     }
     // const apiService = new ApiService();
     // try {

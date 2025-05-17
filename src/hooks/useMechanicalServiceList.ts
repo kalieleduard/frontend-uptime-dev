@@ -3,10 +3,11 @@ import { debounce } from "lodash";
 import { MechanicalService, MechanicalServiceStep } from "../models/mechanicalService";
 import { fetchMechanicalServiceList } from "../api/fetchMechanicalService";
 import { MechanicalServiceSteps } from "../enums/mechanicalServiceSteps";
+import { updateMechanicalService } from "../api/mechanicalService";
 
 export const mechanicalServiceSteps = [
     {
-        step: MechanicalServiceSteps.SUMMARY,
+        step: null,
         label: "RESUMO",
     },
     {
@@ -74,8 +75,10 @@ function useMechanicalServiceList() {
     const [queryChassis, setQueryChassis] = useState<string>("");
     const [date, setDate] = useState<moment.Moment | null>(null);
     const [datePickerKey, setDatePickerKey] = useState<number>(0);
-    
+
     const [loading, setLoading] = useState<boolean>(false);
+    const [loadingCheckIn, setLoadingCheckIn] = useState<boolean>(false);
+    const [loadingCheckOut, setLoadingCheckOut] = useState<boolean>(false);
     const [hasMoreData, setHasMoreData] = useState<boolean>(true);
 
     const [mechanicalServiceList, setMechanicalServiceList] = useState<MechanicalService[]>([]);
@@ -106,6 +109,45 @@ function useMechanicalServiceList() {
         setDatePickerKey((prevKey) => prevKey + 1);
     }
 
+    const checkInService = async (service: MechanicalService, step: MechanicalServiceSteps): Promise<boolean> => {
+        setLoadingCheckIn(true);
+        const newService = {
+            ...service,
+            steps: service.steps?.map(s => {
+                if (s.step === step) {
+                    s.checkHistory.push({
+                        checkInAt: new Date(),
+                        checkOutAt: null,
+                    });
+                }
+                return s;
+            })
+        };
+        const success = await updateMechanicalService(newService);
+        setLoadingCheckIn(false);
+        if (!success) return false;
+        setMechanicalServiceList(mechanicalServiceList.map(s => s.id === service.id ? newService : s));
+        return true;
+    }
+
+    const checkOutService = async (service: MechanicalService, step: MechanicalServiceSteps): Promise<boolean> => {
+        setLoadingCheckOut(true);
+        const newService = {
+            ...service,
+            steps: service.steps?.map(s => {
+                if (s.step === step) {
+                    s.checkHistory[s.checkHistory.length - 1].checkOutAt = new Date();
+                }
+                return s;
+            })
+        };
+        const success = await updateMechanicalService(newService);
+        setLoadingCheckOut(false);
+        if (!success) return false;
+        setMechanicalServiceList(mechanicalServiceList.map(s => s.id === service.id ? newService : s));
+        return true;
+    }
+
     return {
         mechanicalServiceList,
         getMechanicalServiceList,
@@ -117,6 +159,8 @@ function useMechanicalServiceList() {
         datePickerKey,
         clearDateFilter,
         loading,
+        loadingCheckIn,
+        loadingCheckOut,
         hasMoreData,
         showFormDialog,
         setShowFormDialog,
@@ -124,6 +168,8 @@ function useMechanicalServiceList() {
         setSelectedService,
         selectedStep,
         setSelectedStep,
+        checkInService,
+        checkOutService,
     }
 }
 

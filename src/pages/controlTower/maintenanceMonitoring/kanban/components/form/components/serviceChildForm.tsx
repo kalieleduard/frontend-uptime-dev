@@ -206,7 +206,7 @@ const ServiceChildForm = (props: IChildForm) => {
 
             {props.hiddenFields.includes('dtcModules') ? null : (
                 <div>
-                    {props.service?.dtcModules.map((module, index) => (
+                    {props.service?.dtcModules?.map((module, index) => (
                         <div key={index} className="flex justify-between w-full gap-6">
                             <div className="form-group form-group-lg w-full">
                                 {index === 0 ? <label htmlFor="module">Módulo</label> : null}

@@ -168,3 +168,24 @@ export const diffBetweenDates = (startDate: Date, endDate: Date): string => {
 	const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
 	return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
 }
+
+/**
+ * Formats a time in milliseconds to a string in the format "DDD HH:MM".
+ *
+ * @param time - The time in milliseconds to format.
+ * @returns {string} The formatted time string.
+ */
+export const formatMilisecondsInDaysHoursMinutes = (miliseconds: number): string => {
+	const totalSeconds = Math.floor(miliseconds / 1000);
+	const totalMinutes = Math.floor(totalSeconds / 60);
+
+	const days = Math.floor(totalMinutes / 1440);
+	const hours = Math.floor((totalMinutes % 1440) / 60);
+	const minutes = totalMinutes % 60;
+
+	const formattedDays = days > 0 ? `${days}D ` : '';
+	const formattedHours = hours > 0 ? `${hours.toString().padStart(2, '0')}h ` : '';
+	const formattedMinutes = minutes > 0 ? `${minutes.toString().padStart(2, '0')}m` : '';
+
+	return `${formattedDays}${formattedHours}${formattedMinutes}`;
+}

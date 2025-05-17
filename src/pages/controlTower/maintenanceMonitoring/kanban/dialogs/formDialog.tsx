@@ -40,7 +40,7 @@ export const FormDialog = ({ showDialog, onClose, service, step }: IFormDialogPr
 
     useEffect(() => {
         if (service) {
-            setMechanicalServiceStep(service.steps ?? [], step?.step ?? MechanicalServiceSteps.SUMMARY);
+            setMechanicalServiceStep(service.steps ?? [], step?.step ?? MechanicalServiceSteps.CALL);
             setServiceForm(service);
         }
     }, [service]);

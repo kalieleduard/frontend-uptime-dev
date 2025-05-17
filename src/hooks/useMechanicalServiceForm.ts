@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 
 import { MechanicalService, MechanicalServiceStep } from "../models/mechanicalService";
 
@@ -15,7 +15,6 @@ export const useMechanicalServiceForm = () => {
   const [service, setService] = useState<MechanicalService | null>(null);
   const [step, setStep] = useState<MechanicalServiceStep>();
   const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchData = async () => {

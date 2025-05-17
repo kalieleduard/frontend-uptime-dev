@@ -7,9 +7,13 @@ export interface MechanicalServiceCheck {
 
 export interface MechanicalServiceStep {
   step: MechanicalServiceSteps;
+  checkInAt?: Date;
+  checkOutAt?: Date;
   checkHistory: MechanicalServiceCheck[];
   isCompleted?: boolean;
+  isInProgress?: boolean;
   estimatedCompletionTime?: string; // Tempo Estimado para conclusão da Etapa (ABERTO, OPCIONAL)
+  completionTime?: string; // Tempo de conclusão da Etapa (ABERTO, OPCIONAL)
   observations?: string; // Observações (ABERTO, OPCIONAL)
   report?: string; // Relato - exibir o relato de todas as etapas
 }
@@ -99,8 +103,12 @@ export interface MechanicalService {
   secondTroubleshootingReport?: string; // Literatura para troubleshooting (ABERTO, OPCIONAL)
   thirdTroubleshootingReport?: string; // Literatura para troubleshooting (ABERTO, OPCIONAL)
   fourthTroubleshootingReport?: string; // Literatura para troubleshooting (ABERTO, OPCIONAL)
+  estimatedCompletionTime?: string; // Tempo Estimado de conclusão (ABERTO, OPCIONAL)
+  completionTime?: string; // Tempo de conclusão (ABERTO, OPCIONAL)
 
+  // Service Steps
   steps?: MechanicalServiceStep[];
 
+  // Mechanical Assistance
   activation?: MechanicalAssistanceActivation;
 } 
