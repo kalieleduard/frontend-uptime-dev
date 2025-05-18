@@ -39,17 +39,19 @@ export const FormDialog = ({ showDialog, onClose, service, step, checkInService,
         setMechanicalServiceStepValue,
         isValidStep,
         loading,
-        save
+        save,
+        disabledAllFields
     } = useMechanicalServiceForm();
+
+    const [view, setView] = useState<"form" | "changeStep">("form");
 
     useEffect(() => {
         if (service) {
             setMechanicalServiceStep(service.steps ?? [], step?.step ?? MechanicalServiceSteps.CALL);
             setServiceForm(service);
         }
-    }, [service]);
-
-    const [view, setView] = useState<"form" | "changeStep">("form");
+        setView("form");
+    }, [service, step]);
 
     const formProps = {
         service: serviceForm,
@@ -59,7 +61,8 @@ export const FormDialog = ({ showDialog, onClose, service, step, checkInService,
         isValidStep,
         loading,
         save,
-        onClose
+        onClose,
+        disabledAllFields
     }
 
     const form = () => {
@@ -121,12 +124,12 @@ export const FormDialog = ({ showDialog, onClose, service, step, checkInService,
             body={(
                 <div className="flex gap-3">
                     <div className="w-[100px]">
-                        <div className="p-2 mb-4">
+                        {step?.checkInAt && !step?.checkOutAt && <div className="p-2 mb-4">
                             <span 
                                 className={`rioglyph rioglyph-compare text-size-h1 cursor-pointer ${view === "changeStep" ? "text-color-primary" : "text-color-gray"}`} 
                                 onClick={() => setView("changeStep")}
                             />
-                        </div>
+                        </div>}
                         <div className="p-2 mb-4">
                             <span 
                                 className={`rioglyph rioglyph-clipboard text-size-h1 cursor-pointer ${view === "form" ? "text-color-primary" : "text-color-gray"}`} 

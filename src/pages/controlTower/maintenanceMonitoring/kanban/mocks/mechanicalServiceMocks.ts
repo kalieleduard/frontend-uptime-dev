@@ -238,7 +238,6 @@ export const mechanicalServiceMocks: MechanicalService[] = [
         checkHistory: [
           {
             checkInAt: new Date("2024-03-10T08:00:00"),
-            checkOutAt: new Date("2024-03-10T14:00:00"),
           },
         ],
         estimatedCompletionTime: "4 horas",

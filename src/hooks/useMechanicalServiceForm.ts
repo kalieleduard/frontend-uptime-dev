@@ -14,6 +14,7 @@ export const useMechanicalServiceForm = () => {
   const [serviceId, setServiceId] = useState<string | null>(null);
   const [service, setService] = useState<MechanicalService | null>(null);
   const [step, setStep] = useState<MechanicalServiceStep>();
+  const [disabledAllFields, setDisabledAllFields] = useState(false);
   const [searchParams] = useSearchParams();
 
   useEffect(() => {
@@ -36,6 +37,7 @@ export const useMechanicalServiceForm = () => {
   const setMechanicalServiceStep = (steps: MechanicalServiceStep[], mechanicalServiceStep: MechanicalServiceSteps) => {
     const step = steps.find(step => step.step === mechanicalServiceStep);
     setStep(step);
+    setDisabledAllFields(!!step?.checkOutAt)
   }
 
   const setMechanicalServiceStepValue = (mechanicalServiceStep: MechanicalServiceSteps, attr: string, value: any) => {
@@ -84,5 +86,6 @@ export const useMechanicalServiceForm = () => {
     save,
     setMechanicalServiceStep,
     setMechanicalServiceStepValue,
+    disabledAllFields,
   };
 }; 
