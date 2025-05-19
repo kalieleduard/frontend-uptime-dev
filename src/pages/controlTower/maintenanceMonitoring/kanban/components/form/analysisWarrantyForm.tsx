@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { IForm } from "../../kanbanTemp";
+import { IForm } from "../../";
 import VehicleChildForm from "./components/vehicleChildForm";
 import { dealershipRequiredFields, vehicleRequiredFields, analysisWarrantyStepRequiredFields, displacementStepRequiredFields } from "./utils/required-fields-by-step";
 import DealershipChildForm from "./components/dealershipChildForm";
@@ -16,8 +16,8 @@ const AnalysisWarrantyForm = (props: IForm) => {
             <div className="text-color-status-resting text-size-14">Atribua os dados para relacionar a etapa de análise e garantia</div>
 
             <VehicleChildForm
-                service={props.service}
-                setService={props.setService}
+                mechanicalService={props.mechanicalService}
+                setMechanicalServiceValue={props.setMechanicalServiceValue}
                 hiddenFields={[]}
                 disabledFields={[]}
                 disabledAllFields={true}
@@ -26,8 +26,8 @@ const AnalysisWarrantyForm = (props: IForm) => {
             />
 
             <DealershipChildForm
-                service={props.service}
-                setService={props.setService}
+                mechanicalService={props.mechanicalService}
+                setMechanicalServiceValue={props.setMechanicalServiceValue}
                 hiddenFields={[
                     'dealershipUniqueId',
                     'dealershipLocation',
@@ -43,8 +43,8 @@ const AnalysisWarrantyForm = (props: IForm) => {
             />
 
             <ServiceChildForm
-                service={props.service}
-                setService={props.setService}
+                mechanicalService={props.mechanicalService}
+                setMechanicalServiceValue={props.setMechanicalServiceValue}
                 hiddenFields={[
                     'protocolOpenTime',
                     'country',

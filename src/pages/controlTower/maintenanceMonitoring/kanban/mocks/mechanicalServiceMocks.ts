@@ -29,7 +29,7 @@ export const mechanicalServiceMocks: MechanicalService[] = [
     dealershipDemarcatedArea: "Zona Sul",
     createdBy: "Sistema",
     observations: "Observações da chamado",
-    serviceCriticality: "Alta",
+    serviceCriticality: "3",
     driverLocation: "Av. Paulista, 1000",
     mechanicLocation: "Av. Rebouças, 500",
     towTruckLocation: "Av. Brigadeiro Faria Lima, 1500",
@@ -64,7 +64,7 @@ export const mechanicalServiceMocks: MechanicalService[] = [
     partsOrderDate: new Date("2024-03-10T09:00:00"),
     partsEstimatedDate: new Date("2024-03-10T10:00:00"),
     partsDeliveryDate: new Date("2024-03-10T11:00:00"),
-    occurrenceType: "SOCORRO",
+    occurrenceType: "assistance",
     protocolOpenTime: "30 minutos",
     tasNumber: "TAS123456",
     tasStatus: "Em análise",
@@ -82,36 +82,36 @@ export const mechanicalServiceMocks: MechanicalService[] = [
         checkHistory: [
           {
             checkInAt: new Date("2025-05-18T08:00:00"),
+            checkOutAt: new Date("2025-05-18T14:05:00"),
           },
         ],
         estimatedCompletionTime: "4 horas",
         observations: "Observações da etapa de chamado",
         report: "Relato da etapa de chamado",
       },
-      // {
-      //   step: MechanicalServiceSteps.SCREENING,
-      //   checkHistory: [
-      //     {
-      //       checkInAt: new Date("2024-03-10T08:00:00"),
-      //       checkOutAt: new Date("2024-03-10T14:00:00"),
-      //     },
-      //   ],
-      //   estimatedCompletionTime: "4 horas",
-      //   observations: "Observações da etapa de screening",
-      //   report: "Relato da etapa de screening",
-      // },
-      // {
-      //   step: MechanicalServiceSteps.DISPLACEMENT,
-      //   checkHistory: [
-      //     {
-      //       checkInAt: new Date("2024-03-10T08:00:00"),
-      //       checkOutAt: new Date("2024-03-10T14:00:00"),
-      //     },
-      //   ],
-      //   estimatedCompletionTime: "4 horas",
-      //   observations: "Observações da etapa de deslocamento",
-      //   report: "Relato da etapa de deslocamento",
-      // },
+      {
+        step: MechanicalServiceSteps.SCREENING,
+        checkHistory: [
+          {
+            checkInAt: new Date("2024-05-18T14:05:00"),
+            checkOutAt: new Date("2024-05-18T15:09:00"),
+          },
+        ],
+        estimatedCompletionTime: "4 horas",
+        observations: "Observações da etapa de screening",
+        report: "Relato da etapa de screening",
+      },
+      {
+        step: MechanicalServiceSteps.DISPLACEMENT,
+        checkHistory: [
+          {
+            checkInAt: new Date("2024-05-18T15:09:00"),
+          },
+        ],
+        estimatedCompletionTime: "4 horas",
+        observations: "Observações da etapa de deslocamento",
+        report: "Relato da etapa de deslocamento",
+      },
       // {
       //   step: MechanicalServiceSteps.SECOND_DIAGNOSIS,
       //   checkHistory: [
@@ -296,7 +296,7 @@ export const mechanicalServiceMocks: MechanicalService[] = [
     dealershipDemarcatedArea: "Zona Norte",
     observations: "Observações da chamado",
     createdBy: "Sistema",
-    serviceCriticality: "Média",
+    serviceCriticality: "3",
     driverLocation: "Av. Rio Branco, 100",
     mechanicLocation: "Av. Presidente Vargas, 200",
     towTruckLocation: "Av. Nilo Peçanha, 300",
@@ -344,6 +344,7 @@ export const mechanicalServiceMocks: MechanicalService[] = [
         checkHistory: [
           {
             checkInAt: new Date("2024-03-10T08:00:00"),
+            checkOutAt: new Date("2024-03-10T14:00:00"),
           },
         ],
         estimatedCompletionTime: "4 horas",
@@ -386,7 +387,7 @@ export const mechanicalServiceMocks: MechanicalService[] = [
     dealershipDemarcatedArea: "Zona Leste",
     observations: "Observações da chamado",
     createdBy: "Sistema",
-    serviceCriticality: "Alta",
+    serviceCriticality: "2",
     driverLocation: "Av. Afonso Pena, 1000",
     mechanicLocation: "Av. Amazonas, 500",
     towTruckLocation: "Av. Olegário Maciel, 1500",
@@ -457,7 +458,7 @@ export const mechanicalServiceMocks: MechanicalService[] = [
     dealershipDemarcatedArea: "Zona Oeste",
     observations: "Observações da chamado",
     createdBy: "Sistema",
-    serviceCriticality: "Média",
+    serviceCriticality: "1",
     driverLocation: "Av. Sete de Setembro, 1000",
     mechanicLocation: "Av. Marechal Deodoro, 500",
     towTruckLocation: "Av. Visconde de Guarapuava, 1500",
@@ -538,7 +539,7 @@ export const mechanicalServiceMocks: MechanicalService[] = [
     dealershipDemarcatedArea: "Zona Centro",
     observations: "Observações da chamado",
     createdBy: "Sistema",
-    serviceCriticality: "Baixa",
+    serviceCriticality: "1",
     driverLocation: "Av. Borges de Medeiros, 1000",
     mechanicLocation: "Av. João Pessoa, 500",
     towTruckLocation: "Av. Farrapos, 1500",

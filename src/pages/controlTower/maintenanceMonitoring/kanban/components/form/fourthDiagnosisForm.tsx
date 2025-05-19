@@ -1,23 +1,25 @@
 import { useState } from "react";
-import { IForm } from "../../kanbanTemp";
 import VehicleChildForm from "./components/vehicleChildForm";
 import { dealershipRequiredFields, vehicleRequiredFields, fourthDiagnosisStepRequiredFields } from "./utils/required-fields-by-step";
 import DealershipChildForm from "./components/dealershipChildForm";
 import ServiceChildForm from "./components/serviceChildForm";
 import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
+import SuccessDialog from "../../../../../../components/dialogs/SuccessDialog";
+import { IForm } from "../../";
 
 const FourthDiagnosisForm = (props: IForm) => {
 
     const [showErrorDialog, setShowErrorDialog] = useState(false);
+    const [showSuccessDialog, setShowSuccessDialog] = useState(false);
 
     return (
         <div>
-            <div className="text-size-h4 font-bold">3ª Diagnose</div>
-            <div className="text-color-status-resting text-size-14">Atribua os dados para relacionar a etapa de terceira diagnose</div>
+            <div className="text-size-h4 font-bold">4ª Diagnose</div>
+            <div className="text-color-status-resting text-size-14">Atribua os dados para relacionar a etapa de quarta diagnose</div>
 
             <VehicleChildForm
-                service={props.service}
-                setService={props.setService}
+                mechanicalService={props.mechanicalService}
+                setMechanicalServiceValue={props.setMechanicalServiceValue}
                 hiddenFields={[]}
                 disabledFields={[]}
                 disabledAllFields={true}
@@ -26,8 +28,8 @@ const FourthDiagnosisForm = (props: IForm) => {
             />
 
             <DealershipChildForm
-                service={props.service}
-                setService={props.setService}
+                mechanicalService={props.mechanicalService}
+                setMechanicalServiceValue={props.setMechanicalServiceValue}
                 hiddenFields={[
                     'dealershipUniqueId',
                     'dealershipLocation',
@@ -43,8 +45,8 @@ const FourthDiagnosisForm = (props: IForm) => {
             />
 
             <ServiceChildForm
-                service={props.service}
-                setService={props.setService}
+                mechanicalService={props.mechanicalService}
+                setMechanicalServiceValue={props.setMechanicalServiceValue}
                 hiddenFields={[
                     'protocolOpenTime',
                     'country',
@@ -97,7 +99,7 @@ const FourthDiagnosisForm = (props: IForm) => {
                     onClick={async () => {
                         const success = await props.save();
                         if (success) {
-                            props.onClose();
+                            setShowSuccessDialog(true);
                         } else {
                             setShowErrorDialog(true);
                         }
@@ -111,6 +113,13 @@ const FourthDiagnosisForm = (props: IForm) => {
                 onClose={() => setShowErrorDialog(false)}
                 title="Erro ao salvar"
                 body="Ocorreu um erro ao salvar a etapa de quarta diagnose. Por favor, tente novamente ou entre em contato com o suporte."
+            />
+
+            <SuccessDialog
+                show={showSuccessDialog}
+                onClose={() => setShowSuccessDialog(false)}
+                title="4ª Diagnose salva com sucesso"
+                body="A 4ª Diagnose foi salva com sucesso."
             />
         </div>
     );

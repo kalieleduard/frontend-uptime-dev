@@ -39,10 +39,10 @@ import ChangeStepForm from "../components/form/changeStepForm";
 interface IFormDialogProps {
     showDialog: boolean;
     onClose: () => void;
-    service: MechanicalService | null;
-    setService: (service: MechanicalService) => void;
+    mechanicalService: MechanicalService | null;
+    setMechanicalServiceValue: (attr: string, value: any) => void;
     step: MechanicalServiceStep | null;
-    setStepValue: (step: MechanicalServiceSteps, attr: string, value: any) => void;
+    setMechanicalServiceStepValue: (step: MechanicalServiceSteps, attr: string, value: any) => void;
     isValidStep: (requiredFields: string[]) => boolean;
     loading: boolean;
     save: () => Promise<boolean>;
@@ -55,12 +55,12 @@ const StepFormDialog = (props: IFormDialogProps) => {
 
     useEffect(() => {
         setView("form");
-    }, [props.service, props.step]);
+    }, [props.mechanicalService, props.step]);
 
     const formProps = {
-        service: props.service,
-        setService: props.setService,
-        setMechanicalServiceStepValue: props.setStepValue,
+        mechanicalService: props.mechanicalService,
+        setMechanicalServiceValue: props.setMechanicalServiceValue,
+        setMechanicalServiceStepValue: props.setMechanicalServiceStepValue,
         step: props.step,
         isValidStep: props.isValidStep,
         loading: props.loading,
@@ -120,8 +120,8 @@ const StepFormDialog = (props: IFormDialogProps) => {
 
     const changeStepProps = {
         step: props.step?.step ?? MechanicalServiceSteps.CALL,
-        service: props.service ?? null,
-        changeStep: (service: MechanicalService, from: MechanicalServiceSteps, to: MechanicalServiceSteps) => props.changeStep(service, from, to),
+        mechanicalService: props.mechanicalService ?? null,
+        changeStep: (mechanicalService: MechanicalService, from: MechanicalServiceSteps, to: MechanicalServiceSteps) => props.changeStep(mechanicalService, from, to),
         onClose: props.onClose,
         requiredFields: [] as string[],
         isValidStep: props.isValidStep

@@ -1,26 +1,49 @@
-import Page from "../../Page";
-import { GenericCards } from "./components/genericCards";
+import useMechanicalService, { mechanicalServiceSteps } from "../../../../hooks/useMechanicalService";
+import { GenericCard } from "./components/genericCards";
 import { VehicleCard } from "./components/vehicleCards";
+import { capitalize } from "../../../../utils/stringUtils";
+import { MechanicalServiceStep } from "../../../../models/mechanicalService";
+import { MechanicalService } from "../../../../models/mechanicalService";
+import { MechanicalServiceSteps } from "../../../../enums/mechanicalServiceSteps";
+
+import Page from "../../Page";
+
 import "./styles.scss";
 
+export interface IForm {
+  mechanicalService: MechanicalService | null;
+  step?: MechanicalServiceStep | null;
+  setMechanicalServiceValue: (attr: string, value: any) => void;
+  setMechanicalServiceStepValue: (step: MechanicalServiceSteps, attr: string, value: any) => void;
+  isValidStep: (requiredFields: string[]) => boolean;
+  loading: boolean;
+  save: () => Promise<boolean>;
+  onClose: () => void;
+  disabledAllFields?: boolean;
+}
+
+export interface IChildForm {
+  hiddenFields: string[];
+  disabledFields: string[];
+  disabledAllFields?: boolean;
+  mechanicalService: MechanicalService | null;
+  setMechanicalServiceValue: (attr: string, value: any) => void;
+  requiredFields: string[];
+  step?: MechanicalServiceStep | null;
+  setMechanicalServiceStepValue: (step: MechanicalServiceSteps, attr: string, value: any) => void;
+}
+
 const KanbanPage = () => {
-  const columnTitles = [
-    "Chamado",
-    "Triagem",
-    "Deslocamento",
-    "Remoção",
-    "Diagnose 2° Nível",
-    "Diagnose 3° Nível",
-    "Diagnose 4° Nível",
-    "Análise Garantia",
-    "Ok do Cliente",
-    "Peças",
-    "Peças em Trânsito",
-    "Aguardando Reparo",
-    "Reparo",
-    "Inpeção",
-    "liberação",
-  ];
+  const {
+    mechanicalServiceList,
+    setMechanicalServiceValue,
+    setMechanicalServiceStepValue,
+    isValidStep,
+    loading,
+    save,
+    changeStep,
+  } = useMechanicalService();
+
   return (
     <Page>
       <div className="bg-white p-[12px] pt-[6px] kanban-cards">
@@ -33,7 +56,17 @@ const KanbanPage = () => {
                 Veículo
               </span>
             </div>
-            <VehicleCard />
+            {mechanicalServiceList.map((mechanicalService, index) => (
+              <VehicleCard
+                key={mechanicalService.id}
+                index={index}
+                mechanicalService={mechanicalService}
+                setMechanicalServiceValue={(attr, value) => setMechanicalServiceValue(mechanicalService, attr, value)}
+                setMechanicalServiceStepValue={(mechanicalServiceStep, attr, value) => setMechanicalServiceStepValue(mechanicalService, mechanicalServiceStep, attr, value)}
+                isValidStep={(requiredFields) => isValidStep(requiredFields, mechanicalService)}
+                loading={loading} save={() => save(mechanicalService)}
+              />
+            ))}
           </div>
 
           <div className="bg-white kanban-cards__generics">
@@ -43,30 +76,53 @@ const KanbanPage = () => {
                   style={{
                     backgroundColor: "#C7D1D9",
                     padding: "8px 8px 0px 8px",
-                    minWidth: "4800px",
+                    minWidth: "4480px",
                   }}
                   className="flex"
                 >
-                  {columnTitles.map((title, index) => (
-                    <div
-                      className="width-300"
-                      style={{ minWidth: "300px", marginRight: "20px" }}
-                      key={index}
-                    >
-                      <div style={{ backgroundColor: "#C7D1D9" }}>
-                        <span className="text-size-16 font-semibold flex items-center bg-white card-title">
-                          {title}
-                        </span>
+                  {mechanicalServiceSteps
+                    .filter((step) => step.step !== null)
+                    .map((step, index) => (
+                      <div
+                        className="width-300"
+                        style={{ minWidth: "300px", marginRight: "20px" }}
+                        key={index}
+                      >
+                        <div style={{ backgroundColor: "#C7D1D9" }}>
+                          <span className="text-size-16 font-semibold flex items-center bg-white card-title">
+                            {capitalize(step.label)}
+                          </span>
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    ))}
                 </div>
-                <GenericCards />
-                <GenericCards />
-                <GenericCards />
-                <GenericCards />
-                <GenericCards />
-                <GenericCards />
+                {mechanicalServiceList
+                  .map((mechanicalService) => {
+                    return (
+                      <div className="flex" style={{ borderBottom: "16px solid #FFFFFF" }}>
+                        {mechanicalServiceSteps
+                          .filter((step) => step.step !== null)
+                          .map((step) => {
+                            const stepFound = mechanicalService.steps?.find((s) => s.step === step.step);
+
+                            return (
+                              <GenericCard
+                                key={mechanicalService.id}
+                                mechanicalService={mechanicalService}
+                                step={stepFound}
+                                setMechanicalServiceValue={(attr, value) => setMechanicalServiceValue(mechanicalService, attr, value)}
+                                setMechanicalServiceStepValue={(mechanicalServiceStep, attr, value) => setMechanicalServiceStepValue(mechanicalService, mechanicalServiceStep, attr, value)}
+                                isValidStep={(requiredFields) => isValidStep(requiredFields, mechanicalService)}
+                                loading={loading}
+                                save={() => save(mechanicalService)}
+                                changeStep={changeStep}
+                              />
+                            )
+                          })}
+
+                      </div>
+                    )
+                  })}
               </div>
             </div>
           </div>

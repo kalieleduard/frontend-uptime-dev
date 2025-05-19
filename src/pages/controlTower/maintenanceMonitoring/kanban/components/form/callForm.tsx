@@ -2,15 +2,18 @@ import { useState } from "react";
 import VehicleChildForm from "./components/vehicleChildForm";
 import DriverChildForm from "./components/driverChildForm";
 import DealershipChildForm from "./components/dealershipChildForm";
-import { IForm } from "../../kanbanTemp";
 import ActivationCard from "./components/activationCard";
 import { callStepRequiredFields, dealershipRequiredFields, driverRequiredFields, vehicleRequiredFields } from "./utils/required-fields-by-step";
 import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
 import ServiceChildForm from "./components/serviceChildForm";
 
+import { IForm } from "../..";
+import SuccessDialog from "../../../../../../components/dialogs/SuccessDialog";
+
 const CallForm = (props: IForm) => {
 
   const [showErrorDialog, setShowErrorDialog] = useState(false);
+  const [showSuccessDialog, setShowSuccessDialog] = useState(false);
 
   return (
     <div>
@@ -18,8 +21,8 @@ const CallForm = (props: IForm) => {
       <div className="text-color-status-resting text-size-14">Atribua os dados para relacionar a etapa de chamado</div>
 
       <VehicleChildForm
-        service={props.service}
-        setService={props.setService}
+        mechanicalService={props.mechanicalService}
+        setMechanicalServiceValue={props.setMechanicalServiceValue}
         hiddenFields={[]}
         disabledFields={[
           'vehicleModel',
@@ -38,8 +41,8 @@ const CallForm = (props: IForm) => {
       />
 
       <DriverChildForm
-        service={props.service}
-        setService={props.setService}
+        mechanicalService={props.mechanicalService}
+        setMechanicalServiceValue={props.setMechanicalServiceValue}
         hiddenFields={[]}
         disabledFields={[]}
         requiredFields={driverRequiredFields}
@@ -48,8 +51,8 @@ const CallForm = (props: IForm) => {
       />
 
       <DealershipChildForm
-        service={props.service}
-        setService={props.setService}
+        mechanicalService={props.mechanicalService}
+        setMechanicalServiceValue={props.setMechanicalServiceValue}
         hiddenFields={[]}
         disabledFields={[
           'dealershipName',
@@ -69,8 +72,8 @@ const CallForm = (props: IForm) => {
       />
 
       <ServiceChildForm
-        service={props.service}
-        setService={props.setService}
+        mechanicalService={props.mechanicalService}
+        setMechanicalServiceValue={props.setMechanicalServiceValue}
         hiddenFields={[
           'estimatedCompletionTime',
           'partsStatus',
@@ -101,9 +104,9 @@ const CallForm = (props: IForm) => {
         setMechanicalServiceStepValue={props.setMechanicalServiceStepValue}
       />
 
-      {props.service?.activation && (
+      {props.mechanicalService?.activation && (
         <div className="mb-6 border rounded p-6">
-          <ActivationCard mechanicalService={props.service} />
+          <ActivationCard mechanicalService={props.mechanicalService} />
         </div>
       )}
 
@@ -116,7 +119,7 @@ const CallForm = (props: IForm) => {
           onClick={async () => {
             const success = await props.save();
             if (success) {
-              props.onClose();
+              setShowSuccessDialog(true);
             } else {
               setShowErrorDialog(true);
             }
@@ -130,6 +133,13 @@ const CallForm = (props: IForm) => {
         onClose={() => setShowErrorDialog(false)}
         title="Erro ao salvar"
         body="Ocorreu um erro ao salvar o chamado. Por favor, tente novamente ou entre em contato com o suporte."
+      />
+
+      <SuccessDialog
+        show={showSuccessDialog}
+        onClose={() => setShowSuccessDialog(false)}
+        title="Chamado salvo com sucesso"
+        body="O chamado foi salvo com sucesso."
       />
     </div>
   );

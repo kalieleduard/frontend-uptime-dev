@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { IForm } from "../../kanbanTemp";
+import { IForm } from "../../";
 import VehicleChildForm from "./components/vehicleChildForm";
 import { dealershipRequiredFields, driverRequiredFields, vehicleRequiredFields } from "./utils/required-fields-by-step";
 import DriverChildForm from "./components/driverChildForm";
@@ -7,19 +7,20 @@ import DealershipChildForm from "./components/dealershipChildForm";
 import ServiceChildForm from "./components/serviceChildForm";
 import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
 import { removalStepRequiredFields } from "./utils/required-fields-by-step";
+import SuccessDialog from "../../../../../../components/dialogs/SuccessDialog";
 
 const RemovalForm = (props: IForm) => {
 
     const [showErrorDialog, setShowErrorDialog] = useState(false);
-
+    const [showSuccessDialog, setShowSuccessDialog] = useState(false);
     return (
         <div>
             <div className="text-size-h4 font-bold">Remoção</div>
             <div className="text-color-status-resting text-size-14">Atribua os dados para relacionar a etapa de remoção</div>
 
             <VehicleChildForm
-                service={props.service}
-                setService={props.setService}
+                mechanicalService={props.mechanicalService}
+                setMechanicalServiceValue={props.setMechanicalServiceValue}
                 hiddenFields={[]}
                 disabledFields={[]}
                 disabledAllFields={true}
@@ -28,8 +29,8 @@ const RemovalForm = (props: IForm) => {
             />
 
             <DriverChildForm
-                service={props.service}
-                setService={props.setService}
+                mechanicalService={props.mechanicalService}
+                setMechanicalServiceValue={props.setMechanicalServiceValue}
                 hiddenFields={[]}
                 disabledFields={[]}
                 disabledAllFields={true}
@@ -38,8 +39,8 @@ const RemovalForm = (props: IForm) => {
             />
 
             <DealershipChildForm
-                service={props.service}
-                setService={props.setService}
+                mechanicalService={props.mechanicalService}
+                setMechanicalServiceValue={props.setMechanicalServiceValue}
                 hiddenFields={[
                     'dealershipUniqueId',
                     'dealershipLocation',
@@ -55,8 +56,8 @@ const RemovalForm = (props: IForm) => {
             />
 
             <ServiceChildForm
-                service={props.service}
-                setService={props.setService}
+                mechanicalService={props.mechanicalService}
+                setMechanicalServiceValue={props.setMechanicalServiceValue}
                 hiddenFields={[
                     'protocolOpenTime',
                     'country',
@@ -106,7 +107,7 @@ const RemovalForm = (props: IForm) => {
                     onClick={async () => {
                         const success = await props.save();
                         if (success) {
-                            props.onClose();
+                            setShowSuccessDialog(true);
                         } else {
                             setShowErrorDialog(true);
                         }
@@ -120,6 +121,13 @@ const RemovalForm = (props: IForm) => {
                 onClose={() => setShowErrorDialog(false)}
                 title="Erro ao salvar"
                 body="Ocorreu um erro ao salvar a etapa de segundo diagnóstico. Por favor, tente novamente ou entre em contato com o suporte."
+            />
+
+            <SuccessDialog
+                show={showSuccessDialog}
+                onClose={() => setShowSuccessDialog(false)}
+                title="Remoção salva com sucesso"
+                body="A remoção foi salva com sucesso."
             />
         </div>
     );

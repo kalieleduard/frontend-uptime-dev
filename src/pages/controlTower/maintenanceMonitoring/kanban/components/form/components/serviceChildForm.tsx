@@ -1,5 +1,5 @@
 import { DatePicker, Select } from "@rio-cloud/rio-uikit";
-import { IChildForm } from "../../../kanbanTemp";
+import { IChildForm } from "../../../";
 import { Moment } from "moment";
 
 const ServiceChildForm = (props: IChildForm) => {
@@ -31,8 +31,8 @@ const ServiceChildForm = (props: IChildForm) => {
                         <input
                             id="driverLocation"
                             className="form-control"
-                            value={props.service?.driverLocation}
-                            onChange={(e) => props.service && props.setService({ ...props.service, driverLocation: e.target.value })}
+                            value={props.mechanicalService?.driverLocation}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('driverLocation', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('driverLocation')}
                         />
                     </div>
@@ -46,8 +46,8 @@ const ServiceChildForm = (props: IChildForm) => {
                         <input
                             id="mechanicLocation"
                             className="form-control"
-                            value={props.service?.mechanicLocation}
-                            onChange={(e) => props.service && props.setService({ ...props.service, mechanicLocation: e.target.value })}
+                            value={props.mechanicalService?.mechanicLocation}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('mechanicLocation', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('mechanicLocation')}
                         />
                     </div>
@@ -61,8 +61,8 @@ const ServiceChildForm = (props: IChildForm) => {
                         <input
                             id="towTruckLocation"
                             className="form-control"
-                            value={props.service?.towTruckLocation}
-                            onChange={(e) => props.service && props.setService({ ...props.service, towTruckLocation: e.target.value })}
+                            value={props.mechanicalService?.towTruckLocation}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('towTruckLocation', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('towTruckLocation')}
                         />
                     </div>
@@ -77,43 +77,29 @@ const ServiceChildForm = (props: IChildForm) => {
                             id="serviceCriticality"
                             options={[
                                 {
-                                    id: "5",
+                                    id: "3",
                                     label: "Emergência",
                                     icon: (
                                         <span className="rioglyph rioglyph-sphere text-color-danger" />
                                     ),
                                 },
                                 {
-                                    id: "4",
+                                    id: "2",
                                     label: "Muito urgente",
                                     icon: (
                                         <span className="rioglyph rioglyph-sphere text-color-warning" />
                                     ),
                                 },
                                 {
-                                    id: "3",
-                                    label: "Urgente",
-                                    icon: (
-                                        <span className="rioglyph rioglyph-sphere text-color-rating-3" />
-                                    ),
-                                },
-                                {
-                                    id: "2",
+                                    id: "1",
                                     label: "Pouco urgente",
                                     icon: (
                                         <span className="rioglyph rioglyph-sphere text-color-rating-4" />
                                     ),
                                 },
-                                {
-                                    id: "1",
-                                    label: "Não urgente",
-                                    icon: (
-                                        <span className="rioglyph rioglyph-sphere text-color-map-marker-route" />
-                                    ),
-                                },
                             ].map((group: any) => ({ id: group.id, label: group.label }))}
-                            value={props.service?.serviceCriticality ? [props.service?.serviceCriticality] : []}
-                            onChange={(e) => props.service && props.setService({ ...props.service, serviceCriticality: e?.id })}
+                            value={props.mechanicalService?.serviceCriticality ? [props.mechanicalService?.serviceCriticality] : []}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('serviceCriticality', e?.id)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('serviceCriticality')}
                         />
                     </div>
@@ -125,9 +111,9 @@ const ServiceChildForm = (props: IChildForm) => {
                         <input
                             id="createdBy"
                             className="form-control"
-                            value={props.service?.createdBy}
+                            value={props.mechanicalService?.createdBy}
                             disabled={props.disabledAllFields || props.disabledFields.includes('createdBy')}
-                            onChange={(e) => props.service && props.setService({ ...props.service, createdBy: e.target.value })}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('createdBy', e.target.value)}
                         />
                     </div>
                 )}
@@ -179,8 +165,8 @@ const ServiceChildForm = (props: IChildForm) => {
                             id="serviceOrderNumber"
                             placeholder="Número da OS"
                             className="form-control"
-                            value={props.service?.serviceOrderNumber}
-                            onChange={(e) => props.service && props.setService({ ...props.service, serviceOrderNumber: e.target.value })}
+                            value={props.mechanicalService?.serviceOrderNumber}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('serviceOrderNumber', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('serviceOrderNumber')}
                         />
                     </div>
@@ -193,7 +179,7 @@ const ServiceChildForm = (props: IChildForm) => {
                             <input
                                 id="serviceOrderOpenDateTime"
                                 className="form-control"
-                                value={props.service?.serviceOrderOpenDateTime?.toLocaleString('pt-BR', {
+                                value={props.mechanicalService?.serviceOrderOpenDateTime?.toLocaleString('pt-BR', {
                                     day: '2-digit',
                                     month: '2-digit',
                                     year: 'numeric',
@@ -209,9 +195,9 @@ const ServiceChildForm = (props: IChildForm) => {
                                 className="pb-0 mb-0"
                                 dateFormat="DD-MM-YYYY"
                                 timeFormat={true}
-                                value={props.service?.serviceOrderOpenDateTime}
+                                value={props.mechanicalService?.serviceOrderOpenDateTime}
                                 onChange={(result: Moment | string) =>
-                                    props.service && props.setService({ ...props.service, serviceOrderOpenDateTime: new Date(result as string) })
+                                    props.mechanicalService && props.setMechanicalServiceValue('serviceOrderOpenDateTime', new Date(result as string))
                                 }
                             />
                         }
@@ -221,7 +207,7 @@ const ServiceChildForm = (props: IChildForm) => {
 
             {props.hiddenFields.includes('dtcModules') ? null : (
                 <div>
-                    {props.service?.dtcModules?.map((module, index) => (
+                    {props.mechanicalService?.dtcModules?.map((module, index) => (
                         <div key={index} className="flex justify-between w-full gap-6">
                             <div className="form-group form-group-lg w-full">
                                 {index === 0 ? <label htmlFor="module">Módulo</label> : null}
@@ -230,9 +216,9 @@ const ServiceChildForm = (props: IChildForm) => {
                                     className="form-control"
                                     value={module.module}
                                     onChange={(e) => {
-                                        const newDtcModules = [...(props.service?.dtcModules ?? [])];
+                                        const newDtcModules = [...(props.mechanicalService?.dtcModules ?? [])];
                                         newDtcModules[index] = { ...module, module: e.target.value, id: module.id };
-                                        props.service && props.setService({ ...props.service, dtcModules: newDtcModules });
+                                        props.mechanicalService && props.setMechanicalServiceValue('dtcModules', newDtcModules);
                                     }}
                                     disabled={props.disabledAllFields || props.disabledFields.includes('dtcModules')}
                                 />
@@ -245,9 +231,9 @@ const ServiceChildForm = (props: IChildForm) => {
                                     className="form-control"
                                     value={module.spn}
                                     onChange={(e) => {
-                                        const newDtcModules = [...(props.service?.dtcModules ?? [])];
+                                        const newDtcModules = [...(props.mechanicalService?.dtcModules ?? [])];
                                         newDtcModules[index] = { ...module, spn: e.target.value, id: module.id };
-                                        props.service && props.setService({ ...props.service, dtcModules: newDtcModules });
+                                        props.mechanicalService && props.setMechanicalServiceValue('dtcModules', newDtcModules);
                                     }}
                                     disabled={props.disabledAllFields || props.disabledFields.includes('dtcModules')}
                                 />
@@ -260,9 +246,9 @@ const ServiceChildForm = (props: IChildForm) => {
                                     className="form-control"
                                     value={module.fmi}
                                     onChange={(e) => {
-                                        const newDtcModules = [...(props.service?.dtcModules ?? [])];
+                                        const newDtcModules = [...(props.mechanicalService?.dtcModules ?? [])];
                                         newDtcModules[index] = { ...module, fmi: e.target.value, id: module.id };
-                                        props.service && props.setService({ ...props.service, dtcModules: newDtcModules });
+                                        props.mechanicalService && props.setMechanicalServiceValue('dtcModules', newDtcModules);
                                     }}
                                     disabled={props.disabledAllFields || props.disabledFields.includes('dtcModules')}
                                 />
@@ -272,7 +258,7 @@ const ServiceChildForm = (props: IChildForm) => {
                                 <div className="form-group form-group-lg">
                                     <button
                                         className="text-color-info bg-transparent border-none cursor-pointer text-size-18 w-full h-full"
-                                        onClick={() => props.service && props.setService({ ...props.service, dtcModules: props.service?.dtcModules.filter((m) => m.id !== module.id) })}
+                                        onClick={() => props.mechanicalService && props.setMechanicalServiceValue('dtcModules', props.mechanicalService?.dtcModules.filter((m) => m.id !== module.id))}
                                     >
                                         <span className="rioglyph rioglyph-trash text-color-info" />
                                     </button>
@@ -284,7 +270,7 @@ const ServiceChildForm = (props: IChildForm) => {
                     {props.disabledAllFields || props.disabledFields.includes('dtcModules') ? null : (
                         <div
                             className="padding-top-10 flex items-center gap-2 cursor-pointer pb-12 ml-2"
-                            onClick={() => props.service && props.setService({ ...props.service, dtcModules: [...props.service?.dtcModules, { id: new Date().getTime().toString(), module: "", spn: "", fmi: "" }] })}
+                            onClick={() => props.mechanicalService && props.setMechanicalServiceValue('dtcModules', [...props.mechanicalService?.dtcModules, { id: new Date().getTime().toString(), module: "", spn: "", fmi: "" }])}
                         >
                             <span className="rioglyph rioglyph-plus text-color-primary border rounded-circle border-width-2 border-color-primary mr-2"></span>
                             <span className="text-color-primary font-bold">
@@ -302,8 +288,8 @@ const ServiceChildForm = (props: IChildForm) => {
                         <input
                             id="secondDiagnosisReport"
                             className="form-control"
-                            value={props.service?.secondDiagnosisReport}
-                            onChange={(e) => props.service && props.setService({ ...props.service, secondDiagnosisReport: e.target.value })}
+                            value={props.mechanicalService?.secondDiagnosisReport}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('secondDiagnosisReport', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('secondDiagnosisReport')}
                         />
                     </div>
@@ -315,8 +301,8 @@ const ServiceChildForm = (props: IChildForm) => {
                         <input
                             id="secondTroubleshootingReport"
                             className="form-control"
-                            value={props.service?.secondTroubleshootingReport}
-                            onChange={(e) => props.service && props.setService({ ...props.service, secondTroubleshootingReport: e.target.value })}
+                            value={props.mechanicalService?.secondTroubleshootingReport}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('secondTroubleshootingReport', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('secondTroubleshootingReport')}
                         />
                     </div>
@@ -330,8 +316,8 @@ const ServiceChildForm = (props: IChildForm) => {
                         <input
                             id="thirdDiagnosisReport"
                             className="form-control"
-                            value={props.service?.thirdDiagnosisReport}
-                            onChange={(e) => props.service && props.setService({ ...props.service, thirdDiagnosisReport: e.target.value })}
+                            value={props.mechanicalService?.thirdDiagnosisReport}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('thirdDiagnosisReport', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('thirdDiagnosisReport')}
                         />
                     </div>
@@ -343,8 +329,8 @@ const ServiceChildForm = (props: IChildForm) => {
                         <input
                             id="thirdTroubleshootingReport"
                             className="form-control"
-                            value={props.service?.thirdTroubleshootingReport}
-                            onChange={(e) => props.service && props.setService({ ...props.service, thirdTroubleshootingReport: e.target.value })}
+                            value={props.mechanicalService?.thirdTroubleshootingReport}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('thirdTroubleshootingReport', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('thirdTroubleshootingReport')}
                         />
                     </div>
@@ -358,8 +344,8 @@ const ServiceChildForm = (props: IChildForm) => {
                         <input
                             id="fourthDiagnosisReport"
                             className="form-control"
-                            value={props.service?.fourthDiagnosisReport}
-                            onChange={(e) => props.service && props.setService({ ...props.service, fourthDiagnosisReport: e.target.value })}
+                            value={props.mechanicalService?.fourthDiagnosisReport}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('fourthDiagnosisReport', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('fourthDiagnosisReport')}
                         />
                     </div>
@@ -371,8 +357,8 @@ const ServiceChildForm = (props: IChildForm) => {
                         <input
                             id="fourthTroubleshootingReport"
                             className="form-control"
-                            value={props.service?.fourthTroubleshootingReport}
-                            onChange={(e) => props.service && props.setService({ ...props.service, fourthTroubleshootingReport: e.target.value })}
+                            value={props.mechanicalService?.fourthTroubleshootingReport}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('fourthTroubleshootingReport', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('fourthTroubleshootingReport')}
                         />
                     </div>
@@ -401,7 +387,7 @@ const ServiceChildForm = (props: IChildForm) => {
                             <input
                                 id="estimatedRepairTime"
                                 className="form-control"
-                                value={props.step?.estimatedCompletionTime}
+                                value={props.mechanicalService?.estimatedRepairTime}
                                 disabled={true}
                             />
                             :
@@ -411,9 +397,9 @@ const ServiceChildForm = (props: IChildForm) => {
                                 className="pb-0 mb-0"
                                 dateFormat="DD-MM-YYYY"
                                 timeFormat={false}
-                                value={props.service?.estimatedRepairTime}
+                                value={props.mechanicalService?.estimatedRepairTime}
                                 onChange={(result: Moment | string) =>
-                                    props.service && props.setService({ ...props.service, estimatedRepairTime: result as string })
+                                    props.mechanicalService && props.setMechanicalServiceValue('estimatedRepairTime', result as string)
                                 }
                             />
                         }
@@ -446,8 +432,8 @@ const ServiceChildForm = (props: IChildForm) => {
                         <input
                             id="serviceValidationChecklist"
                             className="form-control"
-                            value={props.service?.serviceValidationChecklist}
-                            onChange={(e) => props.service && props.setService({ ...props.service, serviceValidationChecklist: e.target.value })}
+                            value={props.mechanicalService?.serviceValidationChecklist}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('serviceValidationChecklist', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('serviceValidationChecklist')}
                         />
                     </div>
@@ -461,8 +447,8 @@ const ServiceChildForm = (props: IChildForm) => {
                         <input
                             id="visualInspection"
                             className="form-control"
-                            value={props.service?.visualInspection}
-                            onChange={(e) => props.service && props.setService({ ...props.service, visualInspection: e.target.value })}
+                            value={props.mechanicalService?.visualInspection}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('visualInspection', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('visualInspection')}
                         />
                     </div>
@@ -476,8 +462,8 @@ const ServiceChildForm = (props: IChildForm) => {
                         <input
                             id="partsStatus"
                             className="form-control"
-                            value={props.service?.partsStatus}
-                            onChange={(e) => props.service && props.setService({ ...props.service, partsStatus: e.target.value })}
+                            value={props.mechanicalService?.partsStatus}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('partsStatus', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('partsStatus')}
                         />
                     </div>
@@ -486,7 +472,7 @@ const ServiceChildForm = (props: IChildForm) => {
 
             {props.hiddenFields.includes('parts') ? null : (
                 <div>
-                    {(props.service?.parts ?? []).map((part, index) => (
+                    {(props.mechanicalService?.parts ?? []).map((part: any, index: number) => (
                         <div key={index} className="flex justify-between w-full gap-6">
                             <div className="form-group form-group-lg w-full">
                                 {index === 0 ? <label htmlFor="partNumber">Peça{props.requiredFields.includes('partNumber') ? ' *' : ''}</label> : null}
@@ -495,9 +481,9 @@ const ServiceChildForm = (props: IChildForm) => {
                                     className="form-control"
                                     value={part.partNumber}
                                     onChange={(e) => {
-                                        const newParts = [...(props.service?.parts ?? [])];
+                                        const newParts = [...(props.mechanicalService?.parts ?? [])];
                                         newParts[index] = { ...part, partNumber: e.target.value, id: part.id };
-                                        props.service && props.setService({ ...props.service, parts: newParts });
+                                        props.mechanicalService && props.setMechanicalServiceValue('parts', newParts);
                                     }}
                                     disabled={props.disabledAllFields || props.disabledFields.includes('parts')}
                                     placeholder="Peça"
@@ -511,9 +497,9 @@ const ServiceChildForm = (props: IChildForm) => {
                                     className="form-control"
                                     value={part.quantity}
                                     onChange={(e) => {
-                                        const newParts = [...(props.service?.parts ?? [])];
+                                        const newParts = [...(props.mechanicalService?.parts ?? [])];
                                         newParts[index] = { ...part, quantity: e.target.value, id: part.id };
-                                        props.service && props.setService({ ...props.service, parts: newParts });
+                                        props.mechanicalService && props.setMechanicalServiceValue('parts', newParts);
                                     }}
                                     disabled={props.disabledAllFields || props.disabledFields.includes('parts')}
                                     placeholder="Quantidade"
@@ -524,7 +510,7 @@ const ServiceChildForm = (props: IChildForm) => {
                                 <div className="form-group form-group-lg">
                                     <button
                                         className="text-color-info bg-transparent border-none cursor-pointer text-size-18 w-full h-full"
-                                        onClick={() => props.service && props.setService({ ...props.service, parts: (props.service?.parts ?? []).filter((p) => p.id !== part.id) })}
+                                        onClick={() => props.mechanicalService && props.setMechanicalServiceValue('parts', (props.mechanicalService?.parts ?? []).filter((p) => p.id !== part.id))}
                                     >
                                         <span className="rioglyph rioglyph-trash text-color-info" />
                                     </button>
@@ -536,7 +522,7 @@ const ServiceChildForm = (props: IChildForm) => {
                     {props.disabledAllFields || props.disabledFields.includes('parts') ? null : (
                         <div
                             className="padding-top-10 flex items-center gap-2 cursor-pointer pb-12 ml-2"
-                            onClick={() => props.service && props.setService({ ...props.service, parts: [...(props.service?.parts ?? []), { id: new Date().getTime().toString(), partNumber: "", quantity: "" }] })}
+                            onClick={() => props.mechanicalService && props.setMechanicalServiceValue('parts', [...(props.mechanicalService?.parts ?? []), { id: new Date().getTime().toString(), partNumber: "", quantity: "" }])}
                         >
                             <span className="rioglyph rioglyph-plus text-color-primary border rounded-circle border-width-2 border-color-primary mr-2"></span>
                             <span className="text-color-primary font-bold">
@@ -554,8 +540,8 @@ const ServiceChildForm = (props: IChildForm) => {
                         <input
                             id="orderNumber"
                             className="form-control"
-                            value={props.service?.orderNumber}
-                            onChange={(e) => props.service && props.setService({ ...props.service, orderNumber: e.target.value })}
+                            value={props.mechanicalService?.orderNumber}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('orderNumber', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('orderNumber')}
                         />
                     </div>
@@ -567,8 +553,8 @@ const ServiceChildForm = (props: IChildForm) => {
                         <input
                             id="orderStatus"
                             className="form-control"
-                            value={props.service?.orderStatus}
-                            onChange={(e) => props.service && props.setService({ ...props.service, orderStatus: e.target.value })}
+                            value={props.mechanicalService?.orderStatus}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('orderStatus', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('orderStatus')}
                         />
                     </div>
@@ -581,7 +567,7 @@ const ServiceChildForm = (props: IChildForm) => {
                             <input
                                 id="partsOrderDate"
                                 className="form-control"
-                                value={props.service?.partsOrderDate?.toLocaleDateString()}
+                                value={props.mechanicalService?.partsOrderDate?.toLocaleDateString()}
                                 disabled={true}
                             />
                             :
@@ -591,9 +577,9 @@ const ServiceChildForm = (props: IChildForm) => {
                                 className="pb-0 mb-0"
                                 dateFormat="DD-MM-YYYY"
                                 timeFormat={false}
-                                value={props.service?.partsOrderDate}
+                                value={props.mechanicalService?.partsOrderDate}
                                 onChange={(result: Moment | string) =>
-                                    props.service && props.setService({ ...props.service, partsOrderDate: new Date(result as string) })
+                                    props.mechanicalService && props.setMechanicalServiceValue('partsOrderDate', new Date(result as string))
                                 }
                             />
                         }
@@ -609,7 +595,7 @@ const ServiceChildForm = (props: IChildForm) => {
                             <input
                                 id="partsEstimatedDate"
                                 className="form-control"
-                                value={props.service?.partsEstimatedDate?.toLocaleDateString()}
+                                value={props.mechanicalService?.partsEstimatedDate?.toLocaleDateString()}
                                 disabled={true}
                             />
                             :
@@ -619,9 +605,9 @@ const ServiceChildForm = (props: IChildForm) => {
                                 className="pb-0 mb-0"
                                 dateFormat="DD-MM-YYYY"
                                 timeFormat={false}
-                                value={props.service?.partsEstimatedDate}
+                                value={props.mechanicalService?.partsEstimatedDate}
                                 onChange={(result: Moment | string) =>
-                                    props.service && props.setService({ ...props.service, partsEstimatedDate: new Date(result as string) })
+                                    props.mechanicalService && props.setMechanicalServiceValue('partsEstimatedDate', new Date(result as string))
                                 }
                             />
                         }
@@ -635,7 +621,7 @@ const ServiceChildForm = (props: IChildForm) => {
                             <input
                                 id="partsDeliveryDate"
                                 className="form-control"
-                                value={props.service?.partsDeliveryDate?.toLocaleDateString()}
+                                value={props.mechanicalService?.partsDeliveryDate?.toLocaleDateString()}
                                 disabled={true}
                             />
                             :
@@ -645,9 +631,9 @@ const ServiceChildForm = (props: IChildForm) => {
                                 className="pb-0 mb-0"
                                 dateFormat="DD-MM-YYYY"
                                 timeFormat={false}
-                                value={props.service?.partsDeliveryDate}
+                                value={props.mechanicalService?.partsDeliveryDate}
                                 onChange={(result: Moment | string) =>
-                                    props.service && props.setService({ ...props.service, partsDeliveryDate: new Date(result as string) })
+                                    props.mechanicalService && props.setMechanicalServiceValue('partsDeliveryDate', new Date(result as string))
                                 }
                             />
                         }
@@ -665,8 +651,8 @@ const ServiceChildForm = (props: IChildForm) => {
                                 { id: "true", label: "Sim" },
                                 { id: "false", label: "Não" },
                             ]}
-                            value={props.service?.isUnitStopped ? ["true"] : ["false"]}
-                            onChange={(e) => props.service && props.setService({ ...props.service, isUnitStopped: e?.id === "true" })}
+                            value={props.mechanicalService?.isUnitStopped ? ["true"] : ["false"]}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('isUnitStopped', e?.id === "true")}
                             disabled={props.disabledAllFields || props.disabledFields.includes('isUnitStopped')}
                         />
                     </div>
@@ -681,8 +667,8 @@ const ServiceChildForm = (props: IChildForm) => {
                                 { id: "assistance", label: "Socorro" },
                                 { id: "tow", label: "Guincho" },
                             ]}
-                            value={props.service?.occurrenceType ? [props.service?.occurrenceType] : []}
-                            onChange={(e) => props.service && props.setService({ ...props.service, occurrenceType: e?.id })}
+                            value={props.mechanicalService?.occurrenceType ? [props.mechanicalService?.occurrenceType] : []}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('occurrenceType', e?.id)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('occurrenceType')}
                         />
                     </div>
@@ -694,8 +680,8 @@ const ServiceChildForm = (props: IChildForm) => {
                         <input
                             id="protocolOpenTime"
                             className="form-control"
-                            value={props.service?.protocolOpenTime}
-                            onChange={(e) => props.service && props.setService({ ...props.service, protocolOpenTime: e.target.value })}
+                            value={props.mechanicalService?.protocolOpenTime}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('protocolOpenTime', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('protocolOpenTime')}
                         />
                     </div>
@@ -707,8 +693,8 @@ const ServiceChildForm = (props: IChildForm) => {
                         <input
                             id="country"
                             className="form-control"
-                            value={props.service?.country}
-                            onChange={(e) => props.service && props.setService({ ...props.service, country: e.target.value })}
+                            value={props.mechanicalService?.country}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('country', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('country')}
                         />
                     </div>
@@ -722,8 +708,8 @@ const ServiceChildForm = (props: IChildForm) => {
                         <input
                             id="tasNumber"
                             className="form-control"
-                            value={props.service?.tasNumber}
-                            onChange={(e) => props.service && props.setService({ ...props.service, tasNumber: e.target.value })}
+                            value={props.mechanicalService?.tasNumber}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('tasNumber', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('tasNumber')}
                         />
                     </div>
@@ -735,8 +721,8 @@ const ServiceChildForm = (props: IChildForm) => {
                         <input
                             id="tasStatus"
                             className="form-control"
-                            value={props.service?.tasStatus}
-                            onChange={(e) => props.service && props.setService({ ...props.service, tasStatus: e.target.value })}
+                            value={props.mechanicalService?.tasStatus}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('tasStatus', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('tasStatus')}
                         />
                     </div>
@@ -753,8 +739,8 @@ const ServiceChildForm = (props: IChildForm) => {
                                 { id: "true", label: "Sim" },
                                 { id: "false", label: "Não" },
                             ]}
-                            value={props.service?.hasRelatedCall ? ["true"] : ["false"]}
-                            onChange={(e) => props.service && props.setService({ ...props.service, hasRelatedCall: e?.id === "true" })}
+                            value={props.mechanicalService?.hasRelatedCall ? ["true"] : ["false"]}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('hasRelatedCall', e?.id === "true")}
                             disabled={props.disabledAllFields || props.disabledFields.includes('hasRelatedCall')}
                         />
                     </div>
@@ -769,8 +755,8 @@ const ServiceChildForm = (props: IChildForm) => {
                                 { id: "true", label: "Sim" },
                                 { id: "false", label: "Não" },
                             ]}
-                            value={props.service?.isMainOccurrence ? ["true"] : ["false"]}
-                            onChange={(e) => props.service && props.setService({ ...props.service, isMainOccurrence: e?.id === "true" })}
+                            value={props.mechanicalService?.isMainOccurrence ? ["true"] : ["false"]}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('isMainOccurrence', e?.id === "true")}
                             disabled={props.disabledAllFields || props.disabledFields.includes('isMainOccurrence')}
                         />
                     </div>
@@ -782,8 +768,8 @@ const ServiceChildForm = (props: IChildForm) => {
                         <input
                             id="origin"
                             className="form-control"
-                            value={props.service?.origin}
-                            onChange={(e) => props.service && props.setService({ ...props.service, origin: e.target.value })}
+                            value={props.mechanicalService?.origin}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('origin', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('origin')}
                         />
                     </div>
@@ -797,8 +783,8 @@ const ServiceChildForm = (props: IChildForm) => {
                         <input
                             id="load"
                             className="form-control"
-                            value={props.service?.load}
-                            onChange={(e) => props.service && props.setService({ ...props.service, load: e.target.value })}
+                            value={props.mechanicalService?.load}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('load', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('load')}
                         />
                     </div>
@@ -810,8 +796,8 @@ const ServiceChildForm = (props: IChildForm) => {
                         <input
                             id="loadWeight"
                             className="form-control"
-                            value={props.service?.loadWeight}
-                            onChange={(e) => props.service && props.setService({ ...props.service, loadWeight: e.target.value })}
+                            value={props.mechanicalService?.loadWeight}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('loadWeight', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('loadWeight')}
                         />
                     </div>
@@ -826,8 +812,8 @@ const ServiceChildForm = (props: IChildForm) => {
                                 { id: "true", label: "Sim" },
                                 { id: "false", label: "Não" },
                             ]}
-                            value={props.service?.isCriticalLoad ? ["true"] : ["false"]}
-                            onChange={(e) => props.service && props.setService({ ...props.service, isCriticalLoad: e?.id === "true" })}
+                            value={props.mechanicalService?.isCriticalLoad ? ["true"] : ["false"]}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('isCriticalLoad', e?.id === "true")}
                             disabled={props.disabledAllFields || props.disabledFields.includes('isCriticalLoad')}
                         />
                     </div>
@@ -842,8 +828,8 @@ const ServiceChildForm = (props: IChildForm) => {
                             id="repairSolution"
                             className="form-control"
                             style={{ height: 85 }}
-                            value={props.service?.repairSolution}
-                            onChange={(e) => props.service && props.setService({ ...props.service, repairSolution: e.target.value })}
+                            value={props.mechanicalService?.repairSolution}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('repairSolution', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('repairSolution')}
                         />
                     </div>

@@ -7,7 +7,7 @@ import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
 
 interface IChangeStepFormProps {
     step: MechanicalServiceSteps;
-    service: MechanicalService | null;
+    mechanicalService: MechanicalService | null;
     changeStep: (service: MechanicalService, from: MechanicalServiceSteps, to: MechanicalServiceSteps) => Promise<boolean>;
     onClose: () => void;
     requiredFields: string[];
@@ -16,7 +16,7 @@ interface IChangeStepFormProps {
 
 const ChangeStepForm = (props: IChangeStepFormProps) => {
     const stepFound = mechanicalServiceSteps.find((s) => s.step === props.step);
-    const stepHistory = props.service?.steps?.find((s) => s.step === props.step)?.checkHistory;
+    const stepHistory = props.mechanicalService?.steps?.find((s) => s.step === props.step)?.checkHistory;
 
     const [nextStep, setNextStep] = useState<MechanicalServiceSteps | null>(null);
     const [loading, setLoading] = useState(false);
@@ -27,7 +27,7 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
         <div className="text-color-status-resting text-size-14 mb-8">Selecione a etapa que o item será movido</div>
 
         <div className="w-full border border-sky-600 rounded p-4">
-            <div className="text-bold mb-4">{stepFound && stepFound.label?.charAt(0).toUpperCase() + stepFound.label?.slice(1).toLowerCase()}: {props.service?.vehicleName}</div>
+            <div className="text-bold mb-4">{stepFound && stepFound.label?.charAt(0).toUpperCase() + stepFound.label?.slice(1).toLowerCase()}: {props.mechanicalService?.vehicleName}</div>
             <hr />
             <div>
                 <div className="flex justify-between py-4">
@@ -73,7 +73,7 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
                 type="button"
                 disabled={!nextStep}
                 onClick={async () => {
-                    if (!props.service || !nextStep) return;
+                    if (!props.mechanicalService || !nextStep) return;
 
                     if (!props.isValidStep(props.requiredFields)) {
                         setErrorDialog({ show: true, title: 'Erro ao alterar etapa', body: 'É necessário preencher todos os campos obrigatórios para avançar/retroceder de etapa.' });
@@ -82,7 +82,7 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
 
                     setLoading(true);
 
-                    const success = await props.changeStep(props.service, props.step, nextStep);
+                    const success = await props.changeStep(props.mechanicalService, props.step, nextStep);
                     if (!success) {
                         setLoading(false);
                         setErrorDialog({ show: true, title: 'Erro ao alterar etapa', body: 'Verifique os dados e tente novamente ou entre em contato com o suporte.' });

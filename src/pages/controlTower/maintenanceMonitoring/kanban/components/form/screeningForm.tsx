@@ -1,24 +1,24 @@
 import { useState } from "react";
-import { IForm } from "../../kanbanTemp";
+import { IForm } from "../../";
 import VehicleChildForm from "./components/vehicleChildForm";
 import { driverRequiredFields, dealershipRequiredFields, vehicleRequiredFields, screeningStepRequiredFields } from "./utils/required-fields-by-step";
 import DriverChildForm from "./components/driverChildForm";
 import DealershipChildForm from "./components/dealershipChildForm";
 import ServiceChildForm from "./components/serviceChildForm";
 import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
-
+import SuccessDialog from "../../../../../../components/dialogs/SuccessDialog";
 const ScreeningForm = (props: IForm) => {
 
     const [showErrorDialog, setShowErrorDialog] = useState(false);
-
+    const [showSuccessDialog, setShowSuccessDialog] = useState(false);
     return (
         <div>
             <div className="text-size-h4 font-bold">Triagem</div>
             <div className="text-color-status-resting text-size-14">Atribua os dados para relacionar a etapa de triagem</div>
 
             <VehicleChildForm
-                service={props.service}
-                setService={props.setService}
+                mechanicalService={props.mechanicalService}
+                setMechanicalServiceValue={props.setMechanicalServiceValue}
                 hiddenFields={[]}
                 disabledFields={[]}
                 disabledAllFields={true}
@@ -27,8 +27,8 @@ const ScreeningForm = (props: IForm) => {
             />
 
             <DriverChildForm
-                service={props.service}
-                setService={props.setService}
+                mechanicalService={props.mechanicalService}
+                setMechanicalServiceValue={props.setMechanicalServiceValue}
                 hiddenFields={[]}
                 disabledFields={[]}
                 disabledAllFields={true}
@@ -37,8 +37,8 @@ const ScreeningForm = (props: IForm) => {
             />
 
             <DealershipChildForm
-                service={props.service}
-                setService={props.setService}
+                mechanicalService={props.mechanicalService}
+                setMechanicalServiceValue={props.setMechanicalServiceValue}
                 hiddenFields={[]}
                 disabledFields={[]}
                 disabledAllFields={true}
@@ -47,8 +47,8 @@ const ScreeningForm = (props: IForm) => {
             />
 
             <ServiceChildForm
-                service={props.service}
-                setService={props.setService}
+                mechanicalService={props.mechanicalService}
+                setMechanicalServiceValue={props.setMechanicalServiceValue}
                 hiddenFields={[
                     'estimatedCompletionTime',
                     'protocolOpenTime',
@@ -103,7 +103,7 @@ const ScreeningForm = (props: IForm) => {
                     onClick={async () => {
                         const success = await props.save();
                         if (success) {
-                            props.onClose();
+                            setShowSuccessDialog(true);
                         } else {
                             setShowErrorDialog(true);
                         }
@@ -117,6 +117,13 @@ const ScreeningForm = (props: IForm) => {
                 onClose={() => setShowErrorDialog(false)}
                 title="Erro ao salvar"
                 body="Ocorreu um erro ao salvar a etapa de triagem. Por favor, tente novamente ou entre em contato com o suporte."
+            />
+
+            <SuccessDialog
+                show={showSuccessDialog}
+                onClose={() => setShowSuccessDialog(false)}
+                title="Triagem salva com sucesso"
+                body="A triagem foi salva com sucesso."
             />
         </div>
     )

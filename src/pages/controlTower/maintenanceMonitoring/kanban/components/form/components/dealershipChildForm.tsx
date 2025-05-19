@@ -1,4 +1,4 @@
-import { IChildForm } from "../../../kanbanTemp";
+import { IChildForm } from "../../../";
 
 const DealershipChildForm = (props: IChildForm) => {
     return (
@@ -13,8 +13,8 @@ const DealershipChildForm = (props: IChildForm) => {
                         id="dealershipName" 
                         placeholder="Nome da concessionária" 
                         disabled={props.disabledAllFields || props.disabledFields.includes("dealershipName")}
-                        value={props.service?.dealershipName}
-                            onChange={(e) => props.service && props.setService({ ...props.service, dealershipName: e.target.value })}
+                        value={props.mechanicalService?.dealershipName}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('dealershipName', e.target.value)}
                         />
                     </div>
                 )}
@@ -28,8 +28,8 @@ const DealershipChildForm = (props: IChildForm) => {
                             id="dn" 
                             placeholder="DN" 
                         disabled={props.disabledAllFields || props.disabledFields.includes("dealershipDn")}
-                        value={props.service?.dealershipDn}
-                            onChange={(e) => props.service && props.setService({ ...props.service, dealershipDn: e.target.value })}
+                        value={props.mechanicalService?.dealershipDn}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('dealershipDn', e.target.value)}
                         />
                     </div>
                 )}
@@ -45,8 +45,8 @@ const DealershipChildForm = (props: IChildForm) => {
                         id="cnpj" 
                         placeholder="CNPJ" 
                         disabled={props.disabledAllFields || props.disabledFields.includes("dealershipUniqueId")}
-                        value={props.service?.dealershipUniqueId}
-                            onChange={(e) => props.service && props.setService({ ...props.service, dealershipUniqueId: e.target.value })}
+                        value={props.mechanicalService?.dealershipUniqueId}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('dealershipUniqueId', e.target.value)}
                         />
                     </div>
                 )}
@@ -60,8 +60,8 @@ const DealershipChildForm = (props: IChildForm) => {
                         id="location" 
                         placeholder="Local" 
                         disabled={props.disabledAllFields || props.disabledFields.includes("dealershipLocation")}
-                        value={props.service?.dealershipLocation}
-                            onChange={(e) => props.service && props.setService({ ...props.service, dealershipLocation: e.target.value })}
+                        value={props.mechanicalService?.dealershipLocation}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('dealershipLocation', e.target.value)}
                         />
                     </div>
                 )}
@@ -75,8 +75,8 @@ const DealershipChildForm = (props: IChildForm) => {
                         id="representative" 
                         placeholder="Representante" 
                         disabled={props.disabledAllFields || props.disabledFields.includes("dealershipRepresentative")}
-                        value={props.service?.dealershipRepresentative}
-                            onChange={(e) => props.service && props.setService({ ...props.service, dealershipRepresentative: e.target.value })}
+                        value={props.mechanicalService?.dealershipRepresentative}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('dealershipRepresentative', e.target.value)}
                         />
                     </div>
                 )}
@@ -92,8 +92,8 @@ const DealershipChildForm = (props: IChildForm) => {
                         id="regional" 
                         placeholder="Regional" 
                         disabled={props.disabledAllFields || props.disabledFields.includes("dealershipRegional")}
-                        value={props.service?.dealershipRegional}
-                            onChange={(e) => props.service && props.setService({ ...props.service, dealershipRegional: e.target.value })}
+                        value={props.mechanicalService?.dealershipRegional}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('dealershipRegional', e.target.value)}
                         />
                     </div>
                 )}
@@ -107,8 +107,8 @@ const DealershipChildForm = (props: IChildForm) => {
                         id="cellNumber" 
                         placeholder="Número da célula" 
                         disabled={props.disabledAllFields || props.disabledFields.includes("dealershipPhone")}
-                        value={props.service?.dealershipPhone}
-                            onChange={(e) => props.service && props.setService({ ...props.service, dealershipPhone: e.target.value })}
+                        value={props.mechanicalService?.dealershipPhone}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('dealershipPhone', e.target.value)}
                         />
                     </div>
                 )}
@@ -122,8 +122,8 @@ const DealershipChildForm = (props: IChildForm) => {
                         id="demarcatedArea" 
                         placeholder="Área demarcada" 
                         disabled={props.disabledAllFields || props.disabledFields.includes("dealershipDemarcatedArea")}
-                        value={props.service?.dealershipDemarcatedArea}
-                            onChange={(e) => props.service && props.setService({ ...props.service, dealershipDemarcatedArea: e.target.value })}
+                        value={props.mechanicalService?.dealershipDemarcatedArea}
+                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('dealershipDemarcatedArea', e.target.value)}
                         />
                     </div>
                 )}

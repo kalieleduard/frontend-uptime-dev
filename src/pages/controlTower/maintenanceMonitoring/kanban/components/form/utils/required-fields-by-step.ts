@@ -26,7 +26,6 @@ export const dealershipRequiredFields = [
 export const callStepRequiredFields = [
     'serviceCriticality',
     'createdBy',
-    'report',
     'isUnitStopped',
     'occurrenceType',
     'country',
@@ -41,7 +40,6 @@ export const callStepRequiredFields = [
 export const screeningStepRequiredFields = [
     'serviceCriticality',
     'createdBy',
-    'report',
     'isUnitStopped',
     'occurrenceType',
     'hasRelatedCall',
@@ -56,7 +54,6 @@ export const screeningStepRequiredFields = [
 export const displacementStepRequiredFields = [
     'serviceCriticality',
     'createdBy',
-    'report',
     'isUnitStopped',
     'occurrenceType',
     'hasRelatedCall',
@@ -65,7 +62,6 @@ export const displacementStepRequiredFields = [
     'load',
     'loadWeight',
     'isCriticalLoad',
-    'partsStatus',
     'driverLocation',
     'mechanicLocation',
     'towTruckLocation',
@@ -74,7 +70,6 @@ export const displacementStepRequiredFields = [
 export const secondDiagnosisStepRequiredFields = [
     'serviceCriticality',
     'createdBy',
-    'report',
     'isUnitStopped',
     'occurrenceType',
     'hasRelatedCall',
@@ -92,7 +87,6 @@ export const secondDiagnosisStepRequiredFields = [
 export const removalStepRequiredFields = [
     'serviceCriticality',
     'createdBy',
-    'report',
     'isUnitStopped',
     'occurrenceType',
     'hasRelatedCall',
@@ -110,7 +104,6 @@ export const removalStepRequiredFields = [
 export const thirdDiagnosisStepRequiredFields = [
     'serviceCriticality',
     'createdBy',
-    'report',
     'isUnitStopped',
     'occurrenceType',
     'hasRelatedCall',
@@ -122,7 +115,6 @@ export const thirdDiagnosisStepRequiredFields = [
 export const fourthDiagnosisStepRequiredFields = [
     'serviceCriticality',
     'createdBy',
-    'report',
     'isUnitStopped',
     'occurrenceType',
     'hasRelatedCall',
@@ -136,7 +128,6 @@ export const fourthDiagnosisStepRequiredFields = [
 export const analysisWarrantyStepRequiredFields = [
     'serviceCriticality',
     'createdBy',
-    'report',
     'isUnitStopped',
     'occurrenceType',
     'hasRelatedCall',
@@ -150,7 +141,6 @@ export const analysisWarrantyStepRequiredFields = [
 export const customerOkStepRequiredFields = [
     'serviceCriticality',
     'createdBy',
-    'report',
     'isUnitStopped',
     'occurrenceType',
     'hasRelatedCall',
@@ -164,7 +154,6 @@ export const customerOkStepRequiredFields = [
 export const partsStepRequiredFields = [
     'serviceCriticality',
     'createdBy',
-    'report',
     'isUnitStopped',
     'occurrenceType',
     'hasRelatedCall',
@@ -182,7 +171,6 @@ export const partsStepRequiredFields = [
 export const partsInTransitStepRequiredFields = [
     'serviceCriticality',
     'createdBy',
-    'report',
     'isUnitStopped',
     'occurrenceType',
     'hasRelatedCall',
@@ -200,7 +188,6 @@ export const partsInTransitStepRequiredFields = [
 export const awaitingRepairStepRequiredFields = [
     'serviceCriticality',
     'createdBy',
-    'report',
     'isUnitStopped',
     'occurrenceType',
     'hasRelatedCall',
@@ -218,7 +205,6 @@ export const awaitingRepairStepRequiredFields = [
 export const repairStepRequiredFields = [
     'serviceCriticality',
     'createdBy',
-    'report',
     'isUnitStopped',
     'occurrenceType',
     'hasRelatedCall',
@@ -236,7 +222,6 @@ export const repairStepRequiredFields = [
 export const releaseStepRequiredFields = [
     'serviceCriticality',
     'createdBy',
-    'report',
     'isUnitStopped',
     'occurrenceType',
     'hasRelatedCall',

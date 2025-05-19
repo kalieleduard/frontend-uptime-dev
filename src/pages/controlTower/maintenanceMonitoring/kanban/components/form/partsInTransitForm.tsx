@@ -1,23 +1,24 @@
 import { useState } from "react";
-import { IForm } from "../../kanbanTemp";
+import { IForm } from "../../";
 import VehicleChildForm from "./components/vehicleChildForm";
 import { dealershipRequiredFields, vehicleRequiredFields, partsInTransitStepRequiredFields } from "./utils/required-fields-by-step";
 import DealershipChildForm from "./components/dealershipChildForm";
 import ServiceChildForm from "./components/serviceChildForm";
 import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
+import SuccessDialog from "../../../../../../components/dialogs/SuccessDialog";
 
 const PartsInTransitForm = (props: IForm) => {
 
     const [showErrorDialog, setShowErrorDialog] = useState(false);
-
+    const [showSuccessDialog, setShowSuccessDialog] = useState(false);
     return (
         <div>
             <div className="text-size-h4 font-bold">Peças em Transito</div>
             <div className="text-color-status-resting text-size-14">Atribua os dados para relacionar a etapa de peças em transito</div>
 
             <VehicleChildForm
-                service={props.service}
-                setService={props.setService}
+                mechanicalService={props.mechanicalService}
+                setMechanicalServiceValue={props.setMechanicalServiceValue}
                 hiddenFields={[]}
                 disabledFields={[]}
                 disabledAllFields={true}
@@ -26,8 +27,8 @@ const PartsInTransitForm = (props: IForm) => {
             />
 
             <DealershipChildForm
-                service={props.service}
-                setService={props.setService}
+                mechanicalService={props.mechanicalService}
+                setMechanicalServiceValue={props.setMechanicalServiceValue}
                 hiddenFields={[
                     'dealershipUniqueId',
                     'dealershipLocation',
@@ -43,8 +44,8 @@ const PartsInTransitForm = (props: IForm) => {
             />
 
             <ServiceChildForm
-                service={props.service}
-                setService={props.setService}
+                mechanicalService={props.mechanicalService}
+                setMechanicalServiceValue={props.setMechanicalServiceValue}
                 hiddenFields={[
                     'protocolOpenTime',
                     'country',
@@ -103,7 +104,7 @@ const PartsInTransitForm = (props: IForm) => {
                     onClick={async () => {
                         const success = await props.save();
                         if (success) {
-                            props.onClose();
+                            setShowSuccessDialog(true);
                         } else {
                             setShowErrorDialog(true);
                         }
@@ -117,6 +118,13 @@ const PartsInTransitForm = (props: IForm) => {
                 onClose={() => setShowErrorDialog(false)}
                 title="Erro ao salvar"
                 body="Ocorreu um erro ao salvar a etapa de peças em transito. Por favor, tente novamente ou entre em contato com o suporte."
+            />
+
+            <SuccessDialog
+                show={showSuccessDialog}
+                onClose={() => setShowSuccessDialog(false)}
+                title="Peças em transito salvas com sucesso"
+                body="As peças em transito foram salvas com sucesso."
             />
         </div>
     );

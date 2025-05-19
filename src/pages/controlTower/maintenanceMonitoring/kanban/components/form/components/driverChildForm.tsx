@@ -1,4 +1,4 @@
-import { IChildForm } from "../../../kanbanTemp";
+import { IChildForm } from "../../../";
 
 const DriverChildForm = (props: IChildForm) => {
     return (
@@ -13,8 +13,8 @@ const DriverChildForm = (props: IChildForm) => {
                         id="driverName"
                         placeholder="Nome do motorista"
                         disabled={props.disabledAllFields || props.disabledFields.includes("driverName")}
-                        value={props.service?.driverName}
-                        onChange={(e) => props.service && props.setService({ ...props.service, driverName: e.target.value })}
+                        value={props.mechanicalService?.driverName}
+                        onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('driverName', e.target.value)}
                     />
                 </div>}
 
@@ -26,8 +26,8 @@ const DriverChildForm = (props: IChildForm) => {
                         id="driverLicense"
                         placeholder="CNH do motorista"
                         disabled={props.disabledAllFields || props.disabledFields.includes("driverLicense")}
-                        value={props.service?.driverLicense}
-                        onChange={(e) => props.service && props.setService({ ...props.service, driverLicense: e.target.value })}
+                        value={props.mechanicalService?.driverLicense}
+                        onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('driverLicense', e.target.value)}
                     />
                 </div>}
 
@@ -39,8 +39,8 @@ const DriverChildForm = (props: IChildForm) => {
                         id="driverPhone"
                         placeholder="Telefone do motorista"
                         disabled={props.disabledAllFields || props.disabledFields.includes("driverPhone")}
-                        value={props.service?.driverPhone}
-                        onChange={(e) => props.service && props.setService({ ...props.service, driverPhone: e.target.value })}
+                        value={props.mechanicalService?.driverPhone}
+                        onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('driverPhone', e.target.value)}
                     />
                 </div>}
 

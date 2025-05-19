@@ -1,118 +1,60 @@
-export const VehicleCard = () => {
-  const vehicleData: {
-    model: string;
-    urgency: string;
-    urgencyColor: keyof typeof urgencyColorMap;
-    plate: string;
-    chassi: string;
-    km: string;
-    time: string;
-    estimatedTime: string;
-    totalTime: string;
-  }[] = [
-    {
-      model: "Meteor VW29.530",
-      urgency: "Muito urgente",
-      urgencyColor: "orange",
-      plate: "QWR6F85",
-      chassi: "9536H8342MR031321",
-      km: "224.120 KM",
-      time: "147:26:59",
-      estimatedTime: "24:00h",
-      totalTime: "24:00h",
-    },
-    {
-      model: "Meteor VW29.530",
-      urgency: "Emergência",
-      urgencyColor: "red",
-      plate: "QWR6F85",
-      chassi: "9536H8342MR031321",
-      km: "224.120 KM",
-      time: "147:26:59",
-      estimatedTime: "24:00h",
-      totalTime: "24:00h",
-    },
-    {
-      model: "Meteor VW29.530",
-      urgency: "Pouco urgente",
-      urgencyColor: "green",
-      plate: "QWR6F85",
-      chassi: "9536H8342MR031321",
-      km: "224.120 KM",
-      time: "147:26:59",
-      estimatedTime: "24:00h",
-      totalTime: "24:00h",
-    },
-    {
-      model: "Meteor VW29.530",
-      urgency: "Muito urgente",
-      urgencyColor: "orange",
-      plate: "QWR6F85",
-      chassi: "9536H8342MR031321",
-      km: "224.120 KM",
-      time: "147:26:59",
-      estimatedTime: "24:00h",
-      totalTime: "24:00h",
-    },
-    {
-      model: "Meteor VW29.530",
-      urgency: "Muito urgente",
-      urgencyColor: "orange",
-      plate: "QWR6F85",
-      chassi: "9536H8342MR031321",
-      km: "224.120 KM",
-      time: "147:26:59",
-      estimatedTime: "24:00h",
-      totalTime: "24:00h",
-    },
-    {
-      model: "Meteor VW29.530",
-      urgency: "Muito urgente",
-      urgencyColor: "orange",
-      plate: "QWR6F85",
-      chassi: "9536H8342MR031321",
-      km: "224.120 KM",
-      time: "147:26:59",
-      estimatedTime: "24:00h",
-      totalTime: "24:00h",
-    },
-  ];
+import { useState } from "react";
+import { MechanicalService } from "../../../../../models/mechanicalService";
+import SummaryDialog from "../dialogs/summaryDialog";
+import { MechanicalServiceSteps } from "../../../../../enums/mechanicalServiceSteps";
+interface IVehicleCardProps {
+  mechanicalService: MechanicalService;
+  index: number;
+  setMechanicalServiceValue: (attr: string, value: any) => void;
+  setMechanicalServiceStepValue: (step: MechanicalServiceSteps, attr: string, value: any) => void;
+  isValidStep: (requiredFields: string[]) => boolean;
+  loading: boolean;
+  save: () => Promise<boolean>;
+}
 
-  const urgencyColorMap = {
-    red: "bg-red-500",
-    orange: "bg-orange-400",
-    green: "bg-green-500",
+export const VehicleCard = (props: IVehicleCardProps) => {
+  const [showSummaryDialog, setShowSummaryDialog] = useState(false);
+
+  const criticalityColorMap = {
+    "3": "bg-red-500",
+    "2": "bg-orange-400",
+    "1": "bg-green-500",
+  };
+
+  const criticalityLabelMap = {
+    "3": "Emergência",
+    "2": "Muito urgente",
+    "1": "Pouco urgente",
   };
 
   return (
-    <div className="w-[300px]">
-      {vehicleData.map((vehicle, index) => (
+    <>
+      <div className="w-[300px]">
         <div
-          className="p-[10px]"
+          onClick={() => setShowSummaryDialog(true)}
+          className="p-[10px] cursor-pointer"
           style={{
             backgroundColor: "#C7D1D9",
             borderBottom: "16px solid #FFFFFF",
           }}
         >
           <div
-            key={index}
+            key={props.index}
             className="border border-black rounded-lg p-4 bg-white"
           >
             <div className="flex items-center justify-between pb-2">
               <div className="flex items-center space-x-2">
                 <span className="rioglyph rioglyph-truck-baseline text-[20px]" />
                 <span className="font-semibold text-[14px]">
-                  {vehicle.model}
+                  {props.mechanicalService.vehicleModel}
                 </span>
               </div>
               <div className="flex items-center space-x-1">
                 <span
-                  className={`w-3 h-3 rounded-full ${
-                    urgencyColorMap[vehicle.urgencyColor]
-                  }`}
+                  className={`w-3 h-3 rounded-full ${criticalityColorMap[props.mechanicalService.serviceCriticality as keyof typeof criticalityColorMap]}`}
                 ></span>
                 <span className="text-gray-500 text-[14px] pl-1">
-                  {vehicle.urgency}
+                  {criticalityLabelMap[props.mechanicalService.serviceCriticality as keyof typeof criticalityLabelMap]}
                 </span>
               </div>
             </div>
@@ -122,32 +64,43 @@ export const VehicleCard = () => {
             {/* Dados principais */}
             <div className="py-2 space-y-2 text-[14px]">
               <div className="flex justify-between text-gray-700">
-                <span>{vehicle.chassi}</span>
-                <span>{vehicle.plate}</span>
+                <span>{props.mechanicalService.chassis}</span>
+                <span>{props.mechanicalService.licensePlate}</span>
               </div>
               <div className="flex justify-between text-gray-700">
-                <span>{vehicle.km}</span>
-                <span>{vehicle.time}</span>
+                <span>{props.mechanicalService.odometer}</span>
+                <span>{props.mechanicalService.hourmeter}</span>
               </div>
 
               <div className="flex justify-between items-center">
                 <span>Tempo estimado:</span>
                 <div className="flex items-center space-x-1">
                   <span className="rioglyph rioglyph-time-alt" />
-                  <span>{vehicle.estimatedTime}</span>
+                  <span>{props.mechanicalService.estimatedCompletionTime}</span>
                 </div>
               </div>
               <div className="flex justify-between items-center">
                 <span>Tempo total:</span>
                 <div className="flex items-center space-x-1 font-bold">
                   <span className="rioglyph rioglyph-time-alt" />
-                  <span>{vehicle.totalTime}</span>
+                  <span>{props.mechanicalService.completionTime}</span>
                 </div>
               </div>
             </div>
           </div>
         </div>
-      ))}
-    </div>
+      </div>
+
+      <SummaryDialog
+        showDialog={showSummaryDialog}
+        onClose={() => setShowSummaryDialog(false)}
+        mechanicalService={props.mechanicalService}
+        setMechanicalServiceValue={props.setMechanicalServiceValue}
+        setMechanicalServiceStepValue={props.setMechanicalServiceStepValue}
+        isValidStep={props.isValidStep}
+        loading={props.loading}
+        save={props.save}
+      />
+    </>
   );
 };

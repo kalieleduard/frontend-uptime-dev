@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { IForm } from "../../kanbanTemp";
 import VehicleChildForm from "./components/vehicleChildForm";
 import { dealershipRequiredFields, driverRequiredFields, displacementStepRequiredFields, vehicleRequiredFields } from "./utils/required-fields-by-step";
 import DriverChildForm from "./components/driverChildForm";
@@ -7,9 +6,13 @@ import DealershipChildForm from "./components/dealershipChildForm";
 import ServiceChildForm from "./components/serviceChildForm";
 import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
 
+import { IForm } from "../../";
+import SuccessDialog from "../../../../../../components/dialogs/SuccessDialog";
+
 const DisplacementForm = (props: IForm) => {
 
     const [showErrorDialog, setShowErrorDialog] = useState(false);
+    const [showSuccessDialog, setShowSuccessDialog] = useState(false);
 
     return (
         <div>
@@ -17,8 +20,8 @@ const DisplacementForm = (props: IForm) => {
             <div className="text-color-status-resting text-size-14">Atribua os dados para relacionar a etapa de deslocamento</div>
 
             <VehicleChildForm
-                service={props.service}
-                setService={props.setService}
+                mechanicalService={props.mechanicalService}
+                setMechanicalServiceValue={props.setMechanicalServiceValue}
                 hiddenFields={[]}
                 disabledFields={[]}
                 disabledAllFields={true}
@@ -27,8 +30,8 @@ const DisplacementForm = (props: IForm) => {
             />
 
             <DriverChildForm
-                service={props.service}
-                setService={props.setService}
+                mechanicalService={props.mechanicalService}
+                setMechanicalServiceValue={props.setMechanicalServiceValue}
                 hiddenFields={[]}
                 disabledFields={[]}
                 disabledAllFields={true}
@@ -37,8 +40,8 @@ const DisplacementForm = (props: IForm) => {
             />
 
             <DealershipChildForm
-                service={props.service}
-                setService={props.setService}
+                mechanicalService={props.mechanicalService}
+                setMechanicalServiceValue={props.setMechanicalServiceValue}
                 hiddenFields={[
                     'dealershipUniqueId',
                     'dealershipLocation',
@@ -54,8 +57,8 @@ const DisplacementForm = (props: IForm) => {
             />
 
             <ServiceChildForm
-                service={props.service}
-                setService={props.setService}
+                mechanicalService={props.mechanicalService}
+                setMechanicalServiceValue={props.setMechanicalServiceValue}
                 hiddenFields={[
                     'protocolOpenTime',
                     'country',
@@ -108,7 +111,7 @@ const DisplacementForm = (props: IForm) => {
                     onClick={async () => {
                         const success = await props.save();
                         if (success) {
-                            props.onClose();
+                            setShowSuccessDialog(true);
                         } else {
                             setShowErrorDialog(true);
                         }
@@ -122,6 +125,13 @@ const DisplacementForm = (props: IForm) => {
                 onClose={() => setShowErrorDialog(false)}
                 title="Erro ao salvar"
                 body="Ocorreu um erro ao salvar a etapa de deslocamento. Por favor, tente novamente ou entre em contato com o suporte."
+            />
+
+            <SuccessDialog
+                show={showSuccessDialog}
+                onClose={() => setShowSuccessDialog(false)}
+                title="Deslocamento salvo com sucesso"
+                body="O deslocamento foi salvo com sucesso."
             />
         </div>
     );

@@ -80,7 +80,6 @@ function useMechanicalService() {
     const [hasMoreData, setHasMoreData] = useState<boolean>(true);
 
     const [mechanicalServiceList, setMechanicalServiceList] = useState<MechanicalService[]>([]);
-    const [service, setService] = useState<MechanicalService | null>(null);
 
     useEffect(() => {
         setLastKey(null);
@@ -138,16 +137,20 @@ function useMechanicalService() {
         return true;
     }
 
-    const setMechanicalServiceStepValue = (mechanicalServiceStep: MechanicalServiceSteps, attr: string, value: any) => {
+    const setMechanicalServiceValue = (service: MechanicalService, attr: string, value: any) => {
+        setMechanicalServiceList(mechanicalServiceList.map(s => s.id === service.id ? { ...s, [attr]: value } : s));
+    }
+
+    const setMechanicalServiceStepValue = (service: MechanicalService, mechanicalServiceStep: MechanicalServiceSteps, attr: string, value: any) => {
         const steps = service?.steps ?? [];
         const index = steps.findIndex(step => step.step === mechanicalServiceStep);
         if (index !== -1) {
             steps[index] = { ...steps[index], [attr]: value };
         }
-        service ? setService({ ...service, steps }) : null;
+        setMechanicalServiceList(mechanicalServiceList.map(s => s.id === service.id ? { ...s, steps } : s));
     }
 
-    const isValidStep = (requiredFields: string[]): boolean => {
+    const isValidStep = (requiredFields: string[], service: MechanicalService): boolean => {
         if (!service) return false;
         return requiredFields.every(field => {
             const value = service[field as keyof MechanicalService];
@@ -155,11 +158,11 @@ function useMechanicalService() {
         });
     }
 
-    const save = async (): Promise<boolean> => {
+    const save = async (service: MechanicalService): Promise<boolean> => {
         setLoading(true);
         try {
-            let success;
-            success = await updateMechanicalService(service!);
+            let success = true;
+            // success = await updateMechanicalService(service!);
             // success = await createMechanicalService(service!);
             setLoading(false);
             return !!success;
@@ -173,10 +176,9 @@ function useMechanicalService() {
     return {
         mechanicalServiceList,
         loading,
-        service,
-        setService,
         isValidStep,
         save,
+        setMechanicalServiceValue,
         setMechanicalServiceStepValue,
         changeStep,
     }

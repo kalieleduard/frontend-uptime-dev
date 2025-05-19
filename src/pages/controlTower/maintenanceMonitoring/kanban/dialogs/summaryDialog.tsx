@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Dialog } from "@rio-cloud/rio-uikit";
 import { MechanicalServiceSteps } from "../../../../../enums/mechanicalServiceSteps";
@@ -23,9 +23,9 @@ import ReleaseForm from "../components/form/releaseForm";
 
 interface ISummaryDialogProps {
     showDialog: boolean;
-    service: MechanicalService;
-    setService: (service: MechanicalService) => void;
-    setStepValue: (step: MechanicalServiceSteps, attr: string, value: any) => void;
+    mechanicalService: MechanicalService;
+    setMechanicalServiceValue: (attr: string, value: any) => void;
+    setMechanicalServiceStepValue: (step: MechanicalServiceSteps, attr: string, value: any) => void;
     isValidStep: (requiredFields: string[]) => boolean;
     loading: boolean;
     save: () => Promise<boolean>;
@@ -36,10 +36,10 @@ const SummaryDialog = (props: ISummaryDialogProps) => {
     const [step, setStep] = useState<MechanicalServiceSteps | null>(MechanicalServiceSteps.CALL);
 
     const formProps = {
-        service: props.service,
-        setService: props.setService,
-        setMechanicalServiceStepValue: props.setStepValue,
-        step: props.service?.steps?.find((s) => s.step === step),
+        mechanicalService: props.mechanicalService,
+        setMechanicalServiceValue: props.setMechanicalServiceValue,
+        setMechanicalServiceStepValue: props.setMechanicalServiceStepValue,
+        step: props.mechanicalService?.steps?.find((s) => s.step === step),
         isValidStep: props.isValidStep,
         loading: props.loading,
         save: props.save,
