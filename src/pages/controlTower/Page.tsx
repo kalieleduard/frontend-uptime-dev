@@ -16,16 +16,23 @@ interface ISubnavitationHeaderProps {
 }
 
 const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
-
   const navItems = [
     { key: "control-tower/monitoring", value: "Monitoramento" },
-    { key: "control-tower/maintenance-monitoring", value: "Acompanhamento da manutenção" },
+    {
+      key: "control-tower/maintenance-monitoring",
+      value: "Acompanhamento da manutenção",
+    },
     { key: "control-tower/appointments", value: "Agendamentos" },
-    { key: "control-tower/requests/mechanical-assistance", value: "Solicitações" },
+    {
+      key: "control-tower/requests/mechanical-assistance",
+      value: "Solicitações",
+    },
+    // { key: "control-tower/kanban", value: "Kanban" },
     // { key: "control-tower/history", value: "Histórico" },
   ];
 
-  return <ApplicationLayout.Body
+  return (
+    <ApplicationLayout.Body
       className="uikitDemo"
       navigation={
         <ApplicationLayoutBodyNavigation>
@@ -40,6 +47,7 @@ const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
     >
       {children}
     </ApplicationLayout.Body>
+  );
 };
 
 interface IHeaderProps {
@@ -47,14 +55,14 @@ interface IHeaderProps {
 }
 
 const Page = ({ children }: IHeaderProps) => {
-  const { allAssets, getAssets } = useAssets()
+  const { allAssets, getAssets } = useAssets();
 
   useEffect(() => {
     const checkUserRole = async () => {
-      await checkRole(UserRoleEnum.TOWER)
+      await checkRole(UserRoleEnum.TOWER);
       getAssets();
-    }
-    
+    };
+
     checkUserRole();
   }, []);
 
@@ -64,7 +72,7 @@ const Page = ({ children }: IHeaderProps) => {
   const [groupIds, setGroupIds] = useState<string[]>([]);
 
   return !allAssets.length ? (
-    <Spinner show text='Carregando...' isFullScreen />
+    <Spinner show text="Carregando..." isFullScreen />
   ) : (
     <AppContext.Provider value={{ sidebarRef }}>
       <ApplicationLayout className="MyServiceLayout bg-lighter height-500">

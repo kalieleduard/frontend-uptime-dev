@@ -1,5 +1,10 @@
 import Page from "../../Page";
-import { Button, ClearableInput, DatePicker, Select } from "@rio-cloud/rio-uikit";
+import {
+  Button,
+  ClearableInput,
+  DatePicker,
+  Select,
+} from "@rio-cloud/rio-uikit";
 import MaintenanceMonitoringCard from "../../../../components/maintenanceMonitoringCard";
 import MaintenanceMonitoringCardSkeleton from "../../../../components/maintenanceMonitoringCard/maintenanceMonitoringCardSkeleton";
 import moment from "moment";
@@ -10,11 +15,17 @@ import "./styles.scss";
 
 export const MonitoringListContent = (props: any) => {
   const {
-    tickets, getTickets,
-    sortDirection, setSortDirection,
+    tickets,
+    getTickets,
+    sortDirection,
+    setSortDirection,
     searchByChassis,
-    date, setDate, datePickerKey, clearDateFilter,
-    loading, hasMoreData
+    date,
+    setDate,
+    datePickerKey,
+    clearDateFilter,
+    loading,
+    hasMoreData,
   } = useTickets("control-tower");
 
   return (
@@ -41,7 +52,9 @@ export const MonitoringListContent = (props: any) => {
             dateFormat="DD-MM-YYYY"
             timeFormat={false}
             locale="pt-br"
-            onChange={(value) => moment.isMoment(value) ? setDate(value) : setDate(null)}
+            onChange={(value) =>
+              moment.isMoment(value) ? setDate(value) : setDate(null)
+            }
             value={date || undefined}
           />
 
@@ -61,20 +74,19 @@ export const MonitoringListContent = (props: any) => {
               { id: "desc", label: <span>Decrescente</span>, selected: false },
             ]}
             value={[sortDirection]}
-            onChange={(selected) => setSortDirection(selected?.id ?? 'asc')}
+            onChange={(selected) => setSortDirection(selected?.id ?? "asc")}
           />
         </div>
       </div>
 
-      {!loading && tickets && tickets.length === 0 ?
+      {!loading && tickets && tickets.length === 0 ? (
         <div className="flex justify-center padding-top-10">
-          <span className="text-color-gray">
-            Sem manutenções no momento.
-          </span>
-        </div> : null}
+          <span className="text-color-gray">Sem manutenções no momento.</span>
+        </div>
+      ) : null}
 
-      {tickets && tickets
-        .map((ticket) => (
+      {tickets &&
+        tickets.map((ticket) => (
           <MaintenanceMonitoringCard
             schedule={ticket.scheduling}
             userType="control-tower"
@@ -82,19 +94,24 @@ export const MonitoringListContent = (props: any) => {
           />
         ))}
 
-      {loading ? Array.from({ length: 10 }).map((_, index) => <MaintenanceMonitoringCardSkeleton id={index.toString()} />) : null}
+      {loading
+        ? Array.from({ length: 10 }).map((_, index) => (
+            <MaintenanceMonitoringCardSkeleton id={index.toString()} />
+          ))
+        : null}
 
-      {hasMoreData && !loading ?
+      {hasMoreData && !loading ? (
         <div className="flex justify-center padding-top-20">
           <Button
             bsStyle={Button.PRIMARY}
             variant={Button.VARIANT_LINK}
-            iconName='rioglyph-arrow-down'
+            iconName="rioglyph-arrow-down"
             onClick={() => getTickets()}
           >
             Carregar mais
           </Button>
-        </div> : null}
+        </div>
+      ) : null}
     </div>
   );
 };

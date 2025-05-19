@@ -108,3 +108,7 @@ code {
 .bg-yellow {
   background-color: #ffd21f !important;
 }
+
+.width-350 {
+  min-width: 350px !important;
+}

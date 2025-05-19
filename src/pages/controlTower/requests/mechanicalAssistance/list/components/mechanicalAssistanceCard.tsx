@@ -48,7 +48,7 @@ const MechanicalAssistanceCard = ({
       <div className="bg-white p-6 w-full margin-top-25 full-schedule">
         <div className="flex padding-top-10 justify-between items-center mb-4">
           <div className="flex items-center space-x-2 w-9/12">
-            <div className="flex gap-4 w-3/12">
+            <div className="flex gap-4 width-350">
               <span className="text-size-18 font-semibold text-color-map-marker-asset flex items-center truncate">
                 <span className="padding-10 border rounded">
                   <img
@@ -237,14 +237,15 @@ const MechanicalAssistanceCard = ({
               </div>
             </div>
 
-            {mechanicalAssistance.activation?.vehicleLocation?.street && (
-              <div className="flex flex-col w-6/12">
-                <div className="flex gap-6 items-center">
-                  <div className="flex flex-col">
-                    <span className="text-size-14 font-semibold text-color-highlight-darkest">
-                      Localização do veículo
-                    </span>
-                    <span className="text-size-14 font-normal text-text-color-darker flex gap-6">
+            <div className="flex flex-col w-6/12">
+              <div className="flex gap-6 items-center">
+                <div className="flex flex-col">
+                  <span className="text-size-14 font-semibold text-color-highlight-darkest">
+                    Localização do veículo
+                  </span>
+                  <span className="text-size-14 font-normal text-text-color-darker flex gap-6">
+                    {mechanicalAssistance.activation?.vehicleLocation
+                      ?.street ? (
                       <span>
                         {
                           mechanicalAssistance.activation?.vehicleLocation
@@ -252,21 +253,31 @@ const MechanicalAssistanceCard = ({
                         }
                         ,
                       </span>
+                    ) : (
+                      <span>Rua não informada,</span>
+                    )}
+                    {mechanicalAssistance.activation?.vehicleLocation?.city ? (
                       <span>
                         {mechanicalAssistance.activation?.vehicleLocation?.city}
                         ,{" "}
                       </span>
+                    ) : (
+                      <span>Cidade não informada,</span>
+                    )}
+                    {mechanicalAssistance.activation?.vehicleLocation?.state ? (
                       <span>
                         {
                           mechanicalAssistance.activation?.vehicleLocation
                             ?.state
                         }
                       </span>
-                    </span>
-                  </div>
+                    ) : (
+                      <span>Estado não informado</span>
+                    )}
+                  </span>
                 </div>
               </div>
-            )}
+            </div>
 
             <div className="flex flex-col w-4/12">
               <div className="flex gap-6 items-center">
