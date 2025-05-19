@@ -1,7 +1,9 @@
 import { MechanicalServiceSteps } from "../../../../../enums/mechanicalServiceSteps";
 import { MechanicalService } from "../../../../../models/mechanicalService";
 import { mechanicalServiceSteps } from "../../../../../hooks/useMechanicalService";
-import StepTemp from "./stepTemp";
+
+import StepCardTemp from "./stepCardTemp";
+import SummaryCardTemp from "./summaryCardTemp";
 
 interface IRowProps {
     mechanicalService: MechanicalService;   
@@ -25,46 +27,22 @@ const Row = (props: IRowProps) => {
                             (
                                 // TODO: Inserir componente de card com detalhes do serviço
                                 <td key={index} className="border border-gray-300 p-2 text-center text-sm">
-                                    <div
-                                        className="flex flex-col gap-2 text-left"
-                                    >
-                                        <div className="flex justify-between">
-                                            <div>{props.mechanicalService.vehicleName}</div>
-                                            <div>{props.mechanicalService.serviceCriticality}</div>
-                                        </div>
-                                        <hr />
-                                        <div className="flex justify-between">
-                                            <div>
-                                                {props.mechanicalService.chassis}
-                                            </div>
-                                            <div>
-                                                {props.mechanicalService.licensePlate}
-                                            </div>
-                                        </div>
-                                        <div className="flex justify-between">
-                                            <div>
-                                                {props.mechanicalService.odometer}
-                                            </div>
-                                            <div>
-                                                {props.mechanicalService.hourmeter}
-                                            </div>
-                                        </div>
-                                        <div className="flex justify-between">
-                                            <div>
-                                                {props.mechanicalService.estimatedCompletionTime}
-                                            </div>
-                                            <div>
-                                                {props.mechanicalService.completionTime}
-                                            </div>
-                                        </div>
-                                    </div>
+                                    <SummaryCardTemp
+                                        mechanicalService={props.mechanicalService}
+                                        setService={props.setService}
+                                        setMechanicalServiceStepValue={props.setMechanicalServiceStepValue}
+                                        isValidStep={props.isValidStep}
+                                        loading={props.loading}
+                                        save={props.save}
+                                        changeStep={props.changeStep}
+                                    />
                                 </td>
                             ) :
                             (
                                 // TODO: Inserir componente de card genérico
                                 <td key={index} className="border border-gray-300 p-2 text-center text-sm">
                                     {stepFound ?
-                                        <StepTemp
+                                        <StepCardTemp
                                             mechanicalService={props.mechanicalService}
                                             step={stepFound}
                                             setService={props.setService}

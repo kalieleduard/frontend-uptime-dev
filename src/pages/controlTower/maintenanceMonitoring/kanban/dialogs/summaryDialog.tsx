@@ -1,0 +1,143 @@
+import { useState } from "react";
+
+import { Dialog } from "@rio-cloud/rio-uikit";
+import { MechanicalServiceSteps } from "../../../../../enums/mechanicalServiceSteps";
+import { MechanicalService } from "../../../../../models/mechanicalService";
+
+import { mechanicalServiceSteps } from "../../../../../hooks/useMechanicalService";
+
+import CallForm from "../components/form/callForm";
+import ScreeningForm from "../components/form/screeningForm";
+import DisplacementForm from "../components/form/displacementForm";
+import SecondDiagnosisForm from "../components/form/secondDiagnosisForm";
+import RemovalForm from "../components/form/removalForm";
+import ThirdDiagnosisForm from "../components/form/thirdDiagnosisForm";
+import FourthDiagnosisForm from "../components/form/fourthDiagnosisForm";
+import AnalysisWarrantyForm from "../components/form/analysisWarrantyForm";
+import CustomerOkForm from "../components/form/customerOkForm";
+import PartsForm from "../components/form/partsForm";
+import PartsInTransitForm from "../components/form/partsInTransitForm";
+import AwaitingRepairForm from "../components/form/awaitingRepairForm";
+import RepairForm from "../components/form/repairForm";
+import ReleaseForm from "../components/form/releaseForm";
+
+interface ISummaryDialogProps {
+    showDialog: boolean;
+    service: MechanicalService;
+    setService: (service: MechanicalService) => void;
+    setStepValue: (step: MechanicalServiceSteps, attr: string, value: any) => void;
+    isValidStep: (requiredFields: string[]) => boolean;
+    loading: boolean;
+    save: () => Promise<boolean>;
+    onClose: () => void;
+}
+
+const SummaryDialog = (props: ISummaryDialogProps) => {
+    const [step, setStep] = useState<MechanicalServiceSteps | null>(MechanicalServiceSteps.CALL);
+
+    const formProps = {
+        service: props.service,
+        setService: props.setService,
+        setMechanicalServiceStepValue: props.setStepValue,
+        step: props.service?.steps?.find((s) => s.step === step),
+        isValidStep: props.isValidStep,
+        loading: props.loading,
+        save: props.save,
+        onClose: props.onClose,
+        disabledAllFields: true
+    }
+
+    const form = () => {
+        if (!step) return null;
+
+        switch (step) {
+            case MechanicalServiceSteps.CALL:
+                return <CallForm {...formProps} />;
+
+            case MechanicalServiceSteps.SCREENING:
+                return <ScreeningForm {...formProps} />;
+
+            case MechanicalServiceSteps.DISPLACEMENT:
+                return <DisplacementForm {...formProps} />;
+
+            case MechanicalServiceSteps.SECOND_DIAGNOSIS:
+                return <SecondDiagnosisForm {...formProps} />;
+
+            case MechanicalServiceSteps.REMOVAL:
+                return <RemovalForm {...formProps} />;
+
+            case MechanicalServiceSteps.THIRD_DIAGNOSIS:
+                return <ThirdDiagnosisForm {...formProps} />;
+
+            case MechanicalServiceSteps.FOURTH_DIAGNOSIS:
+                return <FourthDiagnosisForm {...formProps} />;
+
+            case MechanicalServiceSteps.ANALYSIS_WARRANTY:
+                return <AnalysisWarrantyForm {...formProps} />;
+
+            case MechanicalServiceSteps.CUSTOMER_OK:
+                return <CustomerOkForm {...formProps} />;
+
+            case MechanicalServiceSteps.PARTS:
+                return <PartsForm {...formProps} />;
+
+            case MechanicalServiceSteps.PARTS_IN_TRANSIT:
+                return <PartsInTransitForm {...formProps} />;
+
+            case MechanicalServiceSteps.AWAITING_REPAIR:
+                return <AwaitingRepairForm {...formProps} />;
+
+            case MechanicalServiceSteps.REPAIR:
+                return <RepairForm {...formProps} />;
+
+            case MechanicalServiceSteps.RELEASE:
+                return <ReleaseForm {...formProps} />;
+
+            default:
+                return null;
+        }
+    }
+
+    return (
+        <Dialog
+            title="Resumo"
+            show={props.showDialog}
+            onClose={props.onClose}
+            showCloseButton
+            bsSize="lg"
+            body={
+                <>
+                    <ul className="nav nav-tabs nav-justified">
+                        {
+                            mechanicalServiceSteps
+                                .slice(0, 8)
+                                .filter((childStep) => childStep.step !== null)
+                                .map((childStep) => (
+                                    <li key={childStep.step} className={`nav-item ${childStep.step === step ? "active" : ""}`}>
+                                        <a href="#" className="cursor-pointer" onClick={() => setStep(childStep.step)}>{childStep.label}</a>
+                                    </li>
+                                ))
+                        }
+                    </ul>
+                    <ul className="nav nav-tabs nav-justified mt-3">
+                        {
+                            mechanicalServiceSteps
+                                .slice(8)
+                                .filter((childStep) => childStep.step !== null)
+                                .map((childStep) => (
+                                    <li key={childStep.step} className={`nav-item ${childStep.step === step ? "active" : ""}`}>
+                                        <a href="#" className="cursor-pointer" onClick={() => setStep(childStep.step)}>{childStep.label}</a>
+                                    </li>
+                                ))
+                        }
+                    </ul>
+                    <div className="tab-content">
+                        {form()}
+                    </div>
+                </>
+            }
+        />
+    );
+};
+
+export default SummaryDialog;

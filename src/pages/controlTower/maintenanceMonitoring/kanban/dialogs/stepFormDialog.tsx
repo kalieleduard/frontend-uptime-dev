@@ -1,8 +1,23 @@
 import { useEffect, useState } from "react";
 import { Dialog } from "@rio-cloud/rio-uikit";
 import { MechanicalService, MechanicalServiceStep } from "../../../../../models/mechanicalService";
-import useMechanicalService from "../../../../../hooks/useMechanicalService";
 import { MechanicalServiceSteps } from "../../../../../enums/mechanicalServiceSteps";
+import { 
+    analysisWarrantyStepRequiredFields, 
+    awaitingRepairStepRequiredFields, 
+    callStepRequiredFields, 
+    customerOkStepRequiredFields, 
+    displacementStepRequiredFields, 
+    fourthDiagnosisStepRequiredFields, 
+    partsInTransitStepRequiredFields, 
+    partsStepRequiredFields, 
+    releaseStepRequiredFields, 
+    removalStepRequiredFields, 
+    repairStepRequiredFields, 
+    screeningStepRequiredFields, 
+    secondDiagnosisStepRequiredFields, 
+    thirdDiagnosisStepRequiredFields 
+} from "../components/form/utils/required-fields-by-step";
 
 import CallForm from "../components/form/callForm";
 import ScreeningForm from "../components/form/screeningForm";
@@ -20,7 +35,6 @@ import RepairForm from "../components/form/repairForm";
 import ReleaseForm from "../components/form/releaseForm";
 
 import ChangeStepForm from "../components/form/changeStepForm";
-import { analysisWarrantyStepRequiredFields, awaitingRepairStepRequiredFields, callStepRequiredFields, customerOkStepRequiredFields, displacementStepRequiredFields, fourthDiagnosisStepRequiredFields, partsInTransitStepRequiredFields, partsStepRequiredFields, releaseStepRequiredFields, removalStepRequiredFields, repairStepRequiredFields, screeningStepRequiredFields, secondDiagnosisStepRequiredFields, thirdDiagnosisStepRequiredFields } from "../components/form/utils/required-fields-by-step";
 
 interface IFormDialogProps {
     showDialog: boolean;
@@ -36,7 +50,7 @@ interface IFormDialogProps {
     changeStep: (service: MechanicalService, from: MechanicalServiceSteps, to: MechanicalServiceSteps) => Promise<boolean>;
 }
 
-export const FormDialog = (props: IFormDialogProps) => {
+const StepFormDialog = (props: IFormDialogProps) => {
     const [view, setView] = useState<"form" | "changeStep">("form");
 
     useEffect(() => {
@@ -211,3 +225,5 @@ export const FormDialog = (props: IFormDialogProps) => {
         />
     );
 };
+
+export default StepFormDialog;

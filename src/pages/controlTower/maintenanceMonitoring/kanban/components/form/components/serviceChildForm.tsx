@@ -189,17 +189,32 @@ const ServiceChildForm = (props: IChildForm) => {
                 {props.hiddenFields.includes('serviceOrderOpenDateTime') ? null : (
                     <div className="form-group form-group-lg w-1/2">
                         <label htmlFor="serviceOrderOpenDateTime">Data/Hora de abertura da OS{props.requiredFields.includes('serviceOrderOpenDateTime') ? ' *' : ''}</label>
-                        <DatePicker
-                            id="serviceOrderOpenDateTime"
-                            inputProps={{ placeholder: "Data/Hora de abertura da OS" }}
-                            className="pb-0 mb-0"
-                            dateFormat="DD-MM-YYYY"
-                            timeFormat={true}
-                            value={props.service?.serviceOrderOpenDateTime}
-                            onChange={(result: Moment | string) =>
-                                props.service && props.setService({ ...props.service, serviceOrderOpenDateTime: new Date(result as string) })
-                            }
-                        />
+                        {props.disabledAllFields || props.disabledFields.includes('serviceOrderOpenDateTime') ?
+                            <input
+                                id="serviceOrderOpenDateTime"
+                                className="form-control"
+                                value={props.service?.serviceOrderOpenDateTime?.toLocaleString('pt-BR', {
+                                    day: '2-digit',
+                                    month: '2-digit',
+                                    year: 'numeric',
+                                    hour: '2-digit',
+                                    minute: '2-digit'
+                                })}
+                                disabled={true}
+                            />
+                            :
+                            <DatePicker
+                                id="serviceOrderOpenDateTime"
+                                inputProps={{ placeholder: "Data/Hora de abertura da OS" }}
+                                className="pb-0 mb-0"
+                                dateFormat="DD-MM-YYYY"
+                                timeFormat={true}
+                                value={props.service?.serviceOrderOpenDateTime}
+                                onChange={(result: Moment | string) =>
+                                    props.service && props.setService({ ...props.service, serviceOrderOpenDateTime: new Date(result as string) })
+                                }
+                            />
+                        }
                     </div>
                 )}
             </div>
@@ -382,7 +397,7 @@ const ServiceChildForm = (props: IChildForm) => {
                 {props.hiddenFields.includes('estimatedRepairTime') ? null : (
                     <div className="form-group form-group-lg w-full">
                         <label htmlFor="estimatedRepairTime">Previsão de Liberação</label>
-                        {props.disabledFields.includes('estimatedRepairTime') ?
+                        {props.disabledAllFields || props.disabledFields.includes('estimatedRepairTime') ?
                             <input
                                 id="estimatedRepairTime"
                                 className="form-control"
@@ -562,7 +577,7 @@ const ServiceChildForm = (props: IChildForm) => {
                 {props.hiddenFields.includes('partsOrderDate') ? null : (
                     <div className="form-group form-group-lg w-1/3">
                         <label htmlFor="partsOrderDate">Data do pedido de peça{props.requiredFields.includes('partsOrderDate') ? ' *' : ''}</label>
-                        {props.disabledFields.includes('partsOrderDate') ?
+                        {props.disabledAllFields || props.disabledFields.includes('partsOrderDate') ?
                             <input
                                 id="partsOrderDate"
                                 className="form-control"
@@ -590,7 +605,7 @@ const ServiceChildForm = (props: IChildForm) => {
                 {props.hiddenFields.includes('partsEstimatedDate') ? null : (
                     <div className="form-group form-group-lg w-1/2">
                         <label htmlFor="partsEstimatedDate">Data da previsão de entrega da peça{props.requiredFields.includes('partsEstimatedDate') ? ' *' : ''}</label>
-                        {props.disabledFields.includes('partsEstimatedDate') ?
+                        {props.disabledAllFields || props.disabledFields.includes('partsEstimatedDate') ?
                             <input
                                 id="partsEstimatedDate"
                                 className="form-control"
@@ -616,7 +631,7 @@ const ServiceChildForm = (props: IChildForm) => {
                 {props.hiddenFields.includes('partsDeliveryDate') ? null : (
                     <div className="form-group form-group-lg w-1/2">
                         <label htmlFor="partsDeliveryDate">Data de entrega da peça{props.requiredFields.includes('partsDeliveryDate') ? ' *' : ''}</label>
-                        {props.disabledFields.includes('partsDeliveryDate') ?
+                        {props.disabledAllFields || props.disabledFields.includes('partsDeliveryDate') ?
                             <input
                                 id="partsDeliveryDate"
                                 className="form-control"

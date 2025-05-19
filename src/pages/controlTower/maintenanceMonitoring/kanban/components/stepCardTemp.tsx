@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { MechanicalService, MechanicalServiceStep } from "../../../../../models/mechanicalService";
-import { FormDialog } from "../dialogs/formDialog";
 import { MechanicalServiceSteps } from "../../../../../enums/mechanicalServiceSteps";
 import { formatMilisecondsInDaysHoursMinutes } from "../../../../../utils/dateUtils";
+import StepFormDialog from "../dialogs/stepFormDialog";
 
 interface IStepTempProps {
     mechanicalService: MechanicalService;
@@ -15,7 +15,7 @@ interface IStepTempProps {
     changeStep: (service: MechanicalService, from: MechanicalServiceSteps, to: MechanicalServiceSteps) => Promise<boolean>;
 }
 
-const StepTemp = (props: IStepTempProps) => {
+const StepCardTemp = (props: IStepTempProps) => {
 
     const [showFormDialog, setShowFormDialog] = useState(false);
 
@@ -32,7 +32,8 @@ const StepTemp = (props: IStepTempProps) => {
         <>
             <div
                 onClick={() => setShowFormDialog(true)}
-                className="flex flex-col gap-2 text-left">
+                className="flex flex-col gap-2 text-left"
+            >
                 <div>
                     Início: {props.step.checkHistory[0].checkInAt.toLocaleString()}
                 </div>
@@ -57,7 +58,7 @@ const StepTemp = (props: IStepTempProps) => {
                 </div>}
             </div>
 
-            <FormDialog
+            <StepFormDialog
                 showDialog={showFormDialog}
                 onClose={() => setShowFormDialog(false)}
                 service={props.mechanicalService}
@@ -74,4 +75,4 @@ const StepTemp = (props: IStepTempProps) => {
     )
 }
 
-export default StepTemp;
+export default StepCardTemp;
