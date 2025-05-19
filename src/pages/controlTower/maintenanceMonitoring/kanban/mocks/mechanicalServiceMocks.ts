@@ -81,169 +81,168 @@ export const mechanicalServiceMocks: MechanicalService[] = [
         step: MechanicalServiceSteps.CALL,
         checkHistory: [
           {
-            checkInAt: new Date("2024-03-10T08:00:00"),
-            checkOutAt: new Date("2024-03-10T14:00:00"),
+            checkInAt: new Date("2025-05-18T08:00:00"),
           },
         ],
         estimatedCompletionTime: "4 horas",
         observations: "Observações da etapa de chamado",
         report: "Relato da etapa de chamado",
       },
-      {
-        step: MechanicalServiceSteps.SCREENING,
-        checkHistory: [
-          {
-            checkInAt: new Date("2024-03-10T08:00:00"),
-            checkOutAt: new Date("2024-03-10T14:00:00"),
-          },
-        ],
-        estimatedCompletionTime: "4 horas",
-        observations: "Observações da etapa de screening",
-        report: "Relato da etapa de screening",
-      },
-      {
-        step: MechanicalServiceSteps.DISPLACEMENT,
-        checkHistory: [
-          {
-            checkInAt: new Date("2024-03-10T08:00:00"),
-            checkOutAt: new Date("2024-03-10T14:00:00"),
-          },
-        ],
-        estimatedCompletionTime: "4 horas",
-        observations: "Observações da etapa de deslocamento",
-        report: "Relato da etapa de deslocamento",
-      },
-      {
-        step: MechanicalServiceSteps.SECOND_DIAGNOSIS,
-        checkHistory: [
-          {
-            checkInAt: new Date("2024-03-10T08:00:00"),
-            checkOutAt: new Date("2024-03-10T14:00:00"),
-          },
-        ],
-        estimatedCompletionTime: "4 horas",
-        observations: "Observações da etapa de segunda diagnose",
-        report: "Relato da etapa de segunda diagnose",
-      },
-      {
-        step: MechanicalServiceSteps.REMOVAL,
-        checkHistory: [
-          {
-            checkInAt: new Date("2024-03-10T08:00:00"),
-            checkOutAt: new Date("2024-03-10T14:00:00"),
-          },
-        ],
-        estimatedCompletionTime: "4 horas",
-        observations: "Observações da etapa de remoção",
-        report: "Relato da etapa de remoção",
-      },
-      {
-        step: MechanicalServiceSteps.THIRD_DIAGNOSIS,
-        checkHistory: [
-          {
-            checkInAt: new Date("2024-03-10T08:00:00"),
-            checkOutAt: new Date("2024-03-10T14:00:00"),
-          },
-        ],
-        estimatedCompletionTime: "4 horas",
-        observations: "Observações da etapa de terceira diagnose",
-        report: "Relato da etapa de terceira diagnose",
-      },
-      {
-        step: MechanicalServiceSteps.FOURTH_DIAGNOSIS,
-        checkHistory: [
-          {
-            checkInAt: new Date("2024-03-10T08:00:00"),
-            checkOutAt: new Date("2024-03-10T14:00:00"),
-          },
-        ],
-        estimatedCompletionTime: "4 horas",
-        observations: "Observações da etapa de quarta diagnose",
-        report: "Relato da etapa de quarta diagnose",
-      },
-      {
-        step: MechanicalServiceSteps.ANALYSIS_WARRANTY,
-        checkHistory: [
-          {
-            checkInAt: new Date("2024-03-10T08:00:00"),
-            checkOutAt: new Date("2024-03-10T14:00:00"),
-          },
-        ],
-        estimatedCompletionTime: "4 horas",
-        observations: "Observações da etapa de análise e garantia",
-        report: "Relato da etapa de análise e garantia",
-      },
-      {
-        step: MechanicalServiceSteps.CUSTOMER_OK,
-        checkHistory: [
-          {
-            checkInAt: new Date("2024-03-10T08:00:00"),
-            checkOutAt: new Date("2024-03-10T14:00:00"),
-          },
-        ],
-        estimatedCompletionTime: "4 horas",
-        observations: "Observações da etapa de ok do cliente",
-        report: "Relato da etapa de ok do cliente",
-      },
-      {
-        step: MechanicalServiceSteps.PARTS,
-        checkHistory: [
-          {
-            checkInAt: new Date("2024-03-10T08:00:00"),
-            checkOutAt: new Date("2024-03-10T14:00:00"),
-          },
-        ],
-        estimatedCompletionTime: "4 horas",
-        observations: "Observações da etapa de peças",
-        report: "Relato da etapa de peças",
-      },
-      {
-        step: MechanicalServiceSteps.PARTS_IN_TRANSIT,
-        checkHistory: [
-          {
-            checkInAt: new Date("2024-03-10T08:00:00"),
-            checkOutAt: new Date("2024-03-10T14:00:00"),
-          },
-        ],
-        estimatedCompletionTime: "4 horas",
-        observations: "Observações da etapa de peças em transito",
-        report: "Relato da etapa de peças em transito",
-      },
-      {
-        step: MechanicalServiceSteps.AWAITING_REPAIR,
-        checkHistory: [
-          {
-            checkInAt: new Date("2024-03-10T08:00:00"),
-            checkOutAt: new Date("2024-03-10T14:00:00"),
-          },
-        ],
-        estimatedCompletionTime: "4 horas",
-        observations: "Observações da etapa de aguardando reparo",
-        report: "Relato da etapa de aguardando reparo",
-      },
-      {
-        step: MechanicalServiceSteps.REPAIR,
-        checkHistory: [
-          {
-            checkInAt: new Date("2024-03-10T08:00:00"),
-            checkOutAt: new Date("2024-03-10T14:00:00"),
-          },
-        ],
-        estimatedCompletionTime: "4 horas",
-        observations: "Observações da etapa de reparo",
-        report: "Relato da etapa de reparo",
-      },
-      {
-        step: MechanicalServiceSteps.RELEASE,
-        checkHistory: [
-          {
-            checkInAt: new Date("2024-03-10T08:00:00"),
-          },
-        ],
-        estimatedCompletionTime: "4 horas",
-        observations: "Observações da etapa de liberação",
-        report: "Relato da etapa de liberação",
-      },
+      // {
+      //   step: MechanicalServiceSteps.SCREENING,
+      //   checkHistory: [
+      //     {
+      //       checkInAt: new Date("2024-03-10T08:00:00"),
+      //       checkOutAt: new Date("2024-03-10T14:00:00"),
+      //     },
+      //   ],
+      //   estimatedCompletionTime: "4 horas",
+      //   observations: "Observações da etapa de screening",
+      //   report: "Relato da etapa de screening",
+      // },
+      // {
+      //   step: MechanicalServiceSteps.DISPLACEMENT,
+      //   checkHistory: [
+      //     {
+      //       checkInAt: new Date("2024-03-10T08:00:00"),
+      //       checkOutAt: new Date("2024-03-10T14:00:00"),
+      //     },
+      //   ],
+      //   estimatedCompletionTime: "4 horas",
+      //   observations: "Observações da etapa de deslocamento",
+      //   report: "Relato da etapa de deslocamento",
+      // },
+      // {
+      //   step: MechanicalServiceSteps.SECOND_DIAGNOSIS,
+      //   checkHistory: [
+      //     {
+      //       checkInAt: new Date("2024-03-10T08:00:00"),
+      //       checkOutAt: new Date("2024-03-10T14:00:00"),
+      //     },
+      //   ],
+      //   estimatedCompletionTime: "4 horas",
+      //   observations: "Observações da etapa de segunda diagnose",
+      //   report: "Relato da etapa de segunda diagnose",
+      // },
+      // {
+      //   step: MechanicalServiceSteps.REMOVAL,
+      //   checkHistory: [
+      //     {
+      //       checkInAt: new Date("2024-03-10T08:00:00"),
+      //       checkOutAt: new Date("2024-03-10T14:00:00"),
+      //     },
+      //   ],
+      //   estimatedCompletionTime: "4 horas",
+      //   observations: "Observações da etapa de remoção",
+      //   report: "Relato da etapa de remoção",
+      // },
+      // {
+      //   step: MechanicalServiceSteps.THIRD_DIAGNOSIS,
+      //   checkHistory: [
+      //     {
+      //       checkInAt: new Date("2024-03-10T08:00:00"),
+      //       checkOutAt: new Date("2024-03-10T14:00:00"),
+      //     },
+      //   ],
+      //   estimatedCompletionTime: "4 horas",
+      //   observations: "Observações da etapa de terceira diagnose",
+      //   report: "Relato da etapa de terceira diagnose",
+      // },
+      // {
+      //   step: MechanicalServiceSteps.FOURTH_DIAGNOSIS,
+      //   checkHistory: [
+      //     {
+      //       checkInAt: new Date("2024-03-10T08:00:00"),
+      //       checkOutAt: new Date("2024-03-10T14:00:00"),
+      //     },
+      //   ],
+      //   estimatedCompletionTime: "4 horas",
+      //   observations: "Observações da etapa de quarta diagnose",
+      //   report: "Relato da etapa de quarta diagnose",
+      // },
+      // {
+      //   step: MechanicalServiceSteps.ANALYSIS_WARRANTY,
+      //   checkHistory: [
+      //     {
+      //       checkInAt: new Date("2024-03-10T08:00:00"),
+      //       checkOutAt: new Date("2024-03-10T14:00:00"),
+      //     },
+      //   ],
+      //   estimatedCompletionTime: "4 horas",
+      //   observations: "Observações da etapa de análise e garantia",
+      //   report: "Relato da etapa de análise e garantia",
+      // },
+      // {
+      //   step: MechanicalServiceSteps.CUSTOMER_OK,
+      //   checkHistory: [
+      //     {
+      //       checkInAt: new Date("2024-03-10T08:00:00"),
+      //       checkOutAt: new Date("2024-03-10T14:00:00"),
+      //     },
+      //   ],
+      //   estimatedCompletionTime: "4 horas",
+      //   observations: "Observações da etapa de ok do cliente",
+      //   report: "Relato da etapa de ok do cliente",
+      // },
+      // {
+      //   step: MechanicalServiceSteps.PARTS,
+      //   checkHistory: [
+      //     {
+      //       checkInAt: new Date("2024-03-10T08:00:00"),
+      //       checkOutAt: new Date("2024-03-10T14:00:00"),
+      //     },
+      //   ],
+      //   estimatedCompletionTime: "4 horas",
+      //   observations: "Observações da etapa de peças",
+      //   report: "Relato da etapa de peças",
+      // },
+      // {
+      //   step: MechanicalServiceSteps.PARTS_IN_TRANSIT,
+      //   checkHistory: [
+      //     {
+      //       checkInAt: new Date("2024-03-10T08:00:00"),
+      //       checkOutAt: new Date("2024-03-10T14:00:00"),
+      //     },
+      //   ],
+      //   estimatedCompletionTime: "4 horas",
+      //   observations: "Observações da etapa de peças em transito",
+      //   report: "Relato da etapa de peças em transito",
+      // },
+      // {
+      //   step: MechanicalServiceSteps.AWAITING_REPAIR,
+      //   checkHistory: [
+      //     {
+      //       checkInAt: new Date("2024-03-10T08:00:00"),
+      //       checkOutAt: new Date("2024-03-10T14:00:00"),
+      //     },
+      //   ],
+      //   estimatedCompletionTime: "4 horas",
+      //   observations: "Observações da etapa de aguardando reparo",
+      //   report: "Relato da etapa de aguardando reparo",
+      // },
+      // {
+      //   step: MechanicalServiceSteps.REPAIR,
+      //   checkHistory: [
+      //     {
+      //       checkInAt: new Date("2024-03-10T08:00:00"),
+      //       checkOutAt: new Date("2024-03-10T14:00:00"),
+      //     },
+      //   ],
+      //   estimatedCompletionTime: "4 horas",
+      //   observations: "Observações da etapa de reparo",
+      //   report: "Relato da etapa de reparo",
+      // },
+      // {
+      //   step: MechanicalServiceSteps.RELEASE,
+      //   checkHistory: [
+      //     {
+      //       checkInAt: new Date("2024-03-10T08:00:00"),
+      //     },
+      //   ],
+      //   estimatedCompletionTime: "4 horas",
+      //   observations: "Observações da etapa de liberação",
+      //   report: "Relato da etapa de liberação",
+      // },
     ],
     activation: {
       expectedStartDate: new Date("2024-03-10T08:00:00"),

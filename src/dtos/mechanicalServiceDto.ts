@@ -3,7 +3,6 @@ import { MechanicalAssistanceActivationDto } from "./mechanicalAssistanceDto";
 import { formatMilisecondsInDaysHoursMinutes } from "../utils/dateUtils";
 
 export const MechanicalServiceStepDto = (data: any): MechanicalServiceStep => {
-  const checkInAt = data.checkHistory.length > 0 ? data.checkHistory[0].checkInAt : undefined;
   const checkOutAt = data.checkHistory.length > 0 ? data.checkHistory[data.checkHistory.length - 1].checkOutAt : undefined;
   const completionTime = checkOutAt ? data.checkHistory.reduce((acc: number, curr: any) => {
     return acc + (curr.checkOutAt.getTime() - curr.checkInAt.getTime());
@@ -11,11 +10,7 @@ export const MechanicalServiceStepDto = (data: any): MechanicalServiceStep => {
 
   return {
     step: data.step,
-    checkInAt: checkInAt,
-    checkOutAt: checkOutAt,
     checkHistory: data.checkHistory,
-    isCompleted: checkOutAt !== undefined && checkOutAt !== null,
-    isInProgress: checkInAt !== undefined && checkInAt !== null && checkOutAt === undefined && checkOutAt !== null,
     estimatedCompletionTime: data.estimatedCompletionTime,
     completionTime: formatMilisecondsInDaysHoursMinutes(completionTime),
     observations: data.observations,
@@ -38,13 +33,13 @@ export const MechanicalServiceDto = (data: any): MechanicalService => {
     customer: data.customer,
     driverName: data.driverName,
     dealershipName: data.dealershipName,
-    dealershipDn: data.dn,
-    dealershipUniqueId: data.cnpj,
-    dealershipLocation: data.location,
-    dealershipRepresentative: data.representative,
-    dealershipRegional: data.regional,
-    dealershipPhone: data.cellNumber,
-    dealershipDemarcatedArea: data.demarcatedArea,
+    dealershipDn: data.dealershipDn,
+    dealershipUniqueId: data.dealershipUniqueId,
+    dealershipLocation: data.dealershipLocation,
+    dealershipRepresentative: data.dealershipRepresentative,
+    dealershipRegional: data.dealershipRegional,
+    dealershipPhone: data.dealershipPhone,
+    dealershipDemarcatedArea: data.dealershipDemarcatedArea,
     observations: data.observations,
     createdBy: data.createdBy,
     serviceCriticality: data.serviceCriticality,
@@ -63,9 +58,9 @@ export const MechanicalServiceDto = (data: any): MechanicalService => {
     origin: data.origin,
     isMainOccurrence: data.isMainOccurrence,
     repairSolution: data.repairSolution,
-    load: data.cargo,
-    loadWeight: data.cargoWeight,
-    isCriticalLoad: data.isCriticalCargo,
+    load: data.load,
+    loadWeight: data.loadWeight,
+    isCriticalLoad: data.isCriticalLoad,
     serviceOrderNumber: data.serviceOrderNumber,
     serviceOrderOpenDateTime: data.serviceOrderOpenDateTime,
     dtcModules: data.dtcModules,

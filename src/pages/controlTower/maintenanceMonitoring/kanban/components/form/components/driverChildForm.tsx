@@ -1,4 +1,4 @@
-import { IChildForm } from "../../..";
+import { IChildForm } from "../../../kanbanTemp";
 
 const DriverChildForm = (props: IChildForm) => {
     return (

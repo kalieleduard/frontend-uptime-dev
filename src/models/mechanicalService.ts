@@ -7,11 +7,7 @@ export interface MechanicalServiceCheck {
 
 export interface MechanicalServiceStep {
   step: MechanicalServiceSteps;
-  checkInAt?: Date;
-  checkOutAt?: Date;
   checkHistory: MechanicalServiceCheck[];
-  isCompleted?: boolean;
-  isInProgress?: boolean;
   estimatedCompletionTime?: string; // Tempo Estimado para conclusão da Etapa (ABERTO, OPCIONAL)
   completionTime?: string; // Tempo de conclusão da Etapa (ABERTO, OPCIONAL)
   observations?: string; // Observações (ABERTO, OPCIONAL)

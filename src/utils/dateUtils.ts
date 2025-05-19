@@ -185,7 +185,9 @@ export const formatMilisecondsInDaysHoursMinutes = (miliseconds: number): string
 
 	const formattedDays = days > 0 ? `${days}D ` : '';
 	const formattedHours = hours > 0 ? `${hours.toString().padStart(2, '0')}h ` : '';
-	const formattedMinutes = minutes > 0 ? `${minutes.toString().padStart(2, '0')}m` : '';
+	const formattedMinutes = minutes > 0 ? 
+		`${minutes.toString().padStart(2, '0')}m` : 
+		minutes === 0 ? '1m' : '';
 
 	return `${formattedDays}${formattedHours}${formattedMinutes}`;
 }

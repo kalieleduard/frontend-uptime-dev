@@ -1,4 +1,4 @@
-import { IChildForm } from "../../..";
+import { IChildForm } from "../../../kanbanTemp";
 
 const VehicleChildForm = (props: IChildForm) => {
     return (

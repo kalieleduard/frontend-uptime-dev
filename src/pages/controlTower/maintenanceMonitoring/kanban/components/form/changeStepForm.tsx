@@ -1,21 +1,22 @@
 import { useState } from "react";
 import { Select } from "@rio-cloud/rio-uikit";
-import { MechanicalServiceSteps } from "../../../../../enums/mechanicalServiceSteps";
-import { mechanicalServiceSteps } from "../../../../../hooks/useMechanicalServiceList";
-import { MechanicalService } from "../../../../../models/mechanicalService";
-import ErrorDialog from "../../../../../components/dialogs/ErrorDialog";
+import { MechanicalServiceSteps } from "../../../../../../enums/mechanicalServiceSteps";
+import { mechanicalServiceSteps } from "../../../../../../hooks/useMechanicalService";
+import { MechanicalService } from "../../../../../../models/mechanicalService";
+import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
 
 interface IChangeStepFormProps {
     step: MechanicalServiceSteps;
     service: MechanicalService | null;
-    checkInService: (service: MechanicalService, step: MechanicalServiceSteps) => Promise<boolean>;
-    checkOutService: (service: MechanicalService, step: MechanicalServiceSteps) => Promise<boolean>;
+    changeStep: (service: MechanicalService, from: MechanicalServiceSteps, to: MechanicalServiceSteps) => Promise<boolean>;
     onClose: () => void;
+    requiredFields: string[];
+    isValidStep: (requiredFields: string[]) => boolean;
 }
 
-const ChangeStepForm = ({ step, service, checkInService, checkOutService, onClose }: IChangeStepFormProps) => {
-    const stepFound = mechanicalServiceSteps.find((s) => s.step === step);
-    const stepHistory = service?.steps?.find((s) => s.step === step)?.checkHistory;
+const ChangeStepForm = (props: IChangeStepFormProps) => {
+    const stepFound = mechanicalServiceSteps.find((s) => s.step === props.step);
+    const stepHistory = props.service?.steps?.find((s) => s.step === props.step)?.checkHistory;
 
     const [nextStep, setNextStep] = useState<MechanicalServiceSteps | null>(null);
     const [loading, setLoading] = useState(false);
@@ -26,7 +27,7 @@ const ChangeStepForm = ({ step, service, checkInService, checkOutService, onClos
         <div className="text-color-status-resting text-size-14 mb-8">Selecione a etapa que o item será movido</div>
 
         <div className="w-full border border-sky-600 rounded p-4">
-            <div className="text-bold mb-4">{stepFound && stepFound.label?.charAt(0).toUpperCase() + stepFound.label?.slice(1).toLowerCase()}: {service?.vehicleName}</div>
+            <div className="text-bold mb-4">{stepFound && stepFound.label?.charAt(0).toUpperCase() + stepFound.label?.slice(1).toLowerCase()}: {props.service?.vehicleName}</div>
             <hr />
             <div>
                 <div className="flex justify-between py-4">
@@ -52,7 +53,7 @@ const ChangeStepForm = ({ step, service, checkInService, checkOutService, onClos
                 <Select
                     id="nextStep"
                     options={mechanicalServiceSteps
-                        .filter((s) => s.step && s.step !== step)
+                        .filter((s) => s.step && s.step !== props.step)
                         .map((s) => ({
                             label: s.label?.charAt(0).toUpperCase() + s.label?.slice(1).toLowerCase(),
                             value: s.step,
@@ -72,23 +73,23 @@ const ChangeStepForm = ({ step, service, checkInService, checkOutService, onClos
                 type="button"
                 disabled={!nextStep}
                 onClick={async () => {
-                    if (!service || !nextStep) return;
+                    if (!props.service || !nextStep) return;
+
+                    if (!props.isValidStep(props.requiredFields)) {
+                        setErrorDialog({ show: true, title: 'Erro ao alterar etapa', body: 'É necessário preencher todos os campos obrigatórios para avançar/retroceder de etapa.' });
+                        return;
+                    }
+
                     setLoading(true);
 
-                    const checkInSuccess = await checkInService(service, nextStep);
-                    if (!checkInSuccess) {
+                    const success = await props.changeStep(props.service, props.step, nextStep);
+                    if (!success) {
                         setLoading(false);
-                        setErrorDialog({ show: true, title: 'Erro ao avançar etapa', body: 'Verifique os dados e tente novamente ou entre em contato com o suporte.' });
+                        setErrorDialog({ show: true, title: 'Erro ao alterar etapa', body: 'Verifique os dados e tente novamente ou entre em contato com o suporte.' });
                         return;
                     }
-                    const checkOutSuccess = await checkOutService(service, step);
-                    if (!checkOutSuccess) {
-                        setLoading(false);
-                        setErrorDialog({ show: true, title: 'Erro ao avançar etapa', body: 'Verifique os dados e tente novamente ou entre em contato com o suporte.' });
-                        return;
-                    }
-
-                    onClose();
+                    
+                    props.onClose();
                     setLoading(false);
                 }}
             >Salvar</button>

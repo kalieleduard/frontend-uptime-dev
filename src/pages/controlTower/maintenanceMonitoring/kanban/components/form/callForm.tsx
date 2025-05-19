@@ -2,7 +2,7 @@ import { useState } from "react";
 import VehicleChildForm from "./components/vehicleChildForm";
 import DriverChildForm from "./components/driverChildForm";
 import DealershipChildForm from "./components/dealershipChildForm";
-import { IForm } from "../../index";
+import { IForm } from "../../kanbanTemp";
 import ActivationCard from "./components/activationCard";
 import { callStepRequiredFields, dealershipRequiredFields, driverRequiredFields, vehicleRequiredFields } from "./utils/required-fields-by-step";
 import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";

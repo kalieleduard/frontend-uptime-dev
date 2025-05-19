@@ -3,7 +3,7 @@ import { debounce } from "lodash";
 import { MechanicalService, MechanicalServiceStep } from "../models/mechanicalService";
 import { fetchMechanicalServiceList } from "../api/fetchMechanicalService";
 import { MechanicalServiceSteps } from "../enums/mechanicalServiceSteps";
-import { updateMechanicalService } from "../api/mechanicalService";
+import { createMechanicalService, updateMechanicalService } from "../api/mechanicalService";
 
 export const mechanicalServiceSteps = [
     {
@@ -68,7 +68,7 @@ export const mechanicalServiceSteps = [
     },
 ]
 
-function useMechanicalServiceList() {
+function useMechanicalService() {
     const [lastKey, setLastKey] = useState<string | null>();
 
     const [sortDirection, setSortDirection] = useState<string>("asc");
@@ -77,15 +77,10 @@ function useMechanicalServiceList() {
     const [datePickerKey, setDatePickerKey] = useState<number>(0);
 
     const [loading, setLoading] = useState<boolean>(false);
-    const [loadingCheckIn, setLoadingCheckIn] = useState<boolean>(false);
-    const [loadingCheckOut, setLoadingCheckOut] = useState<boolean>(false);
     const [hasMoreData, setHasMoreData] = useState<boolean>(true);
 
     const [mechanicalServiceList, setMechanicalServiceList] = useState<MechanicalService[]>([]);
-
-    const [showFormDialog, setShowFormDialog] = useState<boolean>(false);
-    const [selectedService, setSelectedService] = useState<MechanicalService | null>(null);
-    const [selectedStep, setSelectedStep] = useState<MechanicalServiceStep | null>(null);
+    const [service, setService] = useState<MechanicalService | null>(null);
 
     useEffect(() => {
         setLastKey(null);
@@ -109,68 +104,82 @@ function useMechanicalServiceList() {
         setDatePickerKey((prevKey) => prevKey + 1);
     }
 
-    const checkInService = async (service: MechanicalService, step: MechanicalServiceSteps): Promise<boolean> => {
-        setLoadingCheckIn(true);
+    const changeStep = async (service: MechanicalService, from: MechanicalServiceSteps, to: MechanicalServiceSteps): Promise<boolean> => {
+        const hasToStep = !!service.steps?.find(s => s.step === to);
         const newService = {
             ...service,
-            steps: service.steps?.map(s => {
-                if (s.step === step) {
+            steps: hasToStep ? service.steps?.map(s => {
+                if (s.step === from) {
+                    s.checkHistory[s.checkHistory.length - 1].checkOutAt = new Date();
+                } else if (s.step === to) {
                     s.checkHistory.push({
                         checkInAt: new Date(),
                         checkOutAt: null,
                     });
                 }
                 return s;
-            })
+            }) : [
+                ...(service.steps ?? []), {
+                    step: to,
+                    checkHistory: [{
+                        checkInAt: new Date(),
+                        checkOutAt: null,
+                    }],
+                }].map(s => {
+                    if (s.step === from) {
+                        s.checkHistory[s.checkHistory.length - 1].checkOutAt = new Date();
+                    }
+                    return s;
+                })
         };
-        const success = await updateMechanicalService(newService);
-        setLoadingCheckIn(false);
-        if (!success) return false;
+        // const success = await updateMechanicalService(newService);
+        // if (!success) return false;
         setMechanicalServiceList(mechanicalServiceList.map(s => s.id === service.id ? newService : s));
         return true;
     }
 
-    const checkOutService = async (service: MechanicalService, step: MechanicalServiceSteps): Promise<boolean> => {
-        setLoadingCheckOut(true);
-        const newService = {
-            ...service,
-            steps: service.steps?.map(s => {
-                if (s.step === step) {
-                    s.checkHistory[s.checkHistory.length - 1].checkOutAt = new Date();
-                }
-                return s;
-            })
-        };
-        const success = await updateMechanicalService(newService);
-        setLoadingCheckOut(false);
-        if (!success) return false;
-        setMechanicalServiceList(mechanicalServiceList.map(s => s.id === service.id ? newService : s));
-        return true;
+    const setMechanicalServiceStepValue = (mechanicalServiceStep: MechanicalServiceSteps, attr: string, value: any) => {
+        const steps = service?.steps ?? [];
+        const index = steps.findIndex(step => step.step === mechanicalServiceStep);
+        if (index !== -1) {
+            steps[index] = { ...steps[index], [attr]: value };
+        }
+        service ? setService({ ...service, steps }) : null;
+    }
+
+    const isValidStep = (requiredFields: string[]): boolean => {
+        if (!service) return false;
+        return requiredFields.every(field => {
+            const value = service[field as keyof MechanicalService];
+            return value !== undefined && value !== null && value !== "";
+        });
+    }
+
+    const save = async (): Promise<boolean> => {
+        setLoading(true);
+        try {
+            let success;
+            success = await updateMechanicalService(service!);
+            // success = await createMechanicalService(service!);
+            setLoading(false);
+            return !!success;
+        } catch (error: any) {
+            console.error("Erro ao salvar:", error);
+            setLoading(false);
+            return false;
+        }
     }
 
     return {
         mechanicalServiceList,
-        getMechanicalServiceList,
-        sortDirection,
-        setSortDirection,
-        searchByChassis,
-        date,
-        setDate,
-        datePickerKey,
-        clearDateFilter,
         loading,
-        loadingCheckIn,
-        loadingCheckOut,
-        hasMoreData,
-        showFormDialog,
-        setShowFormDialog,
-        selectedService,
-        setSelectedService,
-        selectedStep,
-        setSelectedStep,
-        checkInService,
-        checkOutService,
+        service,
+        setService,
+        isValidStep,
+        save,
+        setMechanicalServiceStepValue,
+        changeStep,
     }
 }
 
-export default useMechanicalServiceList; 
+export default useMechanicalService; 

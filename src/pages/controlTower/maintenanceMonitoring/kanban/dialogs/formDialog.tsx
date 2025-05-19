@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Dialog } from "@rio-cloud/rio-uikit";
 import { MechanicalService, MechanicalServiceStep } from "../../../../../models/mechanicalService";
-import { useMechanicalServiceForm } from "../../../../../hooks/useMechanicalServiceForm";
+import useMechanicalService from "../../../../../hooks/useMechanicalService";
 import { MechanicalServiceSteps } from "../../../../../enums/mechanicalServiceSteps";
 
 import CallForm from "../components/form/callForm";
@@ -19,54 +19,44 @@ import AwaitingRepairForm from "../components/form/awaitingRepairForm";
 import RepairForm from "../components/form/repairForm";
 import ReleaseForm from "../components/form/releaseForm";
 
-import ChangeStepForm from "../components/changeStepForm";
+import ChangeStepForm from "../components/form/changeStepForm";
+import { analysisWarrantyStepRequiredFields, awaitingRepairStepRequiredFields, callStepRequiredFields, customerOkStepRequiredFields, displacementStepRequiredFields, fourthDiagnosisStepRequiredFields, partsInTransitStepRequiredFields, partsStepRequiredFields, releaseStepRequiredFields, removalStepRequiredFields, repairStepRequiredFields, screeningStepRequiredFields, secondDiagnosisStepRequiredFields, thirdDiagnosisStepRequiredFields } from "../components/form/utils/required-fields-by-step";
 
 interface IFormDialogProps {
     showDialog: boolean;
     onClose: () => void;
     service: MechanicalService | null;
+    setService: (service: MechanicalService) => void;
     step: MechanicalServiceStep | null;
-    checkInService: (service: MechanicalService, step: MechanicalServiceSteps) => Promise<boolean>;
-    checkOutService: (service: MechanicalService, step: MechanicalServiceSteps) => Promise<boolean>;
+    setStepValue: (step: MechanicalServiceSteps, attr: string, value: any) => void;
+    isValidStep: (requiredFields: string[]) => boolean;
+    loading: boolean;
+    save: () => Promise<boolean>;
+    disabledAllFields: boolean;
+    changeStep: (service: MechanicalService, from: MechanicalServiceSteps, to: MechanicalServiceSteps) => Promise<boolean>;
 }
 
-export const FormDialog = ({ showDialog, onClose, service, step, checkInService, checkOutService }: IFormDialogProps) => {
-    const {
-        service: serviceForm,
-        setService: setServiceForm,
-        step: stepForm,
-        setMechanicalServiceStep,
-        setMechanicalServiceStepValue,
-        isValidStep,
-        loading,
-        save,
-        disabledAllFields
-    } = useMechanicalServiceForm();
-
+export const FormDialog = (props: IFormDialogProps) => {
     const [view, setView] = useState<"form" | "changeStep">("form");
 
     useEffect(() => {
-        if (service) {
-            setMechanicalServiceStep(service.steps ?? [], step?.step ?? MechanicalServiceSteps.CALL);
-            setServiceForm(service);
-        }
         setView("form");
-    }, [service, step]);
+    }, [props.service, props.step]);
 
     const formProps = {
-        service: serviceForm,
-        setService: setServiceForm,
-        setMechanicalServiceStepValue,
-        step: stepForm,
-        isValidStep,
-        loading,
-        save,
-        onClose,
-        disabledAllFields
+        service: props.service,
+        setService: props.setService,
+        setMechanicalServiceStepValue: props.setStepValue,
+        step: props.step,
+        isValidStep: props.isValidStep,
+        loading: props.loading,
+        save: props.save,
+        onClose: props.onClose,
+        disabledAllFields: props.disabledAllFields
     }
 
     const form = () => {
-        switch (step?.step) {
+        switch (props.step?.step) {
             case MechanicalServiceSteps.CALL:
                 return <CallForm {...formProps} />;
 
@@ -114,17 +104,93 @@ export const FormDialog = ({ showDialog, onClose, service, step, checkInService,
         }
     }
 
+    const changeStepProps = {
+        step: props.step?.step ?? MechanicalServiceSteps.CALL,
+        service: props.service ?? null,
+        changeStep: (service: MechanicalService, from: MechanicalServiceSteps, to: MechanicalServiceSteps) => props.changeStep(service, from, to),
+        onClose: props.onClose,
+        requiredFields: [] as string[],
+        isValidStep: props.isValidStep
+    }
+
+    const changeStep = () => {
+        let props = changeStepProps;
+        switch (props.step) {
+            case MechanicalServiceSteps.CALL:
+                props.requiredFields = callStepRequiredFields;
+                break;
+
+            case MechanicalServiceSteps.SCREENING:
+                props.requiredFields = screeningStepRequiredFields;
+                break;
+
+            case MechanicalServiceSteps.DISPLACEMENT:
+                props.requiredFields = displacementStepRequiredFields;
+                break;
+
+            case MechanicalServiceSteps.SECOND_DIAGNOSIS:
+                props.requiredFields = secondDiagnosisStepRequiredFields;
+                break;
+
+            case MechanicalServiceSteps.REMOVAL:
+                props.requiredFields = removalStepRequiredFields;
+                break;
+
+            case MechanicalServiceSteps.THIRD_DIAGNOSIS:
+                props.requiredFields = thirdDiagnosisStepRequiredFields;
+                break;
+
+            case MechanicalServiceSteps.FOURTH_DIAGNOSIS:
+                props.requiredFields = fourthDiagnosisStepRequiredFields;
+                break;
+
+            case MechanicalServiceSteps.ANALYSIS_WARRANTY:
+                props.requiredFields = analysisWarrantyStepRequiredFields;
+                break;
+
+            case MechanicalServiceSteps.CUSTOMER_OK:
+                props.requiredFields = customerOkStepRequiredFields;
+                break;
+
+            case MechanicalServiceSteps.PARTS:
+                props.requiredFields = partsStepRequiredFields;
+                break;
+
+            case MechanicalServiceSteps.PARTS_IN_TRANSIT:
+                props.requiredFields = partsInTransitStepRequiredFields;
+                break;
+
+            case MechanicalServiceSteps.AWAITING_REPAIR:
+                props.requiredFields = awaitingRepairStepRequiredFields;
+                break;
+
+            case MechanicalServiceSteps.REPAIR:
+                props.requiredFields = repairStepRequiredFields;
+                break;
+
+            case MechanicalServiceSteps.RELEASE:
+                props.requiredFields = releaseStepRequiredFields;
+                break;
+
+            default:
+                props.requiredFields = [];
+                break;
+        }
+
+        return <ChangeStepForm {...props} />;
+    }
+
     return (
         <Dialog
             title="Dados da ocorrência"
-            show={showDialog}
-            onClose={onClose}
+            show={props.showDialog}
+            onClose={props.onClose}
             showCloseButton
             bsSize="lg"
             body={(
                 <div className="flex gap-3">
                     <div className="w-[100px]">
-                        {step?.checkInAt && !step?.checkOutAt && <div className="p-2 mb-4">
+                        {props.step?.checkHistory && props.step?.checkHistory.length > 0 && !props.step?.checkHistory[props.step?.checkHistory.length - 1].checkOutAt && <div className="p-2 mb-4">
                             <span 
                                 className={`rioglyph rioglyph-compare text-size-h1 cursor-pointer ${view === "changeStep" ? "text-color-primary" : "text-color-gray"}`} 
                                 onClick={() => setView("changeStep")}
@@ -138,15 +204,7 @@ export const FormDialog = ({ showDialog, onClose, service, step, checkInService,
                         </div>
                     </div>
                     <div className="w-full">
-                        {view === "form" ? 
-                        form() : 
-                        <ChangeStepForm 
-                            step={step?.step ?? MechanicalServiceSteps.CALL} 
-                            service={service ?? null} 
-                            checkInService={(service, step) => checkInService(service, step)} 
-                            checkOutService={(service, step) => checkOutService(service, step)} 
-                            onClose={onClose}
-                        />}
+                        {view === "form" ? form() : changeStep()}
                     </div>
                 </div>
             )}

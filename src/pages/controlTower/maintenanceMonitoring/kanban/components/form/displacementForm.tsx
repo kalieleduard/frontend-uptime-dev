@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { IForm } from "../..";
+import { IForm } from "../../kanbanTemp";
 import VehicleChildForm from "./components/vehicleChildForm";
 import { dealershipRequiredFields, driverRequiredFields, displacementStepRequiredFields, vehicleRequiredFields } from "./utils/required-fields-by-step";
 import DriverChildForm from "./components/driverChildForm";

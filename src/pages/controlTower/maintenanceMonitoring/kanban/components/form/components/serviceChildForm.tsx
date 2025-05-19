@@ -1,5 +1,5 @@
 import { DatePicker, Select } from "@rio-cloud/rio-uikit";
-import { IChildForm } from "../../..";
+import { IChildForm } from "../../../kanbanTemp";
 import { Moment } from "moment";
 
 const ServiceChildForm = (props: IChildForm) => {
