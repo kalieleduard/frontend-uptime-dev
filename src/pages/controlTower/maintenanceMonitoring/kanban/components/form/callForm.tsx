@@ -63,8 +63,6 @@ const CallForm = (props: IForm) => {
           'dealershipRegional',
           'dealershipPhone',
           'dealershipDemarcatedArea',
-          'serviceValidationChecklist',
-          'repairSolution',
         ]}
         requiredFields={dealershipRequiredFields}
         disabledAllFields={props.disabledAllFields}
@@ -96,6 +94,8 @@ const CallForm = (props: IForm) => {
           'partsOrderDate',
           'partsEstimatedDate',
           'partsDeliveryDate',
+          'serviceValidationChecklist',
+          'repairSolution',
         ]}
         disabledFields={['createdBy', 'checkIn', 'checkOut']}
         requiredFields={callStepRequiredFields}

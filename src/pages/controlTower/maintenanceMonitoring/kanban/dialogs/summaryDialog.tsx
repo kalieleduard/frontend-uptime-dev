@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { Dialog } from "@rio-cloud/rio-uikit";
 import { MechanicalServiceSteps } from "../../../../../enums/mechanicalServiceSteps";
 import { MechanicalService } from "../../../../../models/mechanicalService";
+import { capitalize } from "../../../../../utils/stringUtils";
 
 import { mechanicalServiceSteps } from "../../../../../hooks/useMechanicalService";
 
@@ -114,7 +115,7 @@ const SummaryDialog = (props: ISummaryDialogProps) => {
                                 .filter((childStep) => childStep.step !== null)
                                 .map((childStep) => (
                                     <li key={childStep.step} className={`nav-item ${childStep.step === step ? "active" : ""}`}>
-                                        <a href="#" className="cursor-pointer" onClick={() => setStep(childStep.step)}>{childStep.label}</a>
+                                        <a href="#" className="cursor-pointer" onClick={() => setStep(childStep.step)}>{capitalize(childStep.label)}</a>
                                     </li>
                                 ))
                         }
@@ -126,7 +127,7 @@ const SummaryDialog = (props: ISummaryDialogProps) => {
                                 .filter((childStep) => childStep.step !== null)
                                 .map((childStep) => (
                                     <li key={childStep.step} className={`nav-item ${childStep.step === step ? "active" : ""}`}>
-                                        <a href="#" className="cursor-pointer" onClick={() => setStep(childStep.step)}>{childStep.label}</a>
+                                        <a href="#" className="cursor-pointer" onClick={() => setStep(childStep.step)}>{capitalize(childStep.label)}</a>
                                     </li>
                                 ))
                         }
