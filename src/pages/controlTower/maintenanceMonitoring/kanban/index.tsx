@@ -68,7 +68,7 @@ const KanbanPage = () => {
                   padding: "8px 8px 0px 8px",
                 }}
               >
-                <span className="text-size-16 font-semibold flex items-center bg-white card-title">
+                <span className="text-size-16 font-semibold flex items-center bg-white uppercase card-title">
                   Veículo
                 </span>
               </div>
@@ -121,7 +121,7 @@ const KanbanPage = () => {
                           key={index}
                         >
                           <div style={{ backgroundColor: "#C7D1D9" }}>
-                            <span className="text-size-16 font-semibold flex items-center bg-white card-title">
+                            <span className="text-size-16 font-semibold flex items-center bg-white uppercase card-title">
                               {capitalize(step.label)}
                             </span>
                           </div>
