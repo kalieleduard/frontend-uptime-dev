@@ -6,7 +6,11 @@ interface IVehicleCardProps {
   mechanicalService: MechanicalService;
   index: number;
   setMechanicalServiceValue: (attr: string, value: any) => void;
-  setMechanicalServiceStepValue: (step: MechanicalServiceSteps, attr: string, value: any) => void;
+  setMechanicalServiceStepValue: (
+    step: MechanicalServiceSteps,
+    attr: string,
+    value: any
+  ) => void;
   isValidStep: (requiredFields: string[]) => boolean;
   loading: boolean;
   save: () => Promise<boolean>;
@@ -40,7 +44,7 @@ export const VehicleCard = (props: IVehicleCardProps) => {
         >
           <div
             key={props.index}
-            className="border border-black rounded-lg p-4 bg-white"
+            className="border border-black rounded-lg p-4 bg-white h-[149px]"
           >
             <div className="flex items-center justify-between pb-2">
               <div className="flex items-center space-x-2">
@@ -51,15 +55,25 @@ export const VehicleCard = (props: IVehicleCardProps) => {
               </div>
               <div className="flex items-center space-x-1">
                 <span
-                  className={`w-3 h-3 rounded-full ${criticalityColorMap[props.mechanicalService.serviceCriticality as keyof typeof criticalityColorMap]}`}
+                  className={`w-3 h-3 rounded-full ${
+                    criticalityColorMap[
+                      props.mechanicalService
+                        .serviceCriticality as keyof typeof criticalityColorMap
+                    ]
+                  }`}
                 ></span>
                 <span className="text-gray-500 text-[14px] pl-1">
-                  {criticalityLabelMap[props.mechanicalService.serviceCriticality as keyof typeof criticalityLabelMap]}
+                  {
+                    criticalityLabelMap[
+                      props.mechanicalService
+                        .serviceCriticality as keyof typeof criticalityLabelMap
+                    ]
+                  }
                 </span>
               </div>
             </div>
 
-            <hr />
+            <hr style={{ margin: 0 }} />
 
             {/* Dados principais */}
             <div className="py-2 space-y-2 text-[14px]">
