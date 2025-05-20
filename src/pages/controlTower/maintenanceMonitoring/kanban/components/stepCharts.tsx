@@ -256,7 +256,7 @@ export const StepCharts = () => {
           <button
             key={item.key}
             onClick={() => setActiveTab(item.key)}
-            className={`flex flex-col justify-center gap-1 w-full border border-gray-200 text-center transition bg-gray-100 h-[88px] text-size-14 ${
+            className={`flex flex-col justify-center gap-6 w-full border border-gray-200 text-center transition bg-gray-100 h-[88px] text-size-14 ${
               activeTab === item.key
                 ? "bg-white text-color-primary"
                 : "hover:bg-gray-100 text-color-gray"
