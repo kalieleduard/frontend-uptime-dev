@@ -122,9 +122,7 @@ export const updateUserName = async (userId: string, givenName?: string, familyN
         const user = response.data;
         const metadata = user?.metadata || {};
         if(metadata.givenName === givenName && metadata.familyName === familyName && metadata.rioId === accountId) return;
-
         if(!givenName || !familyName || !accountId || userId === 'ec6e5df5-b523-4428-bacd-48d04b90a234') return;
-        
         await UserRepository.updateUser(
             userId, 
             {  
