@@ -51,12 +51,12 @@ function useChatMessages() {
           sessionHandler,
         );
 
-        // const userData =
-        //   profileId === 'ec6e5df5-b523-4428-bacd-48d04b90a234' ?
-        //     { name: 'John Doe', firstName: 'John', lastName: 'Doe', email: 'john.doe@test.com' } : // Mock user
-        //     await fetchUser(profileId);
+        const userData =
+          profileId === 'ec6e5df5-b523-4428-bacd-48d04b90a234' ?
+            { name: 'John Doe', firstName: 'John', lastName: 'Doe', email: 'john.doe@test.com' } : // Mock user
+            await fetchUser(profileId);
 
-        // await updateUserName(profileId, userData?.firstName, userData?.lastName, userData?.accountId);
+        await updateUserName(profileId, userData?.firstName, userData?.lastName, userData?.accountId);
 
         listUserChannels(
           profileId,
