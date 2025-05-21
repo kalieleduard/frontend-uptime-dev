@@ -8,19 +8,21 @@ const ServiceChildForm = (props: IChildForm) => {
 
             <div className="flex justify-between w-full gap-6">
                 {props.hiddenFields.includes('observations') ? null : (
-                    <div className="form-group form-group-lg w-full">
-                        <label htmlFor="observations">Observações{props.requiredFields.includes('observations') ? ' *' : ''}</label>
-                        <textarea
-                            id="observations"
-                            className="form-control"
-                            style={{ height: 85 }}
-                            placeholder="Observações"
-                            rows={3}
-                            value={props.step?.observations}
-                            onChange={(e) => props.step && props.setMechanicalServiceStepValue(props.step.step, 'observations', e.target.value)}
-                            disabled={props.disabledAllFields || props.disabledFields.includes('observations')}
-                        />
-                    </div>
+                    <>
+                        <div className="form-group form-group-lg w-full">
+                            <label htmlFor="observations">Observações{props.requiredFields.includes('observations') ? ' *' : ''}</label>
+                            <textarea
+                                id="observations"
+                                className="form-control"
+                                style={{ height: 85 }}
+                                placeholder="Observações"
+                                rows={3}
+                                value={props.step?.observations}
+                                onChange={(e) => props.step && props.setMechanicalServiceStepValue(props.step.step, 'observations', e.target.value)}
+                                disabled={props.disabledAllFields || props.disabledFields.includes('observations')}
+                            />
+                        </div>
+                    </>
                 )}
             </div>
 
@@ -126,7 +128,7 @@ const ServiceChildForm = (props: IChildForm) => {
                         <input
                             id="checkIn"
                             className="form-control"
-                            value={props.step?.checkHistory[0]?.checkInAt.toLocaleString('pt-BR', {
+                            value={props.step?.checkInAt?.toLocaleString('pt-BR', {
                                 day: '2-digit',
                                 month: '2-digit',
                                 year: 'numeric',
@@ -144,7 +146,7 @@ const ServiceChildForm = (props: IChildForm) => {
                         <input
                             id="checkOut"
                             className="form-control"
-                            value={props.step?.checkHistory[props.step?.checkHistory.length - 1]?.checkOutAt?.toLocaleString('pt-BR', {
+                            value={props.step?.checkOutAt?.toLocaleString('pt-BR', {
                                 day: '2-digit',
                                 month: '2-digit',
                                 year: 'numeric',
@@ -211,13 +213,13 @@ const ServiceChildForm = (props: IChildForm) => {
                         <div key={index} className="flex justify-between w-full gap-6">
                             <div className="form-group form-group-lg w-full">
                                 {index === 0 ? <label htmlFor="module">Módulo</label> : null}
-                                <input
+                                <Select
                                     id="module"
-                                    className="form-control"
-                                    value={module.module}
+                                    options={props.dtcModules?.map((module: any) => ({ id: module.module, label: module.module }))}
+                                    value={[module.module]}
                                     onChange={(e) => {
                                         const newDtcModules = [...(props.mechanicalService?.dtcModules ?? [])];
-                                        newDtcModules[index] = { ...module, module: e.target.value, id: module.id };
+                                        newDtcModules[index] = { ...module, module: e?.id, id: module.id };
                                         props.mechanicalService && props.setMechanicalServiceValue('dtcModules', newDtcModules);
                                     }}
                                     disabled={props.disabledAllFields || props.disabledFields.includes('dtcModules')}
@@ -408,6 +410,28 @@ const ServiceChildForm = (props: IChildForm) => {
             </div>
 
             <div className="flex justify-between w-full gap-6">
+                <div className="form-group form-group-lg w-full">
+                    <label htmlFor="occurrenceNumber">Número da ocorrência</label>
+                    <input
+                        id="occurrenceNumber"
+                        className="form-control"
+                        value={props.mechanicalService?.occurrenceNumber ?? '-'}
+                        disabled={true}
+                    />
+                </div>
+
+                <div className="form-group form-group-lg w-full">
+                    <label htmlFor="scheduleNumber">Número do agendamento</label>
+                    <input
+                        id="scheduleNumber"
+                        className="form-control"
+                        value={props.mechanicalService?.scheduleNumber ?? '-'}
+                        disabled={true}
+                    />
+                </div>
+            </div>
+
+            <div className="flex justify-between w-full gap-6">
                 {props.hiddenFields.includes('report') ? null : (
                     <div className="form-group form-group-lg w-full">
                         <label htmlFor="report">Relato{props.requiredFields.includes('report') ? ' *' : ''}</label>
@@ -476,13 +500,13 @@ const ServiceChildForm = (props: IChildForm) => {
                         <div key={index} className="flex justify-between w-full gap-6">
                             <div className="form-group form-group-lg w-full">
                                 {index === 0 ? <label htmlFor="partNumber">Peça{props.requiredFields.includes('partNumber') ? ' *' : ''}</label> : null}
-                                <input
+                                <Select
                                     id="partNumber"
-                                    className="form-control"
-                                    value={part.partNumber}
+                                    options={props.parts?.map((part: any) => ({ id: part.partNumber, label: part.partNumber }))}
+                                    value={[part.partNumber]}
                                     onChange={(e) => {
                                         const newParts = [...(props.mechanicalService?.parts ?? [])];
-                                        newParts[index] = { ...part, partNumber: e.target.value, id: part.id };
+                                        newParts[index] = { ...part, partNumber: e?.id, id: part.id };
                                         props.mechanicalService && props.setMechanicalServiceValue('parts', newParts);
                                     }}
                                     disabled={props.disabledAllFields || props.disabledFields.includes('parts')}

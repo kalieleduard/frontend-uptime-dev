@@ -1,20 +1,30 @@
-import { MechanicalService, MechanicalServiceStep } from "../models/mechanicalService";
+import { MechanicalService, MechanicalServiceStep, MechanicalServiceCheck } from "../models/mechanicalService";
 import { MechanicalAssistanceActivationDto } from "./mechanicalAssistanceDto";
 import { formatMilisecondsInDaysHoursMinutes } from "../utils/dateUtils";
+import { MechanicalServiceStepEnum } from "../enums/mechanicalServiceStep";
+
+export const MechanicalServiceStepCheckHistoryDto = (data: any): MechanicalServiceCheck => {
+  return {
+    checkInAt: data.checkInAt,
+    checkOutAt: data.checkOutAt,
+    observations: data.observations,
+    report: data.report,
+    estimatedCompletionTime: data.estimatedCompletionTime,
+  };
+}
 
 export const MechanicalServiceStepDto = (data: any): MechanicalServiceStep => {
-  const checkOutAt = data.checkHistory.length > 0 ? data.checkHistory[data.checkHistory.length - 1].checkOutAt : undefined;
-  const completionTime = checkOutAt ? data.checkHistory.reduce((acc: number, curr: any) => {
-    return acc + (curr.checkOutAt.getTime() - curr.checkInAt.getTime());
-  }, 0) : undefined;
+  const completionTime = data.checkOutAt ? data.checkOutAt.getTime() - data.checkInAt.getTime() : undefined;
 
   return {
     step: data.step,
-    checkHistory: data.checkHistory,
-    estimatedCompletionTime: data.estimatedCompletionTime,
-    completionTime: formatMilisecondsInDaysHoursMinutes(completionTime),
+    checkInAt: data.checkInAt,
+    checkOutAt: data.checkOutAt,
+    checkHistory: data.checkHistory.map(MechanicalServiceStepCheckHistoryDto),
     observations: data.observations,
     report: data.report,
+    completionTime: completionTime?.toString(),
+    estimatedCompletionTime: data.estimatedCompletionTime,
   };
 };
 
@@ -85,6 +95,8 @@ export const MechanicalServiceDto = (data: any): MechanicalService => {
     partsDeliveryDate: data.partsDeliveryDate,
     driverLicense: data.driverLicense,
     driverPhone: data.driverPhone,
+    scheduleNumber: data.agendamentoUuid,
+    occurrenceNumber: data.ocorrenciaUuid,
     estimatedCompletionTime: data.steps?.reduce((acc: number, curr: any) => {
       return acc + (curr.estimatedCompletionTime ? parseInt(curr.estimatedCompletionTime) : 0);
     }, 0),
@@ -103,3 +115,111 @@ export const MechanicalServiceDto = (data: any): MechanicalService => {
     }, 0)),
   };
 };
+
+// TEMPORARIA
+export const MechanicalServiceDtoTemp = (data: any): MechanicalService => {
+  return {
+    // ASSISTENCIA
+    id: data.id?.toString(),
+    serviceCriticality: data.criticidade,
+    serviceOrderNumber: data.numeroDaOs,
+    serviceOrderOpenDateTime: data.dataHoraAberturaOs ? new Date(data.dataHoraAberturaOs) : undefined,
+    createdBy: data.criadoPor,
+    country: data.paisSolicitante,
+    occurrenceType: data.tipoOcorrencia,
+    tasNumber: data.numeroTas,
+    tasStatus: data.statusTas,
+    protocolOpenTime: data.tempoAberturaProtocolo,
+    origin: data.origem,
+    hasRelatedCall: data.possuiVinculo,
+    isMainOccurrence: data.ocorrenciaPrincipal,
+    estimatedRepairTime: data.tempoEstimadoReparo,
+    repairSolution: data.solucaoDada,
+    mechanicLocation: data.localizacaoMecanico,
+    towTruckLocation: data.localizacaoGuincho,
+    serviceValidationChecklist: data.validacaoServico,
+    customer: data.cliente,
+    lessee: data.locatario,
+    scheduleNumber: data.agendamentoUuid,
+    occurrenceNumber: data.ocorrenciaUuid,
+
+    // ASSISTENCIA_VEICULO
+    chassis: data.assistenciaVeiculo?.chassi,
+    vehicleModel: data.assistenciaVeiculo?.modelo,
+    licensePlate: data.assistenciaVeiculo?.placa,
+    vehicleType: data.assistenciaVeiculo?.tipo,
+    vehicleName: data.assistenciaVeiculo?.nome,
+    year: data.assistenciaVeiculo?.ano,
+    odometer: data.assistenciaVeiculo?.odometro,
+    hourmeter: data.assistenciaVeiculo?.horimetro,
+    load: data.assistenciaVeiculo?.carga,
+    loadWeight: data.assistenciaVeiculo?.pesoCarga,
+    isCriticalLoad: data.assistenciaVeiculo?.cargaCritica,
+    isUnitStopped: data.assistenciaVeiculo?.unidadeParada,
+
+    // ASSISTENCIA_MOTORISTA
+    driverName: data.assistenciaMotorista?.nome,
+    driverLicense: data.assistenciaMotorista?.cnh,
+    driverPhone: data.assistenciaMotorista?.telefone,
+
+    // ASSISTENCIA_CONCESSIONARIA
+    dealershipDn: data.assistenciaConcessionaria?.dn,
+    dealershipName: data.assistenciaConcessionaria?.nome,
+    dealershipPhone: data.assistenciaConcessionaria?.numeroCelula,
+    dealershipDemarcatedArea: data.assistenciaConcessionaria?.areaDemarcada,
+
+    // ASSISTENCIA_PECAS
+    parts: data.assistenciaPecas?.map((part: any) => ({
+      partNumber: part.partNumber,
+      quantity: part.quantidade,
+    })),
+
+    // ASSISTENCIA_MODULOS
+    dtcModules: data.assistenciaModulos?.map((module: any) => ({
+      module: module.nome,
+      spn: module.spn,
+      fmi: module.fmi,
+    })),
+
+    // ETAPAS
+    steps: Object.values(MechanicalServiceStepEnum).map((step: MechanicalServiceStepEnum) => {
+      const mechanicalServiceStep = data.etapas
+        .sort((a: any, b: any) => a.latest - b.latest)
+        .findLast((etapa: any) => etapa.label === step);
+
+      const completionTime = mechanicalServiceStep.dtFim ? mechanicalServiceStep.dtFim.getTime() - mechanicalServiceStep.dtInicio.getTime() : undefined;
+
+      return {
+        id: mechanicalServiceStep.id,
+        step: step,
+        name: step,
+        checkInAt: mechanicalServiceStep.dtInicio ? new Date(mechanicalServiceStep.dtInicio) : undefined,
+        checkOutAt: mechanicalServiceStep.dtFim ? new Date(mechanicalServiceStep.dtFim) : undefined,
+        completionTime: completionTime ? completionTime.toString() : undefined,
+        observations: mechanicalServiceStep.observacoes,
+        report: mechanicalServiceStep.relato,
+        estimatedCompletionTime: mechanicalServiceStep.tempoEstimadoConclusao,
+      }
+    }),
+
+    // ACIONAMENTO
+    activation: data.acionamento ? {
+      expectedStartDate: data.acionamento.dtInicio ? new Date(data.acionamento.dtInicio) : undefined,
+      expectedEndDate: data.acionamento.dtFim ? new Date(data.acionamento.dtFim) : undefined,
+      dealership: {
+        id: data.assistenciaConcessionaria?.id,
+        name: data.assistenciaConcessionaria?.nome,
+        address: data.assistenciaConcessionaria?.endereco,
+      },
+      vehicleLocation: {
+        street: data.assistenciaVeiculo?.endereco,
+        neighbourhood: data.assistenciaVeiculo?.bairro,
+        city: data.assistenciaVeiculo?.cidade,
+        state: data.assistenciaVeiculo?.uf,
+        latitude: data.assistenciaVeiculo?.latitude,
+        longitude: data.assistenciaVeiculo?.longitude,
+      },
+      status: data.acionamento.status,
+    } : undefined,
+  };
+}

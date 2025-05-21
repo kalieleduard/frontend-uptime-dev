@@ -1,4 +1,4 @@
-import { MechanicalServiceSteps } from "../../../../../enums/mechanicalServiceSteps";
+import { MechanicalServiceStepEnum } from "../../../../../enums/mechanicalServiceStep";
 import { MechanicalService } from "../../../../../models/mechanicalService";
 
 export const mechanicalServiceMocks: MechanicalService[] = [
@@ -78,37 +78,45 @@ export const mechanicalServiceMocks: MechanicalService[] = [
     isCriticalLoad: false,
     steps: [
       {
-        step: MechanicalServiceSteps.CALL,
+        step: MechanicalServiceStepEnum.CALL,
         checkHistory: [
           {
             checkInAt: new Date("2025-05-18T08:00:00"),
             checkOutAt: new Date("2025-05-18T14:05:00"),
           },
         ],
+        completionTime: "4 horas",
+        checkInAt: new Date("2025-05-18T08:00:00"),
+        checkOutAt: new Date("2025-05-18T14:05:00"),
         estimatedCompletionTime: "4 horas",
         observations: "Observações da etapa de chamado",
         report: "Relato da etapa de chamado",
       },
       {
-        step: MechanicalServiceSteps.SCREENING,
+        step: MechanicalServiceStepEnum.SCREENING,
         checkHistory: [
           {
             checkInAt: new Date("2024-05-18T14:05:00"),
             checkOutAt: new Date("2024-05-18T15:09:00"),
           },
         ],
-        estimatedCompletionTime: "4 horas",
+        completionTime: "1 hora",
+        checkInAt: new Date("2025-05-18T14:05:00"),
+        checkOutAt: new Date("2025-05-18T15:09:00"),
+        estimatedCompletionTime: "1 hora",
         observations: "Observações da etapa de screening",
         report: "Relato da etapa de screening",
       },
       {
-        step: MechanicalServiceSteps.DISPLACEMENT,
+        step: MechanicalServiceStepEnum.DISPLACEMENT,
         checkHistory: [
           {
-            checkInAt: new Date("2024-05-18T15:09:00"),
+            checkInAt: new Date("2025-05-18T15:09:00"),
           },
         ],
-        estimatedCompletionTime: "4 horas",
+        completionTime: "1 hora",
+        checkInAt: new Date("2025-05-18T15:09:00"),
+        estimatedCompletionTime: "1 hora",
         observations: "Observações da etapa de deslocamento",
         report: "Relato da etapa de deslocamento",
       },
@@ -340,22 +348,27 @@ export const mechanicalServiceMocks: MechanicalService[] = [
     isCriticalLoad: true,
     steps: [
       {
-        step: MechanicalServiceSteps.CALL,
+        step: MechanicalServiceStepEnum.CALL,
         checkHistory: [
           {
-            checkInAt: new Date("2024-03-10T08:00:00"),
-            checkOutAt: new Date("2024-03-10T14:00:00"),
+            checkInAt: new Date("2025-05-18T08:00:00"),
+            checkOutAt: new Date("2025-05-18T14:00:00"),
           },
         ],
+        completionTime: "1 hora",
+        checkInAt: new Date("2025-05-18T08:00:00"),
+        checkOutAt: new Date("2025-05-18T14:00:00"),
         estimatedCompletionTime: "4 horas",
       },
       {
-        step: MechanicalServiceSteps.SCREENING,
+        step: MechanicalServiceStepEnum.SCREENING,
         checkHistory: [
           {
-            checkInAt: new Date("2024-03-10T08:00:00"),
+            checkInAt: new Date("2025-05-18T08:00:00"),
           },
         ],
+        completionTime: "1 hora",
+        checkInAt: new Date("2025-05-18T08:00:00"),
         estimatedCompletionTime: "4 horas",
       },
     ],
@@ -502,12 +515,14 @@ export const mechanicalServiceMocks: MechanicalService[] = [
     isCriticalLoad: false,
     steps: [
       {
-        step: MechanicalServiceSteps.CALL,
+        step: MechanicalServiceStepEnum.CALL,
         checkHistory: [
           {
-            checkInAt: new Date("2024-03-10T08:00:00"),
+            checkInAt: new Date("2025-05-18T08:00:00"),
           },
         ],
+        completionTime: "1 hora",
+        checkInAt: new Date("2025-05-18T08:00:00"),
         estimatedCompletionTime: "4 horas",
       },
     ],
@@ -583,12 +598,14 @@ export const mechanicalServiceMocks: MechanicalService[] = [
     isCriticalLoad: false,
     steps: [
       {
-        step: MechanicalServiceSteps.CALL,
+        step: MechanicalServiceStepEnum.CALL,
         checkHistory: [
           {
-            checkInAt: new Date("2024-03-10T08:00:00"),
+            checkInAt: new Date("2025-05-18T08:00:00"),
           },
         ],
+        completionTime: "1 hora",
+        checkInAt: new Date("2025-05-18T08:00:00"),
         estimatedCompletionTime: "4 horas",
       },
     ],

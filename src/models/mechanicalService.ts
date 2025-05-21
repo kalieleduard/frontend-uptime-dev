@@ -1,17 +1,25 @@
-import { MechanicalServiceSteps } from "../enums/mechanicalServiceSteps";
+import { MechanicalServiceStepEnum } from "../enums/mechanicalServiceStep";
 import { MechanicalAssistanceActivation } from "./mechanicalAssistance";
 export interface MechanicalServiceCheck {
+  id?: string;
   checkInAt: Date;
   checkOutAt?: Date | null;
+  observations?: string; // Observações (ABERTO, OPCIONAL)
+  report?: string; // Relato - exibir o relato de todas as etapas
+  estimatedCompletionTime?: string; // Tempo Estimado para conclusão da Etapa (ABERTO, OPCIONAL)
 }
 
 export interface MechanicalServiceStep {
-  step: MechanicalServiceSteps;
-  checkHistory: MechanicalServiceCheck[];
-  estimatedCompletionTime?: string; // Tempo Estimado para conclusão da Etapa (ABERTO, OPCIONAL)
-  completionTime?: string; // Tempo de conclusão da Etapa (ABERTO, OPCIONAL)
+  id?: string;
+  step: MechanicalServiceStepEnum;
+  name?: string;
+  checkInAt?: Date;
+  checkOutAt?: Date | null;
+  checkHistory?: MechanicalServiceCheck[];
   observations?: string; // Observações (ABERTO, OPCIONAL)
   report?: string; // Relato - exibir o relato de todas as etapas
+  completionTime?: string; // Tempo de conclusão da Etapa (ABERTO, OPCIONAL)
+  estimatedCompletionTime?: string; // Tempo Estimado para conclusão da Etapa (ABERTO, OPCIONAL)
 }
 
 export interface MechanicalServiceDTCModule {
@@ -101,6 +109,8 @@ export interface MechanicalService {
   fourthTroubleshootingReport?: string; // Literatura para troubleshooting (ABERTO, OPCIONAL)
   estimatedCompletionTime?: string; // Tempo Estimado de conclusão (ABERTO, OPCIONAL)
   completionTime?: string; // Tempo de conclusão (ABERTO, OPCIONAL)
+  scheduleNumber?: string; // UUID do agendamento
+  occurrenceNumber?: string; // UUID da ocorrência
 
   // Service Steps
   steps?: MechanicalServiceStep[];

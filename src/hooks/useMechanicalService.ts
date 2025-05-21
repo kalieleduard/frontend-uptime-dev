@@ -1,72 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { debounce } from "lodash";
-import { MechanicalService, MechanicalServiceStep } from "../models/mechanicalService";
+import { MechanicalService } from "../models/mechanicalService";
 import { fetchMechanicalServiceList } from "../api/fetchMechanicalService";
-import { MechanicalServiceSteps } from "../enums/mechanicalServiceSteps";
+import { MechanicalServiceStepEnum } from "../enums/mechanicalServiceStep";
 import { createMechanicalService, updateMechanicalService } from "../api/mechanicalService";
-
-export const mechanicalServiceSteps = [
-    {
-        step: null,
-        label: "RESUMO",
-    },
-    {
-        step: MechanicalServiceSteps.CALL,
-        label: "CHAMADO",
-    },
-    {
-        step: MechanicalServiceSteps.SCREENING,
-        label: "TRIAGEM",
-    },
-    {
-        step: MechanicalServiceSteps.DISPLACEMENT,
-        label: "DESLOCAMENTO",
-    },
-    {
-        step: MechanicalServiceSteps.SECOND_DIAGNOSIS,
-        label: "2ª DIAGNOSE - MECÂNICO",
-    },
-    {
-        step: MechanicalServiceSteps.REMOVAL,
-        label: "REMOÇÃO",
-    },
-    {
-        step: MechanicalServiceSteps.THIRD_DIAGNOSIS,
-        label: "3ª DIAGNOSE - DN",
-    },
-    {
-        step: MechanicalServiceSteps.FOURTH_DIAGNOSIS,
-        label: "4ª DIAGNOSE - TAS",
-    },
-    {
-        step: MechanicalServiceSteps.ANALYSIS_WARRANTY,
-        label: "ANÁLISE E GARANTIA",
-    },
-    {
-        step: MechanicalServiceSteps.CUSTOMER_OK,
-        label: "OK DO CLIENTE",
-    },
-    {
-        step: MechanicalServiceSteps.PARTS,
-        label: "PEÇAS",
-    },
-    {
-        step: MechanicalServiceSteps.PARTS_IN_TRANSIT,
-        label: "PEÇAS EM TRANSITO",
-    },
-    {
-        step: MechanicalServiceSteps.AWAITING_REPAIR,
-        label: "AGUARDANDO REPARO",
-    },
-    {
-        step: MechanicalServiceSteps.REPAIR,
-        label: "REPARO",
-    },
-    {
-        step: MechanicalServiceSteps.RELEASE,
-        label: "LIBERAÇÃO",
-    },
-]
+import { fetchParts } from "../api/fetchParts";
+import { fetchDtcModules } from "../api/fetchDtcModules";
 
 function useMechanicalService() {
     const [lastKey, setLastKey] = useState<string | null>();
@@ -81,10 +20,22 @@ function useMechanicalService() {
 
     const [mechanicalServiceList, setMechanicalServiceList] = useState<MechanicalService[]>([]);
 
+    const [parts, setParts] = useState<{partNumber: string}[]>([]);
+    const [dtcModules, setDtcModules] = useState<{module: string}[]>([]);
+
     useEffect(() => {
         setLastKey(null);
         setMechanicalServiceList([]);
         getMechanicalServiceList(null, []);
+
+        const fetchPartsAndDtcModules = async () => {
+            const parts = await fetchParts();
+            const dtcModules = await fetchDtcModules();
+            setParts(parts);
+            setDtcModules(dtcModules);
+        }
+
+        fetchPartsAndDtcModules();
     }, [sortDirection, queryChassis, date]);
 
     const searchByChassis = useMemo(() => debounce(async (searchTerm: string) => setQueryChassis(searchTerm), 500), []);
@@ -103,37 +54,37 @@ function useMechanicalService() {
         setDatePickerKey((prevKey) => prevKey + 1);
     }
 
-    const changeStep = async (service: MechanicalService, from: MechanicalServiceSteps, to: MechanicalServiceSteps): Promise<boolean> => {
+    const changeStep = async (service: MechanicalService, from: MechanicalServiceStepEnum, to: MechanicalServiceStepEnum): Promise<boolean> => {
         const hasToStep = !!service.steps?.find(s => s.step === to);
         const newService = {
             ...service,
             steps: hasToStep ? service.steps?.map(s => {
                 if (s.step === from) {
-                    s.checkHistory[s.checkHistory.length - 1].checkOutAt = new Date();
+                    const checkOutAt = new Date();
+                    s.completionTime = ((checkOutAt.getTime() ?? 0) - (s.checkInAt?.getTime() ?? 0)).toString();
+                    s.checkOutAt = checkOutAt;
                 } else if (s.step === to) {
-                    s.checkHistory.push({
-                        checkInAt: new Date(),
-                        checkOutAt: null,
-                    });
+                    s.checkInAt = new Date();
                 }
                 return s;
             }) : [
                 ...(service.steps ?? []), {
+                    id: to,
                     step: to,
-                    checkHistory: [{
-                        checkInAt: new Date(),
-                        checkOutAt: null,
-                    }],
+                    checkInAt: new Date(),
+                    checkOutAt: null,
                 }].map(s => {
                     if (s.step === from) {
-                        s.checkHistory[s.checkHistory.length - 1].checkOutAt = new Date();
+                        const checkOutAt = new Date();
+                        s.completionTime = ((checkOutAt.getTime() ?? 0) - (s.checkInAt?.getTime() ?? 0)).toString();
+                        s.checkOutAt = checkOutAt;
                     }
                     return s;
                 })
         };
-        // const success = await updateMechanicalService(newService);
+        // const success = await updateMechanicalService(newService as MechanicalService);
         // if (!success) return false;
-        setMechanicalServiceList(mechanicalServiceList.map(s => s.id === service.id ? newService : s));
+        setMechanicalServiceList(mechanicalServiceList.map(s => s.id === service.id ? newService as MechanicalService : s));
         return true;
     }
 
@@ -141,7 +92,7 @@ function useMechanicalService() {
         setMechanicalServiceList(mechanicalServiceList.map(s => s.id === service.id ? { ...s, [attr]: value } : s));
     }
 
-    const setMechanicalServiceStepValue = (service: MechanicalService, mechanicalServiceStep: MechanicalServiceSteps, attr: string, value: any) => {
+    const setMechanicalServiceStepValue = (service: MechanicalService, mechanicalServiceStep: MechanicalServiceStepEnum, attr: string, value: any) => {
         const steps = service?.steps ?? [];
         const index = steps.findIndex(step => step.step === mechanicalServiceStep);
         if (index !== -1) {
@@ -175,6 +126,8 @@ function useMechanicalService() {
 
     return {
         mechanicalServiceList,
+        parts,
+        dtcModules,
         loading,
         isValidStep,
         save,

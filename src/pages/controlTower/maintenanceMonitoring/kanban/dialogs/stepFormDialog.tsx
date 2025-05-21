@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Dialog } from "@rio-cloud/rio-uikit";
 import { MechanicalService, MechanicalServiceStep } from "../../../../../models/mechanicalService";
-import { MechanicalServiceSteps } from "../../../../../enums/mechanicalServiceSteps";
+import { MechanicalServiceStepEnum } from "../../../../../enums/mechanicalServiceStep";
 import { 
     analysisWarrantyStepRequiredFields, 
     awaitingRepairStepRequiredFields, 
@@ -40,14 +40,16 @@ interface IFormDialogProps {
     showDialog: boolean;
     onClose: () => void;
     mechanicalService: MechanicalService | null;
+    parts: {partNumber: string}[];
+    dtcModules: {module: string}[];
     setMechanicalServiceValue: (attr: string, value: any) => void;
     step: MechanicalServiceStep | null;
-    setMechanicalServiceStepValue: (step: MechanicalServiceSteps, attr: string, value: any) => void;
+    setMechanicalServiceStepValue: (step: MechanicalServiceStepEnum, attr: string, value: any) => void;
     isValidStep: (requiredFields: string[]) => boolean;
     loading: boolean;
     save: () => Promise<boolean>;
     disabledAllFields: boolean;
-    changeStep: (service: MechanicalService, from: MechanicalServiceSteps, to: MechanicalServiceSteps) => Promise<boolean>;
+    changeStep: (service: MechanicalService, from: MechanicalServiceStepEnum, to: MechanicalServiceStepEnum) => Promise<boolean>;
 }
 
 const StepFormDialog = (props: IFormDialogProps) => {
@@ -59,6 +61,8 @@ const StepFormDialog = (props: IFormDialogProps) => {
 
     const formProps = {
         mechanicalService: props.mechanicalService,
+        parts: props.parts,
+        dtcModules: props.dtcModules,
         setMechanicalServiceValue: props.setMechanicalServiceValue,
         setMechanicalServiceStepValue: props.setMechanicalServiceStepValue,
         step: props.step,
@@ -71,46 +75,46 @@ const StepFormDialog = (props: IFormDialogProps) => {
 
     const form = () => {
         switch (props.step?.step) {
-            case MechanicalServiceSteps.CALL:
+            case MechanicalServiceStepEnum.CALL:
                 return <CallForm {...formProps} />;
 
-            case MechanicalServiceSteps.SCREENING:
+            case MechanicalServiceStepEnum.SCREENING:
                 return <ScreeningForm {...formProps} />;
 
-            case MechanicalServiceSteps.DISPLACEMENT:
+            case MechanicalServiceStepEnum.DISPLACEMENT:
                 return <DisplacementForm {...formProps} />;
 
-            case MechanicalServiceSteps.SECOND_DIAGNOSIS:
+            case MechanicalServiceStepEnum.SECOND_DIAGNOSIS:
                 return <SecondDiagnosisForm {...formProps} />;
 
-            case MechanicalServiceSteps.REMOVAL:
+            case MechanicalServiceStepEnum.REMOVAL:
                 return <RemovalForm {...formProps} />;
 
-            case MechanicalServiceSteps.THIRD_DIAGNOSIS:
+            case MechanicalServiceStepEnum.THIRD_DIAGNOSIS:
                 return <ThirdDiagnosisForm {...formProps} />;
 
-            case MechanicalServiceSteps.FOURTH_DIAGNOSIS:
+            case MechanicalServiceStepEnum.FOURTH_DIAGNOSIS:
                 return <FourthDiagnosisForm {...formProps} />;
 
-            case MechanicalServiceSteps.ANALYSIS_WARRANTY:
+            case MechanicalServiceStepEnum.ANALYSIS_WARRANTY:
                 return <AnalysisWarrantyForm {...formProps} />;
 
-            case MechanicalServiceSteps.CUSTOMER_OK:
+            case MechanicalServiceStepEnum.CUSTOMER_OK:
                 return <CustomerOkForm {...formProps} />;
 
-            case MechanicalServiceSteps.PARTS:
+            case MechanicalServiceStepEnum.PARTS:
                 return <PartsForm {...formProps} />;
 
-            case MechanicalServiceSteps.PARTS_IN_TRANSIT:
+            case MechanicalServiceStepEnum.PARTS_IN_TRANSIT:
                 return <PartsInTransitForm {...formProps} />;
 
-            case MechanicalServiceSteps.AWAITING_REPAIR:
+            case MechanicalServiceStepEnum.AWAITING_REPAIR:
                 return <AwaitingRepairForm {...formProps} />;
 
-            case MechanicalServiceSteps.REPAIR:
+            case MechanicalServiceStepEnum.REPAIR:
                 return <RepairForm {...formProps} />;
 
-            case MechanicalServiceSteps.RELEASE:
+            case MechanicalServiceStepEnum.RELEASE:
                 return <ReleaseForm {...formProps} />;
 
             default:
@@ -119,9 +123,10 @@ const StepFormDialog = (props: IFormDialogProps) => {
     }
 
     const changeStepProps = {
-        step: props.step?.step ?? MechanicalServiceSteps.CALL,
+        step: props.step?.step ?? MechanicalServiceStepEnum.CALL,
+        stepId: props.step?.id ?? '',
         mechanicalService: props.mechanicalService ?? null,
-        changeStep: (mechanicalService: MechanicalService, from: MechanicalServiceSteps, to: MechanicalServiceSteps) => props.changeStep(mechanicalService, from, to),
+        changeStep: (mechanicalService: MechanicalService, from: MechanicalServiceStepEnum, to: MechanicalServiceStepEnum) => props.changeStep(mechanicalService, from, to),
         onClose: props.onClose,
         requiredFields: [] as string[],
         isValidStep: props.isValidStep
@@ -130,59 +135,59 @@ const StepFormDialog = (props: IFormDialogProps) => {
     const changeStep = () => {
         let props = changeStepProps;
         switch (props.step) {
-            case MechanicalServiceSteps.CALL:
+            case MechanicalServiceStepEnum.CALL:
                 props.requiredFields = callStepRequiredFields;
                 break;
 
-            case MechanicalServiceSteps.SCREENING:
+            case MechanicalServiceStepEnum.SCREENING:
                 props.requiredFields = screeningStepRequiredFields;
                 break;
 
-            case MechanicalServiceSteps.DISPLACEMENT:
+            case MechanicalServiceStepEnum.DISPLACEMENT:
                 props.requiredFields = displacementStepRequiredFields;
                 break;
 
-            case MechanicalServiceSteps.SECOND_DIAGNOSIS:
+            case MechanicalServiceStepEnum.SECOND_DIAGNOSIS:
                 props.requiredFields = secondDiagnosisStepRequiredFields;
                 break;
 
-            case MechanicalServiceSteps.REMOVAL:
+            case MechanicalServiceStepEnum.REMOVAL:
                 props.requiredFields = removalStepRequiredFields;
                 break;
 
-            case MechanicalServiceSteps.THIRD_DIAGNOSIS:
+            case MechanicalServiceStepEnum.THIRD_DIAGNOSIS:
                 props.requiredFields = thirdDiagnosisStepRequiredFields;
                 break;
 
-            case MechanicalServiceSteps.FOURTH_DIAGNOSIS:
+            case MechanicalServiceStepEnum.FOURTH_DIAGNOSIS:
                 props.requiredFields = fourthDiagnosisStepRequiredFields;
                 break;
 
-            case MechanicalServiceSteps.ANALYSIS_WARRANTY:
+            case MechanicalServiceStepEnum.ANALYSIS_WARRANTY:
                 props.requiredFields = analysisWarrantyStepRequiredFields;
                 break;
 
-            case MechanicalServiceSteps.CUSTOMER_OK:
+            case MechanicalServiceStepEnum.CUSTOMER_OK:
                 props.requiredFields = customerOkStepRequiredFields;
                 break;
 
-            case MechanicalServiceSteps.PARTS:
+            case MechanicalServiceStepEnum.PARTS:
                 props.requiredFields = partsStepRequiredFields;
                 break;
 
-            case MechanicalServiceSteps.PARTS_IN_TRANSIT:
+            case MechanicalServiceStepEnum.PARTS_IN_TRANSIT:
                 props.requiredFields = partsInTransitStepRequiredFields;
                 break;
 
-            case MechanicalServiceSteps.AWAITING_REPAIR:
+            case MechanicalServiceStepEnum.AWAITING_REPAIR:
                 props.requiredFields = awaitingRepairStepRequiredFields;
                 break;
 
-            case MechanicalServiceSteps.REPAIR:
+            case MechanicalServiceStepEnum.REPAIR:
                 props.requiredFields = repairStepRequiredFields;
                 break;
 
-            case MechanicalServiceSteps.RELEASE:
+            case MechanicalServiceStepEnum.RELEASE:
                 props.requiredFields = releaseStepRequiredFields;
                 break;
 
@@ -204,7 +209,7 @@ const StepFormDialog = (props: IFormDialogProps) => {
             body={(
                 <div className="flex gap-3">
                     <div className="w-[100px]">
-                        {props.step?.checkHistory && props.step?.checkHistory.length > 0 && !props.step?.checkHistory[props.step?.checkHistory.length - 1].checkOutAt && <div className="p-2 mb-4">
+                        {!props.step?.checkOutAt && <div className="p-2 mb-4">
                             <span 
                                 className={`rioglyph rioglyph-compare text-size-h1 cursor-pointer ${view === "changeStep" ? "text-color-primary" : "text-color-gray"}`} 
                                 onClick={() => setView("changeStep")}

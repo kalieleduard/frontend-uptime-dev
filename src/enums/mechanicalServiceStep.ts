@@ -1,0 +1,16 @@
+export enum MechanicalServiceStepEnum {
+  CALL = 'Chamado',
+  SCREENING = 'Triagem',
+  DISPLACEMENT = 'Deslocamento',
+  SECOND_DIAGNOSIS = '2ª diagnose',
+  REMOVAL = 'Remoção',
+  THIRD_DIAGNOSIS = '3ª diagnose',
+  FOURTH_DIAGNOSIS = '4ª diagnose',
+  ANALYSIS_WARRANTY = 'Análise e garantia',
+  CUSTOMER_OK = 'Ok do cliente',
+  PARTS = 'Peças',
+  PARTS_IN_TRANSIT = 'Peças em trânsito',
+  AWAITING_REPAIR = 'Aguardando reparo',
+  REPAIR = 'Reparo',
+  RELEASE = 'Liberação',
+} 

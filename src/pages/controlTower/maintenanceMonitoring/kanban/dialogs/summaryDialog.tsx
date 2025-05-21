@@ -1,11 +1,8 @@
 import { useState } from "react";
 
 import { Dialog } from "@rio-cloud/rio-uikit";
-import { MechanicalServiceSteps } from "../../../../../enums/mechanicalServiceSteps";
 import { MechanicalService } from "../../../../../models/mechanicalService";
 import { capitalize } from "../../../../../utils/stringUtils";
-
-import { mechanicalServiceSteps } from "../../../../../hooks/useMechanicalService";
 
 import CallForm from "../components/form/callForm";
 import ScreeningForm from "../components/form/screeningForm";
@@ -21,12 +18,13 @@ import PartsInTransitForm from "../components/form/partsInTransitForm";
 import AwaitingRepairForm from "../components/form/awaitingRepairForm";
 import RepairForm from "../components/form/repairForm";
 import ReleaseForm from "../components/form/releaseForm";
+import { MechanicalServiceStepEnum } from "../../../../../enums/mechanicalServiceStep";
 
 interface ISummaryDialogProps {
     showDialog: boolean;
     mechanicalService: MechanicalService;
     setMechanicalServiceValue: (attr: string, value: any) => void;
-    setMechanicalServiceStepValue: (step: MechanicalServiceSteps, attr: string, value: any) => void;
+    setMechanicalServiceStepValue: (step: MechanicalServiceStepEnum, attr: string, value: any) => void;
     isValidStep: (requiredFields: string[]) => boolean;
     loading: boolean;
     save: () => Promise<boolean>;
@@ -34,13 +32,13 @@ interface ISummaryDialogProps {
 }
 
 const SummaryDialog = (props: ISummaryDialogProps) => {
-    const [step, setStep] = useState<MechanicalServiceSteps | null>(MechanicalServiceSteps.CALL);
+    const [step, setStep] = useState<MechanicalServiceStepEnum | undefined>(MechanicalServiceStepEnum.CALL);
 
     const formProps = {
         mechanicalService: props.mechanicalService,
         setMechanicalServiceValue: props.setMechanicalServiceValue,
         setMechanicalServiceStepValue: props.setMechanicalServiceStepValue,
-        step: props.mechanicalService?.steps?.find((s) => s.step === step),
+        step: props.mechanicalService?.steps?.find((s) => s.id === step),
         isValidStep: props.isValidStep,
         loading: props.loading,
         save: props.save,
@@ -52,46 +50,46 @@ const SummaryDialog = (props: ISummaryDialogProps) => {
         if (!step) return null;
 
         switch (step) {
-            case MechanicalServiceSteps.CALL:
+            case MechanicalServiceStepEnum.CALL:
                 return <CallForm {...formProps} />;
 
-            case MechanicalServiceSteps.SCREENING:
+            case MechanicalServiceStepEnum.SCREENING:
                 return <ScreeningForm {...formProps} />;
 
-            case MechanicalServiceSteps.DISPLACEMENT:
+            case MechanicalServiceStepEnum.DISPLACEMENT:
                 return <DisplacementForm {...formProps} />;
 
-            case MechanicalServiceSteps.SECOND_DIAGNOSIS:
+            case MechanicalServiceStepEnum.SECOND_DIAGNOSIS:
                 return <SecondDiagnosisForm {...formProps} />;
 
-            case MechanicalServiceSteps.REMOVAL:
+            case MechanicalServiceStepEnum.REMOVAL:
                 return <RemovalForm {...formProps} />;
 
-            case MechanicalServiceSteps.THIRD_DIAGNOSIS:
+            case MechanicalServiceStepEnum.THIRD_DIAGNOSIS:
                 return <ThirdDiagnosisForm {...formProps} />;
 
-            case MechanicalServiceSteps.FOURTH_DIAGNOSIS:
+            case MechanicalServiceStepEnum.FOURTH_DIAGNOSIS:
                 return <FourthDiagnosisForm {...formProps} />;
 
-            case MechanicalServiceSteps.ANALYSIS_WARRANTY:
+            case MechanicalServiceStepEnum.ANALYSIS_WARRANTY:
                 return <AnalysisWarrantyForm {...formProps} />;
 
-            case MechanicalServiceSteps.CUSTOMER_OK:
+            case MechanicalServiceStepEnum.CUSTOMER_OK:
                 return <CustomerOkForm {...formProps} />;
 
-            case MechanicalServiceSteps.PARTS:
+            case MechanicalServiceStepEnum.PARTS:
                 return <PartsForm {...formProps} />;
 
-            case MechanicalServiceSteps.PARTS_IN_TRANSIT:
+            case MechanicalServiceStepEnum.PARTS_IN_TRANSIT:
                 return <PartsInTransitForm {...formProps} />;
 
-            case MechanicalServiceSteps.AWAITING_REPAIR:
+            case MechanicalServiceStepEnum.AWAITING_REPAIR:
                 return <AwaitingRepairForm {...formProps} />;
 
-            case MechanicalServiceSteps.REPAIR:
+            case MechanicalServiceStepEnum.REPAIR:
                 return <RepairForm {...formProps} />;
 
-            case MechanicalServiceSteps.RELEASE:
+            case MechanicalServiceStepEnum.RELEASE:
                 return <ReleaseForm {...formProps} />;
 
             default:
@@ -110,24 +108,24 @@ const SummaryDialog = (props: ISummaryDialogProps) => {
                 <>
                     <ul className="nav nav-tabs nav-justified">
                         {
-                            mechanicalServiceSteps
+                            Object.values(MechanicalServiceStepEnum)
                                 .slice(0, 8)
-                                .filter((childStep) => childStep.step !== null)
+                                .filter((childStep) => childStep !== null)
                                 .map((childStep) => (
-                                    <li key={childStep.step} className={`nav-item ${childStep.step === step ? "active" : ""}`}>
-                                        <a href="#" className="cursor-pointer" onClick={() => setStep(childStep.step)}>{capitalize(childStep.label)}</a>
+                                    <li key={childStep} className={`nav-item ${childStep === step ? "active" : ""}`}>
+                                        <a href="#" className="cursor-pointer" onClick={() => setStep(childStep)}>{capitalize(childStep ?? '')}</a>
                                     </li>
                                 ))
                         }
                     </ul>
-                    <ul className="nav nav-tabs nav-justified mt-3">
+                    <ul className="nav nav-tabs nav-justified mt-4">
                         {
-                            mechanicalServiceSteps
+                            Object.values(MechanicalServiceStepEnum)
                                 .slice(8)
-                                .filter((childStep) => childStep.step !== null)
+                                .filter((childStep) => childStep !== null)
                                 .map((childStep) => (
-                                    <li key={childStep.step} className={`nav-item ${childStep.step === step ? "active" : ""}`}>
-                                        <a href="#" className="cursor-pointer" onClick={() => setStep(childStep.step)}>{capitalize(childStep.label)}</a>
+                                    <li key={childStep} className={`nav-item ${childStep === step ? "active" : ""}`}>
+                                        <a href="#" className="cursor-pointer" onClick={() => setStep(childStep)}>{capitalize(childStep ?? '')}</a>
                                     </li>
                                 ))
                         }
