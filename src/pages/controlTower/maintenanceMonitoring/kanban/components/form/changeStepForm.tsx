@@ -1,24 +1,24 @@
 import { useState } from "react";
 import { Select } from "@rio-cloud/rio-uikit";
-import { MechanicalServiceSteps } from "../../../../../../enums/mechanicalServiceSteps";
-import { mechanicalServiceSteps } from "../../../../../../hooks/useMechanicalService";
+import { MechanicalServiceStepEnum } from "../../../../../../enums/mechanicalServiceStep";
 import { MechanicalService } from "../../../../../../models/mechanicalService";
 import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
 
 interface IChangeStepFormProps {
-    step: MechanicalServiceSteps;
+    step: MechanicalServiceStepEnum;
+    stepId: string;
     mechanicalService: MechanicalService | null;
-    changeStep: (service: MechanicalService, from: MechanicalServiceSteps, to: MechanicalServiceSteps) => Promise<boolean>;
+    changeStep: (service: MechanicalService, from: MechanicalServiceStepEnum, to: MechanicalServiceStepEnum) => Promise<boolean>;
     onClose: () => void;
     requiredFields: string[];
     isValidStep: (requiredFields: string[]) => boolean;
 }
 
 const ChangeStepForm = (props: IChangeStepFormProps) => {
-    const stepFound = mechanicalServiceSteps.find((s) => s.step === props.step);
-    const stepHistory = props.mechanicalService?.steps?.find((s) => s.step === props.step)?.checkHistory;
+    const stepFound = Object.values(MechanicalServiceStepEnum).find((s) => s === props.step);
+    const step = props.mechanicalService?.steps?.find((s) => s.id === props.stepId);
 
-    const [nextStep, setNextStep] = useState<MechanicalServiceSteps | null>(null);
+    const [nextStep, setNextStep] = useState<MechanicalServiceStepEnum | null>(null);
     const [loading, setLoading] = useState(false);
     const [errorDialog, setErrorDialog] = useState({ show: false, title: '', body: '' });
 
@@ -27,20 +27,20 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
         <div className="text-color-status-resting text-size-14 mb-8">Selecione a etapa que o item será movido</div>
 
         <div className="w-full border border-sky-600 rounded p-4">
-            <div className="text-bold mb-4">{stepFound && stepFound.label?.charAt(0).toUpperCase() + stepFound.label?.slice(1).toLowerCase()}: {props.mechanicalService?.vehicleName}</div>
+            <div className="text-bold mb-4">{stepFound}: {props.mechanicalService?.vehicleName}</div>
             <hr />
             <div>
                 <div className="flex justify-between py-4">
                     <div>Início:</div>
-                    <div>{stepHistory?.[0]?.checkInAt?.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</div>
+                    <div>{step?.checkInAt?.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</div>
                 </div>
                 <div className="flex justify-between py-4">
                     <div>Conclusão:</div>
-                    <div>{stepHistory?.[stepHistory?.length - 1]?.checkOutAt?.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) ?? 'Não concluído'}</div>
+                    <div>{step?.checkOutAt?.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) ?? 'Não concluído'}</div>
                 </div>
                 <div className="flex justify-between py-4">
                     <div>Duração:</div>
-                    <div>{stepHistory?.[stepHistory?.length - 1]?.checkOutAt?.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })} - {stepHistory?.[0]?.checkInAt?.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</div>
+                    <div>{step?.checkOutAt?.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) ?? 'Não concluído'} - {step?.checkInAt?.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</div>
                 </div>
 
             </div>
@@ -52,14 +52,14 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
                 <label htmlFor="nextStep">Próxima etapa</label>
                 <Select
                     id="nextStep"
-                    options={mechanicalServiceSteps
-                        .filter((s) => s.step && s.step !== props.step)
+                    options={Object.values(MechanicalServiceStepEnum)
+                        .filter((s) => s !== props.step)
                         .map((s) => ({
-                            label: s.label?.charAt(0).toUpperCase() + s.label?.slice(1).toLowerCase(),
-                            value: s.step,
-                            id: s.step!.toString(),
+                            label: s.charAt(0).toUpperCase() + s.slice(1).toLowerCase(),
+                            value: s as MechanicalServiceStepEnum,
+                            id: s,
                         }))}
-                    value={nextStep ? [nextStep.toString()] : []}
+                    value={nextStep ? [nextStep] : []}
                     onChange={(e) => setNextStep(e?.value ?? null)}
                     placeholder="Selecione a próxima etapa"
                     className="w-full"

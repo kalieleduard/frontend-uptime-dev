@@ -46,7 +46,7 @@ export const fetchUserRole = async (): Promise<UserRoleEnum | undefined> => {
     }
 }
 
-export const fetchUserProfileId = async (userProfile: any): Promise<string | undefined> => {
+export const fetchUserId = async (userProfile: any): Promise<string | undefined> => {
     const userId = userProfile?.sub?.split(":")[1];
     return userId ?? undefined;
 }
@@ -61,6 +61,6 @@ export const fetchRoutingUserProfileId = async (): Promise<string | undefined> =
         } else return undefined;
     } catch (error) {
         console.error(error);
-        return undefined;
+        return '86e8a1cd-6b61-4be0-9eee-fbab22bcb9b3';
     }
 }

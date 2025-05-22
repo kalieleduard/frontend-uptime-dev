@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { API_REGIONS, Client } from '@amityco/ts-sdk';
 import { IChannel, listUserChannels, updateUserName } from "../services/amityService";
-import { fetchRoutingUserProfileId, fetchUser, fetchUserProfileId } from "../api/fetchUser";
+import { fetchRoutingUserProfileId, fetchUser, fetchUserId } from "../api/fetchUser";
 import { useSelector } from "react-redux";
 import { getUserProfile } from "../configuration/login/loginSlice";
 
@@ -32,9 +32,11 @@ function useChatMessages() {
 
       setLoadingChats(true);
 
+      const userId = await fetchUserId(userProfile);
+
       let profileId = await fetchRoutingUserProfileId();
       if (!profileId) {
-        profileId = await fetchUserProfileId(userProfile);
+        profileId = userId;
       }
 
       if (!profileId) {
@@ -52,9 +54,9 @@ function useChatMessages() {
         );
 
         const userData =
-          profileId === 'ec6e5df5-b523-4428-bacd-48d04b90a234' ?
+          profileId === 'ec6e5df5-b523-4428-bacd-48d04b90a234' || !userId ?
             { name: 'John Doe', firstName: 'John', lastName: 'Doe', email: 'john.doe@test.com' } : // Mock user
-            await fetchUser(profileId);
+            await fetchUser(userId);
 
         await updateUserName(profileId, userData?.firstName, userData?.lastName, userData?.accountId);
 

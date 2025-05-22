@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { MechanicalService } from "../../../../../models/mechanicalService";
 import SummaryDialog from "../dialogs/summaryDialog";
-import { MechanicalServiceSteps } from "../../../../../enums/mechanicalServiceSteps";
+import { MechanicalServiceStepEnum } from "../../../../../enums/mechanicalServiceStep";
 interface IVehicleCardProps {
   mechanicalService: MechanicalService;
   index: number;
   setMechanicalServiceValue: (attr: string, value: any) => void;
   setMechanicalServiceStepValue: (
-    step: MechanicalServiceSteps,
+    step: MechanicalServiceStepEnum,
     attr: string,
     value: any
   ) => void;

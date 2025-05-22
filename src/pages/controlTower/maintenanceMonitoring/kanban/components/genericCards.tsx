@@ -1,19 +1,21 @@
 import { useState } from "react";
 import { MechanicalServiceStep } from "../../../../../models/mechanicalService";
 import { MechanicalService } from "../../../../../models/mechanicalService";
-import { MechanicalServiceSteps } from "../../../../../enums/mechanicalServiceSteps";
+import { MechanicalServiceStepEnum } from "../../../../../enums/mechanicalServiceStep";
 import { formatMilisecondsInDaysHoursMinutes } from "../../../../../utils/dateUtils";
 import StepFormDialog from "../dialogs/stepFormDialog";
 
 interface IGenericCardProps {
   mechanicalService: MechanicalService;
+  parts: {partNumber: string}[];
+  dtcModules: {module: string}[];
   step: MechanicalServiceStep | undefined;
   setMechanicalServiceValue: (attr: string, value: any) => void;
-  setMechanicalServiceStepValue: (step: MechanicalServiceSteps, attr: string, value: any) => void;
+  setMechanicalServiceStepValue: (step: MechanicalServiceStepEnum, attr: string, value: any) => void;
   isValidStep: (requiredFields: string[]) => boolean;
   loading: boolean;
   save: () => Promise<boolean>;
-  changeStep: (service: MechanicalService, from: MechanicalServiceSteps, to: MechanicalServiceSteps) => Promise<boolean>;
+  changeStep: (service: MechanicalService, from: MechanicalServiceStepEnum, to: MechanicalServiceStepEnum) => Promise<boolean>;
 }
 
 const statusStyles = {
@@ -43,14 +45,11 @@ const statusStyles = {
 export const GenericCard = (props: IGenericCardProps) => {
   const [showFormDialog, setShowFormDialog] = useState(false);
 
-  const checkOutAt = props.step?.checkHistory && props.step?.checkHistory.length > 0 ? props.step?.checkHistory[props.step?.checkHistory.length - 1].checkOutAt : undefined;
-  const completionTime = checkOutAt ? props.step?.checkHistory.reduce((acc: number, curr: any) => {
-    return acc + (curr.checkOutAt.getTime() - curr.checkInAt.getTime());
-  }, 0) : undefined;
+  const checkOutAt = props.step?.checkOutAt;
+  const completionTime = props.step?.completionTime;
 
-  const isCompleted = props.step?.checkHistory && checkOutAt !== undefined && checkOutAt !== null;
-  const isInProgress = props.step?.checkHistory && (checkOutAt === undefined || checkOutAt === null) && props.step?.checkHistory && props.step?.checkHistory.length > 0;
-  const isOpen = props.step?.checkHistory.length === 0;
+  const isCompleted = checkOutAt !== undefined && checkOutAt !== null;
+  const isInProgress = props.step && checkOutAt === undefined || checkOutAt === null;
 
   let styles = statusStyles.isOpen;
   if (isCompleted) {
@@ -77,11 +76,11 @@ export const GenericCard = (props: IGenericCardProps) => {
           <div className="space-y-2">
             <div className="flex justify-between">
               <span>Início:</span>
-              <span>{props.step?.checkHistory[0].checkInAt.toLocaleString() ?? '-'}</span>
+              <span>{props.step?.checkInAt?.toLocaleString() ?? '-'}</span>
             </div>
             <div className="flex justify-between">
               <span>Conclusão:</span>
-              <span>{props.step?.checkHistory[props.step?.checkHistory.length - 1].checkOutAt?.toLocaleString() ?? '-'}</span>
+              <span>{props.step?.checkOutAt?.toLocaleString() ?? '-'}</span>
             </div>
             <div className="flex justify-between items-center">
               <span>Tempo estimado:</span>
@@ -94,7 +93,7 @@ export const GenericCard = (props: IGenericCardProps) => {
               <span>Tempo corrido:</span>
               <div className="flex items-center gap-1 font-bold">
                 <span className="rioglyph rioglyph-time-alt" />
-                <span>{completionTime ? formatMilisecondsInDaysHoursMinutes(completionTime) : '-'}</span>
+                <span>{completionTime ? formatMilisecondsInDaysHoursMinutes(parseInt(completionTime)) : '-'}</span>
               </div>
             </div>
           </div>
@@ -111,13 +110,15 @@ export const GenericCard = (props: IGenericCardProps) => {
         showDialog={showFormDialog}
         onClose={() => setShowFormDialog(false)}
         mechanicalService={props.mechanicalService}
+        parts={props.parts}
+        dtcModules={props.dtcModules}
         setMechanicalServiceValue={props.setMechanicalServiceValue}
         step={props.step}
         setMechanicalServiceStepValue={props.setMechanicalServiceStepValue}
         isValidStep={props.isValidStep}
         loading={props.loading}
         save={props.save}
-        disabledAllFields={!!props.step.checkHistory[props.step.checkHistory.length - 1]?.checkOutAt}
+        disabledAllFields={!!props.step?.checkOutAt}
         changeStep={props.changeStep}
       />}
     </>
