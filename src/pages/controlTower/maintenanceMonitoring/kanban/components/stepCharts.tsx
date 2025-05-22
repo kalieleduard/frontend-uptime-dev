@@ -1,26 +1,43 @@
 import React, { useState } from "react";
 import BarChart from "@rio-cloud/rio-uikit/BarChart";
 import Bar from "@rio-cloud/rio-uikit/Bar";
+import LineChart from "@rio-cloud/rio-uikit/LineChart";
+import Line from "@rio-cloud/rio-uikit/Line";
 
-// Lista de status/etapas
+type LineData = {
+  date: string;
+  value: number;
+};
+
+type TimePeriod = "daily" | "monthly";
+
 const statusData = [
-  { key: "chamado", label: "Chamado", time: "18h00" },
-  { key: "triagem", label: "Triagem", time: "02h00" },
-  { key: "deslocamento", label: "Deslocamento", time: "05h10" },
-  { key: "remocao", label: "Remoção", time: "05h37" },
-  { key: "diag2", label: "2º Diagnose", time: "01h00" },
-  { key: "diag3", label: "3º Diagnose", time: "01D. 03h16" },
-  { key: "diag4", label: "4º Diagnose", time: "05h04" },
-  { key: "garantia", label: "Análise garantia", time: "09h58" },
-  { key: "cliente", label: "Ok do cliente", time: "12h12" },
-  { key: "pecas", label: "Peças", time: "15h39" },
-  { key: "pecas_transito", label: "Peças em trânsito", time: "02h00" },
-  { key: "aguard_reparo", label: "Aguard. reparo", time: "19h01" },
-  { key: "reparo", label: "Reparo", time: "21h27" },
-  { key: "liberacao", label: "Liberação", time: "23h00" },
+  { key: "chamado", label: "Chamado", time: "18h00", numsCalled: 38 },
+  { key: "triagem", label: "Triagem", time: "02h00", numsCalled: 12 },
+  { key: "deslocamento", label: "Deslocamento", time: "05h10", numsCalled: 10 },
+  { key: "remocao", label: "Remoção", time: "05h37", numsCalled: 30 },
+  { key: "diag2", label: "2º Diagnose", time: "01h00", numsCalled: 31 },
+  { key: "diag3", label: "3º Diagnose", time: "01D. 03h16", numsCalled: 23 },
+  { key: "diag4", label: "4º Diagnose", time: "05h04", numsCalled: 14 },
+  { key: "garantia", label: "Análise garantia", time: "09h58", numsCalled: 43 },
+  { key: "cliente", label: "Ok do cliente", time: "12h12", numsCalled: 29 },
+  { key: "pecas", label: "Peças", time: "15h39", numsCalled: 15 },
+  {
+    key: "pecas_transito",
+    label: "Peças em trânsito",
+    time: "02h00",
+    numsCalled: 25,
+  },
+  {
+    key: "aguard_reparo",
+    label: "Aguard. reparo",
+    time: "19h01",
+    numsCalled: 27,
+  },
+  { key: "reparo", label: "Reparo", time: "21h27", numsCalled: 14 },
+  { key: "liberacao", label: "Liberação", time: "23h00", numsCalled: 10 },
 ];
 
-// Dados por status
 const barChartData: Record<string, { time: string; label: string }[]> = {
   chamado: [
     { time: "18h00", label: "VW29.530" },
@@ -198,7 +215,40 @@ const barChartData: Record<string, { time: string; label: string }[]> = {
   liberacao: Array(15).fill({ time: "23h00", label: "VW26.260" }),
 };
 
-// Converte tempo ("18h00", "01D. 03h16", etc.) para minutos
+// Dados diários
+const dailyData: LineData[] = [
+  { date: "01/05/2025", value: 3200 },
+  { date: "02/05/2025", value: 3000 },
+  { date: "03/05/2025", value: 2000 },
+  { date: "04/05/2025", value: 2780 },
+  { date: "05/05/2025", value: 1890 },
+  { date: "06/05/2025", value: 2390 },
+  { date: "07/05/2025", value: 3490 },
+  { date: "08/05/2025", value: 3200 },
+  { date: "09/05/2025", value: 3000 },
+  { date: "10/05/2025", value: 2000 },
+  { date: "11/05/2025", value: 2780 },
+  { date: "12/05/2025", value: 1890 },
+  { date: "13/05/2025", value: 2390 },
+  { date: "14/05/2025", value: 3490 },
+];
+
+// Dados mensais
+const monthlyData: LineData[] = [
+  { date: "Jan/2025", value: 12500 },
+  { date: "Fev/2025", value: 18900 },
+  { date: "Mar/2025", value: 15000 },
+  { date: "Abr/2025", value: 21000 },
+  { date: "Mai/2025", value: 24500 },
+  { date: "Jun/2025", value: 19800 },
+  { date: "Jul/2025", value: 22300 },
+  { date: "Ago/2025", value: 18700 },
+  { date: "Set/2025", value: 21500 },
+  { date: "Out/2025", value: 23100 },
+  { date: "Nov/2025", value: 20500 },
+  { date: "Dez/2025", value: 26500 },
+];
+
 const parseTimeToMinutes = (time: string): number => {
   const dayMatch = time.match(/(\d+)D\.\s*(\d{1,2})h(\d{1,2})/);
   if (dayMatch) {
@@ -215,20 +265,21 @@ const parseTimeToMinutes = (time: string): number => {
   return 0;
 };
 
-// Componente principal
 export const StepCharts = () => {
   const [activeTab, setActiveTab] = useState(statusData[0].key);
+  const [selectedMetric, setSelectedMetric] = useState<"average" | "quantity">(
+    "average"
+  );
+  const [timePeriod, setTimePeriod] = useState<TimePeriod>("daily");
 
-  // Dados da aba ativa
   const rawData = barChartData[activeTab] || [];
 
-  const chartData = rawData.map((item) => ({
+  const chartData = rawData.map((item: any) => ({
     label: item.label,
     costs: parseTimeToMinutes(item.time),
     original: item.time,
   }));
 
-  // Componente de label personalizado
   const CustomLabel = ({ x, y, width, index }: any) => {
     const label = chartData[index]?.original;
     return (
@@ -245,50 +296,142 @@ export const StepCharts = () => {
   };
 
   return (
-    <div className="bg-white p-4 shadow rounded text-sm mb-[40px]">
-      <span className="flex w-full text-size-16 font-semibold py-[8px] border-b-2 mb-[16px] border-gray-100">
-        Tempo médio por etapa de reparo
-      </span>
+    <>
+      <div className="flex gap-4 bg-[#E8EDF3] mb-[40px] rounded">
+        <div className="flex overflow-hidden gap-6">
+          <div>
+            <button
+              className={`btn rounded-tr-none rounded-br-none w-[125px] ${
+                selectedMetric === "average" ? "btn-primary" : "btn-default"
+              }`}
+              onClick={() => setSelectedMetric("average")}
+            >
+              Média de tempo
+            </button>
+            <button
+              className={`btn rounded-tl-none rounded-bl-none w-[125px] ${
+                selectedMetric === "quantity" ? "btn-primary" : "btn-default"
+              }`}
+              onClick={() => setSelectedMetric("quantity")}
+            >
+              Quantidade
+            </button>
+          </div>
 
-      {/* Tabs */}
-      <div className="flex items-center justify-between overflow-x-auto pb-2 mb-4">
-        {statusData.map((item) => (
-          <button
-            key={item.key}
-            onClick={() => setActiveTab(item.key)}
-            className={`flex flex-col justify-center gap-6 w-full border border-gray-200 text-center transition bg-gray-100 h-[88px] text-size-14 ${
-              activeTab === item.key
-                ? "bg-white text-color-primary"
-                : "hover:bg-gray-100 text-color-gray"
-            }`}
-          >
-            <div>{item.label}</div>
-            <div className="font-semibold text-size-16">{item.time}</div>
-          </button>
-        ))}
+          {selectedMetric === "quantity" && (
+            <div>
+              <button
+                className={`btn rounded-tr-none rounded-br-none w-[100px] ${
+                  timePeriod === "monthly" ? "btn-primary" : "btn-default"
+                }`}
+                onClick={() => setTimePeriod("monthly")}
+              >
+                Mensal
+              </button>
+              <button
+                className={`btn rounded-tl-none rounded-bl-none w-[100px] ${
+                  timePeriod === "daily" ? "btn-primary" : "btn-default"
+                }`}
+                onClick={() => setTimePeriod("daily")}
+              >
+                Diário
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* BarChart */}
-      <div className="height-300 overflow-x-auto max-w-full">
-        <BarChart
-          data={chartData}
-          dataKey="label"
-          xAxisOptions={{ dataKey: "label" }}
-          showYAxis={false}
-          margin={{ bottom: 15 }}
-          style={{ color: "#a7afbb", fontSize: 14 }}
-          bars={[
-            <Bar
-              key="bar"
-              dataKey="costs"
-              fill="#4F46E5"
-              unit="min"
-              radius={[3, 3, 0, 0]}
-              label={<CustomLabel />}
-            />,
-          ]}
-        />
+      <div className="bg-white p-4 shadow rounded text-sm mb-[40px]">
+        {selectedMetric === "average" && (
+          <>
+            <span className="flex w-full text-size-16 font-semibold py-[8px] border-b-2 mb-[16px] border-gray-100">
+              Tempo médio por etapa de reparo
+            </span>
+
+            <div className="flex items-center justify-between overflow-x-auto pb-2 mb-4">
+              {statusData.map((item) => (
+                <button
+                  key={item.key}
+                  onClick={() => setActiveTab(item.key)}
+                  className={`flex flex-col justify-center gap-6 w-full border border-gray-200 text-center transition bg-gray-100 h-[88px] text-size-14 ${
+                    activeTab === item.key
+                      ? "bg-white text-color-primary"
+                      : "hover:bg-gray-100 text-color-gray"
+                  }`}
+                >
+                  <div>{item.label}</div>
+                  <div className="font-semibold text-size-16">{item.time}</div>
+                </button>
+              ))}
+            </div>
+
+            <div className="height-300 overflow-x-auto max-w-full">
+              <BarChart
+                data={chartData}
+                dataKey="label"
+                xAxisOptions={{ dataKey: "label" }}
+                showYAxis={false}
+                margin={{ bottom: 15 }}
+                style={{ color: "#a7afbb", fontSize: 14 }}
+                bars={[
+                  <Bar
+                    key="bar"
+                    dataKey="costs"
+                    fill="#4F46E5"
+                    unit="min"
+                    radius={[3, 3, 0, 0]}
+                    label={<CustomLabel />}
+                  />,
+                ]}
+              />
+            </div>
+          </>
+        )}
+
+        {selectedMetric === "quantity" && (
+          <>
+            <span className="flex w-full text-size-16 font-semibold py-[8px] border-b-2 mb-[16px] border-gray-100">
+              Quantidade por etapa de reparo -{" "}
+              {timePeriod === "daily" ? "Diário" : "Mensal"}
+            </span>
+
+            <div className="flex items-center justify-between overflow-x-auto pb-2 mb-4">
+              {statusData.map((item) => (
+                <button
+                  key={item.key}
+                  onClick={() => setActiveTab(item.key)}
+                  className={`flex flex-col justify-center gap-6 w-full border border-gray-200 text-center transition bg-gray-100 h-[88px] text-size-14 ${
+                    activeTab === item.key
+                      ? "bg-white text-color-primary"
+                      : "hover:bg-gray-100 text-color-gray"
+                  }`}
+                >
+                  <div>{item.label}</div>
+                  <div className="font-semibold text-size-16">
+                    {item.numsCalled}
+                  </div>
+                </button>
+              ))}
+            </div>
+
+            <div className="height-300 overflow-x-auto max-w-full">
+              <LineChart
+                data={timePeriod === "daily" ? dailyData : monthlyData}
+                dataKey={(entry: LineData) => entry.date}
+                xAxisOptions={{ padding: { left: 30, right: 30 } }}
+                showGrid
+                gridOptions={{
+                  vertical: false,
+                  strokeDasharray: "0",
+                  stroke: "gray-lighter",
+                }}
+                style={{ color: "#a7afbb", fontSize: 14 }}
+                lines={[<Line key="line" dataKey="value" />]}
+              />
+            </div>
+          </>
+        )}
       </div>
-    </div>
+    </>
   );
 };
