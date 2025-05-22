@@ -118,6 +118,7 @@ const SummaryDialog = (props: ISummaryDialogProps) => {
                                 ))
                         }
                     </ul>
+                    <div className="h-[10px] w-full" />
                     <ul className="nav nav-tabs nav-justified mt-4">
                         {
                             Object.values(MechanicalServiceStepEnum)
