@@ -119,107 +119,99 @@ export const MechanicalServiceDto = (data: any): MechanicalService => {
 // TEMPORARIA
 export const MechanicalServiceDtoTemp = (data: any): MechanicalService => {
   return {
-    // ASSISTENCIA
+    // OCCURRENCE
     id: data.id?.toString(),
-    serviceCriticality: data.criticidade,
-    serviceOrderNumber: data.numeroDaOs,
-    serviceOrderOpenDateTime: data.dataHoraAberturaOs ? new Date(data.dataHoraAberturaOs) : undefined,
-    createdBy: data.criadoPor,
-    country: data.paisSolicitante,
-    occurrenceType: data.tipoOcorrencia,
-    tasNumber: data.numeroTas,
-    tasStatus: data.statusTas,
-    protocolOpenTime: data.tempoAberturaProtocolo,
-    origin: data.origem,
-    hasRelatedCall: data.possuiVinculo,
-    isMainOccurrence: data.ocorrenciaPrincipal,
-    estimatedRepairTime: data.tempoEstimadoReparo,
-    repairSolution: data.solucaoDada,
-    mechanicLocation: data.localizacaoMecanico,
-    towTruckLocation: data.localizacaoGuincho,
-    serviceValidationChecklist: data.validacaoServico,
-    customer: data.cliente,
-    lessee: data.locatario,
-    scheduleNumber: data.agendamentoUuid,
-    occurrenceNumber: data.ocorrenciaUuid,
+    serviceCriticality: data.criticality,
+    serviceOrderNumber: data.osNumber,
+    serviceOrderOpenDateTime: data.os_dt_open_at ? new Date(data.os_dt_open_at) : undefined,
+    createdBy: data.created_by,
+    country: data.country,
+    occurrenceType: data.occurrence_type,
+    tasNumber: data.tas_number,
+    tasStatus: data.tas_status,
+    protocolOpenTime: data.time_open_protocol,
+    origin: data.origin,
+    hasRelatedCall: data.has_link,
+    isMainOccurrence: data.main_occurrence,
+    estimatedRepairTime: data.estimate_time_repair,
+    repairSolution: data.solution_proposed,
+    mechanicLocation: data.mechanic_location,
+    towTruckLocation: data.tow_truck_location,
+    serviceValidationChecklist: data.checklist,
+    customer: data.customer,
+    lessee: data.renter,
+    scheduleNumber: data.schedule_uuid,
+    occurrenceNumber: data.protocol_number,
 
-    // ASSISTENCIA_VEICULO
-    chassis: data.assistenciaVeiculo?.chassi,
-    vehicleModel: data.assistenciaVeiculo?.modelo,
-    licensePlate: data.assistenciaVeiculo?.placa,
-    vehicleType: data.assistenciaVeiculo?.tipo,
-    vehicleName: data.assistenciaVeiculo?.nome,
-    year: data.assistenciaVeiculo?.ano,
-    odometer: data.assistenciaVeiculo?.odometro,
-    hourmeter: data.assistenciaVeiculo?.horimetro,
-    load: data.assistenciaVeiculo?.carga,
-    loadWeight: data.assistenciaVeiculo?.pesoCarga,
-    isCriticalLoad: data.assistenciaVeiculo?.cargaCritica,
-    isUnitStopped: data.assistenciaVeiculo?.unidadeParada,
+    // OCCURRENCE_VEHICLE
+    chassis: data.occurrence_vehicle?.chassis,
+    vehicleModel: data.occurrence_vehicle?.model,
+    licensePlate: data.occurrence_vehicle?.license_plate,
+    vehicleType: data.occurrence_vehicle?.vehicle_type,
+    vehicleName: data.occurrence_vehicle?.name,
+    year: data.occurrence_vehicle?.year,
+    odometer: data.occurrence_vehicle?.odometer,
+    hourmeter: data.occurrence_vehicle?.hour_meter,
+    load: data.occurrence_vehicle?.payload_type,
+    loadWeight: data.occurrence_vehicle?.maximum_payload,
+    isCriticalLoad: data.occurrence_vehicle?.critical_payload,
+    isUnitStopped: data.occurrence_vehicle?.stopped,
 
-    // ASSISTENCIA_MOTORISTA
-    driverName: data.assistenciaMotorista?.nome,
-    driverLicense: data.assistenciaMotorista?.cnh,
-    driverPhone: data.assistenciaMotorista?.telefone,
+    // OCCURRENCE_DRIVER
+    driverName: data.occurrence_driver?.name,
+    driverLicense: data.occurrence_driver?.driver_license_number,
+    driverPhone: data.occurrence_driver?.phone,
 
-    // ASSISTENCIA_CONCESSIONARIA
-    dealershipDn: data.assistenciaConcessionaria?.dn,
-    dealershipName: data.assistenciaConcessionaria?.nome,
-    dealershipPhone: data.assistenciaConcessionaria?.numeroCelula,
-    dealershipDemarcatedArea: data.assistenciaConcessionaria?.areaDemarcada,
+    // OCCURRENCE_DEALERSHIP
+    dealershipDn: data.occurrence_dealership?.dn,
+    dealershipName: data.occurrence_dealership?.name,
+    dealershipPhone: data.occurrence_dealership?.cell_number,
+    dealershipDemarcatedArea: data.occurrence_dealership?.area,
 
-    // ASSISTENCIA_PECAS
-    parts: data.assistenciaPecas?.map((part: any) => ({
-      partNumber: part.partNumber,
-      quantity: part.quantidade,
+    // OCCURRENCE_PART_ORDER & OCCURRENCE_PARTS
+    parts: data.occurrence_part_order?.map((part: any) => ({
+      partNumber: part.part_number,
+      quantity: part.quantity,
     })),
 
-    // ASSISTENCIA_MODULOS
-    dtcModules: data.assistenciaModulos?.map((module: any) => ({
-      module: module.nome,
+    // OCCURRENCE_MODULES
+    dtcModules: data.occurrence_modules?.map((module: any) => ({
+      module: module.name,
       spn: module.spn,
       fmi: module.fmi,
     })),
 
     // ETAPAS
-    steps: Object.values(MechanicalServiceStepEnum).map((step: MechanicalServiceStepEnum) => {
-      const mechanicalServiceStep = data.etapas
-        .sort((a: any, b: any) => a.latest - b.latest)
-        .findLast((etapa: any) => etapa.label === step);
-
-      const completionTime = mechanicalServiceStep.dtFim ? mechanicalServiceStep.dtFim.getTime() - mechanicalServiceStep.dtInicio.getTime() : undefined;
-
-      return {
-        id: mechanicalServiceStep.id,
-        step: step,
-        name: step,
-        checkInAt: mechanicalServiceStep.dtInicio ? new Date(mechanicalServiceStep.dtInicio) : undefined,
-        checkOutAt: mechanicalServiceStep.dtFim ? new Date(mechanicalServiceStep.dtFim) : undefined,
-        completionTime: completionTime ? completionTime.toString() : undefined,
-        observations: mechanicalServiceStep.observacoes,
-        report: mechanicalServiceStep.relato,
-        estimatedCompletionTime: mechanicalServiceStep.tempoEstimadoConclusao,
-      }
-    }),
+    steps: data.occurrence_step?.map((step: any) => ({
+      id: step.id_occurrence,
+      step: step.id_step,
+      report: step.report,
+      observations: step.observation,
+      checkInAt: step.dt_start ? new Date(step.dt_start) : undefined,
+      checkOutAt: step.dt_end ? new Date(step.dt_end) : undefined,
+      completionTime: step.completion_time ? step.completion_time.toString() : undefined,
+      estimatedCompletionTime: step.estimated_time,
+      latest: step.latest,
+    })),
 
     // ACIONAMENTO
-    activation: data.acionamento ? {
-      expectedStartDate: data.acionamento.dtInicio ? new Date(data.acionamento.dtInicio) : undefined,
-      expectedEndDate: data.acionamento.dtFim ? new Date(data.acionamento.dtFim) : undefined,
+    activation: data.dispatch ? {
+      expectedStartDate: data.dispatch.expected_start_date ? new Date(data.dispatch.expected_start_date) : undefined,
+      expectedEndDate: data.dispatch.expected_end_date ? new Date(data.dispatch.expected_end_date) : undefined,
       dealership: {
-        id: data.assistenciaConcessionaria?.id,
-        name: data.assistenciaConcessionaria?.nome,
-        address: data.assistenciaConcessionaria?.endereco,
+        id: data.dispatch.dn,
+        name: data.occurrence_dealership?.name,
+        address: data.occurrence_dealership?.address,
       },
       vehicleLocation: {
-        street: data.assistenciaVeiculo?.endereco,
-        neighbourhood: data.assistenciaVeiculo?.bairro,
-        city: data.assistenciaVeiculo?.cidade,
-        state: data.assistenciaVeiculo?.uf,
-        latitude: data.assistenciaVeiculo?.latitude,
-        longitude: data.assistenciaVeiculo?.longitude,
+        street: data.occurrence_vehicle?.street,
+        neighbourhood: data.occurrence_vehicle?.neighbourhood,
+        city: data.occurrence_vehicle?.city,
+        state: data.occurrence_vehicle?.state,
+        latitude: data.occurrence_vehicle?.latitude,
+        longitude: data.occurrence_vehicle?.longitude,
       },
-      status: data.acionamento.status,
+      status: data.dispatch.status,
     } : undefined,
   };
 }
