@@ -1,13 +1,14 @@
 import { useState } from "react";
-import { MechanicalService } from "../../../../../models/mechanicalService";
+import { Occurrence } from "../../../../../models/occurrence";
 import SummaryDialog from "../dialogs/summaryDialog";
-import { MechanicalServiceStepEnum } from "../../../../../enums/mechanicalServiceStep";
+import { OccurrenceStepEnum } from "../../../../../enums/occurrenceStep";
+import { convertTimeStringToMilliseconds, formatMilisecondsInDaysHoursMinutes } from "../../../../../utils/dateUtils";
 interface IVehicleCardProps {
-  mechanicalService: MechanicalService;
+  occurrence: Occurrence;
   index: number;
-  setMechanicalServiceValue: (attr: string, value: any) => void;
-  setMechanicalServiceStepValue: (
-    step: MechanicalServiceStepEnum,
+  setOccurrenceValue: (attr: string, value: any) => void;
+  setOccurrenceStepValue: (
+    step: OccurrenceStepEnum,
     attr: string,
     value: any
   ) => void;
@@ -50,23 +51,22 @@ export const VehicleCard = (props: IVehicleCardProps) => {
               <div className="flex items-center space-x-2">
                 <span className="rioglyph rioglyph-truck-baseline text-[20px]" />
                 <span className="font-semibold text-[14px]">
-                  {props.mechanicalService.vehicleModel}
+                  {props.occurrence.vehicleModel}
                 </span>
               </div>
               <div className="flex items-center space-x-1">
                 <span
-                  className={`w-3 h-3 rounded-full ${
-                    criticalityColorMap[
-                      props.mechanicalService
-                        .serviceCriticality as keyof typeof criticalityColorMap
+                  className={`w-3 h-3 rounded-full ${criticalityColorMap[
+                    props.occurrence
+                      .criticality as keyof typeof criticalityColorMap
                     ]
-                  }`}
+                    }`}
                 ></span>
                 <span className="text-gray-500 text-[14px] pl-1">
                   {
                     criticalityLabelMap[
-                      props.mechanicalService
-                        .serviceCriticality as keyof typeof criticalityLabelMap
+                    props.occurrence
+                      .criticality as keyof typeof criticalityLabelMap
                     ]
                   }
                 </span>
@@ -78,26 +78,31 @@ export const VehicleCard = (props: IVehicleCardProps) => {
             {/* Dados principais */}
             <div className="py-2 space-y-2 text-[14px]">
               <div className="flex justify-between text-gray-700">
-                <span>{props.mechanicalService.chassis}</span>
-                <span>{props.mechanicalService.licensePlate}</span>
+                <span>{props.occurrence.vehicleChassis}</span>
+                <span>{props.occurrence.vehicleLicensePlate}</span>
               </div>
               <div className="flex justify-between text-gray-700">
-                <span>{props.mechanicalService.odometer}</span>
-                <span>{props.mechanicalService.hourmeter}</span>
+                <span>{props.occurrence.vehicleOdometer}</span>
+                <span>{props.occurrence.vehicleHourmeter}</span>
               </div>
 
               <div className="flex justify-between items-center">
                 <span>Tempo estimado:</span>
                 <div className="flex items-center space-x-1">
                   <span className="rioglyph rioglyph-time-alt" />
-                  <span>{props.mechanicalService.estimatedCompletionTime}</span>
+                  <span>{formatMilisecondsInDaysHoursMinutes((props.occurrence.steps ?? [])
+                    .map(step => convertTimeStringToMilliseconds(step.estimatedTime ?? '00:00'))
+                    .reduce((acc, curr) => acc + curr, 0))
+                  }</span>
                 </div>
               </div>
               <div className="flex justify-between items-center">
                 <span>Tempo total:</span>
                 <div className="flex items-center space-x-1 font-bold">
                   <span className="rioglyph rioglyph-time-alt" />
-                  <span>{props.mechanicalService.completionTime}</span>
+                  <span>{formatMilisecondsInDaysHoursMinutes((props.occurrence.steps ?? [])
+                    .map(step => step.dtStart && step.dtEnd ? new Date(step.dtEnd).getTime() - new Date(step.dtStart).getTime() : 0)
+                    .reduce((acc, curr) => acc + curr, 0))}</span>
                 </div>
               </div>
             </div>
@@ -108,9 +113,9 @@ export const VehicleCard = (props: IVehicleCardProps) => {
       <SummaryDialog
         showDialog={showSummaryDialog}
         onClose={() => setShowSummaryDialog(false)}
-        mechanicalService={props.mechanicalService}
-        setMechanicalServiceValue={props.setMechanicalServiceValue}
-        setMechanicalServiceStepValue={props.setMechanicalServiceStepValue}
+        occurrence={props.occurrence}
+        setOccurrenceValue={props.setOccurrenceValue}
+        setOccurrenceStepValue={props.setOccurrenceStepValue}
         isValidStep={props.isValidStep}
         loading={props.loading}
         save={props.save}

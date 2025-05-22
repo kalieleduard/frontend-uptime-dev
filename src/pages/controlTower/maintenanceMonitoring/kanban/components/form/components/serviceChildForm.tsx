@@ -1,25 +1,27 @@
-import { DatePicker, Select } from "@rio-cloud/rio-uikit";
 import { IChildForm } from "../../../";
 import { Moment } from "moment";
+import { OccurrenceStepEnum } from "../../../../../../../enums/occurrenceStep";
+import { Select, DatePicker, TimePicker } from "@rio-cloud/rio-uikit";
+import { convertTimeStringToMilliseconds } from "../../../../../../../utils/dateUtils";
 
 const ServiceChildForm = (props: IChildForm) => {
     return (
         <div className="w-full my-6 p-6 pb-0 border rounded">
 
             <div className="flex justify-between w-full gap-6">
-                {props.hiddenFields.includes('observations') ? null : (
+                {props.hiddenFields.includes('observation') ? null : (
                     <>
                         <div className="form-group form-group-lg w-full">
-                            <label htmlFor="observations">Observações{props.requiredFields.includes('observations') ? ' *' : ''}</label>
+                            <label htmlFor="observation">Observações{props.requiredFields.includes('observation') ? ' *' : ''}</label>
                             <textarea
-                                id="observations"
+                                id="observation"
                                 className="form-control"
                                 style={{ height: 85 }}
                                 placeholder="Observações"
                                 rows={3}
-                                value={props.step?.observations}
-                                onChange={(e) => props.step && props.setMechanicalServiceStepValue(props.step.step, 'observations', e.target.value)}
-                                disabled={props.disabledAllFields || props.disabledFields.includes('observations')}
+                                value={props.step?.observation}
+                                onChange={(e) => props.step && props.setOccurrenceStepValue(props.step.name as OccurrenceStepEnum, 'observation', e.target.value)}
+                                disabled={props.disabledAllFields || props.disabledFields.includes('observation')}
                             />
                         </div>
                     </>
@@ -27,15 +29,15 @@ const ServiceChildForm = (props: IChildForm) => {
             </div>
 
             <div className="flex justify-between w-full gap-6">
-                {props.hiddenFields.includes('driverLocation') ? null : (
+                {props.hiddenFields.includes('driverCheckInDriver') ? null : (
                     <div className="form-group form-group-lg w-full">
-                        <label htmlFor="driverLocation">Localização do motorista{props.requiredFields.includes('driverLocation') ? ' *' : ''}</label>
+                        <label htmlFor="driverCheckInDriver">Localização do motorista{props.requiredFields.includes('driverCheckInDriver') ? ' *' : ''}</label>
                         <input
-                            id="driverLocation"
+                            id="driverCheckInDriver"
                             className="form-control"
-                            value={props.mechanicalService?.driverLocation}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('driverLocation', e.target.value)}
-                            disabled={props.disabledAllFields || props.disabledFields.includes('driverLocation')}
+                            value={props.occurrence?.driverCheckInDriver}
+                            onChange={(e) => props.occurrence && props.setOccurrenceValue('driverCheckInDriver', e.target.value)}
+                            disabled={props.disabledAllFields || props.disabledFields.includes('driverCheckInDriver')}
                         />
                     </div>
                 )}
@@ -48,8 +50,8 @@ const ServiceChildForm = (props: IChildForm) => {
                         <input
                             id="mechanicLocation"
                             className="form-control"
-                            value={props.mechanicalService?.mechanicLocation}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('mechanicLocation', e.target.value)}
+                            value={props.occurrence?.mechanicLocation}
+                            onChange={(e) => props.occurrence && props.setOccurrenceValue('mechanicLocation', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('mechanicLocation')}
                         />
                     </div>
@@ -63,8 +65,8 @@ const ServiceChildForm = (props: IChildForm) => {
                         <input
                             id="towTruckLocation"
                             className="form-control"
-                            value={props.mechanicalService?.towTruckLocation}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('towTruckLocation', e.target.value)}
+                            value={props.occurrence?.towTruckLocation}
+                            onChange={(e) => props.occurrence && props.setOccurrenceValue('towTruckLocation', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('towTruckLocation')}
                         />
                     </div>
@@ -72,11 +74,11 @@ const ServiceChildForm = (props: IChildForm) => {
             </div>
 
             <div className="flex justify-between w-full gap-6">
-                {props.hiddenFields.includes('serviceCriticality') ? null : (
+                {props.hiddenFields.includes('criticality') ? null : (
                     <div className="form-group form-group-lg w-1/2">
-                        <label htmlFor="serviceCriticality">Criticidade de atendimento{props.requiredFields.includes('serviceCriticality') ? ' *' : ''}</label>
+                        <label htmlFor="criticality">Criticidade de atendimento{props.requiredFields.includes('criticality') ? ' *' : ''}</label>
                         <Select
-                            id="serviceCriticality"
+                            id="criticality"
                             options={[
                                 {
                                     id: "3",
@@ -100,9 +102,9 @@ const ServiceChildForm = (props: IChildForm) => {
                                     ),
                                 },
                             ].map((group: any) => ({ id: group.id, label: group.label }))}
-                            value={props.mechanicalService?.serviceCriticality ? [props.mechanicalService?.serviceCriticality] : []}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('serviceCriticality', e?.id)}
-                            disabled={props.disabledAllFields || props.disabledFields.includes('serviceCriticality')}
+                            value={props.occurrence?.criticality ? [props.occurrence?.criticality] : []}
+                            onChange={(e) => props.occurrence && props.setOccurrenceValue('criticality', e?.id)}
+                            disabled={props.disabledAllFields || props.disabledFields.includes('criticality')}
                         />
                     </div>
                 )}
@@ -113,75 +115,75 @@ const ServiceChildForm = (props: IChildForm) => {
                         <input
                             id="createdBy"
                             className="form-control"
-                            value={props.mechanicalService?.createdBy}
+                            value={props.occurrence?.createdBy}
                             disabled={props.disabledAllFields || props.disabledFields.includes('createdBy')}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('createdBy', e.target.value)}
+                            onChange={(e) => props.occurrence && props.setOccurrenceValue('createdBy', e.target.value)}
                         />
                     </div>
                 )}
             </div>
 
             <div className="flex justify-between w-full gap-6">
-                {props.hiddenFields.includes('checkIn') ? null : (
+                {props.hiddenFields.includes('dtStart') ? null : (
                     <div className="form-group form-group-lg w-1/2">
-                        <label htmlFor="checkIn">Data/Hora de início da etapa{props.requiredFields.includes('checkIn') ? ' *' : ''}</label>
+                        <label htmlFor="dtStart">Data/Hora de início da etapa{props.requiredFields.includes('dtStart') ? ' *' : ''}</label>
                         <input
-                            id="checkIn"
+                            id="dtStart"
                             className="form-control"
-                            value={props.step?.checkInAt?.toLocaleString('pt-BR', {
+                            value={props.step?.dtStart?.toLocaleString('pt-BR', {
                                 day: '2-digit',
                                 month: '2-digit',
                                 year: 'numeric',
                                 hour: '2-digit',
                                 minute: '2-digit'
                             })}
-                            disabled={props.disabledAllFields || props.disabledFields.includes('checkIn')}
+                            disabled={true}
                         />
                     </div>
                 )}
 
-                {props.hiddenFields.includes('checkOut') ? null : (
+                {props.hiddenFields.includes('dtEnd') ? null : (
                     <div className="form-group form-group-lg w-1/2">
-                        <label htmlFor="checkOut">Data/Hora de término da etapa{props.requiredFields.includes('checkOut') ? ' *' : ''}</label>
+                        <label htmlFor="dtEnd">Data/Hora de término da etapa{props.requiredFields.includes('dtEnd') ? ' *' : ''}</label>
                         <input
-                            id="checkOut"
+                            id="dtEnd"
                             className="form-control"
-                            value={props.step?.checkOutAt?.toLocaleString('pt-BR', {
+                            value={props.step?.dtEnd?.toLocaleString('pt-BR', {
                                 day: '2-digit',
                                 month: '2-digit',
                                 year: 'numeric',
                                 hour: '2-digit',
                                 minute: '2-digit'
                             })}
-                            disabled={props.disabledAllFields || props.disabledFields.includes('checkOut')}
+                            disabled={true}
                         />
                     </div>
                 )}
             </div>
 
             <div className="flex justify-between w-full gap-6">
-                {props.hiddenFields.includes('serviceOrderNumber') ? null : (
+                {props.hiddenFields.includes('osNumber') ? null : (
                     <div className="form-group form-group-lg w-1/2">
-                        <label htmlFor="serviceOrderNumber">Número da OS{props.requiredFields.includes('serviceOrderNumber') ? ' *' : ''}</label>
+                        <label htmlFor="osNumber">Número da OS{props.requiredFields.includes('osNumber') ? ' *' : ''}</label>
                         <input
-                            id="serviceOrderNumber"
+                            id="osNumber"
                             placeholder="Número da OS"
                             className="form-control"
-                            value={props.mechanicalService?.serviceOrderNumber}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('serviceOrderNumber', e.target.value)}
-                            disabled={props.disabledAllFields || props.disabledFields.includes('serviceOrderNumber')}
+                            value={props.occurrence?.osNumber}
+                            onChange={(e) => props.occurrence && props.setOccurrenceValue('osNumber', e.target.value)}
+                            disabled={props.disabledAllFields || props.disabledFields.includes('osNumber')}
                         />
                     </div>
                 )}
 
-                {props.hiddenFields.includes('serviceOrderOpenDateTime') ? null : (
+                {props.hiddenFields.includes('osDtOpenAt') ? null : (
                     <div className="form-group form-group-lg w-1/2">
-                        <label htmlFor="serviceOrderOpenDateTime">Data/Hora de abertura da OS{props.requiredFields.includes('serviceOrderOpenDateTime') ? ' *' : ''}</label>
-                        {props.disabledAllFields || props.disabledFields.includes('serviceOrderOpenDateTime') ?
+                        <label htmlFor="osDtOpenAt">Data/Hora de abertura da OS{props.requiredFields.includes('osDtOpenAt') ? ' *' : ''}</label>
+                        {props.disabledAllFields || props.disabledFields.includes('osDtOpenAt') ?
                             <input
-                                id="serviceOrderOpenDateTime"
+                                id="osDtOpenAt"
                                 className="form-control"
-                                value={props.mechanicalService?.serviceOrderOpenDateTime?.toLocaleString('pt-BR', {
+                                value={props.occurrence?.osDtOpenAt?.toLocaleString('pt-BR', {
                                     day: '2-digit',
                                     month: '2-digit',
                                     year: 'numeric',
@@ -192,14 +194,14 @@ const ServiceChildForm = (props: IChildForm) => {
                             />
                             :
                             <DatePicker
-                                id="serviceOrderOpenDateTime"
+                                id="osDtOpenAt"
                                 inputProps={{ placeholder: "Data/Hora de abertura da OS" }}
                                 className="pb-0 mb-0"
                                 dateFormat="DD-MM-YYYY"
                                 timeFormat={true}
-                                value={props.mechanicalService?.serviceOrderOpenDateTime}
+                                value={props.occurrence?.osDtOpenAt}
                                 onChange={(result: Moment | string) =>
-                                    props.mechanicalService && props.setMechanicalServiceValue('serviceOrderOpenDateTime', new Date(result as string))
+                                    props.occurrence && props.setOccurrenceValue('osDtOpenAt', new Date(result as string))
                                 }
                             />
                         }
@@ -207,22 +209,22 @@ const ServiceChildForm = (props: IChildForm) => {
                 )}
             </div>
 
-            {props.hiddenFields.includes('dtcModules') ? null : (
+            {props.hiddenFields.includes('modules') ? null : (
                 <div>
-                    {props.mechanicalService?.dtcModules?.map((module, index) => (
+                    {props.occurrence?.modules?.map((module, index) => (
                         <div key={index} className="flex justify-between w-full gap-6">
                             <div className="form-group form-group-lg w-full">
                                 {index === 0 ? <label htmlFor="module">Módulo</label> : null}
                                 <Select
                                     id="module"
                                     options={props.dtcModules?.map((module: any) => ({ id: module.module, label: module.module }))}
-                                    value={[module.module]}
+                                    value={[module.name]}
                                     onChange={(e) => {
-                                        const newDtcModules = [...(props.mechanicalService?.dtcModules ?? [])];
-                                        newDtcModules[index] = { ...module, module: e?.id, id: module.id };
-                                        props.mechanicalService && props.setMechanicalServiceValue('dtcModules', newDtcModules);
+                                        const newDtcModules = [...(props.occurrence?.modules ?? [])];
+                                        newDtcModules[index] = { ...module, name: e?.id, id: module.id };
+                                        props.occurrence && props.setOccurrenceValue('modules', newDtcModules);
                                     }}
-                                    disabled={props.disabledAllFields || props.disabledFields.includes('dtcModules')}
+                                    disabled={props.disabledAllFields || props.disabledFields.includes('modules')}
                                 />
                             </div>
 
@@ -233,11 +235,11 @@ const ServiceChildForm = (props: IChildForm) => {
                                     className="form-control"
                                     value={module.spn}
                                     onChange={(e) => {
-                                        const newDtcModules = [...(props.mechanicalService?.dtcModules ?? [])];
+                                        const newDtcModules = [...(props.occurrence?.modules ?? [])];
                                         newDtcModules[index] = { ...module, spn: e.target.value, id: module.id };
-                                        props.mechanicalService && props.setMechanicalServiceValue('dtcModules', newDtcModules);
+                                        props.occurrence && props.setOccurrenceValue('modules', newDtcModules);
                                     }}
-                                    disabled={props.disabledAllFields || props.disabledFields.includes('dtcModules')}
+                                    disabled={props.disabledAllFields || props.disabledFields.includes('modules')}
                                 />
                             </div>
 
@@ -248,19 +250,19 @@ const ServiceChildForm = (props: IChildForm) => {
                                     className="form-control"
                                     value={module.fmi}
                                     onChange={(e) => {
-                                        const newDtcModules = [...(props.mechanicalService?.dtcModules ?? [])];
+                                        const newDtcModules = [...(props.occurrence?.modules ?? [])];
                                         newDtcModules[index] = { ...module, fmi: e.target.value, id: module.id };
-                                        props.mechanicalService && props.setMechanicalServiceValue('dtcModules', newDtcModules);
+                                        props.occurrence && props.setOccurrenceValue('modules', newDtcModules);
                                     }}
-                                    disabled={props.disabledAllFields || props.disabledFields.includes('dtcModules')}
+                                    disabled={props.disabledAllFields || props.disabledFields.includes('modules')}
                                 />
                             </div>
 
-                            {props.disabledAllFields || props.disabledFields.includes('dtcModules') ? null : (
+                            {props.disabledAllFields || props.disabledFields.includes('modules') ? null : (
                                 <div className="form-group form-group-lg">
                                     <button
                                         className="text-color-info bg-transparent border-none cursor-pointer text-size-18 w-full h-full"
-                                        onClick={() => props.mechanicalService && props.setMechanicalServiceValue('dtcModules', props.mechanicalService?.dtcModules.filter((m) => m.id !== module.id))}
+                                        onClick={() => props.occurrence && props.setOccurrenceValue('modules', props.occurrence?.modules.filter((m) => m.id !== module.id))}
                                     >
                                         <span className="rioglyph rioglyph-trash text-color-info" />
                                     </button>
@@ -269,10 +271,10 @@ const ServiceChildForm = (props: IChildForm) => {
                         </div>
                     ))}
 
-                    {props.disabledAllFields || props.disabledFields.includes('dtcModules') ? null : (
+                    {props.disabledAllFields || props.disabledFields.includes('modules') ? null : (
                         <div
                             className="padding-top-10 flex items-center gap-2 cursor-pointer pb-12 ml-2"
-                            onClick={() => props.mechanicalService && props.setMechanicalServiceValue('dtcModules', [...props.mechanicalService?.dtcModules, { id: new Date().getTime().toString(), module: "", spn: "", fmi: "" }])}
+                            onClick={() => props.occurrence && props.setOccurrenceValue('modules', [...props.occurrence?.modules, { id: new Date().getTime().toString(), module: "", spn: "", fmi: "" }])}
                         >
                             <span className="rioglyph rioglyph-plus text-color-primary border rounded-circle border-width-2 border-color-primary mr-2"></span>
                             <span className="text-color-primary font-bold">
@@ -284,138 +286,93 @@ const ServiceChildForm = (props: IChildForm) => {
             )}
 
             <div className="flex justify-between w-full gap-6">
-                {props.hiddenFields.includes('secondDiagnosisReport') ? null : (
+                {props.hiddenFields.includes('literatureDiagnosis') ? null : (
                     <div className="form-group form-group-lg w-1/2">
-                        <label htmlFor="secondDiagnosisReport">Leitura de diagnose{props.requiredFields.includes('secondDiagnosisReport') ? ' *' : ''}</label>
+                        <label htmlFor="literatureDiagnosis">Leitura de diagnose{props.requiredFields.includes('literatureDiagnosis') ? ' *' : ''}</label>
                         <input
-                            id="secondDiagnosisReport"
+                            id="literatureDiagnosis"
                             className="form-control"
-                            value={props.mechanicalService?.secondDiagnosisReport}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('secondDiagnosisReport', e.target.value)}
-                            disabled={props.disabledAllFields || props.disabledFields.includes('secondDiagnosisReport')}
+                            value={props.occurrence?.literatureDiagnosis}
+                            onChange={(e) => props.occurrence && props.setOccurrenceValue('literatureDiagnosis', e.target.value)}
+                            disabled={props.disabledAllFields || props.disabledFields.includes('literatureDiagnosis')}
                         />
                     </div>
                 )}
 
-                {props.hiddenFields.includes('secondTroubleshootingReport') ? null : (
+                {props.hiddenFields.includes('literatureTroubleshooting') ? null : (
                     <div className="form-group form-group-lg w-1/2">
-                        <label htmlFor="secondTroubleshootingReport">Literatura para troubleshooting{props.requiredFields.includes('secondTroubleshootingReport') ? ' *' : ''}</label>
+                        <label htmlFor="literatureTroubleshooting">Literatura para troubleshooting{props.requiredFields.includes('literatureTroubleshooting') ? ' *' : ''}</label>
                         <input
-                            id="secondTroubleshootingReport"
+                            id="literatureTroubleshooting"
                             className="form-control"
-                            value={props.mechanicalService?.secondTroubleshootingReport}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('secondTroubleshootingReport', e.target.value)}
-                            disabled={props.disabledAllFields || props.disabledFields.includes('secondTroubleshootingReport')}
-                        />
-                    </div>
-                )}
-            </div>
-
-            <div className="flex justify-between w-full gap-6">
-                {props.hiddenFields.includes('thirdDiagnosisReport') ? null : (
-                    <div className="form-group form-group-lg w-1/2">
-                        <label htmlFor="thirdDiagnosisReport">Leitura de diagnose{props.requiredFields.includes('thirdDiagnosisReport') ? ' *' : ''}</label>
-                        <input
-                            id="thirdDiagnosisReport"
-                            className="form-control"
-                            value={props.mechanicalService?.thirdDiagnosisReport}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('thirdDiagnosisReport', e.target.value)}
-                            disabled={props.disabledAllFields || props.disabledFields.includes('thirdDiagnosisReport')}
-                        />
-                    </div>
-                )}
-
-                {props.hiddenFields.includes('thirdTroubleshootingReport') ? null : (
-                    <div className="form-group form-group-lg w-1/2">
-                        <label htmlFor="thirdTroubleshootingReport">Literatura para troubleshooting{props.requiredFields.includes('thirdTroubleshootingReport') ? ' *' : ''}</label>
-                        <input
-                            id="thirdTroubleshootingReport"
-                            className="form-control"
-                            value={props.mechanicalService?.thirdTroubleshootingReport}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('thirdTroubleshootingReport', e.target.value)}
-                            disabled={props.disabledAllFields || props.disabledFields.includes('thirdTroubleshootingReport')}
+                            value={props.occurrence?.literatureTroubleshooting}
+                            onChange={(e) => props.occurrence && props.setOccurrenceValue('literatureTroubleshooting', e.target.value)}
+                            disabled={props.disabledAllFields || props.disabledFields.includes('literatureTroubleshooting')}
                         />
                     </div>
                 )}
             </div>
 
             <div className="flex justify-between w-full gap-6">
-                {props.hiddenFields.includes('fourthDiagnosisReport') ? null : (
-                    <div className="form-group form-group-lg w-1/2">
-                        <label htmlFor="fourthDiagnosisReport">Leitura de diagnose{props.requiredFields.includes('fourthDiagnosisReport') ? ' *' : ''}</label>
-                        <input
-                            id="fourthDiagnosisReport"
-                            className="form-control"
-                            value={props.mechanicalService?.fourthDiagnosisReport}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('fourthDiagnosisReport', e.target.value)}
-                            disabled={props.disabledAllFields || props.disabledFields.includes('fourthDiagnosisReport')}
-                        />
-                    </div>
-                )}
-
-                {props.hiddenFields.includes('fourthTroubleshootingReport') ? null : (
-                    <div className="form-group form-group-lg w-1/2">
-                        <label htmlFor="fourthTroubleshootingReport">Literatura para troubleshooting{props.requiredFields.includes('fourthTroubleshootingReport') ? ' *' : ''}</label>
-                        <input
-                            id="fourthTroubleshootingReport"
-                            className="form-control"
-                            value={props.mechanicalService?.fourthTroubleshootingReport}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('fourthTroubleshootingReport', e.target.value)}
-                            disabled={props.disabledAllFields || props.disabledFields.includes('fourthTroubleshootingReport')}
-                        />
-                    </div>
-                )}
-            </div>
-
-            <div className="flex justify-between w-full gap-6">
-                {props.hiddenFields.includes('estimatedCompletionTime') ? null : (
+                {props.hiddenFields.includes('estimatedTime') ? null : (
                     <div className="form-group form-group-lg w-full">
-                        <label htmlFor="estimatedCompletionTime">Tempo Estimado para conclusão da Etapa{props.requiredFields.includes('estimatedCompletionTime') ? ' *' : ''}</label>
-                        <input
-                            id="estimatedCompletionTime"
-                            className="form-control"
-                            value={props.step?.estimatedCompletionTime}
-                            onChange={(e) => props.step && props.setMechanicalServiceStepValue(props.step.step, 'estimatedCompletionTime', e.target.value)}
-                            disabled={props.disabledAllFields || props.disabledFields.includes('estimatedCompletionTime')}
-                        />
-                    </div>
-                )}
-
-
-                {props.hiddenFields.includes('estimatedRepairTime') ? null : (
-                    <div className="form-group form-group-lg w-full">
-                        <label htmlFor="estimatedRepairTime">Previsão de Liberação</label>
-                        {props.disabledAllFields || props.disabledFields.includes('estimatedRepairTime') ?
+                        <label htmlFor="estimatedTime">Tempo Estimado para conclusão da Etapa{props.requiredFields.includes('estimatedTime') ? ' *' : ''}</label>
+                        {props.disabledAllFields || props.disabledFields.includes('estimatedTime') ?
                             <input
-                                id="estimatedRepairTime"
+                                id="estimatedTime"
                                 className="form-control"
-                                value={props.mechanicalService?.estimatedRepairTime}
+                                value={props.step?.estimatedTime}
                                 disabled={true}
                             />
                             :
-                            <DatePicker
-                                id="estimatedRepairTime"
-                                inputProps={{ placeholder: "Previsão de Liberação" }}
+                            <TimePicker
+                                showIcon
+                                inputProps={{ placeholder: "Tempo Estimado para conclusão da Etapa" }}
                                 className="pb-0 mb-0"
-                                dateFormat="DD-MM-YYYY"
-                                timeFormat={false}
-                                value={props.mechanicalService?.estimatedRepairTime}
-                                onChange={(result: Moment | string) =>
-                                    props.mechanicalService && props.setMechanicalServiceValue('estimatedRepairTime', result as string)
-                                }
-                            />
-                        }
+                                value={props.step?.estimatedTime}
+                                onChange={(result: Moment | string) => {
+                                    if (typeof result === 'string') {
+                                        const [hours, minutes] = result.split(':').map(Number);
+                                        if (hours < 24 && minutes < 60) {
+                                            props.step && props.setOccurrenceStepValue(
+                                                props.step.name as OccurrenceStepEnum,
+                                                'estimatedTime',
+                                                result
+                                            );
+                                        }
+                                    }
+                                }}
+                            />}
+                    </div>
+                )}
+
+
+                {props.hiddenFields.includes('estimateTimeRepair') ? null : (
+                    <div className="form-group form-group-lg w-full">
+                        <label htmlFor="estimateTimeRepair">Previsão de Liberação</label>
+                        <input
+                            id="estimateTimeRepair"
+                            className="form-control"
+                            value={props.step?.dtStart && props.step?.estimatedTime ? new Date(props.step.dtStart.getTime() + convertTimeStringToMilliseconds(props.step.estimatedTime)).toLocaleString('pt-BR', {
+                                day: '2-digit',
+                                month: '2-digit',
+                                year: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit'
+                            }) : '-'}
+                            disabled={true}
+                        />
                     </div>
                 )}
             </div>
 
             <div className="flex justify-between w-full gap-6">
                 <div className="form-group form-group-lg w-full">
-                    <label htmlFor="occurrenceNumber">Número da ocorrência</label>
+                    <label htmlFor="protocolNumber">Número da ocorrência</label>
                     <input
-                        id="occurrenceNumber"
+                        id="protocolNumber"
                         className="form-control"
-                        value={props.mechanicalService?.occurrenceNumber ?? '-'}
+                        value={props.occurrence?.protocolNumber ?? '-'}
                         disabled={true}
                     />
                 </div>
@@ -425,7 +382,7 @@ const ServiceChildForm = (props: IChildForm) => {
                     <input
                         id="scheduleNumber"
                         className="form-control"
-                        value={props.mechanicalService?.scheduleNumber ?? '-'}
+                        value={props.occurrence?.scheduleNumber ?? '-'}
                         disabled={true}
                     />
                 </div>
@@ -442,7 +399,7 @@ const ServiceChildForm = (props: IChildForm) => {
                             placeholder="Relato"
                             rows={3}
                             value={props.step?.report}
-                            onChange={(e) => props.step && props.setMechanicalServiceStepValue(props.step.step, 'report', e.target.value)}
+                            onChange={(e) => props.step && props.setOccurrenceStepValue(props.step.name as OccurrenceStepEnum, 'report', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('report')}
                         />
                     </div>
@@ -450,15 +407,15 @@ const ServiceChildForm = (props: IChildForm) => {
             </div>
 
             <div className="flex justify-between w-full gap-6">
-                {props.hiddenFields.includes('serviceValidationChecklist') ? null : (
+                {props.hiddenFields.includes('checklist') ? null : (
                     <div className="form-group form-group-lg w-full">
-                        <label htmlFor="serviceValidationChecklist">Checklist de Inspeção{props.requiredFields.includes('serviceValidationChecklist') ? ' *' : ''}</label>
+                        <label htmlFor="checklist">Checklist de Inspeção{props.requiredFields.includes('checklist') ? ' *' : ''}</label>
                         <input
-                            id="serviceValidationChecklist"
+                            id="checklist"
                             className="form-control"
-                            value={props.mechanicalService?.serviceValidationChecklist}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('serviceValidationChecklist', e.target.value)}
-                            disabled={props.disabledAllFields || props.disabledFields.includes('serviceValidationChecklist')}
+                            value={props.occurrence?.checklist}
+                            onChange={(e) => props.occurrence && props.setOccurrenceValue('checklist', e.target.value)}
+                            disabled={props.disabledAllFields || props.disabledFields.includes('checklist')}
                         />
                     </div>
                 )}
@@ -471,8 +428,8 @@ const ServiceChildForm = (props: IChildForm) => {
                         <input
                             id="visualInspection"
                             className="form-control"
-                            value={props.mechanicalService?.visualInspection}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('visualInspection', e.target.value)}
+                            value={props.occurrence?.visualInspection}
+                            onChange={(e) => props.occurrence && props.setOccurrenceValue('visualInspection', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('visualInspection')}
                         />
                     </div>
@@ -480,23 +437,23 @@ const ServiceChildForm = (props: IChildForm) => {
             </div>
 
             <div className="flex justify-between w-full gap-6">
-                {props.hiddenFields.includes('partsStatus') ? null : (
+                {props.hiddenFields.includes('partOrderStatus') ? null : (
                     <div className="form-group form-group-lg w-full">
-                        <label htmlFor="partsStatus">Status Peças{props.requiredFields.includes('partsStatus') ? ' *' : ''}</label>
+                        <label htmlFor="partOrderStatus">Status Peças{props.requiredFields.includes('partOrderStatus') ? ' *' : ''}</label>
                         <input
-                            id="partsStatus"
+                            id="partOrderStatus"
                             className="form-control"
-                            value={props.mechanicalService?.partsStatus}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('partsStatus', e.target.value)}
-                            disabled={props.disabledAllFields || props.disabledFields.includes('partsStatus')}
+                            value={props.occurrence?.partOrderStatus}
+                            onChange={(e) => props.occurrence && props.setOccurrenceValue('partOrderStatus', e.target.value)}
+                            disabled={props.disabledAllFields || props.disabledFields.includes('partOrderStatus')}
                         />
                     </div>
                 )}
             </div>
 
-            {props.hiddenFields.includes('parts') ? null : (
+            {props.hiddenFields.includes('partOrderParts') ? null : (
                 <div>
-                    {(props.mechanicalService?.parts ?? []).map((part: any, index: number) => (
+                    {(props.occurrence?.partOrderParts ?? []).map((part: any, index: number) => (
                         <div key={index} className="flex justify-between w-full gap-6">
                             <div className="form-group form-group-lg w-full">
                                 {index === 0 ? <label htmlFor="partNumber">Peça{props.requiredFields.includes('partNumber') ? ' *' : ''}</label> : null}
@@ -505,11 +462,11 @@ const ServiceChildForm = (props: IChildForm) => {
                                     options={props.parts?.map((part: any) => ({ id: part.partNumber, label: part.partNumber }))}
                                     value={[part.partNumber]}
                                     onChange={(e) => {
-                                        const newParts = [...(props.mechanicalService?.parts ?? [])];
+                                        const newParts = [...(props.occurrence?.partOrderParts ?? [])];
                                         newParts[index] = { ...part, partNumber: e?.id, id: part.id };
-                                        props.mechanicalService && props.setMechanicalServiceValue('parts', newParts);
+                                        props.occurrence && props.setOccurrenceValue('partOrderParts', newParts);
                                     }}
-                                    disabled={props.disabledAllFields || props.disabledFields.includes('parts')}
+                                    disabled={props.disabledAllFields || props.disabledFields.includes('partOrderParts')}
                                     placeholder="Peça"
                                 />
                             </div>
@@ -521,20 +478,20 @@ const ServiceChildForm = (props: IChildForm) => {
                                     className="form-control"
                                     value={part.quantity}
                                     onChange={(e) => {
-                                        const newParts = [...(props.mechanicalService?.parts ?? [])];
+                                        const newParts = [...(props.occurrence?.partOrderParts ?? [])];
                                         newParts[index] = { ...part, quantity: e.target.value, id: part.id };
-                                        props.mechanicalService && props.setMechanicalServiceValue('parts', newParts);
+                                        props.occurrence && props.setOccurrenceValue('partOrderParts', newParts);
                                     }}
-                                    disabled={props.disabledAllFields || props.disabledFields.includes('parts')}
+                                    disabled={props.disabledAllFields || props.disabledFields.includes('partOrderParts')}
                                     placeholder="Quantidade"
                                 />
                             </div>
 
-                            {props.disabledAllFields || props.disabledFields.includes('parts') ? null : (
+                            {props.disabledAllFields || props.disabledFields.includes('partOrderParts') ? null : (
                                 <div className="form-group form-group-lg">
                                     <button
                                         className="text-color-info bg-transparent border-none cursor-pointer text-size-18 w-full h-full"
-                                        onClick={() => props.mechanicalService && props.setMechanicalServiceValue('parts', (props.mechanicalService?.parts ?? []).filter((p) => p.id !== part.id))}
+                                        onClick={() => props.occurrence && props.setOccurrenceValue('partOrderParts', (props.occurrence?.partOrderParts ?? []).filter((p) => p.id !== part.id))}
                                     >
                                         <span className="rioglyph rioglyph-trash text-color-info" />
                                     </button>
@@ -543,10 +500,10 @@ const ServiceChildForm = (props: IChildForm) => {
                         </div>
                     ))}
 
-                    {props.disabledAllFields || props.disabledFields.includes('parts') ? null : (
+                    {props.disabledAllFields || props.disabledFields.includes('partOrderParts') ? null : (
                         <div
                             className="padding-top-10 flex items-center gap-2 cursor-pointer pb-12 ml-2"
-                            onClick={() => props.mechanicalService && props.setMechanicalServiceValue('parts', [...(props.mechanicalService?.parts ?? []), { id: new Date().getTime().toString(), partNumber: "", quantity: "" }])}
+                            onClick={() => props.occurrence && props.setOccurrenceValue('partOrderParts', [...(props.occurrence?.partOrderParts ?? []), { id: new Date().getTime().toString(), partNumber: "", quantity: "" }])}
                         >
                             <span className="rioglyph rioglyph-plus text-color-primary border rounded-circle border-width-2 border-color-primary mr-2"></span>
                             <span className="text-color-primary font-bold">
@@ -558,52 +515,52 @@ const ServiceChildForm = (props: IChildForm) => {
             )}
 
             <div className="flex justify-between w-full gap-6">
-                {props.hiddenFields.includes('orderNumber') ? null : (
+                {props.hiddenFields.includes('partOrderNumber') ? null : (
                     <div className="form-group form-group-lg w-1/3">
-                        <label htmlFor="orderNumber">Número do pedido{props.requiredFields.includes('orderNumber') ? ' *' : ''}</label>
+                        <label htmlFor="partOrderNumber">Número do pedido{props.requiredFields.includes('partOrderNumber') ? ' *' : ''}</label>
                         <input
-                            id="orderNumber"
+                            id="partOrderNumber"
                             className="form-control"
-                            value={props.mechanicalService?.orderNumber}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('orderNumber', e.target.value)}
-                            disabled={props.disabledAllFields || props.disabledFields.includes('orderNumber')}
+                            value={props.occurrence?.partOrderNumber}
+                            onChange={(e) => props.occurrence && props.setOccurrenceValue('partOrderNumber', e.target.value)}
+                            disabled={props.disabledAllFields || props.disabledFields.includes('partOrderNumber')}
                         />
                     </div>
                 )}
 
-                {props.hiddenFields.includes('orderStatus') ? null : (
+                {props.hiddenFields.includes('partOrderStatusOrder') ? null : (
                     <div className="form-group form-group-lg w-1/3">
-                        <label htmlFor="orderStatus">Status do pedido{props.requiredFields.includes('orderStatus') ? ' *' : ''}</label>
+                        <label htmlFor="partOrderStatusOrder">Status do pedido{props.requiredFields.includes('partOrderStatusOrder') ? ' *' : ''}</label>
                         <input
-                            id="orderStatus"
+                            id="partOrderStatus"
                             className="form-control"
-                            value={props.mechanicalService?.orderStatus}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('orderStatus', e.target.value)}
-                            disabled={props.disabledAllFields || props.disabledFields.includes('orderStatus')}
+                            value={props.occurrence?.partOrderStatus}
+                            onChange={(e) => props.occurrence && props.setOccurrenceValue('partOrderStatus', e.target.value)}
+                            disabled={props.disabledAllFields || props.disabledFields.includes('partOrderStatus')}
                         />
                     </div>
                 )}
 
-                {props.hiddenFields.includes('partsOrderDate') ? null : (
+                {props.hiddenFields.includes('partOrderDtOrder') ? null : (
                     <div className="form-group form-group-lg w-1/3">
-                        <label htmlFor="partsOrderDate">Data do pedido de peça{props.requiredFields.includes('partsOrderDate') ? ' *' : ''}</label>
-                        {props.disabledAllFields || props.disabledFields.includes('partsOrderDate') ?
+                        <label htmlFor="partOrderDtOrder">Data do pedido de peça{props.requiredFields.includes('partOrderDtOrder') ? ' *' : ''}</label>
+                        {props.disabledAllFields || props.disabledFields.includes('partOrderDtOrder') ?
                             <input
-                                id="partsOrderDate"
+                                id="partOrderDtOrder"
                                 className="form-control"
-                                value={props.mechanicalService?.partsOrderDate?.toLocaleDateString()}
+                                value={props.occurrence?.partOrderDtOrder?.toLocaleDateString()}
                                 disabled={true}
                             />
                             :
                             <DatePicker
-                                id="partsOrderDate"
+                                id="partOrderDtOrder"
                                 inputProps={{ placeholder: "Data do pedido de peça" }}
                                 className="pb-0 mb-0"
                                 dateFormat="DD-MM-YYYY"
                                 timeFormat={false}
-                                value={props.mechanicalService?.partsOrderDate}
+                                value={props.occurrence?.partOrderDtOrder}
                                 onChange={(result: Moment | string) =>
-                                    props.mechanicalService && props.setMechanicalServiceValue('partsOrderDate', new Date(result as string))
+                                    props.occurrence && props.setOccurrenceValue('partOrderDtOrder', new Date(result as string))
                                 }
                             />
                         }
@@ -612,52 +569,52 @@ const ServiceChildForm = (props: IChildForm) => {
             </div>
 
             <div className="flex justify-between w-full gap-6">
-                {props.hiddenFields.includes('partsEstimatedDate') ? null : (
+                {props.hiddenFields.includes('partOrderDtEstimate') ? null : (
                     <div className="form-group form-group-lg w-1/2">
-                        <label htmlFor="partsEstimatedDate">Data da previsão de entrega da peça{props.requiredFields.includes('partsEstimatedDate') ? ' *' : ''}</label>
-                        {props.disabledAllFields || props.disabledFields.includes('partsEstimatedDate') ?
+                        <label htmlFor="partOrderDtEstimate">Data da previsão de entrega da peça{props.requiredFields.includes('partOrderDtEstimate') ? ' *' : ''}</label>
+                        {props.disabledAllFields || props.disabledFields.includes('partOrderDtEstimate') ?
                             <input
-                                id="partsEstimatedDate"
+                                id="partOrderDtEstimate"
                                 className="form-control"
-                                value={props.mechanicalService?.partsEstimatedDate?.toLocaleDateString()}
+                                value={props.occurrence?.partOrderDtEstimate?.toLocaleDateString()}
                                 disabled={true}
                             />
                             :
                             <DatePicker
-                                id="partsEstimatedDate"
+                                id="partOrderDtEstimate"
                                 inputProps={{ placeholder: "Data da previsão de entrega da peça" }}
                                 className="pb-0 mb-0"
                                 dateFormat="DD-MM-YYYY"
                                 timeFormat={false}
-                                value={props.mechanicalService?.partsEstimatedDate}
+                                value={props.occurrence?.partOrderDtEstimate}
                                 onChange={(result: Moment | string) =>
-                                    props.mechanicalService && props.setMechanicalServiceValue('partsEstimatedDate', new Date(result as string))
+                                    props.occurrence && props.setOccurrenceValue('partOrderDtEstimate', new Date(result as string))
                                 }
                             />
                         }
                     </div>
                 )}
 
-                {props.hiddenFields.includes('partsDeliveryDate') ? null : (
+                {props.hiddenFields.includes('partOrderDtDeliveryEstimate') ? null : (
                     <div className="form-group form-group-lg w-1/2">
-                        <label htmlFor="partsDeliveryDate">Data de entrega da peça{props.requiredFields.includes('partsDeliveryDate') ? ' *' : ''}</label>
-                        {props.disabledAllFields || props.disabledFields.includes('partsDeliveryDate') ?
+                        <label htmlFor="partOrderDtDeliveryEstimate">Data de entrega da peça{props.requiredFields.includes('partOrderDtDeliveryEstimate') ? ' *' : ''}</label>
+                        {props.disabledAllFields || props.disabledFields.includes('partOrderDtDeliveryEstimate') ?
                             <input
-                                id="partsDeliveryDate"
+                                id="partOrderDtDeliveryEstimate"
                                 className="form-control"
-                                value={props.mechanicalService?.partsDeliveryDate?.toLocaleDateString()}
+                                value={props.occurrence?.partOrderDtDeliveryEstimate?.toLocaleDateString()}
                                 disabled={true}
                             />
                             :
                             <DatePicker
-                                id="partsDeliveryDate"
+                                id="partOrderDtDeliveryEstimate"
                                 inputProps={{ placeholder: "Data de entrega da peça" }}
                                 className="pb-0 mb-0"
                                 dateFormat="DD-MM-YYYY"
                                 timeFormat={false}
-                                value={props.mechanicalService?.partsDeliveryDate}
+                                value={props.occurrence?.partOrderDtDeliveryEstimate}
                                 onChange={(result: Moment | string) =>
-                                    props.mechanicalService && props.setMechanicalServiceValue('partsDeliveryDate', new Date(result as string))
+                                    props.occurrence && props.setOccurrenceValue('partOrderDtDeliveryEstimate', new Date(result as string))
                                 }
                             />
                         }
@@ -666,18 +623,18 @@ const ServiceChildForm = (props: IChildForm) => {
             </div>
 
             <div className="flex justify-between w-full gap-6">
-                {props.hiddenFields.includes('isUnitStopped') ? null : (
+                {props.hiddenFields.includes('vehicleStopped') ? null : (
                     <div className="form-group form-group-lg w-full">
-                        <label htmlFor="isUnitStopped">Unidade parada{props.requiredFields.includes('isUnitStopped') ? ' *' : ''}</label>
+                        <label htmlFor="vehicleStopped">Unidade parada{props.requiredFields.includes('vehicleStopped') ? ' *' : ''}</label>
                         <Select
-                            id="isUnitStopped"
+                            id="vehicleStopped"
                             options={[
                                 { id: "true", label: "Sim" },
                                 { id: "false", label: "Não" },
                             ]}
-                            value={props.mechanicalService?.isUnitStopped ? ["true"] : ["false"]}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('isUnitStopped', e?.id === "true")}
-                            disabled={props.disabledAllFields || props.disabledFields.includes('isUnitStopped')}
+                            value={props.occurrence?.vehicleStopped ? ["true"] : ["false"]}
+                            onChange={(e) => props.occurrence && props.setOccurrenceValue('vehicleStopped', e?.id === "true")}
+                            disabled={props.disabledAllFields || props.disabledFields.includes('vehicleStopped')}
                         />
                     </div>
                 )}
@@ -691,22 +648,22 @@ const ServiceChildForm = (props: IChildForm) => {
                                 { id: "assistance", label: "Socorro" },
                                 { id: "tow", label: "Guincho" },
                             ]}
-                            value={props.mechanicalService?.occurrenceType ? [props.mechanicalService?.occurrenceType] : []}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('occurrenceType', e?.id)}
+                            value={props.occurrence?.occurrenceType ? [props.occurrence?.occurrenceType] : []}
+                            onChange={(e) => props.occurrence && props.setOccurrenceValue('occurrenceType', e?.id)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('occurrenceType')}
                         />
                     </div>
                 )}
 
-                {props.hiddenFields.includes('protocolOpenTime') ? null : (
+                {props.hiddenFields.includes('timeOpenProtocol') ? null : (
                     <div className="form-group form-group-lg w-full">
-                        <label htmlFor="protocolOpenTime">Tempo para abertura do protocolo{props.requiredFields.includes('protocolOpenTime') ? ' *' : ''}</label>
+                        <label htmlFor="timeOpenProtocol">Tempo para abertura do protocolo{props.requiredFields.includes('timeOpenProtocol') ? ' *' : ''}</label>
                         <input
-                            id="protocolOpenTime"
+                            id="timeOpenProtocol"
                             className="form-control"
-                            value={props.mechanicalService?.protocolOpenTime}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('protocolOpenTime', e.target.value)}
-                            disabled={props.disabledAllFields || props.disabledFields.includes('protocolOpenTime')}
+                            value={props.occurrence?.timeOpenProtocol}
+                            onChange={(e) => props.occurrence && props.setOccurrenceValue('timeOpenProtocol', e.target.value)}
+                            disabled={props.disabledAllFields || props.disabledFields.includes('timeOpenProtocol')}
                         />
                     </div>
                 )}
@@ -717,8 +674,8 @@ const ServiceChildForm = (props: IChildForm) => {
                         <input
                             id="country"
                             className="form-control"
-                            value={props.mechanicalService?.country}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('country', e.target.value)}
+                            value={props.occurrence?.country}
+                            onChange={(e) => props.occurrence && props.setOccurrenceValue('country', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('country')}
                         />
                     </div>
@@ -732,8 +689,8 @@ const ServiceChildForm = (props: IChildForm) => {
                         <input
                             id="tasNumber"
                             className="form-control"
-                            value={props.mechanicalService?.tasNumber}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('tasNumber', e.target.value)}
+                            value={props.occurrence?.tasNumber}
+                            onChange={(e) => props.occurrence && props.setOccurrenceValue('tasNumber', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('tasNumber')}
                         />
                     </div>
@@ -745,8 +702,8 @@ const ServiceChildForm = (props: IChildForm) => {
                         <input
                             id="tasStatus"
                             className="form-control"
-                            value={props.mechanicalService?.tasStatus}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('tasStatus', e.target.value)}
+                            value={props.occurrence?.tasStatus}
+                            onChange={(e) => props.occurrence && props.setOccurrenceValue('tasStatus', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('tasStatus')}
                         />
                     </div>
@@ -754,107 +711,107 @@ const ServiceChildForm = (props: IChildForm) => {
             </div>
 
             <div className="flex justify-between w-full gap-6">
-                {props.hiddenFields.includes('hasRelatedCall') ? null : (
+                {props.hiddenFields.includes('hasLink') ? null : (
                     <div className="form-group form-group-lg w-1/3">
-                        <label htmlFor="hasRelatedCall">Possui vínculo{props.requiredFields.includes('hasRelatedCall') ? ' *' : ''}</label>
+                        <label htmlFor="hasLink">Possui vínculo{props.requiredFields.includes('hasLink') ? ' *' : ''}</label>
                         <Select
-                            id="hasRelatedCall"
+                            id="hasLink"
                             options={[
                                 { id: "true", label: "Sim" },
                                 { id: "false", label: "Não" },
                             ]}
-                            value={props.mechanicalService?.hasRelatedCall ? ["true"] : ["false"]}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('hasRelatedCall', e?.id === "true")}
-                            disabled={props.disabledAllFields || props.disabledFields.includes('hasRelatedCall')}
+                            value={props.occurrence?.hasLink ? ["true"] : ["false"]}
+                            onChange={(e) => props.occurrence && props.setOccurrenceValue('hasLink', e?.id === "true")}
+                            disabled={props.disabledAllFields || props.disabledFields.includes('hasLink')}
                         />
                     </div>
                 )}
 
-                {props.hiddenFields.includes('isMainOccurrence') ? null : (
+                {props.hiddenFields.includes('mainOccurrence') ? null : (
                     <div className="form-group form-group-lg w-1/3">
-                        <label htmlFor="isMainOccurrence">Ocorrência principal{props.requiredFields.includes('isMainOccurrence') ? ' *' : ''}</label>
+                        <label htmlFor="mainOccurrence">Ocorrência principal{props.requiredFields.includes('mainOccurrence') ? ' *' : ''}</label>
                         <Select
-                            id="isMainOccurrence"
+                            id="mainOccurrence"
                             options={[
                                 { id: "true", label: "Sim" },
                                 { id: "false", label: "Não" },
                             ]}
-                            value={props.mechanicalService?.isMainOccurrence ? ["true"] : ["false"]}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('isMainOccurrence', e?.id === "true")}
-                            disabled={props.disabledAllFields || props.disabledFields.includes('isMainOccurrence')}
+                            value={props.occurrence?.mainOccurrence ? ["true"] : ["false"]}
+                            onChange={(e) => props.occurrence && props.setOccurrenceValue('mainOccurrence', e?.id === "true")}
+                            disabled={props.disabledAllFields || props.disabledFields.includes('mainOccurrence')}
                         />
                     </div>
                 )}
 
-                {props.hiddenFields.includes('origin') ? null : (
+                {props.hiddenFields.includes('source') ? null : (
                     <div className="form-group form-group-lg w-1/3">
-                        <label htmlFor="origin">Origem{props.requiredFields.includes('origin') ? ' *' : ''}</label>
+                        <label htmlFor="source">Origem{props.requiredFields.includes('source') ? ' *' : ''}</label>
                         <input
-                            id="origin"
+                            id="source"
                             className="form-control"
-                            value={props.mechanicalService?.origin}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('origin', e.target.value)}
-                            disabled={props.disabledAllFields || props.disabledFields.includes('origin')}
+                            value={props.occurrence?.source}
+                            onChange={(e) => props.occurrence && props.setOccurrenceValue('source', e.target.value)}
+                            disabled={props.disabledAllFields || props.disabledFields.includes('source')}
                         />
                     </div>
                 )}
             </div>
 
             <div className="flex justify-between w-full gap-6">
-                {props.hiddenFields.includes('load') ? null : (
+                {props.hiddenFields.includes('vehiclePayloadType') ? null : (
                     <div className="form-group form-group-lg w-1/3">
-                        <label htmlFor="load">Carga{props.requiredFields.includes('load') ? ' *' : ''}</label>
+                        <label htmlFor="vehiclePayloadType">Carga{props.requiredFields.includes('vehiclePayloadType') ? ' *' : ''}</label>
                         <input
-                            id="load"
+                            id="vehiclePayloadType"
                             className="form-control"
-                            value={props.mechanicalService?.load}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('load', e.target.value)}
-                            disabled={props.disabledAllFields || props.disabledFields.includes('load')}
+                            value={props.occurrence?.vehiclePayloadType}
+                            onChange={(e) => props.occurrence && props.setOccurrenceValue('vehiclePayloadType', e.target.value)}
+                            disabled={props.disabledAllFields || props.disabledFields.includes('vehiclePayloadType')}
                         />
                     </div>
                 )}
 
-                {props.hiddenFields.includes('loadWeight') ? null : (
+                {props.hiddenFields.includes('vehicleMaximumPayload') ? null : (
                     <div className="form-group form-group-lg w-1/3">
-                        <label htmlFor="loadWeight">Peso da carga{props.requiredFields.includes('loadWeight') ? ' *' : ''}</label>
+                        <label htmlFor="vehicleMaximumPayload">Peso da carga{props.requiredFields.includes('vehicleMaximumPayload') ? ' *' : ''}</label>
                         <input
-                            id="loadWeight"
+                            id="vehicleMaximumPayload"
                             className="form-control"
-                            value={props.mechanicalService?.loadWeight}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('loadWeight', e.target.value)}
-                            disabled={props.disabledAllFields || props.disabledFields.includes('loadWeight')}
+                            value={props.occurrence?.vehicleMaximumPayload}
+                            onChange={(e) => props.occurrence && props.setOccurrenceValue('vehicleMaximumPayload', e.target.value)}
+                            disabled={props.disabledAllFields || props.disabledFields.includes('vehicleMaximumPayload')}
                         />
                     </div>
                 )}
 
-                {props.hiddenFields.includes('isCriticalLoad') ? null : (
+                {props.hiddenFields.includes('vehicleCriticalPayload') ? null : (
                     <div className="form-group form-group-lg w-1/3">
-                        <label htmlFor="isCriticalLoad">Carga crítica{props.requiredFields.includes('isCriticalLoad') ? ' *' : ''}</label>
+                        <label htmlFor="vehicleCriticalPayload">Carga crítica{props.requiredFields.includes('vehicleCriticalPayload') ? ' *' : ''}</label>
                         <Select
-                            id="isCriticalLoad"
+                            id="vehicleCriticalPayload"
                             options={[
                                 { id: "true", label: "Sim" },
                                 { id: "false", label: "Não" },
                             ]}
-                            value={props.mechanicalService?.isCriticalLoad ? ["true"] : ["false"]}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('isCriticalLoad', e?.id === "true")}
-                            disabled={props.disabledAllFields || props.disabledFields.includes('isCriticalLoad')}
+                            value={props.occurrence?.vehicleCriticalPayload ? ["true"] : ["false"]}
+                            onChange={(e) => props.occurrence && props.setOccurrenceValue('vehicleCriticalPayload', e?.id === "true")}
+                            disabled={props.disabledAllFields || props.disabledFields.includes('vehicleCriticalPayload')}
                         />
                     </div>
                 )}
             </div>
 
             <div className="flex justify-between w-full gap-6">
-                {props.hiddenFields.includes('repairSolution') ? null : (
+                {props.hiddenFields.includes('solutionProposed') ? null : (
                     <div className="form-group form-group-lg w-full">
-                        <label htmlFor="repairSolution">Reparo/solução dada{props.requiredFields.includes('repairSolution') ? ' *' : ''}</label>
+                        <label htmlFor="solutionProposed">Reparo/solução dada{props.requiredFields.includes('solutionProposed') ? ' *' : ''}</label>
                         <textarea
-                            id="repairSolution"
+                            id="solutionProposed"
                             className="form-control"
                             style={{ height: 85 }}
-                            value={props.mechanicalService?.repairSolution}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('repairSolution', e.target.value)}
-                            disabled={props.disabledAllFields || props.disabledFields.includes('repairSolution')}
+                            value={props.occurrence?.solutionProposed}
+                            onChange={(e) => props.occurrence && props.setOccurrenceValue('solutionProposed', e.target.value)}
+                            disabled={props.disabledAllFields || props.disabledFields.includes('solutionProposed')}
                         />
                     </div>
                 )}

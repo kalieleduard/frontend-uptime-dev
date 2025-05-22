@@ -1,0 +1,86 @@
+import { Occurrence } from "../models/occurrence";
+
+export const OccurrenceDto = (data: any): Occurrence => ({
+  id: data.uuid,
+  criticality: data.criticality,
+  osNumber: data.osNumber,
+  osDtOpenAt: data.osDtOpenAt ? new Date(data.osDtOpenAt) : undefined,
+  createdBy: data.createdBy,
+  literatureDiagnosis: data.literatureDiagnosis,
+  literatureTroubleshooting: data.literatureTroubleshooting,
+  country: data.country,
+  occurrenceType: data.occurrenceType,
+  tasNumber: data.tasNumber,
+  tasStatus: data.tasStatus,
+  timeOpenProtocol: data.timeOpenProtocol,
+  source: data.origin,
+  hasLink: data.hasLink,
+  mainOccurrence: data.mainOccurrence,
+  estimateTimeRepair: data.estimateTimeRepair,
+  solutionProposed: data.solutionProposed,
+  mechanicLocation: data.mechanicLocation,
+  towTruckLocation: data.towTruckLocation,
+  checklist: data.checklist,
+  customer: data.customer,
+  renter: data.renter,
+  scheduleNumber: data.scheduleUuid,
+  protocolNumber: data.protocolNumber,
+
+  // Campos de pedido de peça
+  partOrderDtOrder: data.occurrencePartOrder?.dtOrder ? new Date(data.occurrencePartOrder.dtOrder) : undefined,
+  partOrderDtEstimate: data.occurrencePartOrder?.dtEstimate ? new Date(data.occurrencePartOrder.dtEstimate) : undefined,
+  partOrderDtDeliveryEstimate: data.occurrencePartOrder?.dtDeliveryEstimate ? new Date(data.occurrencePartOrder.dtDeliveryEstimate) : undefined,
+  partOrderStatus: data.occurrencePartOrder?.status,
+  partOrderNumber: data.occurrencePartOrder?.orderNumber,
+  partOrderStatusOrder: data.occurrencePartOrder?.statusOrder,
+
+  // Veículo
+  vehicleChassis: data.occurrenceVehicle?.chassis,
+  vehicleModel: data.occurrenceVehicle?.model,
+  vehicleLicensePlate: data.occurrenceVehicle?.licensePlate,
+  vehicleType: data.occurrenceVehicle?.vehicleType,
+  vehicleName: data.occurrenceVehicle?.name,
+  vehicleYear: data.occurrenceVehicle?.year,
+  vehicleOdometer: data.occurrenceVehicle?.odometer,
+  vehicleHourmeter: data.occurrenceVehicle?.hourMeter,
+  vehiclePayloadType: data.occurrenceVehicle?.payloadType,
+  vehicleMaximumPayload: data.occurrenceVehicle?.maximumPayload,
+  vehicleCriticalPayload: data.occurrenceVehicle?.criticalPayload,
+  vehicleStopped: data.occurrenceVehicle?.stopped,
+
+  // Motorista
+  driverName: data.occurrenceDriver?.name,
+  driverLicenseNumber: data.occurrenceDriver?.driverLicenseNumber,
+  driverPhone: data.occurrenceDriver?.phone,
+  driverCheckInDriver: data.occurrenceDriver?.checkInDriver,
+
+  // Concessionária
+  dealershipDn: data.occurrenceDealership?.dn,
+  dealershipName: data.occurrenceDealership?.name,
+  dealershipPhone: data.occurrenceDealership?.cellNumber,
+  dealershipDemarcatedArea: data.occurrenceDealership?.area,
+
+  // Módulos
+  modules: data.occurrenceModules?.map((module: any) => ({
+    id: module.id,
+    name: module.name,
+    spn: module.spn,
+    fmi: module.fmi,
+  })),
+
+  // Etapas
+  steps: data.occurrenceStep?.map((step: any) => ({
+    name: step.label,
+    report: step.report,
+    observation: step.observation,
+    dtStart: step.dtStart ? new Date(step.dtStart) : undefined,
+    dtEnd: step.dtEnd ? new Date(step.dtEnd) : undefined,
+    estimatedTime: step.estimatedTime,
+  })),
+
+  // Peças do pedido
+  partOrderParts: data.occurrenceParts?.map((part: any) => ({
+    partNumber: part.partNumber,
+    quantity: part.quantity,
+  })),
+}); 

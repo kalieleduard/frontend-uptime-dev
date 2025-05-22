@@ -191,3 +191,14 @@ export const formatMilisecondsInDaysHoursMinutes = (miliseconds: number): string
 
 	return `${formattedDays}${formattedHours}${formattedMinutes}`;
 }
+
+/**
+ * Converts a time string in the format "HH:MM" to milliseconds.
+ *
+ * @param time - The time string to convert.
+ * @returns {number} The equivalent number of milliseconds.
+ */
+export const convertTimeStringToMilliseconds = (time: string): number => {
+	const [hours, minutes] = time.split(':').map(Number);
+	return (hours * 60 * 60 * 1000) + (minutes * 60 * 1000);
+}

@@ -13,21 +13,21 @@ const DriverChildForm = (props: IChildForm) => {
                         id="driverName"
                         placeholder="Nome do motorista"
                         disabled={props.disabledAllFields || props.disabledFields.includes("driverName")}
-                        value={props.mechanicalService?.driverName}
-                        onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('driverName', e.target.value)}
+                        value={props.occurrence?.driverName}
+                        onChange={(e) => props.occurrence && props.setOccurrenceValue('driverName', e.target.value)}
                     />
                 </div>}
 
-                {!props.hiddenFields.includes("driverLicense") && <div className="form-group form-group-lg w-1/3">
-                    <label htmlFor="driverLicense">CNH do motorista{props.requiredFields.includes("driverLicense") ? ' *' : ''}</label>
+                {!props.hiddenFields.includes("driverLicenseNumber") && <div className="form-group form-group-lg w-1/3">
+                    <label htmlFor="driverLicenseNumber">CNH do motorista{props.requiredFields.includes("driverLicenseNumber") ? ' *' : ''}</label>
                     <input
                         type="text"
                         className="form-control"
-                        id="driverLicense"
+                        id="driverLicenseNumber"
                         placeholder="CNH do motorista"
-                        disabled={props.disabledAllFields || props.disabledFields.includes("driverLicense")}
-                        value={props.mechanicalService?.driverLicense}
-                        onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('driverLicense', e.target.value)}
+                        disabled={props.disabledAllFields || props.disabledFields.includes("driverLicenseNumber")}
+                        value={props.occurrence?.driverLicenseNumber}
+                        onChange={(e) => props.occurrence && props.setOccurrenceValue('driverLicenseNumber', e.target.value)}
                     />
                 </div>}
 
@@ -39,8 +39,8 @@ const DriverChildForm = (props: IChildForm) => {
                         id="driverPhone"
                         placeholder="Telefone do motorista"
                         disabled={props.disabledAllFields || props.disabledFields.includes("driverPhone")}
-                        value={props.mechanicalService?.driverPhone}
-                        onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('driverPhone', e.target.value)}
+                        value={props.occurrence?.driverPhone}
+                        onChange={(e) => props.occurrence && props.setOccurrenceValue('driverPhone', e.target.value)}
                     />
                 </div>}
 

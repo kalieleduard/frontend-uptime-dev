@@ -1,24 +1,24 @@
 import { useState } from "react";
 import { Select } from "@rio-cloud/rio-uikit";
-import { MechanicalServiceStepEnum } from "../../../../../../enums/mechanicalServiceStep";
-import { MechanicalService } from "../../../../../../models/mechanicalService";
+import { OccurrenceStepEnum } from "../../../../../../enums/occurrenceStep";
+import { Occurrence } from "../../../../../../models/occurrence";
 import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
 
 interface IChangeStepFormProps {
-    step: MechanicalServiceStepEnum;
+    step: OccurrenceStepEnum;
     stepId: string;
-    mechanicalService: MechanicalService | null;
-    changeStep: (service: MechanicalService, from: MechanicalServiceStepEnum, to: MechanicalServiceStepEnum) => Promise<boolean>;
+    occurrence: Occurrence | null;
+    changeStep: (service: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum) => Promise<boolean>;
     onClose: () => void;
     requiredFields: string[];
     isValidStep: (requiredFields: string[]) => boolean;
 }
 
 const ChangeStepForm = (props: IChangeStepFormProps) => {
-    const stepFound = Object.values(MechanicalServiceStepEnum).find((s) => s === props.step);
-    const step = props.mechanicalService?.steps?.find((s) => s.id === props.stepId);
+    const stepFound = Object.values(OccurrenceStepEnum).find((s) => s === props.step);
+    const step = props.occurrence?.steps?.find((s) => s.id === props.stepId);
 
-    const [nextStep, setNextStep] = useState<MechanicalServiceStepEnum | null>(null);
+    const [nextStep, setNextStep] = useState<OccurrenceStepEnum | null>(null);
     const [loading, setLoading] = useState(false);
     const [errorDialog, setErrorDialog] = useState({ show: false, title: '', body: '' });
 
@@ -27,20 +27,20 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
         <div className="text-color-status-resting text-size-14 mb-8">Selecione a etapa que o item será movido</div>
 
         <div className="w-full border border-sky-600 rounded p-4">
-            <div className="text-bold mb-4">{stepFound}: {props.mechanicalService?.vehicleName}</div>
+            <div className="text-bold mb-4">{stepFound}: {props.occurrence?.vehicleName}</div>
             <hr />
             <div>
                 <div className="flex justify-between py-4">
                     <div>Início:</div>
-                    <div>{step?.checkInAt?.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</div>
+                    <div>{step?.dtStart?.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</div>
                 </div>
                 <div className="flex justify-between py-4">
                     <div>Conclusão:</div>
-                    <div>{step?.checkOutAt?.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) ?? 'Não concluído'}</div>
+                    <div>{step?.dtEnd?.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) ?? 'Não concluído'}</div>
                 </div>
                 <div className="flex justify-between py-4">
                     <div>Duração:</div>
-                    <div>{step?.checkOutAt?.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) ?? 'Não concluído'} - {step?.checkInAt?.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</div>
+                    <div>{step?.dtEnd?.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) ?? 'Não concluído'} - {step?.dtStart?.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</div>
                 </div>
 
             </div>
@@ -52,11 +52,11 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
                 <label htmlFor="nextStep">Próxima etapa</label>
                 <Select
                     id="nextStep"
-                    options={Object.values(MechanicalServiceStepEnum)
+                    options={Object.values(OccurrenceStepEnum)
                         .filter((s) => s !== props.step)
                         .map((s) => ({
                             label: s.charAt(0).toUpperCase() + s.slice(1).toLowerCase(),
-                            value: s as MechanicalServiceStepEnum,
+                            value: s as OccurrenceStepEnum,
                             id: s,
                         }))}
                     value={nextStep ? [nextStep] : []}
@@ -73,7 +73,7 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
                 type="button"
                 disabled={!nextStep}
                 onClick={async () => {
-                    if (!props.mechanicalService || !nextStep) return;
+                    if (!props.occurrence || !nextStep) return;
 
                     if (!props.isValidStep(props.requiredFields)) {
                         setErrorDialog({ show: true, title: 'Erro ao alterar etapa', body: 'É necessário preencher todos os campos obrigatórios para avançar/retroceder de etapa.' });
@@ -82,7 +82,7 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
 
                     setLoading(true);
 
-                    const success = await props.changeStep(props.mechanicalService, props.step, nextStep);
+                    const success = await props.changeStep(props.occurrence, props.step, nextStep);
                     if (!success) {
                         setLoading(false);
                         setErrorDialog({ show: true, title: 'Erro ao alterar etapa', body: 'Verifique os dados e tente novamente ou entre em contato com o suporte.' });

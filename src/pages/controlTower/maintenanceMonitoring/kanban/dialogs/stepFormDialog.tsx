@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Dialog } from "@rio-cloud/rio-uikit";
-import { MechanicalService, MechanicalServiceStep } from "../../../../../models/mechanicalService";
-import { MechanicalServiceStepEnum } from "../../../../../enums/mechanicalServiceStep";
+import { Occurrence, OccurrenceStep } from "../../../../../models/occurrence";
+import { OccurrenceStepEnum } from "../../../../../enums/occurrenceStep";
 import { 
     analysisWarrantyStepRequiredFields, 
     awaitingRepairStepRequiredFields, 
@@ -39,17 +39,17 @@ import ChangeStepForm from "../components/form/changeStepForm";
 interface IFormDialogProps {
     showDialog: boolean;
     onClose: () => void;
-    mechanicalService: MechanicalService | null;
+    occurrence: Occurrence | null;
     parts: {partNumber: string}[];
     dtcModules: {module: string}[];
-    setMechanicalServiceValue: (attr: string, value: any) => void;
-    step: MechanicalServiceStep | null;
-    setMechanicalServiceStepValue: (step: MechanicalServiceStepEnum, attr: string, value: any) => void;
+    setOccurrenceValue: (attr: string, value: any) => void;
+    step: OccurrenceStep | null;
+    setOccurrenceStepValue: (step: OccurrenceStepEnum, attr: string, value: any) => void;
     isValidStep: (requiredFields: string[]) => boolean;
     loading: boolean;
     save: () => Promise<boolean>;
     disabledAllFields: boolean;
-    changeStep: (service: MechanicalService, from: MechanicalServiceStepEnum, to: MechanicalServiceStepEnum) => Promise<boolean>;
+    changeStep: (service: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum) => Promise<boolean>;
 }
 
 const StepFormDialog = (props: IFormDialogProps) => {
@@ -57,14 +57,14 @@ const StepFormDialog = (props: IFormDialogProps) => {
 
     useEffect(() => {
         setView("form");
-    }, [props.mechanicalService, props.step]);
+    }, [props.occurrence, props.step]);
 
     const formProps = {
-        mechanicalService: props.mechanicalService,
+        occurrence: props.occurrence,
         parts: props.parts,
         dtcModules: props.dtcModules,
-        setMechanicalServiceValue: props.setMechanicalServiceValue,
-        setMechanicalServiceStepValue: props.setMechanicalServiceStepValue,
+        setOccurrenceValue: props.setOccurrenceValue,
+        setOccurrenceStepValue: props.setOccurrenceStepValue,
         step: props.step,
         isValidStep: props.isValidStep,
         loading: props.loading,
@@ -74,47 +74,47 @@ const StepFormDialog = (props: IFormDialogProps) => {
     }
 
     const form = () => {
-        switch (props.step?.step) {
-            case MechanicalServiceStepEnum.CALL:
+        switch (props.step?.name) {
+            case OccurrenceStepEnum.CALL:
                 return <CallForm {...formProps} />;
 
-            case MechanicalServiceStepEnum.SCREENING:
+            case OccurrenceStepEnum.SCREENING:
                 return <ScreeningForm {...formProps} />;
 
-            case MechanicalServiceStepEnum.DISPLACEMENT:
+            case OccurrenceStepEnum.DISPLACEMENT:
                 return <DisplacementForm {...formProps} />;
 
-            case MechanicalServiceStepEnum.SECOND_DIAGNOSIS:
+            case OccurrenceStepEnum.SECOND_DIAGNOSIS:
                 return <SecondDiagnosisForm {...formProps} />;
 
-            case MechanicalServiceStepEnum.REMOVAL:
+            case OccurrenceStepEnum.REMOVAL:
                 return <RemovalForm {...formProps} />;
 
-            case MechanicalServiceStepEnum.THIRD_DIAGNOSIS:
+            case OccurrenceStepEnum.THIRD_DIAGNOSIS:
                 return <ThirdDiagnosisForm {...formProps} />;
 
-            case MechanicalServiceStepEnum.FOURTH_DIAGNOSIS:
+            case OccurrenceStepEnum.FOURTH_DIAGNOSIS:
                 return <FourthDiagnosisForm {...formProps} />;
 
-            case MechanicalServiceStepEnum.ANALYSIS_WARRANTY:
+            case OccurrenceStepEnum.ANALYSIS_WARRANTY:
                 return <AnalysisWarrantyForm {...formProps} />;
 
-            case MechanicalServiceStepEnum.CUSTOMER_OK:
+            case OccurrenceStepEnum.CUSTOMER_OK:
                 return <CustomerOkForm {...formProps} />;
 
-            case MechanicalServiceStepEnum.PARTS:
+            case OccurrenceStepEnum.PARTS:
                 return <PartsForm {...formProps} />;
 
-            case MechanicalServiceStepEnum.PARTS_IN_TRANSIT:
+            case OccurrenceStepEnum.PARTS_IN_TRANSIT:
                 return <PartsInTransitForm {...formProps} />;
 
-            case MechanicalServiceStepEnum.AWAITING_REPAIR:
+            case OccurrenceStepEnum.AWAITING_REPAIR:
                 return <AwaitingRepairForm {...formProps} />;
 
-            case MechanicalServiceStepEnum.REPAIR:
+            case OccurrenceStepEnum.REPAIR:
                 return <RepairForm {...formProps} />;
 
-            case MechanicalServiceStepEnum.RELEASE:
+            case OccurrenceStepEnum.RELEASE:
                 return <ReleaseForm {...formProps} />;
 
             default:
@@ -123,10 +123,10 @@ const StepFormDialog = (props: IFormDialogProps) => {
     }
 
     const changeStepProps = {
-        step: props.step?.step ?? MechanicalServiceStepEnum.CALL,
+        step: props.step?.name ?? OccurrenceStepEnum.CALL,
         stepId: props.step?.id ?? '',
-        mechanicalService: props.mechanicalService ?? null,
-        changeStep: (mechanicalService: MechanicalService, from: MechanicalServiceStepEnum, to: MechanicalServiceStepEnum) => props.changeStep(mechanicalService, from, to),
+        occurrence: props.occurrence ?? null,
+        changeStep: (occurrence: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum) => props.changeStep(occurrence, from, to),
         onClose: props.onClose,
         requiredFields: [] as string[],
         isValidStep: props.isValidStep
@@ -135,59 +135,59 @@ const StepFormDialog = (props: IFormDialogProps) => {
     const changeStep = () => {
         let props = changeStepProps;
         switch (props.step) {
-            case MechanicalServiceStepEnum.CALL:
+            case OccurrenceStepEnum.CALL:
                 props.requiredFields = callStepRequiredFields;
                 break;
 
-            case MechanicalServiceStepEnum.SCREENING:
+            case OccurrenceStepEnum.SCREENING:
                 props.requiredFields = screeningStepRequiredFields;
                 break;
 
-            case MechanicalServiceStepEnum.DISPLACEMENT:
+            case OccurrenceStepEnum.DISPLACEMENT:
                 props.requiredFields = displacementStepRequiredFields;
                 break;
 
-            case MechanicalServiceStepEnum.SECOND_DIAGNOSIS:
+            case OccurrenceStepEnum.SECOND_DIAGNOSIS:
                 props.requiredFields = secondDiagnosisStepRequiredFields;
                 break;
 
-            case MechanicalServiceStepEnum.REMOVAL:
+            case OccurrenceStepEnum.REMOVAL:
                 props.requiredFields = removalStepRequiredFields;
                 break;
 
-            case MechanicalServiceStepEnum.THIRD_DIAGNOSIS:
+            case OccurrenceStepEnum.THIRD_DIAGNOSIS:
                 props.requiredFields = thirdDiagnosisStepRequiredFields;
                 break;
 
-            case MechanicalServiceStepEnum.FOURTH_DIAGNOSIS:
+            case OccurrenceStepEnum.FOURTH_DIAGNOSIS:
                 props.requiredFields = fourthDiagnosisStepRequiredFields;
                 break;
 
-            case MechanicalServiceStepEnum.ANALYSIS_WARRANTY:
+            case OccurrenceStepEnum.ANALYSIS_WARRANTY:
                 props.requiredFields = analysisWarrantyStepRequiredFields;
                 break;
 
-            case MechanicalServiceStepEnum.CUSTOMER_OK:
+            case OccurrenceStepEnum.CUSTOMER_OK:
                 props.requiredFields = customerOkStepRequiredFields;
                 break;
 
-            case MechanicalServiceStepEnum.PARTS:
+            case OccurrenceStepEnum.PARTS:
                 props.requiredFields = partsStepRequiredFields;
                 break;
 
-            case MechanicalServiceStepEnum.PARTS_IN_TRANSIT:
+            case OccurrenceStepEnum.PARTS_IN_TRANSIT:
                 props.requiredFields = partsInTransitStepRequiredFields;
                 break;
 
-            case MechanicalServiceStepEnum.AWAITING_REPAIR:
+            case OccurrenceStepEnum.AWAITING_REPAIR:
                 props.requiredFields = awaitingRepairStepRequiredFields;
                 break;
 
-            case MechanicalServiceStepEnum.REPAIR:
+            case OccurrenceStepEnum.REPAIR:
                 props.requiredFields = repairStepRequiredFields;
                 break;
 
-            case MechanicalServiceStepEnum.RELEASE:
+            case OccurrenceStepEnum.RELEASE:
                 props.requiredFields = releaseStepRequiredFields;
                 break;
 
@@ -209,7 +209,7 @@ const StepFormDialog = (props: IFormDialogProps) => {
             body={(
                 <div className="flex gap-3">
                     <div className="w-[100px]">
-                        {!props.step?.checkOutAt && <div className="p-2 mb-4">
+                        {!props.step?.dtEnd && <div className="p-2 mb-4">
                             <span 
                                 className={`rioglyph rioglyph-compare text-size-h1 cursor-pointer ${view === "changeStep" ? "text-color-primary" : "text-color-gray"}`} 
                                 onClick={() => setView("changeStep")}

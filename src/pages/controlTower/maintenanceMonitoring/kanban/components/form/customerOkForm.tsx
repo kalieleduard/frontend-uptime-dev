@@ -18,18 +18,18 @@ const CustomerOkForm = (props: IForm) => {
             <div className="text-color-status-resting text-size-14">Atribua os dados para relacionar a etapa de ok do cliente</div>
 
             <VehicleChildForm
-                mechanicalService={props.mechanicalService}
-                setMechanicalServiceValue={props.setMechanicalServiceValue}
+                occurrence={props.occurrence}
+                setOccurrenceValue={props.setOccurrenceValue}
                 hiddenFields={[]}
                 disabledFields={[]}
                 disabledAllFields={true}
                 requiredFields={vehicleRequiredFields}
-                setMechanicalServiceStepValue={props.setMechanicalServiceStepValue}
+                setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
 
             <DealershipChildForm
-                mechanicalService={props.mechanicalService}
-                setMechanicalServiceValue={props.setMechanicalServiceValue}
+                occurrence={props.occurrence}
+                setOccurrenceValue={props.setOccurrenceValue}
                 hiddenFields={[
                     'dealershipUniqueId',
                     'dealershipLocation',
@@ -41,60 +41,50 @@ const CustomerOkForm = (props: IForm) => {
                 disabledFields={[]}
                 disabledAllFields={true}
                 requiredFields={dealershipRequiredFields}
-                setMechanicalServiceStepValue={props.setMechanicalServiceStepValue}
+                setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
 
             <ServiceChildForm
-                mechanicalService={props.mechanicalService}
-                setMechanicalServiceValue={props.setMechanicalServiceValue}
+                occurrence={props.occurrence}
+                setOccurrenceValue={props.setOccurrenceValue}
                 hiddenFields={[
-                    'protocolOpenTime',
+                    'timeOpenProtocol',
                     'country',
-                    'driverLocation',
+                    'driverCheckInDriver',
                     'mechanicLocation',
                     'towTruckLocation',
-                    'secondDiagnosisReport',
-                    'secondTroubleshootingReport',
-                    'thirdDiagnosisReport',
-                    'thirdTroubleshootingReport',
-                    'fourthDiagnosisReport',
-                    'fourthTroubleshootingReport',
-                    'load',
-                    'loadWeight',
-                    'isCriticalLoad',
-                    'parts',
-                    'partsStatus',
-                    'orderNumber',
-                    'orderStatus',
-                    'partsOrderDate',
-                    'partsEstimatedDate',
-                    'partsDeliveryDate',
-                    'serviceValidationChecklist',
-                    'repairSolution',
+                    'literatureDiagnosis',
+                    'literatureTroubleshooting',
+                    'vehiclePayloadType',
+                    'vehicleMaximumPayload',
+                    'vehicleCriticalPayload',
+                    'partOrderParts',
+                    'partOrderStatus',
+                    'partOrderNumber',
+                    'partOrderStatusOrder',
+                    'partOrderDtOrder',
+                    'partOrderDtEstimate',
+                    'partOrderDtDeliveryEstimate',
+                    'checklist',
+                    'solutionProposed',
                 ]}
                 disabledFields={[
-                    'estimatedRepairTime',
-                    'serviceCriticality',
+                    'estimateTimeRepair',
+                    'criticality',
                     'createdBy',
-                    'checkIn',
-                    'checkOut',
                     'occurrenceType',
-                    'origin',
-                    'load',
-                    'loadWeight',
-                    'isCriticalLoad',
-                    'dtcModules',
-                    'hasRelatedCall',
-                    'isMainOccurrence',
-                    'secondDiagnosisReport',
-                    'secondTroubleshootingReport',
+                    'source',
+                    'modules',
+                    'hasLink',
+                    'mainOccurrence',
+                    'literatureTroubleshooting',
                     'tasNumber',
                     'tasStatus',
                 ]}
                 disabledAllFields={props.disabledAllFields}
                 requiredFields={customerOkStepRequiredFields}
                 step={props.step}
-                setMechanicalServiceStepValue={props.setMechanicalServiceStepValue}
+                setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
 
             <hr className="my-6" />

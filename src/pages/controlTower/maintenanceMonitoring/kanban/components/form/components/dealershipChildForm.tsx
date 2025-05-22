@@ -13,8 +13,8 @@ const DealershipChildForm = (props: IChildForm) => {
                         id="dealershipName" 
                         placeholder="Nome da concessionária" 
                         disabled={props.disabledAllFields || props.disabledFields.includes("dealershipName")}
-                        value={props.mechanicalService?.dealershipName}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('dealershipName', e.target.value)}
+                        value={props.occurrence?.dealershipName}
+                            onChange={(e) => props.occurrence && props.setOccurrenceValue('dealershipName', e.target.value)}
                         />
                     </div>
                 )}
@@ -28,8 +28,8 @@ const DealershipChildForm = (props: IChildForm) => {
                             id="dn" 
                             placeholder="DN" 
                         disabled={props.disabledAllFields || props.disabledFields.includes("dealershipDn")}
-                        value={props.mechanicalService?.dealershipDn}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('dealershipDn', e.target.value)}
+                        value={props.occurrence?.dealershipDn}
+                            onChange={(e) => props.occurrence && props.setOccurrenceValue('dealershipDn', e.target.value)}
                         />
                     </div>
                 )}
@@ -45,8 +45,8 @@ const DealershipChildForm = (props: IChildForm) => {
                         id="cnpj" 
                         placeholder="CNPJ" 
                         disabled={props.disabledAllFields || props.disabledFields.includes("dealershipUniqueId")}
-                        value={props.mechanicalService?.dealershipUniqueId}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('dealershipUniqueId', e.target.value)}
+                        value={props.occurrence?.dealershipUniqueId}
+                            onChange={(e) => props.occurrence && props.setOccurrenceValue('dealershipUniqueId', e.target.value)}
                         />
                     </div>
                 )}
@@ -60,8 +60,8 @@ const DealershipChildForm = (props: IChildForm) => {
                         id="location" 
                         placeholder="Local" 
                         disabled={props.disabledAllFields || props.disabledFields.includes("dealershipLocation")}
-                        value={props.mechanicalService?.dealershipLocation}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('dealershipLocation', e.target.value)}
+                        value={props.occurrence?.dealershipLocation}
+                            onChange={(e) => props.occurrence && props.setOccurrenceValue('dealershipLocation', e.target.value)}
                         />
                     </div>
                 )}
@@ -75,8 +75,8 @@ const DealershipChildForm = (props: IChildForm) => {
                         id="representative" 
                         placeholder="Representante" 
                         disabled={props.disabledAllFields || props.disabledFields.includes("dealershipRepresentative")}
-                        value={props.mechanicalService?.dealershipRepresentative}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('dealershipRepresentative', e.target.value)}
+                        value={props.occurrence?.dealershipRepresentative}
+                            onChange={(e) => props.occurrence && props.setOccurrenceValue('dealershipRepresentative', e.target.value)}
                         />
                     </div>
                 )}
@@ -92,8 +92,8 @@ const DealershipChildForm = (props: IChildForm) => {
                         id="regional" 
                         placeholder="Regional" 
                         disabled={props.disabledAllFields || props.disabledFields.includes("dealershipRegional")}
-                        value={props.mechanicalService?.dealershipRegional}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('dealershipRegional', e.target.value)}
+                        value={props.occurrence?.dealershipRegional}
+                            onChange={(e) => props.occurrence && props.setOccurrenceValue('dealershipRegional', e.target.value)}
                         />
                     </div>
                 )}
@@ -107,8 +107,8 @@ const DealershipChildForm = (props: IChildForm) => {
                         id="cellNumber" 
                         placeholder="Número da célula" 
                         disabled={props.disabledAllFields || props.disabledFields.includes("dealershipPhone")}
-                        value={props.mechanicalService?.dealershipPhone}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('dealershipPhone', e.target.value)}
+                        value={props.occurrence?.dealershipPhone}
+                            onChange={(e) => props.occurrence && props.setOccurrenceValue('dealershipPhone', e.target.value)}
                         />
                     </div>
                 )}
@@ -122,8 +122,8 @@ const DealershipChildForm = (props: IChildForm) => {
                         id="demarcatedArea" 
                         placeholder="Área demarcada" 
                         disabled={props.disabledAllFields || props.disabledFields.includes("dealershipDemarcatedArea")}
-                        value={props.mechanicalService?.dealershipDemarcatedArea}
-                            onChange={(e) => props.mechanicalService && props.setMechanicalServiceValue('dealershipDemarcatedArea', e.target.value)}
+                        value={props.occurrence?.dealershipDemarcatedArea}
+                            onChange={(e) => props.occurrence && props.setOccurrenceValue('dealershipDemarcatedArea', e.target.value)}
                         />
                     </div>
                 )}

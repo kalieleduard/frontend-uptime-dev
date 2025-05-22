@@ -1,4 +1,4 @@
-export enum MechanicalServiceStepEnum {
+export enum OccurrenceStepEnum {
   CALL = 'Chamado',
   SCREENING = 'Triagem',
   DISPLACEMENT = 'Deslocamento',

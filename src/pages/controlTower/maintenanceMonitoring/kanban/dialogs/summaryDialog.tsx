@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { Dialog } from "@rio-cloud/rio-uikit";
-import { MechanicalService } from "../../../../../models/mechanicalService";
+import { Occurrence } from "../../../../../models/occurrence";
 import { capitalize } from "../../../../../utils/stringUtils";
 
 import CallForm from "../components/form/callForm";
@@ -18,13 +18,13 @@ import PartsInTransitForm from "../components/form/partsInTransitForm";
 import AwaitingRepairForm from "../components/form/awaitingRepairForm";
 import RepairForm from "../components/form/repairForm";
 import ReleaseForm from "../components/form/releaseForm";
-import { MechanicalServiceStepEnum } from "../../../../../enums/mechanicalServiceStep";
+import { OccurrenceStepEnum } from "../../../../../enums/occurrenceStep";
 
 interface ISummaryDialogProps {
     showDialog: boolean;
-    mechanicalService: MechanicalService;
-    setMechanicalServiceValue: (attr: string, value: any) => void;
-    setMechanicalServiceStepValue: (step: MechanicalServiceStepEnum, attr: string, value: any) => void;
+    occurrence: Occurrence;
+    setOccurrenceValue: (attr: string, value: any) => void;
+    setOccurrenceStepValue: (step: OccurrenceStepEnum, attr: string, value: any) => void;
     isValidStep: (requiredFields: string[]) => boolean;
     loading: boolean;
     save: () => Promise<boolean>;
@@ -32,13 +32,13 @@ interface ISummaryDialogProps {
 }
 
 const SummaryDialog = (props: ISummaryDialogProps) => {
-    const [step, setStep] = useState<MechanicalServiceStepEnum | undefined>(MechanicalServiceStepEnum.CALL);
+    const [step, setStep] = useState<OccurrenceStepEnum | undefined>(OccurrenceStepEnum.CALL);
 
     const formProps = {
-        mechanicalService: props.mechanicalService,
-        setMechanicalServiceValue: props.setMechanicalServiceValue,
-        setMechanicalServiceStepValue: props.setMechanicalServiceStepValue,
-        step: props.mechanicalService?.steps?.find((s) => s.id === step),
+        occurrence: props.occurrence,
+        setOccurrenceValue: props.setOccurrenceValue,
+        setOccurrenceStepValue: props.setOccurrenceStepValue,
+        step: props.occurrence?.steps?.find((s) => s.id === step),
         isValidStep: props.isValidStep,
         loading: props.loading,
         save: props.save,
@@ -50,46 +50,46 @@ const SummaryDialog = (props: ISummaryDialogProps) => {
         if (!step) return null;
 
         switch (step) {
-            case MechanicalServiceStepEnum.CALL:
+            case OccurrenceStepEnum.CALL:
                 return <CallForm {...formProps} />;
 
-            case MechanicalServiceStepEnum.SCREENING:
+            case OccurrenceStepEnum.SCREENING:
                 return <ScreeningForm {...formProps} />;
 
-            case MechanicalServiceStepEnum.DISPLACEMENT:
+            case OccurrenceStepEnum.DISPLACEMENT:
                 return <DisplacementForm {...formProps} />;
 
-            case MechanicalServiceStepEnum.SECOND_DIAGNOSIS:
+            case OccurrenceStepEnum.SECOND_DIAGNOSIS:
                 return <SecondDiagnosisForm {...formProps} />;
 
-            case MechanicalServiceStepEnum.REMOVAL:
+            case OccurrenceStepEnum.REMOVAL:
                 return <RemovalForm {...formProps} />;
 
-            case MechanicalServiceStepEnum.THIRD_DIAGNOSIS:
+            case OccurrenceStepEnum.THIRD_DIAGNOSIS:
                 return <ThirdDiagnosisForm {...formProps} />;
 
-            case MechanicalServiceStepEnum.FOURTH_DIAGNOSIS:
+            case OccurrenceStepEnum.FOURTH_DIAGNOSIS:
                 return <FourthDiagnosisForm {...formProps} />;
 
-            case MechanicalServiceStepEnum.ANALYSIS_WARRANTY:
+            case OccurrenceStepEnum.ANALYSIS_WARRANTY:
                 return <AnalysisWarrantyForm {...formProps} />;
 
-            case MechanicalServiceStepEnum.CUSTOMER_OK:
+            case OccurrenceStepEnum.CUSTOMER_OK:
                 return <CustomerOkForm {...formProps} />;
 
-            case MechanicalServiceStepEnum.PARTS:
+            case OccurrenceStepEnum.PARTS:
                 return <PartsForm {...formProps} />;
 
-            case MechanicalServiceStepEnum.PARTS_IN_TRANSIT:
+            case OccurrenceStepEnum.PARTS_IN_TRANSIT:
                 return <PartsInTransitForm {...formProps} />;
 
-            case MechanicalServiceStepEnum.AWAITING_REPAIR:
+            case OccurrenceStepEnum.AWAITING_REPAIR:
                 return <AwaitingRepairForm {...formProps} />;
 
-            case MechanicalServiceStepEnum.REPAIR:
+            case OccurrenceStepEnum.REPAIR:
                 return <RepairForm {...formProps} />;
 
-            case MechanicalServiceStepEnum.RELEASE:
+            case OccurrenceStepEnum.RELEASE:
                 return <ReleaseForm {...formProps} />;
 
             default:
@@ -108,7 +108,7 @@ const SummaryDialog = (props: ISummaryDialogProps) => {
                 <>
                     <ul className="nav nav-tabs nav-justified">
                         {
-                            Object.values(MechanicalServiceStepEnum)
+                            Object.values(OccurrenceStepEnum)
                                 .slice(0, 8)
                                 .filter((childStep) => childStep !== null)
                                 .map((childStep) => (
@@ -121,7 +121,7 @@ const SummaryDialog = (props: ISummaryDialogProps) => {
                     <div className="h-[10px] w-full" />
                     <ul className="nav nav-tabs nav-justified mt-4">
                         {
-                            Object.values(MechanicalServiceStepEnum)
+                            Object.values(OccurrenceStepEnum)
                                 .slice(8)
                                 .filter((childStep) => childStep !== null)
                                 .map((childStep) => (

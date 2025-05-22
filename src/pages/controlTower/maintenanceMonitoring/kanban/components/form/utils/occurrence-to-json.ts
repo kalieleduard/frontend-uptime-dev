@@ -1,0 +1,97 @@
+import { Occurrence, OccurrenceModule, OccurrencePartOrderPart, OccurrenceStep } from "../../../../../../../models/occurrence";
+
+export const occurrenceToJson = (occurrence: Occurrence): any => {
+  return {
+    id: occurrence.id,
+    criticality: occurrence.criticality,
+    osNumber: occurrence.osNumber,
+    osDtOpenAt: occurrence.osDtOpenAt,
+    createdBy: occurrence.createdBy,
+    literatureTroubleshooting: occurrence.literatureTroubleshooting,
+    country: occurrence.country,
+    occurrenceType: occurrence.occurrenceType,
+    tasNumber: occurrence.tasNumber,
+    tasStatus: occurrence.tasStatus,
+    timeOpenProtocol: occurrence.timeOpenProtocol,
+    source: occurrence.source,
+    hasLink: occurrence.hasLink,
+    mainOccurrence: occurrence.mainOccurrence,
+    estimateTimeRepair: occurrence.estimateTimeRepair,
+    solutionProposed: occurrence.solutionProposed,
+    mechanicLocation: occurrence.mechanicLocation,
+    towTruckLocation: occurrence.towTruckLocation,
+    checklist: occurrence.checklist,
+    customer: occurrence.customer,
+    renter: occurrence.renter,
+    scheduleUuid: occurrence.scheduleNumber,
+    protocolNumber: occurrence.protocolNumber,
+
+    // Pedido de peça (objeto)
+    occurrencePartOrder: occurrence.partOrderDtOrder || occurrence.partOrderDtEstimate || occurrence.partOrderDtDeliveryEstimate || occurrence.partOrderStatus || occurrence.partOrderNumber || occurrence.partOrderStatusOrder
+      ? {
+          dtOrder: occurrence.partOrderDtOrder,
+          dtEstimate: occurrence.partOrderDtEstimate,
+          dtDeliveryEstimate: occurrence.partOrderDtDeliveryEstimate,
+          status: occurrence.partOrderStatus,
+          partOrderNumber: occurrence.partOrderNumber,
+          statusOrder: occurrence.partOrderStatusOrder,
+        }
+      : undefined,
+
+    // Veículo
+    occurrenceVehicle: {
+      chassis: occurrence.vehicleChassis,
+      model: occurrence.vehicleModel,
+      licensePlate: occurrence.vehicleLicensePlate,
+      vehicleType: occurrence.vehicleType,
+      name: occurrence.vehicleName,
+      year: occurrence.vehicleYear,
+      odometer: occurrence.vehicleOdometer,
+      hourMeter: occurrence.vehicleHourmeter,
+      payloadType: occurrence.vehiclePayloadType,
+      maximumPayload: occurrence.vehicleMaximumPayload,
+      criticalPayload: occurrence.vehicleCriticalPayload,
+      stopped: occurrence.vehicleStopped,
+    },
+
+    // Motorista
+    occurrenceDriver: {
+      name: occurrence.driverName,
+      driverLicenseNumber: occurrence.driverLicenseNumber,
+      phone: occurrence.driverPhone,
+    },
+
+    // Concessionária
+    occurrenceDealership: {
+      dn: occurrence.dealershipDn,
+      name: occurrence.dealershipName,
+      cellNumber: occurrence.dealershipPhone,
+      area: occurrence.dealershipDemarcatedArea,
+    },
+
+    // Peças (array)
+    occurrenceParts: occurrence.partOrderParts?.map((part: OccurrencePartOrderPart) => ({
+      partNumber: part.partNumber,
+      quantity: part.quantity,
+    })),
+
+    // Módulos (array)
+    occurrenceModules: occurrence.modules?.map((module: OccurrenceModule) => ({
+      id: module.id,
+      name: module.name,
+      spn: module.spn,
+      fmi: module.fmi,
+    })),
+
+    // Etapas (array)
+    occurrenceStep: occurrence.steps?.map((step: OccurrenceStep) => ({
+      idOccurrence: step.id,
+      label: step.name,
+      dtStart: step.dtStart,
+      dtEnd: step.dtEnd,
+      observation: step.observation,
+      report: step.report,
+      estimatedTime: step.estimatedTime,
+    })),
+  };
+};

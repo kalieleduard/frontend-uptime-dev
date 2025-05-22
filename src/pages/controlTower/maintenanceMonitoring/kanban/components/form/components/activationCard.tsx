@@ -1,7 +1,7 @@
-import { MechanicalService } from "../../../../../../../models/mechanicalService";
+import { Occurrence } from "../../../../../../../models/occurrence";
 
 interface IActivationCardProps {
-  mechanicalService?: MechanicalService | null;
+  occurrence?: Occurrence | null;
   hasMenu?: boolean;
 }
 
@@ -19,25 +19,25 @@ const AssistanceActivationCard = (props: IActivationCardProps) => {
               <div className="text-medium">
                 <div>Socorro mecânico</div>
                 <div>
-                  {props.mechanicalService?.activation?.expectedStartDate?.toLocaleDateString(
+                  {props.occurrence?.activation?.expectedStartDate?.toLocaleDateString(
                     "pt-BR",
                     { day: "2-digit", month: "long", year: "numeric" }
                   )}
                 </div>
               </div>
             </span>
-            {props.mechanicalService?.activation?.expectedStartDate && (
+            {props.occurrence?.activation?.expectedStartDate && (
               <span className="flex items-center gap-1 bg-highlight-lightest px-3 py-2 rounded text-gray-700 border-2 border-color-highlight-lighter mr-4">
                 <div className="px-2 py-1 rounded-lg border border-gray-200 mr-2 bg-white">
                   <span className="rioglyph rioglyph-time-alt text-size-18"></span>
                 </div>
                 <span className="text-medium">
-                  {props.mechanicalService?.activation?.expectedStartDate?.toLocaleTimeString(
+                  {props.occurrence?.activation?.expectedStartDate?.toLocaleTimeString(
                     "pt-BR",
                     { hour: "2-digit", minute: "2-digit" }
                   )}{" "}
                   -{" "}
-                  {props.mechanicalService?.activation?.expectedEndDate?.toLocaleTimeString(
+                  {props.occurrence?.activation?.expectedEndDate?.toLocaleTimeString(
                     "pt-BR",
                     { hour: "2-digit", minute: "2-digit" }
                   )}
@@ -50,7 +50,7 @@ const AssistanceActivationCard = (props: IActivationCardProps) => {
                 <span className="rioglyph rioglyph-workshop text-size-18"></span>
               </div>
               <span className="text-medium">
-                {props.mechanicalService?.activation?.dealership?.name}
+                {props.occurrence?.activation?.dealership?.name}
               </span>
             </span>
 
@@ -59,8 +59,8 @@ const AssistanceActivationCard = (props: IActivationCardProps) => {
                 <span className="rioglyph rioglyph-pin text-size-18"></span>
               </div>
               <span className="text-medium">
-                {props.mechanicalService?.activation?.dealership?.city},{" "}
-                {props.mechanicalService?.activation?.dealership?.state}
+                {props.occurrence?.activation?.dealership?.city},{" "}
+                {props.occurrence?.activation?.dealership?.state}
               </span>
             </span>
 
@@ -76,14 +76,14 @@ const AssistanceActivationCard = (props: IActivationCardProps) => {
             ) : null}
           </div>
 
-          {props.mechanicalService?.activation?.status && (
+          {props.occurrence?.activation?.status && (
             <span className="bg-highlight-lightest px-3 py-1 rounded-full text-sm text-color-info border border-color-info ml-auto truncate">
-              {props.mechanicalService?.activation?.status}
+              {props.occurrence?.activation?.status}
             </span>
           )}
 
           {/* {props.hasMenu !== false ? (
-            <Menu assistance={props.mechanicalService} />
+            <Menu assistance={props.occurrence} />
           ) : null} */}
         </div>
 
@@ -98,14 +98,14 @@ const AssistanceActivationCard = (props: IActivationCardProps) => {
 
           <div className="mr-8">
             <p className="text-gray-800 font-semibold">
-              {props.mechanicalService?.vehicleName || props.mechanicalService?.vehicleModel}{" "}
+              {props.occurrence?.vehicleName || props.occurrence?.vehicleModel}{" "}
               | Placa:{" "}
               <span className="font-bold">
-                {props.mechanicalService?.licensePlate}
+                {props.occurrence?.vehicleLicensePlate}
               </span>
             </p>
             <p className="text-gray-500">
-              Chassi - {props.mechanicalService?.chassis}
+              Chassi - {props.occurrence?.vehicleChassis}
             </p>
           </div>
 
@@ -114,10 +114,10 @@ const AssistanceActivationCard = (props: IActivationCardProps) => {
               <strong>Localização do veículo</strong>
             </p>
             <p className="text-gray-600">
-              {props.mechanicalService?.activation?.vehicleLocation?.street}{" "}
-              {props.mechanicalService?.activation?.vehicleLocation?.neighbourhood},{" "}
-              {props.mechanicalService?.activation?.vehicleLocation?.city},{" "}
-              {props.mechanicalService?.activation?.vehicleLocation?.state}
+              {props.occurrence?.activation?.vehicleLocation?.street}{" "}
+              {props.occurrence?.activation?.vehicleLocation?.neighbourhood},{" "}
+              {props.occurrence?.activation?.vehicleLocation?.city},{" "}
+              {props.occurrence?.activation?.vehicleLocation?.state}
             </p>
           </div>
 
@@ -125,7 +125,7 @@ const AssistanceActivationCard = (props: IActivationCardProps) => {
             <p>
               <strong>Motorista</strong>
             </p>
-            <p className="text-gray-600">{props.mechanicalService?.driverName}</p>
+            <p className="text-gray-600">{props.occurrence?.driverName}</p>
           </div>
         </div>
       </div>

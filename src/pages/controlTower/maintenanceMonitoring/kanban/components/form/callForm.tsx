@@ -21,38 +21,38 @@ const CallForm = (props: IForm) => {
       <div className="text-color-status-resting text-size-14">Atribua os dados para relacionar a etapa de chamado</div>
 
       <VehicleChildForm
-        mechanicalService={props.mechanicalService}
-        setMechanicalServiceValue={props.setMechanicalServiceValue}
+        occurrence={props.occurrence}
+        setOccurrenceValue={props.setOccurrenceValue}
         hiddenFields={[]}
         disabledFields={[
           'vehicleModel',
           'vehiclePlate',
           'vehicleType',
           'vehicleName',
-          'year',
-          'saleDate',
-          'odometer',
-          'hourmeter',
+          'vehicleYear',
+          'vehicleSaleDate',
+          'vehicleOdometer',
+          'vehicleHourmeter',
           'customer'
         ]}
         requiredFields={vehicleRequiredFields}
         disabledAllFields={props.disabledAllFields}
-        setMechanicalServiceStepValue={props.setMechanicalServiceStepValue}
+        setOccurrenceStepValue={props.setOccurrenceStepValue}
       />
 
       <DriverChildForm
-        mechanicalService={props.mechanicalService}
-        setMechanicalServiceValue={props.setMechanicalServiceValue}
+        occurrence={props.occurrence}
+        setOccurrenceValue={props.setOccurrenceValue}
         hiddenFields={[]}
         disabledFields={[]}
         requiredFields={driverRequiredFields}
         disabledAllFields={props.disabledAllFields}
-        setMechanicalServiceStepValue={props.setMechanicalServiceStepValue}
+        setOccurrenceStepValue={props.setOccurrenceStepValue}
       />
 
       <DealershipChildForm
-        mechanicalService={props.mechanicalService}
-        setMechanicalServiceValue={props.setMechanicalServiceValue}
+        occurrence={props.occurrence}
+        setOccurrenceValue={props.setOccurrenceValue}
         hiddenFields={[]}
         disabledFields={[
           'dealershipName',
@@ -66,47 +66,43 @@ const CallForm = (props: IForm) => {
         ]}
         requiredFields={dealershipRequiredFields}
         disabledAllFields={props.disabledAllFields}
-        setMechanicalServiceStepValue={props.setMechanicalServiceStepValue}
+        setOccurrenceStepValue={props.setOccurrenceStepValue}
       />
 
       <ServiceChildForm
-        mechanicalService={props.mechanicalService}
-        setMechanicalServiceValue={props.setMechanicalServiceValue}
+        occurrence={props.occurrence}
+        setOccurrenceValue={props.setOccurrenceValue}
         hiddenFields={[
-          'estimatedCompletionTime',
-          'partsStatus',
-          'serviceOrderNumber',
-          'serviceOrderOpenDateTime',
-          'driverLocation',
+          'estimatedTime',
+          'partOrderStatus',
+          'osNumber',
+          'osDtOpenAt',
+          'driverCheckInDriver',
           'mechanicLocation',
           'towTruckLocation',
-          'secondDiagnosisReport',
-          'secondTroubleshootingReport',
-          'thirdDiagnosisReport',
-          'thirdTroubleshootingReport',
-          'fourthDiagnosisReport',
-          'fourthTroubleshootingReport',
+          'literatureDiagnosis',
+          'literatureTroubleshooting',
           'tasNumber',
           'tasStatus',
-          'parts',
-          'orderNumber',
-          'orderStatus',
-          'partsOrderDate',
-          'partsEstimatedDate',
-          'partsDeliveryDate',
-          'serviceValidationChecklist',
-          'repairSolution',
+          'partOrderParts',
+          'partOrderNumber',
+          'partOrderStatusOrder',
+          'partOrderDtOrder',
+          'partOrderDtEstimate',
+          'partOrderDtDeliveryEstimate',
+          'checklist',
+          'solutionProposed',
         ]}
-        disabledFields={['createdBy', 'checkIn', 'checkOut']}
+        disabledFields={['createdBy', 'dtStart', 'dtEnd']}
         requiredFields={callStepRequiredFields}
         step={props.step}
         disabledAllFields={props.disabledAllFields}
-        setMechanicalServiceStepValue={props.setMechanicalServiceStepValue}
+        setOccurrenceStepValue={props.setOccurrenceStepValue}
       />
 
-      {props.mechanicalService?.activation && (
+      {props.occurrence?.activation && (
         <div className="mb-6 border rounded p-6">
-          <ActivationCard mechanicalService={props.mechanicalService} />
+          <ActivationCard occurrence={props.occurrence} />
         </div>
       )}
 

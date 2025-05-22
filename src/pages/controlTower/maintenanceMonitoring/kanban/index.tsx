@@ -1,24 +1,24 @@
-import useMechanicalService from "../../../../hooks/useMechanicalService";
+import useOccurrence from "../../../../hooks/useOccurrence";
 import { GenericCard } from "./components/genericCards";
 import { VehicleCard } from "./components/vehicleCards";
 import { StepCharts } from "./components/stepCharts";
 import { capitalize } from "../../../../utils/stringUtils";
-import { MechanicalServiceStep } from "../../../../models/mechanicalService";
-import { MechanicalService } from "../../../../models/mechanicalService";
-import { MechanicalServiceStepEnum } from "../../../../enums/mechanicalServiceStep";
+import { OccurrenceStep } from "../../../../models/occurrence";
+import { Occurrence } from "../../../../models/occurrence";
+import { OccurrenceStepEnum } from "../../../../enums/occurrenceStep";
 import NewOccurrenceButton from "./components/newOccurrenceButton";
 
 import Page from "../../Page";
 
 import "./styles.scss";
 export interface IForm {
-  mechanicalService: MechanicalService | null;
-  step?: MechanicalServiceStep | null;
+  occurrence: Occurrence | null;
+  step?: OccurrenceStep | null;
   parts?: {partNumber: string}[];
   dtcModules?: {module: string}[];
-  setMechanicalServiceValue: (attr: string, value: any) => void;
-  setMechanicalServiceStepValue: (
-    step: MechanicalServiceStepEnum,
+  setOccurrenceValue: (attr: string, value: any) => void;
+  setOccurrenceStepValue: (
+    step: OccurrenceStepEnum,
     attr: string,
     value: any
   ) => void;
@@ -35,12 +35,12 @@ export interface IChildForm {
   hiddenFields: string[];
   disabledFields: string[];
   disabledAllFields?: boolean;
-  mechanicalService: MechanicalService | null;
-  setMechanicalServiceValue: (attr: string, value: any) => void;
+  occurrence: Occurrence | null;
+  setOccurrenceValue: (attr: string, value: any) => void;
   requiredFields: string[];
-  step?: MechanicalServiceStep | null;
-  setMechanicalServiceStepValue: (
-    step: MechanicalServiceStepEnum,
+  step?: OccurrenceStep | null;
+  setOccurrenceStepValue: (
+    step: OccurrenceStepEnum,
     attr: string,
     value: any
   ) => void;
@@ -48,16 +48,16 @@ export interface IChildForm {
 
 const KanbanPage = () => {
   const {
-    mechanicalServiceList,
+    occurrenceList,
     parts,
     dtcModules,
-    setMechanicalServiceValue,
-    setMechanicalServiceStepValue,
+    setOccurrenceValue,
+    setOccurrenceStepValue,
     isValidStep,
     loading,
     save,
     changeStep,
-  } = useMechanicalService();
+  } = useOccurrence();
 
   return (
     <Page>
@@ -80,31 +80,31 @@ const KanbanPage = () => {
                   Veículo
                 </span>
               </div>
-              {mechanicalServiceList.map((mechanicalService) => (
+              {occurrenceList.map((occurrence) => (
                 <VehicleCard
-                  key={mechanicalService.id}
-                  index={mechanicalServiceList.indexOf(mechanicalService)}
-                  mechanicalService={mechanicalService}
-                  setMechanicalServiceValue={(attr, value) =>
-                    setMechanicalServiceValue(mechanicalService, attr, value)
+                  key={occurrence.id}
+                  index={occurrenceList.indexOf(occurrence)}
+                  occurrence={occurrence}
+                  setOccurrenceValue={(attr, value) =>
+                    setOccurrenceValue(occurrence, attr, value)
                   }
-                  setMechanicalServiceStepValue={(
-                    mechanicalServiceStep,
+                  setOccurrenceStepValue={(
+                    occurrenceStep,
                     attr,
                     value
                   ) =>
-                    setMechanicalServiceStepValue(
-                      mechanicalService,
-                      mechanicalServiceStep,
+                    setOccurrenceStepValue(
+                      occurrence,
+                      occurrenceStep,
                       attr,
                       value
                     )
                   }
                   isValidStep={(requiredFields) =>
-                    isValidStep(requiredFields, mechanicalService)
+                    isValidStep(requiredFields, occurrence)
                   }
                   loading={loading}
-                  save={() => save(mechanicalService)}
+                  save={() => save(occurrence)}
                 />
               ))}
             </div>
@@ -120,7 +120,7 @@ const KanbanPage = () => {
                     }}
                     className="flex"
                   >
-                    {Object.values(MechanicalServiceStepEnum)
+                    {Object.values(OccurrenceStepEnum)
                       .map((step) => (
                         <div
                           className="width-300"
@@ -135,49 +135,49 @@ const KanbanPage = () => {
                         </div>
                       ))}
                   </div>
-                  {mechanicalServiceList.map((mechanicalService) => {
+                  {occurrenceList.map((occurrence) => {
                     return (
                       <div
                         className="flex"
                         style={{ borderBottom: "16px solid #FFFFFF" }}
                       >
-                        {Object.values(MechanicalServiceStepEnum)
+                        {Object.values(OccurrenceStepEnum)
                           .map((step) => {
-                            const stepFound = mechanicalService.steps?.find(
-                              (s) => s.step === step
+                            const stepFound = occurrence.steps?.find(
+                              (s) => s.name === step
                             );
 
                             return (
                               <GenericCard
-                                key={mechanicalService.id}
-                                mechanicalService={mechanicalService}
+                                key={occurrence.id}
+                                occurrence={occurrence}
                                 step={stepFound}
                                 parts={parts}
                                 dtcModules={dtcModules}
-                                setMechanicalServiceValue={(attr, value) =>
-                                  setMechanicalServiceValue(
-                                    mechanicalService,
+                                setOccurrenceValue={(attr, value) =>
+                                  setOccurrenceValue(
+                                    occurrence,
                                     attr,
                                     value
                                   )
                                 }
-                                setMechanicalServiceStepValue={(
-                                  mechanicalServiceStep,
+                                setOccurrenceStepValue={(
+                                  occurrenceStep,
                                   attr,
                                   value
                                 ) =>
-                                  setMechanicalServiceStepValue(
-                                    mechanicalService,
-                                    mechanicalServiceStep,
+                                  setOccurrenceStepValue(
+                                    occurrence,
+                                    occurrenceStep,
                                     attr,
                                     value
                                   )
                                 }
                                 isValidStep={(requiredFields) =>
-                                  isValidStep(requiredFields, mechanicalService)
+                                  isValidStep(requiredFields, occurrence)
                                 }
                                 loading={loading}
-                                save={() => save(mechanicalService)}
+                                save={() => save(occurrence)}
                                 changeStep={changeStep}
                               />
                             );
