@@ -14,7 +14,7 @@ interface IGenericCardProps {
   isValidStep: (requiredFields: string[], occurrence: Occurrence) => boolean;
   loading: boolean;
   save: (occurrence: Occurrence) => Promise<boolean>;
-  changeStep: (service: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum) => Promise<boolean>;
+  changeStep: (service: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum) => Promise<Occurrence | null>;
 }
 
 const statusStyles = {

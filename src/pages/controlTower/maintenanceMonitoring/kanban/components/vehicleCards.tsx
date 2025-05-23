@@ -15,15 +15,15 @@ export const VehicleCard = (props: IVehicleCardProps) => {
   const [showSummaryDialog, setShowSummaryDialog] = useState(false);
 
   const criticalityColorMap = {
-    "3": "bg-red-500",
-    "2": "bg-orange-400",
-    "1": "bg-green-500",
+    3: "bg-red-500",
+    2: "bg-orange-400",
+    1: "bg-green-500",
   };
 
   const criticalityLabelMap = {
-    "3": "Emergência",
-    "2": "Muito urgente",
-    "1": "Pouco urgente",
+    3: "Emergência",
+    2: "Muito urgente",
+    1: "Pouco urgente",
   };
 
   return (
@@ -52,7 +52,7 @@ export const VehicleCard = (props: IVehicleCardProps) => {
                 <span
                   className={`w-3 h-3 rounded-full ${criticalityColorMap[
                     props.occurrence
-                      .criticality as keyof typeof criticalityColorMap
+                      .criticality as unknown as keyof typeof criticalityColorMap
                     ]
                     }`}
                 ></span>
@@ -60,7 +60,7 @@ export const VehicleCard = (props: IVehicleCardProps) => {
                   {
                     criticalityLabelMap[
                     props.occurrence
-                      .criticality as keyof typeof criticalityLabelMap
+                      .criticality as unknown as keyof typeof criticalityLabelMap
                     ]
                   }
                 </span>

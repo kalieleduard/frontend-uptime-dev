@@ -57,7 +57,7 @@ function useOccurrence() {
     //     setDatePickerKey((prevKey) => prevKey + 1);
     // }
 
-    const changeStep = async (occurrence: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum): Promise<boolean> => {
+    const changeStep = async (occurrence: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum): Promise<Occurrence | null> => {
         const latest = occurrence.steps?.filter(occurrenceStep => occurrenceStep.step === to).length;
         const newOccurrence = {
             ...occurrence,
@@ -78,7 +78,7 @@ function useOccurrence() {
         };
         setLoading(true);
         try {
-            const success = await updateOccurrence(newOccurrence as Occurrence);
+            await updateOccurrence(newOccurrence as Occurrence);
 
             const uniqueSteps = newOccurrence.steps
                 ?.reduce((acc, curr) => {
@@ -93,11 +93,11 @@ function useOccurrence() {
 
             setOccurrenceList(occurrenceList.map(occurrenceEl => occurrenceEl.id === occurrence.id ? newOccurrence as Occurrence : occurrenceEl));
             setLoading(false);
-            return !!success;
+            return newOccurrence as Occurrence;
         } catch (error: any) {
             console.error("Erro ao atualizar:", error);
             setLoading(false);
-            return false;
+            return null;
         }
     }
 

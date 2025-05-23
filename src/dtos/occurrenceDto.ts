@@ -12,6 +12,16 @@ export const OccurrenceStepDto = (data: any): OccurrenceStep => ({
   latest: data.latest ?? 0,
 });
 
+export const SummaryOccurrenceStepDto = (data: any): OccurrenceStep => ({
+  id: data.uuid,
+  name: data.name,
+  step: data.step,
+  dtStart: data.dtStart ? new Date(data.dtStart) : undefined,
+  dtEnd: data.dtEnd ? new Date(data.dtEnd) : undefined,
+  estimatedTime: data.estimatedTime,
+  latest: data.latest ?? 0,
+});
+
 export const OccurrenceDto = (data: any): Occurrence => ({
   id: data.uuid,
   criticality: data.criticality,
@@ -25,7 +35,7 @@ export const OccurrenceDto = (data: any): Occurrence => ({
   tasNumber: data.tasNumber,
   tasStatus: data.tasStatus,
   timeOpenProtocol: data.timeOpenProtocol,
-  source: data.origin,
+  source: data.source,
   hasLink: data.hasLink,
   mainOccurrence: data.mainOccurrence,
   estimateTimeRepair: data.estimateTimeRepair,
@@ -91,4 +101,14 @@ export const OccurrenceDto = (data: any): Occurrence => ({
 
   createdAt: data.createdAt ? new Date(data.createdAt) : undefined,
   updatedAt: data.updatedAt ? new Date(data.updatedAt) : undefined,
-}); 
+});
+
+export const SummaryOccurrenceDto = (data: any): Occurrence => ({
+  id: data.uuid,
+  vehicleChassis: data.occurrenceVehicle?.chassis,
+  vehicleModel: data.occurrenceVehicle?.model,
+  vehicleLicensePlate: data.occurrenceVehicle?.licensePlate,
+  vehicleOdometer: data.occurrenceVehicle?.odometer,
+  criticality: data.criticality,
+  steps: data.occurrenceStep?.map(SummaryOccurrenceStepDto),
+});

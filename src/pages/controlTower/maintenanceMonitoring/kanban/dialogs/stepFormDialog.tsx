@@ -50,22 +50,21 @@ interface IFormDialogProps {
     loading: boolean;
     save: (occurrence: Occurrence) => Promise<boolean>;
     disabledAllFields: boolean;
-    changeStep: (service: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum) => Promise<boolean>;
+    changeStep: (service: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum) => Promise<Occurrence | null>;
 }
 
 const StepFormDialog = (props: IFormDialogProps) => {
-    const [occurrence, setOccurrence] = useState<Occurrence>({} as Occurrence);
+    const [occurrence, setOccurrence] = useState<Occurrence | null>(null);
 
     useEffect(() => {
         const fetchStep = async () => {
             const occurrence = await fetchOccurrenceStep(props.occurrence?.id ?? '', props.step);
             setOccurrence(occurrence ?? {} as Occurrence);
         }
-        fetchStep();
-    }, [props.step]);
+        if(props.showDialog) fetchStep();
+    }, [props.step, props.showDialog]);
 
     const [view, setView] = useState<"form" | "changeStep">("form");
-
 
     const [hasUnsavedChanges, setHasUnsavedChanges] = useState<boolean>(false);
     const [showConfirmDialog, setShowConfirmDialog] = useState<boolean>(false);
@@ -73,7 +72,6 @@ const StepFormDialog = (props: IFormDialogProps) => {
     useEffect(() => {
         setView("form");
         setHasUnsavedChanges(false);
-        setOccurrence(props.occurrence ?? {} as Occurrence);
     }, [props.showDialog]);
 
     const formProps = {
@@ -85,10 +83,10 @@ const StepFormDialog = (props: IFormDialogProps) => {
             setHasUnsavedChanges(true);
         },
         setOccurrenceStepValue: (step: OccurrenceStepLabelEnum, attr: string, value: any) => {
-            setOccurrence({ ...occurrence, steps: occurrence.steps?.map(stepEl => stepEl.name === step ? { ...stepEl, [attr]: value } : stepEl) ?? [] } as Occurrence);
+            setOccurrence({ ...occurrence, steps: occurrence?.steps?.map(stepEl => stepEl.name === step ? { ...stepEl, [attr]: value } : stepEl) ?? [] } as Occurrence);
             setHasUnsavedChanges(true);
         },
-        step: occurrence.steps?.find(s => s.step === props.step) ?? {} as OccurrenceStep,
+        step: occurrence?.steps?.find(s => s.step === props.step) ?? {} as OccurrenceStep,
         isValidStep: (requiredFields: string[]) => props.isValidStep(requiredFields, occurrence ?? {} as Occurrence),
         loading: props.loading,
         save: async (occurrence: Occurrence) => {
@@ -150,9 +148,13 @@ const StepFormDialog = (props: IFormDialogProps) => {
     }
 
     const changeStepProps = {
-        step: occurrence.steps?.find(s => s.step === props.step) ?? {} as OccurrenceStep,
+        step: occurrence?.steps?.find(s => s.step === props.step) ?? {} as OccurrenceStep,
         occurrence: occurrence ?? null,
-        changeStep: (occurrence: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum) => props.changeStep(occurrence, from, to),
+        changeStep: async (occurrence: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum) => {
+            const result = await props.changeStep(occurrence, from, to);
+            setOccurrence(result ?? {} as Occurrence);
+            return result ?? {} as Occurrence;
+        },
         onClose: props.onClose,
         requiredFields: [] as string[],
         isValidStep: (requiredFields: string[]) => props.isValidStep(requiredFields, occurrence ?? {} as Occurrence)
@@ -257,7 +259,7 @@ const StepFormDialog = (props: IFormDialogProps) => {
                             </div>
                         </div>
                         <div className="w-full">
-                            {view === "form" ? form() : changeStep()}
+                            {occurrence ? (view === "form" ? form() : changeStep()) : <div className="text-center">Carregando...</div>}
                         </div>
                     </div>
                 )}

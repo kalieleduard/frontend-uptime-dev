@@ -1,8 +1,10 @@
+import { OccurrenceStepLabelEnum } from "../../../../../../../enums/occurrenceStep";
 import { Occurrence, OccurrenceModule, OccurrencePartOrderPart, OccurrenceStep } from "../../../../../../../models/occurrence";
 
 export const occurrenceToJson = (occurrence: Occurrence): any => {
   return {
     id: occurrence.id,
+    uuid: occurrence.id,
     criticality: occurrence.criticality,
     osNumber: occurrence.osNumber,
     osDtOpenAt: occurrence.osDtOpenAt,
@@ -86,7 +88,9 @@ export const occurrenceToJson = (occurrence: Occurrence): any => {
     // Etapas (array)
     occurrenceStep: occurrence.steps?.map((step: OccurrenceStep) => ({
       idOccurrence: step.id,
-      label: step.name,
+      uuid: step.id,
+      name: OccurrenceStepLabelEnum[step.step as keyof typeof OccurrenceStepLabelEnum],
+      step: step.step,
       dtStart: step.dtStart,
       dtEnd: step.dtEnd,
       observation: step.observation,

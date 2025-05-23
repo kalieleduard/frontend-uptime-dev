@@ -7,7 +7,7 @@ import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
 interface IChangeStepFormProps {
     step: OccurrenceStep;
     occurrence: Occurrence | null;
-    changeStep: (service: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum) => Promise<boolean>;
+    changeStep: (service: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum) => Promise<Occurrence | null>;
     onClose: () => void;
     requiredFields: string[];
     isValidStep: (requiredFields: string[]) => boolean;
@@ -26,7 +26,7 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
         <div className="text-color-status-resting text-size-14 mb-8">Selecione a etapa que o item será movido</div>
 
         <div className="w-full border border-sky-600 rounded p-4">
-            <div className="text-bold mb-4">{stepFound}: {props.occurrence?.vehicleName}</div>
+            <div className="text-bold mb-4">{stepFound}: {props.occurrence?.vehicleModel}</div>
             <hr />
             <div>
                 <div className="flex justify-between py-4">
@@ -39,7 +39,7 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
                 </div>
                 <div className="flex justify-between py-4">
                     <div>Duração:</div>
-                    <div>{step?.dtEnd?.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) ?? 'Não concluído'} - {step?.dtStart?.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</div>
+                    <div>-</div>
                 </div>
 
             </div>
@@ -81,13 +81,13 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
 
                     setLoading(true);
 
-                    const success = await props.changeStep(props.occurrence, props.step.step, nextStep);
-                    if (!success) {
+                    const newOccurrence = await props.changeStep(props.occurrence, props.step.step, nextStep);
+                    if (!newOccurrence) {
                         setLoading(false);
                         setErrorDialog({ show: true, title: 'Erro ao alterar etapa', body: 'Verifique os dados e tente novamente ou entre em contato com o suporte.' });
                         return;
                     }
-                    
+
                     props.onClose();
                     setLoading(false);
                 }}

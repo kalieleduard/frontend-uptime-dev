@@ -1,14 +1,13 @@
-import { OccurrenceDto } from "../../../../../dtos/occurrenceDto";
-import { OccurrenceStepEnum } from "../../../../../enums/occurrenceStep";
-import { OccurrenceStepLabelEnum } from "../../../../../enums/occurrenceStep";
+import { OccurrenceDto, SummaryOccurrenceDto } from "../../../../../dtos/occurrenceDto";
 import { Occurrence, OccurrenceStep } from "../../../../../models/occurrence";
 import { create } from "zustand";
+import { occurrenceToJson } from "../components/form/utils/occurrence-to-json";
 
 export const occurrenceListMock = [
   {
     "uuid": "a1b2c3d4-e5f6-7890-abcd-1234567890aa",
     "currentStep": "Triagem",
-    "criticality": "3",
+    "criticality": 3,
     "osNumber": "OS123456",
     "osDtOpenAt": "2024-06-01T10:00:00Z",
     "createdBy": "user1",
@@ -18,8 +17,8 @@ export const occurrenceListMock = [
     "occurrenceType": "assistance",
     "tasNumber": "TAS987654",
     "tasStatus": "ABERTA",
-    "timeOpenProtocol": "30min",
-    "origin": "APP",
+    "timeOpenProtocol": "00:30",
+    "source": "APP",
     "hasLink": true,
     "mainOccurrence": false,
     "estimateTimeRepair": "2h",
@@ -72,34 +71,34 @@ export const occurrenceListMock = [
     "occurrenceStep": [
       {
         "uuid": "step-001",
-        "label": "Chamado",
+        "name": "Chamado",
         "step": "CALL",
         "report": "Chegada ao local",
         "observation": "Tudo certo",
-        "dtStart": "2025-06-01T10:10:00Z",
-        "dtEnd": "2025-06-01T10:40:00Z",
+        "dtStart": "2025-05-22T10:10:00Z",
+        "dtEnd": "2025-05-22T10:40:00Z",
         "latest": 0,
         "estimatedTime": "00:30",
 
       },
       {
         "uuid": "step-002",
-        "label": "Triagem",
+        "name": "Triagem",
         "step": "SCREENING",
         "report": "Diagnóstico realizado",
         "observation": "Necessário troca de peça",
-        "dtStart": "2025-06-01T10:45:00Z",
-        "dtEnd": "2025-06-01T11:15:00Z",
+        "dtStart": "2025-05-22T10:45:00Z",
+        "dtEnd": "2025-05-22T11:15:00Z",
         "latest": 0,
         "estimatedTime": "00:30"
       },
       {
         "uuid": "step-003",
-        "label": "Deslocamento",
+        "name": "Deslocamento",
         "step": "DISPLACEMENT",
         "report": "Chegada ao local",
         "observation": "Tudo certo",
-        "dtStart": "2025-06-01T11:15:00Z",
+        "dtStart": "2025-05-22T11:15:00Z",
         "latest": 0,
         "estimatedTime": "00:30"
       }
@@ -126,7 +125,7 @@ export const occurrenceListMock = [
     "uuid": "a1b2c3d4-e5f6-7890-abcd-1234567890ab",
     "accountUuid": "acc-001",
     "currentStep": "Triagem",
-    "criticality": "2",
+    "criticality": 2,
     "osNumber": "OS123457",
     "osDtOpenAt": "2024-06-01T10:00:00Z",
     "createdBy": "user2",
@@ -136,8 +135,8 @@ export const occurrenceListMock = [
     "occurrenceType": "tow",
     "tasNumber": "TAS987655",
     "tasStatus": "ABERTA",
-    "timeOpenProtocol": "30min",
-    "origin": "APP",
+    "timeOpenProtocol": "00:30",
+    "source": "APP",
     "hasLink": true,
     "mainOccurrence": false,
     "estimateTimeRepair": "2h",
@@ -190,22 +189,22 @@ export const occurrenceListMock = [
     "occurrenceStep": [
       {
         "uuid": "step-001",
-        "label": "Chamado",
+        "name": "Chamado",
         "step": "CALL",
         "report": "Chegada ao local",
         "observation": "Tudo certo",
-        "dtStart": "2025-06-01T10:10:00Z",
-        "dtEnd": "2025-06-01T10:40:00Z",
+        "dtStart": "2025-05-22T10:10:00Z",
+        "dtEnd": "2025-05-22T10:40:00Z",
         "latest": 0,
         "estimatedTime": "00:30"
       },
       {
         "uuid": "step-002",
-        "label": "Triagem",
+        "name": "Triagem",
         "step": "SCREENING",
         "report": "Diagnóstico realizado",
         "observation": "Necessário troca de peça",
-        "dtStart": "2025-06-01T10:45:00Z",
+        "dtStart": "2025-05-22T10:45:00Z",
         "latest": 0,
         "estimatedTime": "00:30"
       }
@@ -237,7 +236,7 @@ export const occurrenceListMock = [
     "uuid": "a1b2c3d4-e5f6-7890-abcd-1234567890ac",
     "accountUuid": "acc-001",
     "currentStep": "Triagem",
-    "criticality": "1",
+    "criticality": 1,
     "osNumber": "OS123458",
     "osDtOpenAt": "2024-06-01T10:00:00Z",
     "createdBy": "user3",
@@ -246,8 +245,8 @@ export const occurrenceListMock = [
     "occurrenceType": "assistance",
     "tasNumber": "TAS987656",
     "tasStatus": "ABERTA",
-    "timeOpenProtocol": "30min",
-    "origin": "APP",
+    "timeOpenProtocol": "00:30",
+    "source": "APP",
     "hasLink": true,
     "mainOccurrence": false,
     "estimateTimeRepair": "2h",
@@ -300,15 +299,34 @@ export const occurrenceListMock = [
     "occurrenceStep": [
       {
         "uuid": "step-001",
-        "label": "Chamado",
+        "name": "Chamado",
         "step": "CALL",
         "report": "Chegada ao local",
         "observation": "Tudo certo",
-        "dtStart": "2025-06-01T10:10:00Z",
+        "dtStart": "2025-05-22T10:10:00Z",
         "latest": 0,
         "estimatedTime": "00:30"
       },
     ],
+    "occurrencePartOrder": {
+      "id": 3,
+      "idOccurrence": 3,
+      "idOrder": 3,
+      "dtEstimate": "2025-06-01T12:00:00Z",
+      "dtDeliveryEstimate": "2025-06-02T12:00:00Z",
+      "status": "PENDENTE",
+      "orderNumber": "PO125",
+      "statusOrder": "AGUARDANDO"
+    },
+    "occurrenceParts": [
+      { "partOrderId": 3, "partNumber": "VW123458", "quantity": 1 }
+    ],
+    "dispatch": {
+      "id": 3,
+      "idOccurrence": 3,
+      "status": "ENVIADO",
+      "dn": 303,
+    },
     "createdAt": "2025-06-01T10:10:00Z",
     "updatedAt": "2025-06-01T10:10:00Z"
   }
@@ -339,14 +357,14 @@ const useOccurrenceMock = create<{
     updateDateFilterEnd?: string | null,
   }): Occurrence[] => {
     return useOccurrenceMock.getState().allOccurrences.filter((occurrence: Occurrence) => {
-      if (filters.criticalityFilter && occurrence.criticality !== filters.criticalityFilter) return false;
+      if (filters.criticalityFilter && occurrence.criticality !== Number(filters.criticalityFilter)) return false;
       if (filters.chassisFilter && occurrence.vehicleChassis !== filters.chassisFilter) return false;
       if (filters.startDateFilter && occurrence.createdAt && new Date(occurrence.createdAt) < new Date(filters.startDateFilter)) return false;
       if (filters.endDateFilter && occurrence.createdAt && new Date(occurrence.createdAt) > new Date(filters.endDateFilter)) return false;
       if (filters.updateDateFilter && occurrence.updatedAt && new Date(occurrence.updatedAt) < new Date(filters.updateDateFilter)) return false;
       if (filters.updateDateFilterEnd && occurrence.updatedAt && new Date(occurrence.updatedAt) > new Date(filters.updateDateFilterEnd)) return false;
       return true;
-    });
+    }).map(occurrenceToJson).map(SummaryOccurrenceDto);
   },
   getOccurrence: (occurrenceId: string): Occurrence => {
     const occurrence = useOccurrenceMock.getState().allOccurrences.find((o) => o.id === occurrenceId);

@@ -4,6 +4,8 @@ import { Dialog } from "@rio-cloud/rio-uikit";
 import { Occurrence } from "../../../../../models/occurrence";
 import { capitalize } from "../../../../../utils/stringUtils";
 
+import { OccurrenceStepLabelEnum } from "../../../../../enums/occurrenceStep";
+
 import CallForm from "../components/form/callForm";
 import ScreeningForm from "../components/form/screeningForm";
 import DisplacementForm from "../components/form/displacementForm";
@@ -18,7 +20,6 @@ import PartsInTransitForm from "../components/form/partsInTransitForm";
 import AwaitingRepairForm from "../components/form/awaitingRepairForm";
 import RepairForm from "../components/form/repairForm";
 import ReleaseForm from "../components/form/releaseForm";
-import { OccurrenceStepLabelEnum } from "../../../../../enums/occurrenceStep";
 
 interface ISummaryDialogProps {
     showDialog: boolean;

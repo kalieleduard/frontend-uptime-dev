@@ -110,10 +110,10 @@ const ServiceChildForm = (props: IChildForm) => {
                                     ),
                                 },
                             ].map((group: any) => ({ id: group.id, label: group.label }))}
-                            value={[props.occurrence?.criticality ?? "undefined"]}
+                            value={[props.occurrence?.criticality?.toString() ?? "undefined"]}
                             onChange={(e) => {
                                 if (e?.id !== "undefined") {
-                                    props.occurrence && props.setOccurrenceValue('criticality', e?.id);
+                                    props.occurrence && props.setOccurrenceValue('criticality', Number(e?.id));
                                 } else {
                                     props.occurrence && props.setOccurrenceValue('criticality', undefined);
                                 }
@@ -281,7 +281,7 @@ const ServiceChildForm = (props: IChildForm) => {
                                 <div className="form-group form-group-lg">
                                     <button
                                         className="text-color-info bg-transparent border-none cursor-pointer text-size-18 w-full h-full"
-                                        onClick={() => props.occurrence && props.setOccurrenceValue('modules', props.occurrence?.modules.filter((m) => m.id !== module.id))}
+                                        onClick={() => props.occurrence && props.setOccurrenceValue('modules', props.occurrence?.modules?.filter((m) => m.id !== module.id))}
                                     >
                                         <span className="rioglyph rioglyph-trash text-color-info" />
                                     </button>

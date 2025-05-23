@@ -45,7 +45,7 @@ export interface Occurrence {
   vehicleStopped?: boolean; // Unidade Parada (SIM/NÃO) - OBRIGATÓRIO
   
   // Driver Information
-  driverName: string; // Nome do motorista (ABERTO, OBRIGATÓRIO)
+  driverName?: string; // Nome do motorista (ABERTO, OBRIGATÓRIO)
   driverLicenseNumber?: string; // CNH do motorista (ABERTO, OPCIONAL)
   driverPhone?: string; // Telefone (ABERTO, OPCIONAL)
   driverCheckInDriver?: string; // Localização Motorista (ABERTO, OBRIGATÓRIO)
@@ -70,7 +70,7 @@ export interface Occurrence {
   partOrderParts?: OccurrencePartOrderPart[]; // Peças - LISTA DE PART-NUMBER E QUANTIDADE - (ABERTO, OBRIGATÓRIO)
 
   // Service Information
-  criticality: string; // Criticidade de atendimento (SELEÇÃO DE LISTA, OBRIGATÓRIO)
+  criticality: number; // Criticidade de atendimento (SELEÇÃO DE LISTA, OBRIGATÓRIO)
   osNumber?: string; // Número da OS (Aberto, OPCIONAL)
   osDtOpenAt?: Date; // Data e Hora de abertura da OS (Aberto, OPCIONAL)
   createdBy?: string; // Atendente Chamevolks Criado por (AUTOMÁTICO) - USUÁRIO LOGADO + PERFIL
@@ -94,7 +94,7 @@ export interface Occurrence {
   emissionStandard?: string; // Legislação - Euro V/Euro VI/Elétrico (AUTOMÁTICO, SE NÃO TIVER NÃO PRECISA PREENCHER)
   protocolNumber?: string; // Número do protocolo (AUTOMÁTICO, SE NÃO TIVER PREENCHER OBRIGATORIAMENTE)
   scheduleNumber?: string; // UUID do agendamento
-  modules: OccurrenceModule[];
+  modules?: OccurrenceModule[];
 
   // Steps
   steps?: OccurrenceStep[];
