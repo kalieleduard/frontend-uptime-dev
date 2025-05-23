@@ -1,4 +1,6 @@
+import DatePicker from "@rio-cloud/rio-uikit/components/datepicker/DatePicker";
 import { IChildForm } from "../../../";
+import { Moment } from "moment";
 
 const VehicleChildForm = (props: IChildForm) => {
     return (
@@ -15,6 +17,7 @@ const VehicleChildForm = (props: IChildForm) => {
                         disabled={props.disabledAllFields || props.disabledFields.includes("vehicleChassis")}
                         value={props.occurrence?.vehicleChassis}
                         onChange={(e) => props.occurrence && props.setOccurrenceValue('vehicleChassis', e.target.value)}
+                        maxLength={17}
                     />
                 </div>}
 
@@ -28,6 +31,7 @@ const VehicleChildForm = (props: IChildForm) => {
                         disabled={props.disabledAllFields || props.disabledFields.includes("vehicleModel")}
                         value={props.occurrence?.vehicleModel}
                         onChange={(e) => props.occurrence && props.setOccurrenceValue('vehicleModel', e.target.value)}
+                        maxLength={100}
                     />
                 </div>}
             </div>
@@ -43,6 +47,7 @@ const VehicleChildForm = (props: IChildForm) => {
                         disabled={props.disabledAllFields || props.disabledFields.includes("vehicleLicensePlate")}
                         value={props.occurrence?.vehicleLicensePlate}
                         onChange={(e) => props.occurrence && props.setOccurrenceValue('vehicleLicensePlate', e.target.value)}
+                        maxLength={7}
                     />
                 </div>}
 
@@ -56,6 +61,7 @@ const VehicleChildForm = (props: IChildForm) => {
                         disabled={props.disabledAllFields || props.disabledFields.includes("vehicleType")}
                         value={props.occurrence?.vehicleType}
                         onChange={(e) => props.occurrence && props.setOccurrenceValue('vehicleType', e.target.value)}
+                        maxLength={100}
                     />
                 </div>}
 
@@ -69,6 +75,7 @@ const VehicleChildForm = (props: IChildForm) => {
                         disabled={props.disabledAllFields || props.disabledFields.includes("vehicleName")}
                         value={props.occurrence?.vehicleName}
                         onChange={(e) => props.occurrence && props.setOccurrenceValue('vehicleName', e.target.value)}
+                        maxLength={100}
                     />
                 </div>}
             </div>
@@ -89,18 +96,34 @@ const VehicleChildForm = (props: IChildForm) => {
                                 props.occurrence && props.setOccurrenceValue('vehicleYear', parseInt(value));
                             }
                         }}
+                        maxLength={4}
                     />
                 </div>}
 
                 {!props.hiddenFields.includes("vehicleSaleDate") && <div className="form-group form-group-lg w-1/2">
                     <label htmlFor="vehicleSaleDate">Data de venda{props.requiredFields.includes("vehicleSaleDate") ? ' *' : ''}</label>
-                    <input
-                        id="vehicleSaleDate"
-                        type="text"
-                        className="form-control"
-                        placeholder="Data de venda"
-                        disabled={props.disabledAllFields || props.disabledFields.includes("vehicleSaleDate")}
-                    />
+                    {props.disabledAllFields || props.disabledFields.includes("vehicleSaleDate") ? (
+                        <input
+                            id="vehicleSaleDate"
+                            type="text"
+                            className="form-control"
+                            placeholder="Data de venda"
+                            disabled={true}
+                            value={props.occurrence?.vehicleSaleDate ? new Date(props.occurrence?.vehicleSaleDate).toLocaleDateString('pt-BR') : ''}
+                        />
+                    ) : (
+                        <DatePicker
+                            id="vehicleSaleDate"
+                            className="form-control"
+                            value={props.occurrence?.vehicleSaleDate}
+                            onChange={(result: Moment | string) =>
+                                props.occurrence && props.setOccurrenceValue('vehicleSaleDate', new Date(result as string))
+                            }
+                            dateFormat="DD-MM-YYYY"
+                            timeFormat={false}
+                            locale="pt-BR"
+                        />
+                    )}
                 </div>}
             </div>
 
@@ -120,6 +143,7 @@ const VehicleChildForm = (props: IChildForm) => {
                                 props.occurrence && props.setOccurrenceValue('vehicleOdometer', parseInt(value));
                             }
                         }}
+                        maxLength={6}
                     />
                 </div>}
 
@@ -138,6 +162,7 @@ const VehicleChildForm = (props: IChildForm) => {
                                 props.occurrence && props.setOccurrenceValue('vehicleHourmeter', parseInt(value));
                             }
                         }}
+                        maxLength={6}
                     />
                 </div>}
             </div>
@@ -153,6 +178,7 @@ const VehicleChildForm = (props: IChildForm) => {
                         disabled={props.disabledAllFields || props.disabledFields.includes("customer")}
                         value={props.occurrence?.customer}
                         onChange={(e) => props.occurrence && props.setOccurrenceValue('customer', e.target.value)}
+                        maxLength={100}
                     />
                 </div>}
 
@@ -166,6 +192,7 @@ const VehicleChildForm = (props: IChildForm) => {
                         disabled={props.disabledAllFields || props.disabledFields.includes("renter")}
                         value={props.occurrence?.renter}
                         onChange={(e) => props.occurrence && props.setOccurrenceValue('renter', e.target.value)}
+                        maxLength={100}
                     />
                 </div>}
 
@@ -179,6 +206,7 @@ const VehicleChildForm = (props: IChildForm) => {
                         disabled={props.disabledAllFields || props.disabledFields.includes("emissionStandard")}
                         value={props.occurrence?.emissionStandard}
                         onChange={(e) => props.occurrence && props.setOccurrenceValue('emissionStandard', e.target.value)}
+                        maxLength={100}
                     />
                 </div>}
             </div>
