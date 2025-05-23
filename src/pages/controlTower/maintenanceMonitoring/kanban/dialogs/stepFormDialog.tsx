@@ -44,7 +44,7 @@ interface IFormDialogProps {
     parts: {partNumber: string}[];
     dtcModules: {module: string}[];
     step: OccurrenceStep | null;
-    isValidStep: (requiredFields: string[]) => boolean;
+    isValidStep: (requiredFields: string[], occurrence: Occurrence) => boolean;
     loading: boolean;
     save: (occurrence: Occurrence) => Promise<boolean>;
     disabledAllFields: boolean;
@@ -78,7 +78,7 @@ const StepFormDialog = (props: IFormDialogProps) => {
             setHasUnsavedChanges(true);
         },
         step: occurrence.steps?.find(stepEl => stepEl.name === props.step?.name),
-        isValidStep: props.isValidStep,
+        isValidStep: (requiredFields: string[]) => props.isValidStep(requiredFields, occurrence ?? {} as Occurrence),
         loading: props.loading,
         save: async (occurrence: Occurrence) => {
             const result = await props.save(occurrence);
@@ -145,7 +145,7 @@ const StepFormDialog = (props: IFormDialogProps) => {
         changeStep: (occurrence: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum) => props.changeStep(occurrence, from, to),
         onClose: props.onClose,
         requiredFields: [] as string[],
-        isValidStep: props.isValidStep
+        isValidStep: (requiredFields: string[]) => props.isValidStep(requiredFields, occurrence ?? {} as Occurrence)
     }
 
     const changeStep = () => {

@@ -10,9 +10,9 @@ interface IGenericCardProps {
   parts: {partNumber: string}[];
   dtcModules: {module: string}[];
   step: OccurrenceStep | undefined;
-  isValidStep: (requiredFields: string[]) => boolean;
+  isValidStep: (requiredFields: string[], occurrence: Occurrence) => boolean;
   loading: boolean;
-  save: () => Promise<boolean>;
+  save: (occurrence: Occurrence) => Promise<boolean>;
   changeStep: (service: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum) => Promise<boolean>;
 }
 

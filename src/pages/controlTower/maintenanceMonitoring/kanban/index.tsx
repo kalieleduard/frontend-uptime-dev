@@ -139,11 +139,9 @@ const KanbanPage = () => {
                                 step={stepFound}
                                 parts={parts}
                                 dtcModules={dtcModules}
-                                isValidStep={(requiredFields) =>
-                                  isValidStep(requiredFields, occurrence)
-                                }
+                                isValidStep={isValidStep}
                                 loading={loading}
-                                save={() => save(occurrence)}
+                                save={(occurrenceUpdated: Occurrence) => save(occurrenceUpdated)}
                                 changeStep={changeStep}
                               />
                             );
