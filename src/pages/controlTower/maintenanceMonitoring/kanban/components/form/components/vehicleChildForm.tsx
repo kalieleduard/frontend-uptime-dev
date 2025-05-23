@@ -114,7 +114,7 @@ const VehicleChildForm = (props: IChildForm) => {
                     ) : (
                         <DatePicker
                             id="vehicleSaleDate"
-                            className="form-control"
+                            className="pb-0 mb-0"
                             value={props.occurrence?.vehicleSaleDate}
                             onChange={(result: Moment | string) =>
                                 props.occurrence && props.setOccurrenceValue('vehicleSaleDate', new Date(result as string))
