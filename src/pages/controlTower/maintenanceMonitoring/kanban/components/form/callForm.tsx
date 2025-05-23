@@ -6,9 +6,9 @@ import ActivationCard from "./components/activationCard";
 import { callStepRequiredFields, dealershipRequiredFields, driverRequiredFields, vehicleRequiredFields } from "./utils/required-fields-by-step";
 import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
 import ServiceChildForm from "./components/serviceChildForm";
+import SuccessDialog from "../../../../../../components/dialogs/SuccessDialog";
 
 import { IForm } from "../..";
-import SuccessDialog from "../../../../../../components/dialogs/SuccessDialog";
 
 const CallForm = (props: IForm) => {
 
@@ -113,7 +113,8 @@ const CallForm = (props: IForm) => {
           className={`btn btn-primary ${props.loading ? 'btn-loading disabled' : ''}`}
           type="button"
           onClick={async () => {
-            const success = await props.save();
+            if (!props.occurrence) return;
+            const success = await props.save(props.occurrence);
             if (success) {
               setShowSuccessDialog(true);
             } else {

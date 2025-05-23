@@ -5,10 +5,12 @@ import { dealershipRequiredFields, vehicleRequiredFields, awaitingRepairStepRequ
 import DealershipChildForm from "./components/dealershipChildForm";
 import ServiceChildForm from "./components/serviceChildForm";
 import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
+import SuccessDialog from "../../../../../../components/dialogs/SuccessDialog";
 
 const AwaitingRepairForm = (props: IForm) => {
 
     const [showErrorDialog, setShowErrorDialog] = useState(false);
+    const [showSuccessDialog, setShowSuccessDialog] = useState(false);  
 
     return (
         <div>
@@ -91,9 +93,10 @@ const AwaitingRepairForm = (props: IForm) => {
                     className={`btn btn-primary ${props.loading ? 'btn-loading disabled' : ''}`}
                     type="button"
                     onClick={async () => {
-                        const success = await props.save();
+                        if (!props.occurrence) return;
+                        const success = await props.save(props.occurrence);
                         if (success) {
-                            props.onClose();
+                            setShowSuccessDialog(true);
                         } else {
                             setShowErrorDialog(true);
                         }
@@ -107,6 +110,13 @@ const AwaitingRepairForm = (props: IForm) => {
                 onClose={() => setShowErrorDialog(false)}
                 title="Erro ao salvar"
                 body="Ocorreu um erro ao salvar a etapa de aguardando reparo. Por favor, tente novamente ou entre em contato com o suporte."
+            />
+
+            <SuccessDialog
+                show={showSuccessDialog}
+                onClose={() => setShowSuccessDialog(false)}
+                title="Sucesso"
+                body="A etapa de aguardando reparo foi salva com sucesso."
             />
         </div>
     );

@@ -35,6 +35,7 @@ import RepairForm from "../components/form/repairForm";
 import ReleaseForm from "../components/form/releaseForm";
 
 import ChangeStepForm from "../components/form/changeStepForm";
+import ConfirmDialog from "../../../../../components/dialogs/ConfirmDialog";
 
 interface IFormDialogProps {
     showDialog: boolean;
@@ -42,12 +43,10 @@ interface IFormDialogProps {
     occurrence: Occurrence | null;
     parts: {partNumber: string}[];
     dtcModules: {module: string}[];
-    setOccurrenceValue: (attr: string, value: any) => void;
     step: OccurrenceStep | null;
-    setOccurrenceStepValue: (step: OccurrenceStepEnum, attr: string, value: any) => void;
     isValidStep: (requiredFields: string[]) => boolean;
     loading: boolean;
-    save: () => Promise<boolean>;
+    save: (occurrence: Occurrence) => Promise<boolean>;
     disabledAllFields: boolean;
     changeStep: (service: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum) => Promise<boolean>;
 }
@@ -55,20 +54,37 @@ interface IFormDialogProps {
 const StepFormDialog = (props: IFormDialogProps) => {
     const [view, setView] = useState<"form" | "changeStep">("form");
 
+    const [occurrence, setOccurrence] = useState<Occurrence>(props.occurrence ?? {} as Occurrence);
+
+    const [hasUnsavedChanges, setHasUnsavedChanges] = useState<boolean>(false);
+    const [showConfirmDialog, setShowConfirmDialog] = useState<boolean>(false);
+
     useEffect(() => {
         setView("form");
-    }, [props.occurrence, props.step]);
+        setHasUnsavedChanges(false);
+        setOccurrence(props.occurrence ?? {} as Occurrence);
+    }, [props.showDialog]);
 
     const formProps = {
-        occurrence: props.occurrence,
+        occurrence: occurrence,
         parts: props.parts,
         dtcModules: props.dtcModules,
-        setOccurrenceValue: props.setOccurrenceValue,
-        setOccurrenceStepValue: props.setOccurrenceStepValue,
-        step: props.step,
+        setOccurrenceValue: (attr: string, value: any) => {
+            setOccurrence({ ...occurrence, [attr]: value });
+            setHasUnsavedChanges(true);
+        },
+        setOccurrenceStepValue: (step: OccurrenceStepEnum, attr: string, value: any) => {
+            setOccurrence({ ...occurrence, steps: occurrence.steps?.map(stepEl => stepEl.name === step ? { ...stepEl, [attr]: value } : stepEl) ?? [] });
+            setHasUnsavedChanges(true);
+        },
+        step: occurrence.steps?.find(stepEl => stepEl.name === props.step?.name),
         isValidStep: props.isValidStep,
         loading: props.loading,
-        save: props.save,
+        save: async (occurrence: Occurrence) => {
+            const result = await props.save(occurrence);
+            if (result) setHasUnsavedChanges(false);
+            return result;
+        },
         onClose: props.onClose,
         disabledAllFields: props.disabledAllFields
     }
@@ -200,34 +216,54 @@ const StepFormDialog = (props: IFormDialogProps) => {
     }
 
     return (
-        <Dialog
-            title="Dados da ocorrência"
-            show={props.showDialog}
-            onClose={props.onClose}
-            showCloseButton
-            bsSize="lg"
-            body={(
-                <div className="flex gap-3">
-                    <div className="w-[100px]">
-                        {!props.step?.dtEnd && <div className="p-2 mb-4">
-                            <span 
-                                className={`rioglyph rioglyph-compare text-size-h1 cursor-pointer ${view === "changeStep" ? "text-color-primary" : "text-color-gray"}`} 
-                                onClick={() => setView("changeStep")}
-                            />
-                        </div>}
-                        <div className="p-2 mb-4">
-                            <span 
-                                className={`rioglyph rioglyph-clipboard text-size-h1 cursor-pointer ${view === "form" ? "text-color-primary" : "text-color-gray"}`} 
-                                onClick={() => setView("form")}
-                            />
+        <>
+            <Dialog
+                title="Dados da ocorrência"
+                show={props.showDialog}
+                onClose={props.onClose}
+                onCloseValidation={() => {
+                    if (hasUnsavedChanges) {
+                        setShowConfirmDialog(true);
+                        return false;
+                    } else {
+                        return true;
+                    }
+                }}
+                bsSize="lg"
+                body={(
+                    <div className="flex gap-3">
+                        <div className="w-[100px]">
+                            {!props.step?.dtEnd && <div className="p-2 mb-4">
+                                <span 
+                                    className={`rioglyph rioglyph-compare text-size-h1 cursor-pointer ${view === "changeStep" ? "text-color-primary" : "text-color-gray"}`} 
+                                    onClick={() => setView("changeStep")}
+                                />
+                            </div>}
+                            <div className="p-2 mb-4">
+                                <span 
+                                    className={`rioglyph rioglyph-clipboard text-size-h1 cursor-pointer ${view === "form" ? "text-color-primary" : "text-color-gray"}`} 
+                                    onClick={() => setView("form")}
+                                />
+                            </div>
+                        </div>
+                        <div className="w-full">
+                            {view === "form" ? form() : changeStep()}
                         </div>
                     </div>
-                    <div className="w-full">
-                        {view === "form" ? form() : changeStep()}
-                    </div>
-                </div>
-            )}
-        />
+                )}
+            />
+
+            <ConfirmDialog
+                show={showConfirmDialog}
+                title="Deseja realmente sair?"
+                body="Todas as alterações serão perdidas."
+                onClose={() => setShowConfirmDialog(false)}
+                onConfirm={() => {
+                    props.onClose();
+                    setShowConfirmDialog(false);
+                }}
+            />
+        </>
     );
 };
 

@@ -88,7 +88,8 @@ const FourthDiagnosisForm = (props: IForm) => {
                     className={`btn btn-primary ${props.loading ? 'btn-loading disabled' : ''}`}
                     type="button"
                     onClick={async () => {
-                        const success = await props.save();
+                        if (!props.occurrence) return;
+                        const success = await props.save(props.occurrence);
                         if (success) {
                             setShowSuccessDialog(true);
                         } else {

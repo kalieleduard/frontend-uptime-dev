@@ -84,19 +84,6 @@ function useOccurrence() {
         return true;
     }
 
-    const setOccurrenceValue = (occurrence: Occurrence, attr: string, value: any) => {
-        setOccurrenceList(occurrenceList.map(occurrenceEl => occurrenceEl.id === occurrence.id ? { ...occurrenceEl, [attr]: value } : occurrenceEl));
-    }
-
-    const setOccurrenceStepValue = (occurrence: Occurrence, occurrenceStep: OccurrenceStepEnum, attr: string, value: any) => {
-        const steps = occurrence?.steps ?? [];
-        const index = steps.findIndex(occurrenceStepEl => occurrenceStepEl.name === occurrenceStep);
-        if (index !== -1) {
-            steps[index] = { ...steps[index], [attr]: value };
-        }
-        setOccurrenceList(occurrenceList.map(occurrenceEl => occurrenceEl.id === occurrence.id ? { ...occurrenceEl, steps } : occurrenceEl));
-    }
-
     const isValidStep = (requiredFields: string[], occurrence: Occurrence): boolean => {
         if (!occurrence) return false;
         return requiredFields.every(field => {
@@ -105,12 +92,34 @@ function useOccurrence() {
         });
     }
 
+    const create = async (occurrence: Occurrence): Promise<boolean> => {
+        setLoading(true);
+        try {
+            occurrence.steps = [
+                {
+                    name: OccurrenceStepEnum.CALL,
+                    dtStart: new Date(),
+                    dtEnd: null,
+                }
+            ]
+            // const success = await createOccurrence(occurrence);
+            const success = true;
+            setOccurrenceList([...occurrenceList, occurrence]);
+            setLoading(false);
+            return !!success;
+        } catch (error: any) {
+            console.error("Erro ao criar:", error);
+            setLoading(false);
+            return false;
+        }
+    }
+
     const save = async (occurrence: Occurrence): Promise<boolean> => {
         setLoading(true);
         try {
-            let success = true;
-            // success = await updateOccurrence(service!);
-            // success = await createOccurrence(service!);
+            // const success = await updateOccurrence(occurrence);
+            const success = true;
+            setOccurrenceList(occurrenceList.map(occurrenceEl => occurrenceEl.id === occurrence.id ? occurrence : occurrenceEl));
             setLoading(false);
             return !!success;
         } catch (error: any) {
@@ -126,9 +135,8 @@ function useOccurrence() {
         dtcModules,
         loading,
         isValidStep,
+        create,
         save,
-        setOccurrenceValue,
-        setOccurrenceStepValue,
         changeStep,
     }
 }

@@ -11,22 +11,23 @@ import NewOccurrenceButton from "./components/newOccurrenceButton";
 import Page from "../../Page";
 
 import "./styles.scss";
+
 export interface IForm {
   occurrence: Occurrence | null;
   step?: OccurrenceStep | null;
   parts?: {partNumber: string}[];
   dtcModules?: {module: string}[];
+  isValidStep: (requiredFields: string[]) => boolean;
+  loading: boolean;
+  save: (occurrence: Occurrence) => Promise<boolean>;
+  onClose: () => void;
+  disabledAllFields?: boolean;
   setOccurrenceValue: (attr: string, value: any) => void;
   setOccurrenceStepValue: (
     step: OccurrenceStepEnum,
     attr: string,
     value: any
   ) => void;
-  isValidStep: (requiredFields: string[]) => boolean;
-  loading: boolean;
-  save: () => Promise<boolean>;
-  onClose: () => void;
-  disabledAllFields?: boolean;
 }
 
 export interface IChildForm {
@@ -51,10 +52,9 @@ const KanbanPage = () => {
     occurrenceList,
     parts,
     dtcModules,
-    setOccurrenceValue,
-    setOccurrenceStepValue,
     isValidStep,
     loading,
+    create,
     save,
     changeStep,
   } = useOccurrence();
@@ -65,7 +65,7 @@ const KanbanPage = () => {
         <StepCharts />
 
         <div className="my-6">
-          <NewOccurrenceButton />
+          <NewOccurrenceButton parts={parts} dtcModules={dtcModules} create={create} isValidStep={(requiredFields, newOccurrence) => isValidStep(requiredFields, newOccurrence)} />
         </div>
         <div className="bg-white p-[12px] pt-[6px] kanban-cards">
           <div style={{ backgroundColor: "#C7D1D9" }} className="flex">
@@ -85,21 +85,6 @@ const KanbanPage = () => {
                   key={occurrence.id}
                   index={occurrenceList.indexOf(occurrence)}
                   occurrence={occurrence}
-                  setOccurrenceValue={(attr, value) =>
-                    setOccurrenceValue(occurrence, attr, value)
-                  }
-                  setOccurrenceStepValue={(
-                    occurrenceStep,
-                    attr,
-                    value
-                  ) =>
-                    setOccurrenceStepValue(
-                      occurrence,
-                      occurrenceStep,
-                      attr,
-                      value
-                    )
-                  }
                   isValidStep={(requiredFields) =>
                     isValidStep(requiredFields, occurrence)
                   }
@@ -154,25 +139,6 @@ const KanbanPage = () => {
                                 step={stepFound}
                                 parts={parts}
                                 dtcModules={dtcModules}
-                                setOccurrenceValue={(attr, value) =>
-                                  setOccurrenceValue(
-                                    occurrence,
-                                    attr,
-                                    value
-                                  )
-                                }
-                                setOccurrenceStepValue={(
-                                  occurrenceStep,
-                                  attr,
-                                  value
-                                ) =>
-                                  setOccurrenceStepValue(
-                                    occurrence,
-                                    occurrenceStep,
-                                    attr,
-                                    value
-                                  )
-                                }
                                 isValidStep={(requiredFields) =>
                                   isValidStep(requiredFields, occurrence)
                                 }

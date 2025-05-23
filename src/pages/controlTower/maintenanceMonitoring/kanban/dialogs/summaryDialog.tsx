@@ -23,8 +23,6 @@ import { OccurrenceStepEnum } from "../../../../../enums/occurrenceStep";
 interface ISummaryDialogProps {
     showDialog: boolean;
     occurrence: Occurrence;
-    setOccurrenceValue: (attr: string, value: any) => void;
-    setOccurrenceStepValue: (step: OccurrenceStepEnum, attr: string, value: any) => void;
     isValidStep: (requiredFields: string[]) => boolean;
     loading: boolean;
     save: () => Promise<boolean>;
@@ -36,8 +34,8 @@ const SummaryDialog = (props: ISummaryDialogProps) => {
 
     const formProps = {
         occurrence: props.occurrence,
-        setOccurrenceValue: props.setOccurrenceValue,
-        setOccurrenceStepValue: props.setOccurrenceStepValue,
+        setOccurrenceValue: () => {},
+        setOccurrenceStepValue: () => {},
         step: props.occurrence?.steps?.find((s) => s.id === step),
         isValidStep: props.isValidStep,
         loading: props.loading,

@@ -6,12 +6,6 @@ import { convertTimeStringToMilliseconds, formatMilisecondsInDaysHoursMinutes } 
 interface IVehicleCardProps {
   occurrence: Occurrence;
   index: number;
-  setOccurrenceValue: (attr: string, value: any) => void;
-  setOccurrenceStepValue: (
-    step: OccurrenceStepEnum,
-    attr: string,
-    value: any
-  ) => void;
   isValidStep: (requiredFields: string[]) => boolean;
   loading: boolean;
   save: () => Promise<boolean>;
@@ -114,8 +108,6 @@ export const VehicleCard = (props: IVehicleCardProps) => {
         showDialog={showSummaryDialog}
         onClose={() => setShowSummaryDialog(false)}
         occurrence={props.occurrence}
-        setOccurrenceValue={props.setOccurrenceValue}
-        setOccurrenceStepValue={props.setOccurrenceStepValue}
         isValidStep={props.isValidStep}
         loading={props.loading}
         save={props.save}

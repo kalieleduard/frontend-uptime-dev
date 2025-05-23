@@ -1,6 +1,6 @@
 export const occurrenceListMock = [
   {
-    "uuid": "a1b2c3d4-e5f6-7890-abcd-1234567890ab",
+    "uuid": "a1b2c3d4-e5f6-7890-abcd-1234567890aa",
     "currentStep": "Triagem",
     "criticality": "3",
     "osNumber": "OS123456",
@@ -217,7 +217,7 @@ export const occurrenceListMock = [
   },
   {
     "id": 3,
-    "uuid": "a1b2c3d4-e5f6-7890-abcd-1234567890ab",
+    "uuid": "a1b2c3d4-e5f6-7890-abcd-1234567890ac",
     "accountUuid": "acc-001",
     "currentStep": "Triagem",
     "criticality": "1",

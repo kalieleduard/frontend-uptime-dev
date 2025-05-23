@@ -5,9 +5,8 @@ import DriverChildForm from "./components/driverChildForm";
 import DealershipChildForm from "./components/dealershipChildForm";
 import ServiceChildForm from "./components/serviceChildForm";
 import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
-
-import { IForm } from "../../";
 import SuccessDialog from "../../../../../../components/dialogs/SuccessDialog";
+import { IForm } from "../../";
 
 const DisplacementForm = (props: IForm) => {
 
@@ -103,7 +102,8 @@ const DisplacementForm = (props: IForm) => {
                     className={`btn btn-primary ${props.loading ? 'btn-loading disabled' : ''}`}
                     type="button"
                     onClick={async () => {
-                        const success = await props.save();
+                        if (!props.occurrence) return;
+                        const success = await props.save(props.occurrence);
                         if (success) {
                             setShowSuccessDialog(true);
                         } else {
