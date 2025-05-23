@@ -15,10 +15,10 @@ const NewOccurrenceButton = (props: INewOccurrenceButtonProps) => {
     const [occurrence, setOccurrence] = useState<Occurrence>({} as Occurrence);
 
     return (
-        <>
+        <div className="flex items-center">
             <button
                 type="button"
-                className="btn bg-primary padding-7"
+                className="btn bg-primary mt-4"
                 onClick={() => {
                     setOccurrence({} as Occurrence);
                     setShowDialog(true);
@@ -43,7 +43,7 @@ const NewOccurrenceButton = (props: INewOccurrenceButtonProps) => {
                 create={props.create}
                 isValidStep={props.isValidStep}
             />
-        </>
+        </div>
     );
 };
 

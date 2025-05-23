@@ -1,0 +1,137 @@
+import Select from "@rio-cloud/rio-uikit/Select";
+import DatePicker from "@rio-cloud/rio-uikit/DatePicker";
+import { useState } from "react";
+
+interface IFilterRowProps {
+    searchByChassis: (searchTerm: string) => void;
+    setCriticalityFilter: (criticality: string) => void;
+    setStartDateFilter: ({startDate, endDate}: {startDate?: string | undefined, endDate?: string | undefined}) => void;
+    setUpdateDateFilter: ({startDate, endDate}: {startDate?: string | undefined, endDate?: string | undefined}) => void;
+}
+
+const FilterRow = (props: IFilterRowProps) => {
+
+    const [startDate, setStartDate] = useState<string | undefined>(undefined);
+    const [endDate, setEndDate] = useState<string | undefined>(undefined);
+    const [updateStartDate, setUpdateStartDate] = useState<string | undefined>(undefined);
+    const [updateEndDate, setUpdateEndDate] = useState<string | undefined>(undefined);
+
+    return (
+        <div className="flex items-center z-100">
+            <div className="border border-left-only border-width-2 mx-5 h-6 text-center mt-4" />
+
+            <div className="w-[400px] flex gap-6 items-center">
+                <div className="form-group w-full">
+                    <label htmlFor="search">&nbsp;</label>
+                    <div className="input-group">
+                        <span className="input-group-addon">
+                            <span className="rioglyph rioglyph-search" />
+                        </span>
+                        <input type="text" className="form-control" placeholder="Busque" id="search" onChange={(e) => props.searchByChassis(e.target.value)} />
+                    </div>
+                </div>
+
+                <div className="form-group w-full">
+                    <label htmlFor="criticality">Criticidade</label>
+                    <Select
+                        id="criticality"
+                        options={[
+                            { id: "undefined", label: "Todas" },
+                            { id: "1", label: "Pouco urgente" },
+                            { id: "2", label: "Muito urgente" },
+                            { id: "3", label: "Emergência" },
+                        ]}
+                        value={["undefined"]}
+                        onChange={(e) => {
+                            props.setCriticalityFilter(e?.id ?? "undefined");
+                        }}
+                    />
+                </div>
+            </div>
+
+            <div className="border border-left-only border-width-2 mx-5 h-6 text-center mt-4" />
+
+            <div className="w-[300px] flex gap-6 items-center">
+                <div className="form-group w-full mt-5">
+                    <label htmlFor="openDateStart">Data de abertura</label>
+                    <DatePicker
+                        id="openDateStart"
+                        onChange={(e) => {
+                            setStartDate(e?.toString());
+                            props.setStartDateFilter({
+                                startDate: e?.toString(),
+                                endDate: endDate
+                            })
+                        }}
+                        locale="pt-BR"
+                        dateFormat="DD-MM-YYYY"
+                        timeFormat={false}
+                    />
+                </div>
+
+                <div>Até</div>
+
+                <div className="form-group w-full mt-5">
+                    <label htmlFor="openDateEnd">&nbsp;</label>
+                    <DatePicker
+                        id="openDateEnd"
+                        onChange={(e) => {
+                            setEndDate(e?.toString());
+                            props.setStartDateFilter({
+                                startDate: startDate,
+                                endDate: e?.toString()
+                            })
+                        }}
+                        locale="pt-BR"
+                        dateFormat="DD-MM-YYYY"
+                        timeFormat={false}
+                    />
+                </div>
+            </div>
+
+            <div className="border border-left-only border-width-2 mx-5 h-6 text-center mt-4" />
+
+            <div className="w-[300px] flex gap-6 items-center">
+                <div className="form-group w-full mt-5">
+                    <label htmlFor="updatedDateStart">Data de atualização</label>
+                    <DatePicker
+                        id="updateDateStart"
+                        onChange={(e) => {
+                            setUpdateStartDate(e?.toString());
+                            props.setUpdateDateFilter({
+                                startDate: e?.toString(),
+                                endDate: updateEndDate
+                            })
+                        }}
+                        locale="pt-BR"
+                        dateFormat="DD-MM-YYYY"
+                        timeFormat={false}
+                    />
+                </div>
+
+                <div>Até</div>
+
+                <div className="form-group w-full mt-5">
+                    <label htmlFor="updateDateEnd">&nbsp;</label>
+                    <DatePicker
+                        id="updateDateEnd"
+                        onChange={(e) => {
+                            setUpdateEndDate(e?.toString());
+                            props.setUpdateDateFilter({
+                                startDate: updateStartDate,
+                                endDate: e?.toString()
+                            })
+                        }}
+                        locale="pt-BR"
+                        dateFormat="DD-MM-YYYY"
+                        timeFormat={false}
+                    />
+                </div>
+            </div>
+
+            <div className="border border-left-only border-width-2 mx-5 h-6 text-center mt-4" />
+        </div>
+    );
+};
+
+export default FilterRow;

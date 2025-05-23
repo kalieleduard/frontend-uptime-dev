@@ -8,6 +8,8 @@ import { fetchParts } from "../api/fetchParts";
 import { fetchDtcModules } from "../api/fetchDtcModules";
 
 function useOccurrence() {
+    const [viewType, setViewType] = useState<"card" | "list">("card");
+    
     const [criticalityFilter, setCriticalityFilter] = useState<string>("");
     const [chassisFilter, setChassisFilter] = useState<string>("");
     const [startDateFilter, setStartDateFilter] = useState<{ start?: string, end?: string } | null>(null);
@@ -35,12 +37,16 @@ function useOccurrence() {
         fetchPartsAndDtcModules();
     }, []);
 
-    // const searchByChassis = useMemo(() => debounce(async (searchTerm: string) => setQueryChassis(searchTerm), 500), []);
+    useEffect(() => {
+        getOccurrenceList([]);
+    }, [chassisFilter, criticalityFilter, startDateFilter, updateDateFilter]);
+
+    const searchByChassis = useMemo(() => debounce(async (searchTerm: string) => setChassisFilter(prev => prev = searchTerm), 500), []);
 
     const getOccurrenceList = async (localOccurrences?: Occurrence[]) => {
         setLoading(true);
         const data = await fetchOccurenceList({
-            criticalityFilter,
+            criticalityFilter: criticalityFilter === "undefined" ? undefined : criticalityFilter,
             chassisFilter,
             startDateFilter: startDateFilter?.start,
             endDateFilter: startDateFilter?.end,
@@ -147,6 +153,12 @@ function useOccurrence() {
     }
 
     return {
+        viewType,
+        setViewType,
+        searchByChassis,
+        setCriticalityFilter,
+        setStartDateFilter,
+        setUpdateDateFilter,
         occurrenceList,
         parts,
         dtcModules,

@@ -358,11 +358,11 @@ const useOccurrenceMock = create<{
   }): Occurrence[] => {
     return useOccurrenceMock.getState().allOccurrences.filter((occurrence: Occurrence) => {
       if (filters.criticalityFilter && occurrence.criticality !== Number(filters.criticalityFilter)) return false;
-      if (filters.chassisFilter && occurrence.vehicleChassis !== filters.chassisFilter) return false;
-      if (filters.startDateFilter && occurrence.createdAt && new Date(occurrence.createdAt) < new Date(filters.startDateFilter)) return false;
-      if (filters.endDateFilter && occurrence.createdAt && new Date(occurrence.createdAt) > new Date(filters.endDateFilter)) return false;
-      if (filters.updateDateFilter && occurrence.updatedAt && new Date(occurrence.updatedAt) < new Date(filters.updateDateFilter)) return false;
-      if (filters.updateDateFilterEnd && occurrence.updatedAt && new Date(occurrence.updatedAt) > new Date(filters.updateDateFilterEnd)) return false;
+      if (filters.chassisFilter && !occurrence.vehicleChassis.includes(filters.chassisFilter)) return false;
+      if (filters.startDateFilter && occurrence.createdAt && occurrence.createdAt.getTime() < new Date(filters.startDateFilter).getTime()) return false;
+      if (filters.endDateFilter && occurrence.createdAt && occurrence.createdAt.getTime() > new Date(filters.endDateFilter).getTime()) return false;
+      if (filters.updateDateFilter && occurrence.updatedAt && occurrence.updatedAt.getTime() < new Date(filters.updateDateFilter).getTime()) return false;
+      if (filters.updateDateFilterEnd && occurrence.updatedAt && occurrence.updatedAt.getTime() > new Date(filters.updateDateFilterEnd).getTime()) return false;
       return true;
     }).map(occurrenceToJson).map(SummaryOccurrenceDto);
   },
