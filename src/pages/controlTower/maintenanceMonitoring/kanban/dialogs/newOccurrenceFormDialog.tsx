@@ -28,6 +28,7 @@ const NewOccurrenceFormDialog = (props: IFormDialogProps) => {
             name: OccurrenceStepLabelEnum.CALL,
             dtStart: new Date(),
             dtEnd: null,
+            latest: 0,
         },
         isValidStep: (requiredFields: string[]) => props.isValidStep(requiredFields, props.occurrence),
         loading: false,
