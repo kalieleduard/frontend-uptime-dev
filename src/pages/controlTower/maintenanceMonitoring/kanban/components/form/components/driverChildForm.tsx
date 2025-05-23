@@ -1,4 +1,5 @@
 import { IChildForm } from "../../../";
+import { formatPhoneNumber } from "../../../../../../../utils/phoneUtils";
 
 const DriverChildForm = (props: IChildForm) => {
     return (
@@ -15,6 +16,7 @@ const DriverChildForm = (props: IChildForm) => {
                         disabled={props.disabledAllFields || props.disabledFields.includes("driverName")}
                         value={props.occurrence?.driverName}
                         onChange={(e) => props.occurrence && props.setOccurrenceValue('driverName', e.target.value)}
+                        maxLength={100}
                     />
                 </div>}
 
@@ -28,6 +30,7 @@ const DriverChildForm = (props: IChildForm) => {
                         disabled={props.disabledAllFields || props.disabledFields.includes("driverLicenseNumber")}
                         value={props.occurrence?.driverLicenseNumber}
                         onChange={(e) => props.occurrence && props.setOccurrenceValue('driverLicenseNumber', e.target.value)}
+                        maxLength={12}
                     />
                 </div>}
 
@@ -40,7 +43,11 @@ const DriverChildForm = (props: IChildForm) => {
                         placeholder="Telefone do motorista"
                         disabled={props.disabledAllFields || props.disabledFields.includes("driverPhone")}
                         value={props.occurrence?.driverPhone}
-                        onChange={(e) => props.occurrence && props.setOccurrenceValue('driverPhone', e.target.value)}
+                        onChange={(e) => {
+                            const formattedPhoneNumber = formatPhoneNumber(e.target.value);
+                            props.occurrence && props.setOccurrenceValue('driverPhone', formattedPhoneNumber);
+                        }}
+                        maxLength={15}
                     />
                 </div>}
 

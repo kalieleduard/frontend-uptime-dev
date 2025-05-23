@@ -22,6 +22,7 @@ const ServiceChildForm = (props: IChildForm) => {
                                 value={props.step?.observation}
                                 onChange={(e) => props.step && props.setOccurrenceStepValue(props.step.name as OccurrenceStepEnum, 'observation', e.target.value)}
                                 disabled={props.disabledAllFields || props.disabledFields.includes('observation')}
+                                maxLength={500}
                             />
                         </div>
                     </>
@@ -38,6 +39,7 @@ const ServiceChildForm = (props: IChildForm) => {
                             value={props.occurrence?.driverCheckInDriver}
                             onChange={(e) => props.occurrence && props.setOccurrenceValue('driverCheckInDriver', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('driverCheckInDriver')}
+                            maxLength={100}
                         />
                     </div>
                 )}
@@ -53,6 +55,7 @@ const ServiceChildForm = (props: IChildForm) => {
                             value={props.occurrence?.mechanicLocation}
                             onChange={(e) => props.occurrence && props.setOccurrenceValue('mechanicLocation', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('mechanicLocation')}
+                            maxLength={100}
                         />
                     </div>
                 )}
@@ -68,6 +71,7 @@ const ServiceChildForm = (props: IChildForm) => {
                             value={props.occurrence?.towTruckLocation}
                             onChange={(e) => props.occurrence && props.setOccurrenceValue('towTruckLocation', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('towTruckLocation')}
+                            maxLength={100}
                         />
                     </div>
                 )}
@@ -118,6 +122,7 @@ const ServiceChildForm = (props: IChildForm) => {
                             value={props.occurrence?.createdBy}
                             disabled={props.disabledAllFields || props.disabledFields.includes('createdBy')}
                             onChange={(e) => props.occurrence && props.setOccurrenceValue('createdBy', e.target.value)}
+                            maxLength={100}
                         />
                     </div>
                 )}
@@ -172,6 +177,7 @@ const ServiceChildForm = (props: IChildForm) => {
                             value={props.occurrence?.osNumber}
                             onChange={(e) => props.occurrence && props.setOccurrenceValue('osNumber', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('osNumber')}
+                            maxLength={100}
                         />
                     </div>
                 )}
@@ -295,6 +301,7 @@ const ServiceChildForm = (props: IChildForm) => {
                             value={props.occurrence?.literatureDiagnosis}
                             onChange={(e) => props.occurrence && props.setOccurrenceValue('literatureDiagnosis', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('literatureDiagnosis')}
+                            maxLength={100}
                         />
                     </div>
                 )}
@@ -308,6 +315,7 @@ const ServiceChildForm = (props: IChildForm) => {
                             value={props.occurrence?.literatureTroubleshooting}
                             onChange={(e) => props.occurrence && props.setOccurrenceValue('literatureTroubleshooting', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('literatureTroubleshooting')}
+                            maxLength={100}
                         />
                     </div>
                 )}
@@ -401,6 +409,7 @@ const ServiceChildForm = (props: IChildForm) => {
                             value={props.step?.report}
                             onChange={(e) => props.step && props.setOccurrenceStepValue(props.step.name as OccurrenceStepEnum, 'report', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('report')}
+                            maxLength={500}
                         />
                     </div>
                 )}
@@ -416,6 +425,7 @@ const ServiceChildForm = (props: IChildForm) => {
                             value={props.occurrence?.checklist}
                             onChange={(e) => props.occurrence && props.setOccurrenceValue('checklist', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('checklist')}
+                            maxLength={100}
                         />
                     </div>
                 )}
@@ -431,6 +441,7 @@ const ServiceChildForm = (props: IChildForm) => {
                             value={props.occurrence?.visualInspection}
                             onChange={(e) => props.occurrence && props.setOccurrenceValue('visualInspection', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('visualInspection')}
+                            maxLength={100}
                         />
                     </div>
                 )}
@@ -446,6 +457,7 @@ const ServiceChildForm = (props: IChildForm) => {
                             value={props.occurrence?.partOrderStatus}
                             onChange={(e) => props.occurrence && props.setOccurrenceValue('partOrderStatus', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('partOrderStatus')}
+                            maxLength={100}
                         />
                     </div>
                 )}
@@ -484,6 +496,7 @@ const ServiceChildForm = (props: IChildForm) => {
                                     }}
                                     disabled={props.disabledAllFields || props.disabledFields.includes('partOrderParts')}
                                     placeholder="Quantidade"
+                                    maxLength={100}
                                 />
                             </div>
 
@@ -524,6 +537,7 @@ const ServiceChildForm = (props: IChildForm) => {
                             value={props.occurrence?.partOrderNumber}
                             onChange={(e) => props.occurrence && props.setOccurrenceValue('partOrderNumber', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('partOrderNumber')}
+                            maxLength={100}
                         />
                     </div>
                 )}
@@ -537,6 +551,7 @@ const ServiceChildForm = (props: IChildForm) => {
                             value={props.occurrence?.partOrderStatus}
                             onChange={(e) => props.occurrence && props.setOccurrenceValue('partOrderStatus', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('partOrderStatus')}
+                            maxLength={100}
                         />
                     </div>
                 )}
@@ -658,13 +673,26 @@ const ServiceChildForm = (props: IChildForm) => {
                 {props.hiddenFields.includes('timeOpenProtocol') ? null : (
                     <div className="form-group form-group-lg w-full">
                         <label htmlFor="timeOpenProtocol">Tempo para abertura do protocolo{props.requiredFields.includes('timeOpenProtocol') ? ' *' : ''}</label>
-                        <input
-                            id="timeOpenProtocol"
-                            className="form-control"
-                            value={props.occurrence?.timeOpenProtocol}
-                            onChange={(e) => props.occurrence && props.setOccurrenceValue('timeOpenProtocol', e.target.value)}
-                            disabled={props.disabledAllFields || props.disabledFields.includes('timeOpenProtocol')}
-                        />
+                        {props.disabledAllFields || props.disabledFields.includes('timeOpenProtocol') ?
+                            <input
+                                id="timeOpenProtocol"
+                                className="form-control"
+                                value={props.occurrence?.timeOpenProtocol}
+                                disabled={true}
+                            /> : <TimePicker
+                                inputProps={{ placeholder: "Tempo para abertura do protocolo" }}
+                                className="pb-0 mb-0"
+                                value={props.occurrence?.timeOpenProtocol}
+                                onChange={(result: Moment | string) => {
+                                    if (typeof result === 'string') {
+                                        const [hours, minutes] = result.split(':').map(Number);
+                                        if (hours < 24 && minutes < 60) {
+                                            props.occurrence && props.setOccurrenceValue('timeOpenProtocol', result);
+                                        }
+                                    }
+                                }}
+                            />
+                        }
                     </div>
                 )}
 
@@ -677,6 +705,7 @@ const ServiceChildForm = (props: IChildForm) => {
                             value={props.occurrence?.country}
                             onChange={(e) => props.occurrence && props.setOccurrenceValue('country', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('country')}
+                            maxLength={100}
                         />
                     </div>
                 )}
@@ -692,6 +721,7 @@ const ServiceChildForm = (props: IChildForm) => {
                             value={props.occurrence?.tasNumber}
                             onChange={(e) => props.occurrence && props.setOccurrenceValue('tasNumber', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('tasNumber')}
+                            maxLength={100}
                         />
                     </div>
                 )}
@@ -705,6 +735,7 @@ const ServiceChildForm = (props: IChildForm) => {
                             value={props.occurrence?.tasStatus}
                             onChange={(e) => props.occurrence && props.setOccurrenceValue('tasStatus', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('tasStatus')}
+                            maxLength={100}
                         />
                     </div>
                 )}
@@ -752,6 +783,7 @@ const ServiceChildForm = (props: IChildForm) => {
                             value={props.occurrence?.source}
                             onChange={(e) => props.occurrence && props.setOccurrenceValue('source', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('source')}
+                            maxLength={100}
                         />
                     </div>
                 )}
@@ -767,6 +799,7 @@ const ServiceChildForm = (props: IChildForm) => {
                             value={props.occurrence?.vehiclePayloadType}
                             onChange={(e) => props.occurrence && props.setOccurrenceValue('vehiclePayloadType', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('vehiclePayloadType')}
+                            maxLength={100}
                         />
                     </div>
                 )}
@@ -780,6 +813,7 @@ const ServiceChildForm = (props: IChildForm) => {
                             value={props.occurrence?.vehicleMaximumPayload}
                             onChange={(e) => props.occurrence && props.setOccurrenceValue('vehicleMaximumPayload', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('vehicleMaximumPayload')}
+                            maxLength={100}
                         />
                     </div>
                 )}
@@ -812,6 +846,7 @@ const ServiceChildForm = (props: IChildForm) => {
                             value={props.occurrence?.solutionProposed}
                             onChange={(e) => props.occurrence && props.setOccurrenceValue('solutionProposed', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('solutionProposed')}
+                            maxLength={500}
                         />
                     </div>
                 )}
