@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Occurrence } from "../../../../../models/occurrence";
 import SummaryDialog from "../dialogs/summaryDialog";
-import { OccurrenceStepEnum } from "../../../../../enums/occurrenceStep";
+import { OccurrenceStepLabelEnum } from "../../../../../enums/occurrenceStep";
 import { convertTimeStringToMilliseconds, formatMilisecondsInDaysHoursMinutes } from "../../../../../utils/dateUtils";
 interface IVehicleCardProps {
   occurrence: Occurrence;

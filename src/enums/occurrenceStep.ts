@@ -1,4 +1,4 @@
-export enum OccurrenceStepEnum {
+export enum OccurrenceStepLabelEnum {
   CALL = 'Chamado',
   SCREENING = 'Triagem',
   DISPLACEMENT = 'Deslocamento',
@@ -13,4 +13,21 @@ export enum OccurrenceStepEnum {
   AWAITING_REPAIR = 'Aguardando reparo',
   REPAIR = 'Reparo',
   RELEASE = 'Liberação',
-} 
+}
+
+export enum OccurrenceStepEnum {
+  CALL = 'CALL',
+  SCREENING = 'SCREENING',
+  DISPLACEMENT = 'DISPLACEMENT',
+  SECOND_DIAGNOSIS = 'SECOND_DIAGNOSIS',
+  REMOVAL = 'REMOVAL',
+  THIRD_DIAGNOSIS = 'THIRD_DIAGNOSIS',
+  FOURTH_DIAGNOSIS = 'FOURTH_DIAGNOSIS',
+  ANALYSIS_WARRANTY = 'ANALYSIS_WARRANTY',
+  CUSTOMER_OK = 'CUSTOMER_OK',
+  PARTS = 'PARTS',
+  PARTS_IN_TRANSIT = 'PARTS_IN_TRANSIT',
+  AWAITING_REPAIR = 'AWAITING_REPAIR',
+  REPAIR = 'REPAIR',
+  RELEASE = 'RELEASE',
+}

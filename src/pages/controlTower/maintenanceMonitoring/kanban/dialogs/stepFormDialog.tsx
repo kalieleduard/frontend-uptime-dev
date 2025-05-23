@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Dialog } from "@rio-cloud/rio-uikit";
 import { Occurrence, OccurrenceStep } from "../../../../../models/occurrence";
-import { OccurrenceStepEnum } from "../../../../../enums/occurrenceStep";
+import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../../../../../enums/occurrenceStep";
 import { 
     analysisWarrantyStepRequiredFields, 
     awaitingRepairStepRequiredFields, 
@@ -33,9 +33,10 @@ import PartsInTransitForm from "../components/form/partsInTransitForm";
 import AwaitingRepairForm from "../components/form/awaitingRepairForm";
 import RepairForm from "../components/form/repairForm";
 import ReleaseForm from "../components/form/releaseForm";
-
 import ChangeStepForm from "../components/form/changeStepForm";
 import ConfirmDialog from "../../../../../components/dialogs/ConfirmDialog";
+
+import { fetchOccurrenceStep } from "../../../../../api/fetchOccurence";
 
 interface IFormDialogProps {
     showDialog: boolean;
@@ -43,7 +44,8 @@ interface IFormDialogProps {
     occurrence: Occurrence | null;
     parts: {partNumber: string}[];
     dtcModules: {module: string}[];
-    step: OccurrenceStep | null;
+    summaryStep?: OccurrenceStep | null;
+    step: OccurrenceStepEnum;
     isValidStep: (requiredFields: string[], occurrence: Occurrence) => boolean;
     loading: boolean;
     save: (occurrence: Occurrence) => Promise<boolean>;
@@ -52,9 +54,18 @@ interface IFormDialogProps {
 }
 
 const StepFormDialog = (props: IFormDialogProps) => {
+    const [occurrence, setOccurrence] = useState<Occurrence>({} as Occurrence);
+
+    useEffect(() => {
+        const fetchStep = async () => {
+            const occurrence = await fetchOccurrenceStep(props.occurrence?.id ?? '', props.step);
+            setOccurrence(occurrence ?? {} as Occurrence);
+        }
+        fetchStep();
+    }, [props.step]);
+
     const [view, setView] = useState<"form" | "changeStep">("form");
 
-    const [occurrence, setOccurrence] = useState<Occurrence>(props.occurrence ?? {} as Occurrence);
 
     const [hasUnsavedChanges, setHasUnsavedChanges] = useState<boolean>(false);
     const [showConfirmDialog, setShowConfirmDialog] = useState<boolean>(false);
@@ -70,14 +81,14 @@ const StepFormDialog = (props: IFormDialogProps) => {
         parts: props.parts,
         dtcModules: props.dtcModules,
         setOccurrenceValue: (attr: string, value: any) => {
-            setOccurrence({ ...occurrence, [attr]: value });
+            setOccurrence({ ...occurrence, [attr]: value } as Occurrence);
             setHasUnsavedChanges(true);
         },
-        setOccurrenceStepValue: (step: OccurrenceStepEnum, attr: string, value: any) => {
-            setOccurrence({ ...occurrence, steps: occurrence.steps?.map(stepEl => stepEl.name === step ? { ...stepEl, [attr]: value } : stepEl) ?? [] });
+        setOccurrenceStepValue: (step: OccurrenceStepLabelEnum, attr: string, value: any) => {
+            setOccurrence({ ...occurrence, steps: occurrence.steps?.map(stepEl => stepEl.name === step ? { ...stepEl, [attr]: value } : stepEl) ?? [] } as Occurrence);
             setHasUnsavedChanges(true);
         },
-        step: occurrence.steps?.find(stepEl => stepEl.name === props.step?.name),
+        step: occurrence.steps?.find(s => s.step === props.step) ?? {} as OccurrenceStep,
         isValidStep: (requiredFields: string[]) => props.isValidStep(requiredFields, occurrence ?? {} as Occurrence),
         loading: props.loading,
         save: async (occurrence: Occurrence) => {
@@ -90,7 +101,7 @@ const StepFormDialog = (props: IFormDialogProps) => {
     }
 
     const form = () => {
-        switch (props.step?.name) {
+        switch (props.step) {
             case OccurrenceStepEnum.CALL:
                 return <CallForm {...formProps} />;
 
@@ -139,9 +150,8 @@ const StepFormDialog = (props: IFormDialogProps) => {
     }
 
     const changeStepProps = {
-        step: props.step?.name ?? OccurrenceStepEnum.CALL,
-        stepId: props.step?.id ?? '',
-        occurrence: props.occurrence ?? null,
+        step: occurrence.steps?.find(s => s.step === props.step) ?? {} as OccurrenceStep,
+        occurrence: occurrence ?? null,
         changeStep: (occurrence: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum) => props.changeStep(occurrence, from, to),
         onClose: props.onClose,
         requiredFields: [] as string[],
@@ -150,7 +160,7 @@ const StepFormDialog = (props: IFormDialogProps) => {
 
     const changeStep = () => {
         let props = changeStepProps;
-        switch (props.step) {
+        switch (props.step.step) {
             case OccurrenceStepEnum.CALL:
                 props.requiredFields = callStepRequiredFields;
                 break;
@@ -233,7 +243,7 @@ const StepFormDialog = (props: IFormDialogProps) => {
                 body={(
                     <div className="flex gap-3">
                         <div className="w-[100px]">
-                            {!props.step?.dtEnd && <div className="p-2 mb-4">
+                            {!props.summaryStep?.dtEnd && <div className="p-2 mb-4">
                                 <span 
                                     className={`rioglyph rioglyph-compare text-size-h1 cursor-pointer ${view === "changeStep" ? "text-color-primary" : "text-color-gray"}`} 
                                     onClick={() => setView("changeStep")}

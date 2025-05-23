@@ -25,7 +25,6 @@ export const dealershipRequiredFields = [
 
 export const callStepRequiredFields = [
     'criticality',
-    'createdBy',
     'vehicleStopped',
     'occurrenceType',
     'country',
@@ -39,7 +38,6 @@ export const callStepRequiredFields = [
 
 export const screeningStepRequiredFields = [
     'criticality',
-    'createdBy',
     'vehicleStopped',
     'occurrenceType',
     'hasLink',
@@ -53,7 +51,6 @@ export const screeningStepRequiredFields = [
 
 export const displacementStepRequiredFields = [
     'criticality',
-    'createdBy',
     'vehicleStopped',
     'occurrenceType',
     'hasLink',
@@ -69,7 +66,6 @@ export const displacementStepRequiredFields = [
 
 export const secondDiagnosisStepRequiredFields = [
     'criticality',
-    'createdBy',
     'vehicleStopped',
     'occurrenceType',
     'hasLink',
@@ -86,7 +82,6 @@ export const secondDiagnosisStepRequiredFields = [
 
 export const removalStepRequiredFields = [
     'criticality',
-    'createdBy',
     'vehicleStopped',
     'occurrenceType',
     'hasLink',
@@ -103,7 +98,6 @@ export const removalStepRequiredFields = [
 
 export const thirdDiagnosisStepRequiredFields = [
     'criticality',
-    'createdBy',
     'vehicleStopped',
     'occurrenceType',
     'hasLink',
@@ -114,7 +108,6 @@ export const thirdDiagnosisStepRequiredFields = [
 
 export const fourthDiagnosisStepRequiredFields = [
     'criticality',
-    'createdBy',
     'vehicleStopped',
     'occurrenceType',
     'hasLink',
@@ -127,7 +120,6 @@ export const fourthDiagnosisStepRequiredFields = [
 
 export const analysisWarrantyStepRequiredFields = [
     'criticality',
-    'createdBy',
     'vehicleStopped',
     'occurrenceType',
     'hasLink',
@@ -140,7 +132,6 @@ export const analysisWarrantyStepRequiredFields = [
 
 export const customerOkStepRequiredFields = [
     'criticality',
-    'createdBy',
     'vehicleStopped',
     'occurrenceType',
     'hasLink',
@@ -153,7 +144,6 @@ export const customerOkStepRequiredFields = [
 
 export const partsStepRequiredFields = [
     'criticality',
-    'createdBy',
     'vehicleStopped',
     'occurrenceType',
     'hasLink',
@@ -170,7 +160,6 @@ export const partsStepRequiredFields = [
 
 export const partsInTransitStepRequiredFields = [
     'criticality',
-    'createdBy',
     'vehicleStopped',
     'occurrenceType',
     'hasLink',
@@ -187,7 +176,6 @@ export const partsInTransitStepRequiredFields = [
 
 export const awaitingRepairStepRequiredFields = [
     'criticality',
-    'createdBy',
     'vehicleStopped',
     'occurrenceType',
     'hasLink',
@@ -204,7 +192,6 @@ export const awaitingRepairStepRequiredFields = [
 
 export const repairStepRequiredFields = [
     'criticality',
-    'createdBy',
     'vehicleStopped',
     'occurrenceType',
     'hasLink',
@@ -221,7 +208,6 @@ export const repairStepRequiredFields = [
 
 export const releaseStepRequiredFields = [
     'criticality',
-    'createdBy',
     'vehicleStopped',
     'occurrenceType',
     'hasLink',

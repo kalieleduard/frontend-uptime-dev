@@ -1,14 +1,16 @@
-import { OccurrenceStepEnum } from "../enums/occurrenceStep";
+import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../enums/occurrenceStep";
 import { MechanicalAssistanceActivation } from "./mechanicalAssistance";
 
 export interface OccurrenceStep {
   id?: string;
-  name?: OccurrenceStepEnum;
+  name?: OccurrenceStepLabelEnum;
+  step?: OccurrenceStepEnum;
   report?: string; // Relato - exibir o relato de todas as etapas
   observation?: string; // Observações (ABERTO, OPCIONAL)
   dtStart?: Date;
   dtEnd?: Date | null;
   estimatedTime?: string; // Tempo Estimado para conclusão da Etapa (ABERTO, OPCIONAL)
+  latest: number; // Latest step
 }
 
 export interface OccurrenceModule {
@@ -99,6 +101,9 @@ export interface Occurrence {
   
   // Mechanical Assistance
   activation?: MechanicalAssistanceActivation;
+  
+  createdAt?: Date;
+  updatedAt?: Date;
   
   visualInspection?: string; // Inspeção visual (Anexo, OPCIONAL)
 } 

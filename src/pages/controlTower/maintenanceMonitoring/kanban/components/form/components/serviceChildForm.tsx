@@ -1,6 +1,6 @@
 import { IChildForm } from "../../../";
 import { Moment } from "moment";
-import { OccurrenceStepEnum } from "../../../../../../../enums/occurrenceStep";
+import { OccurrenceStepLabelEnum } from "../../../../../../../enums/occurrenceStep";
 import { Select, DatePicker, TimePicker } from "@rio-cloud/rio-uikit";
 import { convertTimeStringToMilliseconds } from "../../../../../../../utils/dateUtils";
 
@@ -20,7 +20,7 @@ const ServiceChildForm = (props: IChildForm) => {
                                 placeholder="Observações"
                                 rows={3}
                                 value={props.step?.observation}
-                                onChange={(e) => props.step && props.setOccurrenceStepValue(props.step.name as OccurrenceStepEnum, 'observation', e.target.value)}
+                                onChange={(e) => props.step && props.setOccurrenceStepValue(props.step.name as OccurrenceStepLabelEnum, 'observation', e.target.value)}
                                 disabled={props.disabledAllFields || props.disabledFields.includes('observation')}
                                 maxLength={500}
                             />
@@ -85,6 +85,10 @@ const ServiceChildForm = (props: IChildForm) => {
                             id="criticality"
                             options={[
                                 {
+                                    id: "undefined",
+                                    label: "Selecione a criticidade",
+                                },
+                                {
                                     id: "3",
                                     label: "Emergência",
                                     icon: (
@@ -106,8 +110,14 @@ const ServiceChildForm = (props: IChildForm) => {
                                     ),
                                 },
                             ].map((group: any) => ({ id: group.id, label: group.label }))}
-                            value={props.occurrence?.criticality ? [props.occurrence?.criticality] : []}
-                            onChange={(e) => props.occurrence && props.setOccurrenceValue('criticality', e?.id)}
+                            value={[props.occurrence?.criticality ?? "undefined"]}
+                            onChange={(e) => {
+                                if (e?.id !== "undefined") {
+                                    props.occurrence && props.setOccurrenceValue('criticality', e?.id);
+                                } else {
+                                    props.occurrence && props.setOccurrenceValue('criticality', undefined);
+                                }
+                            }}
                             disabled={props.disabledAllFields || props.disabledFields.includes('criticality')}
                         />
                     </div>
@@ -223,7 +233,10 @@ const ServiceChildForm = (props: IChildForm) => {
                                 {index === 0 ? <label htmlFor="module">Módulo</label> : null}
                                 <Select
                                     id="module"
-                                    options={props.dtcModules?.map((module: any) => ({ id: module.module, label: module.module }))}
+                                    options={[
+                                        { id: "undefined", label: "Selecione o módulo" },
+                                        ...(props.dtcModules?.map((module: any) => ({ id: module.module, label: module.module })) ?? [])
+                                    ]}
                                     value={[module.name]}
                                     onChange={(e) => {
                                         const newDtcModules = [...(props.occurrence?.modules ?? [])];
@@ -280,7 +293,7 @@ const ServiceChildForm = (props: IChildForm) => {
                     {props.disabledAllFields || props.disabledFields.includes('modules') ? null : (
                         <div
                             className="padding-top-10 flex items-center gap-2 cursor-pointer pb-12 ml-2"
-                            onClick={() => props.occurrence && props.setOccurrenceValue('modules', [...props.occurrence?.modules, { id: new Date().getTime().toString(), module: "", spn: "", fmi: "" }])}
+                            onClick={() => props.occurrence && props.setOccurrenceValue('modules', [...(props.occurrence?.modules ?? []), { id: new Date().getTime().toString(), module: "", spn: "", fmi: "" }])}
                         >
                             <span className="rioglyph rioglyph-plus text-color-primary border rounded-circle border-width-2 border-color-primary mr-2"></span>
                             <span className="text-color-primary font-bold">
@@ -343,7 +356,7 @@ const ServiceChildForm = (props: IChildForm) => {
                                         const [hours, minutes] = result.split(':').map(Number);
                                         if (hours < 24 && minutes < 60) {
                                             props.step && props.setOccurrenceStepValue(
-                                                props.step.name as OccurrenceStepEnum,
+                                                props.step.name as OccurrenceStepLabelEnum,
                                                 'estimatedTime',
                                                 result
                                             );
@@ -407,7 +420,7 @@ const ServiceChildForm = (props: IChildForm) => {
                             placeholder="Relato"
                             rows={3}
                             value={props.step?.report}
-                            onChange={(e) => props.step && props.setOccurrenceStepValue(props.step.name as OccurrenceStepEnum, 'report', e.target.value)}
+                            onChange={(e) => props.step && props.setOccurrenceStepValue(props.step.name as OccurrenceStepLabelEnum, 'report', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('report')}
                             maxLength={500}
                         />
@@ -471,12 +484,21 @@ const ServiceChildForm = (props: IChildForm) => {
                                 {index === 0 ? <label htmlFor="partNumber">Peça{props.requiredFields.includes('partNumber') ? ' *' : ''}</label> : null}
                                 <Select
                                     id="partNumber"
-                                    options={props.parts?.map((part: any) => ({ id: part.partNumber, label: part.partNumber }))}
-                                    value={[part.partNumber]}
+                                    options={[
+                                        { id: "undefined", label: "Selecione a peça" },
+                                        ...(props.parts?.map((part: any) => ({ id: part.partNumber, label: part.partNumber })) ?? [])
+                                    ]}
+                                    value={[part.partNumber ?? "undefined"]}
                                     onChange={(e) => {
+                                        if (e?.id !== "undefined") {
                                         const newParts = [...(props.occurrence?.partOrderParts ?? [])];
                                         newParts[index] = { ...part, partNumber: e?.id, id: part.id };
                                         props.occurrence && props.setOccurrenceValue('partOrderParts', newParts);
+                                        } else {
+                                            const newParts = [...(props.occurrence?.partOrderParts ?? [])];
+                                            newParts[index] = { ...part, partNumber: undefined, id: part.id };
+                                            props.occurrence && props.setOccurrenceValue('partOrderParts', newParts);
+                                        }
                                     }}
                                     disabled={props.disabledAllFields || props.disabledFields.includes('partOrderParts')}
                                     placeholder="Peça"
@@ -644,11 +666,20 @@ const ServiceChildForm = (props: IChildForm) => {
                         <Select
                             id="vehicleStopped"
                             options={[
+                                { id: "undefined", label: "Selecione se a unidade está parada" },
                                 { id: "true", label: "Sim" },
                                 { id: "false", label: "Não" },
                             ]}
-                            value={props.occurrence?.vehicleStopped ? ["true"] : ["false"]}
-                            onChange={(e) => props.occurrence && props.setOccurrenceValue('vehicleStopped', e?.id === "true")}
+                            value={[props.occurrence?.vehicleStopped === undefined ? "undefined" : props.occurrence?.vehicleStopped ? "true" : "false"]}
+                            onChange={(e) => {
+                                if (e?.id === "true") {
+                                    props.occurrence && props.setOccurrenceValue('vehicleStopped', true);
+                                } else if (e?.id === "false") {
+                                    props.occurrence && props.setOccurrenceValue('vehicleStopped', false);
+                                } else {
+                                    props.occurrence && props.setOccurrenceValue('vehicleStopped', undefined);
+                                }
+                            }}
                             disabled={props.disabledAllFields || props.disabledFields.includes('vehicleStopped')}
                         />
                     </div>
@@ -660,11 +691,20 @@ const ServiceChildForm = (props: IChildForm) => {
                         <Select
                             id="occurrenceType"
                             options={[
+                                { id: "undefined", label: "Selecione o tipo de ocorrência" },
                                 { id: "assistance", label: "Socorro" },
                                 { id: "tow", label: "Guincho" },
                             ]}
-                            value={props.occurrence?.occurrenceType ? [props.occurrence?.occurrenceType] : []}
-                            onChange={(e) => props.occurrence && props.setOccurrenceValue('occurrenceType', e?.id)}
+                            value={[props.occurrence?.occurrenceType ?? "undefined"]}
+                            onChange={(e) => {
+                                if (e?.id === "assistance") {
+                                    props.occurrence && props.setOccurrenceValue('occurrenceType', "assistance");
+                                } else if (e?.id === "tow") {
+                                    props.occurrence && props.setOccurrenceValue('occurrenceType', "tow");
+                                } else {
+                                    props.occurrence && props.setOccurrenceValue('occurrenceType', undefined);
+                                }
+                            }}
                             disabled={props.disabledAllFields || props.disabledFields.includes('occurrenceType')}
                         />
                     </div>
@@ -748,11 +788,20 @@ const ServiceChildForm = (props: IChildForm) => {
                         <Select
                             id="hasLink"
                             options={[
+                                { id: "undefined", label: "Selecione se possui vínculo" },
                                 { id: "true", label: "Sim" },
                                 { id: "false", label: "Não" },
                             ]}
-                            value={props.occurrence?.hasLink ? ["true"] : ["false"]}
-                            onChange={(e) => props.occurrence && props.setOccurrenceValue('hasLink', e?.id === "true")}
+                            value={[props.occurrence?.hasLink === undefined ? "undefined" : props.occurrence?.hasLink ? "true" : "false"]}
+                            onChange={(e) => {
+                                if (e?.id === "true") {
+                                    props.occurrence && props.setOccurrenceValue('hasLink', true);
+                                } else if (e?.id === "false") {
+                                    props.occurrence && props.setOccurrenceValue('hasLink', false);
+                                } else {
+                                    props.occurrence && props.setOccurrenceValue('hasLink', undefined);
+                                }
+                            }}
                             disabled={props.disabledAllFields || props.disabledFields.includes('hasLink')}
                         />
                     </div>
@@ -764,11 +813,20 @@ const ServiceChildForm = (props: IChildForm) => {
                         <Select
                             id="mainOccurrence"
                             options={[
+                                { id: "undefined", label: "Selecione se é uma ocorrência principal" },
                                 { id: "true", label: "Sim" },
                                 { id: "false", label: "Não" },
                             ]}
-                            value={props.occurrence?.mainOccurrence ? ["true"] : ["false"]}
-                            onChange={(e) => props.occurrence && props.setOccurrenceValue('mainOccurrence', e?.id === "true")}
+                            value={[props.occurrence?.mainOccurrence === undefined ? "undefined" : props.occurrence?.mainOccurrence ? "true" : "false"]}
+                            onChange={(e) => {
+                                if (e?.id === "true") {
+                                    props.occurrence && props.setOccurrenceValue('mainOccurrence', true);
+                                } else if (e?.id === "false") {
+                                    props.occurrence && props.setOccurrenceValue('mainOccurrence', false);
+                                } else {
+                                    props.occurrence && props.setOccurrenceValue('mainOccurrence', undefined);
+                                }
+                            }}
                             disabled={props.disabledAllFields || props.disabledFields.includes('mainOccurrence')}
                         />
                     </div>
@@ -824,11 +882,20 @@ const ServiceChildForm = (props: IChildForm) => {
                         <Select
                             id="vehicleCriticalPayload"
                             options={[
+                                { id: "undefined", label: "Selecione se a carga é crítica" },
                                 { id: "true", label: "Sim" },
                                 { id: "false", label: "Não" },
                             ]}
-                            value={props.occurrence?.vehicleCriticalPayload ? ["true"] : ["false"]}
-                            onChange={(e) => props.occurrence && props.setOccurrenceValue('vehicleCriticalPayload', e?.id === "true")}
+                            value={[props.occurrence?.vehicleCriticalPayload === undefined ? "undefined" : props.occurrence?.vehicleCriticalPayload ? "true" : "false"]}
+                            onChange={(e) => {
+                                if (e?.id === "true") {
+                                    props.occurrence && props.setOccurrenceValue('vehicleCriticalPayload', true);
+                                } else if (e?.id === "false") {
+                                    props.occurrence && props.setOccurrenceValue('vehicleCriticalPayload', false);
+                                } else {
+                                    props.occurrence && props.setOccurrenceValue('vehicleCriticalPayload', undefined);
+                                }
+                            }}
                             disabled={props.disabledAllFields || props.disabledFields.includes('vehicleCriticalPayload')}
                         />
                     </div>

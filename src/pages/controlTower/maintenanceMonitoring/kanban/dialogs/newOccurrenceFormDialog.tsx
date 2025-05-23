@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Dialog } from "@rio-cloud/rio-uikit";
 import NewOccurrenceForm from "../components/form/newOccurrenceForm";
-import { OccurrenceStepEnum } from "../../../../../enums/occurrenceStep";
+import { OccurrenceStepLabelEnum } from "../../../../../enums/occurrenceStep";
 import { Occurrence } from "../../../../../models/occurrence";
 
 interface IFormDialogProps {
@@ -22,10 +22,10 @@ const NewOccurrenceFormDialog = (props: IFormDialogProps) => {
         parts: props.parts,
         dtcModules: props.dtcModules,
         setOccurrenceValue: (attr: string, value: any) => props.setOccurrence({ ...props.occurrence, [attr]: value }),
-        setOccurrenceStepValue: (step: OccurrenceStepEnum, attr: string, value: any) => props.setOccurrence({ ...props.occurrence, steps: props.occurrence.steps?.map(stepEl => stepEl.name === step ? { ...stepEl, [attr]: value } : stepEl) ?? [] }),
+        setOccurrenceStepValue: (step: OccurrenceStepLabelEnum, attr: string, value: any) => props.setOccurrence({ ...props.occurrence, steps: props.occurrence.steps?.map(stepEl => stepEl.name === step ? { ...stepEl, [attr]: value } : stepEl) ?? [] }),
         step: {
-            id: OccurrenceStepEnum.CALL,
-            name: OccurrenceStepEnum.CALL,
+            id: OccurrenceStepLabelEnum.CALL,
+            name: OccurrenceStepLabelEnum.CALL,
             dtStart: new Date(),
             dtEnd: null,
         },

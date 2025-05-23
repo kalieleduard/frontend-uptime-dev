@@ -18,7 +18,7 @@ import PartsInTransitForm from "../components/form/partsInTransitForm";
 import AwaitingRepairForm from "../components/form/awaitingRepairForm";
 import RepairForm from "../components/form/repairForm";
 import ReleaseForm from "../components/form/releaseForm";
-import { OccurrenceStepEnum } from "../../../../../enums/occurrenceStep";
+import { OccurrenceStepLabelEnum } from "../../../../../enums/occurrenceStep";
 
 interface ISummaryDialogProps {
     showDialog: boolean;
@@ -30,7 +30,7 @@ interface ISummaryDialogProps {
 }
 
 const SummaryDialog = (props: ISummaryDialogProps) => {
-    const [step, setStep] = useState<OccurrenceStepEnum | undefined>(OccurrenceStepEnum.CALL);
+    const [step, setStep] = useState<OccurrenceStepLabelEnum | undefined>(OccurrenceStepLabelEnum.CALL);
 
     const formProps = {
         occurrence: props.occurrence,
@@ -48,46 +48,46 @@ const SummaryDialog = (props: ISummaryDialogProps) => {
         if (!step) return null;
 
         switch (step) {
-            case OccurrenceStepEnum.CALL:
+            case OccurrenceStepLabelEnum.CALL:
                 return <CallForm {...formProps} />;
 
-            case OccurrenceStepEnum.SCREENING:
+            case OccurrenceStepLabelEnum.SCREENING:
                 return <ScreeningForm {...formProps} />;
 
-            case OccurrenceStepEnum.DISPLACEMENT:
+            case OccurrenceStepLabelEnum.DISPLACEMENT:
                 return <DisplacementForm {...formProps} />;
 
-            case OccurrenceStepEnum.SECOND_DIAGNOSIS:
+            case OccurrenceStepLabelEnum.SECOND_DIAGNOSIS:
                 return <SecondDiagnosisForm {...formProps} />;
 
-            case OccurrenceStepEnum.REMOVAL:
+            case OccurrenceStepLabelEnum.REMOVAL:
                 return <RemovalForm {...formProps} />;
 
-            case OccurrenceStepEnum.THIRD_DIAGNOSIS:
+            case OccurrenceStepLabelEnum.THIRD_DIAGNOSIS:
                 return <ThirdDiagnosisForm {...formProps} />;
 
-            case OccurrenceStepEnum.FOURTH_DIAGNOSIS:
+            case OccurrenceStepLabelEnum.FOURTH_DIAGNOSIS:
                 return <FourthDiagnosisForm {...formProps} />;
 
-            case OccurrenceStepEnum.ANALYSIS_WARRANTY:
+            case OccurrenceStepLabelEnum.ANALYSIS_WARRANTY:
                 return <AnalysisWarrantyForm {...formProps} />;
 
-            case OccurrenceStepEnum.CUSTOMER_OK:
+            case OccurrenceStepLabelEnum.CUSTOMER_OK:
                 return <CustomerOkForm {...formProps} />;
 
-            case OccurrenceStepEnum.PARTS:
+            case OccurrenceStepLabelEnum.PARTS:
                 return <PartsForm {...formProps} />;
 
-            case OccurrenceStepEnum.PARTS_IN_TRANSIT:
+            case OccurrenceStepLabelEnum.PARTS_IN_TRANSIT:
                 return <PartsInTransitForm {...formProps} />;
 
-            case OccurrenceStepEnum.AWAITING_REPAIR:
+            case OccurrenceStepLabelEnum.AWAITING_REPAIR:
                 return <AwaitingRepairForm {...formProps} />;
 
-            case OccurrenceStepEnum.REPAIR:
+            case OccurrenceStepLabelEnum.REPAIR:
                 return <RepairForm {...formProps} />;
 
-            case OccurrenceStepEnum.RELEASE:
+            case OccurrenceStepLabelEnum.RELEASE:
                 return <ReleaseForm {...formProps} />;
 
             default:
@@ -106,7 +106,7 @@ const SummaryDialog = (props: ISummaryDialogProps) => {
                 <>
                     <ul className="nav nav-tabs nav-justified">
                         {
-                            Object.values(OccurrenceStepEnum)
+                            Object.values(OccurrenceStepLabelEnum)
                                 .slice(0, 8)
                                 .filter((childStep) => childStep !== null)
                                 .map((childStep) => (
@@ -119,7 +119,7 @@ const SummaryDialog = (props: ISummaryDialogProps) => {
                     <div className="h-[10px] w-full" />
                     <ul className="nav nav-tabs nav-justified mt-4">
                         {
-                            Object.values(OccurrenceStepEnum)
+                            Object.values(OccurrenceStepLabelEnum)
                                 .slice(8)
                                 .filter((childStep) => childStep !== null)
                                 .map((childStep) => (

@@ -7,9 +7,10 @@ import StepFormDialog from "../dialogs/stepFormDialog";
 
 interface IGenericCardProps {
   occurrence: Occurrence;
-  parts: {partNumber: string}[];
-  dtcModules: {module: string}[];
-  step: OccurrenceStep | undefined;
+  parts: { partNumber: string }[];
+  dtcModules: { module: string }[];
+  summaryStep?: OccurrenceStep | null;
+  step: OccurrenceStepEnum;
   isValidStep: (requiredFields: string[], occurrence: Occurrence) => boolean;
   loading: boolean;
   save: (occurrence: Occurrence) => Promise<boolean>;
@@ -43,11 +44,11 @@ const statusStyles = {
 export const GenericCard = (props: IGenericCardProps) => {
   const [showFormDialog, setShowFormDialog] = useState(false);
 
-  const checkOutAt = props.step?.dtEnd;
-  const completionTime = props.step?.dtEnd && props.step?.dtStart ? props.step?.dtEnd.getTime() - props.step?.dtStart.getTime() : 0;
+  const checkOutAt = props.summaryStep?.dtEnd;
+  const completionTime = props.summaryStep?.dtEnd && props.summaryStep?.dtStart ? props.summaryStep?.dtEnd.getTime() - props.summaryStep?.dtStart.getTime() : 0;
 
   const isCompleted = checkOutAt !== undefined && checkOutAt !== null;
-  const isInProgress = props.step && checkOutAt === undefined || checkOutAt === null;
+  const isInProgress = props.summaryStep && checkOutAt === undefined || checkOutAt === null;
 
   let styles = statusStyles.isOpen;
   if (isCompleted) {
@@ -74,17 +75,17 @@ export const GenericCard = (props: IGenericCardProps) => {
           <div className="space-y-2">
             <div className="flex justify-between">
               <span>Início:</span>
-              <span>{props.step?.dtStart?.toLocaleString() ?? '-'}</span>
+              <span>{props.summaryStep?.dtStart?.toLocaleString() ?? '-'}</span>
             </div>
             <div className="flex justify-between">
               <span>Conclusão:</span>
-              <span>{props.step?.dtEnd?.toLocaleString() ?? '-'}</span>
+              <span>{props.summaryStep?.dtEnd?.toLocaleString() ?? '-'}</span>
             </div>
             <div className="flex justify-between items-center">
               <span>Tempo estimado:</span>
               <div className="flex items-center gap-1 text-gray-500">
                 <span className="rioglyph rioglyph-time-alt" />
-                <span>{props.step?.estimatedTime ?? '-'}</span>
+                <span>{props.summaryStep?.estimatedTime ?? '-'}</span>
               </div>
             </div>
             <div className="flex justify-between items-center">
@@ -110,11 +111,12 @@ export const GenericCard = (props: IGenericCardProps) => {
         occurrence={props.occurrence}
         parts={props.parts}
         dtcModules={props.dtcModules}
+        summaryStep={props.summaryStep}
         step={props.step}
         isValidStep={props.isValidStep}
         loading={props.loading}
         save={props.save}
-        disabledAllFields={!!props.step?.dtEnd}
+        disabledAllFields={!!props.summaryStep?.dtEnd}
         changeStep={props.changeStep}
       />}
     </>

@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { Select } from "@rio-cloud/rio-uikit";
-import { OccurrenceStepEnum } from "../../../../../../enums/occurrenceStep";
-import { Occurrence } from "../../../../../../models/occurrence";
+import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../../../../../../enums/occurrenceStep";
+import { Occurrence, OccurrenceStep } from "../../../../../../models/occurrence";
 import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
 
 interface IChangeStepFormProps {
-    step: OccurrenceStepEnum;
-    stepId: string;
+    step: OccurrenceStep;
     occurrence: Occurrence | null;
     changeStep: (service: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum) => Promise<boolean>;
     onClose: () => void;
@@ -15,8 +14,8 @@ interface IChangeStepFormProps {
 }
 
 const ChangeStepForm = (props: IChangeStepFormProps) => {
-    const stepFound = Object.values(OccurrenceStepEnum).find((s) => s === props.step);
-    const step = props.occurrence?.steps?.find((s) => s.id === props.stepId);
+    const stepFound = Object.values(OccurrenceStepLabelEnum).find((s) => s === props.step.name);
+    const step = props.occurrence?.steps?.find((s) => s.step === props.step.step);
 
     const [nextStep, setNextStep] = useState<OccurrenceStepEnum | null>(null);
     const [loading, setLoading] = useState(false);
@@ -52,11 +51,11 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
                 <label htmlFor="nextStep">Próxima etapa</label>
                 <Select
                     id="nextStep"
-                    options={Object.values(OccurrenceStepEnum)
-                        .filter((s) => s !== props.step)
+                    options={Object.keys(OccurrenceStepEnum)
+                        .filter((s) => s !== props.step.step)
                         .map((s) => ({
-                            label: s.charAt(0).toUpperCase() + s.slice(1).toLowerCase(),
-                            value: s as OccurrenceStepEnum,
+                            label: OccurrenceStepLabelEnum[s as keyof typeof OccurrenceStepLabelEnum],
+                            value: OccurrenceStepEnum[s as keyof typeof OccurrenceStepEnum],
                             id: s,
                         }))}
                     value={nextStep ? [nextStep] : []}
@@ -73,7 +72,7 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
                 type="button"
                 disabled={!nextStep}
                 onClick={async () => {
-                    if (!props.occurrence || !nextStep) return;
+                    if (!props.occurrence || !nextStep || !props.step.step) return;
 
                     if (!props.isValidStep(props.requiredFields)) {
                         setErrorDialog({ show: true, title: 'Erro ao alterar etapa', body: 'É necessário preencher todos os campos obrigatórios para avançar/retroceder de etapa.' });
@@ -82,7 +81,7 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
 
                     setLoading(true);
 
-                    const success = await props.changeStep(props.occurrence, props.step, nextStep);
+                    const success = await props.changeStep(props.occurrence, props.step.step, nextStep);
                     if (!success) {
                         setLoading(false);
                         setErrorDialog({ show: true, title: 'Erro ao alterar etapa', body: 'Verifique os dados e tente novamente ou entre em contato com o suporte.' });

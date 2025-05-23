@@ -1,32 +1,29 @@
 import { useEffect, useMemo, useState } from "react";
 import { debounce } from "lodash";
-import { Occurrence } from "../models/occurrence";
+import { Occurrence, OccurrenceStep } from "../models/occurrence";
 import { fetchOccurenceList } from "../api/fetchOccurence";
-import { OccurrenceStepEnum } from "../enums/occurrenceStep";
+import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../enums/occurrenceStep";
 import { createOccurrence, updateOccurrence } from "../api/occurrence";
 import { fetchParts } from "../api/fetchParts";
 import { fetchDtcModules } from "../api/fetchDtcModules";
 
 function useOccurrence() {
-    const [lastKey, setLastKey] = useState<string | null>();
-
-    const [sortDirection, setSortDirection] = useState<string>("asc");
-    const [queryChassis, setQueryChassis] = useState<string>("");
-    const [date, setDate] = useState<moment.Moment | null>(null);
-    const [datePickerKey, setDatePickerKey] = useState<number>(0);
+    const [criticalityFilter, setCriticalityFilter] = useState<string>("");
+    const [chassisFilter, setChassisFilter] = useState<string>("");
+    const [startDateFilter, setStartDateFilter] = useState<{ start?: string, end?: string } | null>(null);
+    const [updateDateFilter, setUpdateDateFilter] = useState<{ start?: string, end?: string } | null>(null);
 
     const [loading, setLoading] = useState<boolean>(false);
     const [hasMoreData, setHasMoreData] = useState<boolean>(true);
 
     const [occurrenceList, setOccurrenceList] = useState<Occurrence[]>([]);
 
-    const [parts, setParts] = useState<{partNumber: string}[]>([]);
-    const [dtcModules, setDtcModules] = useState<{module: string}[]>([]);
+    const [parts, setParts] = useState<{ partNumber: string }[]>([]);
+    const [dtcModules, setDtcModules] = useState<{ module: string }[]>([]);
 
     useEffect(() => {
-        setLastKey(null);
         setOccurrenceList([]);
-        getOccurrenceList(null, []);
+        getOccurrenceList([]);
 
         const fetchPartsAndDtcModules = async () => {
             const parts = await fetchParts();
@@ -36,52 +33,72 @@ function useOccurrence() {
         }
 
         fetchPartsAndDtcModules();
-    }, [sortDirection, queryChassis, date]);
+    }, []);
 
-    const searchByChassis = useMemo(() => debounce(async (searchTerm: string) => setQueryChassis(searchTerm), 500), []);
+    // const searchByChassis = useMemo(() => debounce(async (searchTerm: string) => setQueryChassis(searchTerm), 500), []);
 
-    const getOccurrenceList = async (localLastKey?: string | null, localOccurrences?: Occurrence[]) => {
+    const getOccurrenceList = async (localOccurrences?: Occurrence[]) => {
         setLoading(true);
-        const data = await fetchOccurenceList(localLastKey ?? lastKey, sortDirection, queryChassis, date?.format("YYYY-MM-DD"));
+        const data = await fetchOccurenceList({
+            criticalityFilter,
+            chassisFilter,
+            startDateFilter: startDateFilter?.start,
+            endDateFilter: startDateFilter?.end,
+            updateDateFilter: updateDateFilter?.start,
+            updateDateFilterEnd: updateDateFilter?.end,
+        });
         setOccurrenceList([...(localOccurrences ?? occurrenceList), ...data.items]);
-        setLastKey(data.lastKey);
         setHasMoreData(!(data.items.length < 20));
         setLoading(false);
     }
 
-    const clearDateFilter = () => {
-        setDate(null);
-        setDatePickerKey((prevKey) => prevKey + 1);
-    }
+    // const clearDateFilter = () => {
+    //     setDate(null);
+    //     setDatePickerKey((prevKey) => prevKey + 1);
+    // }
 
     const changeStep = async (occurrence: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum): Promise<boolean> => {
-        const hasToStep = !!occurrence.steps?.find(occurrenceStep => occurrenceStep.name === to);
+        const latest = occurrence.steps?.filter(occurrenceStep => occurrenceStep.step === to).length;
         const newOccurrence = {
             ...occurrence,
-            steps: hasToStep ? occurrence.steps?.map(occurrenceStep => {
-                if (occurrenceStep.name === from) {
-                    occurrenceStep.dtEnd = new Date();
-                } else if (occurrenceStep.name === to) {
-                    occurrenceStep.dtStart = new Date();
-                }
-                return occurrenceStep;
-            }) : [
+            steps: [
                 ...(occurrence.steps ?? []), {
                     id: to,
-                    name: to,
+                    step: to,
+                    name: OccurrenceStepLabelEnum[to] ?? '',
                     dtStart: new Date(),
                     dtEnd: null,
+                    latest,
                 }].map(occurrenceStep => {
-                    if (occurrenceStep.name === from) {
+                    if (occurrenceStep.step === from) {
                         occurrenceStep.dtEnd = new Date();
                     }
                     return occurrenceStep;
                 })
         };
-        // const success = await updateOccurrence(newOccurrence as Occurrence);
-        // if (!success) return false;
-        setOccurrenceList(occurrenceList.map(occurrenceEl => occurrenceEl.id === occurrence.id ? newOccurrence as Occurrence : occurrenceEl));
-        return true;
+        setLoading(true);
+        try {
+            const success = await updateOccurrence(newOccurrence as Occurrence);
+
+            const uniqueSteps = newOccurrence.steps
+                ?.reduce((acc, curr) => {
+                    if (!curr.step) return acc;
+                    if (!acc[curr.step] || (acc[curr.step] as OccurrenceStep).latest < (curr as OccurrenceStep).latest) {
+                        acc[curr.step] = curr as OccurrenceStep;
+                    }
+                    return acc;
+                }, {} as Record<string, OccurrenceStep>);
+                
+            newOccurrence.steps = Object.values(uniqueSteps ?? {});
+
+            setOccurrenceList(occurrenceList.map(occurrenceEl => occurrenceEl.id === occurrence.id ? newOccurrence as Occurrence : occurrenceEl));
+            setLoading(false);
+            return !!success;
+        } catch (error: any) {
+            console.error("Erro ao atualizar:", error);
+            setLoading(false);
+            return false;
+        }
     }
 
     const isValidStep = (requiredFields: string[], occurrence: Occurrence): boolean => {
@@ -97,13 +114,14 @@ function useOccurrence() {
         try {
             occurrence.steps = [
                 {
-                    name: OccurrenceStepEnum.CALL,
+                    name: OccurrenceStepLabelEnum.CALL,
+                    step: OccurrenceStepEnum.CALL,
                     dtStart: new Date(),
                     dtEnd: null,
+                    latest: 0,
                 }
             ]
-            // const success = await createOccurrence(occurrence);
-            const success = true;
+            const success = await createOccurrence(occurrence);
             setOccurrenceList([...occurrenceList, occurrence]);
             setLoading(false);
             return !!success;
@@ -117,8 +135,7 @@ function useOccurrence() {
     const save = async (occurrence: Occurrence): Promise<boolean> => {
         setLoading(true);
         try {
-            // const success = await updateOccurrence(occurrence);
-            const success = true;
+            const success = await updateOccurrence(occurrence);
             setOccurrenceList(occurrenceList.map(occurrenceEl => occurrenceEl.id === occurrence.id ? occurrence : occurrenceEl));
             setLoading(false);
             return !!success;

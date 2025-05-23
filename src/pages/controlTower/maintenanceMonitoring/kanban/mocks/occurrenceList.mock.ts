@@ -1,3 +1,9 @@
+import { OccurrenceDto } from "../../../../../dtos/occurrenceDto";
+import { OccurrenceStepEnum } from "../../../../../enums/occurrenceStep";
+import { OccurrenceStepLabelEnum } from "../../../../../enums/occurrenceStep";
+import { Occurrence, OccurrenceStep } from "../../../../../models/occurrence";
+import { create } from "zustand";
+
 export const occurrenceListMock = [
   {
     "uuid": "a1b2c3d4-e5f6-7890-abcd-1234567890aa",
@@ -65,29 +71,36 @@ export const occurrenceListMock = [
     ],
     "occurrenceStep": [
       {
+        "uuid": "step-001",
         "label": "Chamado",
+        "step": "CALL",
         "report": "Chegada ao local",
         "observation": "Tudo certo",
         "dtStart": "2025-06-01T10:10:00Z",
         "dtEnd": "2025-06-01T10:40:00Z",
-        "latest": 1,
-        "estimatedTime": "00:30"
+        "latest": 0,
+        "estimatedTime": "00:30",
+
       },
       {
+        "uuid": "step-002",
         "label": "Triagem",
+        "step": "SCREENING",
         "report": "Diagnóstico realizado",
         "observation": "Necessário troca de peça",
         "dtStart": "2025-06-01T10:45:00Z",
         "dtEnd": "2025-06-01T11:15:00Z",
-        "latest": 1,
+        "latest": 0,
         "estimatedTime": "00:30"
       },
       {
+        "uuid": "step-003",
         "label": "Deslocamento",
+        "step": "DISPLACEMENT",
         "report": "Chegada ao local",
         "observation": "Tudo certo",
         "dtStart": "2025-06-01T11:15:00Z",
-        "latest": 1,
+        "latest": 0,
         "estimatedTime": "00:30"
       }
     ],
@@ -104,7 +117,9 @@ export const occurrenceListMock = [
     "dispatch": {
       "status": "ENVIADO",
       "dn": 301
-    }
+    },
+    "createdAt": "2025-06-01T10:10:00Z",
+    "updatedAt": "2025-06-01T10:10:00Z"
   },
   {
     "id": 2,
@@ -174,24 +189,24 @@ export const occurrenceListMock = [
     ],
     "occurrenceStep": [
       {
-        "idOccurrence": 2,
+        "uuid": "step-001",
         "label": "Chamado",
-        "idStep": 1,
+        "step": "CALL",
         "report": "Chegada ao local",
         "observation": "Tudo certo",
         "dtStart": "2025-06-01T10:10:00Z",
         "dtEnd": "2025-06-01T10:40:00Z",
-        "latest": 1,
+        "latest": 0,
         "estimatedTime": "00:30"
       },
       {
-        "idOccurrence": 2,
+        "uuid": "step-002",
         "label": "Triagem",
-        "idStep": 2,
+        "step": "SCREENING",
         "report": "Diagnóstico realizado",
         "observation": "Necessário troca de peça",
         "dtStart": "2025-06-01T10:45:00Z",
-        "latest": 1,
+        "latest": 0,
         "estimatedTime": "00:30"
       }
     ],
@@ -213,7 +228,9 @@ export const occurrenceListMock = [
       "idOccurrence": 2,
       "status": "ENVIADO",
       "dn": 302
-    }
+    },
+    "createdAt": "2025-06-01T10:10:00Z",
+    "updatedAt": "2025-06-01T10:10:00Z"
   },
   {
     "id": 3,
@@ -282,15 +299,90 @@ export const occurrenceListMock = [
     ],
     "occurrenceStep": [
       {
-        "idOccurrence": 3,
+        "uuid": "step-001",
         "label": "Chamado",
-        "idStep": 1,
+        "step": "CALL",
         "report": "Chegada ao local",
         "observation": "Tudo certo",
         "dtStart": "2025-06-01T10:10:00Z",
-        "latest": 1,
+        "latest": 0,
         "estimatedTime": "00:30"
       },
-    ]   
+    ],
+    "createdAt": "2025-06-01T10:10:00Z",
+    "updatedAt": "2025-06-01T10:10:00Z"
   }
 ];
+
+const useOccurrenceMock = create<{
+  allOccurrences: Occurrence[];
+  getOccurrences: () => Promise<void>;
+  getOccurrenceFiltered: (filters: { criticalityFilter?: string | null, chassisFilter?: string | null, startDateFilter?: string | null, endDateFilter?: string | null, updateDateFilter?: string | null, updateDateFilterEnd?: string | null }) => Occurrence[];
+  getOccurrence: (occurrenceId: string) => Occurrence;
+  pushOccurrence: (occurrence: Occurrence) => void;
+  updateOccurrence: (occurrence: Occurrence) => void;
+}>((set) => ({
+  allOccurrences: [],
+  getOccurrences: async () => {
+    if (useOccurrenceMock.getState().allOccurrences.length > 0) {
+      return;
+    }
+    const data = occurrenceListMock.map(OccurrenceDto);
+    set({ allOccurrences: data });
+  },
+  getOccurrenceFiltered: (filters: {
+    criticalityFilter?: string | null,
+    chassisFilter?: string | null,
+    startDateFilter?: string | null,
+    endDateFilter?: string | null,
+    updateDateFilter?: string | null,
+    updateDateFilterEnd?: string | null,
+  }): Occurrence[] => {
+    return useOccurrenceMock.getState().allOccurrences.filter((occurrence: Occurrence) => {
+      if (filters.criticalityFilter && occurrence.criticality !== filters.criticalityFilter) return false;
+      if (filters.chassisFilter && occurrence.vehicleChassis !== filters.chassisFilter) return false;
+      if (filters.startDateFilter && occurrence.createdAt && new Date(occurrence.createdAt) < new Date(filters.startDateFilter)) return false;
+      if (filters.endDateFilter && occurrence.createdAt && new Date(occurrence.createdAt) > new Date(filters.endDateFilter)) return false;
+      if (filters.updateDateFilter && occurrence.updatedAt && new Date(occurrence.updatedAt) < new Date(filters.updateDateFilter)) return false;
+      if (filters.updateDateFilterEnd && occurrence.updatedAt && new Date(occurrence.updatedAt) > new Date(filters.updateDateFilterEnd)) return false;
+      return true;
+    });
+  },
+  getOccurrence: (occurrenceId: string): Occurrence => {
+    const occurrence = useOccurrenceMock.getState().allOccurrences.find((o) => o.id === occurrenceId);
+    if (!occurrence) return {} as Occurrence;
+
+    const uniqueSteps = occurrence.steps
+      ?.reduce((acc, curr) => {
+        if (!curr.step) return acc;
+        if (!acc[curr.step] || (acc[curr.step] as OccurrenceStep)?.latest < (curr as OccurrenceStep)?.latest) {
+          acc[curr.step] = curr;
+        }
+        return acc;
+      }, {} as Record<string, OccurrenceStep>);
+
+    occurrence.steps = Object.values(uniqueSteps ?? {});
+    return occurrence ?? {} as Occurrence;
+  },
+  pushOccurrence: (occurrence: Occurrence) => {
+    set((state) => ({
+      allOccurrences: [
+        ...state.allOccurrences,
+        {
+          ...occurrence,
+          id: new Date().getTime().toString(),
+          createdAt: new Date(),
+          updatedAt: new Date()
+        }
+      ]
+    }));
+  },
+  updateOccurrence: (occurrence: Occurrence) => {
+    occurrence.updatedAt = new Date();
+    set((state) => ({
+      allOccurrences: state.allOccurrences.map((o) => o.id === occurrence.id ? occurrence : o)
+    }));
+  }
+}));
+
+export default useOccurrenceMock;

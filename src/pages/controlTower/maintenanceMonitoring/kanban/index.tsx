@@ -5,7 +5,7 @@ import { StepCharts } from "./components/stepCharts";
 import { capitalize } from "../../../../utils/stringUtils";
 import { OccurrenceStep } from "../../../../models/occurrence";
 import { Occurrence } from "../../../../models/occurrence";
-import { OccurrenceStepEnum } from "../../../../enums/occurrenceStep";
+import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../../../../enums/occurrenceStep";
 import NewOccurrenceButton from "./components/newOccurrenceButton";
 
 import Page from "../../Page";
@@ -24,7 +24,7 @@ export interface IForm {
   disabledAllFields?: boolean;
   setOccurrenceValue: (attr: string, value: any) => void;
   setOccurrenceStepValue: (
-    step: OccurrenceStepEnum,
+    step: OccurrenceStepLabelEnum,
     attr: string,
     value: any
   ) => void;
@@ -41,7 +41,7 @@ export interface IChildForm {
   requiredFields: string[];
   step?: OccurrenceStep | null;
   setOccurrenceStepValue: (
-    step: OccurrenceStepEnum,
+    step: OccurrenceStepLabelEnum,
     attr: string,
     value: any
   ) => void;
@@ -105,7 +105,7 @@ const KanbanPage = () => {
                     }}
                     className="flex"
                   >
-                    {Object.values(OccurrenceStepEnum)
+                    {Object.values(OccurrenceStepLabelEnum)
                       .map((step) => (
                         <div
                           className="width-300"
@@ -128,15 +128,14 @@ const KanbanPage = () => {
                       >
                         {Object.values(OccurrenceStepEnum)
                           .map((step) => {
-                            const stepFound = occurrence.steps?.find(
-                              (s) => s.name === step
-                            );
+                            const summaryStep = occurrence.steps?.find(s => s.step === step);
 
                             return (
                               <GenericCard
                                 key={occurrence.id}
                                 occurrence={occurrence}
-                                step={stepFound}
+                                summaryStep={summaryStep}
+                                step={step}
                                 parts={parts}
                                 dtcModules={dtcModules}
                                 isValidStep={isValidStep}

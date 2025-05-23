@@ -1,4 +1,16 @@
-import { Occurrence } from "../models/occurrence";
+import { Occurrence, OccurrenceStep } from "../models/occurrence";
+
+export const OccurrenceStepDto = (data: any): OccurrenceStep => ({
+  id: data.uuid,
+  name: data.name,
+  step: data.step,
+  report: data.report,
+  observation: data.observation,
+  dtStart: data.dtStart ? new Date(data.dtStart) : undefined,
+  dtEnd: data.dtEnd ? new Date(data.dtEnd) : undefined,
+  estimatedTime: data.estimatedTime,
+  latest: data.latest ?? 0,
+});
 
 export const OccurrenceDto = (data: any): Occurrence => ({
   id: data.uuid,
@@ -69,18 +81,14 @@ export const OccurrenceDto = (data: any): Occurrence => ({
   })),
 
   // Etapas
-  steps: data.occurrenceStep?.map((step: any) => ({
-    name: step.label,
-    report: step.report,
-    observation: step.observation,
-    dtStart: step.dtStart ? new Date(step.dtStart) : undefined,
-    dtEnd: step.dtEnd ? new Date(step.dtEnd) : undefined,
-    estimatedTime: step.estimatedTime,
-  })),
+  steps: data.occurrenceStep?.map(OccurrenceStepDto),
 
   // Peças do pedido
   partOrderParts: data.occurrenceParts?.map((part: any) => ({
     partNumber: part.partNumber,
     quantity: part.quantity,
   })),
+
+  createdAt: data.createdAt ? new Date(data.createdAt) : undefined,
+  updatedAt: data.updatedAt ? new Date(data.updatedAt) : undefined,
 }); 
