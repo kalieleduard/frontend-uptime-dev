@@ -161,31 +161,33 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                       )}
 
                       {column.value === "chassi" && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleAssetManualsSidebar(asset.chassis)
-                          }
-                        >
-                          <span className="chassi-info">{asset.chassis}</span>
-                        </button>
+                        <div className="chassi-info truncate">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleAssetManualsSidebar(asset.chassis)
+                            }
+                          >
+                            <span className="chassi-info">{asset.chassis}</span>
+                          </button>
+                        </div>
                       )}
 
                       {column.value === "odometro" && (
                         <div className="text-center">
                           {asset.odometer ? (
-                            <>
+                            <div className="truncate">
                               {asset.odometer.toLocaleString("pt-BR") + " km"}
-                              <div className="text-size-11 margin-top-5 text-color-highlight">
+                              <div className="text-size-11 margin-top-5 text-color-highlight truncate">
                                 Atualizado em{" "}
                                 {asset?.lastOdometerUpdate?.toLocaleDateString(
                                   "pt-BR"
                                 ) ?? ""}
                               </div>
-                            </>
+                            </div>
                           ) : getUptimeAsset(asset, props.uptimeAssets)
                               ?.odometer ? (
-                            <>
+                            <div className="truncate">
                               {getUptimeAsset(
                                 asset,
                                 props.uptimeAssets
@@ -201,7 +203,7 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                               </span>
                               {getUptimeAsset(asset, props.uptimeAssets)
                                 ?.lastOdometerUpdate ? (
-                                <div className="text-size-11 margin-top-5 text-color-highlight">
+                                <div className="text-size-11 margin-top-5 text-color-highlight truncate">
                                   Atualizado em{" "}
                                   {getUptimeAsset(
                                     asset,
@@ -211,7 +213,7 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                                   )}
                                 </div>
                               ) : null}
-                            </>
+                            </div>
                           ) : (
                             <EditOrdometerHourmeterDialog
                               type="odometer"
@@ -227,18 +229,18 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                       {column.value === "horimetro" && (
                         <div className="text-center">
                           {asset.hourmeter ? (
-                            <>
+                            <div className="truncate">
                               {asset.hourmeter.toLocaleString("pt-BR") + " h"}
-                              <div className="text-size-11 margin-top-5 text-color-highlight">
+                              <div className="text-size-11 margin-top-5 text-color-highlight truncate">
                                 Atualizado em{" "}
                                 {asset?.lastHourmeterUpdate?.toLocaleDateString(
                                   "pt-BR"
                                 ) ?? ""}
                               </div>
-                            </>
+                            </div>
                           ) : getUptimeAsset(asset, props.uptimeAssets)
                               ?.hourmeter ? (
-                            <>
+                            <div className="truncate">
                               {getUptimeAsset(
                                 asset,
                                 props.uptimeAssets
@@ -254,7 +256,7 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                               </span>
                               {getUptimeAsset(asset, props.uptimeAssets)
                                 ?.lastHourmeterUpdate ? (
-                                <div className="text-size-11 margin-top-5 text-color-highlight">
+                                <div className="text-size-11 margin-top-5 text-color-highlight truncate">
                                   Atualizado em{" "}
                                   {getUptimeAsset(
                                     asset,
@@ -264,7 +266,7 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                                   )}
                                 </div>
                               ) : null}
-                            </>
+                            </div>
                           ) : (
                             <EditOrdometerHourmeterDialog
                               type="hourmeter"

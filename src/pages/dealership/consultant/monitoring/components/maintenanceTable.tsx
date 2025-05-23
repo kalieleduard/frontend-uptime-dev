@@ -110,7 +110,7 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                     column.value,
                     column.label,
                     "veiculo",
-                    () => {}
+                    () => { }
                   )
                 )}
               </tr>
@@ -159,31 +159,33 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                       )}
 
                       {column.value === "chassi" && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleAssetManualsSidebar(asset.chassis)
-                          }
-                        >
-                          <span className="chassi-info">{asset.chassis}</span>
-                        </button>
+                        <div className="chassi-info truncate">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleAssetManualsSidebar(asset.chassis)
+                            }
+                          >
+                            <span className="chassi-info">{asset.chassis}</span>
+                          </button>
+                        </div>
                       )}
 
                       {column.value === "odometro" && (
                         <div className="text-center">
                           {asset.odometer ? (
-                            <>
+                            <div className="truncate">
                               {asset.odometer.toLocaleString("pt-BR") + " km"}
-                              <div className="text-size-11 margin-top-5 text-color-highlight">
+                              <div className="text-size-11 margin-top-5 text-color-highlight truncate">
                                 Atualizado em{" "}
                                 {asset?.lastOdometerUpdate?.toLocaleDateString(
                                   "pt-BR"
                                 ) ?? ""}
                               </div>
-                            </>
+                            </div>
                           ) : getUptimeAsset(asset, props.uptimeAssets)
-                              ?.odometer ? (
-                            <>
+                            ?.odometer ? (
+                            <div className="truncate">
                               {getUptimeAsset(
                                 asset,
                                 props.uptimeAssets
@@ -209,7 +211,7 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                                   )}
                                 </div>
                               ) : null}
-                            </>
+                            </div>
                           ) : (
                             <EditOrdometerHourmeterDialog
                               type="odometer"
@@ -225,18 +227,18 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                       {column.value === "horimetro" && (
                         <div className="text-center">
                           {asset.hourmeter ? (
-                            <>
+                            <div className="truncate">
                               {asset.hourmeter.toLocaleString("pt-BR") + " h"}
-                              <div className="text-size-11 margin-top-5 text-color-highlight">
+                              <div className="text-size-11 margin-top-5 text-color-highlight truncate">
                                 Atualizado em{" "}
                                 {asset?.lastHourmeterUpdate?.toLocaleDateString(
                                   "pt-BR"
                                 ) ?? ""}
                               </div>
-                            </>
+                            </div>
                           ) : getUptimeAsset(asset, props.uptimeAssets)
-                              ?.hourmeter ? (
-                            <>
+                            ?.hourmeter ? (
+                            <div className="truncate">
                               {getUptimeAsset(
                                 asset,
                                 props.uptimeAssets
@@ -252,7 +254,7 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                               </span>
                               {getUptimeAsset(asset, props.uptimeAssets)
                                 ?.lastHourmeterUpdate ? (
-                                <div className="text-size-11 margin-top-5 text-color-highlight">
+                                <div className="text-size-11 margin-top-5 text-color-highlight truncate">
                                   Atualizado em{" "}
                                   {getUptimeAsset(
                                     asset,
@@ -262,7 +264,7 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                                   )}
                                 </div>
                               ) : null}
-                            </>
+                            </div>
                           ) : (
                             <EditOrdometerHourmeterDialog
                               type="hourmeter"
@@ -303,7 +305,7 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                     column.value,
                     column.label,
                     "veiculo",
-                    () => {}
+                    () => { }
                   )
                 )}
               </tr>
@@ -367,12 +369,12 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                               )
                                 ? "rioglyph rioglyph-wifi text-color-status-available padding-right-5"
                                 : ["Offline", "Desconectado"].includes(
-                                    props.assetsConnectionStatus.find(
-                                      (el) => el.assetId === asset.id
-                                    )?.connection ?? ""
-                                  )
-                                ? "rioglyph rioglyph-wifi-off padding-right-5"
-                                : undefined
+                                  props.assetsConnectionStatus.find(
+                                    (el) => el.assetId === asset.id
+                                  )?.connection ?? ""
+                                )
+                                  ? "rioglyph rioglyph-wifi-off padding-right-5"
+                                  : undefined
                             }
                           ></span>
                           {["Online", "Conectado"].includes(
@@ -447,8 +449,8 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                                 {!asset.schedulings?.last?.date
                                   ? ""
                                   : `Realizada em ${asset.schedulings?.last?.date.toLocaleDateString(
-                                      "pt-BR"
-                                    )}`}
+                                    "pt-BR"
+                                  )}`}
                               </span>
                             </div>
                           )}
