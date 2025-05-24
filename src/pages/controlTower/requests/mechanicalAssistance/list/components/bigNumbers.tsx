@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 
 export const BigNumbers = () => {
   return (
     <div className="overflow-x-auto w-full margin-bottom-50 margin-top-30">
-      <div className="flex gap-25 justify-center">
+      <div className={`flex gap-25 ${isMobile() ? "flex-wrap" : "justify-center"}`}>
         {[
           {
             title: "AGUARDANDO CONFIRMAÇÃO",
@@ -30,8 +30,7 @@ export const BigNumbers = () => {
           bigNumber.isLoading ? (
             <div
               key={index}
-              style={{ height: "120px", paddingTop: "35px" }}
-              className="flex items-center justify-center shadow-smooth rounded"
+              className={`flex items-center shadow-smooth rounded bg-white justify-center h-[120px] ${isMobile() ? "w-full" : "w-[33%]"}`}
             >
               <div
                 className={`padding-left-15  flex flex-col animate-pulse border-color`}
@@ -48,8 +47,7 @@ export const BigNumbers = () => {
           ) : (
             <div
               key={index}
-              style={{ height: "120px", width: "33%" }}
-              className="flex items-center justify-center shadow-smooth rounded bg-white"
+              className={`flex items-center shadow-smooth rounded bg-white justify-center h-[120px] ${isMobile() ? "w-full" : "w-[33%]"}`}
             >
               <div
                 className={`border-color-${bigNumber.color} ${

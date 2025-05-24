@@ -1,5 +1,6 @@
 import "./styles.scss";
 import { SetStateAction, useEffect, useState } from "react";
+import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 
 interface IIVehicleAlertsProps {
   vehicleData: any;
@@ -81,7 +82,7 @@ const VehicleAlerts = ({ vehicleData, closeSidebar }: IIVehicleAlertsProps) => {
   }, [vehicleData]);
 
   return (
-    <div className="right-sidebar">
+    <div className={`right-sidebar ${isMobile() ? "!w-[80%]" : ""}`}>
       <h3 className="flex gap-6 margin-bottom-20">
         <span className="rioglyph rioglyph-warning-sign"></span>
         Alertas do veículo

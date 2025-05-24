@@ -1,7 +1,8 @@
+import { useState } from "react";
+import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 import { OverlayTrigger, Popover } from "@rio-cloud/rio-uikit";
 import { useNavigate } from "react-router-dom";
 import { MechanicalAssistance } from "../../../../../../models/mechanicalAssistance";
-import { useEffect, useState } from "react";
 import StepDialog from "../dialogs/stepDialog";
 import { LogsButton } from "./logsButton";
 import { LogsMenuOption } from "./logsMenuOption";
@@ -48,7 +49,7 @@ const MechanicalAssistanceCard = ({
       <div className="bg-white p-6 w-full margin-top-25 full-schedule">
         <div className="flex padding-top-10 justify-between items-center mb-4">
           <div className="flex items-center space-x-2 w-9/12">
-            <div className="flex gap-4 width-350">
+            <div className={`flex gap-4 ${isMobile() ? "width-full" : "width-350"}`}>
               <span className="text-size-18 font-semibold text-color-map-marker-asset flex items-center truncate">
                 <span className="padding-10 border rounded">
                   <img
@@ -71,42 +72,40 @@ const MechanicalAssistanceCard = ({
                 </span>
               </div>
             </div>
-            <div className="flex gap-6">
+            {!isMobile() ? <div className="flex gap-6">
               <div
-                className={`flex items-center justify-center gap-5 schedule-tags__card truncate ${
-                  finished && "border-color-success"
-                }`}
+                className={`flex items-center justify-center gap-5 schedule-tags__card truncate ${finished && "border-color-success"
+                  }`}
               >
                 <span className="rioglyph rioglyph-time-alt padding-x-15 margin-right-5"></span>
                 <span className="truncate margin-right-10">
                   <span className="text-text-color-darker">
                     {mechanicalAssistance.activation?.expectedStartDate
                       ? `${mechanicalAssistance.activation?.expectedStartDate?.toLocaleTimeString(
-                          "pt-BR",
-                          { hour: "2-digit", minute: "2-digit" }
-                        )} - ${mechanicalAssistance.activation?.expectedEndDate?.toLocaleTimeString(
-                          "pt-BR",
-                          { hour: "2-digit", minute: "2-digit" }
-                        )}`
+                        "pt-BR",
+                        { hour: "2-digit", minute: "2-digit" }
+                      )} - ${mechanicalAssistance.activation?.expectedEndDate?.toLocaleTimeString(
+                        "pt-BR",
+                        { hour: "2-digit", minute: "2-digit" }
+                      )}`
                       : `${mechanicalAssistance.createdAt?.toLocaleTimeString(
-                          "pt-BR",
-                          { hour: "2-digit", minute: "2-digit" }
-                        )} - ${new Date(
-                          (mechanicalAssistance.createdAt?.getTime() ?? 0) +
-                            4 * 60 * 60 * 1000
-                        )?.toLocaleTimeString("pt-BR", {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}`}
+                        "pt-BR",
+                        { hour: "2-digit", minute: "2-digit" }
+                      )} - ${new Date(
+                        (mechanicalAssistance.createdAt?.getTime() ?? 0) +
+                        4 * 60 * 60 * 1000
+                      )?.toLocaleTimeString("pt-BR", {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}`}
                   </span>
                 </span>
               </div>
 
               {mechanicalAssistance.activation?.dealership?.name && (
                 <div
-                  className={`flex items-center justify-center gap-5 schedule-tags__card truncate ${
-                    finished && "border-color-success"
-                  }`}
+                  className={`flex items-center justify-center gap-5 schedule-tags__card truncate ${finished && "border-color-success"
+                    }`}
                 >
                   <span className="rioglyph rioglyph-workshop padding-x-15 margin-right-5"></span>
                   <span className="truncate margin-right-10">
@@ -117,9 +116,8 @@ const MechanicalAssistanceCard = ({
 
               {mechanicalAssistance.activation?.dealership?.city && (
                 <div
-                  className={`flex items-center justify-center gap-5 schedule-tags__card truncate ${
-                    finished && "border-color-success"
-                  }`}
+                  className={`flex items-center justify-center gap-5 schedule-tags__card truncate ${finished && "border-color-success"
+                    }`}
                 >
                   <span className="rioglyph rioglyph-pin padding-x-15 margin-right-5"></span>
                   <span className="truncate margin-right-10">
@@ -133,7 +131,7 @@ const MechanicalAssistanceCard = ({
                 mechanicalAssistance={mechanicalAssistance}
                 finished={finished}
               />
-            </div>
+            </div> : null}
           </div>
           <div className="w-3/12 flex items-center gap-6 justify-end">
             {finished && (
@@ -218,7 +216,7 @@ const MechanicalAssistanceCard = ({
 
         <div className="flex items-start justify-between mb-4 padding-top-25">
           <div className="flex space-x-2 w-full">
-            <div className="flex flex-col width-350">
+            <div className={`flex flex-col ${isMobile() ? "width-full" : "width-350"}`}>
               <div className="flex gap-6 items-center">
                 <img
                   src="/assets/images/vehicle-thumb.png"
@@ -237,60 +235,63 @@ const MechanicalAssistanceCard = ({
               </div>
             </div>
 
-            <div className="flex flex-col w-6/12">
-              <div className="flex gap-6 items-center">
-                <div className="flex flex-col">
-                  <span className="text-size-14 font-semibold text-color-highlight-darkest">
-                    Localização do veículo
-                  </span>
-                  <span className="text-size-14 font-normal text-text-color-darker flex gap-6">
-                    {mechanicalAssistance.activation?.vehicleLocation
-                      ?.street ? (
-                      <span>
-                        {
-                          mechanicalAssistance.activation?.vehicleLocation
-                            ?.street
-                        }
-                        ,
+            {!isMobile() ?
+              <>
+                <div className="flex flex-col w-6/12">
+                  <div className="flex gap-6 items-center">
+                    <div className="flex flex-col">
+                      <span className="text-size-14 font-semibold text-color-highlight-darkest">
+                        Localização do veículo
                       </span>
-                    ) : (
-                      <span>Rua não informada,</span>
-                    )}
-                    {mechanicalAssistance.activation?.vehicleLocation?.city ? (
-                      <span>
-                        {mechanicalAssistance.activation?.vehicleLocation?.city}
-                        ,{" "}
+                      <span className="text-size-14 font-normal text-text-color-darker flex gap-6">
+                        {mechanicalAssistance.activation?.vehicleLocation
+                          ?.street ? (
+                          <span>
+                            {
+                              mechanicalAssistance.activation?.vehicleLocation
+                                ?.street
+                            }
+                            ,
+                          </span>
+                        ) : (
+                          <span>Rua não informada,</span>
+                        )}
+                        {mechanicalAssistance.activation?.vehicleLocation?.city ? (
+                          <span>
+                            {mechanicalAssistance.activation?.vehicleLocation?.city}
+                            ,{" "}
+                          </span>
+                        ) : (
+                          <span>Cidade não informada,</span>
+                        )}
+                        {mechanicalAssistance.activation?.vehicleLocation?.state ? (
+                          <span>
+                            {
+                              mechanicalAssistance.activation?.vehicleLocation
+                                ?.state
+                            }
+                          </span>
+                        ) : (
+                          <span>Estado não informado</span>
+                        )}
                       </span>
-                    ) : (
-                      <span>Cidade não informada,</span>
-                    )}
-                    {mechanicalAssistance.activation?.vehicleLocation?.state ? (
-                      <span>
-                        {
-                          mechanicalAssistance.activation?.vehicleLocation
-                            ?.state
-                        }
-                      </span>
-                    ) : (
-                      <span>Estado não informado</span>
-                    )}
-                  </span>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
 
-            <div className="flex flex-col w-4/12">
-              <div className="flex gap-6 items-center">
-                <div className="flex flex-col">
-                  <span className="text-size-14 font-semibold text-color-highlight-darkest">
-                    Motorista
-                  </span>
-                  <span className="text-size-14 font-normal text-text-color-darker">
-                    {mechanicalAssistance.driver?.name}
-                  </span>
+                <div className="flex flex-col w-4/12">
+                  <div className="flex gap-6 items-center">
+                    <div className="flex flex-col">
+                      <span className="text-size-14 font-semibold text-color-highlight-darkest">
+                        Motorista
+                      </span>
+                      <span className="text-size-14 font-normal text-text-color-darker">
+                        {mechanicalAssistance.driver?.name}
+                      </span>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
+              </> : null}
           </div>
         </div>
       </div>

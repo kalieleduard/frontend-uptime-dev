@@ -1,7 +1,8 @@
 import { useNavigate } from "react-router-dom";
-import moment from "moment";
+import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 import { Button, ClearableInput, Select } from "@rio-cloud/rio-uikit";
 import DatePicker from "@rio-cloud/rio-uikit/DatePicker";
+import moment from "moment";
 import Page from "../../../Page";
 
 import { BigNumbers } from "./components/bigNumbers";
@@ -39,8 +40,8 @@ const MechanicalAssistanceList = () => {
                   Minhas Solicitações
                 </h3>
               </div>
-              <div className="flex gap-6 margin-top-15 w-full search-filter">
-                <div className="form-group search-group">
+              <div className={`flex gap-6 margin-top-15 w-full search-filter ${isMobile() ? "flex-wrap" : ""}`}>
+                <div className={`form-group search-group ${isMobile() ? "!w-full !mb-0" : ""}`}>
                   <div className="input-group">
                     <span className="input-group-addon">
                       <span
@@ -56,7 +57,7 @@ const MechanicalAssistanceList = () => {
                   </div>
                 </div>
 
-                <div className="form-group search-group relative">
+                <div className={`form-group search-group relative ${isMobile() ? "!w-full !mb-0" : ""}`}>
                   <DatePicker
                     key={datePickerKey}
                     id="date-picker"
@@ -76,7 +77,7 @@ const MechanicalAssistanceList = () => {
                   )}
                 </div>
 
-                <div className="form-group select-group">
+                <div className={`form-group select-group ${isMobile() ? "!w-full !mb-2" : ""}`}>
                   <Select
                     id="sort-type"
                     options={[
@@ -90,10 +91,10 @@ const MechanicalAssistanceList = () => {
               </div>
             </div>
 
-            <div className="ml-auto">
+            <div className={`${isMobile() ? "mt-8" : "ml-auto"}`}>
               <button
                 type="button"
-                className="btn bg-highlight-darker padding-7"
+                className={`btn bg-highlight-darker padding-7 ${isMobile() ? 'w-full': ''}`}
                 onClick={() => navigate(`/control-tower/requests/mechanical-assistance/assistance`)}
               >
                 <span className="text-capitalize padding-right-5">

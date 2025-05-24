@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Asset } from "../../models/asset";
 import Checkups from "./checkups";
 import OilChange from "./oilChange";
+import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 
 interface IIPeriodicReviewsProps {
   closeSidebar: () => void;
@@ -18,7 +19,7 @@ const PeriodicReviews = ({ closeSidebar, asset }: IIPeriodicReviewsProps) => {
   return (
     <>
       <div className="bg-right-sidebar" onClick={() => closeSidebar()} />
-      <div className="right-sidebar">
+      <div className={`right-sidebar ${isMobile() ? "!w-[80%]" : ""}`}>
         <h3 className="flex gap-6 margin-bottom-20">
           <span className="rioglyph rioglyph-book"></span>
           Revisões Periódicas

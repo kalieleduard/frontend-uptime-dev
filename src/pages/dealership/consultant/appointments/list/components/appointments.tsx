@@ -1,6 +1,7 @@
 import { Button, ClearableInput, Select } from "@rio-cloud/rio-uikit";
-import moment from "moment";
+import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 import DatePicker from "@rio-cloud/rio-uikit/DatePicker";
+import moment from "moment";
 
 import AppointmentCard from "../../../../../../components/appointmentCard";
 import AppointmentCardSkeleton from "../../../../../../components/appointmentCard/appointmentCardSkeleton";
@@ -26,8 +27,8 @@ const Appointments = () => {
 
   return (
     <>
-      <div className="flex gap-6 margin-top-15 search-filter">
-        <div className="form-group search-group">
+      <div className={`flex gap-6 margin-top-15 search-filter ${isMobile() ? "flex-wrap" : ""}`}>
+        <div className={`form-group search-group ${isMobile() ? "!w-full !mb-0" : ""}`}>
           <div className="input-group">
             <span className="input-group-addon">
               <span className="rioglyph rioglyph-search" aria-hidden="true" />
@@ -40,7 +41,7 @@ const Appointments = () => {
           </div>
         </div>
 
-        <div className="form-group search-group relative">
+        <div className={`form-group search-group relative ${isMobile() ? "!w-full !mb-0" : ""}`}>
           <DatePicker
             key={datePickerKey}
             id="date-picker"
@@ -62,7 +63,7 @@ const Appointments = () => {
           )}
         </div>
 
-        <div className="form-group select-group">
+        <div className={`form-group select-group ${isMobile() ? "!w-full !mb-0" : ""}`}>
           <Select
             id="sort-type"
             options={[

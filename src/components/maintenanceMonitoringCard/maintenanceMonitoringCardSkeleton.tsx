@@ -1,3 +1,5 @@
+import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils"
+
 const MaintenanceMonitoringCardSkeleton = ({id}: {id: string}) => {
     return (
         <>
@@ -7,16 +9,16 @@ const MaintenanceMonitoringCardSkeleton = ({id}: {id: string}) => {
             >
                 <div className="flex padding-top-10 justify-between items-center mb-4">
                     <div className="flex items-center space-x-2 w-9/12">
-                        <span className="text-size-18 font-semibold text-color-map-marker-asset flex items-center w-3/12 truncate">
+                        <span className={`text-size-18 font-semibold text-color-map-marker-asset flex items-center ${isMobile() ? "w-full" : "w-3/12"} truncate`}>
                             <div className="w-3/4 h-8 bg-gray-300 rounded" />
                         </span>
-                        <div className="flex gap-6 schedule-tags w-9/12 media_leftRow">
+                        {!isMobile() ? <div className="flex gap-6 schedule-tags w-9/12 media_leftRow">
                             <div className="w-1/6 h-16 bg-gray-300 rounded" />
                             <div className="w-1/6 h-16 bg-gray-300 rounded" />
                             <div className="w-1/6 h-16 bg-gray-300 rounded" />
-                        </div>
+                        </div> : null}
                     </div>
-                    <div className="w-3/12 flex items-center gap-6 justify-end">
+                    <div className={`${isMobile() ? "!w-full" : "w-3/12"} flex items-center gap-6 justify-end`}>
                         <div className="w-2/4 h-8 bg-gray-300 rounded" />
                     </div>
                 </div>
@@ -24,11 +26,11 @@ const MaintenanceMonitoringCardSkeleton = ({id}: {id: string}) => {
                 <hr className="border-gray-200 my-2" />
 
                 <div className="flex items-start justify-between mb-4 padding-top-25">
-                    <div className="flex space-x-2 w-9/12">
+                    {!isMobile() ? <div className="flex space-x-2 w-9/12">
                         <div className="w-1/4 h-16 bg-gray-300 rounded margin-right-10" />
                         <div className="w-1/6 h-16 bg-gray-300 rounded" />
-                    </div>
-                    <div className="w-3/12 flex items-center justify-end">
+                    </div> : null}
+                    <div className={`${isMobile() ? "!w-full" : "w-3/12"} flex items-center justify-end`}>
                         <div className="flex gap-6 items-center">
                             <div className="w-16 h-16 rounded-full bg-gray-300" />
                             <div className="flex flex-col">
@@ -39,8 +41,8 @@ const MaintenanceMonitoringCardSkeleton = ({id}: {id: string}) => {
                     </div>
                 </div>
                 <div className="display-flex gap-20 margin-top-25 margin-bottom-15">
-                    <div className="w-1/6 h-16 bg-gray-300 rounded" />
-                    <div className="w-1/6 h-16 bg-gray-300 rounded" />
+                    <div className={`${isMobile() ? "w-full" : "w-1/6"} h-16 bg-gray-300 rounded`} />
+                    <div className={`${isMobile() ? "w-full" : "w-1/6"} h-16 bg-gray-300 rounded`} />
                 </div>
             </div>
         </>

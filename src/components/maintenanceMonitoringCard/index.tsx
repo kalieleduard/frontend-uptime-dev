@@ -4,6 +4,7 @@ import { MaintenanceMonitoringStepsEnum } from "../../enums/maintenanceMonitorin
 import { Ticket } from "../../models/ticket";
 import { useEffect } from "react";
 import { prop } from "lodash/fp";
+import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 
 export type userType = "fleet-manager" | "dealership" | "control-tower";
 
@@ -59,7 +60,7 @@ const MaintenanceMonitoringCard = (props: IAppointmentCardProps) => {
       >
         <div className="flex padding-top-10 justify-between items-center mb-4">
           <div className="flex items-center space-x-2 w-9/12">
-            <span className="text-size-18 font-semibold text-color-map-marker-asset flex items-center w-3/12 truncate">
+            <span className={`text-size-18 font-semibold text-color-map-marker-asset flex items-center ${isMobile() ? "w-full" : "w-3/12"} truncate`}>
               <span className="rioglyph rioglyph-calendar text-color-map-marker-asset"></span>
               {props.ticket?.schedulingDate?.toLocaleDateString("pt-BR", {
                 day: "2-digit",
@@ -67,7 +68,7 @@ const MaintenanceMonitoringCard = (props: IAppointmentCardProps) => {
                 year: "numeric",
               })}
             </span>
-            <div className="flex gap-6 schedule-tags w-9/12 media_leftRow">
+            {!isMobile() ? <div className="flex gap-6 schedule-tags w-9/12 media_leftRow">
               <div className="flex items-center justify-center gap-5 schedule-tags__card">
                 <span className="rioglyph rioglyph-time-alt"></span>
                 <span>
@@ -91,19 +92,19 @@ const MaintenanceMonitoringCard = (props: IAppointmentCardProps) => {
                   {props.schedule?.dealership?.address}
                 </span>
               </div>
-            </div>
+            </div> : null}
           </div>
-          <div className="w-3/12 flex items-center gap-6 justify-end">
+          {!isMobile() ? <div className="w-3/12 flex items-center gap-6 justify-end">
             <span className="flex items-center justify-center rounded-full payment-info text-center">
               Pagamento na concessionária
             </span>
-          </div>
+          </div> : null}
         </div>
 
         <hr className="border-gray-200 my-2" />
 
         <div className="flex items-start justify-between mb-4 padding-top-25">
-          <div className="flex space-x-2 w-9/12">
+          {!isMobile() ? <div className="flex space-x-2 w-9/12">
             <div className="flex flex-col w-3/12">
               <div className="flex items-center justify-center gap-6 payment-method">
                 <span className="text-size-16 font-bold text-color-map-marker-asset">
@@ -170,8 +171,8 @@ const MaintenanceMonitoringCard = (props: IAppointmentCardProps) => {
                 </div>
               </span>
             </div>
-          </div>
-          <div className="w-3/12 flex items-center justify-end">
+          </div> : null}
+          <div className={`${isMobile() ? "!w-full" : "w-3/12"} flex items-center justify-end`}>
             <div className="flex gap-6 items-center">
               <img
                 src="/assets/images/vehicle-thumb.png"

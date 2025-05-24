@@ -7,6 +7,7 @@ import inspectionsService, {
 import "./styles.scss";
 import InspectionList from "./inspection-list";
 import Inspection from "./inspection";
+import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 
 interface IInspectionProps {
   closeSidebar: () => void;
@@ -81,7 +82,7 @@ export default ({
   return (
     <>
       <div className="bg-right-sidebar" onClick={() => closeSidebar()} />
-      <div className="right-sidebar">
+      <div className={`right-sidebar ${isMobile() ? "!w-[80%]" : ""}`}>
         <h3 className="flex gap-6 margin-bottom-20">
           <span className="rioglyph rioglyph-calendar-today"></span>
           Campanhas de Campo
