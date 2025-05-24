@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { IForm } from "../../";
 import VehicleChildForm from "./components/vehicleChildForm";
-import { driverRequiredFields, dealershipRequiredFields, vehicleRequiredFields, screeningStepRequiredFields } from "./utils/required-fields-by-step";
+import { requiredFieldsByStep } from "./utils/required-fields-by-step";
 import DriverChildForm from "./components/driverChildForm";
 import DealershipChildForm from "./components/dealershipChildForm";
 import ServiceChildForm from "./components/serviceChildForm";
@@ -24,7 +24,7 @@ const ScreeningForm = (props: IForm) => {
                 hiddenFields={[]}
                 disabledFields={[]}
                 disabledAllFields={true}
-                requiredFields={vehicleRequiredFields}
+                requiredFields={requiredFieldsByStep.VEHICLE}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
 
@@ -34,7 +34,7 @@ const ScreeningForm = (props: IForm) => {
                 hiddenFields={[]}
                 disabledFields={[]}
                 disabledAllFields={true}
-                requiredFields={driverRequiredFields}
+                requiredFields={requiredFieldsByStep.DRIVER}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
 
@@ -44,7 +44,7 @@ const ScreeningForm = (props: IForm) => {
                 hiddenFields={[]}
                 disabledFields={[]}
                 disabledAllFields={true}
-                requiredFields={dealershipRequiredFields}
+                requiredFields={requiredFieldsByStep.DEALERSHIP}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
 
@@ -84,7 +84,7 @@ const ScreeningForm = (props: IForm) => {
                     'vehicleCriticalPayload',
                     'modules',
                 ]}
-                requiredFields={screeningStepRequiredFields}
+                requiredFields={requiredFieldsByStep.SCREENING}
                 disabledAllFields={props.disabledAllFields}
                 step={props.step}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
@@ -105,7 +105,7 @@ const ScreeningForm = (props: IForm) => {
                             setShowErrorDialog(true);
                         }
                     }}
-                    disabled={props.loading || !props.isValidStep(screeningStepRequiredFields) || props.disabledAllFields}
+                    disabled={props.loading || !props.isValidStep(requiredFieldsByStep.SCREENING) || props.disabledAllFields}
                 >Salvar</button>
             </div>
 

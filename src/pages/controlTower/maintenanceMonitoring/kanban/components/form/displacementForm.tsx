@@ -1,6 +1,6 @@
 import { useState } from "react";
 import VehicleChildForm from "./components/vehicleChildForm";
-import { dealershipRequiredFields, driverRequiredFields, displacementStepRequiredFields, vehicleRequiredFields } from "./utils/required-fields-by-step";
+import { requiredFieldsByStep } from "./utils/required-fields-by-step";
 import DriverChildForm from "./components/driverChildForm";
 import DealershipChildForm from "./components/dealershipChildForm";
 import ServiceChildForm from "./components/serviceChildForm";
@@ -24,7 +24,7 @@ const DisplacementForm = (props: IForm) => {
                 hiddenFields={[]}
                 disabledFields={[]}
                 disabledAllFields={true}
-                requiredFields={vehicleRequiredFields}
+                requiredFields={requiredFieldsByStep.VEHICLE}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
 
@@ -34,7 +34,7 @@ const DisplacementForm = (props: IForm) => {
                 hiddenFields={[]}
                 disabledFields={[]}
                 disabledAllFields={true}
-                requiredFields={driverRequiredFields}
+                requiredFields={requiredFieldsByStep.DRIVER}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
 
@@ -51,7 +51,7 @@ const DisplacementForm = (props: IForm) => {
                 ]}
                 disabledFields={[]}
                 disabledAllFields={true}
-                requiredFields={dealershipRequiredFields}
+                requiredFields={requiredFieldsByStep.DEALERSHIP}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
 
@@ -90,7 +90,7 @@ const DisplacementForm = (props: IForm) => {
 
                 ]}
                 disabledAllFields={props.disabledAllFields}
-                requiredFields={displacementStepRequiredFields}
+                requiredFields={requiredFieldsByStep.DISPLACEMENT}
                 step={props.step}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
@@ -110,7 +110,7 @@ const DisplacementForm = (props: IForm) => {
                             setShowErrorDialog(true);
                         }
                     }}
-                    disabled={props.loading || !props.isValidStep(displacementStepRequiredFields) || props.disabledAllFields}
+                    disabled={props.loading || !props.isValidStep(requiredFieldsByStep.DISPLACEMENT) || props.disabledAllFields}
                 >Salvar</button>
             </div>
 

@@ -58,11 +58,6 @@ function useOccurrence() {
         setLoading(false);
     }
 
-    // const clearDateFilter = () => {
-    //     setDate(null);
-    //     setDatePickerKey((prevKey) => prevKey + 1);
-    // }
-
     const changeStep = async (occurrence: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum): Promise<Occurrence | null> => {
         const latest = occurrence.steps?.filter(occurrenceStep => occurrenceStep.step === to).length;
         const newOccurrence = {
@@ -76,6 +71,7 @@ function useOccurrence() {
                     dtEnd: null,
                     latest,
                 }].map(occurrenceStep => {
+                    if(from === to) return occurrenceStep;
                     if (occurrenceStep.step === from) {
                         occurrenceStep.dtEnd = new Date();
                     }
@@ -97,6 +93,7 @@ function useOccurrence() {
                 
             newOccurrence.steps = Object.values(uniqueSteps ?? {});
 
+            console.log(occurrenceList.map(occurrenceEl => occurrenceEl.id === occurrence.id ? newOccurrence as Occurrence : occurrenceEl))
             setOccurrenceList(occurrenceList.map(occurrenceEl => occurrenceEl.id === occurrence.id ? newOccurrence as Occurrence : occurrenceEl));
             setLoading(false);
             return newOccurrence as Occurrence;

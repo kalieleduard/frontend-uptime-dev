@@ -2,7 +2,7 @@ import { useState } from "react";
 import VehicleChildForm from "./components/vehicleChildForm";
 import DriverChildForm from "./components/driverChildForm";
 import DealershipChildForm from "./components/dealershipChildForm";
-import { dealershipRequiredFields, driverRequiredFields, vehicleRequiredFields } from "./utils/required-fields-by-step";
+import { requiredFieldsByStep } from "./utils/required-fields-by-step";
 import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
 import { IForm } from "../..";
 import SuccessDialog from "../../../../../../components/dialogs/SuccessDialog";
@@ -19,7 +19,7 @@ const NewOccurrenceForm = (props: IForm) => {
         setOccurrenceValue={props.setOccurrenceValue}
         hiddenFields={[]}
         disabledFields={[]}
-        requiredFields={vehicleRequiredFields}
+        requiredFields={requiredFieldsByStep.VEHICLE}
         disabledAllFields={props.disabledAllFields}
         setOccurrenceStepValue={props.setOccurrenceStepValue}
       />
@@ -29,7 +29,7 @@ const NewOccurrenceForm = (props: IForm) => {
         setOccurrenceValue={props.setOccurrenceValue}
         hiddenFields={[]}
         disabledFields={[]}
-        requiredFields={driverRequiredFields}
+        requiredFields={requiredFieldsByStep.DRIVER}
         disabledAllFields={props.disabledAllFields}
         setOccurrenceStepValue={props.setOccurrenceStepValue}
       />
@@ -39,7 +39,7 @@ const NewOccurrenceForm = (props: IForm) => {
         setOccurrenceValue={props.setOccurrenceValue}
         hiddenFields={[]}
         disabledFields={[]}
-        requiredFields={dealershipRequiredFields}
+        requiredFields={requiredFieldsByStep.DEALERSHIP}
         disabledAllFields={props.disabledAllFields}
         setOccurrenceStepValue={props.setOccurrenceStepValue}
       />
@@ -57,7 +57,7 @@ const NewOccurrenceForm = (props: IForm) => {
               setShowErrorDialog(true);
             }
           }}
-          disabled={props.loading || !props.isValidStep([...vehicleRequiredFields, ...driverRequiredFields, ...dealershipRequiredFields]) || props.disabledAllFields}
+          disabled={props.loading || !props.isValidStep([...requiredFieldsByStep.VEHICLE, ...requiredFieldsByStep.DRIVER, ...requiredFieldsByStep.DEALERSHIP]) || props.disabledAllFields}
         >Criar chamado</button>
       </div>
 

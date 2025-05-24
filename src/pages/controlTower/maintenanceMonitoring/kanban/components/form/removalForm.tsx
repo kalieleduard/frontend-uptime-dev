@@ -1,12 +1,11 @@
 import { useState } from "react";
 import { IForm } from "../../";
 import VehicleChildForm from "./components/vehicleChildForm";
-import { dealershipRequiredFields, driverRequiredFields, vehicleRequiredFields } from "./utils/required-fields-by-step";
+import { requiredFieldsByStep } from "./utils/required-fields-by-step";
 import DriverChildForm from "./components/driverChildForm";
 import DealershipChildForm from "./components/dealershipChildForm";
 import ServiceChildForm from "./components/serviceChildForm";
 import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
-import { removalStepRequiredFields } from "./utils/required-fields-by-step";
 import SuccessDialog from "../../../../../../components/dialogs/SuccessDialog";
 
 const RemovalForm = (props: IForm) => {
@@ -25,7 +24,7 @@ const RemovalForm = (props: IForm) => {
                 hiddenFields={[]}
                 disabledFields={[]}
                 disabledAllFields={true}
-                requiredFields={vehicleRequiredFields}
+                requiredFields={requiredFieldsByStep.VEHICLE}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
 
@@ -35,7 +34,7 @@ const RemovalForm = (props: IForm) => {
                 hiddenFields={[]}
                 disabledFields={[]}
                 disabledAllFields={true}
-                requiredFields={driverRequiredFields}
+                requiredFields={requiredFieldsByStep.DRIVER}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
 
@@ -52,7 +51,7 @@ const RemovalForm = (props: IForm) => {
                 ]}
                 disabledFields={[]}
                 disabledAllFields={true}
-                requiredFields={dealershipRequiredFields}
+                requiredFields={requiredFieldsByStep.DEALERSHIP}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
 
@@ -88,7 +87,7 @@ const RemovalForm = (props: IForm) => {
                     'modules',
                 ]}
                 disabledAllFields={props.disabledAllFields}
-                requiredFields={removalStepRequiredFields}
+                requiredFields={requiredFieldsByStep.REMOVAL}
                 step={props.step}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
@@ -108,7 +107,7 @@ const RemovalForm = (props: IForm) => {
                             setShowErrorDialog(true);
                         }
                     }}
-                    disabled={props.loading || !props.isValidStep(removalStepRequiredFields) || props.disabledAllFields}
+                    disabled={props.loading || !props.isValidStep(requiredFieldsByStep.REMOVAL) || props.disabledAllFields}
                 >Salvar</button>
             </div>
 

@@ -3,7 +3,7 @@ import VehicleChildForm from "./components/vehicleChildForm";
 import DriverChildForm from "./components/driverChildForm";
 import DealershipChildForm from "./components/dealershipChildForm";
 import ActivationCard from "./components/activationCard";
-import { callStepRequiredFields, dealershipRequiredFields, driverRequiredFields, vehicleRequiredFields } from "./utils/required-fields-by-step";
+import { requiredFieldsByStep } from "./utils/required-fields-by-step";
 import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
 import ServiceChildForm from "./components/serviceChildForm";
 import SuccessDialog from "../../../../../../components/dialogs/SuccessDialog";
@@ -35,7 +35,7 @@ const CallForm = (props: IForm) => {
           'vehicleHourmeter',
           'customer'
         ]}
-        requiredFields={vehicleRequiredFields}
+        requiredFields={requiredFieldsByStep.VEHICLE}
         disabledAllFields={props.disabledAllFields}
         setOccurrenceStepValue={props.setOccurrenceStepValue}
       />
@@ -45,7 +45,7 @@ const CallForm = (props: IForm) => {
         setOccurrenceValue={props.setOccurrenceValue}
         hiddenFields={[]}
         disabledFields={[]}
-        requiredFields={driverRequiredFields}
+        requiredFields={requiredFieldsByStep.DRIVER}
         disabledAllFields={props.disabledAllFields}
         setOccurrenceStepValue={props.setOccurrenceStepValue}
       />
@@ -64,7 +64,7 @@ const CallForm = (props: IForm) => {
           'dealershipPhone',
           'dealershipDemarcatedArea',
         ]}
-        requiredFields={dealershipRequiredFields}
+        requiredFields={requiredFieldsByStep.DEALERSHIP}
         disabledAllFields={props.disabledAllFields}
         setOccurrenceStepValue={props.setOccurrenceStepValue}
       />
@@ -94,7 +94,7 @@ const CallForm = (props: IForm) => {
           'solutionProposed',
         ]}
         disabledFields={['createdBy', 'dtStart', 'dtEnd']}
-        requiredFields={callStepRequiredFields}
+        requiredFields={requiredFieldsByStep.CALL}
         step={props.step}
         disabledAllFields={props.disabledAllFields}
         setOccurrenceStepValue={props.setOccurrenceStepValue}
@@ -121,7 +121,7 @@ const CallForm = (props: IForm) => {
               setShowErrorDialog(true);
             }
           }}
-          disabled={props.loading || !props.isValidStep(callStepRequiredFields) || props.disabledAllFields}
+          disabled={props.loading || !props.isValidStep(requiredFieldsByStep.CALL) || props.disabledAllFields}
         >Salvar</button>
       </div>
 

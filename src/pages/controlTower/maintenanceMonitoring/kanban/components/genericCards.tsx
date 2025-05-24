@@ -4,6 +4,9 @@ import { Occurrence } from "../../../../../models/occurrence";
 import { OccurrenceStepEnum } from "../../../../../enums/occurrenceStep";
 import { formatMilisecondsInDaysHoursMinutes } from "../../../../../utils/dateUtils";
 import StepFormDialog from "../dialogs/stepFormDialog";
+import { fetchOccurrenceStep } from "../../../../../api/fetchOccurence";
+import { requiredFieldsByStep } from "./form/utils/required-fields-by-step copy";
+import ErrorDialog from "../../../../../components/dialogs/ErrorDialog";
 
 interface IGenericCardProps {
   occurrence: Occurrence;
@@ -24,6 +27,8 @@ const statusStyles = {
     text: "text-green-700",
     ring: "border-green-200",
     cardBg: "bg-white",
+    hoverBg: "hover:bg-[#2BA1AC]",
+    hoverText: "hover:text-white hover:font-bold",
   },
   isInProgress: {
     border: "border-color-info",
@@ -31,6 +36,8 @@ const statusStyles = {
     text: "text-blue-700",
     ring: "border-blue-200",
     cardBg: "bg-white",
+    hoverBg: "hover:bg-[#2BA1AC]",
+    hoverText: "hover:text-white hover:font-bold",
   },
   isOpen: {
     border: "border-color-darkest",
@@ -38,11 +45,17 @@ const statusStyles = {
     text: "text-gray-600",
     ring: "border-gray-300",
     cardBg: "bg-transparent",
+    hoverBg: "hover:bg-[#2BA1AC]",
+    hoverText: "hover:text-white hover:font-bold",
   },
 };
 
 export const GenericCard = (props: IGenericCardProps) => {
-  const [showFormDialog, setShowFormDialog] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [view, setView] = useState<"form" | "changeStep" | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const [errorDialog, setErrorDialog] = useState({ show: false, title: '', body: '' });
 
   const checkOutAt = props.summaryStep?.dtEnd;
   const completionTime = props.summaryStep?.dtEnd && props.summaryStep?.dtStart ? props.summaryStep?.dtEnd.getTime() - props.summaryStep?.dtStart.getTime() : 0;
@@ -57,6 +70,17 @@ export const GenericCard = (props: IGenericCardProps) => {
     styles = statusStyles.isInProgress;
   }
 
+  const getStatusText = () => {
+    if (isLoading) return "Carregando...";
+
+    if (isHovered) {
+      if (!props.summaryStep) return "Iniciar";
+      if (isInProgress) return "Finalizar";
+      if (isCompleted) return "Reabrir";
+    }
+    return !props.summaryStep ? "Não iniciado" : isInProgress ? "Em progresso" : "Concluído";
+  };
+
   return (
     <>
       <div
@@ -70,7 +94,7 @@ export const GenericCard = (props: IGenericCardProps) => {
           key={props.occurrence.id}
           className={`width-300 border ${props.step ? "cursor-pointer" : ""} ${styles.border} rounded-lg p-4 ${styles.cardBg} text-size-14 text-gray-800 space-y-3`}
           style={{ height: "149px" }}
-          onClick={() => setShowFormDialog(true)}
+          onClick={() => setView("form")}
         >
           <div className="space-y-2">
             <div className="flex justify-between">
@@ -97,28 +121,81 @@ export const GenericCard = (props: IGenericCardProps) => {
             </div>
           </div>
 
-          <div
-            className={`mt-3 w-full text-center py-1.5 rounded-full font-medium ${styles.bg} ${styles.text} ${styles.ring}`}
+          <button
+            className={`mt-3 w-full text-center py-1.5 rounded-full font-medium ${styles.bg} ${styles.text} ${styles.ring} ${styles.hoverBg} ${styles.hoverText} transition-colors duration-200 ${isLoading ? 'btn btn-loading' : ''}`}
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+            onClick={async (e) => {
+              if (isLoading) return;
+
+              e.stopPropagation();
+
+              setIsLoading(true);
+
+              if (isInProgress) {
+                setView("changeStep");
+                setIsLoading(false);
+                return;
+              }
+
+              const fromStep = props.occurrence.steps?.find(s => !s.dtEnd)?.step;
+              if (!fromStep && props.step === OccurrenceStepEnum.CALL) {
+                props.changeStep(props.occurrence, props.step, props.step);
+                setIsLoading(false);
+                return;
+              }
+
+              if(!fromStep) {
+                setIsLoading(false);
+                return;
+              }
+
+              const fromOccurrence = await fetchOccurrenceStep(props.occurrence.id, fromStep);
+              if (!fromOccurrence) {
+                setIsLoading(false);
+                return;
+              }
+
+              if (!props.isValidStep(requiredFieldsByStep[fromStep], fromOccurrence)) {
+                setErrorDialog({ show: true, title: 'Erro ao iniciar etapa', body: 'É necessário preencher todos os campos obrigatórios da etapa em progresso antes de avançar.' });
+                setIsLoading(false);
+                return;
+              }
+
+              props.changeStep(props.occurrence, fromStep, props.step);
+              setIsLoading(false);
+            }}
           >
-            {!props.step ? "Não iniciado" : isInProgress ? "Em progresso" : "Concluído"}
-          </div>
+            {getStatusText()}
+          </button>
         </div>
       </div>
 
-      {props.step && <StepFormDialog
-        showDialog={showFormDialog}
-        onClose={() => setShowFormDialog(false)}
-        occurrence={props.occurrence}
-        parts={props.parts}
-        dtcModules={props.dtcModules}
-        summaryStep={props.summaryStep}
-        step={props.step}
-        isValidStep={props.isValidStep}
-        loading={props.loading}
-        save={props.save}
-        disabledAllFields={!!props.summaryStep?.dtEnd}
-        changeStep={props.changeStep}
-      />}
+      {props.step && (
+        <StepFormDialog
+          showDialog={!!view}
+          onClose={() => setView(null)}
+          occurrence={props.occurrence}
+          parts={props.parts}
+          dtcModules={props.dtcModules}
+          summaryStep={props.summaryStep}
+          step={props.step}
+          isValidStep={props.isValidStep}
+          loading={props.loading}
+          save={props.save}
+          disabledAllFields={!!props.summaryStep?.dtEnd}
+          changeStep={props.changeStep}
+          view={view ?? "form"}
+          setView={setView}
+        />
+      )}
+
+      <ErrorDialog
+        show={errorDialog.show}
+        title={errorDialog.title}
+        body={errorDialog.body}
+        onClose={() => setErrorDialog({ show: false, title: '', body: '' })}
+      />
     </>
   );
 };

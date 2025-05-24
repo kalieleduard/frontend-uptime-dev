@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { IForm } from "../../";
 import VehicleChildForm from "./components/vehicleChildForm";
-import { dealershipRequiredFields, vehicleRequiredFields, partsInTransitStepRequiredFields } from "./utils/required-fields-by-step";
+import { requiredFieldsByStep } from "./utils/required-fields-by-step";
 import DealershipChildForm from "./components/dealershipChildForm";
 import ServiceChildForm from "./components/serviceChildForm";
 import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
@@ -23,7 +23,7 @@ const PartsInTransitForm = (props: IForm) => {
                 hiddenFields={[]}
                 disabledFields={[]}
                 disabledAllFields={true}
-                requiredFields={vehicleRequiredFields}
+                requiredFields={requiredFieldsByStep.VEHICLE}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
 
@@ -40,7 +40,7 @@ const PartsInTransitForm = (props: IForm) => {
                 ]}
                 disabledFields={[]}
                 disabledAllFields={true}
-                requiredFields={dealershipRequiredFields}
+                requiredFields={requiredFieldsByStep.DEALERSHIP}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
 
@@ -80,7 +80,7 @@ const PartsInTransitForm = (props: IForm) => {
                     'partOrderDtDeliveryEstimate',
                 ]}
                 disabledAllFields={props.disabledAllFields}
-                requiredFields={partsInTransitStepRequiredFields}
+                requiredFields={requiredFieldsByStep.PARTS_IN_TRANSIT}
                 step={props.step}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
@@ -100,7 +100,7 @@ const PartsInTransitForm = (props: IForm) => {
                             setShowErrorDialog(true);
                         }
                     }}
-                    disabled={props.loading || !props.isValidStep(partsInTransitStepRequiredFields) || props.disabledAllFields}
+                    disabled={props.loading || !props.isValidStep(requiredFieldsByStep.PARTS_IN_TRANSIT) || props.disabledAllFields}
                 >Salvar</button>
             </div>
 

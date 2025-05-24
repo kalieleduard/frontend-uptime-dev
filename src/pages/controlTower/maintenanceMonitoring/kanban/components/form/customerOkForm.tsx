@@ -1,6 +1,6 @@
 import { useState } from "react";
 import VehicleChildForm from "./components/vehicleChildForm";
-import { dealershipRequiredFields, vehicleRequiredFields, customerOkStepRequiredFields } from "./utils/required-fields-by-step";
+import { requiredFieldsByStep } from "./utils/required-fields-by-step";
 import DealershipChildForm from "./components/dealershipChildForm";
 import ServiceChildForm from "./components/serviceChildForm";
 import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
@@ -23,7 +23,7 @@ const CustomerOkForm = (props: IForm) => {
                 hiddenFields={[]}
                 disabledFields={[]}
                 disabledAllFields={true}
-                requiredFields={vehicleRequiredFields}
+                requiredFields={requiredFieldsByStep.VEHICLE}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
 
@@ -40,7 +40,7 @@ const CustomerOkForm = (props: IForm) => {
                 ]}
                 disabledFields={[]}
                 disabledAllFields={true}
-                requiredFields={dealershipRequiredFields}
+                requiredFields={requiredFieldsByStep.DEALERSHIP}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
 
@@ -82,7 +82,7 @@ const CustomerOkForm = (props: IForm) => {
                     'tasStatus',
                 ]}
                 disabledAllFields={props.disabledAllFields}
-                requiredFields={customerOkStepRequiredFields}
+                requiredFields={requiredFieldsByStep.CUSTOMER_OK}
                 step={props.step}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
@@ -102,7 +102,7 @@ const CustomerOkForm = (props: IForm) => {
                             setShowErrorDialog(true);
                         }
                     }}
-                    disabled={props.loading || !props.isValidStep(customerOkStepRequiredFields) || props.disabledAllFields}
+                    disabled={props.loading || !props.isValidStep(requiredFieldsByStep.CUSTOMER_OK) || props.disabledAllFields}
                 >Salvar</button>
             </div>
 

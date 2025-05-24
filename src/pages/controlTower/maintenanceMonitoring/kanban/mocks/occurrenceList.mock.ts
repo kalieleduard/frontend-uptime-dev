@@ -55,7 +55,6 @@ export const occurrenceListMock = [
       "name": "João da Silva",
       "driverLicenseNumber": "12345678900",
       "phone": "+5511999999999",
-      "checkInDriver": "Rua das Oficinas, 100",
     },
     "occurrenceDealership": {
       "dn": 301,
@@ -117,8 +116,8 @@ export const occurrenceListMock = [
       "status": "ENVIADO",
       "dn": 301
     },
-    "createdAt": "2025-06-01T10:10:00Z",
-    "updatedAt": "2025-06-01T10:10:00Z"
+    "createdAt": "2025-05-22T10:10:00Z",
+    "updatedAt": "2025-05-22T11:15:00Z"
   },
   {
     "id": 2,
@@ -228,8 +227,8 @@ export const occurrenceListMock = [
       "status": "ENVIADO",
       "dn": 302
     },
-    "createdAt": "2025-06-01T10:10:00Z",
-    "updatedAt": "2025-06-01T10:10:00Z"
+    "createdAt": "2025-05-22T10:10:00Z",
+    "updatedAt": "2025-05-22T10:45:00Z"
   },
   {
     "id": 3,
@@ -327,8 +326,47 @@ export const occurrenceListMock = [
       "status": "ENVIADO",
       "dn": 303,
     },
-    "createdAt": "2025-06-01T10:10:00Z",
-    "updatedAt": "2025-06-01T10:10:00Z"
+    "createdAt": "2025-05-22T10:10:00Z",
+    "updatedAt": "2025-05-22T10:10:00Z"
+  },
+  {
+    "id": 4,
+    "uuid": "a1b2c3d4-e5f6-7890-abcd-1234567890ad",
+    "accountUuid": "acc-001",
+    "occurrenceVehicle": {
+      "chassis": "9BWZZZ377VT004254",
+      "model": "Constellation 24.280",
+      "licensePlate": "JKL4G56",
+      "vehicleType": "Caminhão",
+      "name": "Caminhão 4",
+      "year": 2022,
+      "odometer": 120000,
+      "hourMeter": 3500,
+      "payloadType": "Carga seca",
+      "maximumPayload": "24000kg",
+      "criticalPayload": "Sim",
+      "stopped": true,
+      "street": "Rua das Oficinas, 100",
+      "neighbourhood": "Industrial",
+      "city": "São Paulo",
+      "state": "SP",
+      "latitude": -23.55052,
+      "longitude": -46.633308
+    },  
+    "occurrenceDealership": {
+      "dn": 304,
+      "name": "Concessionária XPTO",
+      "cellNumber": "+5511988888888",
+      "area": "Zona Sul",
+      "address": "Av. das Nações, 500"
+    },
+    "occurrenceDriver": {
+      "name": "João da Silva",
+      "driverLicenseNumber": "12345678900",
+      "phone": "+5511999999999",
+    },
+    "createdAt": "2025-05-22T10:10:00Z",
+    "updatedAt": "2025-05-22T10:10:00Z"
   }
 ];
 
@@ -398,7 +436,7 @@ const useOccurrenceMock = create<{
   updateOccurrence: (occurrence: Occurrence) => {
     occurrence.updatedAt = new Date();
     set((state) => ({
-      allOccurrences: state.allOccurrences.map((o) => o.id === occurrence.id ? occurrence : o)
+      allOccurrences: state.allOccurrences.map((o) => o.id === occurrence.id ? {...o, ...occurrence} : o)
     }));
   }
 }));

@@ -1,11 +1,8 @@
 import useOccurrence from "../../../../hooks/useOccurrence";
-import { GenericCard } from "./components/genericCards";
-import { VehicleCard } from "./components/vehicleCards";
 import { StepCharts } from "./components/stepCharts";
-import { capitalize } from "../../../../utils/stringUtils";
 import { OccurrenceStep } from "../../../../models/occurrence";
 import { Occurrence } from "../../../../models/occurrence";
-import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../../../../enums/occurrenceStep";
+import { OccurrenceStepLabelEnum } from "../../../../enums/occurrenceStep";
 
 import Page from "../../Page";
 
@@ -15,6 +12,7 @@ import "./styles.scss";
 import NewOccurrenceButton from "./components/newOccurrenceButton";
 import TypeButtonGroup from "./components/typeButtonGroup";
 import CardView from "./components/cardView";
+import EmptyData from "./components/emptyData";
 
 export interface IForm {
   occurrence: Occurrence | null;
@@ -82,31 +80,34 @@ const KanbanPage = () => {
             isValidStep={(requiredFields: string[], newOccurrence: Occurrence) => isValidStep(requiredFields, newOccurrence)}
           />
 
-          <FilterRow 
+          <FilterRow
             searchByChassis={searchByChassis}
             setCriticalityFilter={setCriticalityFilter}
-            setStartDateFilter={({startDate, endDate}) => setStartDateFilter({start: startDate, end: endDate})}
-            setUpdateDateFilter={({startDate, endDate}) => setUpdateDateFilter({start: startDate, end: endDate})}
+            setStartDateFilter={({ startDate, endDate }) => setStartDateFilter({ start: startDate, end: endDate })}
+            setUpdateDateFilter={({ startDate, endDate }) => setUpdateDateFilter({ start: startDate, end: endDate })}
           />
 
           <TypeButtonGroup viewType={viewType} setViewType={setViewType} />
         </div>
+        
+        {occurrenceList.length === 0 ? <EmptyData /> : (
+          <>
+            {viewType === "card" && (
+              <CardView
+                occurrenceList={occurrenceList}
+                parts={parts}
+                dtcModules={dtcModules}
+                isValidStep={isValidStep}
+                loading={loading}
+                save={save}
+                changeStep={changeStep}
+              />
+            )}
 
-        {viewType === "card" && (
-          <CardView
-            occurrenceList={occurrenceList}
-            parts={parts}
-            dtcModules={dtcModules}
-            isValidStep={isValidStep}
-            loading={loading}
-            save={save}
-            changeStep={changeStep}
-          />
-        )}
-
-        {viewType === "list" && (
-          <div></div>
-        )}
+            {viewType === "list" && (
+              <div></div>
+            )}
+          </>)}
       </>
     </Page>
   );

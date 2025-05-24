@@ -26,6 +26,7 @@ const CardView = (props: ICardViewProps) => {
                             backgroundColor: "#C7D1D9",
                             padding: "8px 8px 0px 8px",
                         }}
+                        className="width-300"
                     >
                         <span className="text-size-16 font-semibold flex items-center bg-white uppercase card-title">
                             Veículo

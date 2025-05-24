@@ -66,6 +66,7 @@ const FilterRow = (props: IFilterRowProps) => {
                         locale="pt-BR"
                         dateFormat="DD-MM-YYYY"
                         timeFormat={false}
+                        mandatory={false}
                     />
                 </div>
 
@@ -85,6 +86,7 @@ const FilterRow = (props: IFilterRowProps) => {
                         locale="pt-BR"
                         dateFormat="DD-MM-YYYY"
                         timeFormat={false}
+                        mandatory={false}
                     />
                 </div>
             </div>
@@ -106,6 +108,7 @@ const FilterRow = (props: IFilterRowProps) => {
                         locale="pt-BR"
                         dateFormat="DD-MM-YYYY"
                         timeFormat={false}
+                        mandatory={false}
                     />
                 </div>
 
@@ -125,6 +128,7 @@ const FilterRow = (props: IFilterRowProps) => {
                         locale="pt-BR"
                         dateFormat="DD-MM-YYYY"
                         timeFormat={false}
+                        mandatory={false}
                     />
                 </div>
             </div>

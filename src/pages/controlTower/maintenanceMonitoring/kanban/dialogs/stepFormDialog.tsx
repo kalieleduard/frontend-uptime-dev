@@ -2,22 +2,7 @@ import { useEffect, useState } from "react";
 import { Dialog } from "@rio-cloud/rio-uikit";
 import { Occurrence, OccurrenceStep } from "../../../../../models/occurrence";
 import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../../../../../enums/occurrenceStep";
-import { 
-    analysisWarrantyStepRequiredFields, 
-    awaitingRepairStepRequiredFields, 
-    callStepRequiredFields, 
-    customerOkStepRequiredFields, 
-    displacementStepRequiredFields, 
-    fourthDiagnosisStepRequiredFields, 
-    partsInTransitStepRequiredFields, 
-    partsStepRequiredFields, 
-    releaseStepRequiredFields, 
-    removalStepRequiredFields, 
-    repairStepRequiredFields, 
-    screeningStepRequiredFields, 
-    secondDiagnosisStepRequiredFields, 
-    thirdDiagnosisStepRequiredFields 
-} from "../components/form/utils/required-fields-by-step";
+import { requiredFieldsByStep } from "../components/form/utils/required-fields-by-step";
 
 import CallForm from "../components/form/callForm";
 import ScreeningForm from "../components/form/screeningForm";
@@ -51,6 +36,8 @@ interface IFormDialogProps {
     save: (occurrence: Occurrence) => Promise<boolean>;
     disabledAllFields: boolean;
     changeStep: (service: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum) => Promise<Occurrence | null>;
+    view: "form" | "changeStep";
+    setView: (view: "form" | "changeStep") => void;
 }
 
 const StepFormDialog = (props: IFormDialogProps) => {
@@ -62,17 +49,11 @@ const StepFormDialog = (props: IFormDialogProps) => {
             setOccurrence(occurrence ?? {} as Occurrence);
         }
         if(props.showDialog) fetchStep();
+        setHasUnsavedChanges(false);
     }, [props.step, props.showDialog]);
-
-    const [view, setView] = useState<"form" | "changeStep">("form");
 
     const [hasUnsavedChanges, setHasUnsavedChanges] = useState<boolean>(false);
     const [showConfirmDialog, setShowConfirmDialog] = useState<boolean>(false);
-
-    useEffect(() => {
-        setView("form");
-        setHasUnsavedChanges(false);
-    }, [props.showDialog]);
 
     const formProps = {
         occurrence: occurrence,
@@ -164,59 +145,59 @@ const StepFormDialog = (props: IFormDialogProps) => {
         let props = changeStepProps;
         switch (props.step.step) {
             case OccurrenceStepEnum.CALL:
-                props.requiredFields = callStepRequiredFields;
+                props.requiredFields = requiredFieldsByStep.CALL;
                 break;
 
             case OccurrenceStepEnum.SCREENING:
-                props.requiredFields = screeningStepRequiredFields;
+                props.requiredFields = requiredFieldsByStep.SCREENING;
                 break;
 
             case OccurrenceStepEnum.DISPLACEMENT:
-                props.requiredFields = displacementStepRequiredFields;
+                props.requiredFields = requiredFieldsByStep.DISPLACEMENT;
                 break;
 
             case OccurrenceStepEnum.SECOND_DIAGNOSIS:
-                props.requiredFields = secondDiagnosisStepRequiredFields;
+                props.requiredFields = requiredFieldsByStep.SECOND_DIAGNOSIS;
                 break;
 
             case OccurrenceStepEnum.REMOVAL:
-                props.requiredFields = removalStepRequiredFields;
+                props.requiredFields = requiredFieldsByStep.REMOVAL;
                 break;
 
             case OccurrenceStepEnum.THIRD_DIAGNOSIS:
-                props.requiredFields = thirdDiagnosisStepRequiredFields;
+                props.requiredFields = requiredFieldsByStep.THIRD_DIAGNOSIS;
                 break;
 
             case OccurrenceStepEnum.FOURTH_DIAGNOSIS:
-                props.requiredFields = fourthDiagnosisStepRequiredFields;
+                props.requiredFields = requiredFieldsByStep.FOURTH_DIAGNOSIS;
                 break;
 
             case OccurrenceStepEnum.ANALYSIS_WARRANTY:
-                props.requiredFields = analysisWarrantyStepRequiredFields;
+                props.requiredFields = requiredFieldsByStep.ANALYSIS_WARRANTY;
                 break;
 
             case OccurrenceStepEnum.CUSTOMER_OK:
-                props.requiredFields = customerOkStepRequiredFields;
+                props.requiredFields = requiredFieldsByStep.CUSTOMER_OK;
                 break;
 
             case OccurrenceStepEnum.PARTS:
-                props.requiredFields = partsStepRequiredFields;
+                props.requiredFields = requiredFieldsByStep.PARTS;
                 break;
 
             case OccurrenceStepEnum.PARTS_IN_TRANSIT:
-                props.requiredFields = partsInTransitStepRequiredFields;
+                props.requiredFields = requiredFieldsByStep.PARTS_IN_TRANSIT;
                 break;
 
             case OccurrenceStepEnum.AWAITING_REPAIR:
-                props.requiredFields = awaitingRepairStepRequiredFields;
+                props.requiredFields = requiredFieldsByStep.AWAITING_REPAIR;
                 break;
 
             case OccurrenceStepEnum.REPAIR:
-                props.requiredFields = repairStepRequiredFields;
+                props.requiredFields = requiredFieldsByStep.REPAIR;
                 break;
 
             case OccurrenceStepEnum.RELEASE:
-                props.requiredFields = releaseStepRequiredFields;
+                props.requiredFields = requiredFieldsByStep.RELEASE;
                 break;
 
             default:
@@ -247,19 +228,19 @@ const StepFormDialog = (props: IFormDialogProps) => {
                         <div className="w-[100px]">
                             {!props.summaryStep?.dtEnd && <div className="p-2 mb-4">
                                 <span 
-                                    className={`rioglyph rioglyph-compare text-size-h1 cursor-pointer ${view === "changeStep" ? "text-color-primary" : "text-color-gray"}`} 
-                                    onClick={() => setView("changeStep")}
+                                    className={`rioglyph rioglyph-compare text-size-h1 cursor-pointer ${props.view === "changeStep" ? "text-color-primary" : "text-color-gray"}`} 
+                                    onClick={() => props.setView("changeStep")}
                                 />
                             </div>}
                             <div className="p-2 mb-4">
                                 <span 
-                                    className={`rioglyph rioglyph-clipboard text-size-h1 cursor-pointer ${view === "form" ? "text-color-primary" : "text-color-gray"}`} 
-                                    onClick={() => setView("form")}
+                                    className={`rioglyph rioglyph-clipboard text-size-h1 cursor-pointer ${props.view === "form" ? "text-color-primary" : "text-color-gray"}`} 
+                                    onClick={() => props.setView("form")}
                                 />
                             </div>
                         </div>
                         <div className="w-full">
-                            {occurrence ? (view === "form" ? form() : changeStep()) : <div className="text-center">Carregando...</div>}
+                            {occurrence ? (props.view === "form" ? form() : changeStep()) : <div className="text-center">Carregando...</div>}
                         </div>
                     </div>
                 )}

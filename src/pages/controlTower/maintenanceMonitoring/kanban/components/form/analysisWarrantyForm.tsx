@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { IForm } from "../../";
 import VehicleChildForm from "./components/vehicleChildForm";
-import { dealershipRequiredFields, vehicleRequiredFields, analysisWarrantyStepRequiredFields, displacementStepRequiredFields } from "./utils/required-fields-by-step";
+import { requiredFieldsByStep } from "./utils/required-fields-by-step";
 import DealershipChildForm from "./components/dealershipChildForm";
 import ServiceChildForm from "./components/serviceChildForm";
 import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
@@ -23,7 +23,7 @@ const AnalysisWarrantyForm = (props: IForm) => {
                 hiddenFields={[]}
                 disabledFields={[]}
                 disabledAllFields={true}
-                requiredFields={vehicleRequiredFields}
+                requiredFields={requiredFieldsByStep.VEHICLE}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
 
@@ -40,7 +40,7 @@ const AnalysisWarrantyForm = (props: IForm) => {
                 ]}
                 disabledFields={[]}
                 disabledAllFields={true}
-                requiredFields={dealershipRequiredFields}
+                requiredFields={requiredFieldsByStep.DEALERSHIP}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
 
@@ -81,7 +81,7 @@ const AnalysisWarrantyForm = (props: IForm) => {
                     'tasStatus',
                 ]}
                 disabledAllFields={props.disabledAllFields}
-                requiredFields={analysisWarrantyStepRequiredFields}
+                requiredFields={requiredFieldsByStep.ANALYSIS_WARRANTY}
                 step={props.step}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
@@ -101,7 +101,7 @@ const AnalysisWarrantyForm = (props: IForm) => {
                             setShowErrorDialog(true);
                         }
                     }}
-                    disabled={props.loading || !props.isValidStep(analysisWarrantyStepRequiredFields) || props.disabledAllFields}
+                    disabled={props.loading || !props.isValidStep(requiredFieldsByStep.ANALYSIS_WARRANTY) || props.disabledAllFields}
                 >Salvar</button>
             </div>
 

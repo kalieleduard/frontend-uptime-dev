@@ -1,11 +1,10 @@
 import { useState } from "react";
 import { IForm } from "../../";
 import VehicleChildForm from "./components/vehicleChildForm";
-import { dealershipRequiredFields, vehicleRequiredFields } from "./utils/required-fields-by-step";
+import { requiredFieldsByStep } from "./utils/required-fields-by-step";
 import DealershipChildForm from "./components/dealershipChildForm";
 import ServiceChildForm from "./components/serviceChildForm";
 import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
-import { thirdDiagnosisStepRequiredFields } from "./utils/required-fields-by-step";
 import SuccessDialog from "../../../../../../components/dialogs/SuccessDialog";
 
 const ThirdDiagnosisForm = (props: IForm) => {
@@ -24,7 +23,7 @@ const ThirdDiagnosisForm = (props: IForm) => {
                 hiddenFields={[]}
                 disabledFields={[]}
                 disabledAllFields={true}
-                requiredFields={vehicleRequiredFields}
+                requiredFields={requiredFieldsByStep.VEHICLE}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
 
@@ -41,7 +40,7 @@ const ThirdDiagnosisForm = (props: IForm) => {
                 ]}
                 disabledFields={[]}
                 disabledAllFields={true}
-                requiredFields={dealershipRequiredFields}
+                requiredFields={requiredFieldsByStep.DEALERSHIP}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
 
@@ -79,7 +78,7 @@ const ThirdDiagnosisForm = (props: IForm) => {
                     'mainOccurrence',
                 ]}
                 disabledAllFields={props.disabledAllFields}
-                requiredFields={thirdDiagnosisStepRequiredFields}
+                requiredFields={requiredFieldsByStep.THIRD_DIAGNOSIS}
                 step={props.step}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
@@ -99,7 +98,7 @@ const ThirdDiagnosisForm = (props: IForm) => {
                             setShowErrorDialog(true);
                         }
                     }}
-                    disabled={props.loading || !props.isValidStep(thirdDiagnosisStepRequiredFields) || props.disabledAllFields}
+                    disabled={props.loading || !props.isValidStep(requiredFieldsByStep.THIRD_DIAGNOSIS) || props.disabledAllFields}
                 >Salvar</button>
             </div>
 
