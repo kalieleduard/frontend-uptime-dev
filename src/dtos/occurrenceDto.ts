@@ -105,10 +105,11 @@ export const OccurrenceDto = (data: any): Occurrence => ({
 
 export const SummaryOccurrenceDto = (data: any): Occurrence => ({
   id: data.uuid,
-  vehicleChassis: data.occurrenceVehicle?.chassis,
-  vehicleModel: data.occurrenceVehicle?.model,
-  vehicleLicensePlate: data.occurrenceVehicle?.licensePlate,
-  vehicleOdometer: data.occurrenceVehicle?.odometer,
+  vehicleChassis: data.chassis,
+  vehicleModel: data.model,
+  vehicleLicensePlate: data.licensePlate,
+  vehicleOdometer: data.odometer,
+  vehicleHourmeter: data.hourMeter,
   criticality: data.criticality,
-  steps: data.occurrenceStep?.map(SummaryOccurrenceStepDto),
+  steps: (data.occurrenceStep ?? []).map(SummaryOccurrenceStepDto),
 });

@@ -1,8 +1,8 @@
 import ApiService from "../services/api";
-import { Occurrence, OccurrenceStep } from "../models/occurrence";
-import { OccurrenceDto, OccurrenceStepDto } from "../dtos/occurrenceDto";
+import { Occurrence } from "../models/occurrence";
+import { OccurrenceDto, SummaryOccurrenceDto } from "../dtos/occurrenceDto";
 import useOccurrenceMock from "../pages/controlTower/maintenanceMonitoring/kanban/mocks/occurrenceList.mock";
-import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../enums/occurrenceStep";
+import { OccurrenceStepEnum } from "../enums/occurrenceStep";
 
 export const fetchOccurenceList = async (
     filters: {
@@ -12,21 +12,18 @@ export const fetchOccurenceList = async (
         endDateFilter?: string | null,
         updateDateFilter?: string | null,
         updateDateFilterEnd?: string | null,
-    }
-): Promise<{lastKey?: string | null, items: Occurrence[]}> => {
+    },
+    userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER'
+): Promise<Occurrence[]> => {
     const apiService = new ApiService();
     try {
-        throw new Error("teste");
-        const response = await apiService.get<any>(`/service`);
+        const response = await apiService.get<any>(`/occurrence/${userRole}`);
         if (response.status === 200) {
-            return {items: response.data.items.map(OccurrenceDto), lastKey: response.data.lastKey};
-        } else return {lastKey: null, items: []};
+            return response.data.map(SummaryOccurrenceDto);
+        } else return [];
     } catch (error) {
         console.error(error);
-        // return {lastKey: null, items: []};
-        await useOccurrenceMock.getState().getOccurrences();
-        const mock = useOccurrenceMock.getState().getOccurrenceFiltered(filters);
-        return {lastKey: null, items: mock};
+        return [];
     }
 }
 

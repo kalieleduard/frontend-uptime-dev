@@ -7,7 +7,7 @@ import { createOccurrence, updateOccurrence } from "../api/occurrence";
 import { fetchParts } from "../api/fetchParts";
 import { fetchDtcModules } from "../api/fetchDtcModules";
 
-function useOccurrence() {
+function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
     const [viewType, setViewType] = useState<"card" | "list">("card");
     
     const [criticalityFilter, setCriticalityFilter] = useState<string>("");
@@ -52,9 +52,9 @@ function useOccurrence() {
             endDateFilter: startDateFilter?.end,
             updateDateFilter: updateDateFilter?.start,
             updateDateFilterEnd: updateDateFilter?.end,
-        });
-        setOccurrenceList([...(localOccurrences ?? occurrenceList), ...data.items]);
-        setHasMoreData(!(data.items.length < 20));
+        }, userRole);
+        setOccurrenceList([...(localOccurrences ?? occurrenceList), ...data]);
+        setHasMoreData(!(data.length < 20));
         setLoading(false);
     }
 
