@@ -71,6 +71,135 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
   } = useAssetPeriodicReview();
   const { scrolledClass, scrollableTableRef } = useTableScroll();
 
+  const renderSchedulingData = (columnValue: string, asset: Asset) => {
+    return columnValue === "agendamento" && (
+      <ToSchedule
+        asset={asset}
+        hasMetrics={assetHasMetrics(asset, props.uptimeAssets)}
+      />
+    );
+  };
+
+  const renderChassisData = (columnValue: string, asset: Asset) => {
+    return columnValue === "chassi" && (
+      <div className="chassi-info truncate">
+        <button type="button" onClick={() => handleAssetManualsSidebar(asset.chassis)}>
+          <span className="chassi-info">{asset.chassis}</span>
+        </button>
+      </div>
+    );
+  };
+
+  const renderOdometerData = (columnValue: string, asset: Asset) => {
+    return columnValue === "odometro" && (
+      <div className="text-center">
+        {asset.odometer ? (
+          <div className="truncate">
+            {asset.odometer.toLocaleString("pt-BR") + " km"}
+            <div className="text-size-11 margin-top-5 text-color-highlight truncate">
+              Atualizado em{" "}
+              {asset?.lastOdometerUpdate?.toLocaleDateString(
+                "pt-BR"
+              ) ?? ""}
+            </div>
+          </div>
+        ) : getUptimeAsset(asset, props.uptimeAssets)
+          ?.odometer ? (
+          <div className="truncate">
+            {getUptimeAsset(
+              asset,
+              props.uptimeAssets
+            )?.odometer?.toLocaleString("pt-BR") + " km"}
+            <span className="margin-left-10">
+              <EditOrdometerHourmeterDialog
+                type="odometer"
+                asset={asset}
+                onClose={() =>
+                  setStateUpdatedAt(new Date().getTime())
+                }
+              />
+            </span>
+            {getUptimeAsset(asset, props.uptimeAssets)
+              ?.lastOdometerUpdate ? (
+              <div className="text-size-11 margin-top-5 text-color-highlight">
+                Atualizado em{" "}
+                {getUptimeAsset(
+                  asset,
+                  props.uptimeAssets
+                )?.lastOdometerUpdate?.toLocaleDateString(
+                  "pt-BR"
+                )}
+              </div>
+            ) : null}
+          </div>
+        ) : (
+          <EditOrdometerHourmeterDialog
+            type="odometer"
+            asset={asset}
+            onClose={() =>
+              setStateUpdatedAt(new Date().getTime())
+            }
+          />
+        )}
+      </div>
+    );
+  };
+
+  const renderHourmeterData = (columnValue: string, asset: Asset) => {
+    return columnValue === "horimetro" && (
+      <div className="text-center">
+        {asset.hourmeter ? (
+          <div className="truncate">
+            {asset.hourmeter.toLocaleString("pt-BR") + " h"}
+            <div className="text-size-11 margin-top-5 text-color-highlight truncate">
+              Atualizado em{" "}
+              {asset?.lastHourmeterUpdate?.toLocaleDateString(
+                "pt-BR"
+              ) ?? ""}
+            </div>
+          </div>
+        ) : getUptimeAsset(asset, props.uptimeAssets)
+          ?.hourmeter ? (
+          <div className="truncate">
+            {getUptimeAsset(
+              asset,
+              props.uptimeAssets
+            )?.hourmeter?.toLocaleString("pt-BR") + " h"}
+            <span className="margin-left-10">
+              <EditOrdometerHourmeterDialog
+                type="hourmeter"
+                asset={asset}
+                onClose={() =>
+                  setStateUpdatedAt(new Date().getTime())
+                }
+              />
+            </span>
+            {getUptimeAsset(asset, props.uptimeAssets)
+              ?.lastHourmeterUpdate ? (
+              <div className="text-size-11 margin-top-5 text-color-highlight truncate">
+                Atualizado em{" "}
+                {getUptimeAsset(
+                  asset,
+                  props.uptimeAssets
+                )?.lastHourmeterUpdate?.toLocaleDateString(
+                  "pt-BR"
+                )}
+              </div>
+            ) : null}
+          </div>
+        ) : (
+          <EditOrdometerHourmeterDialog
+            type="hourmeter"
+            asset={asset}
+            onClose={() =>
+              setStateUpdatedAt(new Date().getTime())
+            }
+          />
+        )}
+      </div>
+    );
+  };
+
   return (
     <div id="TableCommonDemo">
       <TableToolbar>
@@ -128,15 +257,7 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                           : {}
                       }
                     >
-                      {column.value === "agendamento" && (
-                        <ToSchedule
-                          asset={asset}
-                          hasMetrics={assetHasMetrics(
-                            asset,
-                            props.uptimeAssets
-                          )}
-                        />
-                      )}
+                      {renderSchedulingData(column.value, asset)}
 
                       {column.value === "veiculo" && (
                         <div className="warning-vehicle">
@@ -158,124 +279,9 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                         </div>
                       )}
 
-                      {column.value === "chassi" && (
-                        <div className="chassi-info truncate">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleAssetManualsSidebar(asset.chassis)
-                            }
-                          >
-                            <span className="chassi-info">{asset.chassis}</span>
-                          </button>
-                        </div>
-                      )}
-
-                      {column.value === "odometro" && (
-                        <div className="text-center">
-                          {asset.odometer ? (
-                            <div className="truncate">
-                              {asset.odometer.toLocaleString("pt-BR") + " km"}
-                              <div className="text-size-11 margin-top-5 text-color-highlight truncate">
-                                Atualizado em{" "}
-                                {asset?.lastOdometerUpdate?.toLocaleDateString(
-                                  "pt-BR"
-                                ) ?? ""}
-                              </div>
-                            </div>
-                          ) : getUptimeAsset(asset, props.uptimeAssets)
-                            ?.odometer ? (
-                            <div className="truncate">
-                              {getUptimeAsset(
-                                asset,
-                                props.uptimeAssets
-                              )?.odometer?.toLocaleString("pt-BR") + " km"}
-                              <span className="margin-left-10">
-                                <EditOrdometerHourmeterDialog
-                                  type="odometer"
-                                  asset={asset}
-                                  onClose={() =>
-                                    setStateUpdatedAt(new Date().getTime())
-                                  }
-                                />
-                              </span>
-                              {getUptimeAsset(asset, props.uptimeAssets)
-                                ?.lastOdometerUpdate ? (
-                                <div className="text-size-11 margin-top-5 text-color-highlight">
-                                  Atualizado em{" "}
-                                  {getUptimeAsset(
-                                    asset,
-                                    props.uptimeAssets
-                                  )?.lastOdometerUpdate?.toLocaleDateString(
-                                    "pt-BR"
-                                  )}
-                                </div>
-                              ) : null}
-                            </div>
-                          ) : (
-                            <EditOrdometerHourmeterDialog
-                              type="odometer"
-                              asset={asset}
-                              onClose={() =>
-                                setStateUpdatedAt(new Date().getTime())
-                              }
-                            />
-                          )}
-                        </div>
-                      )}
-
-                      {column.value === "horimetro" && (
-                        <div className="text-center">
-                          {asset.hourmeter ? (
-                            <div className="truncate">
-                              {asset.hourmeter.toLocaleString("pt-BR") + " h"}
-                              <div className="text-size-11 margin-top-5 text-color-highlight truncate">
-                                Atualizado em{" "}
-                                {asset?.lastHourmeterUpdate?.toLocaleDateString(
-                                  "pt-BR"
-                                ) ?? ""}
-                              </div>
-                            </div>
-                          ) : getUptimeAsset(asset, props.uptimeAssets)
-                            ?.hourmeter ? (
-                            <div className="truncate">
-                              {getUptimeAsset(
-                                asset,
-                                props.uptimeAssets
-                              )?.hourmeter?.toLocaleString("pt-BR") + " h"}
-                              <span className="margin-left-10">
-                                <EditOrdometerHourmeterDialog
-                                  type="hourmeter"
-                                  asset={asset}
-                                  onClose={() =>
-                                    setStateUpdatedAt(new Date().getTime())
-                                  }
-                                />
-                              </span>
-                              {getUptimeAsset(asset, props.uptimeAssets)
-                                ?.lastHourmeterUpdate ? (
-                                <div className="text-size-11 margin-top-5 text-color-highlight truncate">
-                                  Atualizado em{" "}
-                                  {getUptimeAsset(
-                                    asset,
-                                    props.uptimeAssets
-                                  )?.lastHourmeterUpdate?.toLocaleDateString(
-                                    "pt-BR"
-                                  )}
-                                </div>
-                              ) : null}
-                            </div>
-                          ) : (
-                            <EditOrdometerHourmeterDialog
-                              type="hourmeter"
-                              asset={asset}
-                              onClose={() =>
-                                setStateUpdatedAt(new Date().getTime())
-                              }
-                            />
-                          )}
-                        </div>
-                      )}
+                      {renderChassisData(column.value, asset)}
+                      {renderOdometerData(column.value, asset)}
+                      {renderHourmeterData(column.value, asset)}
                     </td>
                   ))}
                 </tr>
@@ -315,6 +321,10 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                 <tr key={assetIndex}>
                   {scrollableColumns.map((column) => (
                     <td key={column.value}>
+                      {renderChassisData(column.value, asset)}
+                      {renderOdometerData(column.value, asset)}
+                      {renderHourmeterData(column.value, asset)}
+
                       {column.value === "acoes" ? (
                         hasCampaign(asset) ? (
                           <div

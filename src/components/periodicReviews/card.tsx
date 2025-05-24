@@ -2,6 +2,7 @@ import SimpleTooltip from "@rio-cloud/rio-uikit/SimpleTooltip";
 import { CheckupService } from "../../models/checkup";
 import { isOverdueCheckup } from "../../services/periodicReviewsService";
 import { Scheduling } from "../../models/schedule";
+import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 
 interface ICardProps {
   scheduling: Scheduling;
@@ -40,30 +41,26 @@ const Card = ({ scheduling, isOilChange, index }: ICardProps) => {
         <span className="text-size-14 text-color-dark">{scheduling.checkup.hourmeter} H</span>
       </div> */}
 
-      <div className="form-group flex flex-wrap justify-between p-4 border-b border-color-light field-section">
-        <label className="block w-24 text-size-12 text-color-dark">
-          OS nº:
-          <input
-            type="text"
-            readOnly
-            value={scheduling?.os}
-            className="form-control mt-1 p-2 border border-gray-300 rounded-md text-gray-700"
-          />
-        </label>
-        <div
-          className={`form-group ${
-            isOverdueCheckup(scheduling) ? "has-error" : ""
-          }`}
-        >
-          <label className="block w-24 text-size-12 text-color-dark">
-            Data:
+      <div className={`flex justify-between border-b border-color-light gap-6 p-4 ${isMobile() ? "flex-wrap" : ""}`}>
+        <div className="form-group w-full">
+          <label>OS nº:</label>
             <input
               type="text"
               readOnly
-              value={scheduling.date?.toLocaleDateString("pt-BR")}
+              value={scheduling?.os}
               className="form-control mt-1 p-2 border border-gray-300 rounded-md text-gray-700"
             />
-          </label>
+        </div>
+        <div
+          className={`form-group w-full ${isOverdueCheckup(scheduling) ? "has-error" : ""}`}
+        >
+          <label>Data:</label>
+          <input
+            type="text"
+            readOnly
+            value={scheduling.date?.toLocaleDateString("pt-BR")}
+            className="form-control mt-1 p-2 border border-gray-300 rounded-md text-gray-700"
+          />
         </div>
       </div>
       <div className="form-group flex flex-wrap justify-between p-4 border-b border-color-light field-section">

@@ -1,4 +1,12 @@
-export const fixedColumns = [
+import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
+
+const fixedColumnsValues = ["agendamento", "veiculo", "chassi", "odometro", "horimetro"];
+const fixedColumnsMobileValues = ["veiculo"];
+
+const scrollableColumnsValues = ["acoes", "revisoes", "score", "grupoManutencao", "statusGarantia", "status", "volksTotal", "ultimaRevisao", "proximaRevisao"];
+const scrollableColumnsMobileValues = ["agendamento", "chassi", "odometro", "horimetro", "acoes", "revisoes", "score", "grupoManutencao", "statusGarantia", "status", "volksTotal", "ultimaRevisao", "proximaRevisao"];
+
+const allColumns = [
     {
         value: "agendamento",
         label: 'Agendamento',
@@ -24,9 +32,6 @@ export const fixedColumns = [
         label: 'Horímetro',
         details: { width: 0, defaultWidth: 0, maxWidth: 350 },
     },
-];
-
-export const scrollableColumns = [
     {
         value: "acoes",
         label: 'Campanhas de Campo',
@@ -72,4 +77,14 @@ export const scrollableColumns = [
         label: 'Próxima Revisão',
         details: { width: 180, defaultWidth: 180, maxWidth: 200 },
     },
-];
+]
+
+export const fixedColumns = allColumns.filter((column) => {
+    if (isMobile()) return fixedColumnsMobileValues.includes(column.value);
+    return fixedColumnsValues.includes(column.value);
+});
+
+export const scrollableColumns = allColumns.filter((column) => {
+    if (isMobile()) return scrollableColumnsMobileValues.includes(column.value);
+    return scrollableColumnsValues.includes(column.value);
+});
