@@ -1,18 +1,22 @@
 import useOccurrence from "../../../../hooks/useOccurrence";
+import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
+
 import { StepCharts } from "./components/stepCharts";
-import { OccurrenceStep } from "../../../../models/occurrence";
-import { Occurrence } from "../../../../models/occurrence";
-import { OccurrenceStepLabelEnum } from "../../../../enums/occurrenceStep";
-
-import Page from "../../Page";
-
 import FilterRow from "./components/filterRow";
-
-import "./styles.scss";
 import NewOccurrenceButton from "./components/newOccurrenceButton";
 import TypeButtonGroup from "./components/typeButtonGroup";
 import CardView from "./components/cardView";
 import EmptyData from "./components/emptyData";
+
+import { OccurrenceStep } from "../../../../models/occurrence";
+import { Occurrence } from "../../../../models/occurrence";
+
+import { OccurrenceStepLabelEnum } from "../../../../enums/occurrenceStep";
+
+import Page from "../../Page";
+
+import "./styles.scss";
+
 
 export interface IForm {
   occurrence: Occurrence | null;
@@ -65,14 +69,14 @@ const KanbanPage = () => {
     create,
     save,
     changeStep,
-  } = useOccurrence();
+  } = useOccurrence('TOWER');
 
   return (
     <Page>
       <>
         <StepCharts />
 
-        <div className="flex items-center gap-4">
+        <div className={`flex items-center gap-4 ${isMobile() ? "flex-wrap" : ""}`}>
           <NewOccurrenceButton
             parts={parts}
             dtcModules={dtcModules}

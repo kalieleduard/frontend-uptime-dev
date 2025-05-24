@@ -92,9 +92,9 @@ export const GenericCard = (props: IGenericCardProps) => {
       >
         <div
           key={props.occurrence.id}
-          className={`width-300 border ${props.step ? "cursor-pointer" : ""} ${styles.border} rounded-lg p-4 ${styles.cardBg} text-size-14 text-gray-800 space-y-3`}
+          className={`width-300 border ${props.summaryStep ? "cursor-pointer" : ""} ${styles.border} rounded-lg p-4 ${styles.cardBg} text-size-14 text-gray-800 space-y-3`}
           style={{ height: "149px" }}
-          onClick={() => setView("form")}
+          onClick={() => props.summaryStep && setView("form")}
         >
           <div className="space-y-2">
             <div className="flex justify-between">

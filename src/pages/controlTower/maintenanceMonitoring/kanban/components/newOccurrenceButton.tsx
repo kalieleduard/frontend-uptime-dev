@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 import NewOccurrenceFormDialog from "../dialogs/newOccurrenceFormDialog";
 import { Occurrence } from "../../../../../models/occurrence";
 
@@ -15,10 +16,10 @@ const NewOccurrenceButton = (props: INewOccurrenceButtonProps) => {
     const [occurrence, setOccurrence] = useState<Occurrence>({} as Occurrence);
 
     return (
-        <div className="flex items-center">
+        <div className={`flex items-center ${isMobile() ? "w-full" : ""}`}>
             <button
                 type="button"
-                className="btn bg-primary mt-4"
+                className={`btn bg-primary ${isMobile() ? "w-full" : "mt-4"}`}
                 onClick={() => {
                     setOccurrence({} as Occurrence);
                     setShowDialog(true);

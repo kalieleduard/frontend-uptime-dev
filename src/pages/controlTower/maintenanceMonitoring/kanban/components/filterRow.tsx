@@ -1,6 +1,7 @@
+import { useState } from "react";
+import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 import Select from "@rio-cloud/rio-uikit/Select";
 import DatePicker from "@rio-cloud/rio-uikit/DatePicker";
-import { useState } from "react";
 
 interface IFilterRowProps {
     searchByChassis: (searchTerm: string) => void;
@@ -17,10 +18,10 @@ const FilterRow = (props: IFilterRowProps) => {
     const [updateEndDate, setUpdateEndDate] = useState<string | undefined>(undefined);
 
     return (
-        <div className="flex items-center z-100">
-            <div className="border border-left-only border-width-2 mx-5 h-6 text-center mt-4" />
+        <div className={`flex items-center ${isMobile() ? "flex-wrap mt-4" : ""}`}>
+            {!isMobile() ? <div className="border border-left-only border-width-2 mx-5 h-6 text-center mt-4" /> : null}
 
-            <div className="w-[400px] flex gap-6 items-center">
+            <div className={`flex gap-6 items-center ${isMobile() ? "w-full" : "w-[400px]"}`}>
                 <div className="form-group w-full">
                     <label htmlFor="search">&nbsp;</label>
                     <div className="input-group">
@@ -49,10 +50,10 @@ const FilterRow = (props: IFilterRowProps) => {
                 </div>
             </div>
 
-            <div className="border border-left-only border-width-2 mx-5 h-6 text-center mt-4" />
+            {!isMobile() ? <div className="border border-left-only border-width-2 mx-5 h-6 text-center mt-4" /> : null}
 
-            <div className="w-[300px] flex gap-6 items-center">
-                <div className="form-group w-full mt-5">
+            <div className={`flex gap-6 items-center ${isMobile() ? "w-full" : "w-[300px]"}`}>
+                <div className={`form-group w-full ${isMobile() ? "" : "mt-5"}`}>
                     <label htmlFor="openDateStart">Data de abertura</label>
                     <DatePicker
                         id="openDateStart"
@@ -70,9 +71,9 @@ const FilterRow = (props: IFilterRowProps) => {
                     />
                 </div>
 
-                <div>Até</div>
+                {!isMobile() ? <div>Até</div> : null}
 
-                <div className="form-group w-full mt-5">
+                <div className={`form-group w-full ${isMobile() ? "" : "mt-5"}`}>
                     <label htmlFor="openDateEnd">&nbsp;</label>
                     <DatePicker
                         id="openDateEnd"
@@ -91,10 +92,10 @@ const FilterRow = (props: IFilterRowProps) => {
                 </div>
             </div>
 
-            <div className="border border-left-only border-width-2 mx-5 h-6 text-center mt-4" />
+            {!isMobile() ? <div className="border border-left-only border-width-2 mx-5 h-6 text-center mt-4" /> : null}
 
-            <div className="w-[300px] flex gap-6 items-center">
-                <div className="form-group w-full mt-5">
+            <div className={`flex gap-6 items-center ${isMobile() ? "w-full" : "w-[300px]"}`}>
+                <div className={`form-group w-full ${isMobile() ? "" : "mt-5"}`}>
                     <label htmlFor="updatedDateStart">Data de atualização</label>
                     <DatePicker
                         id="updateDateStart"
@@ -112,9 +113,9 @@ const FilterRow = (props: IFilterRowProps) => {
                     />
                 </div>
 
-                <div>Até</div>
+                {!isMobile() ? <div>Até</div> : null}
 
-                <div className="form-group w-full mt-5">
+                <div className={`form-group w-full ${isMobile() ? "" : "mt-5"}`}>
                     <label htmlFor="updateDateEnd">&nbsp;</label>
                     <DatePicker
                         id="updateDateEnd"
@@ -133,7 +134,7 @@ const FilterRow = (props: IFilterRowProps) => {
                 </div>
             </div>
 
-            <div className="border border-left-only border-width-2 mx-5 h-6 text-center mt-4" />
+            {!isMobile() ? <div className="border border-left-only border-width-2 mx-5 h-6 text-center mt-4" /> : null}
         </div>
     );
 };

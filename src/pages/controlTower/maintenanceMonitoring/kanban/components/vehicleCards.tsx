@@ -1,7 +1,7 @@
 import { useState } from "react";
+import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 import { Occurrence } from "../../../../../models/occurrence";
 import SummaryDialog from "../dialogs/summaryDialog";
-import { OccurrenceStepLabelEnum } from "../../../../../enums/occurrenceStep";
 import { convertTimeStringToMilliseconds, formatMilisecondsInDaysHoursMinutes } from "../../../../../utils/dateUtils";
 interface IVehicleCardProps {
   occurrence: Occurrence;
@@ -39,7 +39,7 @@ export const VehicleCard = (props: IVehicleCardProps) => {
         >
           <div
             key={props.index}
-            className="border border-black rounded-lg p-4 bg-white h-[149px]"
+            className={`border border-black rounded-lg p-4 bg-white h-[149px] ${isMobile() ? "w-[300px]" : ""}`}
           >
             <div className="flex items-center justify-between pb-2">
               <div className="flex items-center space-x-2">

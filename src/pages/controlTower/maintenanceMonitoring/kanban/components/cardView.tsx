@@ -1,3 +1,4 @@
+import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../../../../../enums/occurrenceStep";
 import { Occurrence } from "../../../../../models/occurrence";
 import { capitalize } from "../../../../../utils/stringUtils";
@@ -20,7 +21,7 @@ const CardView = (props: ICardViewProps) => {
     return (
         <div className="bg-white p-[12px] pt-[6px] kanban-cards">
             <div style={{ backgroundColor: "#C7D1D9" }} className="flex">
-                <div className="gap-4 kanban-cards__vehicles">
+                {!isMobile() ? <div className="gap-4 kanban-cards__vehicles">
                     <div
                         style={{
                             backgroundColor: "#C7D1D9",
@@ -44,20 +45,21 @@ const CardView = (props: ICardViewProps) => {
                             save={() => save(occurrence)}
                         />
                     ))}
-                </div>
+                </div> : null}
 
-                <div className="bg-white kanban-cards__generics">
+                <div className={`bg-white kanban-cards__generics ${isMobile() ? "!pl-0" : ""}`}>
                     <div className="rotate">
                         <div className="rotate-back">
                             <div
                                 style={{
                                     backgroundColor: "#C7D1D9",
                                     padding: "8px 8px 0px 8px",
-                                    minWidth: "4480px",
+                                    minWidth: isMobile() ? "4800px" : "4480px",
                                 }}
                                 className="flex"
                             >
-                                {Object.values(OccurrenceStepLabelEnum)
+                                {['Veículo', ...Object.values(OccurrenceStepLabelEnum)]
+                                    .filter(step => !isMobile() ? step !== 'Veículo' : true)
                                     .map((step) => (
                                         <div
                                             className="width-300"
@@ -72,12 +74,28 @@ const CardView = (props: ICardViewProps) => {
                                         </div>
                                     ))}
                             </div>
-                            {occurrenceList.map((occurrence) => {
+
+                            {occurrenceList.map((occurrence, index) => {
                                 return (
                                     <div
                                         className="flex"
                                         style={{ borderBottom: "16px solid #FFFFFF" }}
                                     >
+                                        {isMobile() ? <div 
+                                            className="kanban-cards__vehicles relative pt-0 pr-[20px] !h-[169px] !pb-[30px]"
+                                            style={{ backgroundColor: "#C7D1D9" }}
+                                        >
+                                            <VehicleCard
+                                                key={occurrence.id}
+                                                index={index}
+                                                occurrence={occurrence}
+                                                isValidStep={(requiredFields) =>
+                                                    isValidStep(requiredFields, occurrence)
+                                                }
+                                                loading={loading}
+                                                save={() => save(occurrence)}
+                                            />
+                                        </div> : null}
                                         {Object.values(OccurrenceStepEnum)
                                             .map((step) => {
                                                 const summaryStep = occurrence.steps?.find(s => s.step === step);
