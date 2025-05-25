@@ -17,7 +17,7 @@ export const fetchOccurenceList = async (
 ): Promise<Occurrence[]> => {
     const apiService = new ApiService();
     try {
-        const response = await apiService.get<any>(`/occurrence/${userRole}`);
+        const response = await apiService.get<any>(`/occurrence/${userRole}?page=0&size=100${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${filters.startDateFilter ? `&createdAt=${filters.startDateFilter}` : ''}${filters.updateDateFilter ? `&updatedAt=${filters.updateDateFilter}` : ''}`);
         if (response.status === 200) {
             return response.data.map(SummaryOccurrenceDto);
         } else return [];
