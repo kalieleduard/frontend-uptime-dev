@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Dialog } from "@rio-cloud/rio-uikit";
+import { ButtonDropdown, Dialog } from "@rio-cloud/rio-uikit";
 import { Occurrence } from "../../../../../models/occurrence";
 import { capitalize } from "../../../../../utils/stringUtils";
 
@@ -20,6 +20,7 @@ import PartsInTransitForm from "../components/form/partsInTransitForm";
 import AwaitingRepairForm from "../components/form/awaitingRepairForm";
 import RepairForm from "../components/form/repairForm";
 import ReleaseForm from "../components/form/releaseForm";
+import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 
 interface ISummaryDialogProps {
     showDialog: boolean;
@@ -35,8 +36,8 @@ const SummaryDialog = (props: ISummaryDialogProps) => {
 
     const formProps = {
         occurrence: props.occurrence,
-        setOccurrenceValue: () => {},
-        setOccurrenceStepValue: () => {},
+        setOccurrenceValue: () => { },
+        setOccurrenceStepValue: () => { },
         step: props.occurrence?.steps?.find((s) => s.id === step),
         isValidStep: props.isValidStep,
         loading: props.loading,
@@ -96,6 +97,31 @@ const SummaryDialog = (props: ISummaryDialogProps) => {
         }
     }
 
+    const mobileStepMenu = () => {
+        const [isOpen, setIsOpen] = useState(false);
+
+        const mobileMenuItems = Object.values(OccurrenceStepLabelEnum)
+            .slice(0, 8)
+            .filter((childStep) => childStep !== null)
+            .map((childStep) => ({
+                label: capitalize(childStep ?? ''),
+                value: childStep,
+                onSelect: () => setStep(childStep)
+            }));
+
+        return (
+            <div>
+                <ButtonDropdown
+                    title='Selecionar etapa'
+                    items={mobileMenuItems}
+                    open={isOpen}
+                    onOpen={() => setIsOpen(true)}
+                    onClose={() => setIsOpen(false)}
+                />
+            </div>
+        );
+    }
+
     return (
         <Dialog
             title="Resumo"
@@ -105,31 +131,35 @@ const SummaryDialog = (props: ISummaryDialogProps) => {
             bsSize="lg"
             body={
                 <>
-                    <ul className="nav nav-tabs nav-justified">
-                        {
-                            Object.values(OccurrenceStepLabelEnum)
-                                .slice(0, 8)
-                                .filter((childStep) => childStep !== null)
-                                .map((childStep) => (
-                                    <li key={childStep} className={`nav-item ${childStep === step ? "active" : ""}`}>
-                                        <a href="#" className="cursor-pointer" onClick={() => setStep(childStep)}>{capitalize(childStep ?? '')}</a>
-                                    </li>
-                                ))
-                        }
-                    </ul>
-                    <div className="h-[10px] w-full" />
-                    <ul className="nav nav-tabs nav-justified mt-4">
-                        {
-                            Object.values(OccurrenceStepLabelEnum)
-                                .slice(8)
-                                .filter((childStep) => childStep !== null)
-                                .map((childStep) => (
-                                    <li key={childStep} className={`nav-item ${childStep === step ? "active" : ""}`}>
-                                        <a href="#" className="cursor-pointer" onClick={() => setStep(childStep)}>{capitalize(childStep ?? '')}</a>
-                                    </li>
-                                ))
-                        }
-                    </ul>
+                    {isMobile() ? mobileStepMenu() : (
+                        <>
+                            <ul className="nav nav-tabs nav-justified">
+                                {
+                                    Object.values(OccurrenceStepLabelEnum)
+                                        .slice(0, 8)
+                                        .filter((childStep) => childStep !== null)
+                                        .map((childStep) => (
+                                            <li key={childStep} className={`nav-item ${childStep === step ? "active" : ""}`}>
+                                                <a href="#" className="cursor-pointer" onClick={() => setStep(childStep)}>{childStep}</a>
+                                            </li>
+                                        ))
+                                }
+                            </ul>
+                            <div className="h-[10px] w-full" />
+                            <ul className="nav nav-tabs nav-justified mt-4">
+                                {
+                                    Object.values(OccurrenceStepLabelEnum)
+                                        .slice(8)
+                                        .filter((childStep) => childStep !== null)
+                                        .map((childStep) => (
+                                            <li key={childStep} className={`nav-item ${childStep === step ? "active" : ""}`}>
+                                                <a href="#" className="cursor-pointer" onClick={() => setStep(childStep)}>{capitalize(childStep ?? '')}</a>
+                                            </li>
+                                        ))
+                                }
+                            </ul>
+                        </>
+                    )}
                     <div className="tab-content">
                         {form()}
                     </div>

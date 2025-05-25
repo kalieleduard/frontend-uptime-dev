@@ -6,19 +6,23 @@ import { requiredFieldsByStep } from "./utils/required-fields-by-step";
 import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
 import { IForm } from "../..";
 import SuccessDialog from "../../../../../../components/dialogs/SuccessDialog";
+import ServiceChildForm from "./components/serviceChildForm";
 
 const NewOccurrenceForm = (props: IForm) => {
 
   const [showErrorDialog, setShowErrorDialog] = useState(false);
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
-
+  
   return (
     <div>
       <VehicleChildForm
         occurrence={props.occurrence}
+        setOccurrence={props.setOccurrence}
         setOccurrenceValue={props.setOccurrenceValue}
         hiddenFields={[]}
-        disabledFields={[]}
+        disabledFields={[
+          'vehicleChassis',
+        ]}
         requiredFields={requiredFieldsByStep.VEHICLE}
         disabledAllFields={props.disabledAllFields}
         setOccurrenceStepValue={props.setOccurrenceStepValue}
@@ -36,10 +40,44 @@ const NewOccurrenceForm = (props: IForm) => {
 
       <DealershipChildForm
         occurrence={props.occurrence}
+        setOccurrence={props.setOccurrence}
         setOccurrenceValue={props.setOccurrenceValue}
         hiddenFields={[]}
-        disabledFields={[]}
+        disabledFields={[
+          'dealershipDn',
+        ]}
         requiredFields={requiredFieldsByStep.DEALERSHIP}
+        disabledAllFields={props.disabledAllFields}
+        setOccurrenceStepValue={props.setOccurrenceStepValue}
+      />
+
+      <ServiceChildForm
+        occurrence={props.occurrence}
+        setOccurrenceValue={props.setOccurrenceValue}
+        hiddenFields={[
+          'estimatedTime',
+          'partOrderStatus',
+          'osNumber',
+          'osDtOpenAt',
+          'driverCheckInDriver',
+          'mechanicLocation',
+          'towTruckLocation',
+          'literatureDiagnosis',
+          'literatureTroubleshooting',
+          'tasNumber',
+          'tasStatus',
+          'partOrderParts',
+          'partOrderNumber',
+          'partOrderStatusOrder',
+          'partOrderDtOrder',
+          'partOrderDtEstimate',
+          'partOrderDtDeliveryEstimate',
+          'checklist',
+          'solutionProposed',
+        ]}
+        disabledFields={['createdBy', 'dtStart', 'dtEnd']}
+        requiredFields={requiredFieldsByStep.CALL}
+        step={props.step}
         disabledAllFields={props.disabledAllFields}
         setOccurrenceStepValue={props.setOccurrenceStepValue}
       />
@@ -50,14 +88,17 @@ const NewOccurrenceForm = (props: IForm) => {
           type="button"
           onClick={async () => {
             if (!props.occurrence) return;
-            const success = await props.save(props.occurrence);
+            const success = await props.save({
+              ...props.occurrence,
+              steps: [{...props.step, latest: 0 }]
+            });
             if (success) {
               setShowSuccessDialog(true);
             } else {
               setShowErrorDialog(true);
             }
           }}
-          disabled={props.loading || !props.isValidStep([...requiredFieldsByStep.VEHICLE, ...requiredFieldsByStep.DRIVER, ...requiredFieldsByStep.DEALERSHIP]) || props.disabledAllFields}
+          disabled={props.loading || !props.isValidStep([...requiredFieldsByStep.VEHICLE, ...requiredFieldsByStep.DRIVER, ...requiredFieldsByStep.DEALERSHIP, ...requiredFieldsByStep.CALL]) || props.disabledAllFields}
         >Criar chamado</button>
       </div>
 

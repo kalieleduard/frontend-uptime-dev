@@ -1,7 +1,7 @@
-import { OccurrenceStepLabelEnum } from "../../../../../../../enums/occurrenceStep";
+import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../../../../../../../enums/occurrenceStep";
 import { Occurrence, OccurrenceModule, OccurrencePartOrderPart, OccurrenceStep } from "../../../../../../../models/occurrence";
 
-export const occurrenceToJson = (occurrence: Occurrence): any => {
+export const mockOccurrenceToJson = (occurrence: Occurrence): any => {
   return {
     id: occurrence.id,
     uuid: occurrence.id,
@@ -31,13 +31,13 @@ export const occurrenceToJson = (occurrence: Occurrence): any => {
     // Pedido de peça (objeto)
     occurrencePartOrder: occurrence.partOrderDtOrder || occurrence.partOrderDtEstimate || occurrence.partOrderDtDeliveryEstimate || occurrence.partOrderStatus || occurrence.partOrderNumber || occurrence.partOrderStatusOrder
       ? {
-          dtOrder: occurrence.partOrderDtOrder,
-          dtEstimate: occurrence.partOrderDtEstimate,
-          dtDeliveryEstimate: occurrence.partOrderDtDeliveryEstimate,
-          status: occurrence.partOrderStatus,
-          partOrderNumber: occurrence.partOrderNumber,
-          statusOrder: occurrence.partOrderStatusOrder,
-        }
+        dtOrder: occurrence.partOrderDtOrder,
+        dtEstimate: occurrence.partOrderDtEstimate,
+        dtDeliveryEstimate: occurrence.partOrderDtDeliveryEstimate,
+        status: occurrence.partOrderStatus,
+        partOrderNumber: occurrence.partOrderNumber,
+        statusOrder: occurrence.partOrderStatusOrder,
+      }
       : undefined,
 
     // Veículo
@@ -98,4 +98,63 @@ export const occurrenceToJson = (occurrence: Occurrence): any => {
       estimatedTime: step.estimatedTime,
     })),
   };
+};
+
+export const occurrenceToJson = (occurrence: Occurrence): any => {
+  return {
+    "vehicle": {
+      "assetId": occurrence.vehicleId,
+      "chassis": occurrence.vehicleChassis,
+      "model": occurrence.vehicleModel ?? '-',
+      "licencePlace": occurrence.vehicleLicensePlate ?? '-',
+      "vehicleType": occurrence.vehicleType ?? '-',
+      "vehicleName": occurrence.vehicleName ?? '-',
+      "vehicleYear": occurrence.vehicleYear ?? '-',
+      "orderDate": occurrence.osDtOpenAt ?? new Date().toISOString(),
+      "odometer": occurrence.vehicleOdometer ?? 0,
+      "hourMeter": occurrence.vehicleHourmeter ?? 0,
+      "customer": occurrence.customer ?? '-',
+      "renter": occurrence.renter ?? '-',
+      "legislation": occurrence.emissionStandard ?? '-',
+    },
+    "driver": {
+      "name": occurrence.driverName ?? '-',
+      "driverLicenseNumber": occurrence.driverLicenseNumber ?? '-',
+      "phone": occurrence.driverPhone ?? '-',
+    },
+    "dealership": {
+      "dn": occurrence.dealershipDn ?? '-',
+      "name": occurrence.dealershipName ?? '-',
+      "regional": occurrence.dealershipDemarcatedArea ?? '-',
+      "cnpj": occurrence.dealershipUniqueId ?? '-',
+      "local": occurrence.dealershipLocation ?? '-',
+      "representative": occurrence.dealershipRepresentative ?? '-',
+      "cellNumber": occurrence.dealershipPhone ?? '-',
+      "area": occurrence.dealershipDemarcatedArea ?? '-'
+    },
+    "observation": "-",
+    "criticality": occurrence.criticality ?? 1,
+    "createdBy": occurrence.createdBy ?? '-',
+    "startDate": occurrence.steps?.find(step => step.step === OccurrenceStepEnum.CALL)?.dtStart ?? new Date().toISOString(),
+    "endDate": new Date().toISOString(),
+    "estimatedTime": "-",
+    "dtcs": occurrence.modules?.map((module: OccurrenceModule) => ({
+      "module": module.name ?? '-',
+      "spn": module.spn ?? '-',
+      "fmi": module.fmi ?? '-'
+    })),
+    "report": "-",
+    "stopped": occurrence.vehicleStopped ?? false,
+    // "occurrenceType": occurrence.occurrenceType ?? 'W',
+    "occurrenceType": 'W',
+    "timeOpenProtocol": occurrence.timeOpenProtocol ?? '-',
+    "requestingCountry": occurrence.country ?? '-',
+    "hasLink": occurrence.hasLink ?? false,
+    "mainOccurrence": occurrence.mainOccurrence ?? '-',
+    "origin": occurrence.source ?? '-',
+    // "payloadType": occurrence.vehiclePayloadType ?? 'REFRIGERATED_MEDICINES',
+    "payloadType": 'REFRIGERATED_MEDICINES',
+    "loadWeight": occurrence.vehicleMaximumPayload ?? 0,
+    "criticalLoad": occurrence.vehicleCriticalPayload ?? false,
+  }
 };

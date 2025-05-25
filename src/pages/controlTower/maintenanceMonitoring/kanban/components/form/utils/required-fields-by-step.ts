@@ -7,6 +7,7 @@ export const requiredFieldsByStep = {
         'vehicleOdometer',
         'vehicleHourmeter',
         'customer',
+        'vehicleId',
     ],
 
     DRIVER: [

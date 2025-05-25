@@ -28,6 +28,7 @@ export interface IForm {
   save: (occurrence: Occurrence) => Promise<boolean>;
   onClose: () => void;
   disabledAllFields?: boolean;
+  setOccurrence?: (updatedOccurrence: Partial<Occurrence>) => void;
   setOccurrenceValue: (attr: string, value: any) => void;
   setOccurrenceStepValue: (
     step: OccurrenceStepLabelEnum,
@@ -44,6 +45,7 @@ export interface IChildForm {
   disabledAllFields?: boolean;
   occurrence: Occurrence | null;
   setOccurrenceValue: (attr: string, value: any) => void;
+  setOccurrence?: (updatedOccurrence: Partial<Occurrence>) => void;
   requiredFields: string[];
   step?: OccurrenceStep | null;
   setOccurrenceStepValue: (

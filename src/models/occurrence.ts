@@ -30,6 +30,7 @@ export interface Occurrence {
   id: string; // Service unique identifier
   
   // Vehicle Information
+  vehicleId?: string; // ID do veículo (Aberto - OBRIGATÓRIO)
   vehicleChassis: string; // Chassi (Aberto - OBRIGATÓRIO)
   vehicleModel?: string; // Modelo Veículo (Automático)
   vehicleLicensePlate: string; // Placa (Automático)

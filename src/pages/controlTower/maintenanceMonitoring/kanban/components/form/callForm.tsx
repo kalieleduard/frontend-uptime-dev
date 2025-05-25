@@ -25,6 +25,7 @@ const CallForm = (props: IForm) => {
         setOccurrenceValue={props.setOccurrenceValue}
         hiddenFields={[]}
         disabledFields={[
+          'assetId',
           'vehicleModel',
           'vehiclePlate',
           'vehicleType',
@@ -55,6 +56,7 @@ const CallForm = (props: IForm) => {
         setOccurrenceValue={props.setOccurrenceValue}
         hiddenFields={[]}
         disabledFields={[
+          'dealershipId',
           'dealershipName',
           'dealershipDn',
           'dealershipUniqueId',

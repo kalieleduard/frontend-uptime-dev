@@ -21,7 +21,7 @@ const ScreeningForm = (props: IForm) => {
             <VehicleChildForm
                 occurrence={props.occurrence}
                 setOccurrenceValue={props.setOccurrenceValue}
-                hiddenFields={[]}
+                hiddenFields={['assetId']}
                 disabledFields={[]}
                 disabledAllFields={true}
                 requiredFields={requiredFieldsByStep.VEHICLE}
@@ -41,7 +41,9 @@ const ScreeningForm = (props: IForm) => {
             <DealershipChildForm
                 occurrence={props.occurrence}
                 setOccurrenceValue={props.setOccurrenceValue}
-                hiddenFields={[]}
+                hiddenFields={[
+                    'dealershipId',
+                ]}
                 disabledFields={[]}
                 disabledAllFields={true}
                 requiredFields={requiredFieldsByStep.DEALERSHIP}

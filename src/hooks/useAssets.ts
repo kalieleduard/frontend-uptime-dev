@@ -5,6 +5,8 @@ import { Asset } from "../models/asset";
 const useAssets = create<{
   allAssets: Asset[];
   getAssets: () => Promise<void>;
+  getAssetById: (id: string) => Asset | undefined;
+  getFilteredAssets: (searchTerm: string, limit: number, offset: number) => Asset[];
 }>((set) => ({
   allAssets: [],
   getAssets: async () => {
@@ -13,6 +15,18 @@ const useAssets = create<{
     }
     const data = await fetchAssets();
     set({ allAssets: data });
+  },
+  getAssetById: (id: string): Asset | undefined => {
+    return useAssets.getState().allAssets.find((asset: Asset) => asset.id === id);
+  },
+  getFilteredAssets: (searchTerm: string, limit: number, offset: number): Asset[] => {
+    return useAssets.getState().allAssets.filter((asset: Asset) => {
+      const searchTermLower = searchTerm.toLowerCase();
+      return (
+        asset.name.toLowerCase().includes(searchTermLower) ||
+        asset.chassis.toLowerCase().includes(searchTermLower)
+      );
+    }).slice(offset, offset + limit);
   },
 }));
 

@@ -20,7 +20,7 @@ const PartsInTransitForm = (props: IForm) => {
             <VehicleChildForm
                 occurrence={props.occurrence}
                 setOccurrenceValue={props.setOccurrenceValue}
-                hiddenFields={[]}
+                hiddenFields={['assetId']}
                 disabledFields={[]}
                 disabledAllFields={true}
                 requiredFields={requiredFieldsByStep.VEHICLE}
@@ -31,6 +31,7 @@ const PartsInTransitForm = (props: IForm) => {
                 occurrence={props.occurrence}
                 setOccurrenceValue={props.setOccurrenceValue}
                 hiddenFields={[
+                    'dealershipId',
                     'dealershipUniqueId',
                     'dealershipLocation',
                     'dealershipRepresentative',

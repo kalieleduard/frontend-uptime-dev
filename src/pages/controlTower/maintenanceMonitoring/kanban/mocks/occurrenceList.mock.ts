@@ -1,7 +1,7 @@
 import { OccurrenceDto, SummaryOccurrenceDto } from "../../../../../dtos/occurrenceDto";
 import { Occurrence, OccurrenceStep } from "../../../../../models/occurrence";
 import { create } from "zustand";
-import { occurrenceToJson } from "../components/form/utils/occurrence-to-json";
+import { mockOccurrenceToJson } from "../components/form/utils/occurrence-to-json";
 
 export const occurrenceListMock = [
   {
@@ -402,7 +402,7 @@ const useOccurrenceMock = create<{
       if (filters.updateDateFilter && occurrence.updatedAt && occurrence.updatedAt.getTime() < new Date(filters.updateDateFilter).getTime()) return false;
       if (filters.updateDateFilterEnd && occurrence.updatedAt && occurrence.updatedAt.getTime() > new Date(filters.updateDateFilterEnd).getTime()) return false;
       return true;
-    }).map(occurrenceToJson).map(SummaryOccurrenceDto);
+    }).map(mockOccurrenceToJson).map(SummaryOccurrenceDto);
   },
   getOccurrence: (occurrenceId: string): Occurrence => {
     const occurrence = useOccurrenceMock.getState().allOccurrences.find((o) => o.id === occurrenceId);

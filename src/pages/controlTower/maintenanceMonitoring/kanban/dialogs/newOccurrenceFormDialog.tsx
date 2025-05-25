@@ -21,6 +21,7 @@ const NewOccurrenceFormDialog = (props: IFormDialogProps) => {
         occurrence: props.occurrence,
         parts: props.parts,
         dtcModules: props.dtcModules,
+        setOccurrence: (updatedOccurrence: Partial<Occurrence>) => props.setOccurrence({...props.occurrence, ...updatedOccurrence}),
         setOccurrenceValue: (attr: string, value: any) => props.setOccurrence({ ...props.occurrence, [attr]: value }),
         setOccurrenceStepValue: (step: OccurrenceStepLabelEnum, attr: string, value: any) => props.setOccurrence({ ...props.occurrence, steps: props.occurrence.steps?.map(stepEl => stepEl.name === step ? { ...stepEl, [attr]: value } : stepEl) ?? [] }),
         step: {

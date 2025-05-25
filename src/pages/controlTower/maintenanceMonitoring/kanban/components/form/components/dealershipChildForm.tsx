@@ -1,14 +1,44 @@
+import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 import { IChildForm } from "../../../";
 import { formatCnpj } from "../../../../../../../utils/docsUtils";
 import { formatPhoneNumber } from "../../../../../../../utils/phoneUtils";
+import SearchAutocomplete from "../../../../../../../components/form/searchAutocomplete";
+import useDealership from "../../../../../../../hooks/useDealership";
+import { Dealership } from "../../../../../../../models/dealership";
 
 const DealershipChildForm = (props: IChildForm) => {
+
+    const { getFilteredDealerships } = useDealership();
+    
     return (
         <div className="w-full my-6 p-6 pb-0 border rounded">
-            <div className="flex justify-between w-full gap-6">
+            <div className={`flex justify-between w-full gap-6 ${isMobile() ? 'flex-wrap' : ''}`}>
+                {!props.hiddenFields.includes("dealershipId") && <div className="form-group form-group-lg w-full">
+                    <label htmlFor="dealershipId" className="truncate">Buscar concessionária</label>
+                    <SearchAutocomplete
+                        id="dealershipId"
+                        placeholder="Buscar concessionária pelo nome ou DN..."
+                        fetchOptions={async (searchTerm) => {
+                            const response = getFilteredDealerships(searchTerm, 10, 0);
+                            return response;
+                        }}
+                        optionLabel={{ name: 'Nome', id: 'DN' }}
+                        onSelectedOption={(dealership: Dealership) => {
+                            props.setOccurrence && props.setOccurrence({
+                                // dealershipId: dealership.id,
+                                dealershipName: dealership.name,
+                                dealershipDn: dealership.id,
+                                dealershipLocation: dealership.address,
+                            });
+                        }}
+                    />
+                </div>}
+            </div>
+            
+            <div className={`flex justify-between w-full gap-6 ${isMobile() ? 'flex-wrap' : ''}`}>
                 {props.hiddenFields.includes("dealershipName") ? null : (
-                    <div className="form-group form-group-lg w-1/2">
-                        <label htmlFor="dealershipName">Nome da concessionária{props.requiredFields.includes("dealershipName") ? ' *' : ''}</label>
+                    <div className="form-group form-group-lg w-full">
+                        <label htmlFor="dealershipName" className="truncate">Nome da concessionária{props.requiredFields.includes("dealershipName") ? ' *' : ''}</label>
                         <input
                             type="text"
                             className="form-control"
@@ -23,8 +53,8 @@ const DealershipChildForm = (props: IChildForm) => {
                 )}
 
                 {props.hiddenFields.includes("dealershipDn") ? null : (
-                    <div className="form-group form-group-lg w-1/2">
-                        <label htmlFor="dn">DN{props.requiredFields.includes("dealershipDn") ? ' *' : ''}</label>
+                    <div className="form-group form-group-lg w-full">
+                        <label htmlFor="dn" className="truncate">DN{props.requiredFields.includes("dealershipDn") ? ' *' : ''}</label>
                         <input
                             type="text"
                             className="form-control"
@@ -39,10 +69,10 @@ const DealershipChildForm = (props: IChildForm) => {
                 )}
             </div>
 
-            <div className="flex justify-between w-full gap-6">
+            <div className={`flex justify-between w-full gap-6 ${isMobile() ? 'flex-wrap' : ''}`}>
                 {props.hiddenFields.includes("dealershipUniqueId") ? null : (
-                    <div className="form-group form-group-lg w-1/3">
-                        <label htmlFor="cnpj">CNPJ{props.requiredFields.includes("dealershipUniqueId") ? ' *' : ''}</label>
+                    <div className="form-group form-group-lg w-full">
+                        <label htmlFor="cnpj" className="truncate">CNPJ{props.requiredFields.includes("dealershipUniqueId") ? ' *' : ''}</label>
                         <input
                             type="text"
                             className="form-control"
@@ -60,8 +90,8 @@ const DealershipChildForm = (props: IChildForm) => {
                 )}
 
                 {props.hiddenFields.includes("dealershipLocation") ? null : (
-                    <div className="form-group form-group-lg w-1/3">
-                        <label htmlFor="location">Local{props.requiredFields.includes("dealershipLocation") ? ' *' : ''}</label>
+                    <div className="form-group form-group-lg w-full">
+                        <label htmlFor="location" className="truncate">Local{props.requiredFields.includes("dealershipLocation") ? ' *' : ''}</label>
                         <input
                             type="text"
                             className="form-control"
@@ -76,8 +106,8 @@ const DealershipChildForm = (props: IChildForm) => {
                 )}
 
                 {props.hiddenFields.includes("dealershipRepresentative") ? null : (
-                    <div className="form-group form-group-lg w-1/3">
-                        <label htmlFor="representative">Representante{props.requiredFields.includes("dealershipRepresentative") ? ' *' : ''}</label>
+                    <div className="form-group form-group-lg w-full">
+                        <label htmlFor="representative" className="truncate">Representante{props.requiredFields.includes("dealershipRepresentative") ? ' *' : ''}</label>
                         <input
                             type="text"
                             className="form-control"
@@ -92,10 +122,10 @@ const DealershipChildForm = (props: IChildForm) => {
                 )}
             </div>
 
-            <div className="flex justify-between w-full gap-6">
+            <div className={`flex justify-between w-full gap-6 ${isMobile() ? 'flex-wrap' : ''}`}>
                 {props.hiddenFields.includes("dealershipRegional") ? null : (
-                    <div className="form-group form-group-lg w-1/3">
-                        <label htmlFor="regional">Regional{props.requiredFields.includes("dealershipRegional") ? ' *' : ''}</label>
+                    <div className="form-group form-group-lg w-full">
+                        <label htmlFor="regional" className="truncate">Regional{props.requiredFields.includes("dealershipRegional") ? ' *' : ''}</label>
                         <input
                             type="text"
                             className="form-control"
@@ -110,8 +140,8 @@ const DealershipChildForm = (props: IChildForm) => {
                 )}
 
                 {props.hiddenFields.includes("dealershipPhone") ? null : (
-                    <div className="form-group form-group-lg w-1/3">
-                        <label htmlFor="cellNumber">Número da célula{props.requiredFields.includes("dealershipPhone") ? ' *' : ''}</label>
+                    <div className="form-group form-group-lg w-full">
+                        <label htmlFor="cellNumber" className="truncate">Número da célula{props.requiredFields.includes("dealershipPhone") ? ' *' : ''}</label>
                         <input
                             type="text"
                             className="form-control"
@@ -129,8 +159,8 @@ const DealershipChildForm = (props: IChildForm) => {
                 )}
 
                 {props.hiddenFields.includes("dealershipDemarcatedArea") ? null : (
-                    <div className="form-group form-group-lg w-1/3">
-                        <label htmlFor="demarcatedArea">Área demarcada{props.requiredFields.includes("dealershipDemarcatedArea") ? ' *' : ''}</label>
+                    <div className="form-group form-group-lg w-full">
+                        <label htmlFor="demarcatedArea" className="truncate">Área demarcada{props.requiredFields.includes("dealershipDemarcatedArea") ? ' *' : ''}</label>
                         <input
                             type="text"
                             className="form-control"

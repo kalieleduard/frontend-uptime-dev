@@ -57,6 +57,7 @@ export const OccurrenceDto = (data: any): Occurrence => ({
   partOrderStatusOrder: data.occurrencePartOrder?.statusOrder,
 
   // Veículo
+  vehicleId: data.occurrenceVehicle?.assetId,
   vehicleChassis: data.occurrenceVehicle?.chassis,
   vehicleModel: data.occurrenceVehicle?.model,
   vehicleLicensePlate: data.occurrenceVehicle?.licensePlate,

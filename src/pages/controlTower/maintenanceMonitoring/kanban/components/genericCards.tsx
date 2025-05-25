@@ -146,6 +146,7 @@ export const GenericCard = (props: IGenericCardProps) => {
               }
 
               if(!fromStep) {
+                setErrorDialog({ show: true, title: 'Erro ao iniciar etapa', body: 'Para iniciar essa etapa, é necessário que a etapa de chamado tenha sido iniciada.' });
                 setIsLoading(false);
                 return;
               }
