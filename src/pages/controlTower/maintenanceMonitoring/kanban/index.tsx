@@ -95,8 +95,8 @@ const KanbanPage = () => {
 
           <TypeButtonGroup viewType={viewType} setViewType={setViewType} />
         </div>
-        
-        {occurrenceList.length === 0 ? <EmptyData /> : (
+
+        {!loading && occurrenceList.length === 0 ? <EmptyData /> : (
           <>
             {viewType === "card" && (
               <CardView

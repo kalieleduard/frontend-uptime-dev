@@ -2,8 +2,8 @@ import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../../../../../enums/occurrenceStep";
 import { Occurrence } from "../../../../../models/occurrence";
 import { capitalize } from "../../../../../utils/stringUtils";
-import { GenericCard } from "./genericCards";
-import { VehicleCard } from "./vehicleCards";
+import { GenericCard, SkeletonGenericCard } from "./genericCards";
+import { SkeletonVehicleCard, VehicleCard } from "./vehicleCards";
 
 interface ICardViewProps {
     occurrenceList: Occurrence[];
@@ -16,7 +16,15 @@ interface ICardViewProps {
 }
 
 const CardView = (props: ICardViewProps) => {
-    const { occurrenceList, parts, dtcModules, isValidStep, loading, save, changeStep } = props;
+    const {
+        occurrenceList,
+        parts,
+        dtcModules,
+        isValidStep,
+        loading,
+        save,
+        changeStep
+    } = props;
 
     return (
         <div className="bg-white p-[12px] pt-[6px] kanban-cards">
@@ -33,6 +41,15 @@ const CardView = (props: ICardViewProps) => {
                             Veículo
                         </span>
                     </div>
+
+                    {loading ?
+                        <>
+                            {new Array(5).fill(0).map((_, index) => (
+                                <SkeletonVehicleCard key={index} index={index} />
+                            ))}
+                        </>
+                        : null}
+
                     {occurrenceList.map((occurrence) => (
                         <VehicleCard
                             key={occurrence.id}
@@ -75,13 +92,23 @@ const CardView = (props: ICardViewProps) => {
                                     ))}
                             </div>
 
+                            {loading ?
+                                <>
+                                    {
+                                        new Array(5).fill(0).map((_, index) => (
+                                            <div className="flex" style={{ borderBottom: "16px solid #FFFFFF" }}>
+                                                {new Array(Object.values(OccurrenceStepEnum).length).fill(0).map((_, index) => (
+                                                    <SkeletonGenericCard key={index} index={index} />
+                                                ))}
+                                            </div>))
+                                    }
+                                </>
+                                : null}
+
                             {occurrenceList.map((occurrence, index) => {
                                 return (
-                                    <div
-                                        className="flex"
-                                        style={{ borderBottom: "16px solid #FFFFFF" }}
-                                    >
-                                        {isMobile() ? <div 
+                                    <div className="flex" style={{ borderBottom: "16px solid #FFFFFF" }}>
+                                        {isMobile() ? <div
                                             className="kanban-cards__vehicles relative pt-0 pr-[20px] !h-[169px] !pb-[30px]"
                                             style={{ backgroundColor: "#C7D1D9" }}
                                         >
@@ -96,6 +123,8 @@ const CardView = (props: ICardViewProps) => {
                                                 save={() => save(occurrence)}
                                             />
                                         </div> : null}
+
+
                                         {Object.values(OccurrenceStepEnum)
                                             .map((step) => {
                                                 const summaryStep = occurrence.steps?.find(s => s.step === step);

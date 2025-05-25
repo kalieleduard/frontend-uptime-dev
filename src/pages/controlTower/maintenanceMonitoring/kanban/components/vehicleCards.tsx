@@ -53,7 +53,7 @@ export const VehicleCard = (props: IVehicleCardProps) => {
                   className={`w-3 h-3 rounded-full ${criticalityColorMap[
                     props.occurrence
                       .criticality as unknown as keyof typeof criticalityColorMap
-                    ]
+                  ]
                     }`}
                 ></span>
                 <span className="text-gray-500 text-[14px] pl-1">
@@ -115,3 +115,58 @@ export const VehicleCard = (props: IVehicleCardProps) => {
     </>
   );
 };
+
+export const SkeletonVehicleCard = (props: { index: number }) => {
+  return (
+    <div className="w-[300px]">
+      <div
+        className="p-[10px] cursor-pointer"
+        style={{ backgroundColor: "#C7D1D9", borderBottom: "16px solid #FFFFFF" }}
+      >
+        <div
+          key={props.index}
+          className={`border border-black rounded-lg p-4 bg-white h-[149px] ${isMobile() ? "w-[300px]" : ""}`}
+        >
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center space-x-2 mb-2">
+              <div className="h-[20px] w-[20px] animate-pulse rounded bg-gray-200 mb-2"></div>
+              <div className="h-[20px] w-[100px] animate-pulse rounded bg-gray-200 mb-2"></div>
+            </div>
+            <div className="flex items-center space-x-1 mb-2">
+              <div className="h-[12px] w-[12px] animate-pulse rounded-full bg-gray-200 mb-2"></div>
+              <div className="h-[14px] w-[100px] animate-pulse rounded bg-gray-200 mb-2"></div>
+            </div>
+          </div>
+
+          <hr style={{ margin: 0 }} />
+
+          <div className="py-2 space-y-2 text-[14px] mb-2">
+            <div className="flex justify-between text-gray-700">
+              <div className="h-[14px] w-[100px] animate-pulse rounded bg-gray-200 mb-2"></div>
+              <div className="h-[14px] w-[100px] animate-pulse rounded bg-gray-200 mb-2"></div>
+            </div>
+            <div className="flex justify-between text-gray-700 mb-2">
+              <div className="h-[14px] w-[100px] animate-pulse rounded bg-gray-200 mb-2"></div>
+              <div className="h-[14px] w-[100px] animate-pulse rounded bg-gray-200 mb-2"></div>
+            </div>
+
+            <div className="flex justify-between items-center mb-2">
+              <div className="h-[14px] w-[100px] animate-pulse rounded bg-gray-200 mb-2"></div>
+              <div className="flex items-center space-x-1">
+                <div className="h-[14px] w-[14px] animate-pulse rounded bg-gray-200 mb-2"></div>
+                <div className="h-[14px] w-[100px] animate-pulse rounded bg-gray-200 mb-2"></div>
+              </div>
+            </div>
+            <div className="flex justify-between items-center mb-2">
+              <div className="h-[14px] w-[100px] animate-pulse rounded bg-gray-200 mb-2"></div>
+              <div className="flex items-center space-x-1 font-bold">
+                <div className="h-[14px] w-[14px] animate-pulse rounded bg-gray-200 mb-2"></div>
+                <div className="h-[14px] w-[100px] animate-pulse rounded bg-gray-200 mb-2"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}

@@ -145,7 +145,7 @@ export const GenericCard = (props: IGenericCardProps) => {
                 return;
               }
 
-              if(!fromStep) {
+              if (!fromStep) {
                 setErrorDialog({ show: true, title: 'Erro ao iniciar etapa', body: 'Para iniciar essa etapa, é necessário que a etapa de chamado tenha sido iniciada.' });
                 setIsLoading(false);
                 return;
@@ -200,3 +200,55 @@ export const GenericCard = (props: IGenericCardProps) => {
     </>
   );
 };
+
+export const SkeletonGenericCard = (props: { index: number }) => {
+  const styles = {
+    border: "border-color-darkest",
+    bg: "bg-gray-200",
+    text: "text-gray-600",
+    ring: "border-gray-300",
+    cardBg: "bg-transparent",
+    hoverBg: "hover:bg-[#2BA1AC]",
+    hoverText: "hover:text-white hover:font-bold",
+  };
+
+  return (
+    <div
+      className="p-[10px]"
+      style={{ backgroundColor: "#C7D1D9", height: "169px" }}
+    >
+      <div
+        key={props.index}
+        className={`width-300 border ${styles.border} rounded-lg p-4 ${styles.cardBg} text-size-14 text-gray-800 space-y-3`}
+        style={{ height: "149px" }}
+      >
+        <div className="space-y-2">
+          <div className="flex justify-between">
+            <div className="h-[14px] w-[100px] animate-pulse rounded bg-gray-200 mb-2"></div>
+            <div className="h-[14px] w-[100px] animate-pulse rounded bg-gray-200 mb-2"></div>
+          </div>
+          <div className="flex justify-between">
+            <div className="h-[14px] w-[100px] animate-pulse rounded bg-gray-200 mb-2"></div>
+            <div className="h-[14px] w-[100px] animate-pulse rounded bg-gray-200 mb-2"></div>
+          </div>
+          <div className="flex justify-between items-center">
+            <div className="h-[14px] w-[100px] animate-pulse rounded bg-gray-200 mb-2"></div>
+            <div className="flex items-center gap-1 text-gray-500">
+              <div className="h-[14px] w-[14px] animate-pulse rounded bg-gray-200 mb-2"></div>
+              <div className="h-[14px] w-[100px] animate-pulse rounded bg-gray-200 mb-2"></div>
+            </div>
+          </div>
+          <div className="flex justify-between items-center">
+            <div className="h-[14px] w-[100px] animate-pulse rounded bg-gray-200 mb-2"></div>
+            <div className="flex items-center gap-1 font-bold">
+              <div className="h-[14px] w-[14px] animate-pulse rounded bg-gray-200 mb-2"></div>
+              <div className="h-[14px] w-[100px] animate-pulse rounded bg-gray-200 mb-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-8 w-full h-[28px] animate-pulse rounded-full bg-gray-200 mb-2"></div>
+      </div>
+    </div>
+  )
+}
