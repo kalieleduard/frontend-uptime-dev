@@ -63,6 +63,14 @@
   padding-top: 30px;
 }
 
+@media not all and (min-resolution: 0.001dpcm) {
+  @supports (-ms-ime-align: auto) {
+    .rotate-back {
+      padding-top: 20px;
+    }
+  }
+}
+
 .kanban-cards__generics > .scroll-wrapper > .scroll-content {
   display: flex;
   transform: rotateX(180deg);
