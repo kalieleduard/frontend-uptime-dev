@@ -6,12 +6,13 @@ import DatePicker from "@rio-cloud/rio-uikit/DatePicker";
 interface IFilterRowProps {
     searchByChassis: (searchTerm: string) => void;
     setCriticalityFilter: (criticality: string) => void;
-    setStartDateFilter: ({startDate, endDate}: {startDate?: string | undefined, endDate?: string | undefined}) => void;
-    setUpdateDateFilter: ({startDate, endDate}: {startDate?: string | undefined, endDate?: string | undefined}) => void;
+    setStartDateFilter: ({ startDate, endDate }: { startDate?: string | undefined, endDate?: string | undefined }) => void;
+    setUpdateDateFilter: ({ startDate, endDate }: { startDate?: string | undefined, endDate?: string | undefined }) => void;
 }
 
 const FilterRow = (props: IFilterRowProps) => {
 
+    const [chassis, setChassis] = useState<string | undefined>(undefined);
     const [startDate, setStartDate] = useState<string | undefined>(undefined);
     const [endDate, setEndDate] = useState<string | undefined>(undefined);
     const [updateStartDate, setUpdateStartDate] = useState<string | undefined>(undefined);
@@ -22,13 +23,24 @@ const FilterRow = (props: IFilterRowProps) => {
             {!isMobile() ? <div className="border border-left-only border-width-2 mx-5 h-6 text-center mt-4" /> : null}
 
             <div className={`flex gap-6 items-center ${isMobile() ? "w-full" : "w-[400px]"}`}>
-                <div className="form-group w-full">
+                <div className={`form-group w-full ${chassis?.length && chassis?.length !== 17 ? "has-feedback has-error" : ""}`}>
                     <label htmlFor="search">&nbsp;</label>
                     <div className="input-group">
                         <span className="input-group-addon">
                             <span className="rioglyph rioglyph-search" />
                         </span>
-                        <input type="text" className="form-control" placeholder="Busque" id="search" onChange={(e) => props.searchByChassis(e.target.value)} />
+                        <input
+                            type="text"
+                            className="form-control"
+                            placeholder="Busque"
+                            id="search"
+                            onChange={(e) => {
+                                setChassis(e.target.value);
+                                if(e.target.value.length !== 17 && e.target.value.length !== 0) return;
+                                props.searchByChassis(e.target.value);
+                            }}
+                            maxLength={17}
+                        />
                     </div>
                 </div>
 

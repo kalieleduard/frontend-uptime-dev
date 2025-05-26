@@ -39,7 +39,19 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
 
     useEffect(() => {
         getOccurrenceList([]);
-    }, [chassisFilter, criticalityFilter, startDateFilter, updateDateFilter]);
+    }, [chassisFilter, criticalityFilter]);
+
+    useEffect(() => {
+        if(startDateFilter?.start && startDateFilter?.end) {
+            getOccurrenceList([]);
+        }
+    }, [startDateFilter]);
+    
+    useEffect(() => {
+        if(updateDateFilter?.start && updateDateFilter?.end) {
+            getOccurrenceList([]);
+        }
+    }, [updateDateFilter]);
 
     const searchByChassis = useMemo(() => debounce(async (searchTerm: string) => setChassisFilter(prev => prev = searchTerm), 500), []);
 
