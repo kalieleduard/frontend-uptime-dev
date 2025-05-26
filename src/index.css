@@ -112,3 +112,16 @@ code {
 .width-350 {
   min-width: 350px !important;
 }
+
+.rounded-tr-none {
+  border-top-right-radius: 0 !important;
+}
+.rounded-br-none {
+  border-bottom-right-radius: 0 !important;
+}
+.rounded-tl-none {
+  border-top-left-radius: 0 !important;
+}
+.rounded-bl-none {
+  border-bottom-left-radius: 0 !important;
+}
