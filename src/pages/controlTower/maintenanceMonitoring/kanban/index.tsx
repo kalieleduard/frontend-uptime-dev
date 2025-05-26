@@ -16,8 +16,6 @@ import { OccurrenceStepLabelEnum } from "../../../../enums/occurrenceStep";
 import Page from "../../Page";
 
 import "./styles.scss";
-
-
 export interface IForm {
   occurrence: Occurrence | null;
   step?: OccurrenceStep | null;
@@ -71,32 +69,42 @@ const KanbanPage = () => {
     create,
     save,
     changeStep,
-  } = useOccurrence('TOWER');
+  } = useOccurrence("TOWER");
 
   return (
     <Page>
       <>
         <StepCharts />
-
-        <div className={`flex items-center gap-4 ${isMobile() ? "flex-wrap" : ""}`}>
+        <div
+          className={`flex items-center gap-4 ${isMobile() ? "flex-wrap" : ""}`}
+        >
           <NewOccurrenceButton
             parts={parts}
             dtcModules={dtcModules}
             create={create}
-            isValidStep={(requiredFields: string[], newOccurrence: Occurrence) => isValidStep(requiredFields, newOccurrence)}
+            isValidStep={(
+              requiredFields: string[],
+              newOccurrence: Occurrence
+            ) => isValidStep(requiredFields, newOccurrence)}
           />
 
           <FilterRow
             searchByChassis={searchByChassis}
             setCriticalityFilter={setCriticalityFilter}
-            setStartDateFilter={({ startDate, endDate }) => setStartDateFilter({ start: startDate, end: endDate })}
-            setUpdateDateFilter={({ startDate, endDate }) => setUpdateDateFilter({ start: startDate, end: endDate })}
+            setStartDateFilter={({ startDate, endDate }) =>
+              setStartDateFilter({ start: startDate, end: endDate })
+            }
+            setUpdateDateFilter={({ startDate, endDate }) =>
+              setUpdateDateFilter({ start: startDate, end: endDate })
+            }
           />
 
           <TypeButtonGroup viewType={viewType} setViewType={setViewType} />
         </div>
 
-        {!loading && occurrenceList.length === 0 ? <EmptyData /> : (
+        {!loading && occurrenceList.length === 0 ? (
+          <EmptyData />
+        ) : (
           <>
             {viewType === "card" && (
               <CardView
@@ -110,10 +118,9 @@ const KanbanPage = () => {
               />
             )}
 
-            {viewType === "list" && (
-              <div></div>
-            )}
-          </>)}
+            {viewType === "list" && <div></div>}
+          </>
+        )}
       </>
     </Page>
   );

@@ -3,6 +3,7 @@ import BarChart from "@rio-cloud/rio-uikit/BarChart";
 import Bar from "@rio-cloud/rio-uikit/Bar";
 import LineChart from "@rio-cloud/rio-uikit/LineChart";
 import Line from "@rio-cloud/rio-uikit/Line";
+import { BigNumbers } from "./bigNumbers";
 
 type LineData = {
   date: string;
@@ -297,7 +298,7 @@ export const StepCharts = () => {
 
   return (
     <>
-      <div className="flex gap-4 bg-[#E8EDF3] mb-[40px] rounded">
+      <div className="flex justify-between items-center gap-4 bg-[#E8EDF3] mb-[40px] rounded">
         <div className="flex overflow-hidden gap-6">
           <div>
             <button
@@ -339,6 +340,8 @@ export const StepCharts = () => {
             </div>
           )}
         </div>
+
+        <BigNumbers />
       </div>
 
       <div className="bg-white p-4 shadow rounded text-sm mb-[40px]">
