@@ -41,12 +41,14 @@ interface IFormDialogProps {
 }
 
 const StepFormDialog = (props: IFormDialogProps) => {
+    const [occurrenceInit, setOccurrenceInit] = useState<Occurrence | null>(null);
     const [occurrence, setOccurrence] = useState<Occurrence | null>(null);
 
     useEffect(() => {
         const fetchStep = async () => {
             const occurrence = await fetchOccurrenceStep(props.occurrence?.id ?? '', props.step);
             setOccurrence(occurrence ?? {} as Occurrence);
+            setOccurrenceInit(occurrence ?? {} as Occurrence);
         }
         if(props.showDialog) fetchStep();
         setHasUnsavedChanges(false);
@@ -59,6 +61,10 @@ const StepFormDialog = (props: IFormDialogProps) => {
         occurrence: occurrence,
         parts: props.parts,
         dtcModules: props.dtcModules,
+        setOccurrence: (updatedOccurrence: Partial<Occurrence>) => {
+            setOccurrence({ ...occurrence, ...updatedOccurrence } as Occurrence);
+            setHasUnsavedChanges(true);
+        },
         setOccurrenceValue: (attr: string, value: any) => {
             setOccurrence({ ...occurrence, [attr]: value } as Occurrence);
             setHasUnsavedChanges(true);
@@ -252,6 +258,7 @@ const StepFormDialog = (props: IFormDialogProps) => {
                 body="Todas as alterações serão perdidas."
                 onClose={() => setShowConfirmDialog(false)}
                 onConfirm={() => {
+                    setOccurrence(occurrenceInit ?? {} as Occurrence);
                     props.onClose();
                     setShowConfirmDialog(false);
                 }}

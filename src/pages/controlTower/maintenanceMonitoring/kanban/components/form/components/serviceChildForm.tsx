@@ -351,7 +351,7 @@ const ServiceChildForm = (props: IChildForm) => {
                                 showIcon
                                 inputProps={{ placeholder: "Tempo Estimado para conclusão da Etapa" }}
                                 className="pb-0 mb-0"
-                                value={props.step?.estimatedTime}
+                                value={props.step?.estimatedTime ?? '00:00'}
                                 onChange={(result: Moment | string) => {
                                     if (typeof result === 'string') {
                                         const [hours, minutes] = result.split(':').map(Number);

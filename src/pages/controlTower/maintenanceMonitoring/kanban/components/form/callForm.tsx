@@ -23,19 +23,10 @@ const CallForm = (props: IForm) => {
       <VehicleChildForm
         occurrence={props.occurrence}
         setOccurrenceValue={props.setOccurrenceValue}
-        hiddenFields={[]}
-        disabledFields={[
+        hiddenFields={[
           'assetId',
-          'vehicleModel',
-          'vehiclePlate',
-          'vehicleType',
-          'vehicleName',
-          'vehicleYear',
-          'vehicleSaleDate',
-          'vehicleOdometer',
-          'vehicleHourmeter',
-          'customer'
         ]}
+        disabledFields={[]}
         requiredFields={requiredFieldsByStep.VEHICLE}
         disabledAllFields={props.disabledAllFields}
         setOccurrenceStepValue={props.setOccurrenceStepValue}
@@ -53,18 +44,12 @@ const CallForm = (props: IForm) => {
 
       <DealershipChildForm
         occurrence={props.occurrence}
+        setOccurrence={props.setOccurrence}
         setOccurrenceValue={props.setOccurrenceValue}
         hiddenFields={[]}
         disabledFields={[
-          'dealershipId',
           'dealershipName',
           'dealershipDn',
-          'dealershipUniqueId',
-          'dealershipLocation',
-          'dealershipRepresentative',
-          'dealershipRegional',
-          'dealershipPhone',
-          'dealershipDemarcatedArea',
         ]}
         requiredFields={requiredFieldsByStep.DEALERSHIP}
         disabledAllFields={props.disabledAllFields}

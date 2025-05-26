@@ -93,7 +93,6 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
                 
             newOccurrence.steps = Object.values(uniqueSteps ?? {});
 
-            console.log(occurrenceList.map(occurrenceEl => occurrenceEl.id === occurrence.id ? newOccurrence as Occurrence : occurrenceEl))
             setOccurrenceList(occurrenceList.map(occurrenceEl => occurrenceEl.id === occurrence.id ? newOccurrence as Occurrence : occurrenceEl));
             setLoading(false);
             return newOccurrence as Occurrence;

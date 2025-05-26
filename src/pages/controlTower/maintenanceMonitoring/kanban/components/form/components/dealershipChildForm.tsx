@@ -149,10 +149,7 @@ const DealershipChildForm = (props: IChildForm) => {
                             placeholder="Número da célula"
                             disabled={props.disabledAllFields || props.disabledFields.includes("dealershipPhone")}
                             value={props.occurrence?.dealershipPhone}
-                            onChange={(e) => {
-                                const formattedPhoneNumber = formatPhoneNumber(e.target.value);
-                                props.occurrence && props.setOccurrenceValue('dealershipPhone', formattedPhoneNumber);
-                            }}
+                            onChange={(e) => props.occurrence && props.setOccurrenceValue('dealershipPhone', e.target.value)}
                             maxLength={15}
                         />
                     </div>
