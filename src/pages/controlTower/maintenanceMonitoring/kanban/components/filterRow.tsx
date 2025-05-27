@@ -69,10 +69,10 @@ const FilterRow = (props: IFilterRowProps) => {
                     <label htmlFor="openDateStart">Data de abertura</label>
                     <DatePicker
                         id="openDateStart"
-                        onChange={(e) => {
-                            setStartDate(e?.toString());
+                        onChange={(e: any) => {
+                            setStartDate(e?.toISOString('YYYY-MM-DD')?.split('T')[0]);
                             props.setStartDateFilter({
-                                startDate: e?.toString(),
+                                startDate: e?.toISOString('YYYY-MM-DD')?.split('T')[0],
                                 endDate: endDate
                             })
                         }}
@@ -89,11 +89,11 @@ const FilterRow = (props: IFilterRowProps) => {
                     <label htmlFor="openDateEnd">&nbsp;</label>
                     <DatePicker
                         id="openDateEnd"
-                        onChange={(e) => {
-                            setEndDate(e?.toString());
+                        onChange={(e: any) => {
+                            setEndDate(e?.toISOString('YYYY-MM-DD')?.split('T')[0]);
                             props.setStartDateFilter({
                                 startDate: startDate,
-                                endDate: e?.toString()
+                                endDate: e?.toISOString('YYYY-MM-DD')?.split('T')[0]
                             })
                         }}
                         locale="pt-BR"
@@ -111,10 +111,10 @@ const FilterRow = (props: IFilterRowProps) => {
                     <label htmlFor="updatedDateStart">Data de atualização</label>
                     <DatePicker
                         id="updateDateStart"
-                        onChange={(e) => {
-                            setUpdateStartDate(e?.toString());
+                        onChange={(e: any) => {
+                            setUpdateStartDate(e?.toISOString('YYYY-MM-DD')?.split('T')[0]);
                             props.setUpdateDateFilter({
-                                startDate: e?.toString(),
+                                startDate: e?.toISOString('YYYY-MM-DD')?.split('T')[0],
                                 endDate: updateEndDate
                             })
                         }}
@@ -131,11 +131,11 @@ const FilterRow = (props: IFilterRowProps) => {
                     <label htmlFor="updateDateEnd">&nbsp;</label>
                     <DatePicker
                         id="updateDateEnd"
-                        onChange={(e) => {
-                            setUpdateEndDate(e?.toString());
+                        onChange={(e: any) => {
+                            setUpdateEndDate(e?.toISOString('YYYY-MM-DD')?.split('T')[0]);
                             props.setUpdateDateFilter({
                                 startDate: updateStartDate,
-                                endDate: e?.toString()
+                                endDate: e?.toISOString('YYYY-MM-DD')?.split('T')[0]
                             })
                         }}
                         locale="pt-BR"
