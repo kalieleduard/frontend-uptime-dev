@@ -151,14 +151,14 @@ const CardView = (props: ICardViewProps) => {
                       </div>
                     ) : null}
 
-                    {Object.values(OccurrenceStepEnum).map((step) => {
+                    {Object.values(OccurrenceStepEnum).map((step, index) => {
                       const summaryStep = occurrence.steps?.find(
                         (s) => s.step === step
                       );
 
                       return (
                         <GenericCard
-                          key={occurrence.id}
+                          key={occurrence.id + index}
                           occurrence={occurrence}
                           summaryStep={summaryStep}
                           step={step}

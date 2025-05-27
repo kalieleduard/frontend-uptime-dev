@@ -157,7 +157,7 @@ export const GenericCard = (props: IGenericCardProps) => {
                 return;
               }
 
-              if (!props.isValidStep(requiredFieldsByStep[fromStep], fromOccurrence)) {
+              if (!props.isValidStep(requiredFieldsByStep[fromStep as keyof typeof requiredFieldsByStep], fromOccurrence)) {
                 setErrorDialog({ show: true, title: 'Erro ao iniciar etapa', body: 'É necessário preencher todos os campos obrigatórios da etapa em progresso antes de avançar.' });
                 setIsLoading(false);
                 return;
