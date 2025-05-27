@@ -2,6 +2,7 @@ import Checkbox from "@rio-cloud/rio-uikit/Checkbox";
 import Multiselect from "@rio-cloud/rio-uikit/Multiselect";
 import Switch from "@rio-cloud/rio-uikit/Switch";
 import { Select, Spinner } from "@rio-cloud/rio-uikit";
+import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 
 import { Asset, CampaignsDetails } from "../../../../../models/asset";
 import { CheckupService } from "../../../../../models/checkup";
@@ -98,11 +99,11 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                   className="w-20 h-20 rounded"
                 />
 
-                <div className="flex-1 padding-left-10">
+                <div className="flex-1 padding-left-10 truncate">
                   <p className="text-color-black text-size-16 font-medium m-0">
                     {props.form?.asset.name}
                   </p>
-                  <p className="text-color-status-resting text-size-14 m-0">
+                  <p className="text-color-status-resting text-size-14 m-0 truncate">
                     Chassi - {props.form?.asset.chassis}
                   </p>
                 </div>
@@ -117,9 +118,9 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
             </div>
           )}
 
-          <div className="flex justify-between w-full gap-6 mt-5">
-            <div className="form-group form-group-lg w-1/2">
-              <label htmlFor="placa">Placa do veículo</label>
+          <div className={`flex justify-between w-full ${isMobile() ? "flex-wrap" : "mt-5 gap-6"} ${props.form?.asset && assetId ? 'mt-5' : '' }`}>
+            <div className={`form-group form-group-lg ${isMobile() ? "w-full" : "w-1/3"}`}>
+              <label htmlFor="placa" className="truncate">Placa do veículo</label>
               <input
                 id="placa"
                 className="form-control"
@@ -129,8 +130,8 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
               />
             </div>
 
-            <div className="form-group form-group-lg w-1/3">
-              <label htmlFor="model">Modelo do veículo</label>
+            <div className={`form-group form-group-lg ${isMobile() ? "w-full" : "w-1/3"}`}>
+              <label htmlFor="model" className="truncate">Modelo do veículo</label>
               <input
                 id="model"
                 className="form-control"
@@ -140,8 +141,8 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
               />
             </div>
 
-            <div className="form-group form-group-lg w-1/3">
-              <label htmlFor="group">Grupo de manutenção*</label>
+            <div className={`form-group form-group-lg ${isMobile() ? "w-full" : "w-1/3"}`}>
+              <label htmlFor="group" className="truncate">Grupo de manutenção*</label>
               <Select
                 id="group"
                 placeholder="Buscar grupo de manutenção..."
@@ -164,7 +165,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
 
           <div className="flex justify-between w-full gap-6">
             <div className="form-group form-group-lg w-1/2">
-              <label htmlFor="odometer">Odômetro*</label>
+              <label htmlFor="odometer" className="truncate">Odômetro*</label>
               <div className="input-group">
                 <input
                   id="odometer"
@@ -194,7 +195,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
             </div>
 
             <div className="form-group form-group-lg w-1/2">
-              <label htmlFor="hourmeter">Horímetro*</label>
+              <label htmlFor="hourmeter" className="truncate">Horímetro*</label>
               <div className="input-group">
                 <input
                   id="hourmeter"
@@ -225,9 +226,9 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
           </div>
 
           <div className="flex flex-column">
-            <div className="flex justify-between w-full gap-6 mt-5">
-              <div className="form-group form-group-lg w-1/2">
-                <label htmlFor="motorista">Nome do motorista</label>
+            <div className={`flex justify-between w-full ${isMobile() ? "flex-wrap" : "gap-6"}`}>
+              <div className={`form-group form-group-lg ${isMobile() ? "w-full" : "w-1/2"}`}>
+                <label htmlFor="motorista" className="truncate">Nome do motorista</label>
                 <input
                   id="motorista"
                   className="form-control"
@@ -248,8 +249,8 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                 />
               </div>
 
-              <div className="form-group form-group-lg w-1/2">
-                <label htmlFor="cnh">CNH do motorista</label>
+              <div className={`form-group form-group-lg ${isMobile() ? "w-full" : "w-1/2"}`}>
+                <label htmlFor="cnh" className="truncate">CNH do motorista</label>
                 <div className="input-group">
                   <input
                     id="cnh"
@@ -274,9 +275,9 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
               </div>
             </div>
 
-            <div className="flex justify-between w-full gap-6">
-              <div className="form-group form-group-lg w-1/2">
-                <label htmlFor="emailMotorista">E-mail do motorista</label>
+            <div className={`flex justify-between w-full ${isMobile() ? "flex-wrap" : "gap-6"}`}>
+              <div className={`form-group form-group-lg ${isMobile() ? "w-full" : "w-1/2"}`}>
+                <label htmlFor="emailMotorista" className="truncate">E-mail do motorista</label>
                 <div className="input-group">
                   <span className="input-group-addon">
                     <span className="rioglyph rioglyph-envelope text-color-black"></span>
@@ -303,8 +304,8 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                 </div>
               </div>
 
-              <div className="form-group form-group-lg w-1/2">
-                <label htmlFor="telefoneMotorista">Telefone do motorista</label>
+              <div className={`form-group form-group-lg ${isMobile() ? "w-full" : "w-1/2"}`}>
+                <label htmlFor="telefoneMotorista" className="truncate">Telefone do motorista</label>
                 <div className="input-group">
                   <span className="input-group-addon">
                     <span className="rioglyph rioglyph-earphone text-color-black"></span>
@@ -449,11 +450,11 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
 
         {props.form?.schedulingTypes?.includes("preventive") ? (
           <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
-            <div className="flex justify-between">
+            <div className={`flex justify-between ${isMobile() ? "flex-wrap" : ""}`}>
               <h6 className="text-bold text-size-16">
                 Contratação de serviços
               </h6>
-              <div className="flex items-center padding-left-10 padding-right-10 total-value">
+              <div className={`flex items-center padding-left-10 padding-right-10 total-value ${isMobile() ? "w-full mt-5" : ""}`}>
                 <span className="font--bold text-size-14 font-bold total-value__label">
                   Total
                 </span>
@@ -495,7 +496,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                   )}
                   noItemMessage="Nenhum serviço adicional encontrado para essa revisão"
                 />
-                <div className="services-cost">
+                {!isMobile() && <div className="services-cost">
                   <span className="font-bold text-size-14 padding-left-5 padding-right-5 margin-left-10 total-value__value">
                     {(props.form?.aditionalServices ?? [])
                       .reduce((acc, service) => acc + service.price, 0)
@@ -504,7 +505,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                         currency: "BRL",
                       })}
                   </span>
-                </div>
+                </div>}
                 <div className="show-comments margin-top-15 flex justify-end show-comments">
                   <Switch
                     onChange={() => {

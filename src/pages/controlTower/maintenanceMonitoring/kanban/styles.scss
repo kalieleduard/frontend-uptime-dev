@@ -55,7 +55,8 @@
   overflow-x: auto;
   overflow-y: hidden;
   height: calc(100% - 16px);
-  transform: rotateX(180deg);
+  // transform: rotateX(180deg);
+  padding-top: 14px;
 }
 
 .rotate-back {
@@ -132,4 +133,25 @@
   .rotate-back {
     padding-top: 15px;
   }
+}
+
+.bg-kanban-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 50;
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.kanban-sidebar {
+  width: 80%;
+  height: 100%;
+  position: fixed;
+  top: 0px;
+  right: 0;
+  background-color: #ffffff;
+  z-index: 60;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }

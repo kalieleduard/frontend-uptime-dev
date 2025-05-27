@@ -1,3 +1,4 @@
+import { OccurrenceStepEnum } from "../enums/occurrenceStep";
 import { Occurrence, OccurrenceStep } from "../models/occurrence";
 
 export const OccurrenceStepDto = (data: any): OccurrenceStep => ({
@@ -13,11 +14,11 @@ export const OccurrenceStepDto = (data: any): OccurrenceStep => ({
 });
 
 export const SummaryOccurrenceStepDto = (data: any): OccurrenceStep => ({
-  id: data.uuid,
-  name: data.name,
-  step: data.step,
-  dtStart: data.dtStart ? new Date(data.dtStart) : undefined,
-  dtEnd: data.dtEnd ? new Date(data.dtEnd) : undefined,
+  id: data.uuid ?? '',
+  name: data.stepDescription,
+  step: data.stepName as OccurrenceStepEnum,
+  dtStart: data.startDate ? new Date(data.startDate) : undefined,
+  dtEnd: data.endDate ? new Date(data.endDate) : undefined,
   estimatedTime: data.estimatedTime,
   latest: data.latest ?? 0,
 });
@@ -112,5 +113,5 @@ export const SummaryOccurrenceDto = (data: any): Occurrence => ({
   vehicleOdometer: data.odometer,
   vehicleHourmeter: data.hourMeter,
   criticality: data.criticality,
-  steps: (data.occurrenceStep ?? []).map(SummaryOccurrenceStepDto),
+  steps: Object.values(data.steps ?? {}).map(SummaryOccurrenceStepDto),
 });

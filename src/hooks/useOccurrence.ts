@@ -25,7 +25,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
 
     useEffect(() => {
         setOccurrenceList([]);
-        getOccurrenceList([]);
+        getOccurrenceList();
 
         const fetchPartsAndDtcModules = async () => {
             const parts = await fetchParts();
@@ -38,12 +38,24 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
     }, []);
 
     useEffect(() => {
-        getOccurrenceList([]);
-    }, [chassisFilter, criticalityFilter, startDateFilter, updateDateFilter]);
+        getOccurrenceList();
+    }, [chassisFilter, criticalityFilter]);
+
+    useEffect(() => {
+        if(startDateFilter?.start && startDateFilter?.end) {
+            getOccurrenceList();
+        }
+    }, [startDateFilter]);
+    
+    useEffect(() => {
+        if(updateDateFilter?.start && updateDateFilter?.end) {
+            getOccurrenceList();
+        }
+    }, [updateDateFilter]);
 
     const searchByChassis = useMemo(() => debounce(async (searchTerm: string) => setChassisFilter(prev => prev = searchTerm), 500), []);
 
-    const getOccurrenceList = async (localOccurrences?: Occurrence[]) => {
+    const getOccurrenceList = async () => {
         setLoading(true);
         const data = await fetchOccurenceList({
             criticalityFilter: criticalityFilter === "undefined" ? undefined : criticalityFilter,
@@ -53,7 +65,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
             updateDateFilter: updateDateFilter?.start,
             updateDateFilterEnd: updateDateFilter?.end,
         }, userRole);
-        setOccurrenceList([...(localOccurrences ?? occurrenceList), ...data]);
+        setOccurrenceList([...data]);
         setHasMoreData(!(data.length < 20));
         setLoading(false);
     }
@@ -66,7 +78,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
                 ...(occurrence.steps ?? []), {
                     id: to,
                     step: to,
-                    name: OccurrenceStepLabelEnum[to] ?? '',
+                    name: OccurrenceStepLabelEnum[to as keyof typeof OccurrenceStepLabelEnum] ?? '',
                     dtStart: new Date(),
                     dtEnd: null,
                     latest,

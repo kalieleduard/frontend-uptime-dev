@@ -725,7 +725,7 @@ const ServiceChildForm = (props: IChildForm) => {
                                 className="pb-0 mb-0"
                                 value={props.occurrence?.timeOpenProtocol ?? '00:00'}
                                 onChange={(result: Moment | string) => {
-                                    if (typeof result === 'string') {
+                                    if (typeof result === 'string' && result !== '00:00') {
                                         const [hours, minutes] = result.split(':').map(Number);
                                         if (hours < 24 && minutes < 60) {
                                             props.occurrence && props.setOccurrenceValue('timeOpenProtocol', result);

@@ -105,13 +105,13 @@ export function useSchedulingFormAsset(setForm: (form: IAssetAndDriverForm) => v
     const { getAssetGeoLocation } = useAssetGeoLocation()
 
     const filteredAssets = (assets: Asset[]): Asset[] => assets
-        .filter((asset) =>
-            asset.chassis !== '-' &&
-            asset.name
+        .filter((asset) => {
+            const isChassisValid = asset.chassis !== '-';
+            const isNameValid = asset.name
                 .toLowerCase()
-                .includes(searchAssetTerm.toLowerCase())
-        )
-        .slice(0, 20)
+                .includes(searchAssetTerm.toLowerCase());
+            return isChassisValid && isNameValid;
+        }).slice(0, 20)
 
     useEffect(() => {
         const fetchData = async () => {

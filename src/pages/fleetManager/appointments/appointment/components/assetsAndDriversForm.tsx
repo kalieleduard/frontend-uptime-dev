@@ -3,6 +3,8 @@ import Multiselect from "@rio-cloud/rio-uikit/Multiselect";
 import Switch from "@rio-cloud/rio-uikit/Switch";
 import Select from "@rio-cloud/rio-uikit/Select";
 import { Spinner } from "@rio-cloud/rio-uikit";
+import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
+
 import { useSelector } from "react-redux";
 import { getUserProfile } from "../../../../../configuration/login/loginSlice";
 
@@ -199,11 +201,11 @@ const AssetsAndDriversForm = ({
                   className="w-20 h-20 rounded"
                 />
 
-                <div className="flex-1 padding-left-10">
+                <div className="flex-1 padding-left-10 truncate">
                   <p className="text-color-black text-size-16 font-medium m-0">
                     {form?.asset.name}
                   </p>
-                  <p className="text-color-status-resting text-size-14 m-0">
+                  <p className="text-color-status-resting text-size-14 m-0 truncate">
                     Chassi - {form?.asset.chassis}
                   </p>
                 </div>
@@ -218,8 +220,8 @@ const AssetsAndDriversForm = ({
             </div>
           )}
 
-          <div className="flex justify-between w-full gap-6 mt-5">
-            <div className="form-group form-group-lg w-1/3">
+          <div className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : "mt-5"} ${isMobile() && form?.asset ? "mt-5" : ""}`}>
+            <div className={`form-group form-group-lg ${isMobile() ? "w-full" : "w-1/3"}`}>
               <label htmlFor="placa">Placa do veículo</label>
               <input
                 id="placa"
@@ -230,7 +232,7 @@ const AssetsAndDriversForm = ({
               />
             </div>
 
-            <div className="form-group form-group-lg w-1/3">
+            <div className={`form-group form-group-lg ${isMobile() ? "w-full" : "w-1/3"}`}>
               <label htmlFor="model">Modelo do veículo</label>
               <input
                 id="model"
@@ -241,7 +243,7 @@ const AssetsAndDriversForm = ({
               />
             </div>
 
-            <div className="form-group form-group-lg w-1/3">
+            <div className={`form-group form-group-lg ${isMobile() ? "w-full" : "w-1/3"}`}>
               <label htmlFor="group">Grupo de manutenção*</label>
               <Select
                 id="group"
@@ -335,8 +337,8 @@ const AssetsAndDriversForm = ({
                 Eu sou o motorista
               </Checkbox>
             )}
-            <div className="flex justify-between w-full gap-6 mt-5">
-              <div className="form-group form-group-lg w-1/2">
+            <div className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : "mt-5"}`}>
+              <div className={`form-group form-group-lg ${isMobile() ? "w-full" : "w-1/2"}`}>
                 <label htmlFor="motorista">Nome do motorista</label>
                 <Select
                   placeholder="Informe o nome do motorista"
@@ -352,7 +354,7 @@ const AssetsAndDriversForm = ({
                 />
               </div>
 
-              <div className="form-group form-group-lg w-1/2">
+              <div className={`form-group form-group-lg ${isMobile() ? "w-full" : "w-1/2"}`}>
                 <label htmlFor="cnh">CNH do motorista</label>
                 <div className="input-group">
                   <input
@@ -378,8 +380,8 @@ const AssetsAndDriversForm = ({
               </div>
             </div>
 
-            <div className="flex justify-between w-full gap-6">
-              <div className="form-group form-group-lg w-1/2">
+            <div className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""}`}>
+              <div className={`form-group form-group-lg ${isMobile() ? "w-full" : "w-1/2"}`}>
                 <label htmlFor="emailMotorista">E-mail do motorista</label>
                 <div className="input-group">
                   <span className="input-group-addon">
@@ -406,7 +408,7 @@ const AssetsAndDriversForm = ({
                 </div>
               </div>
 
-              <div className="form-group form-group-lg w-1/2">
+              <div className={`form-group form-group-lg ${isMobile() ? "w-full" : "w-1/2"}`}>
                 <label htmlFor="telefoneMotorista">Telefone do motorista</label>
                 <div className="input-group">
                   <span className="input-group-addon">
@@ -544,9 +546,9 @@ const AssetsAndDriversForm = ({
         </div>
 
         <div className="border rounded padding-15 margin-top-20 scheduling-page__fieldset">
-          <div className="flex justify-between">
+          <div className={`flex justify-between ${isMobile() ? "flex-wrap" : ""}`}>
             <h6 className="text-bold text-size-16">Contratação de serviços</h6>
-            <div className="flex items-center padding-left-10 padding-right-10 total-value">
+            <div className={`flex items-center padding-left-10 padding-right-10 total-value ${isMobile() ? "w-full mt-5" : ""}`}>
               <span className="font--bold text-size-14 font-bold total-value__label">
                 Total
               </span>

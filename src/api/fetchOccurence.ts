@@ -17,7 +17,10 @@ export const fetchOccurenceList = async (
 ): Promise<Occurrence[]> => {
     const apiService = new ApiService();
     try {
-        const response = await apiService.get<any>(`/occurrence/${userRole}?page=0&size=100${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${filters.startDateFilter ? `&createdAt=${filters.startDateFilter}` : ''}${filters.updateDateFilter ? `&updatedAt=${filters.updateDateFilter}` : ''}`);
+        const createdAtFilter = filters.startDateFilter && filters.endDateFilter ? `&createdStartAt=${filters.startDateFilter}&createdEndAt=${filters.endDateFilter}` : '';
+        const updatedAtFilter = filters.updateDateFilter && filters.updateDateFilterEnd ? `&updatedStartAt=${filters.updateDateFilter}&updatedEndAt=${filters.updateDateFilterEnd}` : '';
+
+        const response = await apiService.get<any>(`/occurrence/${userRole}?page=0&size=100${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}`);
         if (response.status === 200) {
             useOccurrenceMock.getState().setAllOccurrences(response.data.map(SummaryOccurrenceDto));
             return response.data.map(SummaryOccurrenceDto);

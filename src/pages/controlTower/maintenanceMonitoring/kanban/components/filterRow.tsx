@@ -6,12 +6,13 @@ import DatePicker from "@rio-cloud/rio-uikit/DatePicker";
 interface IFilterRowProps {
     searchByChassis: (searchTerm: string) => void;
     setCriticalityFilter: (criticality: string) => void;
-    setStartDateFilter: ({startDate, endDate}: {startDate?: string | undefined, endDate?: string | undefined}) => void;
-    setUpdateDateFilter: ({startDate, endDate}: {startDate?: string | undefined, endDate?: string | undefined}) => void;
+    setStartDateFilter: ({ startDate, endDate }: { startDate?: string | undefined, endDate?: string | undefined }) => void;
+    setUpdateDateFilter: ({ startDate, endDate }: { startDate?: string | undefined, endDate?: string | undefined }) => void;
 }
 
 const FilterRow = (props: IFilterRowProps) => {
 
+    const [chassis, setChassis] = useState<string | undefined>(undefined);
     const [startDate, setStartDate] = useState<string | undefined>(undefined);
     const [endDate, setEndDate] = useState<string | undefined>(undefined);
     const [updateStartDate, setUpdateStartDate] = useState<string | undefined>(undefined);
@@ -22,13 +23,24 @@ const FilterRow = (props: IFilterRowProps) => {
             {!isMobile() ? <div className="border border-left-only border-width-2 mx-5 h-6 text-center mt-4" /> : null}
 
             <div className={`flex gap-6 items-center ${isMobile() ? "w-full" : "w-[400px]"}`}>
-                <div className="form-group w-full">
+                <div className={`form-group w-full ${chassis?.length && chassis?.length !== 17 ? "has-feedback has-error" : ""}`}>
                     <label htmlFor="search">&nbsp;</label>
                     <div className="input-group">
                         <span className="input-group-addon">
                             <span className="rioglyph rioglyph-search" />
                         </span>
-                        <input type="text" className="form-control" placeholder="Busque" id="search" onChange={(e) => props.searchByChassis(e.target.value)} />
+                        <input
+                            type="text"
+                            className="form-control"
+                            placeholder="Busque"
+                            id="search"
+                            onChange={(e) => {
+                                setChassis(e.target.value);
+                                if(e.target.value.length !== 17 && e.target.value.length !== 0) return;
+                                props.searchByChassis(e.target.value);
+                            }}
+                            maxLength={17}
+                        />
                     </div>
                 </div>
 
@@ -57,10 +69,10 @@ const FilterRow = (props: IFilterRowProps) => {
                     <label htmlFor="openDateStart">Data de abertura</label>
                     <DatePicker
                         id="openDateStart"
-                        onChange={(e) => {
-                            setStartDate(e?.toString());
+                        onChange={(e: any) => {
+                            setStartDate(e?.toISOString('YYYY-MM-DD')?.split('T')[0]);
                             props.setStartDateFilter({
-                                startDate: e?.toString(),
+                                startDate: e?.toISOString('YYYY-MM-DD')?.split('T')[0],
                                 endDate: endDate
                             })
                         }}
@@ -77,11 +89,11 @@ const FilterRow = (props: IFilterRowProps) => {
                     <label htmlFor="openDateEnd">&nbsp;</label>
                     <DatePicker
                         id="openDateEnd"
-                        onChange={(e) => {
-                            setEndDate(e?.toString());
+                        onChange={(e: any) => {
+                            setEndDate(e?.toISOString('YYYY-MM-DD')?.split('T')[0]);
                             props.setStartDateFilter({
                                 startDate: startDate,
-                                endDate: e?.toString()
+                                endDate: e?.toISOString('YYYY-MM-DD')?.split('T')[0]
                             })
                         }}
                         locale="pt-BR"
@@ -99,10 +111,10 @@ const FilterRow = (props: IFilterRowProps) => {
                     <label htmlFor="updatedDateStart">Data de atualização</label>
                     <DatePicker
                         id="updateDateStart"
-                        onChange={(e) => {
-                            setUpdateStartDate(e?.toString());
+                        onChange={(e: any) => {
+                            setUpdateStartDate(e?.toISOString('YYYY-MM-DD')?.split('T')[0]);
                             props.setUpdateDateFilter({
-                                startDate: e?.toString(),
+                                startDate: e?.toISOString('YYYY-MM-DD')?.split('T')[0],
                                 endDate: updateEndDate
                             })
                         }}
@@ -119,11 +131,11 @@ const FilterRow = (props: IFilterRowProps) => {
                     <label htmlFor="updateDateEnd">&nbsp;</label>
                     <DatePicker
                         id="updateDateEnd"
-                        onChange={(e) => {
-                            setUpdateEndDate(e?.toString());
+                        onChange={(e: any) => {
+                            setUpdateEndDate(e?.toISOString('YYYY-MM-DD')?.split('T')[0]);
                             props.setUpdateDateFilter({
                                 startDate: updateStartDate,
-                                endDate: e?.toString()
+                                endDate: e?.toISOString('YYYY-MM-DD')?.split('T')[0]
                             })
                         }}
                         locale="pt-BR"
