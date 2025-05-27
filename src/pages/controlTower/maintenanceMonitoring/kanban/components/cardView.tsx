@@ -33,11 +33,6 @@ const CardView = (props: ICardViewProps) => {
     changeStep,
   } = props;
 
-  const isWindows = navigator.userAgent.includes("Windows");
-  if (isWindows) {
-    document.documentElement.classList.add("windows-os");
-  }
-
   return (
     <div className="bg-white p-[12px] pt-[6px] kanban-cards">
       <div style={{ backgroundColor: "#C7D1D9" }} className="flex">

@@ -63,6 +63,14 @@
   padding-top: 30px;
 }
 
+@media not all and (min-resolution: 0.001dpcm) {
+  @supports (-ms-ime-align: auto) {
+    .rotate-back {
+      padding-top: 20px;
+    }
+  }
+}
+
 .kanban-cards__generics > .scroll-wrapper > .scroll-content {
   display: flex;
   transform: rotateX(180deg);
@@ -107,8 +115,21 @@
   }
 }
 
-.windows-os {
+.rounded-tr-none {
+  border-top-right-radius: 0 !important;
+}
+.rounded-br-none {
+  border-bottom-right-radius: 0 !important;
+}
+.rounded-tl-none {
+  border-top-left-radius: 0 !important;
+}
+.rounded-bl-none {
+  border-bottom-left-radius: 0 !important;
+}
+
+.ua-desktop-windows {
   .rotate-back {
-    padding-top: 20px;
+    padding-top: 15px;
   }
 }
