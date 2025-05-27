@@ -56,7 +56,7 @@ const NewOccurrenceFormDialog = (props: IFormDialogProps) => {
                         <span className="rioglyph rioglyph-remove" onClick={props.onClose}></span>
                     </div>
                 </div>
-                <hr className="border-color-gray-light border-bottom-solid" />
+                <hr className="border-color-gray-light border-bottom-solid !mb-0" />
                 <div className="p-6 overflow-y-auto h-[calc(100vh-70px)]">
                     <NewOccurrenceForm {...formProps} />
                 </div>

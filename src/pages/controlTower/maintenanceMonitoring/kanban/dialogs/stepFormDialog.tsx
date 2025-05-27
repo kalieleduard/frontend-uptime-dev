@@ -236,7 +236,7 @@ const StepFormDialog = (props: IFormDialogProps) => {
                         <span className="rioglyph rioglyph-remove" onClick={() => onCloseValidation()}></span>
                     </div>
                 </div>
-                <hr className="border-color-gray-light border-bottom-solid" />
+                <hr className="border-color-gray-light border-bottom-solid !mb-0" />
                 <div className="flex gap-3">
                     <div className="w-[100px] text-center bg-lightest pt-6">
                         {!props.summaryStep?.dtEnd && <div className="p-2 mb-4">
