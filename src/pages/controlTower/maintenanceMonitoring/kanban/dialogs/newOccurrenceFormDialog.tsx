@@ -1,17 +1,17 @@
 
-import { useState } from "react";
-import { Dialog } from "@rio-cloud/rio-uikit";
 import NewOccurrenceForm from "../components/form/newOccurrenceForm";
 import { OccurrenceStepLabelEnum } from "../../../../../enums/occurrenceStep";
 import { Occurrence } from "../../../../../models/occurrence";
+
+import "../styles.scss";
 
 interface IFormDialogProps {
     occurrence: Occurrence;
     setOccurrence: (occurrence: Occurrence) => void;
     showDialog: boolean;
     onClose: () => void;
-    parts: {partNumber: string}[];
-    dtcModules: {module: string}[];
+    parts: { partNumber: string }[];
+    dtcModules: { module: string }[];
     create: (occurrence: Occurrence) => Promise<boolean>;
     isValidStep: (requiredFields: string[], occurrence: Occurrence) => boolean;
 }
@@ -21,7 +21,7 @@ const NewOccurrenceFormDialog = (props: IFormDialogProps) => {
         occurrence: props.occurrence,
         parts: props.parts,
         dtcModules: props.dtcModules,
-        setOccurrence: (updatedOccurrence: Partial<Occurrence>) => props.setOccurrence({...props.occurrence, ...updatedOccurrence}),
+        setOccurrence: (updatedOccurrence: Partial<Occurrence>) => props.setOccurrence({ ...props.occurrence, ...updatedOccurrence }),
         setOccurrenceValue: (attr: string, value: any) => props.setOccurrence({ ...props.occurrence, [attr]: value }),
         setOccurrenceStepValue: (step: OccurrenceStepLabelEnum, attr: string, value: any) => props.setOccurrence({ ...props.occurrence, steps: props.occurrence.steps?.map(stepEl => stepEl.name === step ? { ...stepEl, [attr]: value } : stepEl) ?? [] }),
         step: {
@@ -44,14 +44,24 @@ const NewOccurrenceFormDialog = (props: IFormDialogProps) => {
         disabledAllFields: false
     }
     return (
-        <Dialog
-            title="Novo chamado"
-            show={props.showDialog}
-            onClose={props.onClose}
-            showCloseButton
-            bsSize="lg"
-            body={<NewOccurrenceForm {...formProps} />}
-        />
+        props.showDialog && <>
+            <div className="bg-kanban-sidebar" onClick={props.onClose}></div>
+            <div className="kanban-sidebar">
+                <div className="flex justify-between items-center px-6">
+                    <div className="text-size-h4 p-4">
+                        Novo chamado
+                    </div>
+
+                    <div className="p-4 text-size-h5 padding-right-10 cursor-pointer">
+                        <span className="rioglyph rioglyph-remove" onClick={props.onClose}></span>
+                    </div>
+                </div>
+                <hr className="border-color-gray-light border-bottom-solid" />
+                <div className="p-6 overflow-y-auto h-[calc(100vh-70px)]">
+                    <NewOccurrenceForm {...formProps} />
+                </div>
+            </div>
+        </>
     );
 };
 

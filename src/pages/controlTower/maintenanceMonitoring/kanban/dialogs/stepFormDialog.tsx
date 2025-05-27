@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { Dialog } from "@rio-cloud/rio-uikit";
 import { Occurrence, OccurrenceStep } from "../../../../../models/occurrence";
 import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../../../../../enums/occurrenceStep";
 import { requiredFieldsByStep } from "../components/form/utils/required-fields-by-step";
@@ -23,12 +22,14 @@ import ConfirmDialog from "../../../../../components/dialogs/ConfirmDialog";
 
 import { fetchOccurrenceStep } from "../../../../../api/fetchOccurence";
 
+import "../styles.scss";
+
 interface IFormDialogProps {
     showDialog: boolean;
     onClose: () => void;
     occurrence: Occurrence | null;
-    parts: {partNumber: string}[];
-    dtcModules: {module: string}[];
+    parts: { partNumber: string }[];
+    dtcModules: { module: string }[];
     summaryStep?: OccurrenceStep | null;
     step: OccurrenceStepEnum;
     isValidStep: (requiredFields: string[], occurrence: Occurrence) => boolean;
@@ -47,14 +48,12 @@ const StepFormDialog = (props: IFormDialogProps) => {
     useEffect(() => {
         const fetchStep = async () => {
             const occurrence = await fetchOccurrenceStep(props.occurrence?.id ?? '', props.step);
-            setOccurrence(occurrence ?? {} as Occurrence);
-            setOccurrenceInit(occurrence ?? {} as Occurrence);
+            setOccurrence(occurrence ? { ...occurrence } : {} as Occurrence);
+            setOccurrenceInit(occurrence ? { ...occurrence } : {} as Occurrence);
         }
-        if(props.showDialog) fetchStep();
-        setHasUnsavedChanges(false);
+        if (props.showDialog) fetchStep();
     }, [props.step, props.showDialog]);
 
-    const [hasUnsavedChanges, setHasUnsavedChanges] = useState<boolean>(false);
     const [showConfirmDialog, setShowConfirmDialog] = useState<boolean>(false);
 
     const formProps = {
@@ -63,22 +62,18 @@ const StepFormDialog = (props: IFormDialogProps) => {
         dtcModules: props.dtcModules,
         setOccurrence: (updatedOccurrence: Partial<Occurrence>) => {
             setOccurrence({ ...occurrence, ...updatedOccurrence } as Occurrence);
-            setHasUnsavedChanges(true);
         },
         setOccurrenceValue: (attr: string, value: any) => {
             setOccurrence({ ...occurrence, [attr]: value } as Occurrence);
-            setHasUnsavedChanges(true);
         },
         setOccurrenceStepValue: (step: OccurrenceStepLabelEnum, attr: string, value: any) => {
             setOccurrence({ ...occurrence, steps: occurrence?.steps?.map(stepEl => stepEl.name === step ? { ...stepEl, [attr]: value } : stepEl) ?? [] } as Occurrence);
-            setHasUnsavedChanges(true);
         },
         step: occurrence?.steps?.find(s => s.step === props.step) ?? {} as OccurrenceStep,
         isValidStep: (requiredFields: string[]) => props.isValidStep(requiredFields, occurrence ?? {} as Occurrence),
         loading: props.loading,
         save: async (occurrence: Occurrence) => {
             const result = await props.save(occurrence);
-            if (result) setHasUnsavedChanges(false);
             return result;
         },
         onClose: props.onClose,
@@ -214,55 +209,66 @@ const StepFormDialog = (props: IFormDialogProps) => {
         return <ChangeStepForm {...props} />;
     }
 
+    const onCloseValidation = () => {
+        if (!compareOccurrence()) {
+            setShowConfirmDialog(true);
+            return;
+        } else {
+            props.onClose();
+        }
+    }
+
+    const compareOccurrence = () => {
+        return JSON.stringify(occurrence) === JSON.stringify(occurrenceInit);
+    }
+
     return (
+        props.showDialog &&
         <>
-            <Dialog
-                title="Dados da ocorrência"
-                show={props.showDialog}
-                onClose={props.onClose}
-                onCloseValidation={() => {
-                    if (hasUnsavedChanges) {
-                        setShowConfirmDialog(true);
-                        return false;
-                    } else {
-                        return true;
-                    }
-                }}
-                bsSize="lg"
-                body={(
-                    <div className="flex gap-3">
-                        <div className="w-[100px]">
-                            {!props.summaryStep?.dtEnd && <div className="p-2 mb-4">
-                                <span 
-                                    className={`rioglyph rioglyph-compare text-size-h1 cursor-pointer ${props.view === "changeStep" ? "text-color-primary" : "text-color-gray"}`} 
-                                    onClick={() => props.setView("changeStep")}
-                                />
-                            </div>}
-                            <div className="p-2 mb-4">
-                                <span 
-                                    className={`rioglyph rioglyph-clipboard text-size-h1 cursor-pointer ${props.view === "form" ? "text-color-primary" : "text-color-gray"}`} 
-                                    onClick={() => props.setView("form")}
-                                />
-                            </div>
-                        </div>
-                        <div className="w-full">
-                            {occurrence ? (props.view === "form" ? form() : changeStep()) : <div className="text-center">Carregando...</div>}
+            <div className="bg-kanban-sidebar" onClick={() => onCloseValidation()}></div>
+            <div className="kanban-sidebar">
+                <div className="flex justify-between items-center px-6">
+                    <div className="text-size-h4 p-4">
+                        Dados da ocorrência
+                    </div>
+
+                    <div className="p-4 text-size-h5 padding-right-10 cursor-pointer">
+                        <span className="rioglyph rioglyph-remove" onClick={() => onCloseValidation()}></span>
+                    </div>
+                </div>
+                <hr className="border-color-gray-light border-bottom-solid" />
+                <div className="flex gap-3">
+                    <div className="w-[100px] text-center bg-lightest pt-6">
+                        {!props.summaryStep?.dtEnd && <div className="p-2 mb-4">
+                            <span
+                                className={`rioglyph rioglyph-compare text-size-h1 cursor-pointer ${props.view === "changeStep" ? "text-color-primary" : "text-color-gray"}`}
+                                onClick={() => props.setView("changeStep")}
+                            />
+                        </div>}
+                        <div className="p-2 mb-4">
+                            <span
+                                className={`rioglyph rioglyph-clipboard text-size-h1 cursor-pointer ${props.view === "form" ? "text-color-primary" : "text-color-gray"}`}
+                                onClick={() => props.setView("form")}
+                            />
                         </div>
                     </div>
-                )}
-            />
+                    <div className="w-full py-6 px-6 overflow-y-auto h-[calc(100vh-50px)]">
+                        {occurrence ? (props.view === "form" ? form() : changeStep()) : <div className="text-center">Carregando...</div>}
+                    </div>
+                </div>
 
-            <ConfirmDialog
-                show={showConfirmDialog}
-                title="Deseja realmente sair?"
-                body="Todas as alterações serão perdidas."
-                onClose={() => setShowConfirmDialog(false)}
-                onConfirm={() => {
-                    setOccurrence(occurrenceInit ?? {} as Occurrence);
-                    props.onClose();
-                    setShowConfirmDialog(false);
-                }}
-            />
+                <ConfirmDialog
+                    show={showConfirmDialog}
+                    title="Deseja realmente sair?"
+                    body="Todas as alterações serão perdidas."
+                    onClose={() => setShowConfirmDialog(false)}
+                    onConfirm={() => {
+                        setOccurrence(occurrenceInit ? { ...occurrenceInit } : {} as Occurrence);
+                        props.onClose();
+                        setShowConfirmDialog(false);
+                    }}
+                />
+            </div>
         </>
     );
 };
