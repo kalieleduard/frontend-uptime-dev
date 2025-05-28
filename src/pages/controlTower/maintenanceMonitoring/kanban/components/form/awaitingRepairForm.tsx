@@ -102,7 +102,7 @@ const AwaitingRepairForm = (props: IForm) => {
                             setShowErrorDialog(true);
                         }
                     }}
-                    disabled={props.loading || !props.isValidStep(requiredFieldsByStep.AWAITING_REPAIR) || props.disabledAllFields}
+                    disabled={props.loading || props.disabledAllFields}
                 >Salvar</button>
             </div>
 

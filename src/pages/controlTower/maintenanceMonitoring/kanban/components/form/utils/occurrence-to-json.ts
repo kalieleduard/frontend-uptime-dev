@@ -156,7 +156,7 @@ export const occurrenceToJson = (occurrence: Occurrence): any => {
     "checklist": occurrence.checklist,
     "customer": occurrence.customer,
     "dtcs": occurrence.modules?.map((module: OccurrenceModule) => ({
-      "module": module.name,
+      "name": module.name,
       "spn": module.spn,
       "fmi": module.fmi,
     })),

@@ -102,7 +102,7 @@ const AnalysisWarrantyForm = (props: IForm) => {
                             setShowErrorDialog(true);
                         }
                     }}
-                    disabled={props.loading || !props.isValidStep(requiredFieldsByStep.ANALYSIS_WARRANTY) || props.disabledAllFields}
+                    disabled={props.loading || props.disabledAllFields}
                 >Salvar</button>
             </div>
 

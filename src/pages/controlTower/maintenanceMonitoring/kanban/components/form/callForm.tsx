@@ -108,7 +108,7 @@ const CallForm = (props: IForm) => {
               setShowErrorDialog(true);
             }
           }}
-          disabled={props.loading || !props.isValidStep(requiredFieldsByStep.CALL) || props.disabledAllFields}
+          disabled={props.loading || props.disabledAllFields}
         >Salvar</button>
       </div>
 

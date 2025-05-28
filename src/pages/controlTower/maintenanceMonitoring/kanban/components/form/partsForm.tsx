@@ -95,7 +95,7 @@ const PartsForm = (props: IForm) => {
                             setShowErrorDialog(true);
                         }
                     }}
-                    disabled={props.loading || !props.isValidStep(requiredFieldsByStep.PARTS) || props.disabledAllFields}
+                    disabled={props.loading || props.disabledAllFields}
                 >Salvar</button>
             </div>
 

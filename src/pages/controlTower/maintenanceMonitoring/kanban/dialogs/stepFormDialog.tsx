@@ -78,6 +78,7 @@ const StepFormDialog = (props: IFormDialogProps) => {
         loading: props.loading,
         save: async (occurrence: Occurrence) => {
             const result = await props.save(occurrence);
+            if(result) setOccurrenceInit(occurrence);
             return result;
         },
         onClose: props.onClose,

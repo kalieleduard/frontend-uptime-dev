@@ -246,7 +246,18 @@ const ServiceChildForm = (props: IChildForm) => {
                         <div key={index} className="flex justify-between w-full gap-6">
                             <div className="form-group form-group-lg w-full">
                                 {index === 0 ? <label htmlFor="module">Módulo</label> : null}
-                                <Select
+                                <input
+                                    id="module"
+                                    className="form-control"
+                                    value={module.name}
+                                    onChange={(e) => {
+                                        const newDtcModules = [...(props.occurrence?.modules ?? [])];
+                                        newDtcModules[index] = { ...module, name: e.target.value, id: module.id };
+                                        props.occurrence && props.setOccurrenceValue('modules', newDtcModules);
+                                    }}
+                                    disabled={props.disabledAllFields || props.disabledFields.includes('modules')}
+                                />
+                                {/* <Select
                                     id="module"
                                     options={[
                                         { id: "undefined", label: "Selecione o módulo" },
@@ -259,7 +270,7 @@ const ServiceChildForm = (props: IChildForm) => {
                                         props.occurrence && props.setOccurrenceValue('modules', newDtcModules);
                                     }}
                                     disabled={props.disabledAllFields || props.disabledFields.includes('modules')}
-                                />
+                                /> */}
                             </div>
 
                             <div className="form-group form-group-lg w-full">
