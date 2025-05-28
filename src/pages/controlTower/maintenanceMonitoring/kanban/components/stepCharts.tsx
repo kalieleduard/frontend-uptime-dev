@@ -429,7 +429,14 @@ export const StepCharts = () => {
                   stroke: "gray-lighter",
                 }}
                 style={{ color: "#a7afbb", fontSize: 14 }}
-                lines={[<Line key="line" dataKey="value" />]}
+                lines={[
+                  <Line
+                    key="line"
+                    dataKey="value"
+                    type="linear"
+                    strokeWidth={2}
+                  />,
+                ]}
               />
             </div>
           </>
