@@ -506,9 +506,9 @@ const ServiceChildForm = (props: IChildForm) => {
                                     value={[part.partNumber ?? "undefined"]}
                                     onChange={(e) => {
                                         if (e?.id !== "undefined") {
-                                        const newParts = [...(props.occurrence?.partOrderParts ?? [])];
-                                        newParts[index] = { ...part, partNumber: e?.id, id: part.id };
-                                        props.occurrence && props.setOccurrenceValue('partOrderParts', newParts);
+                                            const newParts = [...(props.occurrence?.partOrderParts ?? [])];
+                                            newParts[index] = { ...part, partNumber: e?.id, id: part.id };
+                                            props.occurrence && props.setOccurrenceValue('partOrderParts', newParts);
                                         } else {
                                             const newParts = [...(props.occurrence?.partOrderParts ?? [])];
                                             newParts[index] = { ...part, partNumber: undefined, id: part.id };
@@ -726,7 +726,7 @@ const ServiceChildForm = (props: IChildForm) => {
                                     props.occurrence && props.setOccurrenceValue('occurrenceType', undefined);
                                 }
                             }}
-                            disabled={!!props.occurrence?.scheduleNumber ||props.disabledAllFields || props.disabledFields.includes('occurrenceType')}
+                            disabled={!!props.occurrence?.scheduleNumber || props.disabledAllFields || props.disabledFields.includes('occurrenceType')}
                         />
                     </div>
                 )}
@@ -872,14 +872,29 @@ const ServiceChildForm = (props: IChildForm) => {
                 {props.hiddenFields.includes('vehiclePayloadType') ? null : (
                     <div className="form-group form-group-lg w-full">
                         <label htmlFor="vehiclePayloadType" className="truncate">Carga{props.requiredFields.includes('vehiclePayloadType') ? ' *' : ''}</label>
-                        <input
-                            id="vehiclePayloadType"
-                            className="form-control"
-                            value={props.occurrence?.vehiclePayloadType}
-                            onChange={(e) => props.occurrence && props.setOccurrenceValue('vehiclePayloadType', e.target.value)}
-                            disabled={props.disabledAllFields || props.disabledFields.includes('vehiclePayloadType')}
-                            maxLength={100}
-                        />
+                        {props.disabledAllFields || props.disabledFields.includes('vehiclePayloadType') ?
+                            <input
+                                id="vehiclePayloadType"
+                                className="form-control"
+                                value={props.occurrence?.vehiclePayloadType}
+                                disabled={true}
+                            /> :
+                            <Select
+                                id="vehiclePayloadType"
+                                options={[
+                                    { id: "undefined", label: "Selecione a carga" },
+                                    { id: "REFRIGERATED_MEDICINES", label: "Refrigerada" },
+                                ]}
+                                value={[props.occurrence?.vehiclePayloadType === undefined ? "undefined" : props.occurrence?.vehiclePayloadType]}
+                                onChange={(e) => {
+                                    if (e?.id === "REFRIGERATED_MEDICINES") {
+                                        props.occurrence && props.setOccurrenceValue('vehiclePayloadType', "REFRIGERATED_MEDICINES");
+                                    } else {
+                                        props.occurrence && props.setOccurrenceValue('vehiclePayloadType', undefined);
+                                    }
+                                }}
+                                disabled={props.disabledAllFields || props.disabledFields.includes('vehiclePayloadType')}
+                            />}
                     </div>
                 )}
 

@@ -3,6 +3,7 @@ import { Select } from "@rio-cloud/rio-uikit";
 import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../../../../../../enums/occurrenceStep";
 import { Occurrence, OccurrenceStep } from "../../../../../../models/occurrence";
 import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
+import ConfirmDialog from "../../../../../../components/dialogs/ConfirmDialog";
 
 interface IChangeStepFormProps {
     step: OccurrenceStep;
@@ -11,6 +12,7 @@ interface IChangeStepFormProps {
     onClose: () => void;
     requiredFields: string[];
     isValidStep: (requiredFields: string[]) => boolean;
+    hasUnsavedChanges: () => boolean;
 }
 
 const ChangeStepForm = (props: IChangeStepFormProps) => {
@@ -20,6 +22,8 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
     const [nextStep, setNextStep] = useState<OccurrenceStepEnum | null>(null);
     const [loading, setLoading] = useState(false);
     const [errorDialog, setErrorDialog] = useState({ show: false, title: '', body: '' });
+
+    const [unSavedDialog, setUnSavedDialog] = useState({ show: false, title: '', body: '' });
 
     return <div className="w-full">
         <div className="text-size-h4 font-bold">Avançar etapa</div>
@@ -73,6 +77,11 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
                 onClick={async () => {
                     if (!props.occurrence || !nextStep || !props.step.step) return;
 
+                    if (props.hasUnsavedChanges()) {
+                        setUnSavedDialog({ show: true, title: 'Atenção', body: 'Existem alterações não salvas. Deseja continuar sem salvar?' });
+                        return;
+                    }
+
                     if (!props.isValidStep(props.requiredFields)) {
                         setErrorDialog({ show: true, title: 'Erro ao alterar etapa', body: 'É necessário preencher todos os campos obrigatórios para avançar/retroceder de etapa.' });
                         return;
@@ -90,7 +99,7 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
                     props.onClose();
                     setLoading(false);
                 }}
-            >Salvar</button>
+            >Avançar etapa</button>
         </div>
 
         <ErrorDialog
@@ -98,6 +107,33 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
             title={errorDialog.title}
             body={errorDialog.body}
             onClose={() => setErrorDialog({ show: false, title: '', body: '' })}
+        />
+
+        <ConfirmDialog
+            show={unSavedDialog.show}
+            title={unSavedDialog.title}
+            body={unSavedDialog.body}
+            onClose={() => setUnSavedDialog({ show: false, title: '', body: '' })}
+            onConfirm={async () => {
+                if (!props.occurrence || !nextStep || !props.step.step) return;
+
+                if (!props.isValidStep(props.requiredFields)) {
+                    setErrorDialog({ show: true, title: 'Erro ao alterar etapa', body: 'É necessário preencher todos os campos obrigatórios para avançar/retroceder de etapa.' });
+                    return;
+                }
+
+                setLoading(true);
+
+                const newOccurrence = await props.changeStep(props.occurrence, props.step.step, nextStep ?? OccurrenceStepEnum.CALL);
+                if (!newOccurrence) {
+                    setLoading(false);
+                    setErrorDialog({ show: true, title: 'Erro ao alterar etapa', body: 'Verifique os dados e tente novamente ou entre em contato com o suporte.' });
+                    return;
+                }
+
+                props.onClose();
+                setLoading(false);
+            }}
         />
     </div>;
 };

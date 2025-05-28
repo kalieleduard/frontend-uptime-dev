@@ -56,6 +56,10 @@ const StepFormDialog = (props: IFormDialogProps) => {
 
     const [showConfirmDialog, setShowConfirmDialog] = useState<boolean>(false);
 
+    const compareOccurrence = () => {
+        return JSON.stringify(occurrence) === JSON.stringify(occurrenceInit);
+    }
+
     const formProps = {
         occurrence: occurrence,
         parts: props.parts,
@@ -139,7 +143,8 @@ const StepFormDialog = (props: IFormDialogProps) => {
         },
         onClose: props.onClose,
         requiredFields: [] as string[],
-        isValidStep: (requiredFields: string[]) => props.isValidStep(requiredFields, occurrence ?? {} as Occurrence)
+        isValidStep: (requiredFields: string[]) => props.isValidStep(requiredFields, occurrence ?? {} as Occurrence),
+        hasUnsavedChanges: () => !compareOccurrence()
     }
 
     const changeStep = () => {
@@ -216,10 +221,6 @@ const StepFormDialog = (props: IFormDialogProps) => {
         } else {
             props.onClose();
         }
-    }
-
-    const compareOccurrence = () => {
-        return JSON.stringify(occurrence) === JSON.stringify(occurrenceInit);
     }
 
     return (
