@@ -707,10 +707,16 @@ const ServiceChildForm = (props: IChildForm) => {
                             id="occurrenceType"
                             options={[
                                 { id: "undefined", label: "Selecione o tipo de ocorrência" },
+                                { id: "P", label: "Preventiva" },
                                 { id: "A", label: "Socorro" },
                                 { id: "W", label: "Guincho" },
+                            ].filter((option) => {
+                                if (!props.occurrence?.scheduleNumber) return option.id !== 'P';
+                                else return option.id === 'P';
+                            })}
+                            value={[
+                                (props.occurrence?.scheduleNumber ? 'P' : (props.occurrence?.occurrenceType ?? "undefined"))
                             ]}
-                            value={[props.occurrence?.occurrenceType ?? "undefined"]}
                             onChange={(e) => {
                                 if (e?.id === "assistance") {
                                     props.occurrence && props.setOccurrenceValue('occurrenceType', "assistance");
@@ -720,7 +726,7 @@ const ServiceChildForm = (props: IChildForm) => {
                                     props.occurrence && props.setOccurrenceValue('occurrenceType', undefined);
                                 }
                             }}
-                            disabled={props.disabledAllFields || props.disabledFields.includes('occurrenceType')}
+                            disabled={!!props.occurrence?.scheduleNumber ||props.disabledAllFields || props.disabledFields.includes('occurrenceType')}
                         />
                     </div>
                 )}

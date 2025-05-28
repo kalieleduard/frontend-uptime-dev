@@ -139,13 +139,14 @@ export const GenericCard = (props: IGenericCardProps) => {
               }
 
               const fromStep = props.occurrence.steps?.find(s => !s.dtEnd)?.step;
-              if (!fromStep && props.step === OccurrenceStepEnum.CALL) {
+              const fromStepEnum = Object.keys(OccurrenceStepEnum).find(key => OccurrenceStepEnum[key] === fromStep) as OccurrenceStepEnum;
+              if (!fromStepEnum && props.step === OccurrenceStepEnum.CALL) {
                 props.changeStep(props.occurrence, props.step, props.step);
                 setIsLoading(false);
                 return;
               }
 
-              if (!fromStep) {
+              if (!fromStepEnum) {
                 setErrorDialog({ show: true, title: 'Erro ao iniciar etapa', body: 'Para iniciar essa etapa, é necessário que a etapa de chamado tenha sido iniciada.' });
                 setIsLoading(false);
                 return;
@@ -157,13 +158,14 @@ export const GenericCard = (props: IGenericCardProps) => {
                 return;
               }
 
-              if (!props.isValidStep(requiredFieldsByStep[fromStep as keyof typeof requiredFieldsByStep], fromOccurrence)) {
+              console.log(requiredFieldsByStep, fromStepEnum);
+              if (!props.isValidStep(requiredFieldsByStep[fromStepEnum as keyof typeof requiredFieldsByStep], fromOccurrence)) {
                 setErrorDialog({ show: true, title: 'Erro ao iniciar etapa', body: 'É necessário preencher todos os campos obrigatórios da etapa em progresso antes de avançar.' });
                 setIsLoading(false);
                 return;
               }
 
-              props.changeStep(props.occurrence, fromStep, props.step);
+              props.changeStep(props.occurrence, fromStepEnum, props.step);
               setIsLoading(false);
             }}
           >

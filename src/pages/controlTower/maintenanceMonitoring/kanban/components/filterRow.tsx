@@ -72,6 +72,7 @@ const FilterRow = (props: IFilterRowProps) => {
                     <DatePicker
                         id="openDateStart"
                         onChange={(e: any) => {
+                            if(typeof e === 'string') return;
                             setStartDate(e?.toISOString('YYYY-MM-DD')?.split('T')[0]);
                             props.setStartDateFilter({
                                 startDate: e?.toISOString('YYYY-MM-DD')?.split('T')[0],
@@ -92,6 +93,7 @@ const FilterRow = (props: IFilterRowProps) => {
                     <DatePicker
                         id="openDateEnd"
                         onChange={(e: any) => {
+                            if(typeof e === 'string') return;
                             setEndDate(e?.toISOString('YYYY-MM-DD')?.split('T')[0]);
                             props.setStartDateFilter({
                                 startDate: startDate,
@@ -114,6 +116,7 @@ const FilterRow = (props: IFilterRowProps) => {
                     <DatePicker
                         id="updateDateStart"
                         onChange={(e: any) => {
+                            if(typeof e === 'string') return;
                             setUpdateStartDate(e?.toISOString('YYYY-MM-DD')?.split('T')[0]);
                             props.setUpdateDateFilter({
                                 startDate: e?.toISOString('YYYY-MM-DD')?.split('T')[0],
@@ -134,6 +137,7 @@ const FilterRow = (props: IFilterRowProps) => {
                     <DatePicker
                         id="updateDateEnd"
                         onChange={(e: any) => {
+                            if(typeof e === 'string') return;
                             setUpdateEndDate(e?.toISOString('YYYY-MM-DD')?.split('T')[0]);
                             props.setUpdateDateFilter({
                                 startDate: updateStartDate,

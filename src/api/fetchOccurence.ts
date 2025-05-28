@@ -36,7 +36,6 @@ export const fetchOccurrence = async (occurrenceId: string, userRole: 'TOWER' | 
     try {
         const response = await apiService.get(`/occurrence/${userRole}/${occurrenceId}`);
         if (response.status === 200) {
-            console.log(response.data);
             return OccurrenceDto(response.data);
         } else return undefined;
     } catch (error) {

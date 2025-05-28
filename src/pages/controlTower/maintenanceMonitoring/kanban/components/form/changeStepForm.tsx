@@ -58,7 +58,6 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
                             value: OccurrenceStepEnum[s as keyof typeof OccurrenceStepEnum],
                             id: s,
                         }))}
-                    value={nextStep ? [nextStep] : []}
                     onChange={(e) => setNextStep(e?.value ?? null)}
                     placeholder="Selecione a próxima etapa"
                     className="w-full"
