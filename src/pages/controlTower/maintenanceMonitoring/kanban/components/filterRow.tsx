@@ -50,9 +50,11 @@ const FilterRow = (props: IFilterRowProps) => {
                         id="criticality"
                         options={[
                             { id: "undefined", label: "Todas" },
-                            { id: "1", label: "Pouco urgente" },
-                            { id: "2", label: "Muito urgente" },
-                            { id: "3", label: "Emergência" },
+                            { id: "1", label: "Não urgente" },
+                            { id: "2", label: "Pouco urgente" },
+                            { id: "3", label: "Urgente" },
+                            { id: "4", label: "Muito urgente" },
+                            { id: "5", label: "Emergência" },
                         ]}
                         value={["undefined"]}
                         onChange={(e) => {

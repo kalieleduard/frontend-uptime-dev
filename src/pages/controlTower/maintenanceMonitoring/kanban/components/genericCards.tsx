@@ -4,7 +4,7 @@ import { Occurrence } from "../../../../../models/occurrence";
 import { OccurrenceStepEnum } from "../../../../../enums/occurrenceStep";
 import { formatMilisecondsInDaysHoursMinutes } from "../../../../../utils/dateUtils";
 import StepFormDialog from "../dialogs/stepFormDialog";
-import { fetchOccurrenceStep } from "../../../../../api/fetchOccurence";
+import { fetchOccurrence } from "../../../../../api/fetchOccurence";
 import { requiredFieldsByStep } from "./form/utils/required-fields-by-step copy";
 import ErrorDialog from "../../../../../components/dialogs/ErrorDialog";
 
@@ -151,7 +151,7 @@ export const GenericCard = (props: IGenericCardProps) => {
                 return;
               }
 
-              const fromOccurrence = await fetchOccurrenceStep(props.occurrence.id, fromStep);
+              const fromOccurrence = await fetchOccurrence(props.occurrence.id, 'TOWER');
               if (!fromOccurrence) {
                 setIsLoading(false);
                 return;

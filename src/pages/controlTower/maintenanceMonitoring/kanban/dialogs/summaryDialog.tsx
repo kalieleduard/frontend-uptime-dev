@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { ButtonDropdown } from "@rio-cloud/rio-uikit";
 import { Occurrence } from "../../../../../models/occurrence";
 import { capitalize } from "../../../../../utils/stringUtils";
+import { fetchOccurrence } from "../../../../../api/fetchOccurence";
 
 import { OccurrenceStepLabelEnum } from "../../../../../enums/occurrenceStep";
 
@@ -35,12 +36,22 @@ interface ISummaryDialogProps {
 
 const SummaryDialog = (props: ISummaryDialogProps) => {
     const [step, setStep] = useState<OccurrenceStepLabelEnum | undefined>(OccurrenceStepLabelEnum.CALL);
+    const [occurrence, setOccurrence] = useState<Occurrence | null>(null);
+
+    useEffect(() => {
+        const fetchStep = async () => {
+            const occurrence = await fetchOccurrence(props.occurrence?.id ?? '', 'TOWER');
+            console.log(props.occurrence);
+            setOccurrence(occurrence ? { ...occurrence } : {} as Occurrence);
+        }
+        if (props.showDialog) fetchStep();
+    }, [props.showDialog]);
 
     const formProps = {
-        occurrence: props.occurrence,
+        occurrence,
         setOccurrenceValue: () => { },
         setOccurrenceStepValue: () => { },
-        step: props.occurrence?.steps?.find((s) => s.id === step),
+        step: occurrence?.steps?.find((s) => s.id === step),
         isValidStep: props.isValidStep,
         loading: props.loading,
         save: props.save,
@@ -170,7 +181,9 @@ const SummaryDialog = (props: ISummaryDialogProps) => {
                     </div>
                 )}
                 <div className="tab-content overflow-y-auto h-[calc(100vh-180px)]">
-                    {form()}
+                    {occurrence ? form() : <div className="flex items-center justify-center text-center h-full">
+                        <div className="flex"><div className="spinner mr-4"><div /><div /><div /><div /><div /><div /><div /><div /></div>Carregando dados...</div>
+                    </div>}
                 </div>
             </div>
         </>

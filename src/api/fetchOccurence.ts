@@ -31,34 +31,16 @@ export const fetchOccurenceList = async (
     }
 }
 
-export const fetchOccurrence = async (occurrenceId: string): Promise<Occurrence | undefined> => {
+export const fetchOccurrence = async (occurrenceId: string, userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER'): Promise<Occurrence | undefined> => {
     const apiService = new ApiService();
     try {
-        throw new Error("teste");
-        const response = await apiService.get(`/service/${occurrenceId}`);
+        const response = await apiService.get(`/occurrence/${userRole}/${occurrenceId}`);
         if (response.status === 200) {
+            console.log(response.data);
             return OccurrenceDto(response.data);
         } else return undefined;
     } catch (error) {
         console.error(error);
-        // return undefined;
-        const mock = useOccurrenceMock.getState().allOccurrences;
-        return mock.find((occurrence: Occurrence) => occurrence.id === occurrenceId);
-    }
-}
-
-export const fetchOccurrenceStep = async (occurrenceId: string, step: OccurrenceStepEnum): Promise<Occurrence | undefined> => {
-    const apiService = new ApiService();
-    try {
-        throw new Error("teste");
-        const response = await apiService.get(`/service/${occurrenceId}/step/${step}`);
-        if (response.status === 200) {
-            return OccurrenceDto(response.data);
-        } else return undefined;
-    } catch (error) {
-        console.error(error);
-        // return undefined;
-        const mock = useOccurrenceMock.getState().getOccurrence(occurrenceId);
-        return mock;
+        return undefined;
     }
 }

@@ -20,7 +20,7 @@ import ReleaseForm from "../components/form/releaseForm";
 import ChangeStepForm from "../components/form/changeStepForm";
 import ConfirmDialog from "../../../../../components/dialogs/ConfirmDialog";
 
-import { fetchOccurrenceStep } from "../../../../../api/fetchOccurence";
+import { fetchOccurrence } from "../../../../../api/fetchOccurence";
 
 import "../styles.scss";
 
@@ -47,7 +47,7 @@ const StepFormDialog = (props: IFormDialogProps) => {
 
     useEffect(() => {
         const fetchStep = async () => {
-            const occurrence = await fetchOccurrenceStep(props.occurrence?.id ?? '', props.step);
+            const occurrence = await fetchOccurrence(props.occurrence?.id ?? '', 'TOWER');
             setOccurrence(occurrence ? { ...occurrence } : {} as Occurrence);
             setOccurrenceInit(occurrence ? { ...occurrence } : {} as Occurrence);
         }
@@ -253,7 +253,12 @@ const StepFormDialog = (props: IFormDialogProps) => {
                         </div>
                     </div>
                     <div className="w-full py-6 px-6 overflow-y-auto h-[calc(100vh-50px)]">
-                        {occurrence ? (props.view === "form" ? form() : changeStep()) : <div className="text-center">Carregando...</div>}
+                        {occurrence ? 
+                            (props.view === "form" ? form() : changeStep()) : 
+                            <div className="flex items-center justify-center text-center h-full">
+                                <div className="flex"><div className="spinner mr-4"><div /><div /><div /><div /><div /><div /><div /><div /></div>Carregando dados da ocorrência...</div>
+                            </div>
+                        }
                     </div>
                 </div>
 

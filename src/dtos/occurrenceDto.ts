@@ -1,10 +1,10 @@
-import { OccurrenceStepEnum } from "../enums/occurrenceStep";
+import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../enums/occurrenceStep";
 import { Occurrence, OccurrenceStep } from "../models/occurrence";
 
 export const OccurrenceStepDto = (data: any): OccurrenceStep => ({
   id: data.uuid,
-  name: data.name,
-  step: data.step,
+  name: OccurrenceStepLabelEnum[Object.keys(OccurrenceStepEnum).find(key => OccurrenceStepEnum[key] === data.stepId) as keyof typeof OccurrenceStepLabelEnum],
+  step: data.stepId as OccurrenceStepEnum,
   report: data.report,
   observation: data.observation,
   dtStart: data.dtStart ? new Date(data.dtStart) : undefined,
@@ -58,34 +58,37 @@ export const OccurrenceDto = (data: any): Occurrence => ({
   partOrderStatusOrder: data.occurrencePartOrder?.statusOrder,
 
   // Veículo
-  vehicleId: data.occurrenceVehicle?.assetId,
-  vehicleChassis: data.occurrenceVehicle?.chassis,
-  vehicleModel: data.occurrenceVehicle?.model,
-  vehicleLicensePlate: data.occurrenceVehicle?.licensePlate,
-  vehicleType: data.occurrenceVehicle?.vehicleType,
-  vehicleName: data.occurrenceVehicle?.name,
-  vehicleYear: data.occurrenceVehicle?.year,
-  vehicleOdometer: data.occurrenceVehicle?.odometer,
-  vehicleHourmeter: data.occurrenceVehicle?.hourMeter,
-  vehiclePayloadType: data.occurrenceVehicle?.payloadType,
-  vehicleMaximumPayload: data.occurrenceVehicle?.maximumPayload,
-  vehicleCriticalPayload: data.occurrenceVehicle?.criticalPayload,
-  vehicleStopped: data.occurrenceVehicle?.stopped,
+  vehicleId: data.vehicle?.assetId,
+  vehicleChassis: data.vehicle?.chassis,
+  vehicleModel: data.vehicle?.model,
+  vehicleLicensePlate: data.vehicle?.licensePlate,
+  vehicleType: data.vehicle?.vehicleType,
+  vehicleName: data.vehicle?.name,
+  vehicleYear: data.vehicle?.vehicleYear,
+  vehicleOdometer: data.vehicle?.odometer,
+  vehicleHourmeter: data.vehicle?.hourMeter,
+  vehiclePayloadType: data.vehicle?.payloadType,
+  vehicleMaximumPayload: data.vehicle?.maximumPayload,
+  vehicleCriticalPayload: data.vehicle?.criticalPayload,
+  vehicleStopped: data.vehicle?.stopped,
 
   // Motorista
-  driverName: data.occurrenceDriver?.name,
-  driverLicenseNumber: data.occurrenceDriver?.driverLicenseNumber,
-  driverPhone: data.occurrenceDriver?.phone,
-  driverCheckInDriver: data.occurrenceDriver?.checkInDriver,
+  driverName: data.driver?.name,
+  driverLicenseNumber: data.driver?.driverLicenseNumber,
+  driverPhone: data.driver?.phone,
+  driverCheckInDriver: data.driver?.checkInDriver,
 
   // Concessionária
-  dealershipDn: data.occurrenceDealership?.dn,
-  dealershipName: data.occurrenceDealership?.name,
-  dealershipPhone: data.occurrenceDealership?.cellNumber,
-  dealershipDemarcatedArea: data.occurrenceDealership?.area,
+  dealershipDn: data.dealership?.dn,
+  dealershipName: data.dealership?.name,
+  dealershipPhone: data.dealership?.cellNumber,
+  dealershipDemarcatedArea: data.dealership?.area,
+  dealershipLocation: data.dealership?.local,
+  dealershipRegional: data.dealership?.regional,
+  dealershipRepresentative: data.dealership?.representative,
 
   // Módulos
-  modules: data.occurrenceModules?.map((module: any) => ({
+  modules: data.dtcs?.map((module: any) => ({
     id: module.id,
     name: module.name,
     spn: module.spn,
@@ -93,7 +96,7 @@ export const OccurrenceDto = (data: any): Occurrence => ({
   })),
 
   // Etapas
-  steps: data.occurrenceStep?.map(OccurrenceStepDto),
+  steps: data.occurrenceSteps?.map(OccurrenceStepDto),
 
   // Peças do pedido
   partOrderParts: data.occurrenceParts?.map((part: any) => ({

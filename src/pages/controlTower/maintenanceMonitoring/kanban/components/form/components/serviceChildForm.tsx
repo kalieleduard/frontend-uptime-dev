@@ -90,24 +90,38 @@ const ServiceChildForm = (props: IChildForm) => {
                                     label: "Selecione a criticidade",
                                 },
                                 {
-                                    id: "3",
+                                    id: "5",
                                     label: "Emergência",
                                     icon: (
                                         <span className="rioglyph rioglyph-sphere text-color-danger" />
                                     ),
                                 },
                                 {
-                                    id: "2",
+                                    id: "4",
                                     label: "Muito urgente",
                                     icon: (
                                         <span className="rioglyph rioglyph-sphere text-color-warning" />
                                     ),
                                 },
                                 {
-                                    id: "1",
+                                    id: "3",
+                                    label: "Urgente",
+                                    icon: (
+                                        <span className="rioglyph rioglyph-sphere text-color-rating-3" />
+                                    ),
+                                },
+                                {
+                                    id: "2",
                                     label: "Pouco urgente",
                                     icon: (
                                         <span className="rioglyph rioglyph-sphere text-color-rating-4" />
+                                    ),
+                                },
+                                {
+                                    id: "1",
+                                    label: "Não urgente",
+                                    icon: (
+                                        <span className="rioglyph rioglyph-sphere text-color-map-marker-route" />
                                     ),
                                 },
                             ].map((group: any) => ({ id: group.id, label: group.label }))}
@@ -375,7 +389,7 @@ const ServiceChildForm = (props: IChildForm) => {
                         <input
                             id="estimateTimeRepair"
                             className="form-control"
-                            value={props.step?.dtStart && props.step?.estimatedTime ? new Date(props.step.dtStart.getTime() + convertTimeStringToMilliseconds(props.step.estimatedTime)).toLocaleString('pt-BR', {
+                            value={props.step?.dtStart && props.step?.estimatedTime ? new Date(props.step.dtStart.getTime() + (props.hiddenFields.includes('estimatedTime') ? 0 : convertTimeStringToMilliseconds(props.step.estimatedTime))).toLocaleString('pt-BR', {
                                 day: '2-digit',
                                 month: '2-digit',
                                 year: 'numeric',
@@ -693,8 +707,8 @@ const ServiceChildForm = (props: IChildForm) => {
                             id="occurrenceType"
                             options={[
                                 { id: "undefined", label: "Selecione o tipo de ocorrência" },
-                                { id: "assistance", label: "Socorro" },
-                                { id: "tow", label: "Guincho" },
+                                { id: "A", label: "Socorro" },
+                                { id: "W", label: "Guincho" },
                             ]}
                             value={[props.occurrence?.occurrenceType ?? "undefined"]}
                             onChange={(e) => {

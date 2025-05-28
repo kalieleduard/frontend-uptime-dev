@@ -15,14 +15,18 @@ export const VehicleCard = (props: IVehicleCardProps) => {
   const [showSummaryDialog, setShowSummaryDialog] = useState(false);
 
   const criticalityColorMap = {
-    3: "bg-red-500",
-    2: "bg-orange-400",
-    1: "bg-green-500",
+    5: "bg-red-500",
+    4: "bg-orange-400",
+    3: "bg-yellow-500",
+    2: "bg-green-500",
+    1: "bg-blue-500",
   };
 
   const criticalityLabelMap = {
-    3: "Emergência",
-    2: "Muito urgente",
+    5: "Emergência",
+    4: "Muito urgente",
+    3: "Urgente",
+    2: "Pouco urgente",
     1: "Pouco urgente",
   };
 
