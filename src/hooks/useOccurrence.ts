@@ -147,15 +147,12 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
     }
 
     const save = async (occurrence: Occurrence): Promise<boolean> => {
-        setLoading(true);
         try {
             const success = await updateOccurrence(occurrence);
             setOccurrenceList(occurrenceList.map(occurrenceEl => occurrenceEl.id === occurrence.id ? occurrence : occurrenceEl));
-            setLoading(false);
             return !!success;
         } catch (error: any) {
             console.error("Erro ao salvar:", error);
-            setLoading(false);
             return false;
         }
     }

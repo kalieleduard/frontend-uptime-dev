@@ -106,7 +106,7 @@ export const occurrenceToJson = (occurrence: Occurrence): any => {
       "assetId": occurrence.vehicleId,
       "chassis": occurrence.vehicleChassis,
       "model": occurrence.vehicleModel,
-      "licencePlace": occurrence.vehicleLicensePlate,
+      "licensePlate": occurrence.vehicleLicensePlate,
       "vehicleType": occurrence.vehicleType,
       "vehicleName": occurrence.vehicleName,
       "vehicleYear": occurrence.vehicleYear,

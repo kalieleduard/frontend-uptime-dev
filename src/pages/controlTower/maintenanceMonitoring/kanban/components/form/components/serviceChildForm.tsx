@@ -894,12 +894,15 @@ const ServiceChildForm = (props: IChildForm) => {
                                 id="vehiclePayloadType"
                                 options={[
                                     { id: "undefined", label: "Selecione a carga" },
-                                    { id: "REFRIGERATED_MEDICINES", label: "Refrigerada" },
+                                    { id: '1', label: 'Leve' },
+                                    { id: '2', label: 'Média' },
+                                    { id: '3', label: 'Pesada' },
+                                    { id: '4', label: 'Extra Pesada' },
                                 ]}
-                                value={[props.occurrence?.vehiclePayloadType === undefined ? "undefined" : props.occurrence?.vehiclePayloadType]}
+                                value={[props.occurrence?.vehiclePayloadType === undefined ? "undefined" : props.occurrence?.vehiclePayloadType.toString()]}
                                 onChange={(e) => {
-                                    if (e?.id === "REFRIGERATED_MEDICINES") {
-                                        props.occurrence && props.setOccurrenceValue('vehiclePayloadType', "REFRIGERATED_MEDICINES");
+                                    if (e?.id !== "undefined") {
+                                        props.occurrence && props.setOccurrenceValue('vehiclePayloadType', parseInt(e?.id ?? '0'));
                                     } else {
                                         props.occurrence && props.setOccurrenceValue('vehiclePayloadType', undefined);
                                     }

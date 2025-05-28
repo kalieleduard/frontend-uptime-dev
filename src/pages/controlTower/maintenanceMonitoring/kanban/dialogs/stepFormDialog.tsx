@@ -45,6 +45,8 @@ const StepFormDialog = (props: IFormDialogProps) => {
     const [occurrenceInit, setOccurrenceInit] = useState<Occurrence | null>(null);
     const [occurrence, setOccurrence] = useState<Occurrence | null>(null);
 
+    const [loading, setLoading] = useState<boolean>(false);
+
     useEffect(() => {
         const fetchStep = async () => {
             const occurrence = await fetchOccurrence(props.occurrence?.id ?? '', 'TOWER');
@@ -75,10 +77,12 @@ const StepFormDialog = (props: IFormDialogProps) => {
         },
         step: occurrence?.steps?.find(s => s.step === props.step) ?? {} as OccurrenceStep,
         isValidStep: (requiredFields: string[]) => props.isValidStep(requiredFields, occurrence ?? {} as Occurrence),
-        loading: props.loading,
+        loading,
         save: async (occurrence: Occurrence) => {
+            setLoading(true);
             const result = await props.save(occurrence);
             if(result) setOccurrenceInit(occurrence);
+            setLoading(false);
             return result;
         },
         onClose: props.onClose,
