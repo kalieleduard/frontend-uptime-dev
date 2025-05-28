@@ -138,8 +138,9 @@ const StepFormDialog = (props: IFormDialogProps) => {
         occurrence: occurrence ?? null,
         changeStep: async (occurrence: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum) => {
             const result = await props.changeStep(occurrence, from, to);
-            setOccurrence(result ?? {} as Occurrence);
-            return result ?? {} as Occurrence;
+            if(!result) return null;
+            setOccurrence(result);
+            return result;
         },
         onClose: props.onClose,
         requiredFields: [] as string[],

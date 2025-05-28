@@ -3,13 +3,13 @@ import { debounce } from "lodash";
 import { Occurrence, OccurrenceStep } from "../models/occurrence";
 import { fetchOccurenceList } from "../api/fetchOccurence";
 import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../enums/occurrenceStep";
-import { createOccurrence, updateOccurrence } from "../api/occurrence";
+import { changeOccurrenceStep, createOccurrence, updateOccurrence } from "../api/occurrence";
 import { fetchParts } from "../api/fetchParts";
 import { fetchDtcModules } from "../api/fetchDtcModules";
 
 function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
     const [viewType, setViewType] = useState<"card" | "list">("card");
-    
+
     const [criticalityFilter, setCriticalityFilter] = useState<string>("");
     const [chassisFilter, setChassisFilter] = useState<string>("");
     const [startDateFilter, setStartDateFilter] = useState<{ start?: string, end?: string } | null>(null);
@@ -42,13 +42,13 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
     }, [chassisFilter, criticalityFilter]);
 
     useEffect(() => {
-        if(startDateFilter?.start && startDateFilter?.end) {
+        if (startDateFilter?.start && startDateFilter?.end) {
             getOccurrenceList();
         }
     }, [startDateFilter]);
-    
+
     useEffect(() => {
-        if(updateDateFilter?.start && updateDateFilter?.end) {
+        if (updateDateFilter?.start && updateDateFilter?.end) {
             getOccurrenceList();
         }
     }, [updateDateFilter]);
@@ -71,28 +71,28 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
     }
 
     const changeStep = async (occurrence: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum): Promise<Occurrence | null> => {
-        const latest = occurrence.steps?.filter(occurrenceStep => occurrenceStep.step === to).length;
-        const newOccurrence = {
-            ...occurrence,
-            steps: [
-                ...(occurrence.steps ?? []), {
-                    id: to,
-                    step: to,
-                    name: OccurrenceStepLabelEnum[to as keyof typeof OccurrenceStepLabelEnum] ?? '',
-                    dtStart: new Date(),
-                    dtEnd: null,
-                    latest,
-                }].map(occurrenceStep => {
-                    if(from === to) return occurrenceStep;
-                    if (occurrenceStep.step === from) {
-                        occurrenceStep.dtEnd = new Date();
-                    }
-                    return occurrenceStep;
-                })
-        };
         setLoading(true);
         try {
-            await updateOccurrence(newOccurrence as Occurrence);
+            await changeOccurrenceStep(occurrence, to, userRole);
+            const latest = occurrence.steps?.filter(occurrenceStep => occurrenceStep.step === to).length;
+            const newOccurrence = {
+                ...occurrence,
+                steps: [
+                    ...(occurrence.steps ?? []), {
+                        id: to,
+                        step: to,
+                        name: OccurrenceStepLabelEnum[to as keyof typeof OccurrenceStepLabelEnum] ?? '',
+                        dtStart: new Date(),
+                        dtEnd: null,
+                        latest,
+                    }].map(occurrenceStep => {
+                        if (from === to) return occurrenceStep;
+                        if (occurrenceStep.step === from) {
+                            occurrenceStep.dtEnd = new Date();
+                        }
+                        return occurrenceStep;
+                    })
+            };
 
             const uniqueSteps = newOccurrence.steps
                 ?.reduce((acc, curr) => {
@@ -102,7 +102,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
                     }
                     return acc;
                 }, {} as Record<string, OccurrenceStep>);
-                
+
             newOccurrence.steps = Object.values(uniqueSteps ?? {});
 
             setOccurrenceList(occurrenceList.map(occurrenceEl => occurrenceEl.id === occurrence.id ? newOccurrence as Occurrence : occurrenceEl));

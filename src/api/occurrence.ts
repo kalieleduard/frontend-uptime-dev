@@ -1,4 +1,5 @@
 import { OccurrenceDto } from "../dtos/occurrenceDto";
+import { OccurrenceStepEnum } from "../enums/occurrenceStep";
 import { Occurrence } from "../models/occurrence";
 import { mockOccurrenceToJson, occurrenceToJson } from "../pages/controlTower/maintenanceMonitoring/kanban/components/form/utils/occurrence-to-json";
 import useOccurrenceMock from "../pages/controlTower/maintenanceMonitoring/kanban/mocks/occurrenceList.mock";
@@ -32,4 +33,9 @@ export const updateOccurrence = async (occurrence: Occurrence): Promise<Occurren
         useOccurrenceMock.getState().updateOccurrence(occurrence);
         return occurrence;
     }
+}
+
+export const changeOccurrenceStep = async (occurrence: Occurrence, toStep: OccurrenceStepEnum, userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER'): Promise<void> => {
+    const apiService = new ApiService();
+    await apiService.patch(`/occurrence/${userRole}/${occurrence.id}/step/${toStep}`, { });
 }

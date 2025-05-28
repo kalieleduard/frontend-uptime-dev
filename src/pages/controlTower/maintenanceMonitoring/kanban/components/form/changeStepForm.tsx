@@ -73,7 +73,7 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
             <button
                 className={`btn btn-primary w-[150px] ${loading ? "btn-loading disabled" : ""}`}
                 type="button"
-                disabled={!nextStep}
+                disabled={!nextStep || loading}
                 onClick={async () => {
                     if (!props.occurrence || !nextStep || !props.step.step) return;
 
