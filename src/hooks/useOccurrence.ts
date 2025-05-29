@@ -58,7 +58,10 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
     }, [chassisFilter, criticalityFilter]);
 
     useEffect(() => {
-        if (startDateFilter?.start && startDateFilter?.end) {
+        if (
+            startDateFilter?.start && startDateFilter?.end ||
+            !startDateFilter?.start && !startDateFilter?.end
+        ) {
             getOccurrenceList({localPage: 0});
             getChartAnalytics();
             getAverageTimeAnalytics();
@@ -67,7 +70,10 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
     }, [startDateFilter]);
 
     useEffect(() => {
-        if (updateDateFilter?.start && updateDateFilter?.end) {
+        if (
+            updateDateFilter?.start && updateDateFilter?.end ||
+            !updateDateFilter?.start && !updateDateFilter?.end
+        ) {
             getOccurrenceList({localPage: 0});
             getChartAnalytics();
             getAverageTimeAnalytics();
