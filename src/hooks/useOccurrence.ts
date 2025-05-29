@@ -208,7 +208,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
 
             newOccurrence.steps = Object.values(uniqueSteps ?? {});
 
-            setOccurrenceList(occurrenceList.map(occurrenceEl => occurrenceEl.id === occurrence.id ? newOccurrence as Occurrence : occurrenceEl));
+            setOccurrenceList(occurrenceList.filter(occurrenceEl => occurrenceEl.id !== occurrence.id));
             return true;
         } catch (error: any) {
             console.error("Erro ao concluir ocorrência:", error);
