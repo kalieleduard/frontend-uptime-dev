@@ -729,10 +729,8 @@ const ServiceChildForm = (props: IChildForm) => {
                                 (props.occurrence?.scheduleNumber ? 'P' : (props.occurrence?.occurrenceType ?? "undefined"))
                             ]}
                             onChange={(e) => {
-                                if (e?.id === "assistance") {
-                                    props.occurrence && props.setOccurrenceValue('occurrenceType', "assistance");
-                                } else if (e?.id === "tow") {
-                                    props.occurrence && props.setOccurrenceValue('occurrenceType', "tow");
+                                if (e?.id !== "undefined") {
+                                    props.occurrence && props.setOccurrenceValue('occurrenceType', e?.id);
                                 } else {
                                     props.occurrence && props.setOccurrenceValue('occurrenceType', undefined);
                                 }
