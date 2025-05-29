@@ -150,8 +150,8 @@ export const mockAssets = [
 const renderCellContent = (column: string, value: string) => {
   if (column === "criticidade") {
     return (
-      <div className="flex items-center gap-2">
-        <span className="w-2 h-2 rounded-full bg-[#FFA500] inline-block" />
+      <div className="flex items-center gap-4">
+        <span className="w-[9px] h-[9px] rounded-full bg-[#FDC275] inline-block" />
         <span>{value}</span>
       </div>
     );
@@ -171,9 +171,9 @@ const renderCellContent = (column: string, value: string) => {
     const [status, time] = value.split("\n");
     const badgeColor =
       status === "Concluído"
-        ? "bg-green-100 text-green-700 border border-green-700"
+        ? "bg-[#ECFDF3] text-[#067647] border border-[#ABEFC6]"
         : status === "Em progresso"
-        ? "bg-blue-100 text-blue-700 border border-blue-700"
+        ? "bg-[#F0F9FF] text-[#026AA2] border border-[#B9E6FE]"
         : "bg-gray-200 text-gray-600";
 
     return (
