@@ -71,6 +71,8 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
     }
 
     const changeStep = async (occurrence: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum): Promise<Occurrence | null> => {
+        const toStepEnum = Object.keys(OccurrenceStepEnum).find(key => OccurrenceStepEnum[key as keyof typeof OccurrenceStepEnum] === to) as keyof typeof OccurrenceStepEnum;
+        
         setLoading(true);
         try {
             await changeOccurrenceStep(occurrence, to);
@@ -81,13 +83,13 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
                     ...(occurrence.steps ?? []), {
                         id: to,
                         step: to,
-                        name: OccurrenceStepLabelEnum[to as keyof typeof OccurrenceStepLabelEnum] ?? '',
+                        name: OccurrenceStepLabelEnum[toStepEnum] ?? '',
                         dtStart: new Date(),
                         dtEnd: null,
                         latest,
                     }].map(occurrenceStep => {
-                        if (from === to) return occurrenceStep;
-                        if (occurrenceStep.step === from) {
+                        if (from === toStepEnum) return occurrenceStep;
+                        if (occurrenceStep.step === OccurrenceStepEnum[from as keyof typeof OccurrenceStepEnum]) {
                             occurrenceStep.dtEnd = new Date();
                         }
                         return occurrenceStep;

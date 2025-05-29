@@ -54,12 +54,12 @@ export const OccurrenceDto = (data: any): Occurrence => {
     protocolNumber: '-',
 
     // Campos de pedido de peça
-    partOrderDtOrder: data.occurrencePartOrder?.dtOrder ? new Date(data.occurrencePartOrder.dtOrder) : undefined,
-    partOrderDtEstimate: data.occurrencePartOrder?.dtEstimate ? new Date(data.occurrencePartOrder.dtEstimate) : undefined,
-    partOrderDtDeliveryEstimate: data.occurrencePartOrder?.dtDeliveryEstimate ? new Date(data.occurrencePartOrder.dtDeliveryEstimate) : undefined,
-    partOrderStatus: data.occurrencePartOrder?.status,
-    partOrderNumber: data.occurrencePartOrder?.orderNumber,
-    partOrderStatusOrder: data.occurrencePartOrder?.statusOrder,
+    partOrderDtOrder: data.partOrder?.dtOrder ? new Date(data.partOrder.dtOrder) : undefined,
+    partOrderDtEstimate: data.partOrder?.dtEstimate ? new Date(data.partOrder.dtEstimate) : undefined,
+    partOrderDtDeliveryEstimate: data.partOrder?.dtDeliveryEstimate ? new Date(data.partOrder.dtDeliveryEstimate) : undefined,
+    partOrderStatus: data.partOrder?.status,
+    partOrderNumber: data.partOrder?.orderNumber,
+    partOrderStatusOrder: data.partOrder?.statusOrder,
 
     // Veículo
     vehicleId: data.vehicle?.assetId,
@@ -103,7 +103,7 @@ export const OccurrenceDto = (data: any): Occurrence => {
     steps: data.occurrenceSteps?.map(OccurrenceStepDto),
 
     // Peças do pedido
-    partOrderParts: data.occurrenceParts?.map((part: any) => ({
+    partOrderParts: data.partOrder?.occurrenceParts?.map((part: any) => ({
       partNumber: part.partNumber,
       quantity: part.quantity,
     })),

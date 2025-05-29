@@ -23,7 +23,7 @@ const CustomerOkForm = (props: IForm) => {
                 hiddenFields={['assetId']}
                 disabledFields={[]}
                 disabledAllFields={true}
-                requiredFields={requiredFieldsByStep.VEHICLE}
+                requiredFields={[]}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
 
@@ -41,7 +41,7 @@ const CustomerOkForm = (props: IForm) => {
                 ]}
                 disabledFields={[]}
                 disabledAllFields={true}
-                requiredFields={requiredFieldsByStep.DEALERSHIP}
+                requiredFields={[]}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
 

@@ -60,7 +60,13 @@ const StepFormDialog = (props: IFormDialogProps) => {
     const [showConfirmDialog, setShowConfirmDialog] = useState<boolean>(false);
 
     const compareOccurrence = () => {
-        return JSON.stringify(occurrence) === JSON.stringify(occurrenceInit);
+        const occurrenceToCompare = { ...occurrence }
+        const occurrenceInitToCompare = { ...occurrenceInit }
+
+        delete occurrenceToCompare.steps
+        delete occurrenceInitToCompare.steps
+
+        return JSON.stringify(occurrenceToCompare) === JSON.stringify(occurrenceInitToCompare);
     }
 
     const formProps = {

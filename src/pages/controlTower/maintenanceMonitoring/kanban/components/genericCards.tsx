@@ -180,7 +180,7 @@ export const GenericCard = (props: IGenericCardProps) => {
                 return;
               }
 
-              props.changeStep(props.occurrence, fromStepEnum, props.step);
+              await props.changeStep(props.occurrence, fromStepEnum, props.step);
               setIsLoading(false);
             }}
           >
