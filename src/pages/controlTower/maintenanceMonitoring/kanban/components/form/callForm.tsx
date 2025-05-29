@@ -11,21 +11,20 @@ import SuccessDialog from "../../../../../../components/dialogs/SuccessDialog";
 import { IForm } from "../..";
 
 const CallForm = (props: IForm) => {
-
   const [showErrorDialog, setShowErrorDialog] = useState(false);
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
 
   return (
     <div>
       <div className="text-size-h4 font-bold">Chamado</div>
-      <div className="text-color-status-resting text-size-14">Atribua os dados para relacionar a etapa de chamado</div>
+      <div className="text-color-status-resting text-size-14">
+        Atribua os dados para relacionar a etapa de chamado
+      </div>
 
       <VehicleChildForm
         occurrence={props.occurrence}
         setOccurrenceValue={props.setOccurrenceValue}
-        hiddenFields={[
-          'assetId',
-        ]}
+        hiddenFields={["assetId"]}
         disabledFields={[]}
         requiredFields={requiredFieldsByStep.VEHICLE}
         disabledAllFields={props.disabledAllFields}
@@ -47,10 +46,7 @@ const CallForm = (props: IForm) => {
         setOccurrence={props.setOccurrence}
         setOccurrenceValue={props.setOccurrenceValue}
         hiddenFields={[]}
-        disabledFields={[
-          'dealershipName',
-          'dealershipDn',
-        ]}
+        disabledFields={["dealershipName", "dealershipDn"]}
         requiredFields={requiredFieldsByStep.DEALERSHIP}
         disabledAllFields={props.disabledAllFields}
         setOccurrenceStepValue={props.setOccurrenceStepValue}
@@ -60,27 +56,27 @@ const CallForm = (props: IForm) => {
         occurrence={props.occurrence}
         setOccurrenceValue={props.setOccurrenceValue}
         hiddenFields={[
-          'estimatedTime',
-          'partOrderStatus',
-          'osNumber',
-          'osDtOpenAt',
-          'driverCheckInDriver',
-          'mechanicLocation',
-          'towTruckLocation',
-          'literatureDiagnosis',
-          'literatureTroubleshooting',
-          'tasNumber',
-          'tasStatus',
-          'partOrderParts',
-          'partOrderNumber',
-          'partOrderStatusOrder',
-          'partOrderDtOrder',
-          'partOrderDtEstimate',
-          'partOrderDtDeliveryEstimate',
-          'checklist',
-          'solutionProposed',
+          "estimatedTime",
+          "partOrderStatus",
+          "osNumber",
+          "osDtOpenAt",
+          "driverCheckInDriver",
+          "mechanicLocation",
+          "towTruckLocation",
+          "literatureDiagnosis",
+          "literatureTroubleshooting",
+          "tasNumber",
+          "tasStatus",
+          "partOrderParts",
+          "partOrderNumber",
+          "partOrderStatusOrder",
+          "partOrderDtOrder",
+          "partOrderDtEstimate",
+          "partOrderDtDeliveryEstimate",
+          "checklist",
+          "solutionProposed",
         ]}
-        disabledFields={['createdBy', 'dtStart', 'dtEnd']}
+        disabledFields={["createdBy", "dtStart", "dtEnd"]}
         requiredFields={requiredFieldsByStep.CALL}
         step={props.step}
         disabledAllFields={props.disabledAllFields}
@@ -97,7 +93,9 @@ const CallForm = (props: IForm) => {
 
       <div className="flex justify-end">
         <button
-          className={`btn btn-primary ${props.loading ? 'btn-loading disabled' : ''}`}
+          className={`btn btn-primary ${
+            props.loading ? "btn-loading disabled" : ""
+          }`}
           type="button"
           onClick={async () => {
             if (!props.occurrence) return;
@@ -108,8 +106,10 @@ const CallForm = (props: IForm) => {
               setShowErrorDialog(true);
             }
           }}
-          disabled={props.loading || !props.isValidStep(requiredFieldsByStep.CALL) || props.disabledAllFields}
-        >Salvar</button>
+          disabled={props.loading || props.disabledAllFields}
+        >
+          Salvar e Continuar
+        </button>
       </div>
 
       <ErrorDialog

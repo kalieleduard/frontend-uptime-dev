@@ -155,3 +155,12 @@
   z-index: 60;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
+
+.table-kanban {
+  &__fixed {
+    width: 48%;
+    position: absolute;
+    z-index: 5;
+    box-shadow: 5px 0px 20px rgba(12, 12, 13, 0.4);
+  }
+}

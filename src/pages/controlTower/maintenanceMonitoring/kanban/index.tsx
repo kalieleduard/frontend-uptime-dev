@@ -1,21 +1,19 @@
 import useOccurrence from "../../../../hooks/useOccurrence";
 import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
-
 import { StepCharts } from "./components/stepCharts";
 import FilterRow from "./components/filterRow";
 import NewOccurrenceButton from "./components/newOccurrenceButton";
 import TypeButtonGroup from "./components/typeButtonGroup";
 import CardView from "./components/cardView";
 import EmptyData from "./components/emptyData";
-
 import { OccurrenceStep } from "../../../../models/occurrence";
 import { Occurrence } from "../../../../models/occurrence";
-
 import { OccurrenceStepLabelEnum } from "../../../../enums/occurrenceStep";
 
 import Page from "../../Page";
 
 import "./styles.scss";
+import TableKanbanView from "./components/tableView";
 export interface IForm {
   occurrence: Occurrence | null;
   step?: OccurrenceStep | null;
@@ -118,7 +116,7 @@ const KanbanPage = () => {
               />
             )}
 
-            {viewType === "list" && <div></div>}
+            {viewType === "list" && <TableKanbanView />}
           </>
         )}
       </>
