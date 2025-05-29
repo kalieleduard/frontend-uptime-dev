@@ -1,5 +1,5 @@
 import ApiService from "../services/api";
-import { Occurrence, QuantityOccurrenceAnalytics } from "../models/occurrence";
+import { AverageTimeOccurrenceAnalytics, Occurrence, QuantityOccurrenceAnalytics } from "../models/occurrence";
 import { OccurrenceDto, SummaryOccurrenceDto } from "../dtos/occurrenceDto";
 import useOccurrenceMock from "../pages/controlTower/maintenanceMonitoring/kanban/mocks/occurrenceList.mock";
 
@@ -73,4 +73,30 @@ export const fetchQuantityOccurrenceChartAnalytics = async (
             daily: {},
         };
     }
+}
+
+export const fetchAverageTimeOccurrenceAnalytics = async (
+    filters: {
+        criticalityFilter?: string | null,
+        chassisFilter?: string | null,
+        startDateFilter?: string | null,
+        endDateFilter?: string | null,
+        updateDateFilter?: string | null,
+        updateDateFilterEnd?: string | null,
+    },
+    userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER'
+): Promise<AverageTimeOccurrenceAnalytics> => {
+    const apiService = new ApiService();
+    try {
+        const createdAtFilter = filters.startDateFilter && filters.endDateFilter ? `&createdStartAt=${filters.startDateFilter}&createdEndAt=${filters.endDateFilter}` : '';
+        const updatedAtFilter = filters.updateDateFilter && filters.updateDateFilterEnd ? `&updatedStartAt=${filters.updateDateFilter}&updatedEndAt=${filters.updateDateFilterEnd}` : '';
+
+        const response = await apiService.get(`/occurrence/analytics/${userRole}/average-by-step?${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}`);
+        if (response.status === 200) {
+            return response.data as AverageTimeOccurrenceAnalytics;
+        } else return {};
+    } catch (error) {
+        console.error(error);
+        return {};
+    } 
 }

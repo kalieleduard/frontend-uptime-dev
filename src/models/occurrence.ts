@@ -117,3 +117,10 @@ export interface QuantityOccurrenceAnalytics {
     [key: string]: { day: string, quantity: number }[];
   };
 }
+
+export interface AverageTimeOccurrenceAnalytics {
+  [key: string]: {
+    name: string;
+    average: string;
+  }[];
+}

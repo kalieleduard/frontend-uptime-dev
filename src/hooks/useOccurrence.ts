@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { debounce } from "lodash";
-import { Occurrence, OccurrenceStep, QuantityOccurrenceAnalytics } from "../models/occurrence";
-import { fetchOccurenceList, fetchQuantityOccurrenceChartAnalytics } from "../api/fetchOccurence";
+import { AverageTimeOccurrenceAnalytics, Occurrence, OccurrenceStep, QuantityOccurrenceAnalytics } from "../models/occurrence";
+import { fetchAverageTimeOccurrenceAnalytics, fetchOccurenceList, fetchQuantityOccurrenceChartAnalytics } from "../api/fetchOccurence";
 import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../enums/occurrenceStep";
 import { changeOccurrenceStep, createOccurrence, finishOccurrence, updateOccurrence } from "../api/occurrence";
 import { fetchParts } from "../api/fetchParts";
@@ -32,6 +32,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
 
         getOccurrenceList();
         getChartAnalytics();
+        getAverageTimeAnalytics();
 
         const fetchPartsAndDtcModules = async () => {
             const parts = await fetchParts();
@@ -46,12 +47,14 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
     useEffect(() => {
         getOccurrenceList();
         getChartAnalytics();
+        getAverageTimeAnalytics();
     }, [chassisFilter, criticalityFilter]);
 
     useEffect(() => {
         if (startDateFilter?.start && startDateFilter?.end) {
             getOccurrenceList();
             getChartAnalytics();
+            getAverageTimeAnalytics();
         }
     }, [startDateFilter]);
 
@@ -59,6 +62,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
         if (updateDateFilter?.start && updateDateFilter?.end) {
             getOccurrenceList();
             getChartAnalytics();
+            getAverageTimeAnalytics();
         }
     }, [updateDateFilter]);
 
@@ -219,6 +223,8 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
         monthly: {},
         daily: {},
     });
+    const [averageTimeAnalytics, setAverageTimeAnalytics] = useState<AverageTimeOccurrenceAnalytics>({});
+
     const getChartAnalytics = async () => {
         const response = await fetchQuantityOccurrenceChartAnalytics({
             criticalityFilter: criticalityFilter === "undefined" ? undefined : criticalityFilter,
@@ -229,6 +235,18 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
             updateDateFilterEnd: updateDateFilter?.end,
         }, userRole);
         setChartQuantityAnalytics(prev => prev = response);
+    }
+
+    const getAverageTimeAnalytics = async () => {
+        const response = await fetchAverageTimeOccurrenceAnalytics({
+            criticalityFilter: criticalityFilter === "undefined" ? undefined : criticalityFilter,
+            chassisFilter,
+            startDateFilter: startDateFilter?.start,
+            endDateFilter: startDateFilter?.end,
+            updateDateFilter: updateDateFilter?.start,
+            updateDateFilterEnd: updateDateFilter?.end,
+        }, userRole);
+        setAverageTimeAnalytics(prev => prev = response);
     }
 
     return {
@@ -248,7 +266,8 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
         save,
         changeStep,
         chartQuantityAnalytics,
-        finishOccurrence: finish,
+        averageTimeAnalytics,
+        finish,
     }
 }
 
