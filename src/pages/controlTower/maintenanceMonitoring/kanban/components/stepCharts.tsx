@@ -30,6 +30,54 @@ export const StepCharts = (props: { chartQuantityAnalytics: QuantityOccurrenceAn
     );
   };
 
+  const getDateRange = (chartDataList: any[]) => {
+    const now = new Date();
+    
+    if (timePeriod === "daily") {
+      const firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+      const lastDayOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+
+      const sortedChartDataList = chartDataList.sort((a, b) => a.day.localeCompare(b.day));
+
+      const start = sortedChartDataList[0] && (firstDayOfMonth.getTime() > new Date(sortedChartDataList[0].day).getTime()) ? new Date(sortedChartDataList[0].day) : firstDayOfMonth.toISOString().split('T')[0];
+      const end = sortedChartDataList[sortedChartDataList.length - 1] && (lastDayOfMonth.getTime() < new Date(sortedChartDataList[sortedChartDataList.length - 1].day).getTime()) ? new Date(sortedChartDataList[sortedChartDataList.length - 1].day) : lastDayOfMonth.toISOString().split('T')[0];
+
+      const dates = [];
+      const startDate = new Date(start);
+      const endDate = new Date(end);
+      
+      for (let date = startDate; date <= endDate; date.setDate(date.getDate() + 1)) {
+        dates.push(date.toISOString().split('T')[0]);
+      }
+      
+      return dates;
+    }
+
+    if(timePeriod === "monthly") {
+      const firstDayOfYear = new Date(now.getFullYear(), 0, 1);
+      const lastDayOfYear = new Date(now.getFullYear(), 11, 31);
+      
+      const sortedChartDataList = chartDataList.sort((a, b) => a.yearMonth.localeCompare(b.yearMonth));
+
+      console.log(sortedChartDataList[sortedChartDataList.length - 1])
+
+      const start = sortedChartDataList[0] && (new Date(`${sortedChartDataList[0].yearMonth}-01`).getTime() < firstDayOfYear.getTime()) ? new Date(`${sortedChartDataList[0].yearMonth}-01`) : firstDayOfYear;
+      const end = sortedChartDataList[sortedChartDataList.length - 1] && (lastDayOfYear.getTime() <new Date(`${sortedChartDataList[sortedChartDataList.length - 1].yearMonth}-01`).getTime()) ? new Date(`${sortedChartDataList[sortedChartDataList.length - 1].yearMonth}-01`) : lastDayOfYear;
+      
+      const dates = [];
+      const startDate = new Date(start);
+      const endDate = new Date(end);
+      
+      for (let date = startDate; date <= endDate; date.setMonth(date.getMonth() + 1)) {
+        dates.push(`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`);
+      }
+
+      return dates;
+    }
+
+    return [];
+  };
+
   return (
     <>
       <div className="flex justify-between items-center gap-4 bg-[#E8EDF3] mb-[40px] rounded">
@@ -157,21 +205,27 @@ export const StepCharts = (props: { chartQuantityAnalytics: QuantityOccurrenceAn
 
             <div className="height-300 overflow-x-auto max-w-full">
               <LineChart
-                data={(props.chartQuantityAnalytics[timePeriod][activeTab]?.map((item: { day?: string, yearMonth?: string, quantity: number }) => {
-                  let date = '';
-                  if (item.day) {
-                    const [year, month, day] = item.day.split('-');
-                    date = `${day}-${month}-${year}`;
-                  } else if (item.yearMonth) {
-                    const [year, month] = item.yearMonth.split('-');
-                    const monthNames = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
-                    date = `${monthNames[parseInt(month) - 1]}/${year}`;
-                  }
-                  return {
+                data={
+                  getDateRange(props.chartQuantityAnalytics[timePeriod][activeTab] ?? [])
+                  .map((date: string) => ({
                     date,
-                    value: item.quantity,
-                  }
-                }) ?? []).sort((a, b) => a.date.localeCompare(b.date))}
+                    value: props.chartQuantityAnalytics[timePeriod][activeTab]?.find((item: { day?: string, yearMonth?: string, quantity: number }) => item.day === date || item.yearMonth === date)?.quantity ?? 0,
+                  }))
+                  .map((item: { date: string, value: number }) => {
+                    if(timePeriod === "daily") {
+                      const [year, month, day] = item.date.split('-');
+                      item.date = `${day}-${month}-${year}`;
+                    } else if(timePeriod === "monthly") {
+                      const [year, month] = item.date.split('-');
+                      const monthNames = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+                      item.date = `${monthNames[parseInt(month) - 1]}/${year}`;
+                    }
+                    return {
+                      date: item.date,
+                      value: item.value,
+                    }
+                  })
+                }
                 dataKey={(entry: LineData) => entry.date}
                 xAxisOptions={{ padding: { left: 30, right: 30 } }}
                 showGrid
