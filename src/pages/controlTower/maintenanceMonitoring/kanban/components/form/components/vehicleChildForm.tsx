@@ -64,7 +64,7 @@ const VehicleChildForm = (props: IChildForm) => {
                         type="text"
                         className="form-control"
                         placeholder="Chassis"
-                        disabled={props.disabledAllFields || props.disabledFields.includes("vehicleChassis")}
+                        disabled={true}
                         value={props.occurrence?.vehicleChassis}
                         onChange={(e) => props.occurrence && props.setOccurrenceValue('vehicleChassis', e.target.value)}
                         maxLength={17}
@@ -122,7 +122,7 @@ const VehicleChildForm = (props: IChildForm) => {
                         type="text"
                         className="form-control"
                         placeholder="Nome do veículo"
-                        disabled={props.disabledAllFields || props.disabledFields.includes("vehicleName")}
+                        disabled={true}
                         value={props.occurrence?.vehicleName}
                         onChange={(e) => props.occurrence && props.setOccurrenceValue('vehicleName', e.target.value)}
                         maxLength={100}

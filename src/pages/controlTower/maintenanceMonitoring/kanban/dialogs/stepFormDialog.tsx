@@ -39,11 +39,15 @@ interface IFormDialogProps {
     changeStep: (service: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum) => Promise<Occurrence | null>;
     view: "form" | "changeStep";
     setView: (view: "form" | "changeStep") => void;
+    getNotFilledRequiredFields: (requiredFields: string[], occurrence: Occurrence) => string[];
+    finishOccurrence: (occurrence: Occurrence) => Promise<boolean>;
 }
 
 const StepFormDialog = (props: IFormDialogProps) => {
     const [occurrenceInit, setOccurrenceInit] = useState<Occurrence | null>(null);
     const [occurrence, setOccurrence] = useState<Occurrence | null>(null);
+
+    const [loading, setLoading] = useState<boolean>(false);
 
     useEffect(() => {
         const fetchStep = async () => {
@@ -55,6 +59,16 @@ const StepFormDialog = (props: IFormDialogProps) => {
     }, [props.step, props.showDialog]);
 
     const [showConfirmDialog, setShowConfirmDialog] = useState<boolean>(false);
+
+    const compareOccurrence = () => {
+        const occurrenceToCompare = { ...occurrence }
+        const occurrenceInitToCompare = { ...occurrenceInit }
+
+        delete occurrenceToCompare.steps
+        delete occurrenceInitToCompare.steps
+
+        return JSON.stringify(occurrenceToCompare) === JSON.stringify(occurrenceInitToCompare);
+    }
 
     const formProps = {
         occurrence: occurrence,
@@ -71,9 +85,12 @@ const StepFormDialog = (props: IFormDialogProps) => {
         },
         step: occurrence?.steps?.find(s => s.step === props.step) ?? {} as OccurrenceStep,
         isValidStep: (requiredFields: string[]) => props.isValidStep(requiredFields, occurrence ?? {} as Occurrence),
-        loading: props.loading,
+        loading,
         save: async (occurrence: Occurrence) => {
+            setLoading(true);
             const result = await props.save(occurrence);
+            if(result) setOccurrenceInit(occurrence);
+            setLoading(false);
             return result;
         },
         onClose: props.onClose,
@@ -134,12 +151,19 @@ const StepFormDialog = (props: IFormDialogProps) => {
         occurrence: occurrence ?? null,
         changeStep: async (occurrence: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum) => {
             const result = await props.changeStep(occurrence, from, to);
-            setOccurrence(result ?? {} as Occurrence);
-            return result ?? {} as Occurrence;
+            if(!result) return null;
+            setOccurrence(result);
+            return result;
         },
         onClose: props.onClose,
         requiredFields: [] as string[],
-        isValidStep: (requiredFields: string[]) => props.isValidStep(requiredFields, occurrence ?? {} as Occurrence)
+        isValidStep: (requiredFields: string[]) => props.isValidStep(requiredFields, occurrence ?? {} as Occurrence),
+        hasUnsavedChanges: () => !compareOccurrence(),
+        getNotFilledRequiredFields: (requiredFields: string[], occurrence: Occurrence) => props.getNotFilledRequiredFields(requiredFields, occurrence),
+        finishOccurrence: async (occurrence: Occurrence) => {
+            const result = await props.finishOccurrence(occurrence);
+            return result;
+        }
     }
 
     const changeStep = () => {
@@ -216,10 +240,6 @@ const StepFormDialog = (props: IFormDialogProps) => {
         } else {
             props.onClose();
         }
-    }
-
-    const compareOccurrence = () => {
-        return JSON.stringify(occurrence) === JSON.stringify(occurrenceInit);
     }
 
     return (

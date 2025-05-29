@@ -6,6 +6,7 @@ export interface Dealership {
     distance?: number;
     city?: string;
     state?: string;
+    regional?: string;
     geoLocation?: {
         lat: number;
         lng: number;

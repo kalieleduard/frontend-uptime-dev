@@ -13,6 +13,7 @@ export const dealershipDto = (data: any): Dealership => {
         city: data?.city,
         state: data?.state,
         neighborhood: data?.neighborhood,
+        regional: data?.regional,
     };
 }
 

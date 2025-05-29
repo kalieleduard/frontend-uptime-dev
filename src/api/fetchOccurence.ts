@@ -1,8 +1,6 @@
 import ApiService from "../services/api";
-import { Occurrence } from "../models/occurrence";
+import { AverageTimeOccurrenceAnalytics, BigNumberOccurrence, Occurrence, QuantityOccurrenceAnalytics } from "../models/occurrence";
 import { OccurrenceDto, SummaryOccurrenceDto } from "../dtos/occurrenceDto";
-import useOccurrenceMock from "../pages/controlTower/maintenanceMonitoring/kanban/mocks/occurrenceList.mock";
-import { OccurrenceStepEnum } from "../enums/occurrenceStep";
 
 export const fetchOccurenceList = async (
     filters: {
@@ -13,16 +11,17 @@ export const fetchOccurenceList = async (
         updateDateFilter?: string | null,
         updateDateFilterEnd?: string | null,
     },
-    userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER'
+    userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER',
+    page: number,
+    limit: number = 20
 ): Promise<Occurrence[]> => {
     const apiService = new ApiService();
     try {
         const createdAtFilter = filters.startDateFilter && filters.endDateFilter ? `&createdStartAt=${filters.startDateFilter}&createdEndAt=${filters.endDateFilter}` : '';
         const updatedAtFilter = filters.updateDateFilter && filters.updateDateFilterEnd ? `&updatedStartAt=${filters.updateDateFilter}&updatedEndAt=${filters.updateDateFilterEnd}` : '';
 
-        const response = await apiService.get<any>(`/occurrence/${userRole}?page=0&size=100${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}`);
+        const response = await apiService.get<any>(`/occurrence/${userRole}?page=${page}&size=${limit}${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}`);
         if (response.status === 200) {
-            useOccurrenceMock.getState().setAllOccurrences(response.data.map(SummaryOccurrenceDto));
             return response.data.map(SummaryOccurrenceDto);
         } else return [];
     } catch (error) {
@@ -36,11 +35,104 @@ export const fetchOccurrence = async (occurrenceId: string, userRole: 'TOWER' | 
     try {
         const response = await apiService.get(`/occurrence/${userRole}/${occurrenceId}`);
         if (response.status === 200) {
-            console.log(response.data);
             return OccurrenceDto(response.data);
         } else return undefined;
     } catch (error) {
         console.error(error);
         return undefined;
+    }
+}
+
+export const fetchQuantityOccurrenceChartAnalytics = async (
+    filters: {
+        criticalityFilter?: string | null,
+        chassisFilter?: string | null,
+        startDateFilter?: string | null,
+        endDateFilter?: string | null,
+        updateDateFilter?: string | null,
+        updateDateFilterEnd?: string | null,
+    },
+    userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER'
+): Promise<QuantityOccurrenceAnalytics> => {
+    const apiService = new ApiService();
+    try {
+        const createdAtFilter = filters.startDateFilter && filters.endDateFilter ? `&createdStartAt=${filters.startDateFilter}&createdEndAt=${filters.endDateFilter}` : '';
+        const updatedAtFilter = filters.updateDateFilter && filters.updateDateFilterEnd ? `&updatedStartAt=${filters.updateDateFilter}&updatedEndAt=${filters.updateDateFilterEnd}` : '';
+
+        const response = await apiService.get(`/occurrence/analytics/${userRole}/quantity?${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}`);
+        if (response.status === 200) {
+            return response.data as QuantityOccurrenceAnalytics;
+        } else return {
+            monthly: {},
+            daily: {},
+        };
+    } catch (error) {
+        console.error(error);
+        return {
+            monthly: {},
+            daily: {},
+        };
+    }
+}
+
+export const fetchAverageTimeOccurrenceAnalytics = async (
+    filters: {
+        criticalityFilter?: string | null,
+        chassisFilter?: string | null,
+        startDateFilter?: string | null,
+        endDateFilter?: string | null,
+        updateDateFilter?: string | null,
+        updateDateFilterEnd?: string | null,
+    },
+    userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER'
+): Promise<AverageTimeOccurrenceAnalytics> => {
+    const apiService = new ApiService();
+    try {
+        const createdAtFilter = filters.startDateFilter && filters.endDateFilter ? `&createdStartAt=${filters.startDateFilter}&createdEndAt=${filters.endDateFilter}` : '';
+        const updatedAtFilter = filters.updateDateFilter && filters.updateDateFilterEnd ? `&updatedStartAt=${filters.updateDateFilter}&updatedEndAt=${filters.updateDateFilterEnd}` : '';
+
+        const response = await apiService.get(`/occurrence/analytics/${userRole}/average-by-step?${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}`);
+        if (response.status === 200) {
+            return response.data as AverageTimeOccurrenceAnalytics;
+        } else return {};
+    } catch (error) {
+        console.error(error);
+        return {};
+    } 
+}
+
+export const fetchBigNumberOccurrenceAnalytics = async (
+    filters: {
+        criticalityFilter?: string | null,
+        chassisFilter?: string | null,
+        startDateFilter?: string | null,
+        endDateFilter?: string | null,
+        updateDateFilter?: string | null,
+        updateDateFilterEnd?: string | null,
+    },
+    userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER'
+): Promise<BigNumberOccurrence> => {
+    const apiService = new ApiService();
+    try {
+        const createdAtFilter = filters.startDateFilter && filters.endDateFilter ? `&createdStartAt=${filters.startDateFilter}&createdEndAt=${filters.endDateFilter}` : '';
+        const updatedAtFilter = filters.updateDateFilter && filters.updateDateFilterEnd ? `&updatedStartAt=${filters.updateDateFilter}&updatedEndAt=${filters.updateDateFilterEnd}` : '';
+        
+        const response = await apiService.get(`/occurrence/analytics/${userRole}/big-numbers?${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}`);
+        if (response.status === 200) {
+            return response.data as BigNumberOccurrence;
+        } else return {
+            totalOfOccurrence: 0,
+            totalOfVehicle: 0,
+            totalInService: '',
+            averageInService: '',
+        };
+    } catch (error) {
+        console.error(error);
+        return {
+            totalOfOccurrence: 0,
+            totalOfVehicle: 0,
+            totalInService: '',
+            averageInService: '',
+        };
     }
 }

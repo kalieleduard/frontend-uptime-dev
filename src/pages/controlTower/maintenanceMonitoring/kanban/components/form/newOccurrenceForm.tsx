@@ -98,7 +98,7 @@ const NewOccurrenceForm = (props: IForm) => {
               setShowErrorDialog(true);
             }
           }}
-          disabled={props.loading || !props.isValidStep([...requiredFieldsByStep.VEHICLE, ...requiredFieldsByStep.DRIVER, ...requiredFieldsByStep.DEALERSHIP, ...requiredFieldsByStep.CALL]) || props.disabledAllFields}
+          disabled={props.loading || !props.isValidStep(requiredFieldsByStep.CALL) || props.disabledAllFields}
         >Criar chamado</button>
       </div>
 

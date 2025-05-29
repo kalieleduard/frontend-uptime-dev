@@ -246,7 +246,18 @@ const ServiceChildForm = (props: IChildForm) => {
                         <div key={index} className="flex justify-between w-full gap-6">
                             <div className="form-group form-group-lg w-full">
                                 {index === 0 ? <label htmlFor="module">Módulo</label> : null}
-                                <Select
+                                <input
+                                    id="module"
+                                    className="form-control"
+                                    value={module.name}
+                                    onChange={(e) => {
+                                        const newDtcModules = [...(props.occurrence?.modules ?? [])];
+                                        newDtcModules[index] = { ...module, name: e.target.value, id: module.id };
+                                        props.occurrence && props.setOccurrenceValue('modules', newDtcModules);
+                                    }}
+                                    disabled={props.disabledAllFields || props.disabledFields.includes('modules')}
+                                />
+                                {/* <Select
                                     id="module"
                                     options={[
                                         { id: "undefined", label: "Selecione o módulo" },
@@ -259,7 +270,7 @@ const ServiceChildForm = (props: IChildForm) => {
                                         props.occurrence && props.setOccurrenceValue('modules', newDtcModules);
                                     }}
                                     disabled={props.disabledAllFields || props.disabledFields.includes('modules')}
-                                />
+                                /> */}
                             </div>
 
                             <div className="form-group form-group-lg w-full">
@@ -365,7 +376,7 @@ const ServiceChildForm = (props: IChildForm) => {
                                 showIcon
                                 inputProps={{ placeholder: "Tempo Estimado para conclusão da Etapa" }}
                                 className="pb-0 mb-0"
-                                value={props.step?.estimatedTime ?? '00:00'}
+                                value={/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/.test(props.step?.estimatedTime ?? '') ? props.step?.estimatedTime : '00:00'}
                                 onChange={(result: Moment | string) => {
                                     if (typeof result === 'string') {
                                         const [hours, minutes] = result.split(':').map(Number);
@@ -506,9 +517,9 @@ const ServiceChildForm = (props: IChildForm) => {
                                     value={[part.partNumber ?? "undefined"]}
                                     onChange={(e) => {
                                         if (e?.id !== "undefined") {
-                                        const newParts = [...(props.occurrence?.partOrderParts ?? [])];
-                                        newParts[index] = { ...part, partNumber: e?.id, id: part.id };
-                                        props.occurrence && props.setOccurrenceValue('partOrderParts', newParts);
+                                            const newParts = [...(props.occurrence?.partOrderParts ?? [])];
+                                            newParts[index] = { ...part, partNumber: e?.id, id: part.id };
+                                            props.occurrence && props.setOccurrenceValue('partOrderParts', newParts);
                                         } else {
                                             const newParts = [...(props.occurrence?.partOrderParts ?? [])];
                                             newParts[index] = { ...part, partNumber: undefined, id: part.id };
@@ -707,20 +718,24 @@ const ServiceChildForm = (props: IChildForm) => {
                             id="occurrenceType"
                             options={[
                                 { id: "undefined", label: "Selecione o tipo de ocorrência" },
+                                { id: "P", label: "Preventiva" },
                                 { id: "A", label: "Socorro" },
                                 { id: "W", label: "Guincho" },
+                            ].filter((option) => {
+                                if (!props.occurrence?.scheduleNumber) return option.id !== 'P';
+                                else return option.id === 'P';
+                            })}
+                            value={[
+                                (props.occurrence?.scheduleNumber ? 'P' : (props.occurrence?.occurrenceType ?? "undefined"))
                             ]}
-                            value={[props.occurrence?.occurrenceType ?? "undefined"]}
                             onChange={(e) => {
-                                if (e?.id === "assistance") {
-                                    props.occurrence && props.setOccurrenceValue('occurrenceType', "assistance");
-                                } else if (e?.id === "tow") {
-                                    props.occurrence && props.setOccurrenceValue('occurrenceType', "tow");
+                                if (e?.id !== "undefined") {
+                                    props.occurrence && props.setOccurrenceValue('occurrenceType', e?.id);
                                 } else {
                                     props.occurrence && props.setOccurrenceValue('occurrenceType', undefined);
                                 }
                             }}
-                            disabled={props.disabledAllFields || props.disabledFields.includes('occurrenceType')}
+                            disabled={!!props.occurrence?.scheduleNumber || props.disabledAllFields || props.disabledFields.includes('occurrenceType')}
                         />
                     </div>
                 )}
@@ -866,14 +881,32 @@ const ServiceChildForm = (props: IChildForm) => {
                 {props.hiddenFields.includes('vehiclePayloadType') ? null : (
                     <div className="form-group form-group-lg w-full">
                         <label htmlFor="vehiclePayloadType" className="truncate">Carga{props.requiredFields.includes('vehiclePayloadType') ? ' *' : ''}</label>
-                        <input
-                            id="vehiclePayloadType"
-                            className="form-control"
-                            value={props.occurrence?.vehiclePayloadType}
-                            onChange={(e) => props.occurrence && props.setOccurrenceValue('vehiclePayloadType', e.target.value)}
-                            disabled={props.disabledAllFields || props.disabledFields.includes('vehiclePayloadType')}
-                            maxLength={100}
-                        />
+                        {props.disabledAllFields || props.disabledFields.includes('vehiclePayloadType') ?
+                            <input
+                                id="vehiclePayloadType"
+                                className="form-control"
+                                value={props.occurrence?.vehiclePayloadType}
+                                disabled={true}
+                            /> :
+                            <Select
+                                id="vehiclePayloadType"
+                                options={[
+                                    { id: "undefined", label: "Selecione a carga" },
+                                    { id: '1', label: 'Leve' },
+                                    { id: '2', label: 'Média' },
+                                    { id: '3', label: 'Pesada' },
+                                    { id: '4', label: 'Extra Pesada' },
+                                ]}
+                                value={[props.occurrence?.vehiclePayloadType === undefined ? "undefined" : props.occurrence?.vehiclePayloadType.toString()]}
+                                onChange={(e) => {
+                                    if (e?.id !== "undefined") {
+                                        props.occurrence && props.setOccurrenceValue('vehiclePayloadType', parseInt(e?.id ?? '0'));
+                                    } else {
+                                        props.occurrence && props.setOccurrenceValue('vehiclePayloadType', undefined);
+                                    }
+                                }}
+                                disabled={props.disabledAllFields || props.disabledFields.includes('vehiclePayloadType')}
+                            />}
                     </div>
                 )}
 

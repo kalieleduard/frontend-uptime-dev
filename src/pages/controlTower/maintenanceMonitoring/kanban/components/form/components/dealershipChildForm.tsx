@@ -1,14 +1,20 @@
+import { useEffect, useMemo } from "react";
 import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 import { IChildForm } from "../../../";
 import { formatCnpj } from "../../../../../../../utils/docsUtils";
-import { formatPhoneNumber } from "../../../../../../../utils/phoneUtils";
 import SearchAutocomplete from "../../../../../../../components/form/searchAutocomplete";
 import useDealership from "../../../../../../../hooks/useDealership";
 import { Dealership } from "../../../../../../../models/dealership";
 
 const DealershipChildForm = (props: IChildForm) => {
 
-    const { getFilteredDealerships } = useDealership();
+    const { getDealershipsByName, getDealershipByDN, dealership } = useDealership();
+
+    useEffect(() => {
+        if (props.occurrence?.dealershipDn) {
+            getDealershipByDN(props.occurrence.dealershipDn);
+        }
+    }, [props.occurrence?.dealershipDn]);
     
     return (
         <div className="w-full my-6 p-6 pb-0 border rounded">
@@ -17,19 +23,13 @@ const DealershipChildForm = (props: IChildForm) => {
                     <label htmlFor="dealershipId" className="truncate">Buscar concessionária</label>
                     <SearchAutocomplete
                         id="dealershipId"
-                        placeholder="Buscar concessionária pelo nome ou DN..."
-                        fetchOptions={async (searchTerm) => {
-                            const response = getFilteredDealerships(searchTerm, 10, 0);
-                            return response;
+                        placeholder="Buscar concessionária pelo nome..."
+                        fetchOptions={async (searchTerm: string) => {
+                            return await getDealershipsByName(searchTerm);
                         }}
                         optionLabel={{ name: 'Nome', id: 'DN' }}
                         onSelectedOption={(dealership: Dealership) => {
-                            props.setOccurrence && props.setOccurrence({
-                                // dealershipId: dealership.id,
-                                dealershipName: dealership.name,
-                                dealershipDn: dealership.id,
-                                dealershipLocation: dealership.address,
-                            });
+                            props.setOccurrenceValue('dealershipDn', dealership.id);
                         }}
                     />
                 </div>}
@@ -44,9 +44,8 @@ const DealershipChildForm = (props: IChildForm) => {
                             className="form-control"
                             id="dealershipName"
                             placeholder="Nome da concessionária"
-                            disabled={props.disabledAllFields || props.disabledFields.includes("dealershipName")}
-                            value={props.occurrence?.dealershipName}
-                            onChange={(e) => props.occurrence && props.setOccurrenceValue('dealershipName', e.target.value)}
+                            disabled={true}
+                            value={dealership?.name}
                             maxLength={100}
                         />
                     </div>
@@ -60,9 +59,8 @@ const DealershipChildForm = (props: IChildForm) => {
                             className="form-control"
                             id="dn"
                             placeholder="DN"
-                            disabled={props.disabledAllFields || props.disabledFields.includes("dealershipDn")}
+                            disabled={true}
                             value={props.occurrence?.dealershipDn}
-                            onChange={(e) => props.occurrence && props.setOccurrenceValue('dealershipDn', e.target.value)}
                             maxLength={100}
                         />
                     </div>
@@ -78,7 +76,7 @@ const DealershipChildForm = (props: IChildForm) => {
                             className="form-control"
                             id="cnpj"
                             placeholder="CNPJ"
-                            disabled={props.disabledAllFields || props.disabledFields.includes("dealershipUniqueId")}
+                            disabled={true}
                             value={props.occurrence?.dealershipUniqueId}
                             onChange={(e) => {
                                 const formattedCnpj = formatCnpj(e.target.value);
@@ -97,9 +95,8 @@ const DealershipChildForm = (props: IChildForm) => {
                             className="form-control"
                             id="location"
                             placeholder="Local"
-                            disabled={props.disabledAllFields || props.disabledFields.includes("dealershipLocation")}
-                            value={props.occurrence?.dealershipLocation}
-                            onChange={(e) => props.occurrence && props.setOccurrenceValue('dealershipLocation', e.target.value)}
+                            disabled={true}
+                            value={dealership?.address}
                             maxLength={100}
                         />
                     </div>
@@ -131,9 +128,8 @@ const DealershipChildForm = (props: IChildForm) => {
                             className="form-control"
                             id="regional"
                             placeholder="Regional"
-                            disabled={props.disabledAllFields || props.disabledFields.includes("dealershipRegional")}
-                            value={props.occurrence?.dealershipRegional}
-                            onChange={(e) => props.occurrence && props.setOccurrenceValue('dealershipRegional', e.target.value)}
+                            disabled={true}
+                            value={dealership?.regional}
                             maxLength={100}
                         />
                     </div>

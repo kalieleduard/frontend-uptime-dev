@@ -1,5 +1,8 @@
 import useOccurrence from "../../../../hooks/useOccurrence";
+
 import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
+import { Button } from "@rio-cloud/rio-uikit";
+
 import { StepCharts } from "./components/stepCharts";
 import FilterRow from "./components/filterRow";
 import NewOccurrenceButton from "./components/newOccurrenceButton";
@@ -67,12 +70,24 @@ const KanbanPage = () => {
     create,
     save,
     changeStep,
+    getNotFilledRequiredFields,
+    chartQuantityAnalytics,
+    averageTimeAnalytics,
+    finish,
+    hasMoreData,
+    loadingMoreData,
+    getOccurrenceList,
+    bigNumberAnalytics,
   } = useOccurrence("TOWER");
 
   return (
     <Page>
       <>
-        <StepCharts />
+        <StepCharts
+          chartQuantityAnalytics={chartQuantityAnalytics}
+          averageTimeAnalytics={averageTimeAnalytics}
+          bigNumberAnalytics={bigNumberAnalytics}
+        />
         <div
           className={`flex items-center gap-4 ${isMobile() ? "flex-wrap" : ""}`}
         >
@@ -105,15 +120,46 @@ const KanbanPage = () => {
         ) : (
           <>
             {viewType === "card" && (
-              <CardView
-                occurrenceList={occurrenceList}
-                parts={parts}
-                dtcModules={dtcModules}
-                isValidStep={isValidStep}
-                loading={loading}
-                save={save}
-                changeStep={changeStep}
-              />
+              <>
+                <CardView
+                  occurrenceList={occurrenceList}
+                  parts={parts}
+                  dtcModules={dtcModules}
+                  isValidStep={isValidStep}
+                  loading={loading}
+                  save={save}
+                  changeStep={changeStep}
+                  getNotFilledRequiredFields={getNotFilledRequiredFields}
+                  finishOccurrence={finish}
+                />
+
+                {hasMoreData && !loading && !loadingMoreData ? (
+                  <div className="flex justify-center padding-top-20">
+                    <Button
+                      bsStyle={Button.PRIMARY}
+                      variant={Button.VARIANT_LINK}
+                      iconName="rioglyph-arrow-down"
+                      onClick={() => getOccurrenceList({})}
+                    >
+                      Carregar mais
+                    </Button>
+                  </div>
+                ) : null}
+
+                {loadingMoreData && (
+                  <div className="flex justify-center padding-top-20 text-color-primary">
+                    <div className="spinner">
+                      <div />
+                      <div />
+                      <div />
+                      <div />
+                    </div>
+                    <div className="spinnerText ml-4">
+                      Carregando mais dados...
+                    </div>
+                  </div>
+                )}
+              </>
             )}
 
             {viewType === "list" && <TableKanbanView />}

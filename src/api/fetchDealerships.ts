@@ -34,7 +34,35 @@ export const fetchDealershipsByStateAndCity = async (state: string, city: string
     const apiService = new ApiService();
     
     try {
-        const response = await apiService.get<any>(`/dealerships?state=${state}&city=${city}`);
+        const response = await apiService.get<any>(`/dealerships?state=${state}&city=${city}&name=`);
+        if (response.status === 200) {
+            return response.data.map(dealershipDto);
+        } else return [];
+    } catch (error) {
+        console.error(error);
+        return [];
+    }
+}
+
+export const fetchDealershipsByDN = async (dn: string): Promise<Dealership | null> => {
+    const apiService = new ApiService();
+    
+    try {
+        const response = await apiService.get<any>(`/dealerships/dn/${dn}`);
+        if (response.status === 200) {
+            return dealershipDto(response.data);
+        } else return null;
+    } catch (error) {
+        console.error(error);
+        return null;
+    }
+}
+
+export const fetchDealershipsByName = async (name: string): Promise<Dealership[]> => {
+    const apiService = new ApiService();
+    
+    try {
+        const response = await apiService.get<any>(`/dealerships?name=${name}&city=&state=`);
         if (response.status === 200) {
             return response.data.map(dealershipDto);
         } else return [];

@@ -24,7 +24,7 @@ const RemovalForm = (props: IForm) => {
                 hiddenFields={['assetId']}
                 disabledFields={[]}
                 disabledAllFields={true}
-                requiredFields={requiredFieldsByStep.VEHICLE}
+                requiredFields={[]}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
 
@@ -34,7 +34,7 @@ const RemovalForm = (props: IForm) => {
                 hiddenFields={[]}
                 disabledFields={[]}
                 disabledAllFields={true}
-                requiredFields={requiredFieldsByStep.DRIVER}
+                requiredFields={[]}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
 
@@ -108,7 +108,7 @@ const RemovalForm = (props: IForm) => {
                             setShowErrorDialog(true);
                         }
                     }}
-                    disabled={props.loading || !props.isValidStep(requiredFieldsByStep.REMOVAL) || props.disabledAllFields}
+                    disabled={props.loading || props.disabledAllFields}
                 >Salvar</button>
             </div>
 

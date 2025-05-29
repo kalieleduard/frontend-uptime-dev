@@ -108,7 +108,7 @@ const CallForm = (props: IForm) => {
           }}
           disabled={props.loading || props.disabledAllFields}
         >
-          Salvar e Continuar
+          Salvar
         </button>
       </div>
 

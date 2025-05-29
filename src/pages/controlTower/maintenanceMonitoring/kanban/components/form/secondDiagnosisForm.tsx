@@ -24,7 +24,7 @@ const SecondDiagnosisForm = (props: IForm) => {
                 hiddenFields={['assetId']}
                 disabledFields={[]}
                 disabledAllFields={true}
-                requiredFields={requiredFieldsByStep.VEHICLE}
+                requiredFields={[]}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
 
@@ -34,7 +34,7 @@ const SecondDiagnosisForm = (props: IForm) => {
                 hiddenFields={[]}
                 disabledFields={[]}
                 disabledAllFields={true}
-                requiredFields={requiredFieldsByStep.DRIVER}
+                requiredFields={[]}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
 
@@ -52,7 +52,7 @@ const SecondDiagnosisForm = (props: IForm) => {
                 ]}
                 disabledFields={[]}
                 disabledAllFields={true}
-                requiredFields={requiredFieldsByStep.DEALERSHIP}
+                requiredFields={[]}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
 
@@ -105,7 +105,7 @@ const SecondDiagnosisForm = (props: IForm) => {
                             setShowErrorDialog(true);
                         }
                     }}
-                    disabled={props.loading || !props.isValidStep(requiredFieldsByStep.SECOND_DIAGNOSIS) || props.disabledAllFields}
+                    disabled={props.loading || props.disabledAllFields}
                 >Salvar</button>
             </div>
 

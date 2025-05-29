@@ -40,7 +40,7 @@ export interface Occurrence {
   vehicleSaleDate?: Date; // Data de Venda (AUTOMÁTICO, SE NÃO TIVER NÃO PRECISA PREENCHER)
   vehicleOdometer?: number; // Odômetro (AUTOMÁTICO, SE NÃO TIVER PREENCHER OBRIGATORIAMENTE)
   vehicleHourmeter?: number; // Horímetro (AUTOMÁTICO, SE NÃO TIVER PREENCHER OBRIGATORIAMENTE)
-  vehiclePayloadType?: string; // Carga (LISTA PARA SELEÇÃO, OBRIGATÓRIO)
+  vehiclePayloadType?: number; // Carga (LISTA PARA SELEÇÃO, OBRIGATÓRIO)
   vehicleMaximumPayload?: string; // Peso da carga (ABERTO, OBRIGATÓRIO)
   vehicleCriticalPayload?: boolean; // Carga Critica (S/N - OBRIGATÓRIO)
   vehicleStopped?: boolean; // Unidade Parada (SIM/NÃO) - OBRIGATÓRIO
@@ -108,3 +108,27 @@ export interface Occurrence {
   
   visualInspection?: string; // Inspeção visual (Anexo, OPCIONAL)
 } 
+
+export interface QuantityOccurrenceAnalytics {
+  monthly: {
+    [key: string]: { yearMonth: string, quantity: number }[];
+  };
+  daily: {
+    [key: string]: { day: string, quantity: number }[];
+  };
+}
+
+export interface AverageTimeOccurrenceAnalytics {
+  [key: string]: {
+    name: string;
+    average: string;
+    averageInMinutes: number;
+  }[];
+}
+
+export interface BigNumberOccurrence {
+  totalOfOccurrence: number;
+  totalOfVehicle: number;
+  totalInService: string;
+  averageInService: string;
+}

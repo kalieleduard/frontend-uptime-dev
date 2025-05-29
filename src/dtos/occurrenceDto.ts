@@ -23,90 +23,95 @@ export const SummaryOccurrenceStepDto = (data: any): OccurrenceStep => ({
   latest: data.latest ?? 0,
 });
 
-export const OccurrenceDto = (data: any): Occurrence => ({
-  id: data.uuid,
-  criticality: data.criticality,
-  osNumber: data.osNumber,
-  osDtOpenAt: data.osDtOpenAt ? new Date(data.osDtOpenAt) : undefined,
-  createdBy: data.createdBy,
-  literatureDiagnosis: data.literatureDiagnosis,
-  literatureTroubleshooting: data.literatureTroubleshooting,
-  country: data.country,
-  occurrenceType: data.occurrenceType,
-  tasNumber: data.tasNumber,
-  tasStatus: data.tasStatus,
-  timeOpenProtocol: data.timeOpenProtocol,
-  source: data.source,
-  hasLink: data.hasLink,
-  mainOccurrence: data.mainOccurrence,
-  estimateTimeRepair: data.estimateTimeRepair,
-  solutionProposed: data.solutionProposed,
-  mechanicLocation: data.mechanicLocation,
-  towTruckLocation: data.towTruckLocation,
-  checklist: data.checklist,
-  customer: data.customer,
-  renter: data.renter,
-  scheduleNumber: data.protocolNumber,
-  protocolNumber: '-',
+export const OccurrenceDto = (data: any): Occurrence => {
 
-  // Campos de pedido de peça
-  partOrderDtOrder: data.occurrencePartOrder?.dtOrder ? new Date(data.occurrencePartOrder.dtOrder) : undefined,
-  partOrderDtEstimate: data.occurrencePartOrder?.dtEstimate ? new Date(data.occurrencePartOrder.dtEstimate) : undefined,
-  partOrderDtDeliveryEstimate: data.occurrencePartOrder?.dtDeliveryEstimate ? new Date(data.occurrencePartOrder.dtDeliveryEstimate) : undefined,
-  partOrderStatus: data.occurrencePartOrder?.status,
-  partOrderNumber: data.occurrencePartOrder?.orderNumber,
-  partOrderStatusOrder: data.occurrencePartOrder?.statusOrder,
+  const toBoolean = (value: string) => value === "true" ? true : value === "false" ? false : undefined;
 
-  // Veículo
-  vehicleId: data.vehicle?.assetId,
-  vehicleChassis: data.vehicle?.chassis,
-  vehicleModel: data.vehicle?.model,
-  vehicleLicensePlate: data.vehicle?.licensePlate,
-  vehicleType: data.vehicle?.vehicleType,
-  vehicleName: data.vehicle?.name,
-  vehicleYear: data.vehicle?.vehicleYear,
-  vehicleOdometer: data.vehicle?.odometer,
-  vehicleHourmeter: data.vehicle?.hourMeter,
-  vehiclePayloadType: data.vehicle?.payloadType,
-  vehicleMaximumPayload: data.vehicle?.maximumPayload,
-  vehicleCriticalPayload: data.vehicle?.criticalPayload,
-  vehicleStopped: data.vehicle?.stopped,
+  return {
+    id: data.uuid,
+    criticality: data.criticality,
+    osNumber: data.osNumber,
+    osDtOpenAt: data.osDtOpenAt ? new Date(data.osDtOpenAt) : undefined,
+    createdBy: data.createdBy,
+    literatureDiagnosis: data.literatureDiagnosis,
+    literatureTroubleshooting: data.literatureTroubleshooting,
+    country: data.country,
+    occurrenceType: data.occurrenceType,
+    tasNumber: data.tasNumber,
+    tasStatus: data.tasStatus,
+    timeOpenProtocol: data.timeOpenProtocol,
+    source: data.source,
+    hasLink: data.hasLink,
+    mainOccurrence: toBoolean(data.mainOccurrence),
+    estimateTimeRepair: data.estimateTimeRepair,
+    solutionProposed: data.solutionProposed,
+    mechanicLocation: data.mechanicLocation,
+    towTruckLocation: data.towTruckLocation,
+    checklist: data.checklist,
+    customer: data.customer,
+    renter: data.renter,
+    scheduleNumber: data.protocolNumber,
+    protocolNumber: '-',
 
-  // Motorista
-  driverName: data.driver?.name,
-  driverLicenseNumber: data.driver?.driverLicenseNumber,
-  driverPhone: data.driver?.phone,
-  driverCheckInDriver: data.driver?.checkInDriver,
+    // Campos de pedido de peça
+    partOrderDtOrder: data.partOrder?.dtOrder ? new Date(data.partOrder.dtOrder) : undefined,
+    partOrderDtEstimate: data.partOrder?.dtEstimate ? new Date(data.partOrder.dtEstimate) : undefined,
+    partOrderDtDeliveryEstimate: data.partOrder?.dtDeliveryEstimate ? new Date(data.partOrder.dtDeliveryEstimate) : undefined,
+    partOrderStatus: data.partOrder?.status,
+    partOrderNumber: data.partOrder?.orderNumber,
+    partOrderStatusOrder: data.partOrder?.statusOrder,
 
-  // Concessionária
-  dealershipDn: data.dealership?.dn,
-  dealershipName: data.dealership?.name,
-  dealershipPhone: data.dealership?.cellNumber,
-  dealershipDemarcatedArea: data.dealership?.area,
-  dealershipLocation: data.dealership?.local,
-  dealershipRegional: data.dealership?.regional,
-  dealershipRepresentative: data.dealership?.representative,
+    // Veículo
+    vehicleId: data.vehicle?.assetId,
+    vehicleChassis: data.vehicle?.chassis,
+    vehicleModel: data.vehicle?.model,
+    vehicleLicensePlate: data.vehicle?.licensePlate,
+    vehicleType: data.vehicle?.vehicleType,
+    vehicleName: data.vehicle?.name,
+    vehicleYear: data.vehicle?.vehicleYear,
+    vehicleOdometer: data.vehicle?.odometer,
+    vehicleHourmeter: data.vehicle?.hourMeter,
+    vehiclePayloadType: data.vehicle?.payloadType,
+    vehicleMaximumPayload: data.vehicle?.maximumPayload,
+    vehicleCriticalPayload: toBoolean(data.vehicle?.criticalPayload),
+    vehicleStopped: toBoolean(data.vehicle?.stopped),
 
-  // Módulos
-  modules: data.dtcs?.map((module: any) => ({
-    id: module.id,
-    name: module.name,
-    spn: module.spn,
-    fmi: module.fmi,
-  })),
+    // Motorista
+    driverName: data.driver?.name,
+    driverLicenseNumber: data.driver?.driverLicenseNumber,
+    driverPhone: data.driver?.phone,
+    driverCheckInDriver: data.driver?.checkInDriver,
 
-  // Etapas
-  steps: data.occurrenceSteps?.map(OccurrenceStepDto),
+    // Concessionária
+    dealershipDn: data.dealership?.dn,
+    dealershipName: data.dealership?.name,
+    dealershipPhone: data.dealership?.cellNumber,
+    dealershipDemarcatedArea: data.dealership?.area,
+    dealershipLocation: data.dealership?.local,
+    dealershipRegional: data.dealership?.regional,
+    dealershipRepresentative: data.dealership?.representative,
 
-  // Peças do pedido
-  partOrderParts: data.occurrenceParts?.map((part: any) => ({
-    partNumber: part.partNumber,
-    quantity: part.quantity,
-  })),
+    // Módulos
+    modules: data.dtcs?.map((module: any) => ({
+      id: module.id,
+      name: module.name,
+      spn: module.spn,
+      fmi: module.fmi,
+    })),
 
-  createdAt: data.createdAt ? new Date(data.createdAt) : undefined,
-  updatedAt: data.updatedAt ? new Date(data.updatedAt) : undefined,
-});
+    // Etapas
+    steps: data.occurrenceSteps?.map(OccurrenceStepDto),
+
+    // Peças do pedido
+    partOrderParts: data.partOrder?.occurrenceParts?.map((part: any) => ({
+      partNumber: part.partNumber,
+      quantity: part.quantity,
+    })),
+
+    createdAt: data.createdAt ? new Date(data.createdAt) : undefined,
+    updatedAt: data.updatedAt ? new Date(data.updatedAt) : undefined,
+  };
+};
 
 export const SummaryOccurrenceDto = (data: any): Occurrence => ({
   id: data.uuid,

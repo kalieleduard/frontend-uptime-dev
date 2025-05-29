@@ -67,34 +67,55 @@ const FilterRow = (props: IFilterRowProps) => {
             {!isMobile() ? <div className="border border-left-only border-width-2 mx-5 h-6 text-center mt-4" /> : null}
 
             <div className={`flex gap-6 items-center ${isMobile() ? "w-full" : "w-[300px]"}`}>
-                <div className={`form-group w-full ${isMobile() ? "" : "mt-5"}`}>
+                <div className={`form-group w-full ${isMobile() ? "" : "mt-5"} ${!startDate && endDate ? "has-feedback has-error" : ""}`}>
                     <label htmlFor="openDateStart">Data de abertura</label>
                     <DatePicker
                         id="openDateStart"
                         onChange={(e: any) => {
+                            if(typeof e === 'string' && e.length) return;
+
+                            if(typeof e === 'string') {
+                                setStartDate(undefined);
+                                props.setStartDateFilter({
+                                    startDate: undefined,
+                                    endDate
+                                });
+                                return;
+                            }
                             setStartDate(e?.toISOString('YYYY-MM-DD')?.split('T')[0]);
                             props.setStartDateFilter({
                                 startDate: e?.toISOString('YYYY-MM-DD')?.split('T')[0],
-                                endDate: endDate
+                                endDate
                             })
                         }}
                         locale="pt-BR"
                         dateFormat="DD-MM-YYYY"
                         timeFormat={false}
                         mandatory={false}
+                        clearableInput={true}
                     />
                 </div>
 
                 {!isMobile() ? <div>Até</div> : null}
 
-                <div className={`form-group w-full ${isMobile() ? "" : "mt-5"}`}>
+                <div className={`form-group w-full ${isMobile() ? "" : "mt-5"} ${startDate && !endDate ? "has-feedback has-error" : ""}`}>
                     <label htmlFor="openDateEnd">&nbsp;</label>
                     <DatePicker
                         id="openDateEnd"
                         onChange={(e: any) => {
+                            if(typeof e === 'string' && e.length) return;
+
+                            if(typeof e === 'string') {
+                                setEndDate(undefined);
+                                props.setStartDateFilter({
+                                    startDate,
+                                    endDate: undefined
+                                });
+                                return;
+                            }
                             setEndDate(e?.toISOString('YYYY-MM-DD')?.split('T')[0]);
                             props.setStartDateFilter({
-                                startDate: startDate,
+                                startDate,
                                 endDate: e?.toISOString('YYYY-MM-DD')?.split('T')[0]
                             })
                         }}
@@ -102,6 +123,7 @@ const FilterRow = (props: IFilterRowProps) => {
                         dateFormat="DD-MM-YYYY"
                         timeFormat={false}
                         mandatory={false}
+                        clearableInput={true}
                     />
                 </div>
             </div>
@@ -109,11 +131,21 @@ const FilterRow = (props: IFilterRowProps) => {
             {!isMobile() ? <div className="border border-left-only border-width-2 mx-5 h-6 text-center mt-4" /> : null}
 
             <div className={`flex gap-6 items-center ${isMobile() ? "w-full" : "w-[300px]"}`}>
-                <div className={`form-group w-full ${isMobile() ? "" : "mt-5"}`}>
+                <div className={`form-group w-full ${isMobile() ? "" : "mt-5"} ${!updateStartDate && updateEndDate ? "has-feedback has-error" : ""}`}>
                     <label htmlFor="updatedDateStart">Data de atualização</label>
                     <DatePicker
                         id="updateDateStart"
                         onChange={(e: any) => {
+                            if(typeof e === 'string' && e.length) return;
+
+                            if(typeof e === 'string') {
+                                setUpdateStartDate(undefined);
+                                props.setUpdateDateFilter({
+                                    startDate: undefined,
+                                    endDate: updateEndDate
+                                });
+                                return;
+                            }
                             setUpdateStartDate(e?.toISOString('YYYY-MM-DD')?.split('T')[0]);
                             props.setUpdateDateFilter({
                                 startDate: e?.toISOString('YYYY-MM-DD')?.split('T')[0],
@@ -124,16 +156,27 @@ const FilterRow = (props: IFilterRowProps) => {
                         dateFormat="DD-MM-YYYY"
                         timeFormat={false}
                         mandatory={false}
+                        clearableInput={true}
                     />
                 </div>
 
                 {!isMobile() ? <div>Até</div> : null}
 
-                <div className={`form-group w-full ${isMobile() ? "" : "mt-5"}`}>
+                <div className={`form-group w-full ${isMobile() ? "" : "mt-5"} ${updateStartDate && !updateEndDate ? "has-feedback has-error" : ""}`}>
                     <label htmlFor="updateDateEnd">&nbsp;</label>
                     <DatePicker
                         id="updateDateEnd"
                         onChange={(e: any) => {
+                            if(typeof e === 'string' && e.length) return;
+
+                            if(typeof e === 'string') {
+                                setUpdateEndDate(undefined);
+                                props.setUpdateDateFilter({
+                                    startDate: updateStartDate,
+                                    endDate: undefined
+                                });
+                                return;
+                            }
                             setUpdateEndDate(e?.toISOString('YYYY-MM-DD')?.split('T')[0]);
                             props.setUpdateDateFilter({
                                 startDate: updateStartDate,
@@ -144,6 +187,7 @@ const FilterRow = (props: IFilterRowProps) => {
                         dateFormat="DD-MM-YYYY"
                         timeFormat={false}
                         mandatory={false}
+                        clearableInput={true}
                     />
                 </div>
             </div>

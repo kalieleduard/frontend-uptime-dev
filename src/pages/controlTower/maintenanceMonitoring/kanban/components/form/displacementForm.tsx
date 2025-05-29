@@ -24,7 +24,7 @@ const DisplacementForm = (props: IForm) => {
                 hiddenFields={['assetId']}
                 disabledFields={[]}
                 disabledAllFields={true}
-                requiredFields={requiredFieldsByStep.VEHICLE}
+                requiredFields={[]}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
 
@@ -52,7 +52,7 @@ const DisplacementForm = (props: IForm) => {
                 ]}
                 disabledFields={[]}
                 disabledAllFields={true}
-                requiredFields={requiredFieldsByStep.DEALERSHIP}
+                requiredFields={[]}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
 
@@ -111,7 +111,7 @@ const DisplacementForm = (props: IForm) => {
                             setShowErrorDialog(true);
                         }
                     }}
-                    disabled={props.loading || !props.isValidStep(requiredFieldsByStep.DISPLACEMENT) || props.disabledAllFields}
+                    disabled={props.loading || props.disabledAllFields}
                 >Salvar</button>
             </div>
 

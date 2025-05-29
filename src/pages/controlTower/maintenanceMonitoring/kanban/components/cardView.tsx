@@ -20,6 +20,8 @@ interface ICardViewProps {
     to: OccurrenceStepEnum
   ) => Promise<Occurrence | null>;
   save: (occurrence: Occurrence) => Promise<boolean>;
+  getNotFilledRequiredFields: (requiredFields: string[], occurrence: Occurrence) => string[];
+  finishOccurrence: (occurrence: Occurrence) => Promise<boolean>;
 }
 
 const CardView = (props: ICardViewProps) => {
@@ -31,6 +33,8 @@ const CardView = (props: ICardViewProps) => {
     loading,
     save,
     changeStep,
+    getNotFilledRequiredFields,
+    finishOccurrence,
   } = props;
 
   return (
@@ -163,6 +167,8 @@ const CardView = (props: ICardViewProps) => {
                           save(occurrenceUpdated)
                         }
                         changeStep={changeStep}
+                        getNotFilledRequiredFields={getNotFilledRequiredFields}
+                        finishOccurrence={finishOccurrence}
                       />
                     );
                   })}
