@@ -101,8 +101,8 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
                         dtEnd: null,
                         latest,
                     }].map(occurrenceStep => {
-                        if (from === toStepEnum) return occurrenceStep;
-                        if (occurrenceStep.step === OccurrenceStepEnum[from as keyof typeof OccurrenceStepEnum]) {
+                        if (from === to) return occurrenceStep;
+                        if (occurrenceStep.step === from) {
                             occurrenceStep.dtEnd = new Date();
                         }
                         return occurrenceStep;

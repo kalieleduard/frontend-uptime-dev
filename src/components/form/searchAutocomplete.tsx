@@ -66,7 +66,7 @@ const SearchAutocomplete = (props: {
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
                     {searchTerm && (
-                        <div className="absolute bg-white rounded shadow p-2 mt-2 z-10 w-[98%] max-h-80 overflow-y-auto">
+                        <div className="bg-white rounded shadow p-2 mt-2 z-10 w-full max-h-80 overflow-y-auto">
                             {loading && loadingElement()}
                             {options.map((optionEl, index) => (
                                 <div
