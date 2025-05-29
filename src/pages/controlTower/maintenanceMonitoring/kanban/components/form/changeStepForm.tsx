@@ -16,6 +16,7 @@ interface IChangeStepFormProps {
     isValidStep: (requiredFields: string[]) => boolean;
     hasUnsavedChanges: () => boolean;
     getNotFilledRequiredFields: (requiredFields: string[], occurrence: Occurrence) => string[];
+    finishOccurrence: (occurrence: Occurrence) => Promise<boolean>;
 }
 
 const ChangeStepForm = (props: IChangeStepFormProps) => {
@@ -24,6 +25,7 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
 
     const [nextStep, setNextStep] = useState<OccurrenceStepEnum | null>(null);
     const [loading, setLoading] = useState(false);
+    const [finishLoading, setFinishLoading] = useState(false);
     const [errorDialog, setErrorDialog] = useState({ show: false, title: '', body: <></> });
 
     const [unSavedDialog, setUnSavedDialog] = useState({ show: false, title: '', body: '' });
@@ -75,7 +77,7 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
             </div>
         </div>
 
-        <div className="flex justify-end mt-2">
+        <div className="flex justify-end mt-2 gap-2">
             <button
                 className={`btn btn-primary w-[150px] ${loading ? "btn-loading disabled" : ""}`}
                 type="button"
@@ -89,9 +91,9 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
                     }
 
                     if (!props.isValidStep(props.requiredFields)) {
-                        setErrorDialog({ 
-                            show: true, 
-                            title: 'Erro ao alterar etapa', 
+                        setErrorDialog({
+                            show: true,
+                            title: 'Erro ao alterar etapa',
                             body: (<div>
                                 <div className="mb-2">É necessário preencher todos os campos obrigatórios para avançar/retroceder de etapa.</div>
                                 <div className="mb-2">Campos obrigatórios não preenchidos:</div>
@@ -114,6 +116,45 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
                     setLoading(false);
                 }}
             >Avançar etapa</button>
+
+            {props.step.step === OccurrenceStepEnum.RELEASE && (
+                <button
+                    className={`btn btn-info w-[150px] ${finishLoading ? "btn-loading disabled" : ""}`}
+                    type="button"
+                    disabled={finishLoading}
+                    onClick={async () => {
+                        if (!props.occurrence) return;
+
+                        if (props.hasUnsavedChanges()) {
+                            setUnSavedDialog({ show: true, title: 'Atenção', body: 'Existem alterações não salvas. Deseja continuar sem salvar?' });
+                            return;
+                        }
+
+                        if (!props.isValidStep(props.requiredFields)) {
+                            setErrorDialog({
+                                show: true, title: 'Erro ao concluir ocorrência', body: <div>
+                                    <div className="mb-2">É necessário preencher todos os campos obrigatórios para concluir a ocorrência.</div>
+                                    <div className="mb-2">Campos obrigatórios não preenchidos:</div>
+                                    <ul className="list-disc list-inside">{props.getNotFilledRequiredFields(props.requiredFields, props.occurrence).map(field => <li key={field}>{fieldsLabels[field as keyof typeof fieldsLabels]}</li>)}</ul>
+                                </div>
+                            });
+                            return;
+                        }
+
+                        setFinishLoading(true);
+
+                        const newOccurrence = await props.finishOccurrence(props.occurrence);
+                        if (!newOccurrence) {
+                            setFinishLoading(false);
+                            setErrorDialog({ show: true, title: 'Erro ao concluir ocorrência', body: <div>Verifique os dados e tente novamente ou entre em contato com o suporte.</div> });
+                            return;
+                        }
+
+                        props.onClose();
+                        setFinishLoading(false);
+                    }}
+                >Concluir ocorrência</button>
+            )}
         </div>
 
         <ErrorDialog
@@ -132,11 +173,13 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
                 if (!props.occurrence || !nextStep || !props.step.step) return;
 
                 if (!props.isValidStep(props.requiredFields)) {
-                    setErrorDialog({ show: true, title: 'Erro ao alterar etapa', body: <div>
-                        <div className="mb-2">É necessário preencher todos os campos obrigatórios para avançar/retroceder de etapa.</div>
-                        <div className="mb-2">Campos obrigatórios não preenchidos:</div>
-                        <ul className="list-disc list-inside">{props.getNotFilledRequiredFields(props.requiredFields, props.occurrence).map(field => <li key={field}>{fieldsLabels[field as keyof typeof fieldsLabels]}</li>)}</ul>
-                    </div> });
+                    setErrorDialog({
+                        show: true, title: 'Erro ao alterar etapa', body: <div>
+                            <div className="mb-2">É necessário preencher todos os campos obrigatórios para avançar/retroceder de etapa.</div>
+                            <div className="mb-2">Campos obrigatórios não preenchidos:</div>
+                            <ul className="list-disc list-inside">{props.getNotFilledRequiredFields(props.requiredFields, props.occurrence).map(field => <li key={field}>{fieldsLabels[field as keyof typeof fieldsLabels]}</li>)}</ul>
+                        </div>
+                    });
                     return;
                 }
 

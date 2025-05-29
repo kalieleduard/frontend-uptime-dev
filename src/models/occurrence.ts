@@ -108,3 +108,12 @@ export interface Occurrence {
   
   visualInspection?: string; // Inspeção visual (Anexo, OPCIONAL)
 } 
+
+export interface QuantityOccurrenceAnalytics {
+  monthly: {
+    [key: string]: { yearMonth: string, quantity: number }[];
+  };
+  daily: {
+    [key: string]: { day: string, quantity: number }[];
+  };
+}

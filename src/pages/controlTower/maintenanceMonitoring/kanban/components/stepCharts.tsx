@@ -1,42 +1,45 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import BarChart from "@rio-cloud/rio-uikit/BarChart";
 import Bar from "@rio-cloud/rio-uikit/Bar";
 import LineChart from "@rio-cloud/rio-uikit/LineChart";
 import Line from "@rio-cloud/rio-uikit/Line";
 import { BigNumbers } from "./bigNumbers";
 
+import { QuantityOccurrenceAnalytics } from "../../../../../models/occurrence";
+import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../../../../../enums/occurrenceStep";
+
 type LineData = {
   date: string;
   value: number;
 };
 
-type TimePeriod = "daily" | "monthly";
-
 const statusData = [
-  { key: "chamado", label: "Chamado", time: "18h00", numsCalled: 38 },
-  { key: "triagem", label: "Triagem", time: "02h00", numsCalled: 12 },
-  { key: "deslocamento", label: "Deslocamento", time: "05h10", numsCalled: 10 },
-  { key: "remocao", label: "Remoção", time: "05h37", numsCalled: 30 },
-  { key: "diag2", label: "2º Diagnose", time: "01h00", numsCalled: 31 },
-  { key: "diag3", label: "3º Diagnose", time: "01D. 03h16", numsCalled: 23 },
-  { key: "diag4", label: "4º Diagnose", time: "05h04", numsCalled: 14 },
-  { key: "garantia", label: "Análise garantia", time: "09h58", numsCalled: 43 },
-  { key: "cliente", label: "Ok do cliente", time: "12h12", numsCalled: 29 },
-  { key: "pecas", label: "Peças", time: "15h39", numsCalled: 15 },
+  { key: "chamado", label: "Chamado", time: "18h00", numsCalled: 38, stepEnum: OccurrenceStepEnum.CALL },
+  { key: "triagem", label: "Triagem", time: "02h00", numsCalled: 12, stepEnum: OccurrenceStepEnum.SCREENING },
+  { key: "deslocamento", label: "Deslocamento", time: "05h10", numsCalled: 10, stepEnum: OccurrenceStepEnum.DISPLACEMENT },
+  { key: "remocao", label: "Remoção", time: "05h37", numsCalled: 30, stepEnum: OccurrenceStepEnum.REMOVAL },
+  { key: "diag2", label: "2º Diagnose", time: "01h00", numsCalled: 31, stepEnum: OccurrenceStepEnum.SECOND_DIAGNOSIS },
+  { key: "diag3", label: "3º Diagnose", time: "01D. 03h16", numsCalled: 23, stepEnum: OccurrenceStepEnum.THIRD_DIAGNOSIS },
+  { key: "diag4", label: "4º Diagnose", time: "05h04", numsCalled: 14, stepEnum: OccurrenceStepEnum.FOURTH_DIAGNOSIS },
+  { key: "garantia", label: "Análise garantia", time: "09h58", numsCalled: 43, stepEnum: OccurrenceStepEnum.ANALYSIS_WARRANTY },
+  { key: "cliente", label: "Ok do cliente", time: "12h12", numsCalled: 29, stepEnum: OccurrenceStepEnum.CUSTOMER_OK },
+  { key: "pecas", label: "Peças", time: "15h39", numsCalled: 15, stepEnum: OccurrenceStepEnum.PARTS },
   {
     key: "pecas_transito",
     label: "Peças em trânsito",
     time: "02h00",
     numsCalled: 25,
+    stepEnum: OccurrenceStepEnum.PARTS_IN_TRANSIT,
   },
   {
     key: "aguard_reparo",
     label: "Aguard. reparo",
     time: "19h01",
     numsCalled: 27,
+    stepEnum: OccurrenceStepEnum.AWAITING_REPAIR,
   },
-  { key: "reparo", label: "Reparo", time: "21h27", numsCalled: 14 },
-  { key: "liberacao", label: "Liberação", time: "23h00", numsCalled: 10 },
+  { key: "reparo", label: "Reparo", time: "21h27", numsCalled: 14, stepEnum: OccurrenceStepEnum.REPAIR },
+  { key: "liberacao", label: "Liberação", time: "23h00", numsCalled: 10, stepEnum: OccurrenceStepEnum.RELEASE },
 ];
 
 const barChartData: Record<string, { time: string; label: string }[]> = {
@@ -266,12 +269,12 @@ const parseTimeToMinutes = (time: string): number => {
   return 0;
 };
 
-export const StepCharts = () => {
-  const [activeTab, setActiveTab] = useState(statusData[0].key);
+export const StepCharts = (props: { chartQuantityAnalytics: QuantityOccurrenceAnalytics }) => {
+  const [activeTab, setActiveTab] = useState(OccurrenceStepEnum.CALL);
   const [selectedMetric, setSelectedMetric] = useState<"average" | "quantity">(
     "average"
   );
-  const [timePeriod, setTimePeriod] = useState<TimePeriod>("daily");
+  const [timePeriod, setTimePeriod] = useState<"daily" | "monthly">("daily");
 
   const rawData = barChartData[activeTab] || [];
 
@@ -302,17 +305,15 @@ export const StepCharts = () => {
         <div className="flex overflow-hidden gap-6">
           <div>
             <button
-              className={`btn rounded-tr-none rounded-br-none w-[125px] ${
-                selectedMetric === "average" ? "btn-primary" : "btn-default"
-              }`}
+              className={`btn rounded-tr-none rounded-br-none w-[125px] ${selectedMetric === "average" ? "btn-primary" : "btn-default"
+                }`}
               onClick={() => setSelectedMetric("average")}
             >
               Média de tempo
             </button>
             <button
-              className={`btn rounded-tl-none rounded-bl-none w-[125px] ${
-                selectedMetric === "quantity" ? "btn-primary" : "btn-default"
-              }`}
+              className={`btn rounded-tl-none rounded-bl-none w-[125px] ${selectedMetric === "quantity" ? "btn-primary" : "btn-default"
+                }`}
               onClick={() => setSelectedMetric("quantity")}
             >
               Quantidade
@@ -322,17 +323,15 @@ export const StepCharts = () => {
           {selectedMetric === "quantity" && (
             <div>
               <button
-                className={`btn rounded-tr-none rounded-br-none w-[100px] ${
-                  timePeriod === "monthly" ? "btn-primary" : "btn-default"
-                }`}
+                className={`btn rounded-tr-none rounded-br-none w-[100px] ${timePeriod === "monthly" ? "btn-primary" : "btn-default"
+                  }`}
                 onClick={() => setTimePeriod("monthly")}
               >
                 Mensal
               </button>
               <button
-                className={`btn rounded-tl-none rounded-bl-none w-[100px] ${
-                  timePeriod === "daily" ? "btn-primary" : "btn-default"
-                }`}
+                className={`btn rounded-tl-none rounded-bl-none w-[100px] ${timePeriod === "daily" ? "btn-primary" : "btn-default"
+                  }`}
                 onClick={() => setTimePeriod("daily")}
               >
                 Diário
@@ -355,12 +354,11 @@ export const StepCharts = () => {
               {statusData.map((item) => (
                 <button
                   key={item.key}
-                  onClick={() => setActiveTab(item.key)}
-                  className={`flex flex-col justify-center gap-6 w-full border border-gray-200 text-center transition bg-gray-100 h-[88px] text-size-14 ${
-                    activeTab === item.key
+                  onClick={() => setActiveTab(item.stepEnum)}
+                  className={`flex flex-col justify-center gap-6 w-full border border-gray-200 text-center transition bg-gray-100 h-[88px] text-size-14 ${activeTab === item.stepEnum
                       ? "bg-white text-color-primary"
                       : "hover:bg-gray-100 text-color-gray"
-                  }`}
+                    }`}
                 >
                   <div>{item.label}</div>
                   <div className="font-semibold text-size-16">{item.time}</div>
@@ -399,19 +397,18 @@ export const StepCharts = () => {
             </span>
 
             <div className="flex items-center justify-between overflow-x-auto pb-2 mb-4">
-              {statusData.map((item) => (
+              {Object.keys(OccurrenceStepEnum).map((stepEnum) => (
                 <button
-                  key={item.key}
-                  onClick={() => setActiveTab(item.key)}
-                  className={`flex flex-col justify-center gap-6 w-full border border-gray-200 text-center transition bg-gray-100 h-[88px] text-size-14 ${
-                    activeTab === item.key
+                  key={stepEnum}
+                  onClick={() => setActiveTab(OccurrenceStepEnum[stepEnum])}
+                  className={`flex flex-col justify-center gap-6 w-full border border-gray-200 text-center transition bg-gray-100 h-[88px] text-size-14 ${activeTab === OccurrenceStepEnum[stepEnum]
                       ? "bg-white text-color-primary"
                       : "hover:bg-gray-100 text-color-gray"
-                  }`}
+                    }`}
                 >
-                  <div>{item.label}</div>
+                  <div>{OccurrenceStepLabelEnum[stepEnum]}</div>
                   <div className="font-semibold text-size-16">
-                    {item.numsCalled}
+                    {props.chartQuantityAnalytics[timePeriod][OccurrenceStepEnum[stepEnum]]?.reduce((acc, curr) => acc + curr.quantity, 0) ?? 0}
                   </div>
                 </button>
               ))}
@@ -419,7 +416,21 @@ export const StepCharts = () => {
 
             <div className="height-300 overflow-x-auto max-w-full">
               <LineChart
-                data={timePeriod === "daily" ? dailyData : monthlyData}
+                data={(props.chartQuantityAnalytics[timePeriod][activeTab]?.map((item: { day?: string, yearMonth?: string, quantity: number }) => {
+                  let date = '';
+                  if (item.day) {
+                    const [year, month, day] = item.day.split('-');
+                    date = `${day}-${month}-${year}`;
+                  } else if (item.yearMonth) {
+                    const [year, month] = item.yearMonth.split('-');
+                    const monthNames = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+                    date = `${monthNames[parseInt(month) - 1]}/${year}`;
+                  }
+                  return {
+                    date,
+                    value: item.quantity,
+                  }
+                }) ?? []).sort((a, b) => a.date.localeCompare(b.date))}
                 dataKey={(entry: LineData) => entry.date}
                 xAxisOptions={{ padding: { left: 30, right: 30 } }}
                 showGrid

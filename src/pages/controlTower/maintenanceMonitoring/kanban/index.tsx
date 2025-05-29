@@ -70,12 +70,14 @@ const KanbanPage = () => {
     save,
     changeStep,
     getNotFilledRequiredFields,
+    chartQuantityAnalytics,
+    finishOccurrence,
   } = useOccurrence("TOWER");
 
   return (
     <Page>
       <>
-        <StepCharts />
+        <StepCharts chartQuantityAnalytics={chartQuantityAnalytics} />
         <div
           className={`flex items-center gap-4 ${isMobile() ? "flex-wrap" : ""}`}
         >
@@ -117,6 +119,7 @@ const KanbanPage = () => {
                 save={save}
                 changeStep={changeStep}
                 getNotFilledRequiredFields={getNotFilledRequiredFields}
+                finishOccurrence={finishOccurrence}
               />
             )}
 

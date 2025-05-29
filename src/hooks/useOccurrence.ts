@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { debounce } from "lodash";
-import { Occurrence, OccurrenceStep } from "../models/occurrence";
-import { fetchOccurenceList } from "../api/fetchOccurence";
+import { Occurrence, OccurrenceStep, QuantityOccurrenceAnalytics } from "../models/occurrence";
+import { fetchOccurenceList, fetchQuantityOccurrenceChartAnalytics } from "../api/fetchOccurence";
 import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../enums/occurrenceStep";
-import { changeOccurrenceStep, createOccurrence, updateOccurrence } from "../api/occurrence";
+import { changeOccurrenceStep, createOccurrence, finishOccurrence, updateOccurrence } from "../api/occurrence";
 import { fetchParts } from "../api/fetchParts";
 import { fetchDtcModules } from "../api/fetchDtcModules";
 
@@ -25,7 +25,13 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
 
     useEffect(() => {
         setOccurrenceList([]);
+        setChartQuantityAnalytics({
+            monthly: {},
+            daily: {},
+        });
+
         getOccurrenceList();
+        getChartAnalytics();
 
         const fetchPartsAndDtcModules = async () => {
             const parts = await fetchParts();
@@ -39,17 +45,20 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
 
     useEffect(() => {
         getOccurrenceList();
+        getChartAnalytics();
     }, [chassisFilter, criticalityFilter]);
 
     useEffect(() => {
         if (startDateFilter?.start && startDateFilter?.end) {
             getOccurrenceList();
+            getChartAnalytics();
         }
     }, [startDateFilter]);
 
     useEffect(() => {
         if (updateDateFilter?.start && updateDateFilter?.end) {
             getOccurrenceList();
+            getChartAnalytics();
         }
     }, [updateDateFilter]);
 
@@ -166,6 +175,62 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
         }
     }
 
+    const finish = async (occurrence: Occurrence): Promise<boolean> => {
+        try {
+            await finishOccurrence(occurrence);
+            
+            const latest = occurrence.steps?.filter(occurrenceStep => occurrenceStep.step === OccurrenceStepEnum.RELEASE).length;
+            const newOccurrence = {
+                ...occurrence,
+                steps: [
+                    ...(occurrence.steps ?? []).map(occurrenceStep => {
+                        if (occurrenceStep.step === OccurrenceStepEnum.RELEASE) {
+                            occurrenceStep.dtEnd = new Date();
+                            occurrenceStep.latest = latest ?? 0;
+                        }
+                        return occurrenceStep;
+                    })
+                ]
+            };
+
+            const uniqueSteps = newOccurrence.steps
+                ?.reduce((acc, curr) => {
+                    if (!curr.step) return acc;
+                    if (!acc[curr.step] || (acc[curr.step] as OccurrenceStep).latest < (curr as OccurrenceStep).latest) {
+                        acc[curr.step] = curr as OccurrenceStep;
+                    }
+                    return acc;
+                }, {} as Record<string, OccurrenceStep>);
+
+            newOccurrence.steps = Object.values(uniqueSteps ?? {});
+
+            setOccurrenceList(occurrenceList.map(occurrenceEl => occurrenceEl.id === occurrence.id ? newOccurrence as Occurrence : occurrenceEl));
+            return true;
+        } catch (error: any) {
+            console.error("Erro ao concluir ocorrência:", error);
+            return false;
+        }
+    }
+
+    /**
+     * Analytics
+     */
+    const [chartQuantityAnalytics, setChartQuantityAnalytics] = useState<QuantityOccurrenceAnalytics>({
+        monthly: {},
+        daily: {},
+    });
+    const getChartAnalytics = async () => {
+        const response = await fetchQuantityOccurrenceChartAnalytics({
+            criticalityFilter: criticalityFilter === "undefined" ? undefined : criticalityFilter,
+            chassisFilter,
+            startDateFilter: startDateFilter?.start,
+            endDateFilter: startDateFilter?.end,
+            updateDateFilter: updateDateFilter?.start,
+            updateDateFilterEnd: updateDateFilter?.end,
+        }, userRole);
+        setChartQuantityAnalytics(prev => prev = response);
+    }
+
     return {
         viewType,
         setViewType,
@@ -182,6 +247,8 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
         create,
         save,
         changeStep,
+        chartQuantityAnalytics,
+        finishOccurrence: finish,
     }
 }
 

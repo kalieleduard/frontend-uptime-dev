@@ -40,6 +40,7 @@ interface IFormDialogProps {
     view: "form" | "changeStep";
     setView: (view: "form" | "changeStep") => void;
     getNotFilledRequiredFields: (requiredFields: string[], occurrence: Occurrence) => string[];
+    finishOccurrence: (occurrence: Occurrence) => Promise<boolean>;
 }
 
 const StepFormDialog = (props: IFormDialogProps) => {
@@ -158,7 +159,11 @@ const StepFormDialog = (props: IFormDialogProps) => {
         requiredFields: [] as string[],
         isValidStep: (requiredFields: string[]) => props.isValidStep(requiredFields, occurrence ?? {} as Occurrence),
         hasUnsavedChanges: () => !compareOccurrence(),
-        getNotFilledRequiredFields: (requiredFields: string[], occurrence: Occurrence) => props.getNotFilledRequiredFields(requiredFields, occurrence)
+        getNotFilledRequiredFields: (requiredFields: string[], occurrence: Occurrence) => props.getNotFilledRequiredFields(requiredFields, occurrence),
+        finishOccurrence: async (occurrence: Occurrence) => {
+            const result = await props.finishOccurrence(occurrence);
+            return result;
+        }
     }
 
     const changeStep = () => {

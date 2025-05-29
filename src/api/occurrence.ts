@@ -35,3 +35,8 @@ export const changeOccurrenceStep = async (occurrence: Occurrence, toStep: Occur
     const apiService = new ApiService();
     await apiService.put(`/occurrence/${occurrence.id}/step/${toStep}`, {});
 }
+
+export const finishOccurrence = async (occurrence: Occurrence): Promise<void> => {
+    const apiService = new ApiService();
+    await apiService.put(`/occurrence/${occurrence.id}/finalized`, {});
+}

@@ -20,6 +20,7 @@ interface IGenericCardProps {
   save: (occurrence: Occurrence) => Promise<boolean>;
   changeStep: (service: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum) => Promise<Occurrence | null>;
   getNotFilledRequiredFields: (requiredFields: string[], occurrence: Occurrence) => string[];
+  finishOccurrence: (occurrence: Occurrence) => Promise<boolean>;
 }
 
 const statusStyles = {
@@ -134,7 +135,7 @@ export const GenericCard = (props: IGenericCardProps) => {
 
               setIsLoading(true);
 
-              if (isInProgress) {
+              if (isInProgress && props.step !== OccurrenceStepEnum.RELEASE) {
                 setView("changeStep");
                 setIsLoading(false);
                 return;
@@ -180,7 +181,11 @@ export const GenericCard = (props: IGenericCardProps) => {
                 return;
               }
 
-              await props.changeStep(props.occurrence, fromStepEnum, props.step);
+              if (props.step === OccurrenceStepEnum.RELEASE) {
+                await props.finishOccurrence(props.occurrence);
+              } else {
+                await props.changeStep(props.occurrence, fromStepEnum, props.step);
+              }
               setIsLoading(false);
             }}
           >
@@ -206,6 +211,7 @@ export const GenericCard = (props: IGenericCardProps) => {
           view={view ?? "form"}
           setView={setView}
           getNotFilledRequiredFields={props.getNotFilledRequiredFields}
+          finishOccurrence={props.finishOccurrence}
         />
       )}
 
