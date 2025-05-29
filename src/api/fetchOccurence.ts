@@ -12,14 +12,16 @@ export const fetchOccurenceList = async (
         updateDateFilter?: string | null,
         updateDateFilterEnd?: string | null,
     },
-    userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER'
+    userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER',
+    page: number,
+    limit: number = 20
 ): Promise<Occurrence[]> => {
     const apiService = new ApiService();
     try {
         const createdAtFilter = filters.startDateFilter && filters.endDateFilter ? `&createdStartAt=${filters.startDateFilter}&createdEndAt=${filters.endDateFilter}` : '';
         const updatedAtFilter = filters.updateDateFilter && filters.updateDateFilterEnd ? `&updatedStartAt=${filters.updateDateFilter}&updatedEndAt=${filters.updateDateFilterEnd}` : '';
 
-        const response = await apiService.get<any>(`/occurrence/${userRole}?page=0&size=100${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}`);
+        const response = await apiService.get<any>(`/occurrence/${userRole}?page=${page}&size=${limit}${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}`);
         if (response.status === 200) {
             useOccurrenceMock.getState().setAllOccurrences(response.data.map(SummaryOccurrenceDto));
             return response.data.map(SummaryOccurrenceDto);

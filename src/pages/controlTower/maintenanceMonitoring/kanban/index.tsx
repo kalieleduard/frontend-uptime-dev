@@ -1,5 +1,7 @@
 import useOccurrence from "../../../../hooks/useOccurrence";
+
 import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
+import { Button } from "@rio-cloud/rio-uikit";
 
 import { StepCharts } from "./components/stepCharts";
 import FilterRow from "./components/filterRow";
@@ -16,6 +18,7 @@ import { OccurrenceStepLabelEnum } from "../../../../enums/occurrenceStep";
 import Page from "../../Page";
 
 import "./styles.scss";
+
 export interface IForm {
   occurrence: Occurrence | null;
   step?: OccurrenceStep | null;
@@ -73,6 +76,9 @@ const KanbanPage = () => {
     chartQuantityAnalytics,
     averageTimeAnalytics,
     finish,
+    hasMoreData,
+    loadingMoreData,
+    getOccurrenceList,
   } = useOccurrence("TOWER");
 
   return (
@@ -111,17 +117,36 @@ const KanbanPage = () => {
         ) : (
           <>
             {viewType === "card" && (
-              <CardView
-                occurrenceList={occurrenceList}
-                parts={parts}
-                dtcModules={dtcModules}
-                isValidStep={isValidStep}
-                loading={loading}
-                save={save}
-                changeStep={changeStep}
-                getNotFilledRequiredFields={getNotFilledRequiredFields}
-                finishOccurrence={finish}
-              />
+              <>
+                <CardView
+                  occurrenceList={occurrenceList}
+                  parts={parts}
+                  dtcModules={dtcModules}
+                  isValidStep={isValidStep}
+                  loading={loading}
+                  save={save}
+                  changeStep={changeStep}
+                  getNotFilledRequiredFields={getNotFilledRequiredFields}
+                  finishOccurrence={finish}
+                />
+                
+                {hasMoreData && !loading && !loadingMoreData ?
+                  <div className="flex justify-center padding-top-20">
+                    <Button
+                      bsStyle={Button.PRIMARY}
+                      variant={Button.VARIANT_LINK}
+                      iconName='rioglyph-arrow-down'
+                      onClick={() => getOccurrenceList({})}
+                    >
+                      Carregar mais
+                    </Button>
+                  </div> : null}
+                
+                {loadingMoreData && <div className="flex justify-center padding-top-20 text-color-primary">
+                  <div className="spinner"><div /><div /><div /><div /></div>
+                  <div className="spinnerText ml-4">Carregando mais dados...</div>
+                </div>}
+              </>
             )}
 
             {viewType === "list" && <div></div>}
