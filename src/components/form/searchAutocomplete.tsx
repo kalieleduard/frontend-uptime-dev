@@ -68,7 +68,7 @@ const SearchAutocomplete = (props: {
                     {searchTerm && (
                         <div className="bg-white rounded shadow p-2 mt-2 z-10 w-full max-h-80 overflow-y-auto">
                             {loading && loadingElement()}
-                            {options.map((optionEl, index) => (
+                            {!loading && options.map((optionEl, index) => (
                                 <div
                                     key={index}
                                     className="p-2 mb-2 cursor-pointer"
@@ -83,7 +83,7 @@ const SearchAutocomplete = (props: {
                                     )).join(' - ')}
                                 </div>
                             ))}
-                            {options.length === 0 && <div className="p-2 mb-2 cursor-block">Nenhum resultado encontrado</div>}
+                            {!loading && options.length === 0 && <div className="p-2 mb-2 cursor-block">Nenhum resultado encontrado</div>}
                         </div>
                     )}
                 </>

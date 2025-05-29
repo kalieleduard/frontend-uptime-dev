@@ -122,5 +122,6 @@ export interface AverageTimeOccurrenceAnalytics {
   [key: string]: {
     name: string;
     average: string;
+    averageInMinutes: number;
   }[];
 }

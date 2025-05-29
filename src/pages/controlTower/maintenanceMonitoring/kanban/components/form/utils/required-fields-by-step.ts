@@ -17,12 +17,12 @@ export const requiredFieldsByStep = {
     DEALERSHIP: [
         'dealershipName',
         'dealershipDn',
-        'dealershipUniqueId', 
         'dealershipLocation',
         'dealershipRepresentative',
         'dealershipRegional',
         'dealershipPhone',
         'dealershipDemarcatedArea',
+        // 'dealershipUniqueId', 
     ],
 
     CALL: [

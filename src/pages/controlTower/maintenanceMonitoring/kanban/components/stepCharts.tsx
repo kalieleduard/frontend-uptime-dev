@@ -7,26 +7,11 @@ import { BigNumbers } from "./bigNumbers";
 
 import { AverageTimeOccurrenceAnalytics, QuantityOccurrenceAnalytics } from "../../../../../models/occurrence";
 import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../../../../../enums/occurrenceStep";
+import { formatMilisecondsInDaysHoursMinutes } from "../../../../../utils/dateUtils";
 
 type LineData = {
   date: string;
   value: number;
-};
-
-const parseTimeToMinutes = (time: string): number => {
-  const dayMatch = time.match(/(\d+)D\.\s*(\d{1,2})h(\d{1,2})/);
-  if (dayMatch) {
-    const [, d, h, m] = dayMatch;
-    return parseInt(d) * 24 * 60 + parseInt(h) * 60 + parseInt(m);
-  }
-
-  const match = time.match(/(\d{1,2})h(\d{1,2})/);
-  if (match) {
-    const [, h, m] = match;
-    return parseInt(h) * 60 + parseInt(m);
-  }
-
-  return 0;
 };
 
 export const StepCharts = (props: { chartQuantityAnalytics: QuantityOccurrenceAnalytics, averageTimeAnalytics: AverageTimeOccurrenceAnalytics }) => {
@@ -37,7 +22,7 @@ export const StepCharts = (props: { chartQuantityAnalytics: QuantityOccurrenceAn
   const [timePeriod, setTimePeriod] = useState<"daily" | "monthly">("daily");
 
   const CustomLabel = ({ x, y, width, index }: any) => {
-    const label = props.averageTimeAnalytics[activeTab][index]?.average;
+    const label = formatMilisecondsInDaysHoursMinutes((props.averageTimeAnalytics[activeTab][index]?.averageInMinutes ?? 0) * 60000);
     return (
       <text x={x + width / 2} y={y - 6} textAnchor="middle" fill="#a7afbb" fontSize="16px">
         {label}
@@ -108,7 +93,9 @@ export const StepCharts = (props: { chartQuantityAnalytics: QuantityOccurrenceAn
                 >
                   <div>{OccurrenceStepLabelEnum[stepEnum]}</div>
                   <div className="font-semibold text-size-16">
-                    {/* {props.averageTimeAnalytics[stepEnum]?.average} */}
+                    {props.averageTimeAnalytics[OccurrenceStepEnum[stepEnum]]?.length > 0 ? formatMilisecondsInDaysHoursMinutes(((props.averageTimeAnalytics[OccurrenceStepEnum[stepEnum]]?.reduce((acc, curr) => {
+                      return acc + (curr.averageInMinutes ?? 0);
+                    }, 0) ?? 0) / props.averageTimeAnalytics[OccurrenceStepEnum[stepEnum]]?.length) * 60000) : '0m'}
                   </div>
                 </button>
               ))}
@@ -117,10 +104,9 @@ export const StepCharts = (props: { chartQuantityAnalytics: QuantityOccurrenceAn
             <div className="height-300 overflow-x-auto max-w-full">
               <BarChart
                 data={(
-                  props.averageTimeAnalytics[activeTab]?.map((item: { name: string, average: string }) => ({
+                  props.averageTimeAnalytics[activeTab]?.map((item: { name: string, average: string, averageInMinutes: number }) => ({
                     label: item.name,
-                    // costs: parseTimeToMinutes(item.average),
-                    costs: item.average,
+                    costs: item.averageInMinutes,
                     original: item.average,
                   })) ?? []
                 )}
