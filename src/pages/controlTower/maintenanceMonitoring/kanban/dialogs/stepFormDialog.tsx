@@ -39,6 +39,7 @@ interface IFormDialogProps {
     changeStep: (service: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum) => Promise<Occurrence | null>;
     view: "form" | "changeStep";
     setView: (view: "form" | "changeStep") => void;
+    getNotFilledRequiredFields: (requiredFields: string[], occurrence: Occurrence) => string[];
 }
 
 const StepFormDialog = (props: IFormDialogProps) => {
@@ -150,7 +151,8 @@ const StepFormDialog = (props: IFormDialogProps) => {
         onClose: props.onClose,
         requiredFields: [] as string[],
         isValidStep: (requiredFields: string[]) => props.isValidStep(requiredFields, occurrence ?? {} as Occurrence),
-        hasUnsavedChanges: () => !compareOccurrence()
+        hasUnsavedChanges: () => !compareOccurrence(),
+        getNotFilledRequiredFields: (requiredFields: string[], occurrence: Occurrence) => props.getNotFilledRequiredFields(requiredFields, occurrence)
     }
 
     const changeStep = () => {

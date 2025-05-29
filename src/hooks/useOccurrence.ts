@@ -73,7 +73,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
     const changeStep = async (occurrence: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum): Promise<Occurrence | null> => {
         setLoading(true);
         try {
-            await changeOccurrenceStep(occurrence, to, userRole);
+            await changeOccurrenceStep(occurrence, to);
             const latest = occurrence.steps?.filter(occurrenceStep => occurrenceStep.step === to).length;
             const newOccurrence = {
                 ...occurrence,
@@ -123,6 +123,13 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
         });
     }
 
+    const getNotFilledRequiredFields = (requiredFields: string[], occurrence: Occurrence): string[] => {
+        return requiredFields.filter(field => {
+            const value = occurrence[field as keyof Occurrence];
+            return value === undefined || value === null || value === "";
+        });
+    }
+
     const create = async (occurrence: Occurrence): Promise<boolean> => {
         setLoading(true);
         try {
@@ -169,6 +176,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
         dtcModules,
         loading,
         isValidStep,
+        getNotFilledRequiredFields,
         create,
         save,
         changeStep,

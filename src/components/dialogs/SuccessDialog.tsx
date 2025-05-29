@@ -12,10 +12,10 @@ const SuccessDialog = ({ show, title, body, onClose }: ISuccessDialogProps) => {
         <Dialog
             show={show}
             title={(
-                <>
+                <div className="">
                     <span className="rioglyph rioglyph-ok-sign margin-right-10 text-color-success" />
                     <span>{title}</span>
-                </>
+                </div>
             )}
             footer={
                 <>

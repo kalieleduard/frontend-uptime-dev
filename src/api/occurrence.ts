@@ -31,7 +31,7 @@ export const updateOccurrence = async (occurrence: Occurrence): Promise<Occurren
     }
 }
 
-export const changeOccurrenceStep = async (occurrence: Occurrence, toStep: OccurrenceStepEnum, userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER'): Promise<void> => {
+export const changeOccurrenceStep = async (occurrence: Occurrence, toStep: OccurrenceStepEnum): Promise<void> => {
     const apiService = new ApiService();
-    await apiService.patch(`/occurrence/${userRole}/${occurrence.id}/step/${toStep}`, { });
+    await apiService.put(`/occurrence/${occurrence.id}/step/${toStep}`, {});
 }

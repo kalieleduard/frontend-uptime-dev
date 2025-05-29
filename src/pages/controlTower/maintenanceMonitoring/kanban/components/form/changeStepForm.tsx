@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Select } from "@rio-cloud/rio-uikit";
 import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../../../../../../enums/occurrenceStep";
 import { Occurrence, OccurrenceStep } from "../../../../../../models/occurrence";
+import { fieldsLabels } from "./utils/fields-labels";
+
 import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
 import ConfirmDialog from "../../../../../../components/dialogs/ConfirmDialog";
 
@@ -13,6 +15,7 @@ interface IChangeStepFormProps {
     requiredFields: string[];
     isValidStep: (requiredFields: string[]) => boolean;
     hasUnsavedChanges: () => boolean;
+    getNotFilledRequiredFields: (requiredFields: string[], occurrence: Occurrence) => string[];
 }
 
 const ChangeStepForm = (props: IChangeStepFormProps) => {
@@ -21,7 +24,7 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
 
     const [nextStep, setNextStep] = useState<OccurrenceStepEnum | null>(null);
     const [loading, setLoading] = useState(false);
-    const [errorDialog, setErrorDialog] = useState({ show: false, title: '', body: '' });
+    const [errorDialog, setErrorDialog] = useState({ show: false, title: '', body: <></> });
 
     const [unSavedDialog, setUnSavedDialog] = useState({ show: false, title: '', body: '' });
 
@@ -56,7 +59,10 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
                 <Select
                     id="nextStep"
                     options={Object.keys(OccurrenceStepEnum)
-                        .filter((s) => s !== props.step.step)
+                        .filter((s) => {
+                            const stepEnum = OccurrenceStepEnum[s as keyof typeof OccurrenceStepEnum];
+                            return stepEnum !== props.step.step;
+                        })
                         .map((s) => ({
                             label: OccurrenceStepLabelEnum[s as keyof typeof OccurrenceStepLabelEnum],
                             value: OccurrenceStepEnum[s as keyof typeof OccurrenceStepEnum],
@@ -83,7 +89,15 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
                     }
 
                     if (!props.isValidStep(props.requiredFields)) {
-                        setErrorDialog({ show: true, title: 'Erro ao alterar etapa', body: 'É necessário preencher todos os campos obrigatórios para avançar/retroceder de etapa.' });
+                        setErrorDialog({ 
+                            show: true, 
+                            title: 'Erro ao alterar etapa', 
+                            body: (<div>
+                                <div className="mb-2">É necessário preencher todos os campos obrigatórios para avançar/retroceder de etapa.</div>
+                                <div className="mb-2">Campos obrigatórios não preenchidos:</div>
+                                <ul className="list-disc list-inside">{props.getNotFilledRequiredFields(props.requiredFields, props.occurrence).map(field => <li key={field}>{fieldsLabels[field as keyof typeof fieldsLabels]}</li>)}</ul>
+                            </div>)
+                        });
                         return;
                     }
 
@@ -92,7 +106,7 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
                     const newOccurrence = await props.changeStep(props.occurrence, props.step.step, nextStep);
                     if (!newOccurrence) {
                         setLoading(false);
-                        setErrorDialog({ show: true, title: 'Erro ao alterar etapa', body: 'Verifique os dados e tente novamente ou entre em contato com o suporte.' });
+                        setErrorDialog({ show: true, title: 'Erro ao alterar etapa', body: <div>Verifique os dados e tente novamente ou entre em contato com o suporte.</div> });
                         return;
                     }
 
@@ -106,7 +120,7 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
             show={errorDialog.show}
             title={errorDialog.title}
             body={errorDialog.body}
-            onClose={() => setErrorDialog({ show: false, title: '', body: '' })}
+            onClose={() => setErrorDialog({ show: false, title: '', body: <></> })}
         />
 
         <ConfirmDialog
@@ -118,7 +132,11 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
                 if (!props.occurrence || !nextStep || !props.step.step) return;
 
                 if (!props.isValidStep(props.requiredFields)) {
-                    setErrorDialog({ show: true, title: 'Erro ao alterar etapa', body: 'É necessário preencher todos os campos obrigatórios para avançar/retroceder de etapa.' });
+                    setErrorDialog({ show: true, title: 'Erro ao alterar etapa', body: <div>
+                        <div className="mb-2">É necessário preencher todos os campos obrigatórios para avançar/retroceder de etapa.</div>
+                        <div className="mb-2">Campos obrigatórios não preenchidos:</div>
+                        <ul className="list-disc list-inside">{props.getNotFilledRequiredFields(props.requiredFields, props.occurrence).map(field => <li key={field}>{fieldsLabels[field as keyof typeof fieldsLabels]}</li>)}</ul>
+                    </div> });
                     return;
                 }
 
@@ -127,7 +145,7 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
                 const newOccurrence = await props.changeStep(props.occurrence, props.step.step, nextStep ?? OccurrenceStepEnum.CALL);
                 if (!newOccurrence) {
                     setLoading(false);
-                    setErrorDialog({ show: true, title: 'Erro ao alterar etapa', body: 'Verifique os dados e tente novamente ou entre em contato com o suporte.' });
+                    setErrorDialog({ show: true, title: 'Erro ao alterar etapa', body: <div>Verifique os dados e tente novamente ou entre em contato com o suporte.</div> });
                     return;
                 }
 

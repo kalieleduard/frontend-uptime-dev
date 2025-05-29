@@ -69,6 +69,7 @@ const KanbanPage = () => {
     create,
     save,
     changeStep,
+    getNotFilledRequiredFields,
   } = useOccurrence("TOWER");
 
   return (
@@ -115,6 +116,7 @@ const KanbanPage = () => {
                 loading={loading}
                 save={save}
                 changeStep={changeStep}
+                getNotFilledRequiredFields={getNotFilledRequiredFields}
               />
             )}
 

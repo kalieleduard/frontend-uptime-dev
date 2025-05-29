@@ -3,7 +3,7 @@ import { Button, Dialog } from "@rio-cloud/rio-uikit";
 interface IErrorDialogProps {
     show: boolean;
     title: string;
-    body: string;
+    body: string | React.ReactNode;
     onClose: () => void;
 }
 
