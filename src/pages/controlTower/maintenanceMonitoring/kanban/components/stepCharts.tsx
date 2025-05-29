@@ -11,7 +11,7 @@ import { formatMilisecondsInDaysHoursMinutes } from "../../../../../utils/dateUt
 
 type LineData = {
   date: string;
-  value: number;
+  Quantidade: number;
 };
 
 export const StepCharts = (props: { chartQuantityAnalytics: QuantityOccurrenceAnalytics, averageTimeAnalytics: AverageTimeOccurrenceAnalytics }) => {
@@ -154,8 +154,7 @@ export const StepCharts = (props: { chartQuantityAnalytics: QuantityOccurrenceAn
                 data={(
                   props.averageTimeAnalytics[activeTab]?.map((item: { name: string, average: string, averageInMinutes: number }) => ({
                     label: item.name,
-                    costs: item.averageInMinutes,
-                    original: item.average,
+                    'Média': item.averageInMinutes,
                   })) ?? []
                 )}
                 dataKey="label"
@@ -166,7 +165,7 @@ export const StepCharts = (props: { chartQuantityAnalytics: QuantityOccurrenceAn
                 bars={[
                   <Bar
                     key="bar"
-                    dataKey="costs"
+                    dataKey="Média"
                     fill="#4F46E5"
                     unit="min"
                     radius={[3, 3, 0, 0]}
@@ -222,7 +221,7 @@ export const StepCharts = (props: { chartQuantityAnalytics: QuantityOccurrenceAn
                     }
                     return {
                       date: item.date,
-                      value: item.value,
+                      'Quantidade': item.value,
                     }
                   })
                 }
@@ -238,7 +237,7 @@ export const StepCharts = (props: { chartQuantityAnalytics: QuantityOccurrenceAn
                 lines={[
                   <Line
                     key="line"
-                    dataKey="value"
+                    dataKey="Quantidade"
                     type="linear"
                     strokeWidth={2}
                   />,

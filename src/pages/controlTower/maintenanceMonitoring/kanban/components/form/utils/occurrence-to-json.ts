@@ -108,7 +108,7 @@ export const occurrenceToJson = (occurrence: Occurrence): any => {
       "model": occurrence.vehicleModel,
       "licensePlate": occurrence.vehicleLicensePlate,
       "vehicleType": occurrence.vehicleType,
-      "vehicleName": occurrence.vehicleName,
+      "name": occurrence.vehicleName,
       "vehicleYear": occurrence.vehicleYear,
       "orderDate": occurrence.osDtOpenAt?.toISOString(),
       "odometer": occurrence.vehicleOdometer,
