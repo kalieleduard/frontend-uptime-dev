@@ -5,7 +5,7 @@ import LineChart from "@rio-cloud/rio-uikit/LineChart";
 import Line from "@rio-cloud/rio-uikit/Line";
 import { BigNumbers } from "./bigNumbers";
 
-import { AverageTimeOccurrenceAnalytics, QuantityOccurrenceAnalytics } from "../../../../../models/occurrence";
+import { AverageTimeOccurrenceAnalytics, BigNumberOccurrence, QuantityOccurrenceAnalytics } from "../../../../../models/occurrence";
 import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../../../../../enums/occurrenceStep";
 import { formatMilisecondsInDaysHoursMinutes } from "../../../../../utils/dateUtils";
 
@@ -14,8 +14,15 @@ type LineData = {
   Quantidade: number;
 };
 
-export const StepCharts = (props: { chartQuantityAnalytics: QuantityOccurrenceAnalytics, averageTimeAnalytics: AverageTimeOccurrenceAnalytics }) => {
-  const [activeTab, setActiveTab] = useState(OccurrenceStepEnum.CALL);  
+export const StepCharts = (
+  props:
+    {
+      chartQuantityAnalytics: QuantityOccurrenceAnalytics,
+      averageTimeAnalytics: AverageTimeOccurrenceAnalytics,
+      bigNumberAnalytics: BigNumberOccurrence
+    }
+) => {
+  const [activeTab, setActiveTab] = useState(OccurrenceStepEnum.CALL);
   const [selectedMetric, setSelectedMetric] = useState<"average" | "quantity">(
     "average"
   );
@@ -32,7 +39,7 @@ export const StepCharts = (props: { chartQuantityAnalytics: QuantityOccurrenceAn
 
   const getDateRange = (chartDataList: any[]) => {
     const now = new Date();
-    
+
     if (timePeriod === "daily") {
       const firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
       const lastDayOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0);
@@ -45,29 +52,29 @@ export const StepCharts = (props: { chartQuantityAnalytics: QuantityOccurrenceAn
       const dates = [];
       const startDate = new Date(start);
       const endDate = new Date(end);
-      
+
       for (let date = startDate; date <= endDate; date.setDate(date.getDate() + 1)) {
         dates.push(date.toISOString().split('T')[0]);
       }
-      
+
       return dates;
     }
 
-    if(timePeriod === "monthly") {
+    if (timePeriod === "monthly") {
       const firstDayOfYear = new Date(now.getFullYear(), 0, 1);
       const lastDayOfYear = new Date(now.getFullYear(), 11, 31);
-      
+
       const sortedChartDataList = chartDataList.sort((a, b) => a.yearMonth.localeCompare(b.yearMonth));
 
       console.log(sortedChartDataList[sortedChartDataList.length - 1])
 
       const start = sortedChartDataList[0] && (new Date(`${sortedChartDataList[0].yearMonth}-01`).getTime() < firstDayOfYear.getTime()) ? new Date(`${sortedChartDataList[0].yearMonth}-01`) : firstDayOfYear;
-      const end = sortedChartDataList[sortedChartDataList.length - 1] && (lastDayOfYear.getTime() <new Date(`${sortedChartDataList[sortedChartDataList.length - 1].yearMonth}-01`).getTime()) ? new Date(`${sortedChartDataList[sortedChartDataList.length - 1].yearMonth}-01`) : lastDayOfYear;
-      
+      const end = sortedChartDataList[sortedChartDataList.length - 1] && (lastDayOfYear.getTime() < new Date(`${sortedChartDataList[sortedChartDataList.length - 1].yearMonth}-01`).getTime()) ? new Date(`${sortedChartDataList[sortedChartDataList.length - 1].yearMonth}-01`) : lastDayOfYear;
+
       const dates = [];
       const startDate = new Date(start);
       const endDate = new Date(end);
-      
+
       for (let date = startDate; date <= endDate; date.setMonth(date.getMonth() + 1)) {
         dates.push(`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`);
       }
@@ -119,7 +126,7 @@ export const StepCharts = (props: { chartQuantityAnalytics: QuantityOccurrenceAn
           )}
         </div>
 
-        <BigNumbers />
+        <BigNumbers bigNumberAnalytics={props.bigNumberAnalytics} />
       </div>
 
       <div className="bg-white p-4 shadow rounded text-sm mb-[40px]">
@@ -135,9 +142,9 @@ export const StepCharts = (props: { chartQuantityAnalytics: QuantityOccurrenceAn
                   key={stepEnum}
                   onClick={() => setActiveTab(OccurrenceStepEnum[stepEnum])}
                   className={`flex flex-col justify-center gap-6 w-full border border-gray-200 text-center transition bg-gray-100 h-[88px] text-size-14 ${activeTab === OccurrenceStepEnum[stepEnum]
-                      ? "bg-white text-color-primary"
-                      : "hover:bg-gray-100 text-color-gray"
-                    }`} 
+                    ? "bg-white text-color-primary"
+                    : "hover:bg-gray-100 text-color-gray"
+                    }`}
                 >
                   <div>{OccurrenceStepLabelEnum[stepEnum]}</div>
                   <div className="font-semibold text-size-16">
@@ -190,8 +197,8 @@ export const StepCharts = (props: { chartQuantityAnalytics: QuantityOccurrenceAn
                   key={stepEnum}
                   onClick={() => setActiveTab(OccurrenceStepEnum[stepEnum])}
                   className={`flex flex-col justify-center gap-6 w-full border border-gray-200 text-center transition bg-gray-100 h-[88px] text-size-14 ${activeTab === OccurrenceStepEnum[stepEnum]
-                      ? "bg-white text-color-primary"
-                      : "hover:bg-gray-100 text-color-gray"
+                    ? "bg-white text-color-primary"
+                    : "hover:bg-gray-100 text-color-gray"
                     }`}
                 >
                   <div>{OccurrenceStepLabelEnum[stepEnum]}</div>
@@ -206,24 +213,24 @@ export const StepCharts = (props: { chartQuantityAnalytics: QuantityOccurrenceAn
               <LineChart
                 data={
                   getDateRange(props.chartQuantityAnalytics[timePeriod][activeTab] ?? [])
-                  .map((date: string) => ({
-                    date,
-                    value: props.chartQuantityAnalytics[timePeriod][activeTab]?.find((item: { day?: string, yearMonth?: string, quantity: number }) => item.day === date || item.yearMonth === date)?.quantity ?? 0,
-                  }))
-                  .map((item: { date: string, value: number }) => {
-                    if(timePeriod === "daily") {
-                      const [year, month, day] = item.date.split('-');
-                      item.date = `${day}-${month}-${year}`;
-                    } else if(timePeriod === "monthly") {
-                      const [year, month] = item.date.split('-');
-                      const monthNames = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
-                      item.date = `${monthNames[parseInt(month) - 1]}/${year}`;
-                    }
-                    return {
-                      date: item.date,
-                      'Quantidade': item.value,
-                    }
-                  })
+                    .map((date: string) => ({
+                      date,
+                      value: props.chartQuantityAnalytics[timePeriod][activeTab]?.find((item: { day?: string, yearMonth?: string, quantity: number }) => item.day === date || item.yearMonth === date)?.quantity ?? 0,
+                    }))
+                    .map((item: { date: string, value: number }) => {
+                      if (timePeriod === "daily") {
+                        const [year, month, day] = item.date.split('-');
+                        item.date = `${day}-${month}-${year}`;
+                      } else if (timePeriod === "monthly") {
+                        const [year, month] = item.date.split('-');
+                        const monthNames = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+                        item.date = `${monthNames[parseInt(month) - 1]}/${year}`;
+                      }
+                      return {
+                        date: item.date,
+                        'Quantidade': item.value,
+                      }
+                    })
                 }
                 dataKey={(entry: LineData) => entry.date}
                 xAxisOptions={{ padding: { left: 30, right: 30 } }}

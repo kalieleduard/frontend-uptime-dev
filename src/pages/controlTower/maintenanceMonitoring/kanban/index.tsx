@@ -79,12 +79,17 @@ const KanbanPage = () => {
     hasMoreData,
     loadingMoreData,
     getOccurrenceList,
+    bigNumberAnalytics,
   } = useOccurrence("TOWER");
 
   return (
     <Page>
       <>
-        <StepCharts chartQuantityAnalytics={chartQuantityAnalytics} averageTimeAnalytics={averageTimeAnalytics} />
+        <StepCharts 
+          chartQuantityAnalytics={chartQuantityAnalytics} 
+          averageTimeAnalytics={averageTimeAnalytics} 
+          bigNumberAnalytics={bigNumberAnalytics}
+        />
         <div
           className={`flex items-center gap-4 ${isMobile() ? "flex-wrap" : ""}`}
         >

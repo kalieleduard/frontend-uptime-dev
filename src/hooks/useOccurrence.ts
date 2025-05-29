@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { debounce } from "lodash";
-import { AverageTimeOccurrenceAnalytics, Occurrence, OccurrenceStep, QuantityOccurrenceAnalytics } from "../models/occurrence";
-import { fetchAverageTimeOccurrenceAnalytics, fetchOccurenceList, fetchQuantityOccurrenceChartAnalytics } from "../api/fetchOccurence";
+import { AverageTimeOccurrenceAnalytics, BigNumberOccurrence, Occurrence, OccurrenceStep, QuantityOccurrenceAnalytics } from "../models/occurrence";
+import { fetchAverageTimeOccurrenceAnalytics, fetchBigNumberOccurrenceAnalytics, fetchOccurenceList, fetchQuantityOccurrenceChartAnalytics } from "../api/fetchOccurence";
 import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../enums/occurrenceStep";
 import { changeOccurrenceStep, createOccurrence, finishOccurrence, updateOccurrence } from "../api/occurrence";
 import { fetchParts } from "../api/fetchParts";
@@ -38,6 +38,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
         getOccurrenceList({});
         getChartAnalytics();
         getAverageTimeAnalytics();
+        getBigNumberAnalytics();
 
         const fetchPartsAndDtcModules = async () => {
             const parts = await fetchParts();
@@ -53,6 +54,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
         getOccurrenceList({localPage: 0});
         getChartAnalytics();
         getAverageTimeAnalytics();
+        getBigNumberAnalytics();
     }, [chassisFilter, criticalityFilter]);
 
     useEffect(() => {
@@ -60,6 +62,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
             getOccurrenceList({localPage: 0});
             getChartAnalytics();
             getAverageTimeAnalytics();
+            getBigNumberAnalytics();
         }
     }, [startDateFilter]);
 
@@ -68,6 +71,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
             getOccurrenceList({localPage: 0});
             getChartAnalytics();
             getAverageTimeAnalytics();
+            getBigNumberAnalytics();
         }
     }, [updateDateFilter]);
 
@@ -85,7 +89,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
             updateDateFilter: updateDateFilter?.start,
             updateDateFilterEnd: updateDateFilter?.end,
         }, userRole, localPage ?? page, limit);
-        setOccurrenceList([...occurrenceList, ...data]);
+        setOccurrenceList([...(localPage === 0 || page === 0 ? [] : occurrenceList), ...data]);
         setHasMoreData(!(data.length < limit));
         setPage(localPage ? localPage + 1 : page + 1);
         setLoading(false);
@@ -233,6 +237,12 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
         daily: {},
     });
     const [averageTimeAnalytics, setAverageTimeAnalytics] = useState<AverageTimeOccurrenceAnalytics>({});
+    const [bigNumberAnalytics, setBigNumberAnalytics] = useState<BigNumberOccurrence>({
+        totalOfOccurrence: 0,
+        totalOfVehicle: 0,
+        totalInService: '',
+        averageInService: '',
+    });
 
     const getChartAnalytics = async () => {
         const response = await fetchQuantityOccurrenceChartAnalytics({
@@ -258,6 +268,18 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
         setAverageTimeAnalytics(prev => prev = response);
     }
 
+    const getBigNumberAnalytics = async () => {
+        const response = await fetchBigNumberOccurrenceAnalytics({
+            criticalityFilter: criticalityFilter === "undefined" ? undefined : criticalityFilter,
+            chassisFilter,
+            startDateFilter: startDateFilter?.start,
+            endDateFilter: startDateFilter?.end,
+            updateDateFilter: updateDateFilter?.start,
+            updateDateFilterEnd: updateDateFilter?.end,
+        }, userRole);
+        setBigNumberAnalytics(prev => prev = response);
+    }
+
     return {
         viewType,
         setViewType,
@@ -280,6 +302,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
         hasMoreData,
         loadingMoreData,
         getOccurrenceList,
+        bigNumberAnalytics,
     }
 }
 

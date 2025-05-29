@@ -125,3 +125,10 @@ export interface AverageTimeOccurrenceAnalytics {
     averageInMinutes: number;
   }[];
 }
+
+export interface BigNumberOccurrence {
+  totalOfOccurrence: number;
+  totalOfVehicle: number;
+  totalInService: string;
+  averageInService: string;
+}
