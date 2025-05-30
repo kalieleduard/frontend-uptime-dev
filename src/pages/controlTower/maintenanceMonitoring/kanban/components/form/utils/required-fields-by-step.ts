@@ -15,10 +15,10 @@ export const requiredFieldsByStep = {
     ],
 
     DEALERSHIP: [
-        'dealershipDn',
-        'dealershipRepresentative',
-        'dealershipPhone',
         'dealershipDemarcatedArea',
+        // 'dealershipDn',
+        // 'dealershipRepresentative',
+        // 'dealershipPhone',
         // 'dealershipLocation',
         // 'dealershipRegional',
         // 'dealershipName',
@@ -35,7 +35,6 @@ export const requiredFieldsByStep = {
         'customer',
         'driverName',
         'dealershipDn',
-        'dealershipRepresentative',
         'criticality',
         'vehicleStopped',
         'occurrenceType',

@@ -60,7 +60,7 @@ const DealershipChildForm = (props: IChildForm) => {
                             id="dn"
                             placeholder="DN"
                             disabled={true}
-                            value={props.occurrence?.dealershipDn}
+                            value={dealership?.id}
                             maxLength={100}
                         />
                     </div>
@@ -77,11 +77,7 @@ const DealershipChildForm = (props: IChildForm) => {
                             id="cnpj"
                             placeholder="CNPJ"
                             disabled={true}
-                            value={props.occurrence?.dealershipUniqueId}
-                            onChange={(e) => {
-                                const formattedCnpj = formatCnpj(e.target.value);
-                                props.occurrence && props.setOccurrenceValue('dealershipUniqueId', formattedCnpj);
-                            }}
+                            value={dealership?.cnpj}
                             maxLength={14}
                         />
                     </div>
@@ -110,9 +106,8 @@ const DealershipChildForm = (props: IChildForm) => {
                             className="form-control"
                             id="representative"
                             placeholder="Representante"
-                            disabled={props.disabledAllFields || props.disabledFields.includes("dealershipRepresentative")}
-                            value={props.occurrence?.dealershipRepresentative}
-                            onChange={(e) => props.occurrence && props.setOccurrenceValue('dealershipRepresentative', e.target.value)}
+                            disabled={true}
+                            value={dealership?.representative}
                             maxLength={100}
                         />
                     </div>
@@ -143,9 +138,8 @@ const DealershipChildForm = (props: IChildForm) => {
                             className="form-control"
                             id="cellNumber"
                             placeholder="Número da célula"
-                            disabled={props.disabledAllFields || props.disabledFields.includes("dealershipPhone")}
-                            value={props.occurrence?.dealershipPhone}
-                            onChange={(e) => props.occurrence && props.setOccurrenceValue('dealershipPhone', e.target.value)}
+                            disabled={true}
+                            value={dealership?.cell}
                             maxLength={15}
                         />
                     </div>

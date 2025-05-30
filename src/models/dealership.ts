@@ -11,6 +11,10 @@ export interface Dealership {
         lat: number;
         lng: number;
     };
+    cnpj?: string;
+    cell?: string;
+    areaCode?: string;
+    representative?: string;
 }
 
 export interface DealershipConsultant {

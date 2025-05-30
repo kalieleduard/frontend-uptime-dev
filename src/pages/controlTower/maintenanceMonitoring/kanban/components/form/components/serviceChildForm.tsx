@@ -4,6 +4,7 @@ import { IChildForm } from "../../../";
 import { Moment } from "moment";
 import { OccurrenceStepLabelEnum } from "../../../../../../../enums/occurrenceStep";
 import { convertTimeStringToMilliseconds } from "../../../../../../../utils/dateUtils";
+import Upload from "../../../../../../../components/form/upload";
 
 const ServiceChildForm = (props: IChildForm) => {
     return (
@@ -471,16 +472,13 @@ const ServiceChildForm = (props: IChildForm) => {
             </div>
 
             <div className={`flex justify-between w-full gap-6 ${isMobile() ? 'flex-wrap' : ''}`}>
-                {props.hiddenFields.includes('visualInspection') ? null : (
+                {!props.occurrence?.id || props.hiddenFields.includes('visualInspection') ? null : (
                     <div className="form-group form-group-lg w-full">
                         <label htmlFor="visualInspection" className="truncate">Inspeção visual{props.requiredFields.includes('visualInspection') ? ' *' : ''}</label>
-                        <input
+                        <Upload
                             id="visualInspection"
-                            className="form-control"
-                            value={props.occurrence?.visualInspection}
-                            onChange={(e) => props.occurrence && props.setOccurrenceValue('visualInspection', e.target.value)}
+                            path={`kanban/${props.occurrence?.id}`}
                             disabled={props.disabledAllFields || props.disabledFields.includes('visualInspection')}
-                            maxLength={100}
                         />
                     </div>
                 )}
@@ -897,7 +895,7 @@ const ServiceChildForm = (props: IChildForm) => {
                                     { id: '3', label: 'Pesada' },
                                     { id: '4', label: 'Extra Pesada' },
                                 ]}
-                                value={[props.occurrence?.vehiclePayloadType === undefined ? "undefined" : props.occurrence?.vehiclePayloadType.toString()]}
+                                value={[props.occurrence?.vehiclePayloadType === undefined ? "undefined" : props.occurrence?.vehiclePayloadType?.toString()]}
                                 onChange={(e) => {
                                     if (e?.id !== "undefined") {
                                         props.occurrence && props.setOccurrenceValue('vehiclePayloadType', parseInt(e?.id ?? '0'));

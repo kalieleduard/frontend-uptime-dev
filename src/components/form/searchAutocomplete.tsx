@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 
-const SearchAutocomplete = (props: {
+interface ISearchAutocompleteProps {
     id: string;
     placeholder: string;
     fetchOptions: (searchTerm: string) => Promise<any[]>;
     optionLabel: { [key: string]: string };
     onSelectedOption: (e: any) => void;
-}) => {
+}
+
+const SearchAutocomplete = (props: ISearchAutocompleteProps) => {
     const [loading, setLoading] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
     const [options, setOptions] = useState<any[]>([]);
