@@ -592,11 +592,11 @@ const ServiceChildForm = (props: IChildForm) => {
                     <div className="form-group form-group-lg w-1/3">
                         <label htmlFor="partOrderStatusOrder" className="truncate">Status do pedido{props.requiredFields.includes('partOrderStatusOrder') ? ' *' : ''}</label>
                         <input
-                            id="partOrderStatus"
+                            id="partOrderStatusOrder"
                             className="form-control"
-                            value={props.occurrence?.partOrderStatus}
-                            onChange={(e) => props.occurrence && props.setOccurrenceValue('partOrderStatus', e.target.value)}
-                            disabled={props.disabledAllFields || props.disabledFields.includes('partOrderStatus')}
+                            value={props.occurrence?.partOrderStatusOrder}
+                            onChange={(e) => props.occurrence && props.setOccurrenceValue('partOrderStatusOrder', e.target.value)}
+                            disabled={props.disabledAllFields || props.disabledFields.includes('partOrderStatusOrder')}
                             maxLength={100}
                         />
                     </div>

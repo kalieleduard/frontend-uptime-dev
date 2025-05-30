@@ -219,7 +219,6 @@ export const requiredFieldsByStep = {
 
     RELEASE: [
         'vehicleStopped',
-        'partOrderStatus',
         'solutionProposed',
         // 'criticality',
         // 'occurrenceType',
