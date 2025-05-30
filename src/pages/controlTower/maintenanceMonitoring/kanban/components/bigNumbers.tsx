@@ -4,7 +4,9 @@ import StatsWidgetNumber from "@rio-cloud/rio-uikit/StatsWidgetNumber";
 import StatsWidgetSpacer from "@rio-cloud/rio-uikit/StatsWidgetSpacer";
 import { BigNumberOccurrence } from "../../../../../models/occurrence";
 
-export const BigNumbers = (props: { bigNumberAnalytics: BigNumberOccurrence }) => (
+export const BigNumbers = (props: {
+  bigNumberAnalytics: BigNumberOccurrence;
+}) => (
   <>
     <StatsWidgets className="margin-bottom-20">
       <StatsWidget>
@@ -18,7 +20,7 @@ export const BigNumbers = (props: { bigNumberAnalytics: BigNumberOccurrence }) =
           <StatsWidgetNumber
             className="text-color-primary"
             value={props.bigNumberAnalytics.totalOfOccurrence}
-            label="Qtd.  de chamados"
+            label="Chamados em andamento"
           />
         </StatsWidget.Body>
       </StatsWidget>
@@ -28,7 +30,7 @@ export const BigNumbers = (props: { bigNumberAnalytics: BigNumberOccurrence }) =
           <StatsWidgetNumber
             className="text-color-warning"
             value={props.bigNumberAnalytics.totalInService}
-            label="Tempo total em reparo"
+            label="Tempo total em serviço"
           />
           <StatsWidgetSpacer />
           <StatsWidgetNumber
