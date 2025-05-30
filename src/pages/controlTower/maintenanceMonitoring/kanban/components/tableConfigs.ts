@@ -6,7 +6,7 @@ const fixedColumnsValues = [
   "chassi",
   "odometro",
   "horimetro",
-  "tempo",
+  "fixedTempo",
 ];
 const fixedColumnsMobileValues = ["veiculo"];
 
@@ -75,7 +75,7 @@ const allColumns = [
     details: { width: 120, defaultWidth: 120, maxWidth: 350 },
   },
   {
-    value: "tempo",
+    value: "fixedTempo",
     label: "Tempo corrido total",
     details: { width: 150, defaultWidth: 250, maxWidth: 250 },
   },

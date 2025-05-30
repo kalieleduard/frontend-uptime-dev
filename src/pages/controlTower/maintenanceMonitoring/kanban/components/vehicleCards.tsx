@@ -49,7 +49,7 @@ export const VehicleCard = (props: IVehicleCardProps) => {
               <div className="flex items-center space-x-2">
                 <span className="rioglyph rioglyph-truck-baseline text-[20px]" />
                 <span className="font-semibold text-[14px] truncate max-w-[100px]">
-                  {props.occurrence.vehicleModel}
+                  {props.occurrence.vehicleName ?? props.occurrence.vehicleModel}
                 </span>
               </div>
               <div className="flex items-center space-x-1">

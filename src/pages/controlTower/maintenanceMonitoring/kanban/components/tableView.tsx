@@ -1,230 +1,127 @@
-import { fixedColumns, scrollableColumns } from "./tableConfigs";
+import { fixedColumns } from "./tableConfigs";
 import {
   renderTableCaption,
   renderTableHead,
 } from "../../../../../utils/tableUtils";
+import useOccurrence from "../../../../../hooks/useOccurrence";
+import { Occurrence } from "../../../../../models/occurrence";
+import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../../../../../enums/occurrenceStep";
+import { formatMilisecondsInDaysHoursMinutes } from "../../../../../utils/dateUtils";
 
 import "../styles.scss";
 
-export const mockAssets = [
-  {
-    id: "1",
-    criticidade: "Muito urgente",
-    veiculo: "VW29.530\nMeteor",
-    chassi: "9536H8342MR031321",
-    odometro: "7.000 KM",
-    horimetro: "147:26:59",
-    tempo: "24:26:59",
-    chamado: "Concluído\n03:00h",
-    triagem: "Em progresso\n03:00h",
-    deslocamento: "Não iniciado",
-    remocao: "Não iniciado",
-    diagnose2nivel: "Não iniciado",
-    diagnose3nivel: "Não iniciado",
-    diagnose4nivel: "Não iniciado",
-    analiseGarantia: "Não iniciado",
-    okCliente: "Não iniciado",
-    pecas: "Não iniciado",
-    pecasTransito: "Não iniciado",
-    aguardandoReparo: "Não iniciado",
-    reparo: "Não iniciado",
-    liberacao: "Não iniciado",
-  },
-  {
-    id: "2",
-    criticidade: "Muito urgente",
-    veiculo: "VW29.530\nMeteor",
-    chassi: "9536G8241LR021010",
-    odometro: "140.020 KM",
-    horimetro: "147:26:59",
-    tempo: "24:26:59",
-    chamado: "Concluído\n03:00h",
-    triagem: "Em progresso\n03:00h",
-    deslocamento: "Não iniciado",
-    remocao: "Não iniciado",
-    diagnose2nivel: "Não iniciado",
-    diagnose3nivel: "Não iniciado",
-    diagnose4nivel: "Não iniciado",
-    analiseGarantia: "Não iniciado",
-    okCliente: "Não iniciado",
-    pecas: "Não iniciado",
-    pecasTransito: "Não iniciado",
-    aguardandoReparo: "Não iniciado",
-    reparo: "Não iniciado",
-    liberacao: "Não iniciado",
-  },
-  {
-    id: "3",
-    criticidade: "Muito urgente",
-    veiculo: "VW29.530\nMeteor",
-    chassi: "9536G8241LR021410",
-    odometro: "24.500 KM",
-    horimetro: "147:26:59",
-    tempo: "24:26:59",
-    chamado: "Concluído\n03:00h",
-    triagem: "Em progresso\n03:00h",
-    deslocamento: "Não iniciado",
-    remocao: "Não iniciado",
-    diagnose2nivel: "Não iniciado",
-    diagnose3nivel: "Não iniciado",
-    diagnose4nivel: "Não iniciado",
-    analiseGarantia: "Não iniciado",
-    okCliente: "Não iniciado",
-    pecas: "Não iniciado",
-    pecasTransito: "Não iniciado",
-    aguardandoReparo: "Não iniciado",
-    reparo: "Não iniciado",
-    liberacao: "Não iniciado",
-  },
-  {
-    id: "4",
-    criticidade: "Muito urgente",
-    veiculo: "e-Delivery 11\ne-Delivery",
-    chassi: "9536G8241LR021810",
-    odometro: "224.120 KM",
-    horimetro: "147:26:59",
-    tempo: "24:26:59",
-    chamado: "Concluído\n03:00h",
-    triagem: "Em progresso\n03:00h",
-    deslocamento: "Não iniciado",
-    remocao: "Não iniciado",
-    diagnose2nivel: "Não iniciado",
-    diagnose3nivel: "Não iniciado",
-    diagnose4nivel: "Não iniciado",
-    analiseGarantia: "Não iniciado",
-    okCliente: "Não iniciado",
-    pecas: "Não iniciado",
-    pecasTransito: "Não iniciado",
-    aguardandoReparo: "Não iniciado",
-    reparo: "Não iniciado",
-    liberacao: "Não iniciado",
-  },
-  {
-    id: "5",
-    criticidade: "Muito urgente",
-    veiculo: "VW29.530\nMeteor",
-    chassi: "9536G8241LR021710",
-    odometro: "81.580 KM",
-    horimetro: "147:26:59",
-    tempo: "24:26:59",
-    chamado: "Concluído\n03:00h",
-    triagem: "Em progresso\n03:00h",
-    deslocamento: "Não iniciado",
-    remocao: "Não iniciado",
-    diagnose2nivel: "Não iniciado",
-    diagnose3nivel: "Não iniciado",
-    diagnose4nivel: "Não iniciado",
-    analiseGarantia: "Não iniciado",
-    okCliente: "Não iniciado",
-    pecas: "Não iniciado",
-    pecasTransito: "Não iniciado",
-    aguardandoReparo: "Não iniciado",
-    reparo: "Não iniciado",
-    liberacao: "Não iniciado",
-  },
-  {
-    id: "6",
-    criticidade: "Muito urgente",
-    veiculo: "VW20.480\nConstellation",
-    chassi: "9536G8241LR021610",
-    odometro: "155.540 KM",
-    horimetro: "147:26:59",
-    tempo: "24:26:59",
-    chamado: "Concluído\n03:00h",
-    triagem: "Em progresso\n03:00h",
-    deslocamento: "Não iniciado",
-    remocao: "Não iniciado",
-    diagnose2nivel: "Não iniciado",
-    diagnose3nivel: "Não iniciado",
-    diagnose4nivel: "Não iniciado",
-    analiseGarantia: "Não iniciado",
-    okCliente: "Não iniciado",
-    pecas: "Não iniciado",
-    pecasTransito: "Não iniciado",
-    aguardandoReparo: "Não iniciado",
-    reparo: "Não iniciado",
-    liberacao: "Não iniciado",
-  },
-];
-
-const renderCellContent = (column: string, value: string) => {
+const renderCellContent = (column: string, occurrence: Occurrence) => {
   if (column === "criticidade") {
+    const criticalityColorMap = {
+      5: "bg-red-500",
+      4: "bg-orange-400",
+      3: "bg-yellow-500",
+      2: "bg-green-500",
+      1: "bg-blue-500",
+    };
+
+    const criticalityLabelMap = {
+      5: "Emergência",
+      4: "Muito urgente",
+      3: "Urgente",
+      2: "Pouco urgente",
+      1: "Pouco urgente",
+    };
+
     return (
       <div className="flex items-center gap-4">
-        <span className="w-[9px] h-[9px] rounded-full bg-[#FDC275] inline-block" />
-        <span>{value}</span>
+        <span className={`w-[9px] h-[9px] rounded-full ${criticalityColorMap[occurrence.criticality as keyof typeof criticalityColorMap]} inline-block`} />
+        <span>{criticalityLabelMap[occurrence.criticality as keyof typeof criticalityLabelMap]}</span>
       </div>
     );
   }
 
   if (column === "veiculo") {
-    const [modelo, linha] = value.split("\n");
     return (
       <div className="flex flex-col text-[#2C3E50] leading-tight">
-        <span className="text-sm font-medium">{modelo}</span>
-        <span className="text-[#556677]">{linha}</span>
+        <div className="truncate text-sm font-medium">{occurrence.vehicleName ?? '-'}</div>
+        <div className="text-[#556677] truncate">{occurrence.vehicleModel ?? '-'}</div>
       </div>
     );
   }
 
-  if (["chamado", "triagem"].includes(column)) {
-    const [status, time] = value.split("\n");
-    const badgeColor =
-      status === "Concluído"
-        ? "bg-[#ECFDF3] text-[#067647] border border-[#ABEFC6]"
-        : status === "Em progresso"
-        ? "bg-[#F0F9FF] text-[#026AA2] border border-[#B9E6FE]"
-        : "bg-gray-200 text-gray-600";
-
+  if (column === "chassi") {
     return (
-      <div className="flex gap-[5px]">
-        <span
-          className={`px-2 py-[2px] rounded-full font-medium w-[100px] text-center ${badgeColor}`}
-        >
-          {status}
-        </span>
-        {time && (
-          <span className="flex items-center gap-1 font-semibold">
-            <span className="rioglyph rioglyph-time-line" />
-            {time}
-          </span>
-        )}
+      <div className="flex flex-col text-[#2C3E50] leading-tight">
+        <span>{occurrence.vehicleChassis}</span>
       </div>
     );
   }
 
-  if (
-    [
-      "deslocamento",
-      "remocao",
-      "diagnose2nivel",
-      "diagnose3nivel",
-      "diagnose4nivel",
-      "analiseGarantia",
-      "okCliente",
-      "pecas",
-      "pecasTransito",
-      "aguardandoReparo",
-      "reparo",
-      "liberacao",
-    ].includes(column)
-  ) {
-    return <span className="px-2 py-[2px]">{value}</span>;
+  if (column === "odometro") {
+    return (
+      <div className="flex flex-col text-[#2C3E50] leading-tight">
+        <span>{occurrence.vehicleOdometer} KM</span>
+      </div>
+    );
   }
 
-  if (["tempo"].includes(column)) {
+  if (column === "horimetro") {
+    return (
+      <div className="flex flex-col text-[#2C3E50] leading-tight">
+        <span>{occurrence.vehicleHourmeter}</span>
+      </div>
+    );
+  }
+
+  if (column === "fixedTempo") {
+    return (
+      <div className="flex items-center gap-4 text-[#2C3E50] leading-tight">
+        <span className="rioglyph rioglyph-time-alt text-size-18" />
+        <span>{
+          formatMilisecondsInDaysHoursMinutes(occurrence.steps?.filter(step => step.dtEnd && step.dtStart).reduce((acc, step) => acc + (step.dtEnd!.getTime() - step.dtStart!.getTime()), 0) ?? 0)}
+        </span>
+      </div>
+    );
+  }
+
+  const stepFound = occurrence.steps?.find(step => step.step === OccurrenceStepEnum[column as keyof typeof OccurrenceStepEnum]);
+
+  if (!stepFound) return <span className="px-2 py-[2px]">Não iniciado</span>;
+
+  const [status, time] = [stepFound.dtEnd ? 'Concluído' : 'Em progresso', stepFound.dtEnd && stepFound.dtStart ? formatMilisecondsInDaysHoursMinutes(stepFound.dtEnd.getTime() - stepFound.dtStart.getTime()) : ''];
+
+  if (column === "tempo") {
     return (
       <span className="flex items-center gap-2">
         <span className="rioglyph rioglyph-time-alt text-size-18" />
-        {value}
+        {time}
       </span>
     );
   }
 
-  return value;
+  const badgeColor =
+    status === "Concluído"
+      ? "bg-[#ECFDF3] text-[#067647] border border-[#ABEFC6]"
+      : status === "Em progresso"
+        ? "bg-[#F0F9FF] text-[#026AA2] border border-[#B9E6FE]"
+        : "bg-gray-200 text-gray-600";
+
+  return (
+    <div className="flex gap-[5px]">
+      <span
+        className={`px-2 py-[2px] rounded-full font-medium w-[100px] text-center ${badgeColor}`}
+      >
+        {status}
+      </span>
+      {time && (
+        <span className="flex items-center gap-1 font-semibold">
+          <span className="rioglyph rioglyph-time-line" />
+          {time}
+        </span>
+      )}
+    </div>
+  );
 };
 
 const TableKanbanView = () => {
+  const { occurrenceList } = useOccurrence('TOWER');
+
   return (
     <div id="TableCommonDemo">
       <div className="tables-row">
@@ -242,17 +139,17 @@ const TableKanbanView = () => {
                     column.value,
                     column.label,
                     "veiculo",
-                    () => {}
+                    () => { }
                   )
                 )}
               </tr>
             </thead>
             <tbody>
-              {mockAssets.map((asset, assetIndex) => (
-                <tr key={assetIndex}>
+              {occurrenceList.map((occurrence, occurrenceIndex) => (
+                <tr key={occurrenceIndex}>
                   {fixedColumns.map((column, colIndex) => (
                     <td
-                      key={`${column.value}-${assetIndex}-${colIndex}`}
+                      key={`${column.value}-${occurrenceIndex}-${colIndex}`}
                       data-field={column.label}
                       style={
                         column.value !== "veiculo"
@@ -262,7 +159,7 @@ const TableKanbanView = () => {
                     >
                       {renderCellContent(
                         column.value,
-                        asset[column.value as keyof typeof asset]
+                        occurrence
                       )}
                     </td>
                   ))}
@@ -278,33 +175,33 @@ const TableKanbanView = () => {
             style={{ minWidth: "2000px" }}
           >
             <colgroup>
-              {scrollableColumns.map((column) =>
-                renderTableCaption(column.value, column.details)
+              {Object.values(OccurrenceStepLabelEnum).map((column) =>
+                renderTableCaption(column, { width: 200, defaultWidth: 200, maxWidth: 200 })
               )}
             </colgroup>
             <thead>
               <tr>
-                {scrollableColumns.map((column) =>
+                {Object.keys(OccurrenceStepLabelEnum).map((column) =>
                   renderTableHead(
-                    column.value,
-                    column.label,
+                    column,
+                    OccurrenceStepLabelEnum[column as keyof typeof OccurrenceStepLabelEnum],
                     "veiculo",
-                    () => {}
+                    () => { }
                   )
                 )}
               </tr>
             </thead>
             <tbody>
-              {mockAssets.map((asset, assetIndex) => (
-                <tr key={assetIndex}>
-                  {scrollableColumns.map((column, colIndex) => (
+              {occurrenceList.map((occurrence, occurrenceIndex) => (
+                <tr key={occurrenceIndex}>
+                  {Object.keys(OccurrenceStepLabelEnum).map((column, colIndex) => (
                     <td
-                      key={`${column.value}-${assetIndex}-${colIndex}`}
-                      data-field={column.label}
+                      key={`${OccurrenceStepEnum[column as keyof typeof OccurrenceStepEnum]}-${occurrenceIndex}-${colIndex}`}
+                      data-field={OccurrenceStepLabelEnum[column as keyof typeof OccurrenceStepLabelEnum]}
                     >
                       {renderCellContent(
-                        column.value,
-                        asset[column.value as keyof typeof asset]
+                        column,
+                        occurrence
                       )}
                     </td>
                   ))}
