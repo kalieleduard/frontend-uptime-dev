@@ -914,8 +914,14 @@ const ServiceChildForm = (props: IChildForm) => {
                         <input
                             id="vehicleMaximumPayload"
                             className="form-control"
-                            value={props.occurrence?.vehicleMaximumPayload}
-                            onChange={(e) => props.occurrence && props.setOccurrenceValue('vehicleMaximumPayload', e.target.value)}
+                            value={props.occurrence?.vehicleMaximumPayload?.toString() ?? '0'}
+                            onChange={(e) => {
+                                if (/^\d*$/.test(e.target.value) && !isNaN(parseInt(e.target.value))) {
+                                    props.occurrence && props.setOccurrenceValue('vehicleMaximumPayload', parseInt(e.target.value))
+                                } else if (e.target.value === '') {
+                                    props.occurrence && props.setOccurrenceValue('vehicleMaximumPayload', undefined)
+                                }
+                            }}
                             disabled={props.disabledAllFields || props.disabledFields.includes('vehicleMaximumPayload')}
                             maxLength={100}
                         />

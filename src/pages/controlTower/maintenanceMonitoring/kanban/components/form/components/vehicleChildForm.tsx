@@ -21,7 +21,7 @@ const VehicleChildForm = (props: IChildForm) => {
                         id="assetId"
                         placeholder="Buscar veículo pelo nome ou chassi..."
                         fetchOptions={async (searchTerm) => {
-                            const response = getFilteredAssets(searchTerm, 10, 0);
+                            const response = getFilteredAssets(searchTerm, 50, 0);
                             return response;
                         }}
                         optionLabel={{ name: 'Nome', chassis: 'Chassi' }}

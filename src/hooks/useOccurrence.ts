@@ -102,6 +102,38 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
         setLoadingMoreData(false);
     }
 
+    const reloadOccurrenceList = async () => {
+        setLoading(true);
+        const fetchData = async (page: number) => {
+            const data = await fetchOccurenceList({
+                criticalityFilter: criticalityFilter === "undefined" ? undefined : criticalityFilter,
+                chassisFilter,
+                startDateFilter: startDateFilter?.start,
+                endDateFilter: startDateFilter?.end,
+                updateDateFilter: updateDateFilter?.start,
+                updateDateFilterEnd: updateDateFilter?.end,
+            }, userRole, page, limit);
+
+            return data;
+        }
+
+        const updatedOccurrenceList: Occurrence[] = [];
+        for (let i = 0; i < page; i++) {
+            const data = await fetchData(i);
+            updatedOccurrenceList.push(...data);
+        }
+
+        setOccurrenceList([
+            ...occurrenceList.map(occurrenceEl => updatedOccurrenceList.find(updatedOccurrenceEl => updatedOccurrenceEl.id === occurrenceEl.id) ?? occurrenceEl),
+        ]);
+
+        getChartAnalytics();
+        getAverageTimeAnalytics();
+        getBigNumberAnalytics();
+
+        setLoading(false);
+    }
+
     const changeStep = async (occurrence: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum): Promise<Occurrence | null> => {
         const toStepEnum = Object.keys(OccurrenceStepEnum).find(key => OccurrenceStepEnum[key as keyof typeof OccurrenceStepEnum] === to) as keyof typeof OccurrenceStepEnum;
         
@@ -139,7 +171,8 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
 
             newOccurrence.steps = Object.values(uniqueSteps ?? {});
 
-            setOccurrenceList(occurrenceList.map(occurrenceEl => occurrenceEl.id === occurrence.id ? newOccurrence as Occurrence : occurrenceEl));
+            // setOccurrenceList(occurrenceList.map(occurrenceEl => occurrenceEl.id === occurrence.id ? newOccurrence as Occurrence : occurrenceEl));
+            await reloadOccurrenceList();
             setLoading(false);
             return newOccurrence as Occurrence;
         } catch (error: any) {
@@ -177,7 +210,8 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
                 }
             ]
             const success = await createOccurrence(occurrence);
-            setOccurrenceList([...occurrenceList, occurrence]);
+            // setOccurrenceList([...occurrenceList, occurrence]);
+            await reloadOccurrenceList();
             setLoading(false);
             return !!success;
         } catch (error: any) {
@@ -190,7 +224,8 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
     const save = async (occurrence: Occurrence): Promise<boolean> => {
         try {
             const success = await updateOccurrence(occurrence);
-            setOccurrenceList(occurrenceList.map(occurrenceEl => occurrenceEl.id === occurrence.id ? occurrence : occurrenceEl));
+            // setOccurrenceList(occurrenceList.map(occurrenceEl => occurrenceEl.id === occurrence.id ? occurrence : occurrenceEl));
+            await reloadOccurrenceList();
             return !!success;
         } catch (error: any) {
             console.error("Erro ao salvar:", error);
@@ -227,7 +262,8 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
 
             newOccurrence.steps = Object.values(uniqueSteps ?? {});
 
-            setOccurrenceList(occurrenceList.filter(occurrenceEl => occurrenceEl.id !== occurrence.id));
+            // setOccurrenceList(occurrenceList.filter(occurrenceEl => occurrenceEl.id !== occurrence.id));
+            await reloadOccurrenceList();
             return true;
         } catch (error: any) {
             console.error("Erro ao concluir ocorrência:", error);
