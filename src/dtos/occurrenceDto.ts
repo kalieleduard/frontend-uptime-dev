@@ -17,8 +17,8 @@ export const SummaryOccurrenceStepDto = (data: any): OccurrenceStep => ({
   id: data.uuid ?? '',
   name: data.stepDescription,
   step: data.stepName as OccurrenceStepEnum,
-  dtStart: data.startDate ? new Date(data.startDate) : undefined,
-  dtEnd: data.endDate ? new Date(data.endDate) : undefined,
+  dtStart: data.startDate ? new Date(data.startDate + 'Z') : undefined,
+  dtEnd: data.endDate ? new Date(data.endDate + 'Z') : undefined,
   estimatedTime: data.estimatedTime,
   latest: data.latest ?? 0,
 });
@@ -50,8 +50,8 @@ export const OccurrenceDto = (data: any): Occurrence => {
     checklist: data.checklist,
     customer: data.customer,
     renter: data.renter,
-    scheduleNumber: data.protocolNumber,
-    protocolNumber: '-',
+    scheduleNumber: data.scheduleNumber,
+    protocolNumber: data.protocolNumber,
 
     // Campos de pedido de peça
     partOrderDtOrder: data.partOrder?.dtOrder ? new Date(data.partOrder.dtOrder) : undefined,
@@ -75,6 +75,7 @@ export const OccurrenceDto = (data: any): Occurrence => {
     vehicleMaximumPayload: data.vehicle?.maximumPayload,
     vehicleCriticalPayload: toBoolean(data.vehicle?.criticalPayload),
     vehicleStopped: toBoolean(data.vehicle?.stopped),
+    emissionStandard: data.vehicle?.emissionStandard,
 
     // Motorista
     driverName: data.driver?.name,

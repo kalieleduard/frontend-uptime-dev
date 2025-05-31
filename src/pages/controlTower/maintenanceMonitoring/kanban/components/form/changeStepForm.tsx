@@ -170,7 +170,9 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
             body={unSavedDialog.body}
             onClose={() => setUnSavedDialog({ show: false, title: '', body: '' })}
             onConfirm={async () => {
-                if (!props.occurrence || !nextStep || !props.step.step) return;
+                if (!props.occurrence || !props.step.step) return;
+
+                if(props.step.step !== OccurrenceStepEnum.RELEASE && !nextStep) return;
 
                 if (!props.isValidStep(props.requiredFields)) {
                     setErrorDialog({
@@ -183,17 +185,33 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
                     return;
                 }
 
-                setLoading(true);
-
-                const newOccurrence = await props.changeStep(props.occurrence, props.step.step, nextStep ?? OccurrenceStepEnum.CALL);
-                if (!newOccurrence) {
+                if(props.step.step !== OccurrenceStepEnum.RELEASE) {
+                    setLoading(true);
+    
+                    const newOccurrence = await props.changeStep(props.occurrence, props.step.step, nextStep ?? OccurrenceStepEnum.CALL);
+                    if (!newOccurrence) {
+                        setLoading(false);
+                        setErrorDialog({ show: true, title: 'Erro ao alterar etapa', body: <div>Verifique os dados e tente novamente ou entre em contato com o suporte.</div> });
+                        return;
+                    }
+    
+                    props.onClose();
                     setLoading(false);
-                    setErrorDialog({ show: true, title: 'Erro ao alterar etapa', body: <div>Verifique os dados e tente novamente ou entre em contato com o suporte.</div> });
-                    return;
                 }
 
-                props.onClose();
-                setLoading(false);
+                if(props.step.step === OccurrenceStepEnum.RELEASE) {
+                    setFinishLoading(true);
+
+                    const newOccurrence = await props.finishOccurrence(props.occurrence);
+                    if (!newOccurrence) {
+                        setFinishLoading(false);
+                        setErrorDialog({ show: true, title: 'Erro ao concluir ocorrência', body: <div>Verifique os dados e tente novamente ou entre em contato com o suporte.</div> });
+                        return;
+                    }
+
+                    props.onClose();
+                    setFinishLoading(false);
+                }
             }}
         />
     </div>;

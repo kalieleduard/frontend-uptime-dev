@@ -102,7 +102,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
         setLoadingMoreData(false);
     }
 
-    const reloadOccurrenceList = async () => {
+    const reloadOccurrenceList = async (occurrenceIdToRemove?: string) => {
         setLoading(true);
         const fetchData = async (page: number) => {
             const data = await fetchOccurenceList({
@@ -124,7 +124,9 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
         }
 
         setOccurrenceList([
-            ...occurrenceList.map(occurrenceEl => updatedOccurrenceList.find(updatedOccurrenceEl => updatedOccurrenceEl.id === occurrenceEl.id) ?? occurrenceEl),
+            ...occurrenceList
+            .filter(occurrenceEl => occurrenceEl.id !== occurrenceIdToRemove)
+            .map(occurrenceEl => updatedOccurrenceList.find(updatedOccurrenceEl => updatedOccurrenceEl.id === occurrenceEl.id) ?? occurrenceEl),
         ]);
 
         getChartAnalytics();
@@ -171,7 +173,6 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
 
             newOccurrence.steps = Object.values(uniqueSteps ?? {});
 
-            // setOccurrenceList(occurrenceList.map(occurrenceEl => occurrenceEl.id === occurrence.id ? newOccurrence as Occurrence : occurrenceEl));
             await reloadOccurrenceList();
             setLoading(false);
             return newOccurrence as Occurrence;
@@ -210,7 +211,6 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
                 }
             ]
             const success = await createOccurrence(occurrence);
-            // setOccurrenceList([...occurrenceList, occurrence]);
             await reloadOccurrenceList();
             setLoading(false);
             return !!success;
@@ -224,7 +224,6 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
     const save = async (occurrence: Occurrence): Promise<boolean> => {
         try {
             const success = await updateOccurrence(occurrence);
-            // setOccurrenceList(occurrenceList.map(occurrenceEl => occurrenceEl.id === occurrence.id ? occurrence : occurrenceEl));
             await reloadOccurrenceList();
             return !!success;
         } catch (error: any) {
@@ -236,34 +235,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
     const finish = async (occurrence: Occurrence): Promise<boolean> => {
         try {
             await finishOccurrence(occurrence);
-            
-            const latest = occurrence.steps?.filter(occurrenceStep => occurrenceStep.step === OccurrenceStepEnum.RELEASE).length;
-            const newOccurrence = {
-                ...occurrence,
-                steps: [
-                    ...(occurrence.steps ?? []).map(occurrenceStep => {
-                        if (occurrenceStep.step === OccurrenceStepEnum.RELEASE) {
-                            occurrenceStep.dtEnd = new Date();
-                            occurrenceStep.latest = latest ?? 0;
-                        }
-                        return occurrenceStep;
-                    })
-                ]
-            };
-
-            const uniqueSteps = newOccurrence.steps
-                ?.reduce((acc, curr) => {
-                    if (!curr.step) return acc;
-                    if (!acc[curr.step] || (acc[curr.step] as OccurrenceStep).latest < (curr as OccurrenceStep).latest) {
-                        acc[curr.step] = curr as OccurrenceStep;
-                    }
-                    return acc;
-                }, {} as Record<string, OccurrenceStep>);
-
-            newOccurrence.steps = Object.values(uniqueSteps ?? {});
-
-            // setOccurrenceList(occurrenceList.filter(occurrenceEl => occurrenceEl.id !== occurrence.id));
-            await reloadOccurrenceList();
+            await reloadOccurrenceList(occurrence.id);
             return true;
         } catch (error: any) {
             console.error("Erro ao concluir ocorrência:", error);
