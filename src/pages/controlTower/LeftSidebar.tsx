@@ -5,6 +5,7 @@ import Calendar from "../../components/calendar";
 import { Sidebar } from "@rio-cloud/rio-uikit";
 import AssetTreeSidebar from "../../components/assetsTree";
 import { useLocation } from "react-router-dom";
+import Indicators from "../../components/indicators";
 
 export type SidebarDemoKey = "showSidebarLeft";
 
@@ -18,15 +19,22 @@ export type SidebarProps = Partial<Record<SidebarDemoKey, boolean>> & {
 
 const LeftSidebar = (props: SidebarProps) => {
   const [showCalendar, setShowCalendar] = useState(false);
+  const [showIndicators, setShowIndicators] = useState(false);
   const [showSidebarLeft, setShowSidebarLeft] = useState(false);
 
-  const showAssetTreeFromRoutes = [ '/control-tower/monitoring' ];
+  const showAssetTreeFromRoutes = ["/control-tower/monitoring"];
   const location = useLocation();
   const currentRoute = location.pathname;
-  const showAssetTree = showAssetTreeFromRoutes.some(route => currentRoute.includes(route));
+  const showAssetTree = showAssetTreeFromRoutes.some((route) =>
+    currentRoute.includes(route)
+  );
 
   const handleCalendar = () => {
     setShowCalendar(!showCalendar);
+  };
+
+  const handleIndicators = () => {
+    setShowIndicators(!showIndicators);
   };
 
   const toggleSidebarLeft = () => setShowSidebarLeft(!showSidebarLeft);
@@ -34,23 +42,36 @@ const LeftSidebar = (props: SidebarProps) => {
   return (
     <ApplicationLayout.Sidebar>
       <div className="icons-col">
-        {
-          showAssetTree ?
+        {showAssetTree ? (
           <span
             className="rioglyph rioglyph-truck"
             onClick={toggleSidebarLeft}
-          ></span> :
+          ></span>
+        ) : (
           <span />
-        }
+        )}
 
         <div className="display-flex flex-column align-items-center icons-col__bottom">
+          <div className="chart">
+            <img
+              className="w-[22px] h-[22px] cursor-pointer"
+              src="/assets/images/chart.svg"
+              alt=""
+              onClick={handleIndicators}
+            />
+            ]{" "}
+          </div>
+
+          {showIndicators && (
+            <Indicators closeSidebar={() => handleIndicators()} />
+          )}
+
           <ChatMessages />
           <span
             onClick={handleCalendar}
             className="rioglyph rioglyph-calendar"
           ></span>
-          {
-            showAssetTree &&
+          {showAssetTree && (
             <span
               className={
                 showSidebarLeft
@@ -59,7 +80,7 @@ const LeftSidebar = (props: SidebarProps) => {
               }
               onClick={toggleSidebarLeft}
             ></span>
-          }
+          )}
         </div>
       </div>
 
