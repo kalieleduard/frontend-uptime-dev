@@ -25,7 +25,7 @@ interface IGenericCardProps {
 
 const statusStyles = {
   isCompleted: {
-    border: "border-color-primary",
+    border: "border-color-success",
     bg: "bg-green-50",
     text: "text-green-700",
     ring: "border-green-200",
@@ -34,7 +34,7 @@ const statusStyles = {
     hoverText: "hover:text-white hover:font-bold",
   },
   isInProgress: {
-    border: "border-color-info",
+    border: "border-color-highlight",
     bg: "bg-blue-50",
     text: "text-blue-700",
     ring: "border-blue-200",
@@ -43,7 +43,7 @@ const statusStyles = {
     hoverText: "hover:text-white hover:font-bold",
   },
   isOpen: {
-    border: "border-color-darkest",
+    border: "border-color-dark",
     bg: "bg-gray-200",
     text: "text-gray-600",
     ring: "border-gray-300",
@@ -103,7 +103,7 @@ export const GenericCard = (props: IGenericCardProps) => {
         <div
           key={props.occurrence.id}
           className={`width-300 border ${props.summaryStep ? "cursor-pointer" : ""} ${styles.border} rounded-lg p-4 ${styles.cardBg} text-size-14 text-gray-800 space-y-3`}
-          style={{ height: "149px" }}
+          style={{ height: "149px", borderWidth: "1.7px" }}
           onClick={() => props.summaryStep && setView("form")}
         >
           <div className="space-y-2">
