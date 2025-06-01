@@ -11,7 +11,7 @@ import { formatMilisecondsInDaysHoursMinutes } from "../../../../../utils/dateUt
 
 type LineData = {
   date: string;
-  Quantidade: number;
+  qtd: number;
 };
 
 export const StepCharts = (
@@ -85,20 +85,23 @@ export const StepCharts = (
     return [];
   };
 
+  const [showAverageTimeChart, setShowAverageTimeChart] = useState(true);
+  const [showQuantityChart, setShowQuantityChart] = useState(false);
+
   return (
     <>
-      <div className="flex justify-between items-center gap-4 bg-[#E8EDF3] mb-[40px] rounded">
+      <div className="flex justify-between items-center gap-4 bg-[#E8EDF3] rounded">
         <div className="flex overflow-hidden gap-6">
           <div>
             <button
-              className={`btn rounded-tr-none rounded-br-none w-[125px] ${selectedMetric === "average" ? "btn-primary" : "btn-default"
+              className={`btn rounded-tr-none rounded-br-none w-1/2 ${selectedMetric === "average" ? "btn-primary" : "btn-default"
                 }`}
               onClick={() => setSelectedMetric("average")}
             >
               Média de tempo
             </button>
             <button
-              className={`btn rounded-tl-none rounded-bl-none w-[125px] ${selectedMetric === "quantity" ? "btn-primary" : "btn-default"
+              className={`btn rounded-tl-none rounded-bl-none w-1/2 ${selectedMetric === "quantity" ? "btn-primary" : "btn-default"
                 }`}
               onClick={() => setSelectedMetric("quantity")}
             >
@@ -109,14 +112,14 @@ export const StepCharts = (
           {selectedMetric === "quantity" && (
             <div>
               <button
-                className={`btn rounded-tr-none rounded-br-none w-[100px] ${timePeriod === "monthly" ? "btn-primary" : "btn-default"
+                className={`btn rounded-tr-none rounded-br-none w-1/2 ${timePeriod === "monthly" ? "btn-primary" : "btn-default"
                   }`}
                 onClick={() => setTimePeriod("monthly")}
               >
                 Mensal
               </button>
               <button
-                className={`btn rounded-tl-none rounded-bl-none w-[100px] ${timePeriod === "daily" ? "btn-primary" : "btn-default"
+                className={`btn rounded-tl-none rounded-bl-none w-1/2 ${timePeriod === "daily" ? "btn-primary" : "btn-default"
                   }`}
                 onClick={() => setTimePeriod("daily")}
               >
@@ -129,87 +132,113 @@ export const StepCharts = (
         <BigNumbers bigNumberAnalytics={props.bigNumberAnalytics} />
       </div>
 
-      <div className="bg-white p-4 shadow rounded text-sm mb-[40px]">
+      <div className="bg-white shadow rounded text-sm">
         {selectedMetric === "average" && (
           <>
-            <span className="flex w-full text-size-16 font-semibold py-[8px] border-b-2 mb-[16px] border-gray-100">
-              Tempo médio por etapa de reparo
+            <span className="flex w-full justify-between text-size-16 font-semibold p-8">
+              <div>
+                Tempo médio por etapa de reparo
+              </div>
+              <div className="cursor-pointer" onClick={() => setShowAverageTimeChart(!showAverageTimeChart)}>
+                <span className={`rioglyph rioglyph-chevron-${showAverageTimeChart ? "up" : "down"}`} />
+              </div>
             </span>
 
-            <div className="flex items-center justify-between overflow-x-auto pb-2 mb-4">
+            {showAverageTimeChart && <div className="flex items-center overflow-x-auto pb-2 mb-4">
               {Object.keys(OccurrenceStepEnum).map((stepEnum) => (
-                <button
+                <div
                   key={stepEnum}
                   onClick={() => setActiveTab(OccurrenceStepEnum[stepEnum])}
-                  className={`flex flex-col justify-center gap-6 w-full border border-gray-200 text-center transition bg-gray-100 h-[88px] text-size-14 ${activeTab === OccurrenceStepEnum[stepEnum]
-                    ? "bg-white text-color-primary"
+                  className={`flex flex-col justify-center border-b-2 border-t-2 text-left transition bg-gray-100 h-[58px] px-4 flex-1 min-w-0 cursor-pointer ${activeTab === OccurrenceStepEnum[stepEnum]
+                    ? "bg-white text-color-primary font-bold border-b-4 border-b-[#30B4C0]"
                     : "hover:bg-gray-100 text-color-gray"
+                    } ${stepEnum !== Object.keys(OccurrenceStepEnum)[Object.keys(OccurrenceStepEnum).length - 1]
+                      ? "border-r-[1px]"
+                      : ""
                     }`}
                 >
-                  <div>{OccurrenceStepLabelEnum[stepEnum]}</div>
-                  <div className="font-semibold text-size-16">
+                  <div className="text-size-12 truncate pb-4">{OccurrenceStepLabelEnum[stepEnum]}</div>
+                  <div className="font-semibold text-size-16 truncate">
                     {props.averageTimeAnalytics[OccurrenceStepEnum[stepEnum]]?.length > 0 ? formatMilisecondsInDaysHoursMinutes(((props.averageTimeAnalytics[OccurrenceStepEnum[stepEnum]]?.reduce((acc, curr) => {
                       return acc + (curr.averageInMinutes ?? 0);
                     }, 0) ?? 0) / props.averageTimeAnalytics[OccurrenceStepEnum[stepEnum]]?.length) * 60000) : '0m'}
                   </div>
-                </button>
+                </div>
               ))}
-            </div>
+            </div>}
 
-            <div className="height-300 overflow-x-auto max-w-full">
-              <BarChart
-                data={(
-                  props.averageTimeAnalytics[activeTab]?.map((item: { name: string, average: string, averageInMinutes: number }) => ({
-                    label: item.name,
-                    'Média': item.averageInMinutes,
-                  })) ?? []
-                )}
-                dataKey="label"
-                xAxisOptions={{ dataKey: "label" }}
-                showYAxis={false}
-                margin={{ bottom: 15 }}
-                style={{ color: "#a7afbb", fontSize: 14 }}
-                bars={[
-                  <Bar
-                    key="bar"
-                    dataKey="Média"
-                    fill="#4F46E5"
-                    unit="min"
-                    radius={[3, 3, 0, 0]}
-                    label={<CustomLabel />}
-                  />,
-                ]}
-              />
-            </div>
+            {showAverageTimeChart && <div className="w-full h-full overflow-x-auto px-8 py-2">
+              <div
+                style={{
+                  minWidth: '100%',
+                  width: `${120 * (props.averageTimeAnalytics[activeTab]?.length || 0)}px`,
+                  height: '150px'
+                }}
+              >
+                <BarChart
+                  data={(props.averageTimeAnalytics[activeTab]
+                    ?.map((item: { name: string, average: string, averageInMinutes: number }) => ({
+                      label: item.name,
+                      time: item.averageInMinutes,
+                    })) ?? []
+                  )}
+                  dataKey="label"
+                  xAxisOptions={{ dataKey: "label" }}
+                  tooltip={false}
+                  showYAxis={false}
+                  margin={{ bottom: 15, top: 15 }}
+                  style={{ color: "#a7afbb", fontSize: 14 }}
+                  width={Math.max((props.averageTimeAnalytics[activeTab]?.length || 0) * 100, 600)}
+                  bars={[
+                    <Bar
+                      key="bar"
+                      dataKey={(e: any) => e.time}
+                      fill="#4F46E5"
+                      radius={[3, 3, 0, 0]}
+                      label={<CustomLabel />}
+                      barSize={80}
+                    />,
+                  ]}
+                />
+              </div>
+            </div>}
           </>
         )}
 
         {selectedMetric === "quantity" && (
           <>
-            <span className="flex w-full text-size-16 font-semibold py-[8px] border-b-2 mb-[16px] border-gray-100">
-              Quantidade por etapa de reparo -{" "}
-              {timePeriod === "daily" ? "Diário" : "Mensal"}
+            <span className="flex w-full justify-between text-size-16 font-semibold p-8">
+              <div>
+                Quantidade por etapa de reparo -{" "}
+                {timePeriod === "daily" ? "Diário" : "Mensal"}
+              </div>
+              <div className="cursor-pointer" onClick={() => setShowQuantityChart(!showQuantityChart)}>
+                <span className={`rioglyph rioglyph-chevron-${showQuantityChart ? "up" : "down"}`} />
+              </div>
             </span>
 
-            <div className="flex items-center justify-between overflow-x-auto pb-2 mb-4">
+            {showQuantityChart && <div className="flex items-center justify-between overflow-x-auto pb-2 mb-4">
               {Object.keys(OccurrenceStepEnum).map((stepEnum) => (
-                <button
+                <div
                   key={stepEnum}
                   onClick={() => setActiveTab(OccurrenceStepEnum[stepEnum])}
-                  className={`flex flex-col justify-center gap-6 w-full border border-gray-200 text-center transition bg-gray-100 h-[88px] text-size-14 ${activeTab === OccurrenceStepEnum[stepEnum]
-                    ? "bg-white text-color-primary"
+                  className={`flex flex-col justify-center border-b-2 border-t-2 text-left transition bg-gray-100 h-[58px] px-4 flex-1 min-w-0 cursor-pointer ${activeTab === OccurrenceStepEnum[stepEnum]
+                    ? "bg-white text-color-primary font-bold border-b-4 border-b-[#30B4C0]"
                     : "hover:bg-gray-100 text-color-gray"
+                    } ${stepEnum !== Object.keys(OccurrenceStepEnum)[Object.keys(OccurrenceStepEnum).length - 1]
+                      ? "border-r-[1px]"
+                      : ""
                     }`}
                 >
-                  <div>{OccurrenceStepLabelEnum[stepEnum]}</div>
-                  <div className="font-semibold text-size-16">
+                  <div className="text-size-12 truncate pb-4">{OccurrenceStepLabelEnum[stepEnum]}</div>
+                  <div className="font-semibold text-size-16 truncate">
                     {props.chartQuantityAnalytics[timePeriod][OccurrenceStepEnum[stepEnum]]?.reduce((acc, curr) => acc + curr.quantity, 0) ?? 0}
                   </div>
-                </button>
+                </div>
               ))}
-            </div>
+            </div>}
 
-            <div className="height-300 overflow-x-auto max-w-full">
+            {showQuantityChart && <div className="height-200 overflow-x-auto max-w-full px-8 py-2">
               <LineChart
                 data={
                   getDateRange(props.chartQuantityAnalytics[timePeriod][activeTab] ?? [])
@@ -228,15 +257,18 @@ export const StepCharts = (
                       }
                       return {
                         date: item.date,
-                        'Quantidade': item.value,
+                        qtd: item.value,
                       }
                     })
                 }
                 dataKey={(entry: LineData) => entry.date}
                 xAxisOptions={{ padding: { left: 30, right: 30 } }}
                 showGrid
+                tooltip={false}
+                margin={{ bottom: 15, top: 25 }}
                 gridOptions={{
                   vertical: false,
+                  horizontal: false,
                   strokeDasharray: "0",
                   stroke: "gray-lighter",
                 }}
@@ -244,13 +276,20 @@ export const StepCharts = (
                 lines={[
                   <Line
                     key="line"
-                    dataKey="Quantidade"
+                    dataKey="qtd"
                     type="linear"
                     strokeWidth={2}
+                    label={{
+                      offset: 10,
+                      position: 'top',
+                      fill: '#a7afbb',
+                      fontSize: 14,
+                      formatter: (value: number) => value > 0 ? `${value}` : ''
+                    }}
                   />,
                 ]}
               />
-            </div>
+            </div>}
           </>
         )}
       </div>
