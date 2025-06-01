@@ -3,7 +3,6 @@ import {
   renderTableCaption,
   renderTableHead,
 } from "../../../../../utils/tableUtils";
-import useOccurrence from "../../../../../hooks/useOccurrence";
 import { Occurrence } from "../../../../../models/occurrence";
 import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../../../../../enums/occurrenceStep";
 import { formatMilisecondsInDaysHoursMinutes } from "../../../../../utils/dateUtils";
@@ -11,7 +10,12 @@ import useTableScroll from "../../../../../hooks/useTableScroll";
 
 import "../styles.scss";
 
-const renderCellContent = (column: string, occurrence: Occurrence) => {
+const renderCellContent = (column: string, occurrence: Occurrence, loading: boolean) => {
+
+  if (loading) {
+    return <div className="animate-pulse w-3/4 h-4 bg-gray-300 rounded" />;
+  }
+
   if (column === "criticidade") {
     const criticalityColorMap = {
       5: "bg-red-500",
@@ -122,6 +126,7 @@ const renderCellContent = (column: string, occurrence: Occurrence) => {
 
 interface TableKanbanViewProps {
   occurrenceList: Occurrence[];
+  loading: boolean;
 }
 
 const TableKanbanView = (props: TableKanbanViewProps) => {
@@ -150,7 +155,10 @@ const TableKanbanView = (props: TableKanbanViewProps) => {
               </tr>
             </thead>
             <tbody>
-              {props.occurrenceList.map((occurrence, occurrenceIndex) => (
+              {(props.loading ?
+                new Array(10).fill(0)
+                : props.occurrenceList)
+                .map((occurrence, occurrenceIndex) => (
                 <tr key={occurrenceIndex}>
                   {fixedColumns.map((column, colIndex) => (
                     <td
@@ -164,7 +172,8 @@ const TableKanbanView = (props: TableKanbanViewProps) => {
                     >
                       {renderCellContent(
                         column.value,
-                        occurrence
+                        occurrence,
+                        props.loading
                       )}
                     </td>
                   ))}
@@ -201,7 +210,10 @@ const TableKanbanView = (props: TableKanbanViewProps) => {
               </tr>
             </thead>
             <tbody>
-              {props.occurrenceList.map((occurrence, occurrenceIndex) => (
+              {(props.loading ?
+                new Array(10).fill(0)
+                : props.occurrenceList)
+                .map((occurrence, occurrenceIndex) => (
                 <tr key={occurrenceIndex}>
                   {Object.keys(OccurrenceStepLabelEnum).map((column, colIndex) => (
                     <td
@@ -210,7 +222,8 @@ const TableKanbanView = (props: TableKanbanViewProps) => {
                     >
                       {renderCellContent(
                         column,
-                        occurrence
+                        occurrence,
+                        props.loading
                       )}
                     </td>
                   ))}
