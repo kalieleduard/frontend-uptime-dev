@@ -86,7 +86,7 @@ export const StepCharts = (
   };
 
   const [showAverageTimeChart, setShowAverageTimeChart] = useState(true);
-  const [showQuantityChart, setShowQuantityChart] = useState(false);
+  const [showQuantityChart, setShowQuantityChart] = useState(true);
 
   return (
     <>
