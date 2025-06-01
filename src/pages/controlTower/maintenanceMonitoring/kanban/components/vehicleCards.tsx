@@ -27,7 +27,7 @@ export const VehicleCard = (props: IVehicleCardProps) => {
     4: "Muito urgente",
     3: "Urgente",
     2: "Pouco urgente",
-    1: "Pouco urgente",
+    1: "Não urgente",
   };
 
   return (
@@ -44,6 +44,7 @@ export const VehicleCard = (props: IVehicleCardProps) => {
           <div
             key={props.index}
             className={`border border-black rounded-lg p-4 bg-white h-[149px] ${isMobile() ? "w-[300px]" : ""}`}
+            style={{ borderWidth: "1.7px" }}
           >
             <div className="flex items-center justify-between pb-2">
               <div className="flex items-center space-x-2">
