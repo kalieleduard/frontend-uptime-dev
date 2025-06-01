@@ -109,11 +109,11 @@ export const GenericCard = (props: IGenericCardProps) => {
           <div className="space-y-2">
             <div className="flex justify-between">
               <span>Início:</span>
-              <span>{props.summaryStep?.dtStart?.toLocaleString('pt-BR') ?? '-'}</span>
+              <span>{props.summaryStep?.dtStart?.toLocaleString('pt-BR', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' }) ?? '-'}</span>
             </div>
             <div className="flex justify-between">
               <span>Conclusão:</span>
-              <span>{props.summaryStep?.dtEnd?.toLocaleString('pt-BR') ?? '-'}</span>
+              <span>{props.summaryStep?.dtEnd?.toLocaleString('pt-BR', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' }) ?? '-'}</span>
             </div>
             <div className="flex justify-between items-center">
               <span>Tempo estimado:</span>
