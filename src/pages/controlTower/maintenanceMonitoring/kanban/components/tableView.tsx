@@ -7,6 +7,7 @@ import useOccurrence from "../../../../../hooks/useOccurrence";
 import { Occurrence } from "../../../../../models/occurrence";
 import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../../../../../enums/occurrenceStep";
 import { formatMilisecondsInDaysHoursMinutes } from "../../../../../utils/dateUtils";
+import useTableScroll from "../../../../../hooks/useTableScroll";
 
 import "../styles.scss";
 
@@ -121,11 +122,12 @@ const renderCellContent = (column: string, occurrence: Occurrence) => {
 
 const TableKanbanView = () => {
   const { occurrenceList } = useOccurrence('TOWER');
+  const { scrolledClass, scrollableTableRef } = useTableScroll();
 
   return (
     <div id="TableCommonDemo">
       <div className="tables-row">
-        <div className="tables-row__fixed w-[48%]">
+        <div className="tables-row__fixed w-[770px]">
           <table className="table table-layout-fixed table-bordered">
             <colgroup>
               {fixedColumns.map((column) =>
@@ -169,7 +171,11 @@ const TableKanbanView = () => {
           </table>
         </div>
 
-        <div className="scrollabe-table ml-[49.7%]">
+        <div
+          className={`scrollabe-table ml-[770px] ${scrolledClass ? "scrolled-ativo" : ""}`}
+          ref={scrollableTableRef}
+          data-scrolled={scrolledClass}
+        >
           <table
             className="table table-layout-fixed table-column-overflow-hidden table-bordered table-head-filled"
             style={{ minWidth: "2000px" }}
