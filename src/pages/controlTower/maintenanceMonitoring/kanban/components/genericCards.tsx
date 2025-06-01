@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { OccurrenceStep } from "../../../../../models/occurrence";
 import { Occurrence } from "../../../../../models/occurrence";
 import { OccurrenceStepEnum } from "../../../../../enums/occurrenceStep";
@@ -61,10 +61,14 @@ export const GenericCard = (props: IGenericCardProps) => {
   const [errorDialog, setErrorDialog] = useState({ show: false, title: '', body: <></> });
 
   const checkOutAt = props.summaryStep?.dtEnd;
-  const completionTime = props.summaryStep?.dtEnd && props.summaryStep?.dtStart ?
+  
+  const [completionTime, setCompletionTime] = useState(0);
+  useEffect(() => {
+    setCompletionTime(props.summaryStep?.dtEnd && props.summaryStep?.dtStart ?
     props.summaryStep?.dtEnd.getTime() - props.summaryStep?.dtStart.getTime() :
     props.summaryStep?.dtStart ? new Date().getTime() - new Date(props.summaryStep?.dtStart).getTime() :
-      0;
+      0);
+  }, [props.summaryStep]);
 
   const isCompleted = checkOutAt !== undefined && checkOutAt !== null;
   const isInProgress = props.summaryStep && checkOutAt === undefined || checkOutAt === null;
