@@ -98,7 +98,7 @@ export const StepCharts = (
                 }`}
               onClick={() => setSelectedMetric("average")}
             >
-              Média de tempo
+              <span className="px-4">Média de tempo</span>
             </button>
             <button
               className={`btn rounded-tl-none rounded-bl-none w-1/2 ${selectedMetric === "quantity" ? "btn-primary" : "btn-default"
@@ -149,16 +149,16 @@ export const StepCharts = (
                 <div
                   key={stepEnum}
                   onClick={() => setActiveTab(OccurrenceStepEnum[stepEnum])}
-                  className={`flex flex-col justify-center border-b-2 border-t-2 text-left transition bg-gray-100 h-[58px] px-4 flex-1 min-w-0 cursor-pointer ${activeTab === OccurrenceStepEnum[stepEnum]
-                    ? "bg-white text-color-primary font-bold border-b-4 border-b-[#30B4C0]"
+                  className={`flex flex-col justify-center border-b-2 border-t-2 text-left transition bg-gray-100 h-[65px] px-4 flex-1 min-w-0 cursor-pointer ${activeTab === OccurrenceStepEnum[stepEnum]
+                    ? "bg-white text-color-primary font-semibold border-b-4 border-b-[#30B4C0]"
                     : "hover:bg-gray-100 text-color-gray"
                     } ${stepEnum !== Object.keys(OccurrenceStepEnum)[Object.keys(OccurrenceStepEnum).length - 1]
                       ? "border-r-[1px]"
                       : ""
                     }`}
                 >
-                  <div className="text-size-12 truncate pb-4">{OccurrenceStepLabelEnum[stepEnum]}</div>
-                  <div className="font-semibold text-size-16 truncate">
+                  <div className="text-size-12 line-clamp-2 h-[25px]">{OccurrenceStepLabelEnum[stepEnum]}</div>
+                  <div className="font-semibold text-size-16 truncate mt-2">
                     {props.averageTimeAnalytics[OccurrenceStepEnum[stepEnum]]?.length > 0 ? formatMilisecondsInDaysHoursMinutes(((props.averageTimeAnalytics[OccurrenceStepEnum[stepEnum]]?.reduce((acc, curr) => {
                       return acc + (curr.averageInMinutes ?? 0);
                     }, 0) ?? 0) / props.averageTimeAnalytics[OccurrenceStepEnum[stepEnum]]?.length) * 60000) : '0m'}
