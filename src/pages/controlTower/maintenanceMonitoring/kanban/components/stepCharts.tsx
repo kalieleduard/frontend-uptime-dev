@@ -192,6 +192,7 @@ export const StepCharts = (
                   bars={[
                     <Bar
                       key="bar"
+                      isAnimationActive={false}
                       dataKey={(e: any) => e.time}
                       fill="#4F46E5"
                       radius={[3, 3, 0, 0]}
@@ -222,7 +223,7 @@ export const StepCharts = (
                 <div
                   key={stepEnum}
                   onClick={() => setActiveTab(OccurrenceStepEnum[stepEnum])}
-                  className={`flex flex-col justify-center border-b-2 border-t-2 text-left transition bg-gray-100 h-[58px] px-4 flex-1 min-w-0 cursor-pointer ${activeTab === OccurrenceStepEnum[stepEnum]
+                  className={`flex flex-col justify-center border-b-2 border-t-2 text-left transition bg-gray-100 h-[65px] px-4 flex-1 min-w-0 cursor-pointer ${activeTab === OccurrenceStepEnum[stepEnum]
                     ? "bg-white text-color-primary font-bold border-b-4 border-b-[#30B4C0]"
                     : "hover:bg-gray-100 text-color-gray"
                     } ${stepEnum !== Object.keys(OccurrenceStepEnum)[Object.keys(OccurrenceStepEnum).length - 1]
@@ -230,8 +231,8 @@ export const StepCharts = (
                       : ""
                     }`}
                 >
-                  <div className="text-size-12 truncate pb-4">{OccurrenceStepLabelEnum[stepEnum]}</div>
-                  <div className="font-semibold text-size-16 truncate">
+                  <div className="text-size-12  line-clamp-2 h-[25px]">{OccurrenceStepLabelEnum[stepEnum]}</div>
+                  <div className="font-semibold text-size-16 truncate mt-2">
                     {props.chartQuantityAnalytics[timePeriod][OccurrenceStepEnum[stepEnum]]?.reduce((acc, curr) => acc + curr.quantity, 0) ?? 0}
                   </div>
                 </div>
@@ -279,6 +280,7 @@ export const StepCharts = (
                     dataKey="qtd"
                     type="linear"
                     strokeWidth={2}
+                    isAnimationActive={false}
                     label={{
                       offset: 10,
                       position: 'top',
