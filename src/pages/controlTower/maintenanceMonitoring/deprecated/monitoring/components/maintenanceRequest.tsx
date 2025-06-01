@@ -1,5 +1,5 @@
-import { Scheduling } from "../../../../../models/schedule";
-import { Ticket } from "../../../../../models/ticket";
+import { Scheduling } from "../../../../../../models/schedule";
+import { Ticket } from "../../../../../../models/ticket";
 // import { Divider } from "@rio-cloud/rio-uikit";
 // import Map from '@rio-cloud/rio-uikit/Map';
 // import DtcAlertsTable from "./dtcAlertsTable";

@@ -1,18 +1,18 @@
 import { useEffect, useState } from "react";
-import AppLayout from "../../../../layout/AppLayout";
+import AppLayout from "../../../../../layout/AppLayout";
 import Submenu from "./components/submenu";
 import { Divider } from "@rio-cloud/rio-uikit";
-import { fetchScheduling } from "../../../../api/fetchScheduling";
+import { fetchScheduling } from "../../../../../api/fetchScheduling";
 import { useSearchParams } from "react-router-dom";
-import { Scheduling } from "../../../../models/schedule";
-import { Loading } from "../../../../utils/loading";
+import { Scheduling } from "../../../../../models/schedule";
+import { Loading } from "../../../../../utils/loading";
 import {
   MaintenanceMonitoringTimelineStep,
   Ticket,
-} from "../../../../models/ticket";
-import { fetchTicketBySchedulingId } from "../../../../api/fetchTickets";
-import { initialTimeline } from "../../../../dtos/ticketDto";
-import { MaintenanceMonitoringStatusEnum } from "../../../../enums/maintenanceMonitoring";
+} from "../../../../../models/ticket";
+import { fetchTicketBySchedulingId } from "../../../../../api/fetchTickets";
+import { initialTimeline } from "../../../../../dtos/ticketDto";
+import { MaintenanceMonitoringStatusEnum } from "../../../../../enums/maintenanceMonitoring";
 import Rate from "./components/rate";
 
 const Assessment = () => {

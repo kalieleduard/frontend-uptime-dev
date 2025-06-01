@@ -1,16 +1,16 @@
 import { useEffect, useState } from "react";
 import { RadioButton } from "@rio-cloud/rio-uikit";
-import { Asset } from "../../../../../models/asset";
+import { Asset } from "../../../../../../models/asset";
 import { InspectionChecklistDialog } from "../dialogs/inspectionChecklistDialog";
-import { TicketInspection, TicketRequest } from "../../../../../models/ticket";
+import { TicketInspection, TicketRequest } from "../../../../../../models/ticket";
 import {
   downloadTicketImage,
   fetchTicketImages,
   ITicketFile,
-} from "../../../../../api/fetchTickets";
-import { Scheduling } from "../../../../../models/schedule";
+} from "../../../../../../api/fetchTickets";
+import { Scheduling } from "../../../../../../models/schedule";
 import moment from "moment";
-import { formatFileSize } from "../../../../../utils/imageSizeUtils";
+import { formatFileSize } from "../../../../../../utils/imageSizeUtils";
 
 interface IInspectionProps {
   ticketId?: string | undefined;

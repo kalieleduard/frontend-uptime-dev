@@ -1,6 +1,6 @@
 import { Checkbox, Dialog } from "@rio-cloud/rio-uikit";
-import { Asset } from "../../../../../models/asset";
-import { CheckupPart } from "../../../../../models/checkup";
+import { Asset } from "../../../../../../models/asset";
+import { CheckupPart } from "../../../../../../models/checkup";
 
 interface IScreeningChecklistDialogProps {
     showDialog: boolean;
