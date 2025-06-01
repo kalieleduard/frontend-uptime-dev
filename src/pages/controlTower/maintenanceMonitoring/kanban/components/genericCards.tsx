@@ -61,7 +61,10 @@ export const GenericCard = (props: IGenericCardProps) => {
   const [errorDialog, setErrorDialog] = useState({ show: false, title: '', body: <></> });
 
   const checkOutAt = props.summaryStep?.dtEnd;
-  const completionTime = props.summaryStep?.dtEnd && props.summaryStep?.dtStart ? props.summaryStep?.dtEnd.getTime() - props.summaryStep?.dtStart.getTime() : 0;
+  const completionTime = props.summaryStep?.dtEnd && props.summaryStep?.dtStart ?
+    props.summaryStep?.dtEnd.getTime() - props.summaryStep?.dtStart.getTime() :
+    props.summaryStep?.dtStart ? new Date().getTime() - new Date(props.summaryStep?.dtStart).getTime() :
+      0;
 
   const isCompleted = checkOutAt !== undefined && checkOutAt !== null;
   const isInProgress = props.summaryStep && checkOutAt === undefined || checkOutAt === null;

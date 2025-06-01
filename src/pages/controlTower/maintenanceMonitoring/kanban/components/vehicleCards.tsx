@@ -99,7 +99,10 @@ export const VehicleCard = (props: IVehicleCardProps) => {
                 <div className="flex items-center space-x-1 font-bold">
                   <span className="rioglyph rioglyph-time-alt" />
                   <span>{formatMilisecondsInDaysHoursMinutes((props.occurrence.steps ?? [])
-                    .map(step => step.dtStart && step.dtEnd ? new Date(step.dtEnd).getTime() - new Date(step.dtStart).getTime() : 0)
+                    .map(step =>
+                      step.dtStart && step.dtEnd ? new Date(step.dtEnd).getTime() - new Date(step.dtStart).getTime() :
+                        step.dtStart ? new Date().getTime() - new Date(step.dtStart).getTime() :
+                          0)
                     .reduce((acc, curr) => acc + curr, 0))}</span>
                 </div>
               </div>
