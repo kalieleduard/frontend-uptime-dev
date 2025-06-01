@@ -162,7 +162,7 @@ const KanbanPage = () => {
               </>
             )}
 
-            {viewType === "list" && <TableKanbanView />}
+            {viewType === "list" && <TableKanbanView occurrenceList={occurrenceList} />}
           </>
         )}
       </>

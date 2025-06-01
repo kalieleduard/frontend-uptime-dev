@@ -26,7 +26,7 @@ const renderCellContent = (column: string, occurrence: Occurrence) => {
       4: "Muito urgente",
       3: "Urgente",
       2: "Pouco urgente",
-      1: "Pouco urgente",
+      1: "Não urgente",
     };
 
     return (
@@ -120,8 +120,11 @@ const renderCellContent = (column: string, occurrence: Occurrence) => {
   );
 };
 
-const TableKanbanView = () => {
-  const { occurrenceList } = useOccurrence('TOWER');
+interface TableKanbanViewProps {
+  occurrenceList: Occurrence[];
+}
+
+const TableKanbanView = (props: TableKanbanViewProps) => {
   const { scrolledClass, scrollableTableRef } = useTableScroll();
 
   return (
@@ -147,7 +150,7 @@ const TableKanbanView = () => {
               </tr>
             </thead>
             <tbody>
-              {occurrenceList.map((occurrence, occurrenceIndex) => (
+              {props.occurrenceList.map((occurrence, occurrenceIndex) => (
                 <tr key={occurrenceIndex}>
                   {fixedColumns.map((column, colIndex) => (
                     <td
@@ -198,7 +201,7 @@ const TableKanbanView = () => {
               </tr>
             </thead>
             <tbody>
-              {occurrenceList.map((occurrence, occurrenceIndex) => (
+              {props.occurrenceList.map((occurrence, occurrenceIndex) => (
                 <tr key={occurrenceIndex}>
                   {Object.keys(OccurrenceStepLabelEnum).map((column, colIndex) => (
                     <td
