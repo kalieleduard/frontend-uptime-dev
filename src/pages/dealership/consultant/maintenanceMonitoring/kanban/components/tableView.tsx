@@ -62,7 +62,7 @@ const renderCellContent = (
   if (column === "veiculo") {
     return (
       <div className="flex flex-col text-[#2C3E50] leading-tight">
-        <div className="truncate text-sm font-medium">
+        <div className="truncate font-medium">
           {occurrence.vehicleName ?? "-"}
         </div>
         <div className="text-[#556677] truncate">

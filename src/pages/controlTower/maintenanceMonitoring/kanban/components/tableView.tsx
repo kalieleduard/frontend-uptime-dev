@@ -4,14 +4,20 @@ import {
   renderTableHead,
 } from "../../../../../utils/tableUtils";
 import { Occurrence } from "../../../../../models/occurrence";
-import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../../../../../enums/occurrenceStep";
+import {
+  OccurrenceStepEnum,
+  OccurrenceStepLabelEnum,
+} from "../../../../../enums/occurrenceStep";
 import { formatMilisecondsInDaysHoursMinutes } from "../../../../../utils/dateUtils";
 import useTableScroll from "../../../../../hooks/useTableScroll";
 
 import "../styles.scss";
 
-const renderCellContent = (column: string, occurrence: Occurrence, loading: boolean) => {
-
+const renderCellContent = (
+  column: string,
+  occurrence: Occurrence,
+  loading: boolean
+) => {
   if (loading) {
     return <div className="animate-pulse w-3/4 h-4 bg-gray-300 rounded" />;
   }
@@ -35,8 +41,20 @@ const renderCellContent = (column: string, occurrence: Occurrence, loading: bool
 
     return (
       <div className="flex items-center gap-4">
-        <span className={`w-[9px] h-[9px] rounded-full ${criticalityColorMap[occurrence.criticality as keyof typeof criticalityColorMap]} inline-block`} />
-        <span>{criticalityLabelMap[occurrence.criticality as keyof typeof criticalityLabelMap]}</span>
+        <span
+          className={`w-[9px] h-[9px] rounded-full ${
+            criticalityColorMap[
+              occurrence.criticality as keyof typeof criticalityColorMap
+            ]
+          } inline-block`}
+        />
+        <span>
+          {
+            criticalityLabelMap[
+              occurrence.criticality as keyof typeof criticalityLabelMap
+            ]
+          }
+        </span>
       </div>
     );
   }
@@ -44,8 +62,12 @@ const renderCellContent = (column: string, occurrence: Occurrence, loading: bool
   if (column === "veiculo") {
     return (
       <div className="flex flex-col text-[#2C3E50] leading-tight">
-        <div className="truncate text-sm font-medium">{occurrence.vehicleName ?? '-'}</div>
-        <div className="text-[#556677] truncate">{occurrence.vehicleModel ?? '-'}</div>
+        <div className="truncate font-medium">
+          {occurrence.vehicleName ?? "-"}
+        </div>
+        <div className="text-[#556677] truncate">
+          {occurrence.vehicleModel ?? "-"}
+        </div>
       </div>
     );
   }
@@ -78,18 +100,37 @@ const renderCellContent = (column: string, occurrence: Occurrence, loading: bool
     return (
       <div className="flex items-center gap-4 text-[#2C3E50] leading-tight">
         <span className="rioglyph rioglyph-time-alt text-size-18" />
-        <span>{
-          formatMilisecondsInDaysHoursMinutes(occurrence.steps?.filter(step => step.dtEnd && step.dtStart).reduce((acc, step) => acc + (step.dtEnd!.getTime() - step.dtStart!.getTime()), 0) ?? 0)}
+        <span>
+          {formatMilisecondsInDaysHoursMinutes(
+            occurrence.steps
+              ?.filter((step) => step.dtEnd && step.dtStart)
+              .reduce(
+                (acc, step) =>
+                  acc + (step.dtEnd!.getTime() - step.dtStart!.getTime()),
+                0
+              ) ?? 0
+          )}
         </span>
       </div>
     );
   }
 
-  const stepFound = occurrence.steps?.find(step => step.step === OccurrenceStepEnum[column as keyof typeof OccurrenceStepEnum]);
+  const stepFound = occurrence.steps?.find(
+    (step) =>
+      step.step ===
+      OccurrenceStepEnum[column as keyof typeof OccurrenceStepEnum]
+  );
 
   if (!stepFound) return <span className="px-2 py-[2px]">Não iniciado</span>;
 
-  const [status, time] = [stepFound.dtEnd ? 'Concluído' : 'Em progresso', stepFound.dtEnd && stepFound.dtStart ? formatMilisecondsInDaysHoursMinutes(stepFound.dtEnd.getTime() - stepFound.dtStart.getTime()) : ''];
+  const [status, time] = [
+    stepFound.dtEnd ? "Concluído" : "Em progresso",
+    stepFound.dtEnd && stepFound.dtStart
+      ? formatMilisecondsInDaysHoursMinutes(
+          stepFound.dtEnd.getTime() - stepFound.dtStart.getTime()
+        )
+      : "",
+  ];
 
   if (column === "tempo") {
     return (
@@ -104,8 +145,8 @@ const renderCellContent = (column: string, occurrence: Occurrence, loading: bool
     status === "Concluído"
       ? "bg-[#ECFDF3] text-[#067647] border border-[#ABEFC6]"
       : status === "Em progresso"
-        ? "bg-[#F0F9FF] text-[#026AA2] border border-[#B9E6FE]"
-        : "bg-gray-200 text-gray-600";
+      ? "bg-[#F0F9FF] text-[#026AA2] border border-[#B9E6FE]"
+      : "bg-gray-200 text-gray-600";
 
   return (
     <div className="flex gap-[5px]">
@@ -149,16 +190,16 @@ const TableKanbanView = (props: TableKanbanViewProps) => {
                     column.value,
                     column.label,
                     "veiculo",
-                    () => { }
+                    () => {}
                   )
                 )}
               </tr>
             </thead>
             <tbody>
-              {(props.loading ?
-                new Array(10).fill(0)
-                : props.occurrenceList)
-                .map((occurrence, occurrenceIndex) => (
+              {(props.loading
+                ? new Array(10).fill(0)
+                : props.occurrenceList
+              ).map((occurrence, occurrenceIndex) => (
                 <tr key={occurrenceIndex}>
                   {fixedColumns.map((column, colIndex) => (
                     <td
@@ -184,7 +225,9 @@ const TableKanbanView = (props: TableKanbanViewProps) => {
         </div>
 
         <div
-          className={`scrollabe-table ml-[770px] ${scrolledClass ? "scrolled-ativo" : ""}`}
+          className={`scrollabe-table ml-[770px] ${
+            scrolledClass ? "scrolled-ativo" : ""
+          }`}
           ref={scrollableTableRef}
           data-scrolled={scrolledClass}
         >
@@ -194,7 +237,11 @@ const TableKanbanView = (props: TableKanbanViewProps) => {
           >
             <colgroup>
               {Object.values(OccurrenceStepLabelEnum).map((column) =>
-                renderTableCaption(column, { width: 200, defaultWidth: 200, maxWidth: 200 })
+                renderTableCaption(column, {
+                  width: 200,
+                  defaultWidth: 200,
+                  maxWidth: 200,
+                })
               )}
             </colgroup>
             <thead>
@@ -202,31 +249,39 @@ const TableKanbanView = (props: TableKanbanViewProps) => {
                 {Object.keys(OccurrenceStepLabelEnum).map((column) =>
                   renderTableHead(
                     column,
-                    OccurrenceStepLabelEnum[column as keyof typeof OccurrenceStepLabelEnum],
+                    OccurrenceStepLabelEnum[
+                      column as keyof typeof OccurrenceStepLabelEnum
+                    ],
                     "veiculo",
-                    () => { }
+                    () => {}
                   )
                 )}
               </tr>
             </thead>
             <tbody>
-              {(props.loading ?
-                new Array(10).fill(0)
-                : props.occurrenceList)
-                .map((occurrence, occurrenceIndex) => (
+              {(props.loading
+                ? new Array(10).fill(0)
+                : props.occurrenceList
+              ).map((occurrence, occurrenceIndex) => (
                 <tr key={occurrenceIndex}>
-                  {Object.keys(OccurrenceStepLabelEnum).map((column, colIndex) => (
-                    <td
-                      key={`${OccurrenceStepEnum[column as keyof typeof OccurrenceStepEnum]}-${occurrenceIndex}-${colIndex}`}
-                      data-field={OccurrenceStepLabelEnum[column as keyof typeof OccurrenceStepLabelEnum]}
-                    >
-                      {renderCellContent(
-                        column,
-                        occurrence,
-                        props.loading
-                      )}
-                    </td>
-                  ))}
+                  {Object.keys(OccurrenceStepLabelEnum).map(
+                    (column, colIndex) => (
+                      <td
+                        key={`${
+                          OccurrenceStepEnum[
+                            column as keyof typeof OccurrenceStepEnum
+                          ]
+                        }-${occurrenceIndex}-${colIndex}`}
+                        data-field={
+                          OccurrenceStepLabelEnum[
+                            column as keyof typeof OccurrenceStepLabelEnum
+                          ]
+                        }
+                      >
+                        {renderCellContent(column, occurrence, props.loading)}
+                      </td>
+                    )
+                  )}
                 </tr>
               ))}
             </tbody>
