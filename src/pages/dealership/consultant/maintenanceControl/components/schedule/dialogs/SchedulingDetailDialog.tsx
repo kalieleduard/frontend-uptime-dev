@@ -22,7 +22,7 @@ const SchedulingDetailDialog = ({
       <div className="text-size-20 text-bold padding-bottom-25 text-color-gray">
         {scheduling?.scheduleNumber}
       </div>
-      
+
       <div className="text-size-20 text-bold padding-bottom-25">
         {scheduling?.asset?.group}
       </div>
@@ -72,7 +72,8 @@ const SchedulingDetailDialog = ({
 
           <div className="flex-1 padding-left-10">
             <p className="text-color-black text-size-16 font-medium m-0">
-              {scheduling?.asset?.name} | Placa: {scheduling?.asset?.licensePlate}
+              {scheduling?.asset?.name} | Placa:{" "}
+              {scheduling?.asset?.licensePlate}
             </p>
             <p className="text-color-status-resting text-size-14 m-0">
               Chassi - {scheduling?.asset?.chassis}
