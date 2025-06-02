@@ -1,8 +1,11 @@
 import { StatusBar } from "@rio-cloud/rio-uikit";
-import { MaintenanceMonitoringStatusEnum } from "../../../../../../enums/maintenanceMonitoring";
-import { MaintenanceMonitoringTimelineStep, Ticket } from "../../../../../../models/ticket";
+import { MaintenanceMonitoringStatusEnum } from "../../../../../../../enums/maintenanceMonitoring";
+import {
+  MaintenanceMonitoringTimelineStep,
+  Ticket,
+} from "../../../../../../../models/ticket";
 
-import { useConsultantTicketFormTimeline } from "../../../../../../hooks/useConsultantTicketForm";
+import { useConsultantTicketFormTimeline } from "../../../../../../../hooks/useConsultantTicketForm";
 
 import "../index.css";
 
@@ -31,13 +34,8 @@ const Timeline = ({
   startStep,
   finishStep,
 }: ITimelineProps) => {
-  
-  const {
-    getStepIcon,
-    getFormattedTime,
-    getStepEstimatedTime,
-    getStepTime,
-} = useConsultantTicketFormTimeline(ticket, progressTime);
+  const { getStepIcon, getFormattedTime, getStepEstimatedTime, getStepTime } =
+    useConsultantTicketFormTimeline(ticket, progressTime);
 
   return (
     <div>

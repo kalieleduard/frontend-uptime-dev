@@ -1,0 +1,125 @@
+import { useState } from "react";
+import VehicleChildForm from "./components/vehicleChildForm";
+import DriverChildForm from "./components/driverChildForm";
+import DealershipChildForm from "./components/dealershipChildForm";
+import { requiredFieldsByStep } from "./utils/required-fields-by-step";
+import ErrorDialog from "../../../../../../../components/dialogs/ErrorDialog";
+import { IForm } from "../..";
+import SuccessDialog from "../../../../../../../components/dialogs/SuccessDialog";
+import ServiceChildForm from "./components/serviceChildForm";
+
+const NewOccurrenceForm = (props: IForm) => {
+  const [showErrorDialog, setShowErrorDialog] = useState(false);
+  const [showSuccessDialog, setShowSuccessDialog] = useState(false);
+
+  return (
+    <div>
+      <VehicleChildForm
+        occurrence={props.occurrence}
+        setOccurrence={props.setOccurrence}
+        setOccurrenceValue={props.setOccurrenceValue}
+        hiddenFields={[]}
+        disabledFields={["vehicleChassis"]}
+        requiredFields={requiredFieldsByStep.VEHICLE}
+        disabledAllFields={props.disabledAllFields}
+        setOccurrenceStepValue={props.setOccurrenceStepValue}
+      />
+
+      <DriverChildForm
+        occurrence={props.occurrence}
+        setOccurrenceValue={props.setOccurrenceValue}
+        hiddenFields={[]}
+        disabledFields={[]}
+        requiredFields={requiredFieldsByStep.DRIVER}
+        disabledAllFields={props.disabledAllFields}
+        setOccurrenceStepValue={props.setOccurrenceStepValue}
+      />
+
+      <DealershipChildForm
+        occurrence={props.occurrence}
+        setOccurrence={props.setOccurrence}
+        setOccurrenceValue={props.setOccurrenceValue}
+        hiddenFields={[]}
+        disabledFields={["dealershipDn"]}
+        requiredFields={requiredFieldsByStep.DEALERSHIP}
+        disabledAllFields={props.disabledAllFields}
+        setOccurrenceStepValue={props.setOccurrenceStepValue}
+      />
+
+      <ServiceChildForm
+        occurrence={props.occurrence}
+        setOccurrenceValue={props.setOccurrenceValue}
+        hiddenFields={[
+          "estimatedTime",
+          "partOrderStatus",
+          "osNumber",
+          "osDtOpenAt",
+          "driverCheckInDriver",
+          "mechanicLocation",
+          "towTruckLocation",
+          "literatureDiagnosis",
+          "literatureTroubleshooting",
+          "tasNumber",
+          "tasStatus",
+          "partOrderParts",
+          "partOrderNumber",
+          "partOrderStatusOrder",
+          "partOrderDtOrder",
+          "partOrderDtEstimate",
+          "partOrderDtDeliveryEstimate",
+          "checklist",
+          "solutionProposed",
+        ]}
+        disabledFields={["createdBy", "dtStart", "dtEnd"]}
+        requiredFields={requiredFieldsByStep.CALL}
+        step={props.step}
+        disabledAllFields={props.disabledAllFields}
+        setOccurrenceStepValue={props.setOccurrenceStepValue}
+      />
+
+      <div className="flex justify-end">
+        <button
+          className={`btn btn-primary ${
+            props.loading ? "btn-loading disabled" : ""
+          }`}
+          type="button"
+          onClick={async () => {
+            if (!props.occurrence) return;
+            const success = await props.save({
+              ...props.occurrence,
+              steps: [{ ...props.step, latest: 0 }],
+            });
+            if (success) {
+              setShowSuccessDialog(true);
+            } else {
+              setShowErrorDialog(true);
+            }
+          }}
+          disabled={
+            props.loading ||
+            !props.isValidStep(requiredFieldsByStep.CALL) ||
+            props.disabledAllFields
+          }
+        >
+          Criar chamado
+        </button>
+      </div>
+
+      <ErrorDialog
+        show={showErrorDialog}
+        onClose={() => setShowErrorDialog(false)}
+        title="Erro ao criar chamado"
+        body="Ocorreu um erro ao criar o chamado. Por favor, tente novamente ou entre em contato com o suporte."
+      />
+
+      <SuccessDialog
+        show={showSuccessDialog}
+        onClose={() => setShowSuccessDialog(false)}
+        title="Chamado criado com sucesso"
+        body="O chamado foi criado com sucesso."
+      />
+    </div>
+  );
+};
+
+export default NewOccurrenceForm;

@@ -1,0 +1,90 @@
+import { useState } from "react";
+import NewOccurrenceForm from "../components/form/newOccurrenceForm";
+import { OccurrenceStepLabelEnum } from "../../../../../../enums/occurrenceStep";
+import { Occurrence } from "../../../../../../models/occurrence";
+
+import "../styles.scss";
+
+interface IFormDialogProps {
+  occurrence: Occurrence;
+  setOccurrence: (occurrence: Occurrence) => void;
+  showDialog: boolean;
+  onClose: () => void;
+  parts: { partNumber: string }[];
+  dtcModules: { module: string }[];
+  create: (occurrence: Occurrence) => Promise<boolean>;
+  isValidStep: (requiredFields: string[], occurrence: Occurrence) => boolean;
+}
+
+const NewOccurrenceFormDialog = (props: IFormDialogProps) => {
+  const [loading, setLoading] = useState<boolean>(false);
+
+  const formProps = {
+    occurrence: props.occurrence,
+    parts: props.parts,
+    dtcModules: props.dtcModules,
+    setOccurrence: (updatedOccurrence: Partial<Occurrence>) =>
+      props.setOccurrence({ ...props.occurrence, ...updatedOccurrence }),
+    setOccurrenceValue: (attr: string, value: any) =>
+      props.setOccurrence({ ...props.occurrence, [attr]: value }),
+    setOccurrenceStepValue: (
+      step: OccurrenceStepLabelEnum,
+      attr: string,
+      value: any
+    ) =>
+      props.setOccurrence({
+        ...props.occurrence,
+        steps:
+          props.occurrence.steps?.map((stepEl) =>
+            stepEl.name === step ? { ...stepEl, [attr]: value } : stepEl
+          ) ?? [],
+      }),
+    step: {
+      id: OccurrenceStepLabelEnum.CALL,
+      name: OccurrenceStepLabelEnum.CALL,
+      dtStart: new Date(),
+      dtEnd: null,
+      latest: 0,
+    },
+    isValidStep: (requiredFields: string[]) =>
+      props.isValidStep(requiredFields, props.occurrence),
+    loading,
+    save: async (occurrence: Occurrence) => {
+      setLoading(true);
+      const success = await props.create(occurrence);
+      if (success) {
+        props.onClose();
+        setLoading(false);
+      }
+      setLoading(false);
+      return success;
+    },
+    onClose: props.onClose,
+    disabledAllFields: false,
+  };
+  return (
+    props.showDialog && (
+      <>
+        <div className="bg-kanban-sidebar" onClick={props.onClose}></div>
+        <div className="kanban-sidebar">
+          <div className="flex justify-between items-center px-6">
+            <div className="text-size-h4 p-4">Novo chamado</div>
+
+            <div className="p-4 text-size-h5 padding-right-10 cursor-pointer">
+              <span
+                className="rioglyph rioglyph-remove"
+                onClick={props.onClose}
+              ></span>
+            </div>
+          </div>
+          <hr className="border-color-gray-light border-bottom-solid !mb-0" />
+          <div className="p-6 overflow-y-auto h-[calc(100vh-70px)]">
+            <NewOccurrenceForm {...formProps} />
+          </div>
+        </div>
+      </>
+    )
+  );
+};
+
+export default NewOccurrenceFormDialog;

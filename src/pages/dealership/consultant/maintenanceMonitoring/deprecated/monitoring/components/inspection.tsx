@@ -1,23 +1,26 @@
 import { useEffect, useState } from "react";
 import { RadioButton } from "@rio-cloud/rio-uikit";
 import FilePicker from "@rio-cloud/rio-uikit/FilePicker";
-import { Asset } from "../../../../../../models/asset";
+import { Asset } from "../../../../../../../models/asset";
 import { InspectionChecklistDialog } from "../dialogs/inspectionChecklistDialog";
-import { TicketInspection, TicketRequest } from "../../../../../../models/ticket";
+import {
+  TicketInspection,
+  TicketRequest,
+} from "../../../../../../../models/ticket";
 import {
   downloadTicketImage,
   fetchTicketImages,
   ITicketFile,
   removeTicketImage,
   uploadTicketImage,
-} from "../../../../../../api/fetchTickets";
-import { Scheduling } from "../../../../../../models/schedule";
-import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
-import ConfirmDialog from "../../../../../../components/dialogs/ConfirmDialog";
+} from "../../../../../../../api/fetchTickets";
+import { Scheduling } from "../../../../../../../models/schedule";
+import ErrorDialog from "../../../../../../../components/dialogs/ErrorDialog";
+import ConfirmDialog from "../../../../../../../components/dialogs/ConfirmDialog";
 import Tooltip from "@rio-cloud/rio-uikit/Tooltip";
 import OverlayTrigger from "@rio-cloud/rio-uikit/OverlayTrigger";
 import moment from "moment";
-import { formatFileSize } from "../../../../../../utils/imageSizeUtils";
+import { formatFileSize } from "../../../../../../../utils/imageSizeUtils";
 
 const accept = {
   "image/jpeg": [".jpg", ".jpeg"],

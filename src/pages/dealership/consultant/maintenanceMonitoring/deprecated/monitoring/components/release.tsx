@@ -1,19 +1,19 @@
 import { useEffect, useState } from "react";
 import FilePicker from "@rio-cloud/rio-uikit/FilePicker";
-import { TicketRelease } from "../../../../../../models/ticket";
+import { TicketRelease } from "../../../../../../../models/ticket";
 import {
   downloadTicketImage,
   fetchTicketImages,
   ITicketFile,
   removeTicketImage,
   uploadTicketImage,
-} from "../../../../../../api/fetchTickets";
-import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
-import ConfirmDialog from "../../../../../../components/dialogs/ConfirmDialog";
+} from "../../../../../../../api/fetchTickets";
+import ErrorDialog from "../../../../../../../components/dialogs/ErrorDialog";
+import ConfirmDialog from "../../../../../../../components/dialogs/ConfirmDialog";
 import Tooltip from "@rio-cloud/rio-uikit/Tooltip";
 import OverlayTrigger from "@rio-cloud/rio-uikit/OverlayTrigger";
 import moment from "moment";
-import { formatFileSize } from "../../../../../../utils/imageSizeUtils";
+import { formatFileSize } from "../../../../../../../utils/imageSizeUtils";
 
 const accept = {
   "image/jpeg": [".jpg", ".jpeg"],

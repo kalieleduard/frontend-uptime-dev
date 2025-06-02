@@ -1,25 +1,25 @@
 import FilePicker from "@rio-cloud/rio-uikit/FilePicker";
 import { useEffect, useState } from "react";
-import { TicketScreening } from "../../../../../../models/ticket";
+import { TicketScreening } from "../../../../../../../models/ticket";
 import {
   downloadTicketImage,
   fetchTicketImages,
   ITicketFile,
   removeTicketImage,
   uploadTicketImage,
-} from "../../../../../../api/fetchTickets";
-import { Scheduling } from "../../../../../../models/schedule";
+} from "../../../../../../../api/fetchTickets";
+import { Scheduling } from "../../../../../../../models/schedule";
 import { DatePicker, Select } from "@rio-cloud/rio-uikit";
 import type { Moment } from "moment";
-import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
-import ConfirmDialog from "../../../../../../components/dialogs/ConfirmDialog";
+import ErrorDialog from "../../../../../../../components/dialogs/ErrorDialog";
+import ConfirmDialog from "../../../../../../../components/dialogs/ConfirmDialog";
 import Tooltip from "@rio-cloud/rio-uikit/Tooltip";
 import OverlayTrigger from "@rio-cloud/rio-uikit/OverlayTrigger";
 import { ScreeningChecklistDialog } from "../dialogs/screeningChecklistDialog";
 import moment from "moment";
 import "moment/locale/pt-br";
 moment.locale("pt-br");
-import { formatFileSize } from "../../../../../../utils/imageSizeUtils";
+import { formatFileSize } from "../../../../../../../utils/imageSizeUtils";
 
 const accept = {
   "image/jpeg": [".jpg", ".jpeg"],

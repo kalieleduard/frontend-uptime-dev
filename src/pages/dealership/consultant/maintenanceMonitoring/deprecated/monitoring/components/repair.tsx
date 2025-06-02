@@ -1,23 +1,23 @@
 import { useEffect, useState } from "react";
 import DatePicker from "@rio-cloud/rio-uikit/DatePicker";
 import type { Moment } from "moment";
-import { TicketRepair } from "../../../../../../models/ticket";
+import { TicketRepair } from "../../../../../../../models/ticket";
 import {
   downloadTicketImage,
   fetchTicketImages,
   ITicketFile,
   removeTicketImage,
   uploadTicketImage,
-} from "../../../../../../api/fetchTickets";
+} from "../../../../../../../api/fetchTickets";
 import { FilePicker } from "@rio-cloud/rio-uikit";
-import ErrorDialog from "../../../../../../components/dialogs/ErrorDialog";
-import ConfirmDialog from "../../../../../../components/dialogs/ConfirmDialog";
+import ErrorDialog from "../../../../../../../components/dialogs/ErrorDialog";
+import ConfirmDialog from "../../../../../../../components/dialogs/ConfirmDialog";
 import Tooltip from "@rio-cloud/rio-uikit/Tooltip";
 import OverlayTrigger from "@rio-cloud/rio-uikit/OverlayTrigger";
 import moment from "moment";
 import "moment/locale/pt-br";
 moment.locale("pt-br");
-import { formatFileSize } from "../../../../../../utils/imageSizeUtils";
+import { formatFileSize } from "../../../../../../../utils/imageSizeUtils";
 
 const accept = {
   "image/jpeg": [".jpg", ".jpeg"],
