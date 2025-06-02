@@ -2,7 +2,7 @@ import StatsWidgets from "@rio-cloud/rio-uikit/StatsWidgets";
 import StatsWidget from "@rio-cloud/rio-uikit/StatsWidget";
 import StatsWidgetNumber from "@rio-cloud/rio-uikit/StatsWidgetNumber";
 import StatsWidgetSpacer from "@rio-cloud/rio-uikit/StatsWidgetSpacer";
-import { BigNumberOccurrence } from "../../../../../models/occurrence";
+import { BigNumberOccurrence } from "../../../../../../models/occurrence";
 
 export const BigNumbers = (props: {
   bigNumberAnalytics: BigNumberOccurrence;

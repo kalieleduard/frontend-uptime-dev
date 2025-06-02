@@ -1,4 +1,4 @@
-import { Occurrence } from "../../../../../../../models/occurrence";
+import { Occurrence } from "../../../../../../../../models/occurrence";
 
 interface IActivationCardProps {
   occurrence?: Occurrence | null;

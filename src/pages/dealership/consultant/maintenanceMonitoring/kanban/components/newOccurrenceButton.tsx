@@ -1,51 +1,46 @@
 import { useState } from "react";
 import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 import NewOccurrenceFormDialog from "../dialogs/newOccurrenceFormDialog";
-import { Occurrence } from "../../../../../models/occurrence";
+import { Occurrence } from "../../../../../../models/occurrence";
 
 export interface INewOccurrenceButtonProps {
-    parts: {partNumber: string}[];
-    dtcModules: {module: string}[];
-    create: (occurrence: Occurrence) => Promise<boolean>;
-    isValidStep: (requiredFields: string[], occurrence: Occurrence) => boolean;
+  parts: { partNumber: string }[];
+  dtcModules: { module: string }[];
+  create: (occurrence: Occurrence) => Promise<boolean>;
+  isValidStep: (requiredFields: string[], occurrence: Occurrence) => boolean;
 }
 
 const NewOccurrenceButton = (props: INewOccurrenceButtonProps) => {
-    const [showDialog, setShowDialog] = useState(false);
+  const [showDialog, setShowDialog] = useState(false);
 
-    const [occurrence, setOccurrence] = useState<Occurrence>({} as Occurrence);
+  const [occurrence, setOccurrence] = useState<Occurrence>({} as Occurrence);
 
-    return (
-        <div className={`flex items-center ${isMobile() ? "w-full" : ""}`}>
-            <button
-                type="button"
-                className={`btn bg-primary ${isMobile() ? "w-full" : "mt-4"}`}
-                onClick={() => {
-                    setOccurrence({} as Occurrence);
-                    setShowDialog(true);
-                }}
-            >
-                <span
-                    className="rioglyph rioglyph-plus"
-                    aria-hidden="true"
-                />
-                <span className="padding-left-5">
-                    Criar chamado
-                </span>
-            </button>
+  return (
+    <div className={`flex items-center ${isMobile() ? "w-full" : ""}`}>
+      <button
+        type="button"
+        className={`btn bg-primary ${isMobile() ? "w-full" : "mt-4"}`}
+        onClick={() => {
+          setOccurrence({} as Occurrence);
+          setShowDialog(true);
+        }}
+      >
+        <span className="rioglyph rioglyph-plus" aria-hidden="true" />
+        <span className="padding-left-5">Criar chamado</span>
+      </button>
 
-            <NewOccurrenceFormDialog
-                occurrence={occurrence}
-                setOccurrence={setOccurrence}
-                showDialog={showDialog}
-                onClose={() => setShowDialog(false)}
-                parts={props.parts}
-                dtcModules={props.dtcModules}
-                create={props.create}
-                isValidStep={props.isValidStep}
-            />
-        </div>
-    );
+      <NewOccurrenceFormDialog
+        occurrence={occurrence}
+        setOccurrence={setOccurrence}
+        showDialog={showDialog}
+        onClose={() => setShowDialog(false)}
+        parts={props.parts}
+        dtcModules={props.dtcModules}
+        create={props.create}
+        isValidStep={props.isValidStep}
+      />
+    </div>
+  );
 };
 
 export default NewOccurrenceButton;

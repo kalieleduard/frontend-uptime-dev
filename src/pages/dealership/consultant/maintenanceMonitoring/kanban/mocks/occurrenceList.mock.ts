@@ -1,5 +1,11 @@
-import { OccurrenceDto, SummaryOccurrenceDto } from "../../../../../dtos/occurrenceDto";
-import { Occurrence, OccurrenceStep } from "../../../../../models/occurrence";
+import {
+  OccurrenceDto,
+  SummaryOccurrenceDto,
+} from "../../../../../../dtos/occurrenceDto";
+import {
+  Occurrence,
+  OccurrenceStep,
+} from "../../../../../../models/occurrence";
 import { create } from "zustand";
 import { mockOccurrenceToJson } from "../components/form/utils/occurrence-to-json";
 
@@ -78,7 +84,6 @@ export const occurrenceListMock = [
   //       "dtEnd": "2025-05-22T10:40:00Z",
   //       "latest": 0,
   //       "estimatedTime": "00:30",
-
   //     },
   //     {
   //       "uuid": "step-002",
@@ -352,7 +357,7 @@ export const occurrenceListMock = [
   //     "state": "SP",
   //     "latitude": -23.55052,
   //     "longitude": -46.633308
-  //   },  
+  //   },
   //   "occurrenceDealership": {
   //     "dn": 304,
   //     "name": "Concessionária XPTO",
@@ -373,7 +378,14 @@ export const occurrenceListMock = [
 const useOccurrenceMock = create<{
   allOccurrences: Occurrence[];
   getOccurrences: () => Promise<void>;
-  getOccurrenceFiltered: (filters: { criticalityFilter?: string | null, chassisFilter?: string | null, startDateFilter?: string | null, endDateFilter?: string | null, updateDateFilter?: string | null, updateDateFilterEnd?: string | null }) => Occurrence[];
+  getOccurrenceFiltered: (filters: {
+    criticalityFilter?: string | null;
+    chassisFilter?: string | null;
+    startDateFilter?: string | null;
+    endDateFilter?: string | null;
+    updateDateFilter?: string | null;
+    updateDateFilterEnd?: string | null;
+  }) => Occurrence[];
   getOccurrence: (occurrenceId: string) => Occurrence;
   pushOccurrence: (occurrence: Occurrence) => void;
   updateOccurrence: (occurrence: Occurrence) => void;
@@ -388,38 +400,79 @@ const useOccurrenceMock = create<{
     set({ allOccurrences: data });
   },
   getOccurrenceFiltered: (filters: {
-    criticalityFilter?: string | null,
-    chassisFilter?: string | null,
-    startDateFilter?: string | null,
-    endDateFilter?: string | null,
-    updateDateFilter?: string | null,
-    updateDateFilterEnd?: string | null,
+    criticalityFilter?: string | null;
+    chassisFilter?: string | null;
+    startDateFilter?: string | null;
+    endDateFilter?: string | null;
+    updateDateFilter?: string | null;
+    updateDateFilterEnd?: string | null;
   }): Occurrence[] => {
-    return useOccurrenceMock.getState().allOccurrences.filter((occurrence: Occurrence) => {
-      if (filters.criticalityFilter && occurrence.criticality !== Number(filters.criticalityFilter)) return false;
-      if (filters.chassisFilter && !occurrence.vehicleChassis.includes(filters.chassisFilter)) return false;
-      if (filters.startDateFilter && occurrence.createdAt && occurrence.createdAt.getTime() < new Date(filters.startDateFilter).getTime()) return false;
-      if (filters.endDateFilter && occurrence.createdAt && occurrence.createdAt.getTime() > new Date(filters.endDateFilter).getTime()) return false;
-      if (filters.updateDateFilter && occurrence.updatedAt && occurrence.updatedAt.getTime() < new Date(filters.updateDateFilter).getTime()) return false;
-      if (filters.updateDateFilterEnd && occurrence.updatedAt && occurrence.updatedAt.getTime() > new Date(filters.updateDateFilterEnd).getTime()) return false;
-      return true;
-    }).map(mockOccurrenceToJson).map(SummaryOccurrenceDto);
+    return useOccurrenceMock
+      .getState()
+      .allOccurrences.filter((occurrence: Occurrence) => {
+        if (
+          filters.criticalityFilter &&
+          occurrence.criticality !== Number(filters.criticalityFilter)
+        )
+          return false;
+        if (
+          filters.chassisFilter &&
+          !occurrence.vehicleChassis.includes(filters.chassisFilter)
+        )
+          return false;
+        if (
+          filters.startDateFilter &&
+          occurrence.createdAt &&
+          occurrence.createdAt.getTime() <
+            new Date(filters.startDateFilter).getTime()
+        )
+          return false;
+        if (
+          filters.endDateFilter &&
+          occurrence.createdAt &&
+          occurrence.createdAt.getTime() >
+            new Date(filters.endDateFilter).getTime()
+        )
+          return false;
+        if (
+          filters.updateDateFilter &&
+          occurrence.updatedAt &&
+          occurrence.updatedAt.getTime() <
+            new Date(filters.updateDateFilter).getTime()
+        )
+          return false;
+        if (
+          filters.updateDateFilterEnd &&
+          occurrence.updatedAt &&
+          occurrence.updatedAt.getTime() >
+            new Date(filters.updateDateFilterEnd).getTime()
+        )
+          return false;
+        return true;
+      })
+      .map(mockOccurrenceToJson)
+      .map(SummaryOccurrenceDto);
   },
   getOccurrence: (occurrenceId: string): Occurrence => {
-    const occurrence = useOccurrenceMock.getState().allOccurrences.find((o) => o.id === occurrenceId);
+    const occurrence = useOccurrenceMock
+      .getState()
+      .allOccurrences.find((o) => o.id === occurrenceId);
     if (!occurrence) return {} as Occurrence;
 
-    const uniqueSteps = occurrence.steps
-      ?.reduce((acc, curr) => {
-        if (!curr.step) return acc;
-        if (!acc[curr.step] || (acc[curr.step] as OccurrenceStep)?.latest < (curr as OccurrenceStep)?.latest) {
-          acc[curr.step] = curr;
-        }
-        return acc;
-      }, {} as Record<string, OccurrenceStep>);
+    const uniqueSteps = occurrence.steps?.reduce((acc, curr) => {
+      if (!curr.step) return acc;
+      if (
+        !acc[curr.step] ||
+        (acc[curr.step] as OccurrenceStep)?.latest <
+          (curr as OccurrenceStep)?.latest
+      ) {
+        acc[curr.step] = curr;
+      }
+      return acc;
+    }, {} as Record<string, OccurrenceStep>);
 
     occurrence.steps = Object.values(uniqueSteps ?? {});
-    return occurrence ?? {} as Occurrence;
+    return occurrence ?? ({} as Occurrence);
   },
   pushOccurrence: (occurrence: Occurrence) => {
     set((state) => ({
@@ -429,20 +482,32 @@ const useOccurrenceMock = create<{
           ...occurrence,
           id: new Date().getTime().toString(),
           createdAt: new Date(),
-          updatedAt: new Date()
-        }
-      ]
+          updatedAt: new Date(),
+        },
+      ],
     }));
   },
   setAllOccurrences: (occurrences: Occurrence[]) => {
-    set({ allOccurrences: [...useOccurrenceMock.getState().allOccurrences, ...occurrences.filter(o => !useOccurrenceMock.getState().allOccurrences.some((o2) => o2.id === o.id))] });
+    set({
+      allOccurrences: [
+        ...useOccurrenceMock.getState().allOccurrences,
+        ...occurrences.filter(
+          (o) =>
+            !useOccurrenceMock
+              .getState()
+              .allOccurrences.some((o2) => o2.id === o.id)
+        ),
+      ],
+    });
   },
   updateOccurrence: (occurrence: Occurrence) => {
     occurrence.updatedAt = new Date();
     set((state) => ({
-      allOccurrences: state.allOccurrences.map((o) => o.id === occurrence.id ? {...o, ...occurrence} : o)
+      allOccurrences: state.allOccurrences.map((o) =>
+        o.id === occurrence.id ? { ...o, ...occurrence } : o
+      ),
     }));
-  }
+  },
 }));
 
 export default useOccurrenceMock;
