@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { OccurrenceStep } from "../../../../../models/occurrence";
 import { Occurrence } from "../../../../../models/occurrence";
 import { OccurrenceStepEnum } from "../../../../../enums/occurrenceStep";
@@ -25,7 +25,7 @@ interface IGenericCardProps {
 
 const statusStyles = {
   isCompleted: {
-    border: "border-color-primary",
+    border: "border-color-success",
     bg: "bg-green-50",
     text: "text-green-700",
     ring: "border-green-200",
@@ -34,7 +34,7 @@ const statusStyles = {
     hoverText: "hover:text-white hover:font-bold",
   },
   isInProgress: {
-    border: "border-color-info",
+    border: "border-color-highlight",
     bg: "bg-blue-50",
     text: "text-blue-700",
     ring: "border-blue-200",
@@ -43,7 +43,7 @@ const statusStyles = {
     hoverText: "hover:text-white hover:font-bold",
   },
   isOpen: {
-    border: "border-color-darkest",
+    border: "border-color-dark",
     bg: "bg-gray-200",
     text: "text-gray-600",
     ring: "border-gray-300",
@@ -61,7 +61,14 @@ export const GenericCard = (props: IGenericCardProps) => {
   const [errorDialog, setErrorDialog] = useState({ show: false, title: '', body: <></> });
 
   const checkOutAt = props.summaryStep?.dtEnd;
-  const completionTime = props.summaryStep?.dtEnd && props.summaryStep?.dtStart ? props.summaryStep?.dtEnd.getTime() - props.summaryStep?.dtStart.getTime() : 0;
+  
+  const [completionTime, setCompletionTime] = useState(0);
+  useEffect(() => {
+    setCompletionTime(props.summaryStep?.dtEnd && props.summaryStep?.dtStart ?
+    props.summaryStep?.dtEnd.getTime() - props.summaryStep?.dtStart.getTime() :
+    props.summaryStep?.dtStart ? new Date().getTime() - new Date(props.summaryStep?.dtStart).getTime() :
+      0);
+  }, [props.summaryStep]);
 
   const isCompleted = checkOutAt !== undefined && checkOutAt !== null;
   const isInProgress = props.summaryStep && checkOutAt === undefined || checkOutAt === null;
@@ -96,17 +103,17 @@ export const GenericCard = (props: IGenericCardProps) => {
         <div
           key={props.occurrence.id}
           className={`width-300 border ${props.summaryStep ? "cursor-pointer" : ""} ${styles.border} rounded-lg p-4 ${styles.cardBg} text-size-14 text-gray-800 space-y-3`}
-          style={{ height: "149px" }}
+          style={{ height: "149px", borderWidth: "1.7px" }}
           onClick={() => props.summaryStep && setView("form")}
         >
           <div className="space-y-2">
             <div className="flex justify-between">
               <span>Início:</span>
-              <span>{props.summaryStep?.dtStart?.toLocaleString() ?? '-'}</span>
+              <span>{props.summaryStep?.dtStart?.toLocaleString('pt-BR', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' }) ?? '-'}</span>
             </div>
             <div className="flex justify-between">
               <span>Conclusão:</span>
-              <span>{props.summaryStep?.dtEnd?.toLocaleString() ?? '-'}</span>
+              <span>{props.summaryStep?.dtEnd?.toLocaleString('pt-BR', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' }) ?? '-'}</span>
             </div>
             <div className="flex justify-between items-center">
               <span>Tempo estimado:</span>

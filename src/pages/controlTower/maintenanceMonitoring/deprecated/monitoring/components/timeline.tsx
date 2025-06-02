@@ -1,7 +1,7 @@
 import { StatusBar } from "@rio-cloud/rio-uikit";
-import { MaintenanceMonitoringStatusEnum } from "../../../../../enums/maintenanceMonitoring";
-import { MaintenanceMonitoringTimelineStep, Ticket } from "../../../../../models/ticket";
-import { useTicketFormTimeline } from "../../../../../hooks/useTicketForm";
+import { MaintenanceMonitoringStatusEnum } from "../../../../../../enums/maintenanceMonitoring";
+import { MaintenanceMonitoringTimelineStep, Ticket } from "../../../../../../models/ticket";
+import { useTicketFormTimeline } from "../../../../../../hooks/useTicketForm";
 
 interface ITimelineProps {
     ticket: Ticket | undefined;

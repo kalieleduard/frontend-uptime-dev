@@ -4,9 +4,9 @@ import Dialog from "@rio-cloud/rio-uikit/Dialog";
 import {
   MaintenanceMonitoringStepsEnum,
   MaintenanceMonitoringStatusEnum,
-} from "../../../../../enums/maintenanceMonitoring";
-import { MaintenanceMonitoringTimelineStep } from "../../../../../models/ticket";
-import { sendAssessment } from "../../../../../api/assessment";
+} from "../../../../../../enums/maintenanceMonitoring";
+import { MaintenanceMonitoringTimelineStep } from "../../../../../../models/ticket";
+import { sendAssessment } from "../../../../../../api/assessment";
 import { useNavigate } from "react-router-dom";
 interface ITimelineProps {
   step: number;

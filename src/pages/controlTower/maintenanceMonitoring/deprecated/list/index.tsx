@@ -5,13 +5,13 @@ import {
   DatePicker,
   Select,
 } from "@rio-cloud/rio-uikit";
-import Page from "../../Page";
+import Page from "../../../Page";
 
-import MaintenanceMonitoringCard from "../../../../components/maintenanceMonitoringCard";
-import MaintenanceMonitoringCardSkeleton from "../../../../components/maintenanceMonitoringCard/maintenanceMonitoringCardSkeleton";
+import MaintenanceMonitoringCard from "../../../../../components/maintenanceMonitoringCard";
+import MaintenanceMonitoringCardSkeleton from "../../../../../components/maintenanceMonitoringCard/maintenanceMonitoringCardSkeleton";
 import moment from "moment";
 
-import useTickets from "../../../../hooks/useTickets";
+import useTickets from "../../../../../hooks/useTickets";
 
 import "./styles.scss";
 

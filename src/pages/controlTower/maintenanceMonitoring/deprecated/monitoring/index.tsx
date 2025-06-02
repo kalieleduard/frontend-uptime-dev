@@ -1,5 +1,5 @@
 import { Divider } from "@rio-cloud/rio-uikit";
-import Page from "../../Page";
+import Page from "../../../Page";
 
 import Timeline from "./components/timeline";
 import Submenu from "./components/submenu";
@@ -9,9 +9,9 @@ import ScreeningDiagnosis from "./components/screeningDiagnosis";
 import Repair from "./components/repair";
 import Release from "./components/release";
 
-import { Loading } from "../../../../utils/loading";
+import { Loading } from "../../../../../utils/loading";
 
-import { useTicketForm } from "../../../../hooks/useTicketForm";
+import { useTicketForm } from "../../../../../hooks/useTicketForm";
 
 const Monitoring = () => {
   

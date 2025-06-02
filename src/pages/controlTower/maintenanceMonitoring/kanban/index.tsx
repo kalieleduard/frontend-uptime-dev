@@ -89,7 +89,7 @@ const KanbanPage = () => {
           bigNumberAnalytics={bigNumberAnalytics}
         />
         <div
-          className={`flex items-center gap-4 ${isMobile() ? "flex-wrap" : ""}`}
+          className={`flex items-center gap-4 mt-4 ${isMobile() ? "flex-wrap" : ""}`}
         >
           <NewOccurrenceButton
             parts={parts}
@@ -162,7 +162,7 @@ const KanbanPage = () => {
               </>
             )}
 
-            {viewType === "list" && <TableKanbanView />}
+            {viewType === "list" && <TableKanbanView occurrenceList={occurrenceList} loading={loading} />}
           </>
         )}
       </>

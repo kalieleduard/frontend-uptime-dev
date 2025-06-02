@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import { TicketRepair } from "../../../../../models/ticket";
+import { TicketRepair } from "../../../../../../models/ticket";
 import {
   downloadTicketImage,
   fetchTicketImages,
   ITicketFile,
-} from "../../../../../api/fetchTickets";
+} from "../../../../../../api/fetchTickets";
 import moment from "moment";
-import { formatFileSize } from "../../../../../utils/imageSizeUtils";
+import { formatFileSize } from "../../../../../../utils/imageSizeUtils";
 
 interface IRepairProps {
   ticketId: string | undefined;

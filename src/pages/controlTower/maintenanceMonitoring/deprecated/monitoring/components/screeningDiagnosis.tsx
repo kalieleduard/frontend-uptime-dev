@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
-import { TicketScreening } from "../../../../../models/ticket";
+import { TicketScreening } from "../../../../../../models/ticket";
 import {
   downloadTicketImage,
   fetchTicketImages,
   ITicketFile,
-} from "../../../../../api/fetchTickets";
-import { Scheduling } from "../../../../../models/schedule";
+} from "../../../../../../api/fetchTickets";
+import { Scheduling } from "../../../../../../models/schedule";
 import { DatePicker, Select } from "@rio-cloud/rio-uikit";
 import moment, { Moment } from "moment";
 import { ScreeningChecklistDialog } from "../dialogs/screeningChecklistDialog";
-import { formatFileSize } from "../../../../../utils/imageSizeUtils";
+import { formatFileSize } from "../../../../../../utils/imageSizeUtils";
 // import 'moment/dist/locale/pt-BR';
 
 interface IScreeningDiagnosisProps {

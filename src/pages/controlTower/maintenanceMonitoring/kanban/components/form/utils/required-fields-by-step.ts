@@ -1,9 +1,7 @@
 export const requiredFieldsByStep = {
     VEHICLE: [
-        'vehicleChassis',
         'vehicleLicensePlate', 
         'vehicleType',
-        'vehicleName',
         'vehicleOdometer',
         'vehicleHourmeter',
         'customer',
@@ -26,10 +24,8 @@ export const requiredFieldsByStep = {
     ],
 
     CALL: [
-        'vehicleChassis',
         'vehicleLicensePlate', 
         'vehicleType',
-        'vehicleName',
         'vehicleOdometer',
         'vehicleHourmeter',
         'customer',

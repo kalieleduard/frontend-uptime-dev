@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import { TicketRelease } from "../../../../../models/ticket";
+import { TicketRelease } from "../../../../../../models/ticket";
 import {
   downloadTicketImage,
   fetchTicketImages,
   ITicketFile,
-} from "../../../../../api/fetchTickets";
+} from "../../../../../../api/fetchTickets";
 import moment from "moment";
-import { formatFileSize } from "../../../../../utils/imageSizeUtils";
+import { formatFileSize } from "../../../../../../utils/imageSizeUtils";
 
 interface IReleaseProps {
   ticketId?: string | undefined;

@@ -19,10 +19,10 @@ const FilterRow = (props: IFilterRowProps) => {
     const [updateEndDate, setUpdateEndDate] = useState<string | undefined>(undefined);
 
     return (
-        <div className={`flex items-center ${isMobile() ? "flex-wrap mt-4" : ""}`}>
+        <div className={`flex items-center w-full ${isMobile() ? "flex-wrap mt-4" : ""}`}>
             {!isMobile() ? <div className="border border-left-only border-width-2 mx-5 h-6 text-center mt-4" /> : null}
 
-            <div className={`flex gap-6 items-center ${isMobile() ? "w-full" : "w-[400px]"}`}>
+            <div className={`flex gap-6 items-center ${isMobile() ? "w-full" : "w-2/6"}`}>
                 <div className={`form-group w-full ${chassis?.length && chassis?.length !== 17 ? "has-feedback has-error" : ""}`}>
                     <label htmlFor="search">&nbsp;</label>
                     <div className="input-group">
@@ -45,7 +45,7 @@ const FilterRow = (props: IFilterRowProps) => {
                 </div>
 
                 <div className="form-group w-full">
-                    <label htmlFor="criticality">Criticidade</label>
+                    <label htmlFor="criticality" className="truncate">Criticidade</label>
                     <Select
                         id="criticality"
                         options={[
@@ -66,9 +66,9 @@ const FilterRow = (props: IFilterRowProps) => {
 
             {!isMobile() ? <div className="border border-left-only border-width-2 mx-5 h-6 text-center mt-4" /> : null}
 
-            <div className={`flex gap-6 items-center ${isMobile() ? "w-full" : "w-[300px]"}`}>
+            <div className={`flex gap-6 items-center ${isMobile() ? "w-full" : "w-2/6"}`}>
                 <div className={`form-group w-full ${isMobile() ? "" : "mt-5"} ${!startDate && endDate ? "has-feedback has-error" : ""}`}>
-                    <label htmlFor="openDateStart">Data de abertura</label>
+                    <label htmlFor="openDateStart" className="truncate">Data de abertura</label>
                     <DatePicker
                         id="openDateStart"
                         onChange={(e: any) => {
@@ -130,9 +130,9 @@ const FilterRow = (props: IFilterRowProps) => {
 
             {!isMobile() ? <div className="border border-left-only border-width-2 mx-5 h-6 text-center mt-4" /> : null}
 
-            <div className={`flex gap-6 items-center ${isMobile() ? "w-full" : "w-[300px]"}`}>
+            <div className={`flex gap-6 items-center ${isMobile() ? "w-full" : "w-2/6"}`}>
                 <div className={`form-group w-full ${isMobile() ? "" : "mt-5"} ${!updateStartDate && updateEndDate ? "has-feedback has-error" : ""}`}>
-                    <label htmlFor="updatedDateStart">Data de atualização</label>
+                    <label htmlFor="updatedDateStart" className="truncate">Data de atualização</label>
                     <DatePicker
                         id="updateDateStart"
                         onChange={(e: any) => {
