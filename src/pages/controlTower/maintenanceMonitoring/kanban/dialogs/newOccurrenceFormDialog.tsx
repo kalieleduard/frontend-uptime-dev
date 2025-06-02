@@ -1,4 +1,5 @@
 
+import { useState } from "react";
 import NewOccurrenceForm from "../components/form/newOccurrenceForm";
 import { OccurrenceStepLabelEnum } from "../../../../../enums/occurrenceStep";
 import { Occurrence } from "../../../../../models/occurrence";
@@ -17,6 +18,8 @@ interface IFormDialogProps {
 }
 
 const NewOccurrenceFormDialog = (props: IFormDialogProps) => {
+    const [loading, setLoading] = useState<boolean>(false);
+    
     const formProps = {
         occurrence: props.occurrence,
         parts: props.parts,
@@ -32,12 +35,15 @@ const NewOccurrenceFormDialog = (props: IFormDialogProps) => {
             latest: 0,
         },
         isValidStep: (requiredFields: string[]) => props.isValidStep(requiredFields, props.occurrence),
-        loading: false,
+        loading,
         save: async (occurrence: Occurrence) => {
+            setLoading(true);
             const success = await props.create(occurrence);
             if (success) {
                 props.onClose();
+                setLoading(false);
             }
+            setLoading(false);
             return success;
         },
         onClose: props.onClose,

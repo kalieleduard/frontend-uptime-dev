@@ -102,7 +102,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
         setLoadingMoreData(false);
     }
 
-    const reloadOccurrenceList = async (occurrenceIdToRemove?: string) => {
+    const reloadOccurrenceList = async (occurrenceIdToRemove?: string, occurrenceIdToAdd?: string) => {
         setLoading(true);
         const fetchData = async (page: number) => {
             const data = await fetchOccurenceList({
@@ -123,8 +123,15 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
             updatedOccurrenceList.push(...data);
         }
 
+        let newOccurrenceList = [...occurrenceList];
+        
+        const occurrenceToAdd = occurrenceIdToAdd ? updatedOccurrenceList.find(occurrenceEl => occurrenceEl.id === occurrenceIdToAdd) : null;
+        if (occurrenceToAdd) {
+            newOccurrenceList.push(occurrenceToAdd);
+        }
+
         setOccurrenceList([
-            ...occurrenceList
+            ...newOccurrenceList
             .filter(occurrenceEl => occurrenceEl.id !== occurrenceIdToRemove)
             .map(occurrenceEl => updatedOccurrenceList.find(updatedOccurrenceEl => updatedOccurrenceEl.id === occurrenceEl.id) ?? occurrenceEl),
         ]);
@@ -211,7 +218,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
                 }
             ]
             const success = await createOccurrence(occurrence);
-            await reloadOccurrenceList();
+            await reloadOccurrenceList(undefined, occurrence.id);
             setLoading(false);
             return !!success;
         } catch (error: any) {
