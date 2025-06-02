@@ -1,4 +1,4 @@
-import { useRef, useEffect, ReactNode, useState } from 'react';
+import { useRef, useEffect, ReactNode, useState } from "react";
 
 interface ScrollTopWrapperProps {
   children: ReactNode;
@@ -9,7 +9,7 @@ interface ScrollTopWrapperProps {
 export default function ScrollTopWrapper({
   children,
   contentWidth,
-  maxHeight = '500px',
+  maxHeight = "500px",
 }: ScrollTopWrapperProps) {
   const fakeScrollRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -30,12 +30,12 @@ export default function ScrollTopWrapper({
       }
     };
 
-    fakeScrollRef.current?.addEventListener('scroll', handleFakeScroll);
-    contentRef.current?.addEventListener('scroll', handleContentScroll);
+    fakeScrollRef.current?.addEventListener("scroll", handleFakeScroll);
+    contentRef.current?.addEventListener("scroll", handleContentScroll);
 
     return () => {
-      fakeScrollRef.current?.removeEventListener('scroll', handleFakeScroll);
-      contentRef.current?.removeEventListener('scroll', handleContentScroll);
+      fakeScrollRef.current?.removeEventListener("scroll", handleFakeScroll);
+      contentRef.current?.removeEventListener("scroll", handleContentScroll);
     };
   }, []);
 
@@ -61,7 +61,7 @@ export default function ScrollTopWrapper({
     <div className="relative w-full select-none">
       <div
         ref={fakeScrollRef}
-        className="w-full overflow-x-auto h-3 scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent"
+        className="w-full overflow-x-auto h-[8px] scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent"
       >
         <div style={{ width: contentWidth, height: 1 }} />
       </div>
@@ -73,13 +73,11 @@ export default function ScrollTopWrapper({
         onMouseUp={stopDrag}
         onMouseLeave={stopDrag}
         className={`overflow-x-auto ${
-          isDragging ? 'cursor-grabbing' : 'cursor-grab'
+          isDragging ? "cursor-grabbing" : "cursor-grab"
         }`}
         style={{ maxHeight }}
       >
-        <div style={{ width: contentWidth }}>
-          {children}
-        </div>
+        <div style={{ width: contentWidth }}>{children}</div>
       </div>
     </div>
   );
