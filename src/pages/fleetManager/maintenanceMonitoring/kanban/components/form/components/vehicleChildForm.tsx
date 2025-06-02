@@ -1,0 +1,268 @@
+import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
+import DatePicker from "@rio-cloud/rio-uikit/components/datepicker/DatePicker";
+import { IChildForm } from "../../../";
+import { Moment } from "moment";
+
+import SearchAutocomplete from "../../../../../../../components/form/searchAutocomplete";
+
+import useAssets from "../../../../../../../hooks/useAssets";
+import { Asset } from "../../../../../../../models/asset";
+
+const VehicleChildForm = (props: IChildForm) => {
+    const { getFilteredAssets } = useAssets();
+
+    return (
+        <div className="w-full my-6 p-6 pb-0 border rounded">
+
+            <div className={`flex justify-between w-full gap-6 ${isMobile() ? 'flex-wrap' : ''}`}>
+                {!props.hiddenFields.includes("assetId") && <div className="form-group form-group-lg w-full">
+                    <label htmlFor="assetId" className="truncate">Buscar veículo</label>
+                    <SearchAutocomplete
+                        id="assetId"
+                        placeholder="Buscar veículo pelo nome ou chassi..."
+                        fetchOptions={async (searchTerm) => {
+                            const response = getFilteredAssets(searchTerm, 50, 0);
+                            return response;
+                        }}
+                        optionLabel={{ name: 'Nome', chassis: 'Chassi' }}
+                        onSelectedOption={(asset: Asset) => {
+                            const assetType = (type: string | undefined) => {
+                                if (asset.type === "truck") {
+                                    return "Caminhão";
+                                } else if (asset.type === "bus") {
+                                    return "Ônibus";
+                                } else if (asset.type === "van") {
+                                    return "Van";
+                                } else if (asset.type === "trailer") {
+                                    return "Carreta";
+                                } else if (asset.type === "car") {
+                                    return "Carro";
+                                }
+                                return "";
+                            }
+
+                            props.setOccurrence && props.setOccurrence({
+                                vehicleChassis: asset.chassis,
+                                vehicleModel: asset.model,
+                                vehicleName: asset.name,
+                                vehicleYear: asset.year,
+                                vehicleOdometer: asset.odometer,
+                                vehicleHourmeter: asset.hourmeter,
+                                vehicleId: asset.id,
+                                vehicleType: assetType(asset.type),
+                            });
+                        }}
+                    />
+                </div>}
+            </div>
+
+            <div className={`flex justify-between w-full gap-6 ${isMobile() ? 'flex-wrap' : ''}`}>
+                {!props.hiddenFields.includes("vehicleChassis") && <div className="form-group form-group-lg w-full">
+                    <label htmlFor="vehicleChassis" className="truncate">Chassis{props.requiredFields.includes("vehicleChassis") ? ' *' : ''}</label>
+                    <input
+                        id="vehicleChassis"
+                        type="text"
+                        className="form-control"
+                        placeholder="Chassis"
+                        disabled={true}
+                        value={props.occurrence?.vehicleChassis}
+                        onChange={(e) => props.occurrence && props.setOccurrenceValue('vehicleChassis', e.target.value)}
+                        maxLength={17}
+                    />
+                </div>}
+
+                {!props.hiddenFields.includes("vehicleModel") && <div className="form-group form-group-lg w-full">
+                    <label htmlFor="vehicleModel" className="truncate">Modelo do veículo{props.requiredFields.includes("vehicleModel") ? ' *' : ''}</label>
+                    <input
+                        id="vehicleModel"
+                        type="text"
+                        className="form-control"
+                        placeholder="Modelo do veículo"
+                        disabled={props.disabledAllFields || props.disabledFields.includes("vehicleModel")}
+                        value={props.occurrence?.vehicleModel}
+                        onChange={(e) => props.occurrence && props.setOccurrenceValue('vehicleModel', e.target.value)}
+                        maxLength={100}
+                    />
+                </div>}
+            </div>
+
+            <div className={`flex justify-between w-full gap-6 ${isMobile() ? 'flex-wrap' : ''}`}>
+                {!props.hiddenFields.includes("vehicleLicensePlate") && <div className="form-group form-group-lg w-full">
+                    <label htmlFor="vehicleLicensePlate" className="truncate">Placa do veículo{props.requiredFields.includes("vehicleLicensePlate") ? ' *' : ''}</label>
+                    <input
+                        id="vehicleLicensePlate"
+                        type="text"
+                        className="form-control"
+                        placeholder="Placa do veículo"
+                        disabled={props.disabledAllFields || props.disabledFields.includes("vehicleLicensePlate")}
+                        value={props.occurrence?.vehicleLicensePlate}
+                        onChange={(e) => props.occurrence && props.setOccurrenceValue('vehicleLicensePlate', e.target.value)}
+                        maxLength={7}
+                    />
+                </div>}
+
+                {!props.hiddenFields.includes("vehicleType") && <div className="form-group form-group-lg w-full">
+                    <label htmlFor="vehicleType" className="truncate">Tipo de veículo{props.requiredFields.includes("vehicleType") ? ' *' : ''}</label>
+                    <input
+                        id="vehicleType"
+                        type="text"
+                        className="form-control"
+                        placeholder="Tipo de veículo"
+                        disabled={props.disabledAllFields || props.disabledFields.includes("vehicleType")}
+                        value={props.occurrence?.vehicleType}
+                        onChange={(e) => props.occurrence && props.setOccurrenceValue('vehicleType', e.target.value)}
+                        maxLength={100}
+                    />
+                </div>}
+
+                {!props.hiddenFields.includes("vehicleName") && <div className="form-group form-group-lg w-full">
+                    <label htmlFor="vehicleName" className="truncate">Nome do veículo{props.requiredFields.includes("vehicleName") ? ' *' : ''}</label>
+                    <input
+                        id="vehicleName"
+                        type="text"
+                        className="form-control"
+                        placeholder="Nome do veículo"
+                        disabled={true}
+                        value={props.occurrence?.vehicleName}
+                        onChange={(e) => props.occurrence && props.setOccurrenceValue('vehicleName', e.target.value)}
+                        maxLength={100}
+                    />
+                </div>}
+            </div>
+
+            <div className={`flex justify-between w-full gap-6 ${isMobile() ? 'flex-wrap' : ''}`}>
+                {!props.hiddenFields.includes("vehicleYear") && <div className="form-group form-group-lg w-full">
+                    <label htmlFor="vehicleYear" className="truncate">Ano{props.requiredFields.includes("vehicleYear") ? ' *' : ''}</label>
+                    <input
+                        id="vehicleYear"
+                        type="text"
+                        className="form-control"
+                        placeholder="Ano"
+                        disabled={props.disabledAllFields || props.disabledFields.includes("vehicleYear")}
+                        value={props.occurrence?.vehicleYear}
+                        onChange={(e) => {
+                            const value = e.target.value || '0';
+                            if (value === '' || /^[0-9]*$/.test(value)) {
+                                props.occurrence && props.setOccurrenceValue('vehicleYear', parseInt(value));
+                            }
+                        }}
+                        maxLength={4}
+                    />
+                </div>}
+
+                {!props.hiddenFields.includes("vehicleSaleDate") && <div className="form-group form-group-lg w-full">
+                    <label htmlFor="vehicleSaleDate" className="truncate">Data de venda{props.requiredFields.includes("vehicleSaleDate") ? ' *' : ''}</label>
+                    {props.disabledAllFields || props.disabledFields.includes("vehicleSaleDate") ? (
+                        <input
+                            id="vehicleSaleDate"
+                            type="text"
+                            className="form-control"
+                            placeholder="Data de venda"
+                            disabled={true}
+                            value={props.occurrence?.vehicleSaleDate ? new Date(props.occurrence?.vehicleSaleDate).toLocaleDateString('pt-BR') : ''}
+                        />
+                    ) : (
+                        <DatePicker
+                            id="vehicleSaleDate"
+                            className="pb-0 mb-0"
+                            value={props.occurrence?.vehicleSaleDate}
+                            onChange={(result: Moment | string) =>
+                                props.occurrence && props.setOccurrenceValue('vehicleSaleDate', new Date(result as string))
+                            }
+                            dateFormat="DD-MM-YYYY"
+                            timeFormat={false}
+                            locale="pt-BR"
+                        />
+                    )}
+                </div>}
+            </div>
+
+            <div className={`flex justify-between w-full gap-6 ${isMobile() ? 'flex-wrap' : ''}`}>
+                {!props.hiddenFields.includes("vehicleOdometer") && <div className="form-group form-group-lg w-full">
+                    <label htmlFor="vehicleOdometer" className="truncate">Odômetro{props.requiredFields.includes("vehicleOdometer") ? ' *' : ''}</label>
+                    <input
+                        id="vehicleOdometer"
+                        type="text"
+                        className="form-control"
+                        placeholder="Odômetro"
+                        disabled={props.disabledAllFields || props.disabledFields.includes("vehicleOdometer")}
+                        value={props.occurrence?.vehicleOdometer}
+                        onChange={(e) => {
+                            const value = e.target.value || '0';
+                            console.log(value);
+                            if (value === '' || /^[0-9]*$/.test(value)) {
+                                props.occurrence && props.setOccurrenceValue('vehicleOdometer', parseInt(value));
+                            }
+                        }}
+                        maxLength={6}
+                    />
+                </div>}
+
+                {!props.hiddenFields.includes("vehicleHourmeter") && <div className="form-group form-group-lg w-full">
+                    <label htmlFor="vehicleHourmeter" className="truncate">Horímetro{props.requiredFields.includes("vehicleHourmeter") ? ' *' : ''}</label>
+                    <input
+                        id="vehicleHourmeter"
+                        type="text"
+                        className="form-control"
+                        placeholder="Horímetro"
+                        disabled={props.disabledAllFields || props.disabledFields.includes("vehicleHourmeter")}
+                        value={props.occurrence?.vehicleHourmeter}
+                        onChange={(e) => {
+                            const value = e.target.value || '0';
+                            if (value === '' || /^[0-9]*$/.test(value)) {
+                                props.occurrence && props.setOccurrenceValue('vehicleHourmeter', parseInt(value));
+                            }
+                        }}
+                        maxLength={6}
+                    />
+                </div>}
+            </div>
+
+            <div className={`flex justify-between w-full gap-6 ${isMobile() ? 'flex-wrap' : ''}`}>
+                {!props.hiddenFields.includes("customer") && <div className="form-group form-group-lg w-full">
+                    <label htmlFor="customer" className="truncate">Nome do cliente{props.requiredFields.includes("customer") ? ' *' : ''}</label>
+                    <input
+                        id="customer"
+                        type="text"
+                        className="form-control"
+                        placeholder="Nome do cliente"
+                        disabled={props.disabledAllFields || props.disabledFields.includes("customer")}
+                        value={props.occurrence?.customer}
+                        onChange={(e) => props.occurrence && props.setOccurrenceValue('customer', e.target.value)}
+                        maxLength={100}
+                    />
+                </div>}
+
+                {!props.hiddenFields.includes("renter") && <div className="form-group form-group-lg w-full">
+                    <label htmlFor="renter" className="truncate">Locatário{props.requiredFields.includes("renter") ? ' *' : ''}</label>
+                    <input
+                        id="renter"
+                        type="text"
+                        className="form-control"
+                        placeholder="Locatário"
+                        disabled={props.disabledAllFields || props.disabledFields.includes("renter")}
+                        value={props.occurrence?.renter}
+                        onChange={(e) => props.occurrence && props.setOccurrenceValue('renter', e.target.value)}
+                        maxLength={100}
+                    />
+                </div>}
+
+                {!props.hiddenFields.includes("emissionStandard") && <div className="form-group form-group-lg w-full">
+                    <label htmlFor="emissionStandard" className="truncate">Legislação{props.requiredFields.includes("emissionStandard") ? ' *' : ''}</label>
+                    <input
+                        id="emissionStandard"
+                        type="text"
+                        className="form-control"
+                        placeholder="Legislação"
+                        disabled={props.disabledAllFields || props.disabledFields.includes("emissionStandard")}
+                        value={props.occurrence?.emissionStandard}
+                        onChange={(e) => props.occurrence && props.setOccurrenceValue('emissionStandard', e.target.value)}
+                        maxLength={100}
+                    />
+                </div>}
+            </div>
+        </div>
+    );
+};
+
+export default VehicleChildForm;

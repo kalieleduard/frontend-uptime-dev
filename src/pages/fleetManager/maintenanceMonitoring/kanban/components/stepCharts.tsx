@@ -1,0 +1,300 @@
+import { useState } from "react";
+import BarChart from "@rio-cloud/rio-uikit/BarChart";
+import Bar from "@rio-cloud/rio-uikit/Bar";
+import LineChart from "@rio-cloud/rio-uikit/LineChart";
+import Line from "@rio-cloud/rio-uikit/Line";
+import { BigNumbers } from "./bigNumbers";
+
+import { AverageTimeOccurrenceAnalytics, BigNumberOccurrence, QuantityOccurrenceAnalytics } from "../../../../../models/occurrence";
+import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../../../../../enums/occurrenceStep";
+import { formatMilisecondsInDaysHoursMinutes } from "../../../../../utils/dateUtils";
+
+type LineData = {
+  date: string;
+  qtd: number;
+};
+
+export const StepCharts = (
+  props:
+    {
+      chartQuantityAnalytics: QuantityOccurrenceAnalytics,
+      averageTimeAnalytics: AverageTimeOccurrenceAnalytics,
+      bigNumberAnalytics: BigNumberOccurrence
+    }
+) => {
+  const [activeTab, setActiveTab] = useState(OccurrenceStepEnum.CALL);
+  const [selectedMetric, setSelectedMetric] = useState<"average" | "quantity">(
+    "average"
+  );
+  const [timePeriod, setTimePeriod] = useState<"daily" | "monthly">("daily");
+
+  const CustomLabel = ({ x, y, width, index }: any) => {
+    const label = formatMilisecondsInDaysHoursMinutes((props.averageTimeAnalytics[activeTab][index]?.averageInMinutes ?? 0) * 60000);
+    return (
+      <text x={x + width / 2} y={y - 6} textAnchor="middle" fill="#a7afbb" fontSize="16px">
+        {label}
+      </text>
+    );
+  };
+
+  const getDateRange = (chartDataList: any[]) => {
+    const now = new Date();
+
+    if (timePeriod === "daily") {
+      const firstDayOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+      const lastDayOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+
+      const sortedChartDataList = chartDataList.sort((a, b) => a.day.localeCompare(b.day));
+
+      const start = sortedChartDataList[0] && (firstDayOfMonth.getTime() > new Date(sortedChartDataList[0].day).getTime()) ? new Date(sortedChartDataList[0].day) : firstDayOfMonth.toISOString().split('T')[0];
+      const end = sortedChartDataList[sortedChartDataList.length - 1] && (lastDayOfMonth.getTime() < new Date(sortedChartDataList[sortedChartDataList.length - 1].day).getTime()) ? new Date(sortedChartDataList[sortedChartDataList.length - 1].day) : lastDayOfMonth.toISOString().split('T')[0];
+
+      const dates = [];
+      const startDate = new Date(start);
+      const endDate = new Date(end);
+
+      for (let date = startDate; date <= endDate; date.setDate(date.getDate() + 1)) {
+        dates.push(date.toISOString().split('T')[0]);
+      }
+
+      return dates;
+    }
+
+    if (timePeriod === "monthly") {
+      const firstDayOfYear = new Date(now.getFullYear(), 0, 1);
+      const lastDayOfYear = new Date(now.getFullYear(), 11, 31);
+
+      const sortedChartDataList = chartDataList.sort((a, b) => a.yearMonth.localeCompare(b.yearMonth));
+
+      console.log(sortedChartDataList[sortedChartDataList.length - 1])
+
+      const start = sortedChartDataList[0] && (new Date(`${sortedChartDataList[0].yearMonth}-01`).getTime() < firstDayOfYear.getTime()) ? new Date(`${sortedChartDataList[0].yearMonth}-01`) : firstDayOfYear;
+      const end = sortedChartDataList[sortedChartDataList.length - 1] && (lastDayOfYear.getTime() < new Date(`${sortedChartDataList[sortedChartDataList.length - 1].yearMonth}-01`).getTime()) ? new Date(`${sortedChartDataList[sortedChartDataList.length - 1].yearMonth}-01`) : lastDayOfYear;
+
+      const dates = [];
+      const startDate = new Date(start);
+      const endDate = new Date(end);
+
+      for (let date = startDate; date <= endDate; date.setMonth(date.getMonth() + 1)) {
+        dates.push(`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`);
+      }
+
+      return dates;
+    }
+
+    return [];
+  };
+
+  const [showAverageTimeChart, setShowAverageTimeChart] = useState(true);
+  const [showQuantityChart, setShowQuantityChart] = useState(true);
+
+  return (
+    <>
+      <div className="flex justify-between items-center gap-4 bg-[#E8EDF3] rounded">
+        <div className="flex overflow-hidden gap-6">
+          <div>
+            <button
+              className={`btn rounded-tr-none rounded-br-none w-1/2 ${selectedMetric === "average" ? "btn-primary" : "btn-default"
+                }`}
+              onClick={() => setSelectedMetric("average")}
+            >
+              <span className="px-4">Média de tempo</span>
+            </button>
+            <button
+              className={`btn rounded-tl-none rounded-bl-none w-1/2 ${selectedMetric === "quantity" ? "btn-primary" : "btn-default"
+                }`}
+              onClick={() => setSelectedMetric("quantity")}
+            >
+              Quantidade
+            </button>
+          </div>
+
+          {selectedMetric === "quantity" && (
+            <div>
+              <button
+                className={`btn rounded-tr-none rounded-br-none w-1/2 ${timePeriod === "monthly" ? "btn-primary" : "btn-default"
+                  }`}
+                onClick={() => setTimePeriod("monthly")}
+              >
+                Mensal
+              </button>
+              <button
+                className={`btn rounded-tl-none rounded-bl-none w-1/2 ${timePeriod === "daily" ? "btn-primary" : "btn-default"
+                  }`}
+                onClick={() => setTimePeriod("daily")}
+              >
+                Diário
+              </button>
+            </div>
+          )}
+        </div>
+
+        <BigNumbers bigNumberAnalytics={props.bigNumberAnalytics} />
+      </div>
+
+      <div className="bg-white shadow rounded text-sm">
+        {selectedMetric === "average" && (
+          <>
+            <span className="flex w-full justify-between text-size-16 font-semibold p-8">
+              <div>
+                Tempo médio por etapa de reparo
+              </div>
+              <div className="cursor-pointer" onClick={() => setShowAverageTimeChart(!showAverageTimeChart)}>
+                <span className={`rioglyph rioglyph-chevron-${showAverageTimeChart ? "up" : "down"}`} />
+              </div>
+            </span>
+
+            {showAverageTimeChart && <div className="flex items-center overflow-x-auto pb-2 mb-4">
+              {Object.keys(OccurrenceStepEnum).map((stepEnum) => (
+                <div
+                  key={stepEnum}
+                  onClick={() => setActiveTab(OccurrenceStepEnum[stepEnum])}
+                  className={`flex flex-col justify-center border-b-2 border-t-2 text-left transition bg-gray-100 h-[65px] px-4 flex-1 min-w-0 cursor-pointer ${activeTab === OccurrenceStepEnum[stepEnum]
+                    ? "bg-white text-color-primary font-semibold border-b-4 border-b-[#30B4C0]"
+                    : "hover:bg-gray-100 text-color-gray"
+                    } ${stepEnum !== Object.keys(OccurrenceStepEnum)[Object.keys(OccurrenceStepEnum).length - 1]
+                      ? "border-r-[1px]"
+                      : ""
+                    }`}
+                >
+                  <div className="text-size-12 line-clamp-2 h-[25px]">{OccurrenceStepLabelEnum[stepEnum]}</div>
+                  <div className="font-semibold text-size-16 truncate mt-2">
+                    {props.averageTimeAnalytics[OccurrenceStepEnum[stepEnum]]?.length > 0 ? formatMilisecondsInDaysHoursMinutes(((props.averageTimeAnalytics[OccurrenceStepEnum[stepEnum]]?.reduce((acc, curr) => {
+                      return acc + (curr.averageInMinutes ?? 0);
+                    }, 0) ?? 0) / props.averageTimeAnalytics[OccurrenceStepEnum[stepEnum]]?.length) * 60000) : '0m'}
+                  </div>
+                </div>
+              ))}
+            </div>}
+
+            {showAverageTimeChart && <div className="w-full h-full overflow-x-auto px-8 py-2">
+              <div
+                style={{
+                  minWidth: '100%',
+                  width: `${120 * (props.averageTimeAnalytics[activeTab]?.length || 0)}px`,
+                  height: '150px'
+                }}
+              >
+                <BarChart
+                  data={(props.averageTimeAnalytics[activeTab]
+                    ?.map((item: { name: string, average: string, averageInMinutes: number }) => ({
+                      label: item.name,
+                      time: item.averageInMinutes,
+                    })) ?? []
+                  )}
+                  dataKey="label"
+                  xAxisOptions={{ dataKey: "label" }}
+                  tooltip={false}
+                  showYAxis={false}
+                  margin={{ bottom: 15, top: 15 }}
+                  style={{ color: "#a7afbb", fontSize: 14 }}
+                  width={Math.max((props.averageTimeAnalytics[activeTab]?.length || 0) * 100, 600)}
+                  bars={[
+                    <Bar
+                      key="bar"
+                      isAnimationActive={false}
+                      dataKey={(e: any) => e.time}
+                      fill="#4F46E5"
+                      radius={[3, 3, 0, 0]}
+                      label={<CustomLabel />}
+                      barSize={80}
+                    />,
+                  ]}
+                />
+              </div>
+            </div>}
+          </>
+        )}
+
+        {selectedMetric === "quantity" && (
+          <>
+            <span className="flex w-full justify-between text-size-16 font-semibold p-8">
+              <div>
+                Quantidade por etapa de reparo -{" "}
+                {timePeriod === "daily" ? "Diário" : "Mensal"}
+              </div>
+              <div className="cursor-pointer" onClick={() => setShowQuantityChart(!showQuantityChart)}>
+                <span className={`rioglyph rioglyph-chevron-${showQuantityChart ? "up" : "down"}`} />
+              </div>
+            </span>
+
+            {showQuantityChart && <div className="flex items-center justify-between overflow-x-auto pb-2 mb-4">
+              {Object.keys(OccurrenceStepEnum).map((stepEnum) => (
+                <div
+                  key={stepEnum}
+                  onClick={() => setActiveTab(OccurrenceStepEnum[stepEnum])}
+                  className={`flex flex-col justify-center border-b-2 border-t-2 text-left transition bg-gray-100 h-[65px] px-4 flex-1 min-w-0 cursor-pointer ${activeTab === OccurrenceStepEnum[stepEnum]
+                    ? "bg-white text-color-primary font-bold border-b-4 border-b-[#30B4C0]"
+                    : "hover:bg-gray-100 text-color-gray"
+                    } ${stepEnum !== Object.keys(OccurrenceStepEnum)[Object.keys(OccurrenceStepEnum).length - 1]
+                      ? "border-r-[1px]"
+                      : ""
+                    }`}
+                >
+                  <div className="text-size-12  line-clamp-2 h-[25px]">{OccurrenceStepLabelEnum[stepEnum]}</div>
+                  <div className="font-semibold text-size-16 truncate mt-2">
+                    {props.chartQuantityAnalytics[timePeriod][OccurrenceStepEnum[stepEnum]]?.reduce((acc, curr) => acc + curr.quantity, 0) ?? 0}
+                  </div>
+                </div>
+              ))}
+            </div>}
+
+            {showQuantityChart && <div className="height-200 overflow-x-auto max-w-full px-8 py-2">
+              <LineChart
+                data={
+                  getDateRange(props.chartQuantityAnalytics[timePeriod][activeTab] ?? [])
+                    .map((date: string) => ({
+                      date,
+                      value: props.chartQuantityAnalytics[timePeriod][activeTab]?.find((item: { day?: string, yearMonth?: string, quantity: number }) => item.day === date || item.yearMonth === date)?.quantity ?? 0,
+                    }))
+                    .map((item: { date: string, value: number }) => {
+                      if (timePeriod === "daily") {
+                        const [year, month, day] = item.date.split('-');
+                        item.date = `${day}-${month}-${year}`;
+                      } else if (timePeriod === "monthly") {
+                        const [year, month] = item.date.split('-');
+                        const monthNames = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+                        item.date = `${monthNames[parseInt(month) - 1]}/${year}`;
+                      }
+                      return {
+                        date: item.date,
+                        qtd: item.value,
+                      }
+                    })
+                }
+                dataKey={(entry: LineData) => entry.date}
+                xAxisOptions={{ padding: { left: 30, right: 30 } }}
+                showGrid
+                tooltip={false}
+                margin={{ bottom: 15, top: 25 }}
+                gridOptions={{
+                  vertical: false,
+                  horizontal: false,
+                  strokeDasharray: "0",
+                  stroke: "gray-lighter",
+                }}
+                style={{ color: "#a7afbb", fontSize: 14 }}
+                lines={[
+                  <Line
+                    key="line"
+                    dataKey="qtd"
+                    type="linear"
+                    strokeWidth={2}
+                    isAnimationActive={false}
+                    label={{
+                      offset: 10,
+                      position: 'top',
+                      fill: '#a7afbb',
+                      fontSize: 14,
+                      formatter: (value: number) => value > 0 ? `${value}` : ''
+                    }}
+                  />,
+                ]}
+              />
+            </div>}
+          </>
+        )}
+      </div>
+    </>
+  );
+};
