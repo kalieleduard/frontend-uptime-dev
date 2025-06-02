@@ -61,7 +61,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
     }, []);
 
     useEffect(() => {
-        if (chassisFilter) {
+        if (chassisFilter || chassisFilter === "") {
             getOccurrenceList({ localPage: 0 });
             getChartAnalytics({});
             getAverageTimeAnalytics({});
