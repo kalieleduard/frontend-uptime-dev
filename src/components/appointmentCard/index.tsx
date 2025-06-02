@@ -199,7 +199,9 @@ const AppointmentCard = (props: IAppointmentCardProps) => {
               isMobile() ? "w-full" : "width-250"
             }`}
             onClick={() =>
-              navigate(`/${props.userType}/maintenance-monitoring`)
+              navigate(
+                `/${props.userType}/maintenance-monitoring?chassi=9539B8TJ9PR203619`
+              )
             }
           >
             Acompanhar manutenção

@@ -210,7 +210,7 @@ const MaintenanceMonitoringCard = (props: IAppointmentCardProps) => {
             className="btn btn-secondary width-250"
             onClick={() =>
               navigate(
-                `/${props.userType}/maintenance-monitoring/monitoring?scheduling-id=${props.schedule?.id}`
+                `/${props.userType}/maintenance-monitoring?chassi=9539B8TJ9PR203619`
               )
             }
           >

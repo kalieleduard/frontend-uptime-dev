@@ -265,7 +265,7 @@ const SchedulingDetailDialog = ({
         className="btn btn-secondary width-250"
         onClick={() =>
           navigate(
-            `/dealership/maintenance-monitoring/monitoring?scheduling-id=${scheduling?.id}`
+            `/dealership/maintenance-monitoring?chassi=9539B8TJ9PR203619`
           )
         }
       >
