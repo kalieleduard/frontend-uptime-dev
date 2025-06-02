@@ -180,3 +180,58 @@ export const occurrenceToJson = (occurrence: Occurrence): any => {
     "createdBy": occurrence.createdBy,
   }
 };
+
+export const createOccurrenceJson = (occurrence: Occurrence): any => {
+  return {
+    "vehicle": {
+        "chassis": occurrence.vehicleChassis,
+        "model": occurrence.vehicleModel,
+        "licencePlace": occurrence.vehicleLicensePlate,
+        "vehicleType": occurrence.vehicleType,
+        "vehicleName": occurrence.vehicleName,
+        "vehicleYear": occurrence.vehicleYear,
+        "orderDate": occurrence.osDtOpenAt?.toISOString(),
+        "odometer": occurrence.vehicleOdometer,
+        "hourMeter": occurrence.vehicleHourmeter,
+        "customer": occurrence.customer,
+        "renter": occurrence.renter,
+        "legislation": occurrence.emissionStandard
+    },
+    "driver": {
+        "name": occurrence.driverName,
+        "driverLicenseNumber": occurrence.driverLicenseNumber,
+        "phone": occurrence.driverPhone
+    },
+    "dealership": {
+        "dn": occurrence.dealershipDn,
+        "name": occurrence.dealershipName,
+        "regional": occurrence.dealershipDemarcatedArea,
+        "cnpj": occurrence.dealershipUniqueId,
+        "local": occurrence.dealershipLocation,
+        "representative": occurrence.dealershipRepresentative,
+        "cellNumber": occurrence.dealershipPhone,
+        "area": occurrence.dealershipDemarcatedArea
+    },
+    "observation": occurrence.steps?.find(step => step.step === OccurrenceStepEnum.CALL)?.observation ?? '',
+    "criticality": occurrence.criticality ?? 1,
+    "createdBy": occurrence.createdBy,
+    "startDate": occurrence.steps?.find(step => step.step === OccurrenceStepEnum.CALL)?.dtStart?.toISOString(),
+    "estimatedTime": occurrence.steps?.find(step => step.step === OccurrenceStepEnum.CALL)?.estimatedTime ?? 0,
+    "dtcs": occurrence.modules?.map((module: OccurrenceModule) => ({
+        "module": module.name,
+        "spn": module.spn,
+        "fmi": module.fmi
+    })),
+    "report": occurrence.steps?.find(step => step.step === OccurrenceStepEnum.CALL)?.report ?? '',
+    "stopped": occurrence.vehicleStopped,
+    "occurrenceType": occurrence.occurrenceType ?? 'P',
+    "timeOpenProtocol": occurrence.timeOpenProtocol,
+    "requestingCountry": occurrence.country,
+    "hasLink": occurrence.hasLink,
+    "mainOccurrence": occurrence.mainOccurrence,
+    "origin": occurrence.source,
+    "payloadType": occurrence.vehiclePayloadType,
+    "loadWeight": occurrence.vehicleMaximumPayload,
+    "criticalLoad": occurrence.vehicleCriticalPayload
+  }
+};
