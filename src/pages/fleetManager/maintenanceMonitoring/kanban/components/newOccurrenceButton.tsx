@@ -8,6 +8,7 @@ export interface INewOccurrenceButtonProps {
     dtcModules: {module: string}[];
     create: (occurrence: Occurrence) => Promise<boolean>;
     isValidStep: (requiredFields: string[], occurrence: Occurrence) => boolean;
+    persona: 'MANAGER' | 'TOWER' | 'MANAGER';
 }
 
 const NewOccurrenceButton = (props: INewOccurrenceButtonProps) => {
@@ -34,6 +35,8 @@ const NewOccurrenceButton = (props: INewOccurrenceButtonProps) => {
                 </span>
             </button>
 
+            {!isMobile() ? <div className="border border-left-only border-width-2 mx-5 h-6 text-center mt-4" /> : null}
+
             <NewOccurrenceFormDialog
                 occurrence={occurrence}
                 setOccurrence={setOccurrence}
@@ -43,6 +46,7 @@ const NewOccurrenceButton = (props: INewOccurrenceButtonProps) => {
                 dtcModules={props.dtcModules}
                 create={props.create}
                 isValidStep={props.isValidStep}
+                persona={props.persona}
             />
         </div>
     );

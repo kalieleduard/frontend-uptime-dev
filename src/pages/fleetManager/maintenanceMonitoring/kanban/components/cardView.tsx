@@ -23,6 +23,8 @@ interface ICardViewProps {
   save: (occurrence: Occurrence) => Promise<boolean>;
   getNotFilledRequiredFields: (requiredFields: string[], occurrence: Occurrence) => string[];
   finishOccurrence: (occurrence: Occurrence) => Promise<boolean>;
+  disabledAllFields?: boolean;
+  persona: 'MANAGER' | 'TOWER' | 'MANAGER';
 }
 
 const CardView = (props: ICardViewProps) => {
@@ -36,6 +38,8 @@ const CardView = (props: ICardViewProps) => {
     changeStep,
     getNotFilledRequiredFields,
     finishOccurrence,
+    disabledAllFields,
+    persona,
   } = props;
 
   return (
@@ -73,6 +77,8 @@ const CardView = (props: ICardViewProps) => {
                 }
                 loading={loading}
                 save={() => save(occurrence)}
+                disabledAllFields={disabledAllFields}
+                persona={persona}
               />
             ))}
           </div>
@@ -139,6 +145,8 @@ const CardView = (props: ICardViewProps) => {
                           }
                           loading={loading}
                           save={() => save(occurrence)}
+                          disabledAllFields={disabledAllFields}
+                          persona={persona}
                         />
                       </div>
                     ) : null}
@@ -164,6 +172,8 @@ const CardView = (props: ICardViewProps) => {
                           changeStep={changeStep}
                           getNotFilledRequiredFields={getNotFilledRequiredFields}
                           finishOccurrence={finishOccurrence}
+                          disabledAllFields={disabledAllFields}
+                          persona={persona}
                         />
                       );
                     })}

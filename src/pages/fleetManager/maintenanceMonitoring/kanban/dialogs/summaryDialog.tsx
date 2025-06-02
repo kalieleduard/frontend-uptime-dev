@@ -32,6 +32,8 @@ interface ISummaryDialogProps {
     loading: boolean;
     save: () => Promise<boolean>;
     onClose: () => void;
+    disabledAllFields?: boolean;
+    persona: 'MANAGER' | 'TOWER' | 'MANAGER';
 }
 
 const SummaryDialog = (props: ISummaryDialogProps) => {
@@ -40,7 +42,7 @@ const SummaryDialog = (props: ISummaryDialogProps) => {
 
     useEffect(() => {
         const fetchStep = async () => {
-            const occurrence = await fetchOccurrence(props.occurrence?.id ?? '', 'TOWER');
+            const occurrence = await fetchOccurrence(props.occurrence?.id ?? '', props.persona);
             console.log(props.occurrence);
             setOccurrence(occurrence ? { ...occurrence } : {} as Occurrence);
         }
@@ -56,7 +58,8 @@ const SummaryDialog = (props: ISummaryDialogProps) => {
         loading: props.loading,
         save: props.save,
         onClose: props.onClose,
-        disabledAllFields: true
+        disabledAllFields: true,
+        persona: props.persona
     }
 
     const form = () => {

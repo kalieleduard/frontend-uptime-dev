@@ -35,12 +35,13 @@ interface IFormDialogProps {
     isValidStep: (requiredFields: string[], occurrence: Occurrence) => boolean;
     loading: boolean;
     save: (occurrence: Occurrence) => Promise<boolean>;
-    disabledAllFields: boolean;
+    disabledAllFields?: boolean;
     changeStep: (service: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum) => Promise<Occurrence | null>;
     view: "form" | "changeStep";
     setView: (view: "form" | "changeStep") => void;
     getNotFilledRequiredFields: (requiredFields: string[], occurrence: Occurrence) => string[];
     finishOccurrence: (occurrence: Occurrence) => Promise<boolean>;
+    persona: 'MANAGER' | 'TOWER' | 'MANAGER';
 }
 
 const StepFormDialog = (props: IFormDialogProps) => {
@@ -51,7 +52,7 @@ const StepFormDialog = (props: IFormDialogProps) => {
 
     useEffect(() => {
         const fetchStep = async () => {
-            const occurrence = await fetchOccurrence(props.occurrence?.id ?? '', 'TOWER');
+            const occurrence = await fetchOccurrence(props.occurrence?.id ?? '', props.persona);
             setOccurrence(occurrence ? { ...occurrence } : {} as Occurrence);
             setOccurrenceInit(occurrence ? { ...occurrence } : {} as Occurrence);
         }
@@ -94,7 +95,8 @@ const StepFormDialog = (props: IFormDialogProps) => {
             return result;
         },
         onClose: props.onClose,
-        disabledAllFields: props.disabledAllFields
+        disabledAllFields: props.disabledAllFields,
+        persona: props.persona
     }
 
     const form = () => {
@@ -259,7 +261,7 @@ const StepFormDialog = (props: IFormDialogProps) => {
                 <hr className="border-color-gray-light border-bottom-solid !mb-0" />
                 <div className="flex gap-3">
                     <div className="w-[100px] text-center bg-lightest pt-6">
-                        {!props.summaryStep?.dtEnd && <div className="p-2 mb-4">
+                        {!props.summaryStep?.dtEnd && props.persona !== 'MANAGER' && <div className="p-2 mb-4">
                             <span
                                 className={`rioglyph rioglyph-compare text-size-h1 cursor-pointer ${props.view === "changeStep" ? "text-color-primary" : "text-color-gray"}`}
                                 onClick={() => props.setView("changeStep")}

@@ -9,7 +9,7 @@ const FleetManagerRoutes = () => (
   <Routes>
     <Route path="/" element={<Navigate to="/fleet-manager/preventive-maintenance" />} />
     <Route path="/preventive-maintenance" element={<PreventiveMaintenance />} />
-    <Route path="/maintenance-monitoring" index element={<KanbanPage />} />
+    <Route path="/maintenance-monitoring" index element={<KanbanPage persona="MANAGER" />} />
     <Route path="/appointments/*" index element={<FleetManagerAppointmentsRoutes />} />
     <Route path="/history" index element={<History />} />
   </Routes>

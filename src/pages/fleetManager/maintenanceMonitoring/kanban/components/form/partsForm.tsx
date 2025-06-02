@@ -82,7 +82,7 @@ const PartsForm = (props: IForm) => {
 
             <hr className="my-6" />
 
-            <div className="flex justify-end">
+            {props.persona !== 'MANAGER' && <div className="flex justify-end">
                 <button
                     className={`btn btn-primary ${props.loading ? 'btn-loading disabled' : ''}`}
                     type="button"
@@ -97,7 +97,7 @@ const PartsForm = (props: IForm) => {
                     }}
                     disabled={props.loading || props.disabledAllFields}
                 >Salvar</button>
-            </div>
+            </div>}
 
             <ErrorDialog
                 show={showErrorDialog}
