@@ -34,6 +34,7 @@ export interface IForm {
     attr: string,
     value: any
   ) => void;
+  persona: 'MANAGER' | 'TOWER' | 'MANAGER';
 }
 
 export interface IChildForm {
@@ -54,7 +55,12 @@ export interface IChildForm {
   ) => void;
 }
 
-const KanbanPage = () => {
+export interface IKanbanPageProps {
+  persona: 'MANAGER' | 'TOWER' | 'MANAGER';
+}
+
+const KanbanPage = (props: IKanbanPageProps) => {
+
   const {
     viewType,
     setViewType,
@@ -78,7 +84,7 @@ const KanbanPage = () => {
     loadingMoreData,
     getOccurrenceList,
     bigNumberAnalytics,
-  } = useOccurrence("TOWER");
+  } = useOccurrence(props.persona);
 
   return (
     <AppLayout>
@@ -91,7 +97,7 @@ const KanbanPage = () => {
         <div
           className={`flex items-center gap-4 mt-4 ${isMobile() ? "flex-wrap" : ""}`}
         >
-          <NewOccurrenceButton
+          {props.persona !== 'MANAGER' && <NewOccurrenceButton
             parts={parts}
             dtcModules={dtcModules}
             create={create}
@@ -99,7 +105,8 @@ const KanbanPage = () => {
               requiredFields: string[],
               newOccurrence: Occurrence
             ) => isValidStep(requiredFields, newOccurrence)}
-          />
+            persona={props.persona}
+          />}
 
           <FilterRow
             searchByChassis={searchByChassis}
@@ -131,6 +138,8 @@ const KanbanPage = () => {
                   changeStep={changeStep}
                   getNotFilledRequiredFields={getNotFilledRequiredFields}
                   finishOccurrence={finish}
+                  disabledAllFields={props.persona === 'MANAGER'}
+                  persona={props.persona}
                 />
 
                 {hasMoreData && !loading && !loadingMoreData ? (

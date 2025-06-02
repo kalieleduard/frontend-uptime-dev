@@ -82,7 +82,7 @@ const NewOccurrenceForm = (props: IForm) => {
         setOccurrenceStepValue={props.setOccurrenceStepValue}
       />
 
-      <div className="flex justify-end">
+      {props.persona !== 'MANAGER' && <div className="flex justify-end">
         <button
           className={`btn btn-primary ${props.loading ? 'btn-loading disabled' : ''}`}
           type="button"
@@ -100,7 +100,7 @@ const NewOccurrenceForm = (props: IForm) => {
           }}
           disabled={props.loading || !props.isValidStep(requiredFieldsByStep.CALL) || props.disabledAllFields}
         >Criar chamado</button>
-      </div>
+      </div>}
 
       <ErrorDialog
         show={showErrorDialog}

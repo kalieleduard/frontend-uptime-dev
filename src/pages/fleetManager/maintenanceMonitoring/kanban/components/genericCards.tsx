@@ -21,6 +21,8 @@ interface IGenericCardProps {
   changeStep: (service: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum) => Promise<Occurrence | null>;
   getNotFilledRequiredFields: (requiredFields: string[], occurrence: Occurrence) => string[];
   finishOccurrence: (occurrence: Occurrence) => Promise<boolean>;
+  disabledAllFields?: boolean;
+  persona: 'MANAGER' | 'TOWER' | 'MANAGER';
 }
 
 const statusStyles = {
@@ -132,11 +134,18 @@ export const GenericCard = (props: IGenericCardProps) => {
           </div>
 
           <button
-            className={`mt-3 w-full text-center py-1.5 rounded-full font-medium ${styles.bg} ${styles.text} ${styles.ring} ${styles.hoverBg} ${styles.hoverText} transition-colors duration-200 ${isLoading ? 'btn btn-loading' : ''}`}
-            onMouseEnter={() => setIsHovered(true)}
-            onMouseLeave={() => setIsHovered(false)}
+            className={`
+              mt-3 w-full text-center py-1.5 rounded-full font-medium 
+              ${styles.bg} ${styles.text} ${styles.ring} 
+              ${props.persona === 'MANAGER' ? '' : styles.hoverBg} 
+              ${props.persona === 'MANAGER' ? '' : styles.hoverText} 
+              transition-colors duration-200 
+              ${isLoading ? 'btn btn-loading' : ''}
+            `}
+            onMouseEnter={() => props.persona !== 'MANAGER' && setIsHovered(true)}
+            onMouseLeave={() => props.persona !== 'MANAGER' && setIsHovered(false)}
             onClick={async (e) => {
-              if (isLoading) return;
+              if (isLoading || props.persona === 'MANAGER') return;
 
               e.stopPropagation();
 
@@ -213,12 +222,13 @@ export const GenericCard = (props: IGenericCardProps) => {
           isValidStep={props.isValidStep}
           loading={props.loading}
           save={props.save}
-          disabledAllFields={!!props.summaryStep?.dtEnd}
+          disabledAllFields={!!props.summaryStep?.dtEnd || props.disabledAllFields}
           changeStep={props.changeStep}
           view={view ?? "form"}
           setView={setView}
           getNotFilledRequiredFields={props.getNotFilledRequiredFields}
           finishOccurrence={props.finishOccurrence}
+          persona={props.persona}
         />
       )}
 

@@ -2,18 +2,32 @@ import { useState } from "react";
 import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 import NewOccurrenceFormDialog from "../dialogs/newOccurrenceFormDialog";
 import { Occurrence } from "../../../../../models/occurrence";
+import { OccurrenceStepLabelEnum, OccurrenceStepEnum } from "../../../../../enums/occurrenceStep";
 
 export interface INewOccurrenceButtonProps {
     parts: {partNumber: string}[];
     dtcModules: {module: string}[];
     create: (occurrence: Occurrence) => Promise<boolean>;
     isValidStep: (requiredFields: string[], occurrence: Occurrence) => boolean;
+    persona: 'MANAGER' | 'TOWER' | 'MANAGER';
 }
 
 const NewOccurrenceButton = (props: INewOccurrenceButtonProps) => {
     const [showDialog, setShowDialog] = useState(false);
 
-    const [occurrence, setOccurrence] = useState<Occurrence>({} as Occurrence);
+    const [occurrence, setOccurrence] = useState<Occurrence>({
+        steps: [
+            {
+                name: OccurrenceStepLabelEnum.CALL,
+                step: OccurrenceStepEnum.CALL,
+                dtEnd: null,
+                latest: 0,
+                observation: '',
+                report: '',
+                estimatedTime: '0',
+            }
+        ]
+    } as Occurrence);
 
     return (
         <div className={`flex items-center ${isMobile() ? "w-full" : ""}`}>
@@ -34,6 +48,8 @@ const NewOccurrenceButton = (props: INewOccurrenceButtonProps) => {
                 </span>
             </button>
 
+            {!isMobile() ? <div className="border border-left-only border-width-2 mx-5 h-6 text-center mt-4" /> : null}
+
             <NewOccurrenceFormDialog
                 occurrence={occurrence}
                 setOccurrence={setOccurrence}
@@ -43,6 +59,7 @@ const NewOccurrenceButton = (props: INewOccurrenceButtonProps) => {
                 dtcModules={props.dtcModules}
                 create={props.create}
                 isValidStep={props.isValidStep}
+                persona={props.persona}
             />
         </div>
     );

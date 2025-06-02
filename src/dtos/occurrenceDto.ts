@@ -73,8 +73,8 @@ export const OccurrenceDto = (data: any): Occurrence => {
     vehicleHourmeter: data.vehicle?.hourMeter,
     vehiclePayloadType: data.vehicle?.payloadType,
     vehicleMaximumPayload: data.vehicle?.maximumPayload,
-    vehicleCriticalPayload: toBoolean(data.vehicle?.criticalPayload),
-    vehicleStopped: toBoolean(data.vehicle?.stopped),
+    vehicleCriticalPayload: data.vehicle?.criticalPayload,
+    vehicleStopped: data.vehicle?.stopped,
     emissionStandard: data.vehicle?.emissionStandard,
 
     // Motorista

@@ -15,6 +15,7 @@ interface IFormDialogProps {
     dtcModules: { module: string }[];
     create: (occurrence: Occurrence) => Promise<boolean>;
     isValidStep: (requiredFields: string[], occurrence: Occurrence) => boolean;
+    persona: 'MANAGER' | 'TOWER' | 'MANAGER';
 }
 
 const NewOccurrenceFormDialog = (props: IFormDialogProps) => {
@@ -64,7 +65,7 @@ const NewOccurrenceFormDialog = (props: IFormDialogProps) => {
                 </div>
                 <hr className="border-color-gray-light border-bottom-solid !mb-0" />
                 <div className="p-6 overflow-y-auto h-[calc(100vh-70px)]">
-                    <NewOccurrenceForm {...formProps} />
+                    <NewOccurrenceForm {...formProps} persona={props.persona} />
                 </div>
             </div>
         </>

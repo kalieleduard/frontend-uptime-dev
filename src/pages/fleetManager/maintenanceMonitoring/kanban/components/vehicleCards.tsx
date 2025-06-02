@@ -3,12 +3,15 @@ import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 import { Occurrence } from "../../../../../models/occurrence";
 import SummaryDialog from "../dialogs/summaryDialog";
 import { convertTimeStringToMilliseconds, formatMilisecondsInDaysHoursMinutes } from "../../../../../utils/dateUtils";
+
 interface IVehicleCardProps {
   occurrence: Occurrence;
   index: number;
   isValidStep: (requiredFields: string[]) => boolean;
   loading: boolean;
   save: () => Promise<boolean>;
+  disabledAllFields?: boolean;
+  persona: 'MANAGER' | 'TOWER' | 'MANAGER';
 }
 
 export const VehicleCard = (props: IVehicleCardProps) => {
@@ -119,6 +122,8 @@ export const VehicleCard = (props: IVehicleCardProps) => {
         isValidStep={props.isValidStep}
         loading={props.loading}
         save={props.save}
+        disabledAllFields={props.disabledAllFields}
+        persona={props.persona}
       />
     </>
   );

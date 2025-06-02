@@ -20,8 +20,6 @@ const FilterRow = (props: IFilterRowProps) => {
 
     return (
         <div className={`flex items-center w-full ${isMobile() ? "flex-wrap mt-4" : ""}`}>
-            {!isMobile() ? <div className="border border-left-only border-width-2 mx-5 h-6 text-center mt-4" /> : null}
-
             <div className={`flex gap-6 items-center ${isMobile() ? "w-full" : "w-2/6"}`}>
                 <div className={`form-group w-full ${chassis?.length && chassis?.length !== 17 ? "has-feedback has-error" : ""}`}>
                     <label htmlFor="search">&nbsp;</label>
