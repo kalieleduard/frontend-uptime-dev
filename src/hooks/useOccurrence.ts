@@ -232,15 +232,15 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
     const create = async (occurrence: Occurrence): Promise<boolean> => {
         setLoading(true);
         try {
-            occurrence.steps = [
-                {
-                    name: OccurrenceStepLabelEnum.CALL,
-                    step: OccurrenceStepEnum.CALL,
-                    dtStart: new Date(),
-                    dtEnd: null,
-                    latest: 0,
+            occurrence.steps = occurrence.steps?.map(step => {
+                if (step.step === OccurrenceStepEnum.CALL) {
+                    return {
+                        ...step,
+                        dtStart: new Date(),
+                    };
                 }
-            ]
+                return step;
+            });
             const success = await createOccurrence(occurrence);
             await reloadOccurrenceList(undefined, occurrence.id);
             setLoading(false);

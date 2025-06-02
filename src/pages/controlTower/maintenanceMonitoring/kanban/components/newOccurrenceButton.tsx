@@ -2,6 +2,7 @@ import { useState } from "react";
 import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 import NewOccurrenceFormDialog from "../dialogs/newOccurrenceFormDialog";
 import { Occurrence } from "../../../../../models/occurrence";
+import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../../../../../enums/occurrenceStep";
 
 export interface INewOccurrenceButtonProps {
     parts: {partNumber: string}[];
@@ -13,7 +14,19 @@ export interface INewOccurrenceButtonProps {
 const NewOccurrenceButton = (props: INewOccurrenceButtonProps) => {
     const [showDialog, setShowDialog] = useState(false);
 
-    const [occurrence, setOccurrence] = useState<Occurrence>({} as Occurrence);
+    const [occurrence, setOccurrence] = useState<Occurrence>({
+        steps: [
+            {
+                name: OccurrenceStepLabelEnum.CALL,
+                step: OccurrenceStepEnum.CALL,
+                dtEnd: null,
+                latest: 0,
+                observation: '',
+                report: '',
+                estimatedTime: '0',
+            }
+        ]
+    } as Occurrence);
 
     return (
         <div className={`flex items-center ${isMobile() ? "w-full" : ""}`}>
