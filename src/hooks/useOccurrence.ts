@@ -80,7 +80,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
 
     useEffect(() => {
         if (
-            chassisFilter && (
+            startDateFilter && (
                 startDateFilter?.start && startDateFilter?.end ||
                 !startDateFilter?.start && !startDateFilter?.end)
         ) {
@@ -93,7 +93,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
 
     useEffect(() => {
         if (
-            chassisFilter && (
+            updateDateFilter && (
                 updateDateFilter?.start && updateDateFilter?.end ||
                 !updateDateFilter?.start && !updateDateFilter?.end)
         ) {
