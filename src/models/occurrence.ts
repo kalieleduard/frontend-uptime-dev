@@ -40,7 +40,7 @@ export interface Occurrence {
   vehicleSaleDate?: Date; // Data de Venda (AUTOMÁTICO, SE NÃO TIVER NÃO PRECISA PREENCHER)
   vehicleOdometer?: number; // Odômetro (AUTOMÁTICO, SE NÃO TIVER PREENCHER OBRIGATORIAMENTE)
   vehicleHourmeter?: number; // Horímetro (AUTOMÁTICO, SE NÃO TIVER PREENCHER OBRIGATORIAMENTE)
-  vehiclePayloadType?: number; // Carga (LISTA PARA SELEÇÃO, OBRIGATÓRIO)
+  vehiclePayloadType?: string; // Carga (LISTA PARA SELEÇÃO, OBRIGATÓRIO)
   vehicleMaximumPayload?: string; // Peso da carga (ABERTO, OBRIGATÓRIO)
   vehicleCriticalPayload?: boolean; // Carga Critica (S/N - OBRIGATÓRIO)
   vehicleStopped?: boolean; // Unidade Parada (SIM/NÃO) - OBRIGATÓRIO

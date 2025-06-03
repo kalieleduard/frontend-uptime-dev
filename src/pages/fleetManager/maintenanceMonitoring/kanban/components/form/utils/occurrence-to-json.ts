@@ -230,7 +230,7 @@ export const createOccurrenceJson = (occurrence: Occurrence): any => {
     "hasLink": occurrence.hasLink,
     "mainOccurrence": occurrence.mainOccurrence,
     "origin": occurrence.source,
-    "payloadType": 'REFRIGERATED_MEDICINES', //occurrence.vehiclePayloadType,
+    "payloadType": occurrence.vehiclePayloadType,
     "loadWeight": occurrence.vehicleMaximumPayload,
     "criticalLoad": occurrence.vehicleCriticalPayload
   }

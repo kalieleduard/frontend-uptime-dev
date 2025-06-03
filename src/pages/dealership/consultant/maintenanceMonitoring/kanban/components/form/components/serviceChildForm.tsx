@@ -10,9 +10,8 @@ const ServiceChildForm = (props: IChildForm) => {
   return (
     <div className="w-full my-6 p-6 pb-0 border rounded">
       <div
-        className={`flex justify-between w-full gap-6 ${
-          isMobile() ? "flex-wrap" : ""
-        }`}
+        className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          }`}
       >
         {props.hiddenFields.includes("observation") ? null : (
           <>
@@ -48,9 +47,8 @@ const ServiceChildForm = (props: IChildForm) => {
       </div>
 
       <div
-        className={`flex justify-between w-full gap-6 ${
-          isMobile() ? "flex-wrap" : ""
-        }`}
+        className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          }`}
       >
         {props.hiddenFields.includes("driverCheckInDriver") ? null : (
           <div className="form-group form-group-lg w-full">
@@ -102,9 +100,8 @@ const ServiceChildForm = (props: IChildForm) => {
       </div>
 
       <div
-        className={`flex justify-between w-full gap-6 ${
-          isMobile() ? "flex-wrap" : ""
-        }`}
+        className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          }`}
       >
         {props.hiddenFields.includes("towTruckLocation") ? null : (
           <div className="form-group form-group-lg w-full">
@@ -131,9 +128,8 @@ const ServiceChildForm = (props: IChildForm) => {
       </div>
 
       <div
-        className={`flex justify-between w-full gap-6 ${
-          isMobile() ? "flex-wrap" : ""
-        }`}
+        className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          }`}
       >
         {props.hiddenFields.includes("criticality") ? null : (
           <div className="form-group form-group-lg w-full">
@@ -226,9 +222,8 @@ const ServiceChildForm = (props: IChildForm) => {
       </div>
 
       <div
-        className={`flex justify-between w-full gap-6 ${
-          isMobile() ? "flex-wrap" : ""
-        }`}
+        className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          }`}
       >
         {props.hiddenFields.includes("dtStart") ? null : (
           <div className="form-group form-group-lg w-full">
@@ -274,9 +269,8 @@ const ServiceChildForm = (props: IChildForm) => {
       </div>
 
       <div
-        className={`flex justify-between w-full gap-6 ${
-          isMobile() ? "flex-wrap" : ""
-        }`}
+        className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          }`}
       >
         {props.hiddenFields.includes("osNumber") ? null : (
           <div className="form-group form-group-lg w-full">
@@ -309,7 +303,7 @@ const ServiceChildForm = (props: IChildForm) => {
               {props.requiredFields.includes("osDtOpenAt") ? " *" : ""}
             </label>
             {props.disabledAllFields ||
-            props.disabledFields.includes("osDtOpenAt") ? (
+              props.disabledFields.includes("osDtOpenAt") ? (
               <input
                 id="osDtOpenAt"
                 className="form-control"
@@ -437,7 +431,7 @@ const ServiceChildForm = (props: IChildForm) => {
               </div>
 
               {props.disabledAllFields ||
-              props.disabledFields.includes("modules") ? null : (
+                props.disabledFields.includes("modules") ? null : (
                 <div className="form-group form-group-lg">
                   <button
                     className="text-color-info bg-transparent border-none cursor-pointer text-size-18 w-full h-full"
@@ -459,7 +453,7 @@ const ServiceChildForm = (props: IChildForm) => {
           ))}
 
           {props.disabledAllFields ||
-          props.disabledFields.includes("modules") ? null : (
+            props.disabledFields.includes("modules") ? null : (
             <div
               className="padding-top-10 flex items-center gap-2 cursor-pointer pb-12 ml-2"
               onClick={() =>
@@ -485,9 +479,8 @@ const ServiceChildForm = (props: IChildForm) => {
       )}
 
       <div
-        className={`flex justify-between w-full gap-6 ${
-          isMobile() ? "flex-wrap" : ""
-        }`}
+        className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          }`}
       >
         {props.hiddenFields.includes("literatureDiagnosis") ? null : (
           <div className="form-group form-group-lg w-full">
@@ -542,9 +535,8 @@ const ServiceChildForm = (props: IChildForm) => {
       </div>
 
       <div
-        className={`flex justify-between w-full gap-6 ${
-          isMobile() ? "flex-wrap" : ""
-        }`}
+        className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          }`}
       >
         {props.hiddenFields.includes("estimatedTime") ? null : (
           <div className="form-group form-group-lg w-full">
@@ -553,7 +545,7 @@ const ServiceChildForm = (props: IChildForm) => {
               {props.requiredFields.includes("estimatedTime") ? " *" : ""}
             </label>
             {props.disabledAllFields ||
-            props.disabledFields.includes("estimatedTime") ? (
+              props.disabledFields.includes("estimatedTime") ? (
               <input
                 id="estimatedTime"
                 className="form-control"
@@ -601,19 +593,19 @@ const ServiceChildForm = (props: IChildForm) => {
               value={
                 props.step?.dtStart && props.step?.estimatedTime
                   ? new Date(
-                      props.step.dtStart.getTime() +
-                        (props.hiddenFields.includes("estimatedTime")
-                          ? 0
-                          : convertTimeStringToMilliseconds(
-                              props.step.estimatedTime
-                            ))
-                    ).toLocaleString("pt-BR", {
-                      day: "2-digit",
-                      month: "2-digit",
-                      year: "numeric",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })
+                    props.step.dtStart.getTime() +
+                    (props.hiddenFields.includes("estimatedTime")
+                      ? 0
+                      : convertTimeStringToMilliseconds(
+                        props.step.estimatedTime
+                      ))
+                  ).toLocaleString("pt-BR", {
+                    day: "2-digit",
+                    month: "2-digit",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })
                   : "-"
               }
               disabled={true}
@@ -623,9 +615,8 @@ const ServiceChildForm = (props: IChildForm) => {
       </div>
 
       <div
-        className={`flex justify-between w-full gap-6 ${
-          isMobile() ? "flex-wrap" : ""
-        }`}
+        className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          }`}
       >
         <div className="form-group form-group-lg w-full">
           <label htmlFor="protocolNumber" className="truncate">
@@ -651,9 +642,8 @@ const ServiceChildForm = (props: IChildForm) => {
       </div>
 
       <div
-        className={`flex justify-between w-full gap-6 ${
-          isMobile() ? "flex-wrap" : ""
-        }`}
+        className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          }`}
       >
         {props.hiddenFields.includes("report") ? null : (
           <div className="form-group form-group-lg w-full">
@@ -686,9 +676,8 @@ const ServiceChildForm = (props: IChildForm) => {
       </div>
 
       <div
-        className={`flex justify-between w-full gap-6 ${
-          isMobile() ? "flex-wrap" : ""
-        }`}
+        className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          }`}
       >
         {props.hiddenFields.includes("checklist") ? null : (
           <div className="form-group form-group-lg w-full">
@@ -715,12 +704,11 @@ const ServiceChildForm = (props: IChildForm) => {
       </div>
 
       <div
-        className={`flex justify-between w-full gap-6 ${
-          isMobile() ? "flex-wrap" : ""
-        }`}
+        className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          }`}
       >
         {!props.occurrence?.id ||
-        props.hiddenFields.includes("visualInspection") ? null : (
+          props.hiddenFields.includes("visualInspection") ? null : (
           <div className="form-group form-group-lg w-full">
             <label htmlFor="visualInspection" className="truncate">
               Inspeção visual
@@ -739,9 +727,8 @@ const ServiceChildForm = (props: IChildForm) => {
       </div>
 
       <div
-        className={`flex justify-between w-full gap-6 ${
-          isMobile() ? "flex-wrap" : ""
-        }`}
+        className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          }`}
       >
         {props.hiddenFields.includes("partOrderStatus") ? null : (
           <div className="form-group form-group-lg w-full">
@@ -773,9 +760,8 @@ const ServiceChildForm = (props: IChildForm) => {
             (part: any, index: number) => (
               <div
                 key={index}
-                className={`flex justify-between w-full gap-6 ${
-                  isMobile() ? "flex-wrap" : ""
-                }`}
+                className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+                  }`}
               >
                 <div className="form-group form-group-lg w-full">
                   {index === 0 ? (
@@ -859,7 +845,7 @@ const ServiceChildForm = (props: IChildForm) => {
                 </div>
 
                 {props.disabledAllFields ||
-                props.disabledFields.includes("partOrderParts") ? null : (
+                  props.disabledFields.includes("partOrderParts") ? null : (
                   <div className="form-group form-group-lg">
                     <button
                       className="text-color-info bg-transparent border-none cursor-pointer text-size-18 w-full h-full"
@@ -882,7 +868,7 @@ const ServiceChildForm = (props: IChildForm) => {
           )}
 
           {props.disabledAllFields ||
-          props.disabledFields.includes("partOrderParts") ? null : (
+            props.disabledFields.includes("partOrderParts") ? null : (
             <div
               className="padding-top-10 flex items-center gap-2 cursor-pointer pb-12 ml-2"
               onClick={() =>
@@ -907,9 +893,8 @@ const ServiceChildForm = (props: IChildForm) => {
       )}
 
       <div
-        className={`flex justify-between w-full gap-6 ${
-          isMobile() ? "flex-wrap" : ""
-        }`}
+        className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          }`}
       >
         {props.hiddenFields.includes("partOrderNumber") ? null : (
           <div className="form-group form-group-lg w-1/3">
@@ -966,7 +951,7 @@ const ServiceChildForm = (props: IChildForm) => {
               {props.requiredFields.includes("partOrderDtOrder") ? " *" : ""}
             </label>
             {props.disabledAllFields ||
-            props.disabledFields.includes("partOrderDtOrder") ? (
+              props.disabledFields.includes("partOrderDtOrder") ? (
               <input
                 id="partOrderDtOrder"
                 className="form-control"
@@ -995,9 +980,8 @@ const ServiceChildForm = (props: IChildForm) => {
       </div>
 
       <div
-        className={`flex justify-between w-full gap-6 ${
-          isMobile() ? "flex-wrap" : ""
-        }`}
+        className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          }`}
       >
         {props.hiddenFields.includes("partOrderDtEstimate") ? null : (
           <div className="form-group form-group-lg w-1/2">
@@ -1006,7 +990,7 @@ const ServiceChildForm = (props: IChildForm) => {
               {props.requiredFields.includes("partOrderDtEstimate") ? " *" : ""}
             </label>
             {props.disabledAllFields ||
-            props.disabledFields.includes("partOrderDtEstimate") ? (
+              props.disabledFields.includes("partOrderDtEstimate") ? (
               <input
                 id="partOrderDtEstimate"
                 className="form-control"
@@ -1044,7 +1028,7 @@ const ServiceChildForm = (props: IChildForm) => {
                 : ""}
             </label>
             {props.disabledAllFields ||
-            props.disabledFields.includes("partOrderDtDeliveryEstimate") ? (
+              props.disabledFields.includes("partOrderDtDeliveryEstimate") ? (
               <input
                 id="partOrderDtDeliveryEstimate"
                 className="form-control"
@@ -1073,9 +1057,8 @@ const ServiceChildForm = (props: IChildForm) => {
       </div>
 
       <div
-        className={`flex justify-between w-full gap-6 ${
-          isMobile() ? "flex-wrap" : ""
-        }`}
+        className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          }`}
       >
         {props.hiddenFields.includes("vehicleStopped") ? null : (
           <div className="form-group form-group-lg w-full">
@@ -1097,8 +1080,8 @@ const ServiceChildForm = (props: IChildForm) => {
                 props.occurrence?.vehicleStopped === undefined
                   ? "undefined"
                   : props.occurrence?.vehicleStopped
-                  ? "true"
-                  : "false",
+                    ? "true"
+                    : "false",
               ]}
               onChange={(e) => {
                 if (e?.id === "true") {
@@ -1167,7 +1150,7 @@ const ServiceChildForm = (props: IChildForm) => {
               {props.requiredFields.includes("timeOpenProtocol") ? " *" : ""}
             </label>
             {props.disabledAllFields ||
-            props.disabledFields.includes("timeOpenProtocol") ? (
+              props.disabledFields.includes("timeOpenProtocol") ? (
               <input
                 id="timeOpenProtocol"
                 className="form-control"
@@ -1218,9 +1201,8 @@ const ServiceChildForm = (props: IChildForm) => {
       </div>
 
       <div
-        className={`flex justify-between w-full gap-6 ${
-          isMobile() ? "flex-wrap" : ""
-        }`}
+        className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          }`}
       >
         {props.hiddenFields.includes("tasNumber") ? null : (
           <div className="form-group form-group-lg w-full">
@@ -1268,9 +1250,8 @@ const ServiceChildForm = (props: IChildForm) => {
       </div>
 
       <div
-        className={`flex justify-between w-full gap-6 ${
-          isMobile() ? "flex-wrap" : ""
-        }`}
+        className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          }`}
       >
         {props.hiddenFields.includes("hasLink") ? null : (
           <div className="form-group form-group-lg w-full">
@@ -1289,8 +1270,8 @@ const ServiceChildForm = (props: IChildForm) => {
                 props.occurrence?.hasLink === undefined
                   ? "undefined"
                   : props.occurrence?.hasLink
-                  ? "true"
-                  : "false",
+                    ? "true"
+                    : "false",
               ]}
               onChange={(e) => {
                 if (e?.id === "true") {
@@ -1331,8 +1312,8 @@ const ServiceChildForm = (props: IChildForm) => {
                 props.occurrence?.mainOccurrence === undefined
                   ? "undefined"
                   : props.occurrence?.mainOccurrence
-                  ? "true"
-                  : "false",
+                    ? "true"
+                    : "false",
               ]}
               onChange={(e) => {
                 if (e?.id === "true") {
@@ -1378,9 +1359,8 @@ const ServiceChildForm = (props: IChildForm) => {
       </div>
 
       <div
-        className={`flex justify-between w-full gap-6 ${
-          isMobile() ? "flex-wrap" : ""
-        }`}
+        className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          }`}
       >
         {props.hiddenFields.includes("vehiclePayloadType") ? null : (
           <div className="form-group form-group-lg w-full">
@@ -1388,36 +1368,13 @@ const ServiceChildForm = (props: IChildForm) => {
               Carga
               {props.requiredFields.includes("vehiclePayloadType") ? " *" : ""}
             </label>
-          <Select
+            <input
               id="vehiclePayloadType"
-              options={[
-                { id: "undefined", label: "Selecione a carga" },
-                { id: "1", label: "Leve" },
-                { id: "2", label: "Média" },
-                { id: "3", label: "Pesada" },
-                { id: "4", label: "Extra Pesada" },
-              ]}
-              value={[
-                props.occurrence?.vehiclePayloadType === undefined
-                  ? "undefined"
-                  : props.occurrence?.vehiclePayloadType?.toString(),
-              ]}
-              onChange={(e) => {
-                if (e?.id !== "undefined") {
-                  props.occurrence &&
-                    props.setOccurrenceValue(
-                      "vehiclePayloadType",
-                      parseInt(e?.id ?? "0")
-                    );
-                } else {
-                  props.occurrence &&
-                    props.setOccurrenceValue("vehiclePayloadType", undefined);
-                }
-              }}
-              disabled={
-                props.disabledAllFields ||
-                props.disabledFields.includes("vehiclePayloadType")
-              }
+              className="form-control"
+              value={props.occurrence?.vehiclePayloadType ?? ''}
+              onChange={(e) => props.occurrence && props.setOccurrenceValue('vehiclePayloadType', e.target.value)}
+              disabled={props.disabledAllFields || props.disabledFields.includes('vehiclePayloadType')}
+              maxLength={100}
             />
           </div>
         )}
@@ -1480,8 +1437,8 @@ const ServiceChildForm = (props: IChildForm) => {
                 props.occurrence?.vehicleCriticalPayload === undefined
                   ? "undefined"
                   : props.occurrence?.vehicleCriticalPayload
-                  ? "true"
-                  : "false",
+                    ? "true"
+                    : "false",
               ]}
               onChange={(e) => {
                 if (e?.id === "true") {
@@ -1508,9 +1465,8 @@ const ServiceChildForm = (props: IChildForm) => {
       </div>
 
       <div
-        className={`flex justify-between w-full gap-6 ${
-          isMobile() ? "flex-wrap" : ""
-        }`}
+        className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          }`}
       >
         {props.hiddenFields.includes("solutionProposed") ? null : (
           <div className="form-group form-group-lg w-full">

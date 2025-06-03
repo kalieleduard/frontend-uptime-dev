@@ -879,24 +879,13 @@ const ServiceChildForm = (props: IChildForm) => {
                 {props.hiddenFields.includes('vehiclePayloadType') ? null : (
                     <div className="form-group form-group-lg w-full">
                         <label htmlFor="vehiclePayloadType" className="truncate">Carga{props.requiredFields.includes('vehiclePayloadType') ? ' *' : ''}</label>
-                        <Select
+                        <input
                             id="vehiclePayloadType"
-                            options={[
-                                { id: "undefined", label: "Selecione a carga" },
-                                { id: '1', label: 'Leve' },
-                                { id: '2', label: 'Média' },
-                                { id: '3', label: 'Pesada' },
-                                { id: '4', label: 'Extra Pesada' },
-                            ]}
-                            value={[props.occurrence?.vehiclePayloadType === undefined ? "undefined" : props.occurrence?.vehiclePayloadType?.toString()]}
-                            onChange={(e) => {
-                                if (e?.id !== "undefined") {
-                                    props.occurrence && props.setOccurrenceValue('vehiclePayloadType', parseInt(e?.id ?? '0'));
-                                } else {
-                                    props.occurrence && props.setOccurrenceValue('vehiclePayloadType', undefined);
-                                }
-                            }}
+                            className="form-control"
+                            value={props.occurrence?.vehiclePayloadType ?? ''}
+                            onChange={(e) => props.occurrence && props.setOccurrenceValue('vehiclePayloadType', e.target.value)}
                             disabled={props.disabledAllFields || props.disabledFields.includes('vehiclePayloadType')}
+                            maxLength={100}
                         />
                     </div>
                 )}
