@@ -26,7 +26,7 @@ const DealershipChildForm = (props: IChildForm) => {
                         fetchOptions={async (searchTerm: string) => {
                             return await getDealershipsByName(searchTerm);
                         }}
-                        optionLabel={{ name: 'Nome', id: 'DN' }}
+                        optionLabel={{ name: 'Nome', address: 'Endereço', neighborhood: 'Bairro', city: 'Cidade', state: 'Estado' }}
                         onSelectedOption={(dealership: Dealership) => {
                             props.setOccurrenceValue('dealershipDn', dealership.id);
                         }}
