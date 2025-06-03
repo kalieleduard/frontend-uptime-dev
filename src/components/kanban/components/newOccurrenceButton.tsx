@@ -7,7 +7,7 @@ import { OccurrenceStepLabelEnum, OccurrenceStepEnum } from "../../../enums/occu
 export interface INewOccurrenceButtonProps {
     parts: {partNumber: string}[];
     dtcModules: {module: string}[];
-    create: (occurrence: Occurrence) => Promise<boolean>;
+    create: (occurrence: Occurrence) => Promise<{wasCreated: boolean, error?: string}>;
     isValidStep: (requiredFields: string[], occurrence: Occurrence) => boolean;
     persona: 'MANAGER' | 'TOWER' | 'CONSULTANT';
 }

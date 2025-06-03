@@ -24,6 +24,7 @@ export interface IForm {
   isValidStep: (requiredFields: string[]) => boolean;
   loading: boolean;
   save: (occurrence: Occurrence) => Promise<boolean>;
+  create?: (occurrence: Occurrence) => Promise<{wasCreated: boolean, error?: string}>;
   onClose: () => void;
   disabledAllFields?: boolean;
   setOccurrence?: (updatedOccurrence: Partial<Occurrence>) => void;

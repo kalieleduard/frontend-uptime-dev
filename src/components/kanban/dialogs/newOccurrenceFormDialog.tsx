@@ -13,14 +13,14 @@ interface IFormDialogProps {
     onClose: () => void;
     parts: { partNumber: string }[];
     dtcModules: { module: string }[];
-    create: (occurrence: Occurrence) => Promise<boolean>;
+    create: (occurrence: Occurrence) => Promise<{ wasCreated: boolean, error?: string }>;
     isValidStep: (requiredFields: string[], occurrence: Occurrence) => boolean;
     persona: 'MANAGER' | 'TOWER' | 'CONSULTANT';
 }
 
 const NewOccurrenceFormDialog = (props: IFormDialogProps) => {
     const [loading, setLoading] = useState<boolean>(false);
-    
+
     const formProps = {
         occurrence: props.occurrence,
         parts: props.parts,
@@ -37,15 +37,17 @@ const NewOccurrenceFormDialog = (props: IFormDialogProps) => {
         },
         isValidStep: (requiredFields: string[]) => props.isValidStep(requiredFields, props.occurrence),
         loading,
-        save: async (occurrence: Occurrence) => {
+        save: (occurrence: Occurrence) => { return Promise.resolve(false) },
+        create: async (occurrence: Occurrence) => {
             setLoading(true);
-            const success = await props.create(occurrence);
-            if (success) {
+            const response = await props.create(occurrence);
+            if (response.wasCreated) {
                 props.onClose();
                 setLoading(false);
+                return { wasCreated: true };
             }
             setLoading(false);
-            return success;
+            return { wasCreated: false, error: response.error };
         },
         onClose: props.onClose,
         disabledAllFields: false

@@ -229,7 +229,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
         });
     }
 
-    const create = async (occurrence: Occurrence): Promise<boolean> => {
+    const create = async (occurrence: Occurrence): Promise<{wasCreated: boolean, error?: string}> => {
         setLoading(true);
         try {
             occurrence.steps = occurrence.steps?.map(step => {
@@ -241,14 +241,15 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
                 }
                 return step;
             });
-            const success = await createOccurrence(occurrence);
+            const { data, error } = await createOccurrence(occurrence);
+            if(error) throw error;
             await reloadOccurrenceList(undefined, occurrence.id);
             setLoading(false);
-            return !!success;
+            return {wasCreated: !!data};
         } catch (error: any) {
             console.error("Erro ao criar:", error);
             setLoading(false);
-            return false;
+            return {wasCreated: false, error: error};
         }
     }
 

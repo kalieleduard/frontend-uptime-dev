@@ -11,6 +11,7 @@ import ServiceChildForm from "./components/serviceChildForm";
 const NewOccurrenceForm = (props: IForm) => {
 
   const [showErrorDialog, setShowErrorDialog] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
   
   return (
@@ -87,14 +88,15 @@ const NewOccurrenceForm = (props: IForm) => {
           className={`btn btn-primary ${props.loading ? 'btn-loading disabled' : ''}`}
           type="button"
           onClick={async () => {
-            if (!props.occurrence) return;
-            const success = await props.save({
+            if (!props.occurrence || !props.create) return;
+            const {wasCreated, error} = await props.create({
               ...props.occurrence,
               steps: [{...props.step, latest: 0 }]
             });
-            if (success) {
+            if (wasCreated) {
               setShowSuccessDialog(true);
             } else {
+              setErrorMessage(error || 'Ocorreu um erro ao criar o chamado. Por favor, tente novamente ou entre em contato com o suporte.');
               setShowErrorDialog(true);
             }
           }}
@@ -106,7 +108,7 @@ const NewOccurrenceForm = (props: IForm) => {
         show={showErrorDialog}
         onClose={() => setShowErrorDialog(false)}
         title="Erro ao criar chamado"
-        body="Ocorreu um erro ao criar o chamado. Por favor, tente novamente ou entre em contato com o suporte."
+        body={errorMessage}
       />
 
       <SuccessDialog
