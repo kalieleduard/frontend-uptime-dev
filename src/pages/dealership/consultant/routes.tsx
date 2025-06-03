@@ -2,9 +2,8 @@ import { Navigate, Route, Routes } from "react-router-dom";
 
 import MaintenanceControl from "./maintenanceControl";
 import Monitoring from "./monitoring";
-import DealershipMaintenanceMonitoringRoutes from "./maintenanceMonitoring/routes";
 import DealershipAppointmentsRoutes from "./appointments/routes";
-import KanbanPage from "./maintenanceMonitoring/kanban";
+import MaintenanceMonitoring from "./maintenanceMonitoring";
 
 const DealershipRoutes = () => (
   <Routes>
@@ -14,7 +13,7 @@ const DealershipRoutes = () => (
     />
     <Route path="/monitoring" element={<Monitoring />} />
     <Route path="/maintenance-control" element={<MaintenanceControl />} />
-    <Route path="/maintenance-monitoring" index element={<KanbanPage />} />
+    <Route path="/maintenance-monitoring" index element={<MaintenanceMonitoring />} />
     <Route
       path="/appointments/*"
       index

@@ -1,7 +1,7 @@
 import { OccurrenceDto } from "../dtos/occurrenceDto";
 import { OccurrenceStepEnum } from "../enums/occurrenceStep";
 import { Occurrence } from "../models/occurrence";
-import { createOccurrenceJson, occurrenceToJson } from "../pages/controlTower/maintenanceMonitoring/kanban/components/form/utils/occurrence-to-json";
+import { createOccurrenceJson, occurrenceToJson } from "../components/kanban/components/form/utils/occurrence-to-json";
 
 import ApiService from "../services/api";
 

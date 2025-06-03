@@ -1,0 +1,179 @@
+import useOccurrence from "../../hooks/useOccurrence";
+
+import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
+import { Button } from "@rio-cloud/rio-uikit";
+
+import { StepCharts } from "./components/stepCharts";
+import FilterRow from "./components/filterRow";
+import NewOccurrenceButton from "./components/newOccurrenceButton";
+import TypeButtonGroup from "./components/typeButtonGroup";
+import CardView from "./components/cardView";
+import EmptyData from "./components/emptyData";
+import { OccurrenceStep } from "../../models/occurrence";
+import { Occurrence } from "../../models/occurrence";
+import { OccurrenceStepLabelEnum } from "../../enums/occurrenceStep";
+import TableKanbanView from "./components/tableView";
+
+import "./styles.scss";
+
+export interface IForm {
+  occurrence: Occurrence | null;
+  step?: OccurrenceStep | null;
+  parts?: { partNumber: string }[];
+  dtcModules?: { module: string }[];
+  isValidStep: (requiredFields: string[]) => boolean;
+  loading: boolean;
+  save: (occurrence: Occurrence) => Promise<boolean>;
+  onClose: () => void;
+  disabledAllFields?: boolean;
+  setOccurrence?: (updatedOccurrence: Partial<Occurrence>) => void;
+  setOccurrenceValue: (attr: string, value: any) => void;
+  setOccurrenceStepValue: (
+    step: OccurrenceStepLabelEnum,
+    attr: string,
+    value: any
+  ) => void;
+  persona: 'MANAGER' | 'TOWER' | 'CONSULTANT';
+}
+
+export interface IChildForm {
+  parts?: { partNumber: string }[];
+  dtcModules?: { module: string }[];
+  hiddenFields: string[];
+  disabledFields: string[];
+  disabledAllFields?: boolean;
+  occurrence: Occurrence | null;
+  setOccurrenceValue: (attr: string, value: any) => void;
+  setOccurrence?: (updatedOccurrence: Partial<Occurrence>) => void;
+  requiredFields: string[];
+  step?: OccurrenceStep | null;
+  setOccurrenceStepValue: (
+    step: OccurrenceStepLabelEnum,
+    attr: string,
+    value: any
+  ) => void;
+}
+
+export interface IKanbanPageProps {
+  persona: 'MANAGER' | 'TOWER' | 'CONSULTANT';
+}
+
+const KanbanPage = (props: IKanbanPageProps) => {
+
+  const {
+    viewType,
+    setViewType,
+    searchByChassis,
+    setCriticalityFilter,
+    setStartDateFilter,
+    setUpdateDateFilter,
+    occurrenceList,
+    parts,
+    dtcModules,
+    isValidStep,
+    loading,
+    create,
+    save,
+    changeStep,
+    getNotFilledRequiredFields,
+    chartQuantityAnalytics,
+    averageTimeAnalytics,
+    finish,
+    hasMoreData,
+    loadingMoreData,
+    getOccurrenceList,
+    bigNumberAnalytics,
+  } = useOccurrence(props.persona);
+
+  return (
+    <>
+      <StepCharts
+        chartQuantityAnalytics={chartQuantityAnalytics}
+        averageTimeAnalytics={averageTimeAnalytics}
+        bigNumberAnalytics={bigNumberAnalytics}
+      />
+      <div
+        className={`flex items-center gap-4 mt-4 ${isMobile() ? "flex-wrap" : ""}`}
+      >
+        {props.persona !== 'MANAGER' && <NewOccurrenceButton
+          parts={parts}
+          dtcModules={dtcModules}
+          create={create}
+          isValidStep={(
+            requiredFields: string[],
+            newOccurrence: Occurrence
+          ) => isValidStep(requiredFields, newOccurrence)}
+          persona={props.persona}
+        />}
+
+        <FilterRow
+          searchByChassis={searchByChassis}
+          setCriticalityFilter={setCriticalityFilter}
+          setStartDateFilter={({ startDate, endDate }) =>
+            setStartDateFilter({ start: startDate, end: endDate })
+          }
+          setUpdateDateFilter={({ startDate, endDate }) =>
+            setUpdateDateFilter({ start: startDate, end: endDate })
+          }
+        />
+
+        <TypeButtonGroup viewType={viewType} setViewType={setViewType} />
+      </div>
+
+      {!loading && occurrenceList.length === 0 ? (
+        <EmptyData />
+      ) : (
+        <>
+          {viewType === "card" && (
+            <>
+              <CardView
+                occurrenceList={occurrenceList}
+                parts={parts}
+                dtcModules={dtcModules}
+                isValidStep={isValidStep}
+                loading={loading}
+                save={save}
+                changeStep={changeStep}
+                getNotFilledRequiredFields={getNotFilledRequiredFields}
+                finishOccurrence={finish}
+                disabledAllFields={props.persona === 'MANAGER'}
+                persona={props.persona}
+              />
+
+              {hasMoreData && !loading && !loadingMoreData ? (
+                <div className="flex justify-center padding-top-20">
+                  <Button
+                    bsStyle={Button.PRIMARY}
+                    variant={Button.VARIANT_LINK}
+                    iconName="rioglyph-arrow-down"
+                    onClick={() => getOccurrenceList({})}
+                  >
+                    Carregar mais
+                  </Button>
+                </div>
+              ) : null}
+
+              {loadingMoreData && (
+                <div className="flex justify-center padding-top-20 text-color-primary">
+                  <div className="spinner">
+                    <div />
+                    <div />
+                    <div />
+                    <div />
+                  </div>
+                  <div className="spinnerText ml-4">
+                    Carregando mais dados...
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+
+          {viewType === "list" && <TableKanbanView occurrenceList={occurrenceList} loading={loading} />}
+        </>
+      )}
+    </>
+  );
+};
+
+export default KanbanPage;

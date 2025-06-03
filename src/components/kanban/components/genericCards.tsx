@@ -1,0 +1,295 @@
+import { useEffect, useState } from "react";
+import { OccurrenceStep } from "../../../models/occurrence";
+import { Occurrence } from "../../../models/occurrence";
+import { OccurrenceStepEnum } from "../../../enums/occurrenceStep";
+import { formatMilisecondsInDaysHoursMinutes } from "../../../utils/dateUtils";
+import StepFormDialog from "../dialogs/stepFormDialog";
+import { fetchOccurrence } from "../../../api/fetchOccurence";
+import { requiredFieldsByStep } from "./form/utils/required-fields-by-step";
+import ErrorDialog from "../../../components/dialogs/ErrorDialog";
+import { fieldsLabels } from "./form/utils/fields-labels";
+
+interface IGenericCardProps {
+  occurrence: Occurrence;
+  parts: { partNumber: string }[];
+  dtcModules: { module: string }[];
+  summaryStep?: OccurrenceStep | null;
+  step: OccurrenceStepEnum;
+  isValidStep: (requiredFields: string[], occurrence: Occurrence) => boolean;
+  loading: boolean;
+  save: (occurrence: Occurrence) => Promise<boolean>;
+  changeStep: (service: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum) => Promise<Occurrence | null>;
+  getNotFilledRequiredFields: (requiredFields: string[], occurrence: Occurrence) => string[];
+  finishOccurrence: (occurrence: Occurrence) => Promise<boolean>;
+  disabledAllFields?: boolean;
+  persona: 'MANAGER' | 'TOWER' | 'CONSULTANT';
+}
+
+const statusStyles = {
+  isCompleted: {
+    border: "border-color-success",
+    bg: "bg-green-50",
+    text: "text-green-700",
+    ring: "border-green-200",
+    cardBg: "bg-white",
+    hoverBg: "hover:bg-[#2BA1AC]",
+    hoverText: "hover:text-white hover:font-bold",
+  },
+  isInProgress: {
+    border: "border-color-highlight",
+    bg: "bg-blue-50",
+    text: "text-blue-700",
+    ring: "border-blue-200",
+    cardBg: "bg-white",
+    hoverBg: "hover:bg-[#2BA1AC]",
+    hoverText: "hover:text-white hover:font-bold",
+  },
+  isOpen: {
+    border: "border-color-dark",
+    bg: "bg-gray-200",
+    text: "text-gray-600",
+    ring: "border-gray-300",
+    cardBg: "bg-transparent",
+    hoverBg: "hover:bg-[#2BA1AC]",
+    hoverText: "hover:text-white hover:font-bold",
+  },
+};
+
+export const GenericCard = (props: IGenericCardProps) => {
+  const [isHovered, setIsHovered] = useState(false);
+  const [view, setView] = useState<"form" | "changeStep" | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const [errorDialog, setErrorDialog] = useState({ show: false, title: '', body: <></> });
+
+  const checkOutAt = props.summaryStep?.dtEnd;
+  
+  const [completionTime, setCompletionTime] = useState(0);
+  useEffect(() => {
+    setCompletionTime(props.summaryStep?.dtEnd && props.summaryStep?.dtStart ?
+    props.summaryStep?.dtEnd.getTime() - props.summaryStep?.dtStart.getTime() :
+    props.summaryStep?.dtStart ? new Date().getTime() - new Date(props.summaryStep?.dtStart).getTime() :
+      0);
+  }, [props.summaryStep]);
+
+  const isCompleted = checkOutAt !== undefined && checkOutAt !== null;
+  const isInProgress = props.summaryStep && checkOutAt === undefined || checkOutAt === null;
+
+  let styles = statusStyles.isOpen;
+  if (isCompleted) {
+    styles = statusStyles.isCompleted;
+  } else if (isInProgress) {
+    styles = statusStyles.isInProgress;
+  }
+
+  const getStatusText = () => {
+    if (isLoading) return "Carregando...";
+
+    if (isHovered) {
+      if (!props.summaryStep) return "Iniciar";
+      if (isInProgress) return "Finalizar";
+      if (isCompleted) return "Reabrir";
+    }
+    return !props.summaryStep ? "Não iniciado" : isInProgress ? "Em progresso" : "Concluído";
+  };
+
+  return (
+    <>
+      <div
+        className="p-[10px]"
+        style={{
+          backgroundColor: "#C7D1D9",
+          height: "169px",
+        }}
+      >
+        <div
+          key={props.occurrence.id}
+          className={`width-300 border ${props.summaryStep ? "cursor-pointer" : ""} ${styles.border} rounded-lg p-4 ${styles.cardBg} text-size-14 text-gray-800 space-y-3`}
+          style={{ height: "149px", borderWidth: "1.7px" }}
+          onClick={() => props.summaryStep && setView("form")}
+        >
+          <div className="space-y-2">
+            <div className="flex justify-between">
+              <span>Início:</span>
+              <span>{props.summaryStep?.dtStart?.toLocaleString('pt-BR', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' }) ?? '-'}</span>
+            </div>
+            <div className="flex justify-between">
+              <span>Conclusão:</span>
+              <span>{props.summaryStep?.dtEnd?.toLocaleString('pt-BR', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' }) ?? '-'}</span>
+            </div>
+            <div className="flex justify-between items-center">
+              <span>Tempo estimado:</span>
+              <div className="flex items-center gap-1 text-gray-500">
+                <span className="rioglyph rioglyph-time-alt" />
+                <span>{props.summaryStep?.estimatedTime ?? '-'}</span>
+              </div>
+            </div>
+            <div className="flex justify-between items-center">
+              <span>Tempo corrido:</span>
+              <div className="flex items-center gap-1 font-bold">
+                <span className="rioglyph rioglyph-time-alt" />
+                <span>{completionTime ? formatMilisecondsInDaysHoursMinutes(parseInt(completionTime.toString())) : '-'}</span>
+              </div>
+            </div>
+          </div>
+
+          <button
+            className={`
+              mt-3 w-full text-center py-1.5 rounded-full font-medium 
+              ${styles.bg} ${styles.text} ${styles.ring} 
+              ${props.persona === 'MANAGER' ? '' : styles.hoverBg} 
+              ${props.persona === 'MANAGER' ? '' : styles.hoverText} 
+              transition-colors duration-200 
+              ${isLoading ? 'btn btn-loading' : ''}
+            `}
+            onMouseEnter={() => props.persona !== 'MANAGER' && setIsHovered(true)}
+            onMouseLeave={() => props.persona !== 'MANAGER' && setIsHovered(false)}
+            onClick={async (e) => {
+              if (isLoading || props.persona === 'MANAGER') return;
+
+              e.stopPropagation();
+
+              setIsLoading(true);
+
+              if (isInProgress && props.step !== OccurrenceStepEnum.RELEASE) {
+                setView("changeStep");
+                setIsLoading(false);
+                return;
+              }
+
+              const fromStep = props.occurrence.steps?.find(s => !s.dtEnd)?.step;
+              const fromStepEnum = Object.keys(OccurrenceStepEnum).find(key => OccurrenceStepEnum[key] === fromStep) as OccurrenceStepEnum;
+              if (!fromStepEnum && props.step === OccurrenceStepEnum.CALL) {
+                props.changeStep(props.occurrence, props.step, props.step);
+                setIsLoading(false);
+                return;
+              }
+
+              if (!fromStepEnum) {
+                setErrorDialog({
+                  show: true, title: 'Erro ao iniciar etapa', body: <div>
+                    <div className="mb-2">Para iniciar essa etapa, é necessário que a etapa de chamado tenha sido iniciada.</div>
+                    <div className="mb-2">Campos obrigatórios não preenchidos:</div>
+                    <ul className="list-disc list-inside">{props.getNotFilledRequiredFields(requiredFieldsByStep[fromStepEnum as keyof typeof requiredFieldsByStep], props.occurrence).map(field => <li key={field}>{fieldsLabels[field as keyof typeof fieldsLabels]}</li>)}</ul>
+                  </div>
+                });
+                setIsLoading(false);
+                return;
+              }
+
+              const fromOccurrence = await fetchOccurrence(props.occurrence.id, 'TOWER');
+              if (!fromOccurrence) {
+                setIsLoading(false);
+                return;
+              }
+
+              if (!props.isValidStep(requiredFieldsByStep[fromStepEnum as keyof typeof requiredFieldsByStep], fromOccurrence)) {
+                setErrorDialog({
+                  show: true,
+                  title: 'Erro ao iniciar etapa',
+                  body: <div>
+                    <div className="mb-2">É necessário preencher todos os campos obrigatórios da etapa em progresso antes de avançar.</div>
+                    <div className="mb-2">Campos obrigatórios não preenchidos:</div>
+                    <ul className="list-disc list-inside">{props.getNotFilledRequiredFields(requiredFieldsByStep[fromStepEnum as keyof typeof requiredFieldsByStep], fromOccurrence).map(field => <li key={field}>{fieldsLabels[field as keyof typeof fieldsLabels]}</li>)}</ul>
+                  </div>
+                });
+                setIsLoading(false);
+                return;
+              }
+
+              if (props.step === OccurrenceStepEnum.RELEASE) {
+                await props.finishOccurrence(props.occurrence);
+              } else {
+                await props.changeStep(props.occurrence, fromStepEnum, props.step);
+              }
+              setIsLoading(false);
+            }}
+          >
+            {getStatusText()}
+          </button>
+        </div>
+      </div>
+
+      {props.step && (
+        <StepFormDialog
+          showDialog={!!view}
+          onClose={() => setView(null)}
+          occurrence={props.occurrence}
+          parts={props.parts}
+          dtcModules={props.dtcModules}
+          summaryStep={props.summaryStep}
+          step={props.step}
+          isValidStep={props.isValidStep}
+          loading={props.loading}
+          save={props.save}
+          disabledAllFields={!!props.summaryStep?.dtEnd || props.disabledAllFields}
+          changeStep={props.changeStep}
+          view={view ?? "form"}
+          setView={setView}
+          getNotFilledRequiredFields={props.getNotFilledRequiredFields}
+          finishOccurrence={props.finishOccurrence}
+          persona={props.persona}
+        />
+      )}
+
+      <ErrorDialog
+        show={errorDialog.show}
+        title={errorDialog.title}
+        body={errorDialog.body}
+        onClose={() => setErrorDialog({ show: false, title: '', body: <></> })}
+      />
+    </>
+  );
+};
+
+export const SkeletonGenericCard = (props: { index: number }) => {
+  const styles = {
+    border: "border-color-darkest",
+    bg: "bg-gray-200",
+    text: "text-gray-600",
+    ring: "border-gray-300",
+    cardBg: "bg-transparent",
+    hoverBg: "hover:bg-[#2BA1AC]",
+    hoverText: "hover:text-white hover:font-bold",
+  };
+
+  return (
+    <div
+      className="p-[10px]"
+      style={{ backgroundColor: "#C7D1D9", height: "169px" }}
+    >
+      <div
+        key={props.index}
+        className={`width-300 border ${styles.border} rounded-lg p-4 ${styles.cardBg} text-size-14 text-gray-800 space-y-3`}
+        style={{ height: "149px" }}
+      >
+        <div className="space-y-2">
+          <div className="flex justify-between">
+            <div className="h-[14px] w-[100px] animate-pulse rounded bg-gray-200 mb-2"></div>
+            <div className="h-[14px] w-[100px] animate-pulse rounded bg-gray-200 mb-2"></div>
+          </div>
+          <div className="flex justify-between">
+            <div className="h-[14px] w-[100px] animate-pulse rounded bg-gray-200 mb-2"></div>
+            <div className="h-[14px] w-[100px] animate-pulse rounded bg-gray-200 mb-2"></div>
+          </div>
+          <div className="flex justify-between items-center">
+            <div className="h-[14px] w-[100px] animate-pulse rounded bg-gray-200 mb-2"></div>
+            <div className="flex items-center gap-1 text-gray-500">
+              <div className="h-[14px] w-[14px] animate-pulse rounded bg-gray-200 mb-2"></div>
+              <div className="h-[14px] w-[100px] animate-pulse rounded bg-gray-200 mb-2"></div>
+            </div>
+          </div>
+          <div className="flex justify-between items-center">
+            <div className="h-[14px] w-[100px] animate-pulse rounded bg-gray-200 mb-2"></div>
+            <div className="flex items-center gap-1 font-bold">
+              <div className="h-[14px] w-[14px] animate-pulse rounded bg-gray-200 mb-2"></div>
+              <div className="h-[14px] w-[100px] animate-pulse rounded bg-gray-200 mb-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-8 w-full h-[28px] animate-pulse rounded-full bg-gray-200 mb-2"></div>
+      </div>
+    </div>
+  )
+}
