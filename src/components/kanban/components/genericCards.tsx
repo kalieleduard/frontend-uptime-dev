@@ -23,6 +23,7 @@ interface IGenericCardProps {
   finishOccurrence: (occurrence: Occurrence) => Promise<boolean>;
   disabledAllFields?: boolean;
   persona: 'MANAGER' | 'TOWER' | 'CONSULTANT';
+  finalized?: boolean;
 }
 
 const statusStyles = {
@@ -137,15 +138,15 @@ export const GenericCard = (props: IGenericCardProps) => {
             className={`
               mt-3 w-full text-center py-1.5 rounded-full font-medium 
               ${styles.bg} ${styles.text} ${styles.ring} 
-              ${props.persona === 'MANAGER' ? '' : styles.hoverBg} 
-              ${props.persona === 'MANAGER' ? '' : styles.hoverText} 
+              ${(props.persona === 'MANAGER' || props.finalized) ? '' : styles.hoverBg} 
+              ${(props.persona === 'MANAGER' || props.finalized) ? '' : styles.hoverText} 
               transition-colors duration-200 
               ${isLoading ? 'btn btn-loading' : ''}
             `}
-            onMouseEnter={() => props.persona !== 'MANAGER' && setIsHovered(true)}
-            onMouseLeave={() => props.persona !== 'MANAGER' && setIsHovered(false)}
+            onMouseEnter={() => (props.persona !== 'MANAGER' && !props.finalized) && setIsHovered(true)}
+            onMouseLeave={() => (props.persona !== 'MANAGER' && !props.finalized) && setIsHovered(false)}
             onClick={async (e) => {
-              if (isLoading || props.persona === 'MANAGER') return;
+              if (isLoading || (props.persona === 'MANAGER' || props.finalized)) return;
 
               e.stopPropagation();
 
@@ -177,7 +178,7 @@ export const GenericCard = (props: IGenericCardProps) => {
                 return;
               }
 
-              const fromOccurrence = await fetchOccurrence(props.occurrence.id, 'TOWER');
+              const fromOccurrence = await fetchOccurrence(props.occurrence.id, props.persona);
               if (!fromOccurrence) {
                 setIsLoading(false);
                 return;
@@ -229,6 +230,7 @@ export const GenericCard = (props: IGenericCardProps) => {
           getNotFilledRequiredFields={props.getNotFilledRequiredFields}
           finishOccurrence={props.finishOccurrence}
           persona={props.persona}
+          finalized={props.finalized}
         />
       )}
 

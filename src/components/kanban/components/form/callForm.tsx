@@ -91,7 +91,7 @@ const CallForm = (props: IForm) => {
 
       <hr className="my-6" />
 
-      {props.persona !== 'MANAGER' && <div className="flex justify-end">
+      {(props.persona !== 'MANAGER' && !props.finalized) && <div className="flex justify-end">
         <button
           className={`btn btn-primary ${
             props.loading ? "btn-loading disabled" : ""
@@ -108,7 +108,7 @@ const CallForm = (props: IForm) => {
           }}
           disabled={props.loading || props.disabledAllFields}
         >
-          Salvar
+          Salvar {props.finalized?.toString()}
         </button>
       </div>}
 

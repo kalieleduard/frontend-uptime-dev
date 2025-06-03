@@ -13,14 +13,15 @@ export const fetchOccurenceList = async (
     },
     userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER',
     page: number,
-    limit: number = 20
+    limit: number = 20,
+    finalizedFilter?: boolean,
 ): Promise<Occurrence[]> => {
     const apiService = new ApiService();
     try {
         const createdAtFilter = filters.startDateFilter && filters.endDateFilter ? `&createdStartAt=${filters.startDateFilter}&createdEndAt=${filters.endDateFilter}` : '';
         const updatedAtFilter = filters.updateDateFilter && filters.updateDateFilterEnd ? `&updatedStartAt=${filters.updateDateFilter}&updatedEndAt=${filters.updateDateFilterEnd}` : '';
 
-        const response = await apiService.get<any>(`/occurrence/${userRole}?page=${page}&size=${limit}${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}`);
+        const response = await apiService.get<any>(`/occurrence/${userRole}${finalizedFilter ? `/history` : ''}?page=${page}&size=${limit}${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}`);
         if (response.status === 200) {
             return response.data.map(SummaryOccurrenceDto);
         } else return [];
@@ -30,7 +31,10 @@ export const fetchOccurenceList = async (
     }
 }
 
-export const fetchOccurrence = async (occurrenceId: string, userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER'): Promise<Occurrence | undefined> => {
+export const fetchOccurrence = async (
+    occurrenceId: string,
+    userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER'
+): Promise<Occurrence | undefined> => {
     const apiService = new ApiService();
     try {
         const response = await apiService.get(`/occurrence/${userRole}/${occurrenceId}`);
@@ -52,14 +56,15 @@ export const fetchQuantityOccurrenceChartAnalytics = async (
         updateDateFilter?: string | null,
         updateDateFilterEnd?: string | null,
     },
-    userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER'
+    userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER',
+    finalizedFilter?: boolean,
 ): Promise<QuantityOccurrenceAnalytics> => {
     const apiService = new ApiService();
     try {
         const createdAtFilter = filters.startDateFilter && filters.endDateFilter ? `&createdStartAt=${filters.startDateFilter}&createdEndAt=${filters.endDateFilter}` : '';
         const updatedAtFilter = filters.updateDateFilter && filters.updateDateFilterEnd ? `&updatedStartAt=${filters.updateDateFilter}&updatedEndAt=${filters.updateDateFilterEnd}` : '';
 
-        const response = await apiService.get(`/occurrence/analytics/${userRole}/quantity?${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}`);
+        const response = await apiService.get(`/occurrence/analytics/${userRole}/quantity${finalizedFilter ? `/history` : ''}?${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}`);
         if (response.status === 200) {
             return response.data as QuantityOccurrenceAnalytics;
         } else return {
@@ -84,14 +89,15 @@ export const fetchAverageTimeOccurrenceAnalytics = async (
         updateDateFilter?: string | null,
         updateDateFilterEnd?: string | null,
     },
-    userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER'
+    userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER',
+    finalizedFilter?: boolean,
 ): Promise<AverageTimeOccurrenceAnalytics> => {
     const apiService = new ApiService();
     try {
         const createdAtFilter = filters.startDateFilter && filters.endDateFilter ? `&createdStartAt=${filters.startDateFilter}&createdEndAt=${filters.endDateFilter}` : '';
         const updatedAtFilter = filters.updateDateFilter && filters.updateDateFilterEnd ? `&updatedStartAt=${filters.updateDateFilter}&updatedEndAt=${filters.updateDateFilterEnd}` : '';
 
-        const response = await apiService.get(`/occurrence/analytics/${userRole}/average-by-step?${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}`);
+        const response = await apiService.get(`/occurrence/analytics/${userRole}/average-by-step${finalizedFilter ? `/history` : ''}?${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}`);
         if (response.status === 200) {
             return response.data as AverageTimeOccurrenceAnalytics;
         } else return {};
@@ -110,14 +116,15 @@ export const fetchBigNumberOccurrenceAnalytics = async (
         updateDateFilter?: string | null,
         updateDateFilterEnd?: string | null,
     },
-    userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER'
+    userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER',
+    finalizedFilter?: boolean,
 ): Promise<BigNumberOccurrence> => {
     const apiService = new ApiService();
     try {
         const createdAtFilter = filters.startDateFilter && filters.endDateFilter ? `&createdStartAt=${filters.startDateFilter}&createdEndAt=${filters.endDateFilter}` : '';
         const updatedAtFilter = filters.updateDateFilter && filters.updateDateFilterEnd ? `&updatedStartAt=${filters.updateDateFilter}&updatedEndAt=${filters.updateDateFilterEnd}` : '';
         
-        const response = await apiService.get(`/occurrence/analytics/${userRole}/big-numbers?${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}`);
+        const response = await apiService.get(`/occurrence/analytics/${userRole}/big-numbers${finalizedFilter ? `/history` : ''}?${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}`);
         if (response.status === 200) {
             return response.data as BigNumberOccurrence;
         } else return {

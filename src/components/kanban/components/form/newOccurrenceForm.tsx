@@ -83,7 +83,7 @@ const NewOccurrenceForm = (props: IForm) => {
         setOccurrenceStepValue={props.setOccurrenceStepValue}
       />
 
-      {props.persona !== 'MANAGER' && <div className="flex justify-end">
+      {(props.persona !== 'MANAGER' && !props.finalized) && <div className="flex justify-end">
         <button
           className={`btn btn-primary ${props.loading ? 'btn-loading disabled' : ''}`}
           type="button"

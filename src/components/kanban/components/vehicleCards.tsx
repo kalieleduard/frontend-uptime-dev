@@ -12,6 +12,7 @@ interface IVehicleCardProps {
   save: () => Promise<boolean>;
   disabledAllFields?: boolean;
   persona: 'MANAGER' | 'TOWER' | 'CONSULTANT';
+  finalized?: boolean;
 }
 
 export const VehicleCard = (props: IVehicleCardProps) => {
@@ -124,6 +125,7 @@ export const VehicleCard = (props: IVehicleCardProps) => {
         save={props.save}
         disabledAllFields={props.disabledAllFields}
         persona={props.persona}
+        finalized={props.finalized}
       />
     </>
   );

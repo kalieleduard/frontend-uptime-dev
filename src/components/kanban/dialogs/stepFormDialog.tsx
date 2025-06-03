@@ -42,6 +42,7 @@ interface IFormDialogProps {
     getNotFilledRequiredFields: (requiredFields: string[], occurrence: Occurrence) => string[];
     finishOccurrence: (occurrence: Occurrence) => Promise<boolean>;
     persona: 'MANAGER' | 'TOWER' | 'CONSULTANT';
+    finalized?: boolean;
 }
 
 const StepFormDialog = (props: IFormDialogProps) => {
@@ -96,7 +97,8 @@ const StepFormDialog = (props: IFormDialogProps) => {
         },
         onClose: props.onClose,
         disabledAllFields: props.disabledAllFields,
-        persona: props.persona
+        persona: props.persona,
+        finalized: props.finalized
     }
 
     const form = () => {
@@ -261,7 +263,7 @@ const StepFormDialog = (props: IFormDialogProps) => {
                 <hr className="border-color-gray-light border-bottom-solid !mb-0" />
                 <div className="flex gap-3">
                     <div className="w-[100px] text-center bg-lightest pt-6">
-                        {!props.summaryStep?.dtEnd && props.persona !== 'MANAGER' && <div className="p-2 mb-4">
+                        {!props.summaryStep?.dtEnd && props.persona !== 'MANAGER' && !props.finalized && <div className="p-2 mb-4">
                             <span
                                 className={`rioglyph rioglyph-compare text-size-h1 cursor-pointer ${props.view === "changeStep" ? "text-color-primary" : "text-color-gray"}`}
                                 onClick={() => props.setView("changeStep")}

@@ -35,6 +35,7 @@ export interface IForm {
     value: any
   ) => void;
   persona: 'MANAGER' | 'TOWER' | 'CONSULTANT';
+  finalized?: boolean;
 }
 
 export interface IChildForm {
@@ -57,6 +58,7 @@ export interface IChildForm {
 
 export interface IKanbanPageProps {
   persona: 'MANAGER' | 'TOWER' | 'CONSULTANT';
+  finalized?: boolean;
 }
 
 const KanbanPage = (props: IKanbanPageProps) => {
@@ -84,7 +86,7 @@ const KanbanPage = (props: IKanbanPageProps) => {
     loadingMoreData,
     getOccurrenceList,
     bigNumberAnalytics,
-  } = useOccurrence(props.persona);
+  } = useOccurrence(props.persona, props.finalized);
 
   return (
     <>
@@ -96,7 +98,7 @@ const KanbanPage = (props: IKanbanPageProps) => {
       <div
         className={`flex items-center gap-4 mt-4 ${isMobile() ? "flex-wrap" : ""}`}
       >
-        {props.persona !== 'MANAGER' && <NewOccurrenceButton
+        {(props.persona !== 'MANAGER' && !props.finalized) && <NewOccurrenceButton
           parts={parts}
           dtcModules={dtcModules}
           create={create}
@@ -137,8 +139,9 @@ const KanbanPage = (props: IKanbanPageProps) => {
                 changeStep={changeStep}
                 getNotFilledRequiredFields={getNotFilledRequiredFields}
                 finishOccurrence={finish}
-                disabledAllFields={props.persona === 'MANAGER'}
+                disabledAllFields={props.persona === 'MANAGER' || props.finalized}
                 persona={props.persona}
+                finalized={props.finalized}
               />
 
               {hasMoreData && !loading && !loadingMoreData ? (
