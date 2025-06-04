@@ -53,7 +53,7 @@ const StepFormDialog = (props: IFormDialogProps) => {
 
     useEffect(() => {
         const fetchStep = async () => {
-            const occurrence = await fetchOccurrence(props.occurrence?.id ?? '', props.persona);
+            const occurrence = await fetchOccurrence(props.occurrence?.id ?? '', props.persona, props.finalized);
             setOccurrence(occurrence ? { ...occurrence } : {} as Occurrence);
             setOccurrenceInit(occurrence ? { ...occurrence } : {} as Occurrence);
         }

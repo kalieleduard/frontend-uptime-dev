@@ -43,7 +43,7 @@ const SummaryDialog = (props: ISummaryDialogProps) => {
 
     useEffect(() => {
         const fetchStep = async () => {
-            const occurrence = await fetchOccurrence(props.occurrence?.id ?? '', props.persona);
+            const occurrence = await fetchOccurrence(props.occurrence?.id ?? '', props.persona, props.finalized);
             console.log(props.occurrence);
             setOccurrence(occurrence ? { ...occurrence } : {} as Occurrence);
         }
