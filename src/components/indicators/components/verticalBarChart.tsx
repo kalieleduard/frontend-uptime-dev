@@ -1,0 +1,65 @@
+import BarChart from "@rio-cloud/rio-uikit/BarChart";
+import Bar from "@rio-cloud/rio-uikit/Bar";
+
+type CustomData = {
+  label: string;
+  color: string;
+  value: number;
+};
+
+interface VerticalBarChartProps {
+  title: string;
+  data: CustomData[];
+  yAxisWidth?: number;
+  marginRight?: number;
+}
+
+const VerticalBarChart = ({
+  title,
+  data,
+  yAxisWidth,
+  marginRight,
+}: VerticalBarChartProps) => {
+  return (
+    <div className="panel panel-default panel-body margin-bottom-0 min-h-[360px]">
+      <p className="border-b pb-[12px] mb-[12px]">{title}</p>
+      <BarChart
+        data={data}
+        tooltip={false}
+        layout="vertical"
+        useDataColors
+        margin={{ right: marginRight || 40 }}
+        barCategoryGap="15%"
+        xAxisOptions={{
+          dataKey: "value",
+          type: "number",
+          height: 0,
+          axisLine: false,
+          tickLine: false,
+          tick: false,
+        }}
+        yAxisOptions={{
+          dataKey: "label",
+          type: "category",
+          width: yAxisWidth || 90,
+          tickLine: false,
+          axisLine: false,
+          tickMargin: 8,
+        }}
+        bars={[
+          <Bar
+            key="value"
+            dataKey="value"
+            label={{
+              position: "right",
+              fill: "#666666",
+              formatter: (value: number) => `${value}`,
+            }}
+          />,
+        ]}
+      />
+    </div>
+  );
+};
+
+export default VerticalBarChart;
