@@ -6,6 +6,7 @@ import { BigNumberOccurrence } from "../../../models/occurrence";
 
 export const BigNumbers = (props: {
   bigNumberAnalytics: BigNumberOccurrence;
+  finalized?: boolean;
 }) => (
   <>
     <StatsWidgets className="margin-bottom-20">
@@ -20,7 +21,7 @@ export const BigNumbers = (props: {
           <StatsWidgetNumber
             className="text-color-primary"
             value={props.bigNumberAnalytics.totalOfOccurrence}
-            label="Chamados em andamento"
+            label={`Chamados ${props.finalized ? 'finalizados' : 'em andamento'}`}
           />
         </StatsWidget.Body>
       </StatsWidget>
