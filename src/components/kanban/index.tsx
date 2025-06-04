@@ -94,6 +94,7 @@ const KanbanPage = (props: IKanbanPageProps) => {
         chartQuantityAnalytics={chartQuantityAnalytics}
         averageTimeAnalytics={averageTimeAnalytics}
         bigNumberAnalytics={bigNumberAnalytics}
+        finalized={props.finalized}
       />
       <div
         className={`flex items-center gap-4 mt-4 ${isMobile() ? "flex-wrap" : ""}`}
