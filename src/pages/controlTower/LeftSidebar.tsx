@@ -59,7 +59,6 @@ const LeftSidebar = (props: SidebarProps) => {
               alt=""
               onClick={handleIndicators}
             />
-            ]{" "}
           </div>
 
           {showIndicators && (

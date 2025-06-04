@@ -1,6 +1,7 @@
 import { useState } from "react";
 import "./styles.scss";
 import RepairIndicators from "./components/repairIndicators";
+import useIndicators from "../../hooks/useIndicators";
 
 interface IIIndicatorProps {
   closeSidebar: () => void;
@@ -10,6 +11,9 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
   const [selectedMetric, setSelectedMetric] = useState<"average" | "quantity">(
     "average"
   );
+
+  const { loading, inProgressIndicators } = useIndicators();
+
   return (
     <>
       <div className="bg-calendar-sidebar" onClick={() => closeSidebar()} />
@@ -45,15 +49,17 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
 
         <div className="flex pt-[15px] gap-6">
           <div className="w-[85%]">
-            <RepairIndicators />
+            <RepairIndicators 
+              steps={inProgressIndicators?.totalBySteps ?? []}
+            />
           </div>
           <div className="flex flex-column justify-between gap-6 w-[15%]">
             <div className="border rounded flex flex-column items-center justify-center h-[80px]">
-              <p className="text-color-info text-[30px]">695</p>
+              <p className="text-color-info text-[30px]">{inProgressIndicators?.totalOfInProgressOccurrence}</p>
               <p className="text-[15px] text-color-darker">Total em reparo</p>
             </div>
             <div className="border rounded flex flex-column items-center justify-center h-[80px]">
-              <p className="text-color-info text-[30px]">1207</p>
+              <p className="text-color-info text-[30px]">{inProgressIndicators?.totalOfFinishedOccurrence}</p>
               <p className="text-[15px] text-color-darker">Total concluído</p>
             </div>
           </div>

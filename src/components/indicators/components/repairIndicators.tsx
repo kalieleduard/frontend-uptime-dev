@@ -1,21 +1,22 @@
 import BarChart from "@rio-cloud/rio-uikit/BarChart";
 import Bar from "@rio-cloud/rio-uikit/Bar";
+import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../../../enums/occurrenceStep";
 
-export const barChartData = [
-  { label: "Chamado", value: 95 },
-  { label: "Triagem", value: 92 },
-  { label: "Deslocamento", value: 30 },
-  { label: "2º Diagnose", value: 76 },
-  { label: "Remoção", value: 65 },
-  { label: "3º Diagnose", value: 48 },
-  { label: "4º Diagnose", value: 33 },
-  { label: "Análise garantia", value: 40 },
-  { label: "Ok do cliente", value: 37 },
-  { label: "Peças", value: 34 },
-  { label: "Peças em trânsito", value: 28 },
-];
+interface IRepairIndicators {
+  steps: {
+    step: OccurrenceStepEnum;
+    total: number;
+  }[];
+}
 
-const RepairIndicators = () => {
+const RepairIndicators = (props: IRepairIndicators) => {
+  const { steps } = props;
+
+  const barChartData = steps.map((step) => ({
+    label: OccurrenceStepLabelEnum[step.step as keyof typeof OccurrenceStepLabelEnum] ?? "Não definido",
+    value: step.total,
+  }));
+
   return (
     <div className="panel panel-default panel-body margin-bottom-0 w-full h-[177px]">
       <BarChart
