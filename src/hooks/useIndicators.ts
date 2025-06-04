@@ -1,25 +1,78 @@
 import { useEffect, useState } from "react";
 import { OccurrencesInProgressIndicators } from "../models/indicators";
-import { fetchOccurrencesInProgressAverageTimeIndicators, fetchOccurrencesInProgressQtdIndicators } from "../api/fetchIndicators";
+import {
+    fetchOccurrencesByCityIndicators,
+    fetchOccurrencesByCustomerIndicators,
+    fetchOccurrencesByEmissionStandardIndicators,
+    fetchOccurrencesByModelIndicators,
+    fetchOccurrencesByStateIndicators,
+    fetchOccurrencesInProgressAverageTimeIndicators,
+    fetchOccurrencesInProgressQtdIndicators
+} from "../api/fetchIndicators";
 
 function useIndicators() {
-    const [selectedMetric, setSelectedMetric] = useState<"average" | "quantity" >("average");
+    const [selectedMetric, setSelectedMetric] = useState<"average" | "quantity">("average");
+
     const [inProgressIndicators, setInProgressIndicators] = useState<OccurrencesInProgressIndicators | null>(null);
 
+    const [customer, setCustomer] = useState<string>("");
+    const [customerIndicators, setCustomerIndicators] = useState<{ name: string, qtd: number }[]>([]);
+
+    const [model, setModel] = useState<string | undefined>(undefined);
+    const [modelIndicators, setModelIndicators] = useState<{ name: string, qtd: number }[]>([]);
+
+    const [emissionStandard, setEmissionStandard] = useState<string | undefined>(undefined);
+    const [emissionStandardIndicators, setEmissionStandardIndicators] = useState<{ name: string, qtd: number }[]>([]);
+
+    const [state, setState] = useState<string | undefined>(undefined);
+    const [stateIndicators, setStateIndicators] = useState<{ name: string, qtd: number }[]>([]);
+
+    const [city, setCity] = useState<string | undefined>(undefined);
+    const [cityIndicators, setCityIndicators] = useState<{ name: string, qtd: number }[]>([]);
+
+
+
     useEffect(() => {
-        if (selectedMetric === "quantity") {
-            fetchOccurrencesInProgressQtdIndicators()
-                .then(setInProgressIndicators)
-        } else {
-            fetchOccurrencesInProgressAverageTimeIndicators()
-                .then(setInProgressIndicators)
+        const fetchData = async () => {
+            const inProgressIndicators = selectedMetric === "quantity" ?
+                await fetchOccurrencesInProgressQtdIndicators({ customer, model, emissionStandard, state, city }) :
+                await fetchOccurrencesInProgressAverageTimeIndicators({ customer, model, emissionStandard, state, city })
+
+            setInProgressIndicators(inProgressIndicators);
+
+            const customerIndicators = await fetchOccurrencesByCustomerIndicators();
+            setCustomerIndicators(customerIndicators);
+
+            const modelIndicators = await fetchOccurrencesByModelIndicators();
+            setModelIndicators(modelIndicators);
+
+            const emissionStandardIndicators = await fetchOccurrencesByEmissionStandardIndicators();
+            setEmissionStandardIndicators(emissionStandardIndicators);
+
+            const stateIndicators = await fetchOccurrencesByStateIndicators();
+            setStateIndicators(stateIndicators);
+
+            const cityIndicators = await fetchOccurrencesByCityIndicators();
+            setCityIndicators(cityIndicators);
         }
-    }, [selectedMetric]);
+
+        fetchData();
+    }, [selectedMetric, customer, model, emissionStandard, state, city]);
 
     return {
         inProgressIndicators,
         selectedMetric,
         setSelectedMetric,
+        setCustomer,
+        setModel,
+        setEmissionStandard,
+        setState,
+        setCity,
+        customerIndicators,
+        modelIndicators,
+        emissionStandardIndicators,
+        stateIndicators,
+        cityIndicators,
     }
 }
 
