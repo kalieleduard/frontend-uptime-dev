@@ -385,7 +385,7 @@ const ServiceChildForm = (props: IChildForm) => {
                                             props.step && props.setOccurrenceStepValue(
                                                 props.step.name as OccurrenceStepLabelEnum,
                                                 'estimatedTime',
-                                                result
+                                                result.length === 4 ? `0${result}` : result
                                             );
                                         }
                                     }
@@ -755,7 +755,9 @@ const ServiceChildForm = (props: IChildForm) => {
                                     if (typeof result === 'string' && result !== '00:00') {
                                         const [hours, minutes] = result.split(':').map(Number);
                                         if (hours < 24 && minutes < 60) {
-                                            props.occurrence && props.setOccurrenceValue('timeOpenProtocol', result);
+                                            props.occurrence && props.setOccurrenceValue('timeOpenProtocol',
+                                                result.length === 4 ? `0${result}` : result
+                                            );
                                         }
                                     }
                                 }}

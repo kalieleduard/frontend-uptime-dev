@@ -19,7 +19,8 @@ export const StepCharts = (
     {
       chartQuantityAnalytics: QuantityOccurrenceAnalytics,
       averageTimeAnalytics: AverageTimeOccurrenceAnalytics,
-      bigNumberAnalytics: BigNumberOccurrence
+      bigNumberAnalytics: BigNumberOccurrence,
+      finalized?: boolean
     }
 ) => {
   const [activeTab, setActiveTab] = useState(OccurrenceStepEnum.CALL);
@@ -129,7 +130,7 @@ export const StepCharts = (
           )}
         </div>
 
-        <BigNumbers bigNumberAnalytics={props.bigNumberAnalytics} />
+        <BigNumbers bigNumberAnalytics={props.bigNumberAnalytics} finalized={props.finalized} />
       </div>
 
       <div className="bg-white shadow rounded text-sm">

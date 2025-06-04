@@ -178,7 +178,7 @@ export const GenericCard = (props: IGenericCardProps) => {
                 return;
               }
 
-              const fromOccurrence = await fetchOccurrence(props.occurrence.id, props.persona);
+              const fromOccurrence = await fetchOccurrence(props.occurrence.id, props.persona, props.finalized);
               if (!fromOccurrence) {
                 setIsLoading(false);
                 return;
