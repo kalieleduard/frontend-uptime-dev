@@ -1,8 +1,6 @@
-import { fixedColumns } from "./tableConfigs";
-import {
-  renderTableCaption,
-  renderTableHead,
-} from "../../../utils/tableUtils";
+import React, { useState } from "react";
+import { fixedColumns as defaultFixedColumns } from "./tableConfigs";
+import { renderTableCaption, renderTableHead } from "../../../utils/tableUtils";
 import { Occurrence } from "../../../models/occurrence";
 import {
   OccurrenceStepEnum,
@@ -10,7 +8,9 @@ import {
 } from "../../../enums/occurrenceStep";
 import { formatMilisecondsInDaysHoursMinutes } from "../../../utils/dateUtils";
 import useTableScroll from "../../../hooks/useTableScroll";
-
+import TableSettingsModal, {
+  ColumnConfig,
+} from "../dialogs/tableSettingsDialog";
 import "../styles.scss";
 
 const renderCellContent = (
@@ -172,20 +172,41 @@ interface TableKanbanViewProps {
 
 const TableKanbanView = (props: TableKanbanViewProps) => {
   const { scrolledClass, scrollableTableRef } = useTableScroll();
+  const [modalOpen, setModalOpen] = useState(false);
+  const [fixedColumnsState, setFixedColumnsState] = useState<ColumnConfig[]>(
+    defaultFixedColumns.map((col) => ({ ...col, visible: true }))
+  );
+  const visibleFixedColumns = fixedColumnsState.filter((c) => c.visible);
 
   return (
     <div id="TableCommonDemo">
+      {/* Botão temporário para abrir o modal de configuração de colunas da tabela fixa */}
+
+      {/* <button
+        onClick={() => setModalOpen(true)}
+        className="mb-2 px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+      >
+        Configurar colunas
+      </button>
+
+      <TableSettingsModal
+        open={modalOpen}
+        onClose={() => setModalOpen(false)}
+        columns={fixedColumnsState}
+        setColumns={setFixedColumnsState}
+      /> */}
+
       <div className="tables-row">
         <div className="tables-row__fixed w-[770px]">
           <table className="table table-layout-fixed table-bordered">
             <colgroup>
-              {fixedColumns.map((column) =>
+              {visibleFixedColumns.map((column) =>
                 renderTableCaption(column.value, column.details)
               )}
             </colgroup>
             <thead>
               <tr>
-                {fixedColumns.map((column) =>
+                {visibleFixedColumns.map((column) =>
                   renderTableHead(
                     column.value,
                     column.label,
@@ -201,7 +222,7 @@ const TableKanbanView = (props: TableKanbanViewProps) => {
                 : props.occurrenceList
               ).map((occurrence, occurrenceIndex) => (
                 <tr key={occurrenceIndex}>
-                  {fixedColumns.map((column, colIndex) => (
+                  {visibleFixedColumns.map((column, colIndex) => (
                     <td
                       key={`${column.value}-${occurrenceIndex}-${colIndex}`}
                       data-field={column.label}

@@ -52,7 +52,7 @@ const LeftSidebar = (props: SidebarProps) => {
         )}
 
         <div className="display-flex flex-column align-items-center icons-col__bottom">
-          {/* <div className="chart">
+          <div className="chart">
             <img
               className="w-[22px] h-[22px] cursor-pointer"
               src="/assets/images/chart.svg"
@@ -60,7 +60,7 @@ const LeftSidebar = (props: SidebarProps) => {
               onClick={handleIndicators}
             />
             ]{" "}
-          </div> */}
+          </div>
 
           {showIndicators && (
             <Indicators closeSidebar={() => handleIndicators()} />

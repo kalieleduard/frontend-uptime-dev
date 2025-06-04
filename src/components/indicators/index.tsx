@@ -1,5 +1,6 @@
 import { useState } from "react";
 import "./styles.scss";
+import RepairIndicators from "./components/repairIndicators";
 
 interface IIIndicatorProps {
   closeSidebar: () => void;
@@ -13,10 +14,10 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
     <>
       <div className="bg-calendar-sidebar" onClick={() => closeSidebar()} />
       <div
-        className="w-[70%] fixed bg-white right-0 top-0 h-[100%] p-[20px]"
+        className="w-[60%] fixed bg-white right-0 top-0 h-[100%] p-[20px]"
         style={{ zIndex: "1000" }}
       >
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between border-b pb-[15px] mb-[15px]">
           <p className="text-[#2A3740] text-[20px] font-semibold">
             Indicadores de reparo em andamento
           </p>
@@ -38,6 +39,22 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
               >
                 Quantidade
               </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex pt-[15px] gap-6">
+          <div className="w-[85%]">
+            <RepairIndicators />
+          </div>
+          <div className="flex flex-column justify-between gap-6 w-[15%]">
+            <div className="border rounded flex flex-column items-center justify-center h-[80px]">
+              <p className="text-color-info text-[30px]">695</p>
+              <p className="text-[15px] text-color-darker">Total em reparo</p>
+            </div>
+            <div className="border rounded flex flex-column items-center justify-center h-[80px]">
+              <p className="text-color-info text-[30px]">1207</p>
+              <p className="text-[15px] text-color-darker">Total concluído</p>
             </div>
           </div>
         </div>
