@@ -1,18 +1,18 @@
-import { useState } from "react";
-import "./styles.scss";
 import RepairIndicators from "./components/repairIndicators";
 import useIndicators from "../../hooks/useIndicators";
+
+import "./styles.scss";
 
 interface IIIndicatorProps {
   closeSidebar: () => void;
 }
 
 const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
-  const [selectedMetric, setSelectedMetric] = useState<"average" | "quantity">(
-    "average"
-  );
-
-  const { loading, inProgressIndicators } = useIndicators();
+  const { 
+    inProgressIndicators,
+    selectedMetric,
+    setSelectedMetric,
+  } = useIndicators();
 
   return (
     <>

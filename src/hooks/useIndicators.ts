@@ -1,19 +1,25 @@
 import { useEffect, useState } from "react";
 import { OccurrencesInProgressIndicators } from "../models/indicators";
-import { fetchOccurrencesInProgressIndicators } from "../api/fetchIndicators";
+import { fetchOccurrencesInProgressAverageTimeIndicators, fetchOccurrencesInProgressQtdIndicators } from "../api/fetchIndicators";
 
 function useIndicators() {
-    const [loading, setLoading] = useState<boolean>(false);
+    const [selectedMetric, setSelectedMetric] = useState<"average" | "quantity" >("average");
     const [inProgressIndicators, setInProgressIndicators] = useState<OccurrencesInProgressIndicators | null>(null);
 
     useEffect(() => {
-        setLoading(true);
-        fetchOccurrencesInProgressIndicators().then(setInProgressIndicators).finally(() => setLoading(false));
-    }, []);
+        if (selectedMetric === "quantity") {
+            fetchOccurrencesInProgressQtdIndicators()
+                .then(setInProgressIndicators)
+        } else {
+            fetchOccurrencesInProgressAverageTimeIndicators()
+                .then(setInProgressIndicators)
+        }
+    }, [selectedMetric]);
 
     return {
-        loading,
         inProgressIndicators,
+        selectedMetric,
+        setSelectedMetric,
     }
 }
 
