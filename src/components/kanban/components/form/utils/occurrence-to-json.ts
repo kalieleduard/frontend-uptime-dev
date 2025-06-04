@@ -62,9 +62,9 @@ export const occurrenceToJson = (occurrence: Occurrence): any => {
       "fmi": module.fmi,
     })),
     "occurrenceStep": {
-      "observation": occurrence.steps?.find(step => step.step === OccurrenceStepEnum.CALL)?.observation ?? '',
-      "report": occurrence.steps?.find(step => step.step === OccurrenceStepEnum.CALL)?.report ?? '',
-      "estimatedTime": occurrence.steps?.find(step => step.step === OccurrenceStepEnum.CALL)?.estimatedTime ?? '00:00',
+      "observation": occurrence.steps?.find(step => step.dtStart && !step.dtEnd)?.observation ?? '',
+      "report": occurrence.steps?.find(step => step.dtStart && !step.dtEnd)?.report ?? '',
+      "estimatedTime": occurrence.steps?.find(step => step.dtStart && !step.dtEnd)?.estimatedTime ?? '00:00',
     },
     "partsOrder": {
       "dtOrder": occurrence.partOrderDtOrder,
