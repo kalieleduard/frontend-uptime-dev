@@ -7,7 +7,7 @@ import { changeOccurrenceStep, createOccurrence, finishOccurrence, updateOccurre
 import { fetchParts } from "../api/fetchParts";
 import { fetchDtcModules } from "../api/fetchDtcModules";
 
-function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
+function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER', finalizedFilter?: boolean) {
     const limit = 20;
 
     const [viewType, setViewType] = useState<"card" | "list">("card");
@@ -117,7 +117,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
             endDateFilter: startDateFilter?.end,
             updateDateFilter: updateDateFilter?.start,
             updateDateFilterEnd: updateDateFilter?.end,
-        }, userRole, localPage ?? page, limit);
+        }, userRole, localPage ?? page, limit, finalizedFilter);
 
         setOccurrenceList([...(localPage === 0 || page === 0 ? [] : occurrenceList), ...data]);
         setHasMoreData(!(data.length < limit));
@@ -136,7 +136,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
                 endDateFilter: startDateFilter?.end,
                 updateDateFilter: updateDateFilter?.start,
                 updateDateFilterEnd: updateDateFilter?.end,
-            }, userRole, page, limit);
+            }, userRole, page, limit, finalizedFilter);
 
             return data;
         }
@@ -229,7 +229,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
         });
     }
 
-    const create = async (occurrence: Occurrence): Promise<boolean> => {
+    const create = async (occurrence: Occurrence): Promise<{wasCreated: boolean, error?: string}> => {
         setLoading(true);
         try {
             occurrence.steps = occurrence.steps?.map(step => {
@@ -241,14 +241,15 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
                 }
                 return step;
             });
-            const success = await createOccurrence(occurrence);
+            const { data, error } = await createOccurrence(occurrence);
+            if(error) throw error;
             await reloadOccurrenceList(undefined, occurrence.id);
             setLoading(false);
-            return !!success;
+            return {wasCreated: !!data};
         } catch (error: any) {
             console.error("Erro ao criar:", error);
             setLoading(false);
-            return false;
+            return {wasCreated: false, error: error};
         }
     }
 
@@ -297,7 +298,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
             endDateFilter: startDateFilter?.end,
             updateDateFilter: updateDateFilter?.start,
             updateDateFilterEnd: updateDateFilter?.end,
-        }, userRole);
+        }, userRole, finalizedFilter);
         setChartQuantityAnalytics(prev => prev = response);
     }
 
@@ -309,7 +310,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
             endDateFilter: startDateFilter?.end,
             updateDateFilter: updateDateFilter?.start,
             updateDateFilterEnd: updateDateFilter?.end,
-        }, userRole);
+        }, userRole, finalizedFilter);
         setAverageTimeAnalytics(prev => prev = response);
     }
 
@@ -321,7 +322,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER') {
             endDateFilter: startDateFilter?.end,
             updateDateFilter: updateDateFilter?.start,
             updateDateFilterEnd: updateDateFilter?.end,
-        }, userRole);
+        }, userRole, finalizedFilter);
         setBigNumberAnalytics(prev => prev = response);
     }
 

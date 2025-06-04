@@ -5,16 +5,19 @@ import { createOccurrenceJson, occurrenceToJson } from "../components/kanban/com
 
 import ApiService from "../services/api";
 
-export const createOccurrence = async (occurrence: Occurrence): Promise<Occurrence | undefined> => {
+export const createOccurrence = async (occurrence: Occurrence): Promise<{ data?: Occurrence; error?: string }> => {
     const apiService = new ApiService();
     try {
         const response = await apiService.post(`/occurrence`, createOccurrenceJson(occurrence));
-        if (response.status === 200) {
-            return OccurrenceDto(response.data);
-        } else return undefined;
-    } catch (error) {
+        if (response.status >= 200 && response.status < 300) {
+            return { data: OccurrenceDto(response.data) };
+        } else return { error: 'Erro ao criar ocorrência' };
+    } catch (error: any) {
         console.error(error);
-        return undefined;
+        if (error?.status === 422) {
+            return { error: error.response.data?.message || 'Erro de validação' };
+        }
+        return { error: 'Erro ao criar ocorrência' };
     }
 }
 

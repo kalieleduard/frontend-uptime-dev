@@ -25,6 +25,7 @@ interface ICardViewProps {
   finishOccurrence: (occurrence: Occurrence) => Promise<boolean>;
   disabledAllFields?: boolean;
   persona: 'MANAGER' | 'TOWER' | 'CONSULTANT';
+  finalized?: boolean;
 }
 
 const CardView = (props: ICardViewProps) => {
@@ -40,6 +41,7 @@ const CardView = (props: ICardViewProps) => {
     finishOccurrence,
     disabledAllFields,
     persona,
+    finalized,
   } = props;
 
   return (
@@ -79,6 +81,7 @@ const CardView = (props: ICardViewProps) => {
                 save={() => save(occurrence)}
                 disabledAllFields={disabledAllFields}
                 persona={persona}
+                finalized={finalized}
               />
             ))}
           </div>
@@ -147,6 +150,7 @@ const CardView = (props: ICardViewProps) => {
                           save={() => save(occurrence)}
                           disabledAllFields={disabledAllFields}
                           persona={persona}
+                          finalized={finalized}
                         />
                       </div>
                     ) : null}
@@ -174,6 +178,7 @@ const CardView = (props: ICardViewProps) => {
                           finishOccurrence={finishOccurrence}
                           disabledAllFields={disabledAllFields}
                           persona={persona}
+                          finalized={finalized}
                         />
                       );
                     })}

@@ -34,6 +34,7 @@ interface ISummaryDialogProps {
     onClose: () => void;
     disabledAllFields?: boolean;
     persona: 'MANAGER' | 'TOWER' | 'CONSULTANT';
+    finalized?: boolean;
 }
 
 const SummaryDialog = (props: ISummaryDialogProps) => {
@@ -59,7 +60,8 @@ const SummaryDialog = (props: ISummaryDialogProps) => {
         save: props.save,
         onClose: props.onClose,
         disabledAllFields: true,
-        persona: props.persona
+        persona: props.persona,
+        finalized: props.finalized
     }
 
     const form = () => {
