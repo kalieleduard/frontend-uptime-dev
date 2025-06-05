@@ -24,7 +24,7 @@ export interface IForm {
   isValidStep: (requiredFields: string[]) => boolean;
   loading: boolean;
   save: (occurrence: Occurrence) => Promise<boolean>;
-  create?: (occurrence: Occurrence) => Promise<{wasCreated: boolean, error?: string}>;
+  create?: (occurrence: Occurrence) => Promise<{ wasCreated: boolean, error?: string }>;
   onClose: () => void;
   disabledAllFields?: boolean;
   setOccurrence?: (updatedOccurrence: Partial<Occurrence>) => void;
@@ -129,52 +129,50 @@ const KanbanPage = (props: IKanbanPageProps) => {
       ) : (
         <>
           {viewType === "card" && (
-            <>
-              <CardView
-                occurrenceList={occurrenceList}
-                parts={parts}
-                dtcModules={dtcModules}
-                isValidStep={isValidStep}
-                loading={loading}
-                save={save}
-                changeStep={changeStep}
-                getNotFilledRequiredFields={getNotFilledRequiredFields}
-                finishOccurrence={finish}
-                disabledAllFields={props.persona === 'MANAGER' || props.finalized}
-                persona={props.persona}
-                finalized={props.finalized}
-              />
-
-              {hasMoreData && !loading && !loadingMoreData ? (
-                <div className="flex justify-center padding-top-20">
-                  <Button
-                    bsStyle={Button.PRIMARY}
-                    variant={Button.VARIANT_LINK}
-                    iconName="rioglyph-arrow-down"
-                    onClick={() => getOccurrenceList({})}
-                  >
-                    Carregar mais
-                  </Button>
-                </div>
-              ) : null}
-
-              {loadingMoreData && (
-                <div className="flex justify-center padding-top-20 text-color-primary">
-                  <div className="spinner">
-                    <div />
-                    <div />
-                    <div />
-                    <div />
-                  </div>
-                  <div className="spinnerText ml-4">
-                    Carregando mais dados...
-                  </div>
-                </div>
-              )}
-            </>
+            <CardView
+              occurrenceList={occurrenceList}
+              parts={parts}
+              dtcModules={dtcModules}
+              isValidStep={isValidStep}
+              loading={loading}
+              save={save}
+              changeStep={changeStep}
+              getNotFilledRequiredFields={getNotFilledRequiredFields}
+              finishOccurrence={finish}
+              disabledAllFields={props.persona === 'MANAGER' || props.finalized}
+              persona={props.persona}
+              finalized={props.finalized}
+            />
           )}
 
           {viewType === "list" && <TableKanbanView occurrenceList={occurrenceList} loading={loading} />}
+
+          {hasMoreData && !loading && !loadingMoreData ? (
+            <div className="flex justify-center padding-top-20">
+              <Button
+                bsStyle={Button.PRIMARY}
+                variant={Button.VARIANT_LINK}
+                iconName="rioglyph-arrow-down"
+                onClick={() => getOccurrenceList({})}
+              >
+                Carregar mais
+              </Button>
+            </div>
+          ) : null}
+
+          {loadingMoreData && (
+            <div className="flex justify-center padding-top-20 text-color-primary">
+              <div className="spinner">
+                <div />
+                <div />
+                <div />
+                <div />
+              </div>
+              <div className="spinnerText ml-4">
+                Carregando mais dados...
+              </div>
+            </div>
+          )}
         </>
       )}
     </>
