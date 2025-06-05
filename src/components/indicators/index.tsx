@@ -200,13 +200,13 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
               </div>
               <div className="flex flex-column justify-between gap-6 w-[15%]">
                 <div className="border rounded flex flex-column items-center justify-center h-[80px]">
-                  <p className="text-color-info text-[30px] m-[0]">695</p>
+                  <p className="text-color-info text-[30px] m-[0]">{inProgressIndicators?.totalOfInProgressOccurrence}</p>
                   <p className="text-[15px] text-color-darker m-[0]">
                     Total em reparo
                   </p>
                 </div>
                 <div className="border rounded flex flex-column items-center justify-center h-[80px]">
-                  <p className="text-color-info text-[30px] m-[0]">1207</p>
+                  <p className="text-color-info text-[30px] m-[0]">{inProgressIndicators?.totalOfFinishedOccurrence}</p>
                   <p className="text-[15px] text-color-darker m-[0]">
                     Total concluído
                   </p>
