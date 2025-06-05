@@ -11,6 +11,8 @@ import {
 } from "../api/fetchIndicators";
 
 function useIndicators() {
+    const [loading, setLoading] = useState(true);
+
     const [selectedMetric, setSelectedMetric] = useState<"average" | "quantity">("average");
 
     const [inProgressIndicators, setInProgressIndicators] = useState<OccurrencesInProgressIndicators | null>(null);
@@ -30,10 +32,10 @@ function useIndicators() {
     const [city, setCity] = useState<string | undefined>(undefined);
     const [cityIndicators, setCityIndicators] = useState<{ name: string, qtd: number }[]>([]);
 
-
-
     useEffect(() => {
         const fetchData = async () => {
+            setLoading(true);
+
             const inProgressIndicators = selectedMetric === "quantity" ?
                 await fetchOccurrencesInProgressQtdIndicators({ customer, model, emissionStandard, state, city }) :
                 await fetchOccurrencesInProgressAverageTimeIndicators({ customer, model, emissionStandard, state, city })
@@ -54,25 +56,58 @@ function useIndicators() {
 
             const cityIndicators = await fetchOccurrencesByCityIndicators();
             setCityIndicators(cityIndicators);
+
+            setLoading(false);
         }
 
         fetchData();
     }, [selectedMetric, customer, model, emissionStandard, state, city]);
 
+    const disableChart = (chart: "customer" | "model" | "emissionStandard" | "state" | "city"): boolean => {
+        if (chart === "customer") {
+            return !!(model || emissionStandard || state || city);
+        }
+        if (chart === "model") {
+            return !!(emissionStandard || state || city || customer);
+        }
+        if (chart === "emissionStandard") {
+            return !!(state || city || customer || model);
+        }
+        if (chart === "state") {
+            return !!(city || customer || model || emissionStandard);
+        }
+        if (chart === "city") {
+            return !!(customer || model || emissionStandard || state);
+        }
+
+        return false;
+    }
+
     return {
+        loading,
         inProgressIndicators,
         selectedMetric,
         setSelectedMetric,
+
+        customer,
+        model,
+        emissionStandard,
+        state,
+        city,
+
         setCustomer,
         setModel,
         setEmissionStandard,
         setState,
         setCity,
+        
         customerIndicators,
         modelIndicators,
         emissionStandardIndicators,
         stateIndicators,
         cityIndicators,
+
+        disableChart,
     }
 }
 

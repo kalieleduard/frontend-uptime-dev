@@ -1,16 +1,18 @@
 import BarChart from "@rio-cloud/rio-uikit/BarChart";
 import Bar from "@rio-cloud/rio-uikit/Bar";
 import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../../../enums/occurrenceStep";
+import { Loading } from "../../../utils/loading";
 
 interface IRepairIndicators {
   steps: {
     step: OccurrenceStepEnum;
     total: number;
   }[];
+  loading?: boolean;
 }
 
 const RepairIndicators = (props: IRepairIndicators) => {
-  const { steps } = props;
+  const { steps, loading } = props;
 
   const barChartData = steps.map((step) => ({
     label: OccurrenceStepLabelEnum[step.step as keyof typeof OccurrenceStepLabelEnum] ?? "Não definido",
@@ -19,6 +21,12 @@ const RepairIndicators = (props: IRepairIndicators) => {
 
   return (
     <div className="panel panel-default panel-body margin-bottom-0 w-full h-[177px]">
+      {loading && (
+        <div className="flex items-center justify-center h-[100%]">
+          <Loading label="Carregando indicadores..." />
+        </div>
+      )}
+
       <BarChart
         data={barChartData}
         dataKey="label"

@@ -15,30 +15,6 @@ type CustomData = {
   value: number;
 };
 
-const callsForClients: CustomData[] = [
-  { label: "Rodocentro", value: 32, color: "brand-info" },
-  { label: "LogExpress", value: 29, color: "brand-info" },
-  { label: "AlphaCarga", value: 26, color: "brand-info" },
-  { label: "RápidoSul", value: 24, color: "brand-info" },
-  { label: "MegaLog", value: 22, color: "brand-info" },
-  { label: "ViaNorte", value: 20, color: "brand-info" },
-  { label: "Movelog", value: 18, color: "brand-info" },
-  { label: "CargoMax", value: 15, color: "brand-info" },
-  { label: "TransLeste", value: 13, color: "brand-info" },
-];
-
-const callsByModel: CustomData[] = [
-  { label: "Constellation 24.280", value: 45, color: "brand-secondary" },
-  { label: "Delivery 11.180", value: 33, color: "brand-secondary" },
-  { label: "Meteor 28.460", value: 27, color: "brand-secondary" },
-  { label: "Constellation 31.320", value: 25, color: "brand-secondary" },
-  { label: "Delivery 9.170", value: 22, color: "brand-secondary" },
-  { label: "Worker 17.210", value: 20, color: "brand-secondary" },
-  { label: "Constellation 19.330", value: 18, color: "brand-secondary" },
-  { label: "Delivery Express", value: 16, color: "brand-secondary" },
-  { label: "Worker 13.180", value: 13, color: "brand-secondary" },
-];
-
 const callsByLegislation: CustomData[] = [
   { label: "Euro 6", value: 31, color: "brand-primary" },
   { label: "Euro 5", value: 27, color: "brand-primary" },
@@ -80,9 +56,28 @@ const callsByState: CustomData[] = [
 
 const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
   const {
+    loading,
+
     inProgressIndicators,
     selectedMetric,
     setSelectedMetric,
+
+    customer,
+    model,
+    emissionStandard,
+    city,
+    state,
+
+    setCustomer,
+    setModel,
+    setEmissionStandard,
+    setCity,
+    setState,
+
+    customerIndicators,
+    modelIndicators,
+
+    disableChart,
   } = useIndicators();
 
   return (
@@ -122,15 +117,16 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
               <div className="w-[85%]">
                 <RepairIndicators
                   steps={inProgressIndicators?.totalBySteps ?? []}
+                  loading={loading}
                 />
               </div>
               <div className="flex flex-column justify-between gap-6 w-[15%]">
                 <div className="border rounded flex flex-column items-center justify-center h-[80px]">
-                  <p className="text-color-info text-[30px]">{inProgressIndicators?.totalOfInProgressOccurrence}</p>
+                  <p className="text-color-info text-[30px]">{loading ? '-' : inProgressIndicators?.totalOfInProgressOccurrence}</p>
                   <p className="text-[15px] text-color-darker">Total em reparo</p>
                 </div>
                 <div className="border rounded flex flex-column items-center justify-center h-[80px]">
-                  <p className="text-color-info text-[30px]">{inProgressIndicators?.totalOfFinishedOccurrence}</p>
+                  <p className="text-color-info text-[30px]">{loading ? '-' : inProgressIndicators?.totalOfFinishedOccurrence}</p>
                   <p className="text-[15px] text-color-darker">Total concluído</p>
                 </div>
               </div>
@@ -142,15 +138,37 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
                   <div className="w-[50%] min-h-[360px] overflow-auto">
                     <VerticalBarChart
                       title="Chamados por cliente"
-                      data={callsForClients}
+                      data={customerIndicators
+                        .map(item => ({
+                          label: item.name,
+                          value: item.qtd,
+                          color: disableChart("customer") || (customer && customer !== item.name) ? 'brand-primary-decent' : 'brand-info'
+                        }))
+                      }
+                      onBarClick={(element) => {
+                        if (!disableChart("customer")) {
+                          setCustomer(element.label === customer ? '' : element.label)
+                        }
+                      }}
                     />
                   </div>
                   <div className="w-[50%] min-h-[360px] overflow-auto">
                     <VerticalBarChart
                       title="Chamados por modelo"
-                      data={callsByModel}
+                      data={modelIndicators
+                        .map(item => ({
+                          label: item.name,
+                          value: item.qtd,
+                          color: disableChart("model") || (model && model !== item.name) ? 'brand-secondary-decent' : 'brand-secondary'
+                        }))
+                      }
                       yAxisWidth={150}
                       marginRight={-60}
+                      onBarClick={(element) => {
+                        if (!disableChart("model")) {
+                          setModel(element.label === model ? '' : element.label)
+                        }
+                      }}
                     />
                   </div>
                 </div>
@@ -162,9 +180,19 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
                   <div className="w-[50%] min-h-[360px] overflow-auto">
                     <VerticalBarChart
                       title="Chamados por legislação"
-                      data={callsByLegislation}
+                      data={callsByLegislation
+                        .map(item => ({
+                          ...item,
+                          color: disableChart("emissionStandard") || (emissionStandard && emissionStandard !== item.label) ? 'brand-primary-decent' : item.color
+                        }))
+                      }
                       yAxisWidth={60}
                       marginRight={0}
+                      onBarClick={(element) => {
+                        if (!disableChart("emissionStandard")) {
+                          setEmissionStandard(element.label === emissionStandard ? '' : element.label)
+                        }
+                      }}
                     />
                   </div>
                 </div>
@@ -173,17 +201,37 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
                   <div className="w-[50%] min-h-[360px] overflow-auto">
                     <VerticalBarChart
                       title="Chamados por cidade"
-                      data={callsByCity}
+                      data={callsByCity
+                        .map(item => ({
+                          ...item,
+                          color: disableChart("city") || (city && city !== item.label) ? 'brand-warning-decent' : item.color
+                        }))
+                      }
                       yAxisWidth={140}
                       marginRight={0}
+                      onBarClick={(element) => {
+                        if (!disableChart("city")) {
+                          setCity(element.label === city ? '' : element.label)
+                        }
+                      }}
                     />
                   </div>
                   <div className="w-[50%] min-h-[360px] overflow-auto">
                     <VerticalBarChart
                       title="Chamados por estado"
-                      data={callsByState}
+                      data={callsByState
+                        .map(item => ({
+                          ...item,
+                          color: disableChart("state") || (state && state !== item.label) ? 'brand-danger-decent' : item.color
+                        }))
+                      }
                       yAxisWidth={50}
                       marginRight={0}
+                      onBarClick={(element) => {
+                        if (!disableChart("state")) {
+                          setState(element.label === state ? '' : element.label)
+                        }
+                      }}
                     />
                   </div>
                 </div>
@@ -196,17 +244,20 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
           <div className="overflow-y-scroll h-[100%] pb-[10%]">
             <div className="flex pt-[15px] gap-6">
               <div className="w-[85%]">
-                <RepairIndicators steps={inProgressIndicators?.totalBySteps ?? []} />
+                <RepairIndicators
+                  steps={inProgressIndicators?.totalBySteps ?? []}
+                  loading={loading}
+                />
               </div>
               <div className="flex flex-column justify-between gap-6 w-[15%]">
                 <div className="border rounded flex flex-column items-center justify-center h-[80px]">
-                  <p className="text-color-info text-[30px] m-[0]">{inProgressIndicators?.totalOfInProgressOccurrence}</p>
+                  <p className="text-color-info text-[30px] m-[0]">{loading ? '-' : inProgressIndicators?.totalOfInProgressOccurrence}</p>
                   <p className="text-[15px] text-color-darker m-[0]">
                     Total em reparo
                   </p>
                 </div>
                 <div className="border rounded flex flex-column items-center justify-center h-[80px]">
-                  <p className="text-color-info text-[30px] m-[0]">{inProgressIndicators?.totalOfFinishedOccurrence}</p>
+                  <p className="text-color-info text-[30px] m-[0]">{loading ? '-' : inProgressIndicators?.totalOfFinishedOccurrence}</p>
                   <p className="text-[15px] text-color-darker m-[0]">
                     Total concluído
                   </p>
@@ -218,15 +269,33 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
               <div className="w-[50%] min-h-[360px] overflow-auto">
                 <VerticalBarChart
                   title="Chamados por cliente"
-                  data={callsForClients}
+                  data={customerIndicators.map(item => ({
+                    label: item.name,
+                    value: item.qtd,
+                    color: disableChart("customer") || (customer && customer !== item.name) ? 'brand-primary-decent' : 'brand-info'
+                  }))}
+                  onBarClick={(element) => {
+                    if (!disableChart("customer")) {
+                      setCustomer(element.label === customer ? '' : element.label)
+                    }
+                  }}
                 />
               </div>
               <div className="w-[50%] min-h-[360px] overflow-auto">
                 <VerticalBarChart
                   title="Chamados por modelo"
-                  data={callsByModel}
+                  data={modelIndicators.map(item => ({
+                    label: item.name,
+                    value: item.qtd,
+                    color: disableChart("model") || (model && model !== item.name) ? 'brand-secondary-decent' : 'brand-secondary'
+                  }))}
                   yAxisWidth={150}
                   marginRight={-60}
+                  onBarClick={(element) => {
+                    if (!disableChart("model")) {
+                      setModel(element.label === model ? '' : element.label)
+                    }
+                  }}
                 />
               </div>
             </div>
@@ -238,9 +307,17 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
               <div className="w-[50%] min-h-[360px] overflow-auto">
                 <VerticalBarChart
                   title="Chamados por legislação"
-                  data={callsByLegislation}
+                  data={callsByLegislation.map(item => ({
+                    ...item,
+                    color: disableChart("emissionStandard") || (emissionStandard && emissionStandard !== item.label) ? 'brand-primary-decent' : item.color
+                  }))}
                   yAxisWidth={60}
                   marginRight={0}
+                  onBarClick={(element) => {
+                    if (!disableChart("emissionStandard")) {
+                      setEmissionStandard(element.label === emissionStandard ? '' : element.label)
+                    }
+                  }}
                 />
               </div>
             </div>
@@ -249,17 +326,33 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
               <div className="w-[50%] min-h-[360px] overflow-auto">
                 <VerticalBarChart
                   title="Chamados por cidade"
-                  data={callsByCity}
+                  data={callsByCity.map(item => ({
+                    ...item,
+                    color: disableChart("city") || (city && city !== item.label) ? 'brand-warning-decent' : item.color
+                  }))}
                   yAxisWidth={140}
                   marginRight={0}
+                  onBarClick={(element) => {
+                    if (!disableChart("city")) {
+                      setCity(element.label === city ? '' : element.label)
+                    }
+                  }}
                 />
               </div>
               <div className="w-[50%] min-h-[360px] overflow-auto">
                 <VerticalBarChart
                   title="Chamados por estado"
-                  data={callsByState}
+                  data={callsByState.map(item => ({
+                    ...item,
+                    color: disableChart("state") || (state && state !== item.label) ? 'brand-danger-decent' : item.color
+                  }))}
                   yAxisWidth={50}
                   marginRight={0}
+                  onBarClick={(element) => {
+                    if (!disableChart("state")) {
+                      setState(element.label === state ? '' : element.label)
+                    }
+                  }}
                 />
               </div>
             </div>
