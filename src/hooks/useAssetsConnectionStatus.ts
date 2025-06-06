@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Asset, AssetConnectStatus } from "../models/asset";
+import { AssetConnectStatus } from "../models/asset";
 import { fetchAssetsConnectionStatus } from "../api/fetchAssets";
 
 function useAssetsConnectionStatus() {
