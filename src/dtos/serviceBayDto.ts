@@ -1,18 +1,18 @@
-import { Box, ScheduleBox } from "../models/box";
+import { ServiceBay, ServiceBaySchedule } from "../models/serviceBay";
 import { OccurrenceDto } from "./occurrenceDto";
 
-export const BoxDto = (data: any): Box => {
+export const ServiceBayDto = (data: any): ServiceBay => {
   return {
     id: data.id,
     name: data.name,
   };
 };
 
-export const ScheduleBoxDto = (data: any): ScheduleBox => {
+export const ServiceBayScheduleDto = (data: any): ServiceBaySchedule => {
   return {
     id: data.id,
     occurrence: OccurrenceDto(data.occurrence),
-    box: BoxDto(data.box),
+    serviceBay: ServiceBayDto(data.serviceBay),
     startDate: data.startDate ? new Date(data.startDate) : undefined,
     startHour: data.startHour ? new Date(data.startHour) : undefined,
     endDate: data.endDate ? new Date(data.endDate) : undefined,

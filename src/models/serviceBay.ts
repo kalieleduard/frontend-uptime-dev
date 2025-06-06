@@ -1,14 +1,14 @@
 import { Occurrence } from "./occurrence";
 
-export interface Box {
+export interface ServiceBay {
     id?: string;
     name?: string;
 }
 
-export interface ScheduleBox {
+export interface ServiceBaySchedule {
   id?: string;
   occurrence?: Occurrence;
-  box?: Box;
+  serviceBay?: ServiceBay;
   startDate?: Date;
   startHour?: Date;
   endDate?: Date;
