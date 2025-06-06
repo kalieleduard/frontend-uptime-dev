@@ -1,5 +1,5 @@
-import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../../../../../enums/occurrenceStep";
-import { Occurrence, OccurrenceModule, OccurrencePartOrderPart, OccurrenceStep } from "../../../../../models/occurrence";
+import { OccurrenceStepEnum } from "../../../../../enums/occurrenceStep";
+import { Occurrence, OccurrenceModule, OccurrencePartOrderPart } from "../../../../../models/occurrence";
 
 export const occurrenceToJson = (occurrence: Occurrence): any => {
   return {

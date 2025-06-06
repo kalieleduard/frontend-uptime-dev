@@ -2,69 +2,36 @@ import React, { useState } from "react";
 import omit from "lodash/fp/omit";
 import isEmpty from "lodash/fp/isEmpty";
 import classNames from "classnames";
-
-import TableToolbar from "@rio-cloud/rio-uikit/TableToolbar";
-import TableViewToggles, {
-  type TableViewTogglesViewType,
-} from "@rio-cloud/rio-uikit/TableViewToggles";
-import TableSearch from "@rio-cloud/rio-uikit/TableSearch";
-import TableCardsSorting from "@rio-cloud/rio-uikit/TableCardsSorting";
-import TableSettingsDialog from "@rio-cloud/rio-uikit/TableSettingsDialog";
 import SortDirection, {
   type SortDirectionType,
 } from "@rio-cloud/rio-uikit/SortDirection";
 import SortArrows from "@rio-cloud/rio-uikit/SortArrows";
 import NotFoundState from "@rio-cloud/rio-uikit/NotFoundState";
 
-interface ChamadoPorGrupo {
-  id: string;
-  grupo: string;
-  unidade: string;
-  quantidade: number;
-  isGrupo?: boolean;
-  isTotal?: boolean;
-}
-
-const chamados: ChamadoPorGrupo[] = [
-  {
-    id: "bravo-header",
-    grupo: "Bravo",
-    unidade: "",
-    quantidade: 10,
-    isGrupo: true,
-  },
-  { id: "bravo-01", grupo: "", unidade: "010993- Bvr", quantidade: 3 },
-  { id: "bravo-02", grupo: "", unidade: "010593- Bvr", quantidade: 3 },
-  { id: "bravo-03", grupo: "", unidade: "01095- Bvr", quantidade: 3 },
-  { id: "bravo-04", grupo: "", unidade: "010943- Bvr", quantidade: 1 },
-  {
-    id: "rezende-header",
-    grupo: "Rezende",
-    unidade: "",
-    quantidade: 5,
-    isGrupo: true,
-  },
-  { id: "rezende-01", grupo: "", unidade: "010993- Rzde", quantidade: 4 },
-  { id: "total", grupo: "Total", unidade: "", quantidade: 88, isTotal: true },
-];
-
 const columnLabels: { [key: string]: string } = {
-  grupo: "Grupo",
-  unidade: "Unidade",
-  quantidade: "Qtde. Chamados",
+  group: "Grupo",
+  und: "Unidade",
+  qtd: "Qtde. Chamados",
 };
 
-const defaultColumnOrder = ["grupo", "unidade", "quantidade"];
+const defaultColumnOrder = ["group", "und", "qtd"];
 
-const GroupTable = () => {
-  const [searchValue, setSearchValue] = useState("");
+interface IGroupTable {
+  data: {
+    group: string;
+    items: {
+      name: string;
+      qtd: number;
+    }[];
+  }[];
+}
+const GroupTable = (props: IGroupTable) => {
   const [columnOrder, setColumnOrder] = useState<string[]>(defaultColumnOrder);
   const [hiddenColumns, setHiddenColumns] = useState<string[]>([]);
-  const [sortByColumn, setSortByColumn] = useState<string>("grupo");
+  const [sortByColumn, setSortByColumn] = useState<string>("group");
   const [sortDirection, setSortDirection] = useState<SortDirectionType>(
     SortDirection.ASCENDING
   );
-  const [viewType, setViewType] = useState(TableViewToggles.VIEW_TYPE_TABLE);
 
   const handleSortChange = (event: React.MouseEvent<HTMLElement>) => {
     const column = event.currentTarget.getAttribute("data-sortby") || "";
@@ -82,8 +49,7 @@ const GroupTable = () => {
 
   const tableHeadClassNames = classNames("user-select-none", "sort-column");
   const columns = columnOrder.filter((col) => !hiddenColumns.includes(col));
-  const filteredRows = omit(hiddenColumns, chamados);
-  const rows = filteredRows;
+  const rows = omit(hiddenColumns, props.data);
 
   return (
     <div id="group-table">
@@ -95,8 +61,8 @@ const GroupTable = () => {
         <thead>
           <tr>
             {[
-              { column: "grupo", label: columnLabels.grupo },
-              { column: "quantidade", label: columnLabels.quantidade },
+              { column: "group", label: columnLabels.group },
+              { column: "qtd", label: columnLabels.qtd },
             ].map(({ column, label }) => (
               <th
                 key={column}
@@ -129,27 +95,27 @@ const GroupTable = () => {
               </td>
             </tr>
           ) : (
-            chamados.map((row) => (
-              <tr
-                key={row.id}
-                className={
-                  row.isGrupo || row.isTotal ? "bg-[#F6F6F6] font-semibold" : ""
-                }
-              >
-                {row.isGrupo || row.isTotal ? (
-                  <>
-                    <td>{row.grupo}</td>
-                    <td>{row.quantidade.toString().padStart(2, "0")}</td>
-                  </>
-                ) : (
-                  <>
-                    <td>{row.unidade}</td>
-                    <td>{row.quantidade.toString().padStart(2, "0")}</td>
-                  </>
-                )}
-              </tr>
+            props.data.map((row, index) => (
+              <>
+                <tr className="bg-[#F6F6F6] font-semibold">
+                  <td>{row.group}</td>
+                  <td>{row.items.reduce((acc, curr) => acc + curr.qtd, 0).toString().padStart(2, "0")}</td>
+                </tr>
+                {row.items.map((item, index) => (
+                  <tr key={index}>
+                    <td>{item.name}</td>
+                    <td>{item.qtd.toString().padStart(2, "0")}</td>
+                  </tr>
+                ))}
+              </>
             ))
           )}
+
+          {props.data.length ?
+            <tr>
+              <td>Total</td>
+              <td>{props.data.map(e => e.items).flat().reduce((acc, curr) => acc + curr.qtd, 0).toString().padStart(2, "0")}</td>
+            </tr> : null}
         </tbody>
       </table>
     </div>
