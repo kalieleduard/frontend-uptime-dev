@@ -9,51 +9,6 @@ interface IIIndicatorProps {
   closeSidebar: () => void;
 }
 
-type CustomData = {
-  label: string;
-  color: string;
-  value: number;
-};
-
-const callsByLegislation: CustomData[] = [
-  { label: "Euro 6", value: 31, color: "brand-primary" },
-  { label: "Euro 5", value: 27, color: "brand-primary" },
-  { label: "Euro 4", value: 21, color: "brand-primary" },
-  { label: "Elétrico", value: 19, color: "brand-primary" },
-];
-
-const callsByCity: CustomData[] = [
-  { label: "São Paulo (SP)", value: 36, color: "color-map-marker-geofence" },
-  {
-    label: "Belo Horizonte (MG)",
-    value: 32,
-    color: "color-map-marker-geofence",
-  },
-  { label: "Curitiba (PR)", value: 29, color: "color-map-marker-geofence" },
-  { label: "Salvador (BA)", value: 25, color: "color-map-marker-geofence" },
-  {
-    label: "Rio de Janeiro (RJ)",
-    value: 23,
-    color: "color-map-marker-geofence",
-  },
-  { label: "Porto Alegre (RS)", value: 21, color: "color-map-marker-geofence" },
-  { label: "Campinas (SP)", value: 18, color: "color-map-marker-geofence" },
-  { label: "Recife (PE)", value: 15, color: "color-map-marker-geofence" },
-  { label: "Goiânia (GO)", value: 12, color: "color-map-marker-geofence" },
-];
-
-const callsByState: CustomData[] = [
-  { label: "SP", value: 34, color: "color-warmup-salmon" },
-  { label: "MG", value: 30, color: "color-warmup-salmon" },
-  { label: "PR", value: 27, color: "color-warmup-salmon" },
-  { label: "BA", value: 25, color: "color-warmup-salmon" },
-  { label: "RJ", value: 22, color: "color-warmup-salmon" },
-  { label: "RS", value: 20, color: "color-warmup-salmon" },
-  { label: "SC", value: 18, color: "color-warmup-salmon" },
-  { label: "GO", value: 16, color: "color-warmup-salmon" },
-  { label: "PE", value: 14, color: "color-warmup-salmon" },
-];
-
 const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
   const {
     loading,
@@ -76,6 +31,10 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
 
     customerIndicators,
     modelIndicators,
+    emissionStandardIndicators,
+    stateIndicators,
+    cityIndicators,
+    groupIndicators,
 
     disableChart,
   } = useIndicators();
@@ -175,15 +134,18 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
 
                 <div className="flex pt-[25px] gap-6 vertical-charts">
                   <div className="w-[50%] min-h-[360px] overflow-auto">
-                    <GroupTable />
+                    <GroupTable
+                      data={groupIndicators}
+                    />
                   </div>
                   <div className="w-[50%] min-h-[360px] overflow-auto">
                     <VerticalBarChart
                       title="Chamados por legislação"
-                      data={callsByLegislation
+                      data={emissionStandardIndicators
                         .map(item => ({
-                          ...item,
-                          color: disableChart("emissionStandard") || (emissionStandard && emissionStandard !== item.label) ? 'brand-primary-decent' : item.color
+                          label: item.name,
+                          value: item.qtd,
+                          color: disableChart("emissionStandard") || (emissionStandard && emissionStandard !== item.name) ? 'brand-primary-decent' : 'brand-primary'
                         }))
                       }
                       yAxisWidth={60}
@@ -201,10 +163,11 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
                   <div className="w-[50%] min-h-[360px] overflow-auto">
                     <VerticalBarChart
                       title="Chamados por cidade"
-                      data={callsByCity
+                      data={cityIndicators
                         .map(item => ({
-                          ...item,
-                          color: disableChart("city") || (city && city !== item.label) ? 'brand-warning-decent' : item.color
+                          label: item.name,
+                          value: item.qtd,
+                          color: disableChart("city") || (city && city !== item.name) ? 'brand-warning-decent' : 'color-map-marker-geofence'
                         }))
                       }
                       yAxisWidth={140}
@@ -219,10 +182,11 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
                   <div className="w-[50%] min-h-[360px] overflow-auto">
                     <VerticalBarChart
                       title="Chamados por estado"
-                      data={callsByState
+                      data={stateIndicators
                         .map(item => ({
-                          ...item,
-                          color: disableChart("state") || (state && state !== item.label) ? 'brand-danger-decent' : item.color
+                          label: item.name,
+                          value: item.qtd,
+                          color: disableChart("state") || (state && state !== item.name) ? 'brand-danger-decent' : 'color-warmup-salmon'
                         }))
                       }
                       yAxisWidth={50}
@@ -302,14 +266,17 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
 
             <div className="flex pt-[25px] gap-6 vertical-charts">
               <div className="w-[50%] min-h-[360px] overflow-auto">
-                <GroupTable />
+                <GroupTable
+                  data={groupIndicators}
+                />
               </div>
               <div className="w-[50%] min-h-[360px] overflow-auto">
                 <VerticalBarChart
                   title="Chamados por legislação"
-                  data={callsByLegislation.map(item => ({
-                    ...item,
-                    color: disableChart("emissionStandard") || (emissionStandard && emissionStandard !== item.label) ? 'brand-primary-decent' : item.color
+                  data={emissionStandardIndicators.map(item => ({
+                    label: item.name,
+                    value: item.qtd,
+                    color: disableChart("emissionStandard") || (emissionStandard && emissionStandard !== item.name) ? 'brand-primary-decent' : 'brand-primary'
                   }))}
                   yAxisWidth={60}
                   marginRight={0}
@@ -326,9 +293,10 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
               <div className="w-[50%] min-h-[360px] overflow-auto">
                 <VerticalBarChart
                   title="Chamados por cidade"
-                  data={callsByCity.map(item => ({
-                    ...item,
-                    color: disableChart("city") || (city && city !== item.label) ? 'brand-warning-decent' : item.color
+                  data={cityIndicators.map(item => ({
+                    label: item.name,
+                    value: item.qtd,
+                    color: disableChart("city") || (city && city !== item.name) ? 'brand-warning-decent' : 'color-map-marker-geofence'
                   }))}
                   yAxisWidth={140}
                   marginRight={0}
@@ -342,9 +310,10 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
               <div className="w-[50%] min-h-[360px] overflow-auto">
                 <VerticalBarChart
                   title="Chamados por estado"
-                  data={callsByState.map(item => ({
-                    ...item,
-                    color: disableChart("state") || (state && state !== item.label) ? 'brand-danger-decent' : item.color
+                  data={stateIndicators.map(item => ({
+                    label: item.name,
+                    value: item.qtd,
+                    color: disableChart("state") || (state && state !== item.name) ? 'brand-danger-decent' : 'color-warmup-salmon'
                   }))}
                   yAxisWidth={50}
                   marginRight={0}

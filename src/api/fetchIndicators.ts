@@ -1,6 +1,9 @@
 import { OccurrencesInProgressIndicatorsDto } from "../dtos/indicatorsDto";
+import { OccurrenceStepEnum } from "../enums/occurrenceStep";
 import { OccurrencesInProgressIndicators } from "../models/indicators";
 import ApiService from "../services/api";
+
+import { barChartData, callsByCity, callsByLegislation, callsByModel, callsByState, callsForClients, callByGroup } from "../components/indicators/mocks/indicators-mock";
 
 interface IFilterIndicators {
     customer?: string;
@@ -18,10 +21,15 @@ export const fetchOccurrencesInProgressQtdIndicators = async (filter: IFilterInd
     } catch (error) {
         console.error(error);
         return {
-            totalOfInProgressOccurrence: 0,
+            totalOfInProgressOccurrence: barChartData.reduce((acc, curr) => acc + curr.value, 0),
             totalOfFinishedOccurrence: 0,
-            totalBySteps: []
+            totalBySteps: barChartData.map(item => ({ step: item.step as OccurrenceStepEnum, total: item.value }))
         };
+        // return {
+        //     totalOfInProgressOccurrence: 0,
+        //     totalOfFinishedOccurrence: 0,
+        //     totalBySteps: []
+        // };
     }
 }
 
@@ -33,10 +41,15 @@ export const fetchOccurrencesInProgressAverageTimeIndicators = async (filter: IF
     } catch (error) {
         console.error(error);
         return {
-            totalOfInProgressOccurrence: 0,
+            totalOfInProgressOccurrence: barChartData.reduce((acc, curr) => acc + curr.value, 0),
             totalOfFinishedOccurrence: 0,
-            totalBySteps: []
-        };
+            totalBySteps: barChartData.map(item => ({ step: item.step as OccurrenceStepEnum, total: item.value }))
+        }
+        // return {
+        //     totalOfInProgressOccurrence: 0,
+        //     totalOfFinishedOccurrence: 0,
+        //     totalBySteps: []
+        // };
     }
 }
 
@@ -47,7 +60,8 @@ export const fetchOccurrencesByCustomerIndicators = async (): Promise<{ name: st
         return (response.data ?? []).map((el: any) => ({ name: el.name, qtd: el.qtd }));
     } catch (error) {
         console.error(error);
-        return [];
+        return callsForClients.map(item => ({ name: item.label, qtd: item.value }));
+        // return [];
     }
 }
 
@@ -58,7 +72,8 @@ export const fetchOccurrencesByModelIndicators = async (): Promise<{ name: strin
         return (response.data ?? []).map((el: any) => ({ name: el.name, qtd: el.qtd }));
     } catch (error) {
         console.error(error);
-        return [];
+        return callsByModel.map(item => ({ name: item.label, qtd: item.value }));
+        // return [];
     }
 }
 
@@ -69,7 +84,8 @@ export const fetchOccurrencesByEmissionStandardIndicators = async (): Promise<{ 
         return (response.data ?? []).map((el: any) => ({ name: el.name, qtd: el.qtd }));
     } catch (error) {
         console.error(error);
-        return [];
+        return callsByLegislation.map(item => ({ name: item.label, qtd: item.value }));
+        // return [];
     }
 }
 
@@ -80,7 +96,8 @@ export const fetchOccurrencesByStateIndicators = async (): Promise<{ name: strin
         return (response.data ?? []).map((el: any) => ({ name: el.name, qtd: el.qtd }));
     } catch (error) {
         console.error(error);
-        return [];
+        return callsByState.map(item => ({ name: item.label, qtd: item.value }));
+        // return [];
     }
 }
 
@@ -91,6 +108,19 @@ export const fetchOccurrencesByCityIndicators = async (): Promise<{ name: string
         return (response.data ?? []).map((el: any) => ({ name: el.name, qtd: el.qtd }));
     } catch (error) {
         console.error(error);
-        return [];
+        return callsByCity.map(item => ({ name: item.label, qtd: item.value }));
+        // return [];
+    }
+}
+
+export const fetchOccurrencesByGroupIndicators = async (): Promise<{ group: string, items: { name: string, qtd: number }[] }[]> => {
+    const apiService = new ApiService();
+    try {
+        const response = await apiService.get<any[]>('/indicators/occurrences-by-group');
+        return (response.data ?? []).map((el: any) => ({ group: el.name, items: el.items.map((item: any) => ({ name: item.name, qtd: item.qtd })) }));
+    } catch (error) {
+        console.error(error);
+        return callByGroup.map(group => ({ group: group.grupo, items: group.items.map((item: any) => ({ name: item.name, qtd: item.qtd })) }));
+        // return [];
     }
 }

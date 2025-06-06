@@ -4,6 +4,7 @@ import {
     fetchOccurrencesByCityIndicators,
     fetchOccurrencesByCustomerIndicators,
     fetchOccurrencesByEmissionStandardIndicators,
+    fetchOccurrencesByGroupIndicators,
     fetchOccurrencesByModelIndicators,
     fetchOccurrencesByStateIndicators,
     fetchOccurrencesInProgressAverageTimeIndicators,
@@ -32,6 +33,8 @@ function useIndicators() {
     const [city, setCity] = useState<string | undefined>(undefined);
     const [cityIndicators, setCityIndicators] = useState<{ name: string, qtd: number }[]>([]);
 
+    const [groupIndicators, setGroupIndicators] = useState<{ group: string, items: { name: string, qtd: number }[] }[]>([]);
+
     useEffect(() => {
         const fetchData = async () => {
             setLoading(true);
@@ -56,6 +59,9 @@ function useIndicators() {
 
             const cityIndicators = await fetchOccurrencesByCityIndicators();
             setCityIndicators(cityIndicators);
+
+            const groupIndicators = await fetchOccurrencesByGroupIndicators();
+            setGroupIndicators(groupIndicators);
 
             setLoading(false);
         }
@@ -106,7 +112,8 @@ function useIndicators() {
         emissionStandardIndicators,
         stateIndicators,
         cityIndicators,
-
+        groupIndicators,
+        
         disableChart,
     }
 }

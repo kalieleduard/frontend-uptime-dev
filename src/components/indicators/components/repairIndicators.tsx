@@ -21,11 +21,11 @@ const RepairIndicators = (props: IRepairIndicators) => {
 
   return (
     <div className="panel panel-default panel-body margin-bottom-0 w-full h-[177px]">
-      {loading && (
+      {loading ? (
         <div className="flex items-center justify-center h-[100%]">
           <Loading label="Carregando indicadores..." />
         </div>
-      )}
+      ) : (
 
       <BarChart
         data={barChartData}
@@ -53,8 +53,9 @@ const RepairIndicators = (props: IRepairIndicators) => {
             }}
             barSize={50}
           />,
-        ]}
-      />
+          ]}
+        />
+      )}
     </div>
   );
 };
