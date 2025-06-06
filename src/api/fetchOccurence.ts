@@ -1,7 +1,6 @@
 import ApiService from "../services/api";
 import { AverageTimeOccurrenceAnalytics, BigNumberOccurrence, Occurrence, QuantityOccurrenceAnalytics } from "../models/occurrence";
 import { OccurrenceDto, SummaryOccurrenceDto } from "../dtos/occurrenceDto";
-import { finishedOccurrenceMock } from "../components/kanban/mocks/finishedOccurrenceMock";
 
 export const fetchOccurenceList = async (
     filters: {
@@ -28,9 +27,6 @@ export const fetchOccurenceList = async (
         } else return [];
     } catch (error) {
         console.error(error);
-        if(finalizedFilter) {
-            return finishedOccurrenceMock.items.map(SummaryOccurrenceDto);
-        }
         return [];
     }
 }
@@ -48,9 +44,6 @@ export const fetchOccurrence = async (
         } else return undefined;
     } catch (error) {
         console.error(error);
-        if(finalizedFilter) {
-            return finishedOccurrenceMock.items.map(OccurrenceDto).find(item => item.id === occurrenceId);
-        }
         return undefined;
     }
 }
@@ -81,9 +74,6 @@ export const fetchQuantityOccurrenceChartAnalytics = async (
         };
     } catch (error) {
         console.error(error);
-        if(finalizedFilter) {
-            return finishedOccurrenceMock.quantityOccurrenceChart;
-        }
         return {
             monthly: {},
             daily: {},
@@ -113,9 +103,6 @@ export const fetchAverageTimeOccurrenceAnalytics = async (
             return response.data as AverageTimeOccurrenceAnalytics;
         } else return {};
     } catch (error) {
-        if(finalizedFilter) {
-            return finishedOccurrenceMock.averageTimeOccurrence;
-        }
         console.error(error);
         return {};
     }
@@ -149,9 +136,6 @@ export const fetchBigNumberOccurrenceAnalytics = async (
         };
     } catch (error) {
         console.error(error);
-        if(finalizedFilter) {
-            return finishedOccurrenceMock.bigNumberOccurrence;
-        }
         return {
             totalOfOccurrence: 0,
             totalOfVehicle: 0,
