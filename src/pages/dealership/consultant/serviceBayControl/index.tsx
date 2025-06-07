@@ -107,7 +107,10 @@ const ServiceBayControl = () => {
             initialData={schedule}
             serviceBays={serviceBays}
             isOpen={showScheduleModal}
-            onClose={() => setShowScheduleModal(false)}
+            onClose={() => {
+              setShowScheduleModal(false);
+              setSchedule(null);
+            }}
             onSave={scheduleServiceBay}
             onDelete={unscheduleServiceBay}
             occurrences={occurrences}
