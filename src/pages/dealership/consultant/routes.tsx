@@ -5,6 +5,7 @@ import Monitoring from "./monitoring";
 import DealershipAppointmentsRoutes from "./appointments/routes";
 import MaintenanceMonitoring from "./maintenanceMonitoring";
 import History from "./history";
+import ServiceBayControl from "./serviceBayControl";
 
 const DealershipRoutes = () => (
   <Routes>
@@ -21,6 +22,7 @@ const DealershipRoutes = () => (
       index
       element={<DealershipAppointmentsRoutes />}
     />
+    <Route path="/service-bay-control" index element={<ServiceBayControl />} />
   </Routes>
 );
 

@@ -22,7 +22,7 @@ const ControlTowerRoutes = () => (
     />
     <Route path="/requests/*" index element={<ControlTowerRequestsRoutes />} />
     <Route path="/history" index element={<History />} />
-    <Route path="/box-control" index element={<BoxControl />} />
+    {/* <Route path="/box-control" index element={<BoxControl />} /> */}
   </Routes>
 );
 

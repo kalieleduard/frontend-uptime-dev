@@ -24,6 +24,7 @@ const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
       value: "Acompanhamento da manutenção",
     },
     { key: "dealership/history", value: "Histórico" },
+    { key: "dealership/service-bay-control", value: "Controle de Box" },
     // { key: "dealership/mechanic/requests", value: "Controle de mecânicos" },
     { key: "dealership/appointments", value: "Agendamentos" },
   ];

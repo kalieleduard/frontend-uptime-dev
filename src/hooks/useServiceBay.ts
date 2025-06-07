@@ -3,8 +3,9 @@ import { ServiceBay, ServiceBaySchedule } from "../models/serviceBay";
 import { fetchServiceBayList, fetchServiceBayScheduleList } from "../api/fetchBay";
 import { createServiceBay, createServiceBaySchedule, deleteServiceBay, deleteServiceBaySchedule, updateServiceBay, updateServiceBaySchedule } from "../api/bay";
 
-function useBay() {
+function useServiceBay() {
     const [serviceBays, setServiceBays] = useState<ServiceBay[]>([]);
+    const [serviceBayIdsSelected, setServiceBayIdsSelected] = useState<string[]>([]);
     const [scheduleServiceBays, setScheduleServiceBays] = useState<ServiceBaySchedule[]>([]);
 
     const [serviceBayIds, setServiceBayIds] = useState<string[]>([]);
@@ -33,9 +34,11 @@ function useBay() {
     }
 
     const save = async (box: ServiceBay) => {
-        const data = await createServiceBay(box);
+        const {data, error} = await createServiceBay(box);
         if(data) {
             getServiceBays();
+        } else {
+            throw new Error(error || 'Erro ao criar box');
         }
     }
 
@@ -47,9 +50,11 @@ function useBay() {
     }
 
     const remove = async (boxId: string) => {
-        const data = await deleteServiceBay(boxId);
-        if(data) {
+        const {result, error} = await deleteServiceBay(boxId);
+        if(result) {
             getServiceBays();
+        } else {
+            throw new Error(error || 'Erro ao deletar box');
         }
     }
 
@@ -79,7 +84,9 @@ function useBay() {
         setServiceBayIds,
         setStartDateFilter,
         setEndDateFilter,
-        serviceBays, 
+        serviceBays,
+        serviceBayIdsSelected,
+        setServiceBayIdsSelected,
         scheduleServiceBays, 
         getServiceBays, 
         getServiceBaySchedule,
@@ -92,4 +99,4 @@ function useBay() {
     };
 }
 
-export default useBay;
+export default useServiceBay;
