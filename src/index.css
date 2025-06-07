@@ -125,3 +125,13 @@ code {
 .rounded-bl-none {
   border-bottom-left-radius: 0 !important;
 }
+
+.input-group .input-group-addon:last-child:not(.input-group-addon-label) {
+  padding-left: 0 !important;
+  transform: translate(-2px);
+  margin-right: 1px;
+  position: absolute;
+  right: 0px;
+  border: 0;
+  box-shadow: none;
+}
