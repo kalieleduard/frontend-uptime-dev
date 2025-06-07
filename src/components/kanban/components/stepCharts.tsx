@@ -168,7 +168,7 @@ export const StepCharts = (
               ))}
             </div>}
 
-            {showAverageTimeChart && <div className="w-full h-full overflow-x-auto px-8 py-2">
+            {showAverageTimeChart && <div className="w-full h-full overflow-x-auto px-8 py-4">
               <div
                 style={{
                   minWidth: '100%',
@@ -240,7 +240,7 @@ export const StepCharts = (
               ))}
             </div>}
 
-            {showQuantityChart && <div className="height-200 overflow-x-auto max-w-full px-8 py-2">
+            {showQuantityChart && <div className="height-200 overflow-x-auto max-w-full px-8 py-4">
               <LineChart
                 data={
                   getDateRange(props.chartQuantityAnalytics[timePeriod][activeTab] ?? [])
