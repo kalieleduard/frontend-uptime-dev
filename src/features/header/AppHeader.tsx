@@ -12,38 +12,6 @@ const navItems = [
   {
     key: "1",
     route: (
-      <NavLink to="https://latam-maintenance.rio.cloud/#/dashboard">
-        DASHBOARD
-      </NavLink>
-    ),
-  },
-  {
-    key: "2",
-    route: (
-      <NavLink to="https://latam-maintenance.rio.cloud/#/alerts">
-        RELATÓRIO DE ALERTAS
-      </NavLink>
-    ),
-  },
-  {
-    key: "3",
-    route: (
-      <NavLink to="https://latam-maintenance.rio.cloud/#/notifications">
-        NOTIFICAÇÕES
-      </NavLink>
-    ),
-  },
-  {
-    key: "4",
-    route: (
-      <NavLink to="https://latam-maintenance.rio.cloud/#/recurrence">
-        RECORRÊNCIA
-      </NavLink>
-    ),
-  },
-  {
-    key: "5",
-    route: (
       <NavLink to={currentLocation} onClick={(event) => event.preventDefault()}>
         MANUTENÇÃO
       </NavLink>
