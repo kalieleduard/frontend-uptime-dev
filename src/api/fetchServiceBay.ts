@@ -31,9 +31,9 @@ export const fetchServiceBayList = async (): Promise<ServiceBay[] | undefined> =
 export const fetchServiceBayScheduleList = async (startDate: Date, endDate: Date, serviceBayIds: string[]): Promise<ServiceBaySchedule[] | undefined> => {
     const apiService = new ApiService();
     try {
-        const startDateString = startDate.toISOString().split('T')[0];
-        const endDateString = endDate.toISOString().split('T')[0];
-        const serviceBayIdsString = serviceBayIds.join(',');
+        const startDateString = startDate.toISOString().split('.')[0];
+        const endDateString = endDate.toISOString().split('.')[0];
+        const serviceBayIdsString = serviceBayIds.join('&serviceBayIds=');
         
         const response = await apiService.get<any>(`/service-bay-schedule?startDate=${startDateString}&endDate=${endDateString}&serviceBayIds=${serviceBayIdsString}`);
         if (response.status === 200) {

@@ -1,44 +1,18 @@
-import { useEffect, useState } from "react";
 import DaySchedulings from "./DaySchedulings";
-import { getMaintenanceDaySchedule } from "../../../../../../services/consultantScheduleService";
-import { Scheduling } from "../../../../../../models/schedule";
+import { ServiceBaySchedule } from "../../../../../../models/serviceBay";
 
 interface INextSchedulingsProps {
-  now: Date;
-  consultantMonthSchedule: Scheduling[];
+  todaySchedule: ServiceBaySchedule[];
+  tomorrowSchedule: ServiceBaySchedule[];
 }
 
-const NextSchedulings = ({
-  now,
-  consultantMonthSchedule,
-}: INextSchedulingsProps) => {
-  const [todayTasks, setTodayTasks] = useState<Scheduling[]>([]);
-  const [tomorrowTasks, setTomorrowTasks] = useState<Scheduling[]>([]);
-
-  useEffect(() => {
-    const fetchDateTasks = async () => {
-      const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
-
-      const todaySchedule = await getMaintenanceDaySchedule(
-        now,
-        consultantMonthSchedule
-      );
-      const tomorrowSchedule = await getMaintenanceDaySchedule(
-        tomorrow,
-        consultantMonthSchedule
-      );
-
-      setTodayTasks(todaySchedule?.schedulings || []);
-      setTomorrowTasks(tomorrowSchedule?.schedulings || []);
-    };
-
-    fetchDateTasks();
-  }, [now, consultantMonthSchedule]);
+const NextSchedulings = (props: INextSchedulingsProps) => {
+  const { todaySchedule, tomorrowSchedule } = props;
 
   return (
     <div>
-      <DaySchedulings dayTitle="Hoje" tasks={todayTasks} />
-      <DaySchedulings dayTitle="Amanhã" tasks={tomorrowTasks} />
+      <DaySchedulings dayTitle="Hoje" vehicles={todaySchedule.map(schedule => schedule.occurrence?.vehicleModel || schedule.occurrence?.vehicleName || "")} />
+      <DaySchedulings dayTitle="Amanhã" vehicles={tomorrowSchedule.map(schedule => schedule.occurrence?.vehicleModel || schedule.occurrence?.vehicleName || "")} />
     </div>
   );
 };

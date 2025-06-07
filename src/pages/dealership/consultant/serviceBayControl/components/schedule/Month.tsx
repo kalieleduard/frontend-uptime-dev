@@ -1,11 +1,12 @@
 import { getCurrentMonthDays } from "../../../../../../utils/dateUtils";
-import { Scheduling } from "../../../../../../models/schedule";
+import { ScheduleViewType } from "../..";
+import { ServiceBaySchedule } from "../../../../../../models/serviceBay";
 
 interface IMonthProps {
   currentDate: Date;
-  consultantMonthSchedule: Scheduling[];
+  consultantMonthSchedule: ServiceBaySchedule[];
   setCurrentDate: (date: Date) => void;
-  setScheduleViewType: (scheduleViewType: string) => void;
+  setScheduleViewType: (scheduleViewType: ScheduleViewType) => void;
 }
 
 const Month = ({
@@ -43,9 +44,9 @@ const Month = ({
                     day
                   );
                   hasScheduling = !!consultantMonthSchedule.find(
-                    (scheduling: Scheduling) =>
-                      scheduling.date.getDate() === date.getDate() &&
-                      scheduling.date.getMonth() === date.getMonth()
+                    (scheduling: ServiceBaySchedule) =>
+                      scheduling.startDate?.getDate() === date.getDate() &&
+                      scheduling.startDate?.getMonth() === date.getMonth()
                   );
                 }
                 return (

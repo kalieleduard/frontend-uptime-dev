@@ -4,33 +4,26 @@ import Page from "../Page";
 import MonthCalendar from "./components/monthCalendar";
 import NextSchedulings from "./components/nextSchedulings";
 import Schedule from "./components/schedule";
-import UnviwedSchedulingsDialog from "./components/schedule/dialogs/UnviwedSchedulingsDialog";
 import ServiceBayScheduleModal from "./components/schedule/dialogs/ServiceBayScheduleModal";
 
 import { getFirstDayOfWeek, getLastDayOfWeek } from "../../../../utils/dateUtils";
 import { Loading } from "../../../../utils/loading";
 
-import { useDealershipConsultantSchedule } from "../../../../hooks/useDealershipConsultantSchedule";
 import ServiceBayList from "./components/serviceBayList";
 import useServiceBay from "../../../../hooks/useServiceBay";
 import { ServiceBay } from "../../../../models/serviceBay";
 
+export type ScheduleViewType = "month" | "week" | "day";
+
 const ServiceBayControl = () => {
+
   const {
     loading,
     currentDate,
-    scheduleSidebar,
-    consultantMonthSchedule,
-    scheduleViewType,
-    unviewedScheduleModal,
-    unviwedSchedulings,
     setCurrentDate,
-    setScheduleSidebar,
-    setScheduleViewType,
-    closeUnviewdSchedulingsDialog,
-  } = useDealershipConsultantSchedule();
-
-  const { 
+    todaySchedule,
+    tomorrowSchedule,
+    scheduleServiceBays,
     serviceBays,
     serviceBayIdsSelected,
     setServiceBayIdsSelected,
@@ -38,7 +31,10 @@ const ServiceBayControl = () => {
     remove,
    } = useServiceBay();
 
+  const [scheduleSidebar, setScheduleSidebar] = useState(true);
+  const [scheduleViewType, setScheduleViewType] = useState<ScheduleViewType>("week");
   const [showScheduleModal, setShowScheduleModal] = useState(false);
+
   const handleSaveSchedule = (data: any) => {
     console.log("Novo agendamento:", data);
   };
@@ -61,8 +57,8 @@ const ServiceBayControl = () => {
                     chooseDay={setCurrentDate}
                   />
                   <NextSchedulings
-                    now={currentDate}
-                    consultantMonthSchedule={consultantMonthSchedule}
+                    todaySchedule={todaySchedule}
+                    tomorrowSchedule={tomorrowSchedule}
                   />
                   <ServiceBayList
                     serviceBays={serviceBays}
@@ -81,12 +77,14 @@ const ServiceBayControl = () => {
                 </div>
               )}
 
-              <div style={{ borderLeftWidth: 1 }}>
+              <div style={{ borderLeftWidth: 1 }} className="w-full">
                 <Schedule
-                  serviceBays={serviceBays}
+                  serviceBays={
+                    serviceBays.filter((serviceBay) => serviceBayIdsSelected.includes(serviceBay.id ?? ""))
+                  }
                   firstWeekDay={getFirstDayOfWeek(currentDate)}
                   lastWeekDay={getLastDayOfWeek(currentDate)}
-                  consultantMonthSchedule={consultantMonthSchedule}
+                  consultantMonthSchedule={scheduleServiceBays}
                   currentDate={currentDate}
                   setCurrentDate={setCurrentDate}
                   handleScheduleSidebar={() =>
@@ -99,12 +97,6 @@ const ServiceBayControl = () => {
               </div>
             </div>
           </div>
-
-          <UnviwedSchedulingsDialog
-            show={!!unviewedScheduleModal}
-            onClose={closeUnviewdSchedulingsDialog}
-            unviwedSchedulings={unviwedSchedulings}
-          />
 
           <ServiceBayScheduleModal
             isOpen={showScheduleModal}

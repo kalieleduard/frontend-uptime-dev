@@ -1,14 +1,14 @@
 import Select from "@rio-cloud/rio-uikit/Select";
 import "./styles.css";
-import { useNavigate } from "react-router-dom";
+import { ScheduleViewType } from "../..";
 
 interface ICalendarTitleProps {
   currentDate: Date;
   firstWeekDay: Date;
   lastWeekDay: Date;
   handleScheduleSidebar: () => void;
-  scheduleViewType: string;
-  setScheduleViewType: (scheduleViewType: string) => void;
+  scheduleViewType: ScheduleViewType;
+  setScheduleViewType: (scheduleViewType: ScheduleViewType) => void;
   onCreateSchedule: () => void; // ✅ NOVA PROP
 }
 
@@ -21,7 +21,6 @@ const Title = ({
   setScheduleViewType,
   onCreateSchedule, // ✅ DESTRUCTURE AQUI
 }: ICalendarTitleProps) => {
-  const navigate = useNavigate();
 
   const getFormatedFirstWeekDay = () => {
     if (firstWeekDay.getMonth() !== lastWeekDay.getMonth()) {
@@ -91,7 +90,7 @@ const Title = ({
             { id: "week", label: "Semana" },
             { id: "day", label: "Dia" },
           ]}
-          onChange={(item) => setScheduleViewType(item!.id)}
+          onChange={(item) => setScheduleViewType(item!.id as ScheduleViewType)}
           btnClassName="btn btn-primary btn-outline"
           value={[scheduleViewType]}
         />

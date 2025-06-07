@@ -14,8 +14,8 @@ export const ServiceBayScheduleDto = (data: any): ServiceBaySchedule => {
     occurrence: OccurrenceDto(data.occurrence),
     serviceBay: ServiceBayDto(data.serviceBay),
     startDate: data.startDate ? new Date(data.startDate) : undefined,
-    startHour: data.startHour ? new Date(data.startHour) : undefined,
+    startHour: data.startDate ? new Date(data.startDate) : undefined,
     endDate: data.endDate ? new Date(data.endDate) : undefined,
-    endHour: data.endHour ? new Date(data.endHour) : undefined,
+    endHour: data.endDate ? new Date(data.endDate) : undefined,
   };
 };

@@ -2,15 +2,15 @@ import {
   addDays,
   getStringWeekDaysStartingFromDate,
 } from "../../../../../../utils/dateUtils";
-import { Scheduling } from "../../../../../../models/schedule";
+import { ServiceBaySchedule } from "../../../../../../models/serviceBay";
 
-import { useDealershipConsultantWeekSchedule } from "../../../../../../hooks/useDealershipConsultantSchedule";
+import SchedulingCard from "./SchedulingCard";
 
 interface IWeekProps {
   firstWeekDay: Date;
   currentDate: Date;
-  consultantMonthSchedule: Scheduling[];
-  handleScheduling: (scheduling: Scheduling) => void;
+  consultantMonthSchedule: ServiceBaySchedule[];
+  handleScheduling: (serviceBaySchedule: ServiceBaySchedule) => void;
 }
 
 const Week = ({
@@ -19,11 +19,10 @@ const Week = ({
   consultantMonthSchedule,
   handleScheduling,
 }: IWeekProps) => {
-  const { getScheduleTask } = useDealershipConsultantWeekSchedule(
-    firstWeekDay,
-    consultantMonthSchedule,
-    handleScheduling
-  );
+
+  const getServiceBaySchedule = (date: Date, hour: number): ServiceBaySchedule | undefined => {
+    return consultantMonthSchedule.find(schedule => schedule.startDate?.getDate() === date.getDate() && schedule.startDate?.getMonth() === date.getMonth() && schedule.startDate?.getFullYear() === date.getFullYear() && schedule.startHour?.getHours() === hour);
+  }
 
   return (
     <table className="width-100pct table-fixed">
@@ -55,6 +54,7 @@ const Week = ({
                 day === 6 ||
                 (day === 5 && hour + 8 > 12)
               );
+              
               return (
                 <td
                   style={{ height: 121, width: 100 }}
@@ -67,9 +67,12 @@ const Week = ({
                   }`}
                   key={day}
                 >
-                  {availableDateTime
-                    ? getScheduleTask(addDays(firstWeekDay, day), hour + 8)
-                    : null}
+                  {getServiceBaySchedule(addDays(firstWeekDay, day), hour + 8) && (
+                    <SchedulingCard
+                      serviceBaySchedule={getServiceBaySchedule(addDays(firstWeekDay, day), hour + 8)!}
+                      handleScheduling={(serviceBaySchedule) => handleScheduling(serviceBaySchedule)}
+                    />
+                  )}
                 </td>
               );
             })}

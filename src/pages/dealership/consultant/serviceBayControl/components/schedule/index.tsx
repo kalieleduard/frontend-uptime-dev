@@ -1,8 +1,8 @@
 import { useState } from "react";
 
-import { Scheduling } from "../../../../../../models/schedule";
-import { ServiceBay } from "../../../../../../models/serviceBay";
+import { ServiceBay, ServiceBaySchedule } from "../../../../../../models/serviceBay";
 
+import { ScheduleViewType } from "../..";
 import Title from "./Title";
 import Day from "./Day";
 import Week from "./Week";
@@ -14,19 +14,19 @@ interface IServiceBayScheduleProps {
   serviceBays: ServiceBay[];
   firstWeekDay: Date;
   lastWeekDay: Date;
-  consultantMonthSchedule: Scheduling[];
+  consultantMonthSchedule: ServiceBaySchedule[];
   currentDate: Date;
   setCurrentDate: (date: Date) => void;
   handleScheduleSidebar: () => void;
-  scheduleViewType: string;
-  setScheduleViewType: (type: string) => void;
+  scheduleViewType: ScheduleViewType;
+  setScheduleViewType: (type: ScheduleViewType) => void;
   onCreateSchedule: () => void; // ✅ NOVA PROP
 }
 
 const Schedule = (props: IServiceBayScheduleProps) => {
-  const [scheduling, setScheduling] = useState<Scheduling | undefined>();
-  const handleScheduling = (schedulingData: Scheduling | undefined) =>
-    setScheduling(schedulingData);
+  const [scheduling, setScheduling] = useState<ServiceBaySchedule | undefined>();
+  const handleScheduling = (serviceBaySchedule: ServiceBaySchedule) =>
+    setScheduling(serviceBaySchedule);
 
   const boxCount = props.serviceBays.length;
 
@@ -50,17 +50,26 @@ const Schedule = (props: IServiceBayScheduleProps) => {
             {props.scheduleViewType === "month" && (
               <Month
                 {...props}
+                consultantMonthSchedule={props.consultantMonthSchedule.filter(schedule => schedule.serviceBay?.id === serviceBay.id)}
                 setCurrentDate={props.setCurrentDate}
                 setScheduleViewType={props.setScheduleViewType}
               />
             )}
 
             {props.scheduleViewType === "week" && (
-              <Week {...props} handleScheduling={handleScheduling} />
+              <Week 
+                {...props} 
+                consultantMonthSchedule={props.consultantMonthSchedule.filter(schedule => schedule.serviceBay?.id === serviceBay.id)}
+                handleScheduling={handleScheduling} 
+              />
             )}
 
             {props.scheduleViewType === "day" && (
-              <Day {...props} handleScheduling={handleScheduling} />
+              <Day 
+                {...props} 
+                consultantMonthSchedule={props.consultantMonthSchedule.filter(schedule => schedule.serviceBay?.id === serviceBay.id)}
+                handleScheduling={handleScheduling} 
+              />
             )}
           </div>
         ))}

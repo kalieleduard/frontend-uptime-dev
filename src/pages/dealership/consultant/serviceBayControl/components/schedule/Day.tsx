@@ -1,24 +1,22 @@
-import { Scheduling } from "../../../../../../models/schedule";
-import { useDealershipConsultantDaySchedule } from "../../../../../../hooks/useDealershipConsultantSchedule";
+import { ServiceBaySchedule } from "../../../../../../models/serviceBay";
+import SchedulingCard from "./SchedulingCard";
 
 interface IDayProps {
   firstWeekDay: Date;
   currentDate: Date;
-  consultantMonthSchedule: Scheduling[];
-  handleScheduling: (scheduling: Scheduling) => void;
+  consultantMonthSchedule: ServiceBaySchedule[];
+  handleScheduling: (serviceBaySchedule: ServiceBaySchedule) => void;
 }
 
 const Day = ({
-  firstWeekDay,
   currentDate,
   consultantMonthSchedule,
   handleScheduling,
 }: IDayProps) => {
-  const { getScheduleTask } = useDealershipConsultantDaySchedule(
-    firstWeekDay,
-    consultantMonthSchedule,
-    handleScheduling
-  );
+
+  const getServiceBaySchedule = (date: Date, hour: number): ServiceBaySchedule | undefined => {
+    return consultantMonthSchedule.find(schedule => schedule.startDate?.getDate() === date.getDate() && schedule.startDate?.getMonth() === date.getMonth() && schedule.startDate?.getFullYear() === date.getFullYear() && schedule.startHour?.getHours() === hour);
+  }
 
   return (
     <table className="width-100pct table-fixed">
@@ -45,9 +43,12 @@ const Day = ({
                   !availableDateTime ? "bg-lighter" : "bg-highlight-decent"
                 }`}
               >
-                {availableDateTime
-                  ? getScheduleTask(currentDate, hour + 8)
-                  : null}
+                {getServiceBaySchedule(currentDate, hour + 8) && (
+                  <SchedulingCard
+                    serviceBaySchedule={getServiceBaySchedule(currentDate, hour + 8)!}
+                    handleScheduling={(serviceBaySchedule) => handleScheduling(serviceBaySchedule)}
+                  />
+                )}
               </td>
             </tr>
           );
