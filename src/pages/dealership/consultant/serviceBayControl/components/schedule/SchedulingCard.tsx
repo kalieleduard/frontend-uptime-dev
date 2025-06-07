@@ -12,11 +12,22 @@ interface ISchedulingCardProps {
 }
 
 const SchedulingCard = (props: ISchedulingCardProps) => {
+  const scheduleHours = (): number => {
+    const workdayEnd = new Date(props.serviceBaySchedule.startDate!);
+    workdayEnd.setHours(19, 0, 0, 0);
+    const hoursUntilEndOfDay = Math.ceil((workdayEnd.getTime() - props.serviceBaySchedule.startDate!.getTime()) / (1000 * 60 * 60));
+    const scheduledHours = Math.ceil((props.serviceBaySchedule.endDate!.getTime() - props.serviceBaySchedule.startDate!.getTime()) / (1000 * 60 * 60));
+    return Math.min(hoursUntilEndOfDay, scheduledHours);
+  }
+
   return (
     <div className="padding-x-3 height-100pct">
       <div
-        className={`container width-100pct height-100pct rounded border-2 display-flex align-items-center cursor-pointer border-color-highlight bg-highlight-lightest`}
+        className={`container width-100pct position-relative rounded border-2 display-flex align-items-center cursor-pointer border-color-highlight bg-highlight-lightest`}
         onClick={() => props.handleScheduling(props.serviceBaySchedule)}
+        style={{
+          height: `${scheduleHours() * 100}%`
+        }}
       >
         <div className="text-size-10 width-100pct">
           <div className={`text-bold padding-bottom-5 text-capitalize truncate text-color-highlight-dark}`}>
