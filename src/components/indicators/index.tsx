@@ -23,12 +23,6 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
     city,
     state,
 
-    setCustomer,
-    setModel,
-    setEmissionStandard,
-    setCity,
-    setState,
-
     customerIndicators,
     modelIndicators,
     emissionStandardIndicators,
@@ -37,6 +31,7 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
     groupIndicators,
 
     disableChart,
+    filterCharts,
   } = useIndicators();
 
   return (
@@ -101,14 +96,10 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
                         .map(item => ({
                           label: item.name,
                           value: item.qtd,
-                          color: disableChart("customer") || (customer && customer !== item.name) ? 'brand-primary-decent' : 'brand-info'
+                          color: customer && customer !== item.name ? 'brand-primary-decent' : 'brand-info'
                         }))
                       }
-                      onBarClick={(element) => {
-                        if (!disableChart("customer")) {
-                          setCustomer(element.label === customer ? '' : element.label)
-                        }
-                      }}
+                      onBarClick={(element) => filterCharts("customer", element.label)}
                     />
                   </div>
                   <div className="w-[50%] min-h-[360px] overflow-auto">
@@ -118,16 +109,12 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
                         .map(item => ({
                           label: item.name,
                           value: item.qtd,
-                          color: disableChart("model") || (model && model !== item.name) ? 'brand-secondary-decent' : 'brand-secondary'
+                          color: model && model !== item.name ? 'brand-secondary-decent' : 'brand-secondary'
                         }))
                       }
                       yAxisWidth={150}
                       marginRight={-60}
-                      onBarClick={(element) => {
-                        if (!disableChart("model")) {
-                          setModel(element.label === model ? '' : element.label)
-                        }
-                      }}
+                      onBarClick={(element) => filterCharts("model", element.label)}
                     />
                   </div>
                 </div>
@@ -145,16 +132,12 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
                         .map(item => ({
                           label: item.name,
                           value: item.qtd,
-                          color: disableChart("emissionStandard") || (emissionStandard && emissionStandard !== item.name) ? 'brand-primary-decent' : 'brand-primary'
+                          color: emissionStandard && emissionStandard !== item.name ? 'brand-primary-decent' : 'brand-primary'
                         }))
                       }
                       yAxisWidth={60}
                       marginRight={0}
-                      onBarClick={(element) => {
-                        if (!disableChart("emissionStandard")) {
-                          setEmissionStandard(element.label === emissionStandard ? '' : element.label)
-                        }
-                      }}
+                      onBarClick={(element) => filterCharts("emissionStandard", element.label)}
                     />
                   </div>
                 </div>
@@ -167,16 +150,12 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
                         .map(item => ({
                           label: item.name,
                           value: item.qtd,
-                          color: disableChart("city") || (city && city !== item.name) ? 'brand-warning-decent' : 'color-map-marker-geofence'
+                          color: city && city !== item.name ? 'brand-warning-decent' : 'color-map-marker-geofence'
                         }))
                       }
                       yAxisWidth={140}
                       marginRight={0}
-                      onBarClick={(element) => {
-                        if (!disableChart("city")) {
-                          setCity(element.label === city ? '' : element.label)
-                        }
-                      }}
+                      onBarClick={(element) => filterCharts("city", element.label)}
                     />
                   </div>
                   <div className="w-[50%] min-h-[360px] overflow-auto">
@@ -186,16 +165,12 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
                         .map(item => ({
                           label: item.name,
                           value: item.qtd,
-                          color: disableChart("state") || (state && state !== item.name) ? 'brand-danger-decent' : 'color-warmup-salmon'
+                          color: state && state !== item.name ? 'brand-danger-decent' : 'color-warmup-salmon'
                         }))
                       }
                       yAxisWidth={50}
                       marginRight={0}
-                      onBarClick={(element) => {
-                        if (!disableChart("state")) {
-                          setState(element.label === state ? '' : element.label)
-                        }
-                      }}
+                      onBarClick={(element) => filterCharts("state", element.label)}
                     />
                   </div>
                 </div>
@@ -236,13 +211,9 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
                   data={customerIndicators.map(item => ({
                     label: item.name,
                     value: item.qtd,
-                    color: disableChart("customer") || (customer && customer !== item.name) ? 'brand-primary-decent' : 'brand-info'
+                    color: customer && customer !== item.name ? 'brand-primary-decent' : 'brand-info'
                   }))}
-                  onBarClick={(element) => {
-                    if (!disableChart("customer")) {
-                      setCustomer(element.label === customer ? '' : element.label)
-                    }
-                  }}
+                  onBarClick={(element) => filterCharts("customer", element.label)}
                 />
               </div>
               <div className="w-[50%] min-h-[360px] overflow-auto">
@@ -251,15 +222,11 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
                   data={modelIndicators.map(item => ({
                     label: item.name,
                     value: item.qtd,
-                    color: disableChart("model") || (model && model !== item.name) ? 'brand-secondary-decent' : 'brand-secondary'
+                    color: model && model !== item.name ? 'brand-secondary-decent' : 'brand-secondary'
                   }))}
                   yAxisWidth={150}
                   marginRight={-60}
-                  onBarClick={(element) => {
-                    if (!disableChart("model")) {
-                      setModel(element.label === model ? '' : element.label)
-                    }
-                  }}
+                  onBarClick={(element) => filterCharts("model", element.label)}
                 />
               </div>
             </div>
@@ -276,15 +243,11 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
                   data={emissionStandardIndicators.map(item => ({
                     label: item.name,
                     value: item.qtd,
-                    color: disableChart("emissionStandard") || (emissionStandard && emissionStandard !== item.name) ? 'brand-primary-decent' : 'brand-primary'
+                    color: emissionStandard && emissionStandard !== item.name ? 'brand-primary-decent' : 'brand-primary'
                   }))}
                   yAxisWidth={60}
                   marginRight={0}
-                  onBarClick={(element) => {
-                    if (!disableChart("emissionStandard")) {
-                      setEmissionStandard(element.label === emissionStandard ? '' : element.label)
-                    }
-                  }}
+                  onBarClick={(element) => filterCharts("emissionStandard", element.label)}
                 />
               </div>
             </div>
@@ -296,15 +259,11 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
                   data={cityIndicators.map(item => ({
                     label: item.name,
                     value: item.qtd,
-                    color: disableChart("city") || (city && city !== item.name) ? 'brand-warning-decent' : 'color-map-marker-geofence'
+                    color: city && city !== item.name ? 'brand-warning-decent' : 'color-map-marker-geofence'
                   }))}
                   yAxisWidth={140}
                   marginRight={0}
-                  onBarClick={(element) => {
-                    if (!disableChart("city")) {
-                      setCity(element.label === city ? '' : element.label)
-                    }
-                  }}
+                  onBarClick={(element) => filterCharts("city", element.label)}
                 />
               </div>
               <div className="w-[50%] min-h-[360px] overflow-auto">
@@ -313,15 +272,11 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
                   data={stateIndicators.map(item => ({
                     label: item.name,
                     value: item.qtd,
-                    color: disableChart("state") || (state && state !== item.name) ? 'brand-danger-decent' : 'color-warmup-salmon'
+                    color: state && state !== item.name ? 'brand-danger-decent' : 'color-warmup-salmon'
                   }))}
                   yAxisWidth={50}
                   marginRight={0}
-                  onBarClick={(element) => {
-                    if (!disableChart("state")) {
-                      setState(element.label === state ? '' : element.label)
-                    }
-                  }}
+                  onBarClick={(element) => filterCharts("state", element.label)}
                 />
               </div>
             </div>

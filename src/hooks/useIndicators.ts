@@ -18,7 +18,7 @@ function useIndicators() {
 
     const [inProgressIndicators, setInProgressIndicators] = useState<OccurrencesInProgressIndicators | null>(null);
 
-    const [customer, setCustomer] = useState<string>("");
+    const [customer, setCustomer] = useState<string | undefined>(undefined);
     const [customerIndicators, setCustomerIndicators] = useState<{ name: string, qtd: number }[]>([]);
 
     const [model, setModel] = useState<string | undefined>(undefined);
@@ -89,6 +89,44 @@ function useIndicators() {
         return false;
     }
 
+    const filterCharts = (chart: "customer" | "model" | "emissionStandard" | "state" | "city", value: string) => {
+        if (chart === "customer") {
+            setCustomer(value === customer ? undefined : value);
+            setModel(undefined);
+            setEmissionStandard(undefined);
+            setState(undefined);
+            setCity(undefined);
+        }
+        if (chart === "model") {
+            setModel(value === model ? undefined : value);
+            setCustomer(undefined);
+            setEmissionStandard(undefined);
+            setState(undefined);
+            setCity(undefined);
+        }
+        if (chart === "emissionStandard") {
+            setEmissionStandard(value === emissionStandard ? undefined : value);
+            setCustomer(undefined);
+            setModel(undefined);
+            setState(undefined);
+            setCity(undefined);
+        }
+        if (chart === "state") {
+            setState(value === state ? undefined : value);
+            setCustomer(undefined);
+            setModel(undefined);
+            setEmissionStandard(undefined);
+            setCity(undefined);
+        }
+        if (chart === "city") {
+            setCity(value === city ? undefined : value);
+            setCustomer(undefined);
+            setModel(undefined);
+            setEmissionStandard(undefined);
+            setState(undefined);
+        }
+    }
+
     return {
         loading,
         inProgressIndicators,
@@ -101,12 +139,6 @@ function useIndicators() {
         state,
         city,
 
-        setCustomer,
-        setModel,
-        setEmissionStandard,
-        setState,
-        setCity,
-        
         customerIndicators,
         modelIndicators,
         emissionStandardIndicators,
@@ -115,6 +147,7 @@ function useIndicators() {
         groupIndicators,
         
         disableChart,
+        filterCharts,
     }
 }
 
