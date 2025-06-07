@@ -1,5 +1,5 @@
 import Switch from "@rio-cloud/rio-uikit/Switch";
-import BoxModal from "../schedule/dialogs/createBox";
+import BoxModal from "../schedule/dialogs/CreateBox";
 import { useState } from "react";
 
 type Props = {
