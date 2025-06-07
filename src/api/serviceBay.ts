@@ -45,26 +45,30 @@ export const deleteServiceBay = async (serviceBayId: string): Promise<{result: b
     }
 }
 
-export const createServiceBaySchedule = async (serviceBaySchedule: ServiceBaySchedule): Promise<ServiceBaySchedule | undefined> => {
+export const createServiceBaySchedule = async (serviceBaySchedule: any): Promise<{result?: boolean, error?: string}> => {
     const apiService = new ApiService();
     try {
         const response = await apiService.post<any>(`/service-bay-schedule`, 
             {
                 startDate: serviceBaySchedule.startDate?.toISOString(),
                 endDate: serviceBaySchedule.endDate?.toISOString(),
-                serviceBayId: serviceBaySchedule.serviceBay?.id
+                occurrenceUuid: serviceBaySchedule.occurrence,
+                serviceBayId: serviceBaySchedule.serviceBay
             }
         );
         if (response.status === 200) {
-            return ServiceBayScheduleDto(response.data);
-        } else return undefined;
-    } catch (error) {
+            return { result: true };
+        } else return { error: 'Erro ao criar agendamento' };
+    } catch (error: any) {
         console.error(error);
-        return undefined;
+        if(error?.status === 422) {
+            return { error: error.response.data?.message || 'Erro ao criar agendamento' };
+        }
+        return { error: 'Erro ao criar agendamento' };
     }
 }
 
-export const updateServiceBaySchedule = async (serviceBaySchedule: ServiceBaySchedule): Promise<ServiceBaySchedule | undefined> => {
+export const updateServiceBaySchedule = async (serviceBaySchedule: ServiceBaySchedule): Promise<{data?: ServiceBaySchedule, error?: string}> => {
     const apiService = new ApiService();
     try {
         const response = await apiService.put<any>(`/service-bay-schedule/${serviceBaySchedule.id}`,
@@ -75,21 +79,27 @@ export const updateServiceBaySchedule = async (serviceBaySchedule: ServiceBaySch
             }
         );
         if (response.status === 200) {
-            return ServiceBayScheduleDto(response.data);
-        } else return undefined;
-    } catch (error) {
+            return { data: ServiceBayScheduleDto(response.data) };
+        } else return { error: 'Erro ao atualizar agendamento' };
+    } catch (error: any) {
         console.error(error);
-        return undefined;
+        if(error?.status === 422) {
+            return { error: error.response.data?.message || 'Erro ao atualizar agendamento' };
+        }
+        return { error: 'Erro ao atualizar agendamento' };
     }
 }
 
-export const deleteServiceBaySchedule = async (serviceBayScheduleId: string): Promise<boolean> => {
+export const deleteServiceBaySchedule = async (serviceBayScheduleId: string): Promise<{result: boolean, error?: string}> => {
     const apiService = new ApiService();
     try {
         const response = await apiService.delete<any>(`/service-bay-schedule/${serviceBayScheduleId}`);
-        return response.status === 200;
-    } catch (error) {
+        return { result: response.status === 200, error: response.status !== 200 ? response.data.message : undefined };
+    } catch (error: any) {
         console.error(error);
-        return false;
+        if(error?.status === 422) {
+            return { result: false, error: error.response.data?.message || 'Erro ao deletar agendamento' };
+        }
+        return { result: false, error: 'Erro ao deletar agendamento' };
     }
 }

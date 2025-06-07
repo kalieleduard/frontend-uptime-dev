@@ -1,14 +1,10 @@
-import {
-  MaintenanceMonitoringStatusEnum,
-  MaintenanceMonitoringStepsEnum,
-} from "../../../../../../enums/maintenanceMonitoring";
 import { ServiceBaySchedule } from "../../../../../../models/serviceBay";
 
 import "./styles.css";
 
 interface ISchedulingCardProps {
   serviceBaySchedule: ServiceBaySchedule;
-  handleScheduling: (scheduling: ServiceBaySchedule) => void;
+  openScheduleModal: (schedule: ServiceBaySchedule) => void;
 }
 
 const SchedulingCard = (props: ISchedulingCardProps) => {
@@ -24,10 +20,10 @@ const SchedulingCard = (props: ISchedulingCardProps) => {
     <div className="padding-x-3 height-100pct">
       <div
         className={`container width-100pct position-relative rounded border-2 display-flex align-items-center cursor-pointer border-color-highlight bg-highlight-lightest`}
-        onClick={() => props.handleScheduling(props.serviceBaySchedule)}
         style={{
           height: `${scheduleHours() * 100}%`
         }}
+        onClick={() => props.openScheduleModal(props.serviceBaySchedule)}
       >
         <div className="text-size-10 width-100pct">
           <div className={`text-bold padding-bottom-5 text-capitalize truncate text-color-highlight-dark}`}>

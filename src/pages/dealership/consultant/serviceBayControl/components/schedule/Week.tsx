@@ -10,14 +10,14 @@ interface IWeekProps {
   firstWeekDay: Date;
   currentDate: Date;
   consultantMonthSchedule: ServiceBaySchedule[];
-  handleScheduling: (serviceBaySchedule: ServiceBaySchedule) => void;
+  openScheduleModal: (schedule: ServiceBaySchedule) => void;
 }
 
 const Week = ({
   firstWeekDay,
   currentDate,
   consultantMonthSchedule,
-  handleScheduling,
+  openScheduleModal,
 }: IWeekProps) => {
 
   const getServiceBaySchedule = (date: Date, hour: number): ServiceBaySchedule | undefined => {
@@ -68,10 +68,7 @@ const Week = ({
                   key={day}
                 >
                   {getServiceBaySchedule(addDays(firstWeekDay, day), hour + 8) && (
-                    <SchedulingCard
-                      serviceBaySchedule={getServiceBaySchedule(addDays(firstWeekDay, day), hour + 8)!}
-                      handleScheduling={(serviceBaySchedule) => handleScheduling(serviceBaySchedule)}
-                    />
+                    <SchedulingCard serviceBaySchedule={getServiceBaySchedule(addDays(firstWeekDay, day), hour + 8)!} openScheduleModal={openScheduleModal} />
                   )}
                 </td>
               );

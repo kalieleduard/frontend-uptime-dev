@@ -5,13 +5,13 @@ interface IDayProps {
   firstWeekDay: Date;
   currentDate: Date;
   consultantMonthSchedule: ServiceBaySchedule[];
-  handleScheduling: (serviceBaySchedule: ServiceBaySchedule) => void;
+  openScheduleModal: (schedule: ServiceBaySchedule) => void;
 }
 
 const Day = ({
   currentDate,
   consultantMonthSchedule,
-  handleScheduling,
+  openScheduleModal,
 }: IDayProps) => {
 
   const getServiceBaySchedule = (date: Date, hour: number): ServiceBaySchedule | undefined => {
@@ -44,10 +44,7 @@ const Day = ({
                 }`}
               >
                 {getServiceBaySchedule(currentDate, hour + 8) && (
-                  <SchedulingCard
-                    serviceBaySchedule={getServiceBaySchedule(currentDate, hour + 8)!}
-                    handleScheduling={(serviceBaySchedule) => handleScheduling(serviceBaySchedule)}
-                  />
+                  <SchedulingCard serviceBaySchedule={getServiceBaySchedule(currentDate, hour + 8)!} openScheduleModal={openScheduleModal} />
                 )}
               </td>
             </tr>

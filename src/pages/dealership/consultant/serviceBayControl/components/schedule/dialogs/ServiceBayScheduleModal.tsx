@@ -3,148 +3,297 @@ import Button from "@rio-cloud/rio-uikit/Button";
 import Select from "@rio-cloud/rio-uikit/Select";
 import DatePicker from "@rio-cloud/rio-uikit/DatePicker";
 import TimePicker from "@rio-cloud/rio-uikit/TimePicker";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { ServiceBay } from "../../../../../../../models/serviceBay";
+import ErrorDialog from "../../../../../../../components/dialogs/ErrorDialog";
+import { Occurrence } from "../../../../../../../models/occurrence";
+import ConfirmDialog from "../../../../../../../components/dialogs/ConfirmDialog";
 
-const boxes = [
-  { id: "Box 1", label: "Box 1" },
-  { id: "Box 2", label: "Box 2" },
-  { id: "Box 3", label: "Box 3" },
-];
-
-interface ServiceBayScheduleModalProps {
+interface IServiceBayScheduleModalProps {
+  serviceBays: ServiceBay[];
   isOpen: boolean;
   onClose: () => void;
-  onSave: (data: any) => void;
+  onSave: (data: any) => Promise<void>;
+  onDelete: (data: any) => Promise<void>;
   initialData?: any;
+
+  occurrences: Occurrence[];
+  occurrencePage: number;
+  occurrenceLoading: boolean;
+  occurrenceHasMoreData: boolean;
+  getOccurrences: (page: number) => void;
 }
 
 const ServiceBayScheduleModal = ({
+  serviceBays,
   isOpen,
   onClose,
   onSave,
+  onDelete,
   initialData,
-}: ServiceBayScheduleModalProps) => {
+
+  occurrences,
+  occurrencePage,
+  occurrenceLoading,
+  occurrenceHasMoreData,
+  getOccurrences,
+}: IServiceBayScheduleModalProps) => {
+  const [occurrenceOptions, setOccurrenceOptions] = useState<boolean>(false);
+
+  const [isView, setIsView] = useState(false);
+
+  const defaultStartDate = new Date(new Date().setHours(new Date().getHours() + 1, 0, 0, 0));
+  const defaultEndDate = new Date(new Date().setHours(new Date().getHours() + 2, 0, 0, 0));
+
+  const [isLoading, setIsLoading] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({
-    box: initialData?.box || "Box 1",
-    startDate: initialData?.startDate || "2025-05-10",
-    startTime: initialData?.startTime || "12:00",
-    endDate: initialData?.endDate || "2025-05-11",
-    endTime: initialData?.endTime || "12:00",
+    serviceBay: initialData?.serviceBay || "",
+    startDate: initialData?.startDate || defaultStartDate.toLocaleDateString('pt-BR'),
+    startTime: initialData?.startTime || defaultStartDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+    endDate: initialData?.endDate || defaultEndDate.toLocaleDateString('pt-BR'),
+    endTime: initialData?.endTime || defaultEndDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+    occurrence: initialData?.occurrence || "",
   });
+
+  useEffect(() => {
+    setIsView(initialData?.serviceBay?.id && initialData?.occurrence?.id);
+    setForm({
+      serviceBay: initialData?.serviceBay?.id || "",
+      startDate: initialData?.startDate || defaultStartDate.toLocaleDateString('pt-BR'),
+      startTime: initialData?.startTime || defaultStartDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+      endDate: initialData?.endDate || defaultEndDate.toLocaleDateString('pt-BR'),
+      endTime: initialData?.endTime || defaultEndDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+      occurrence: initialData?.occurrence?.id || "",
+    });
+  }, [isOpen]);
 
   const handleChange = (key: string, value: string) => {
     setForm((prev) => ({ ...prev, [key]: value }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    onSave(form);
-    onClose();
+    setIsLoading(true);
+    try {
+      await onSave({
+        serviceBay: form.serviceBay,
+        occurrence: form.occurrence,
+        startDate: new Date(`${form.startDate} ${form.startTime}`),
+        endDate: new Date(`${form.endDate} ${form.endTime}`),
+      });
+      onClose();
+    } catch (error: any) {
+      setError(error.message || 'Erro ao criar agendamento');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
-    <Dialog show={isOpen} onClose={onClose} bsSize="md">
-      <form onSubmit={handleSubmit}>
-        <Dialog.Title title="Criar agenda de Box" />
+    <>
+      <Dialog show={isOpen} onClose={onClose} bsSize="md">
+        <form onSubmit={handleSubmit}>
+          <Dialog.Title title="Criar agenda de Box" />
 
-        <Dialog.Body>
-          <div>
-            <div className="w-full border border-[#DADCE0] rounded p-8 flex items-center justify-between cursor-pointer">
-              <div className="flex items-center gap-3 text-[16px]">
-                <span className="rioglyph rioglyph-truck text-[20px]" />
-                Clique para selecionar uma ocorrência na lista
-              </div>
-              <span className="rioglyph rioglyph-chevron-down" />
-            </div>
+          <Dialog.Body>
+            <div>
+              {form.occurrence || isView ?
+                <div className="w-full border border-[#DADCE0] rounded p-8 flex items-center justify-between cursor-pointer">
+                  <div className="flex items-center gap-3 text-[16px]">
+                    <span className="rioglyph rioglyph-truck text-[20px]" />
+                    Ocorrência selecionada: <strong>Chassi: {occurrences.find(occurrence => occurrence.id === form.occurrence)?.vehicleChassis ?? '-'}</strong>
+                  </div>
+                </div>
+                :
+                <div className="w-full border border-[#DADCE0] rounded p-8 flex items-center justify-between cursor-pointer" onClick={() => setOccurrenceOptions(!occurrenceOptions)}>
+                  <div className="flex items-center gap-3 text-[16px]">
+                    <span className="rioglyph rioglyph-truck text-[20px]" />
+                    Clique para selecionar uma ocorrência na lista
+                  </div>
+                  <span className={`rioglyph rioglyph-chevron-down ${occurrenceOptions ? 'rioglyph-chevron-up' : 'rioglyph-chevron-down'}`} />
+                </div>}
 
-            <div className="pt-5">
-              <label className="block text-size-16 mb-1 font-semibold">
-                Box
-              </label>
-              <Select
-                className="form-group-lg"
-                options={boxes}
-                value={[form.box]}
-                onChange={(item) => handleChange("box", item?.id || "")}
-              />
-            </div>
+              {occurrenceOptions && <div className="bg-white rounded shadow p-2 mt-2 z-10 w-full max-h-80 overflow-y-auto">
+                {occurrences.map((optionEl, index) => (
+                  <div
+                    key={index}
+                    className="p-2 mb-2 cursor-pointer"
+                    onClick={() => {
+                      handleChange("occurrence", optionEl.id);
+                      setOccurrenceOptions(false);
+                    }}
+                  >
+                    <strong>Chassi:</strong> {optionEl.vehicleChassis ?? '-'} <strong>Modelo:</strong> {optionEl.vehicleModel || optionEl.vehicleName || '-'} <strong>Placa:</strong> {optionEl.vehicleLicensePlate ?? '-'}
+                  </div>
+                ))}
+                {occurrenceLoading && <div className="p-2 mb-2 cursor-block">Carregando...</div>}
+                {!occurrenceLoading && occurrenceHasMoreData && <div className="p-2 mb-2 cursor-block" onClick={() => getOccurrences(occurrencePage + 1)}>Carregar mais</div>}
+                {!occurrenceLoading && !occurrenceHasMoreData && occurrences.length === 0 && <div className="p-2 mb-2 cursor-block">Nenhum resultado encontrado</div>}
+              </div>}
 
-            <div className="grid grid-cols-2 gap-6 mt-[15px]">
-              <div>
+              <div className="pt-5">
                 <label className="block text-size-16 mb-1 font-semibold">
-                  Data Início *
+                  Box
                 </label>
-                <DatePicker
+                <Select
                   className="form-group-lg"
-                  value={form.startDate}
-                  onChange={(val) => handleChange("startDate", val as string)}
-                  inputProps={{ placeholder: "Escolha a data" }}
-                  dateFormat="DD-MM-YYYY"
-                  timeFormat={false}
-                  locale="pt-br"
+                  options={serviceBays.map(serviceBay => ({ id: serviceBay.id!, label: serviceBay.name }))}
+                  value={[form.serviceBay]}
+                  onChange={(item) => handleChange("serviceBay", item?.id || "")}
+                  disabled={isView}
                 />
               </div>
-              <div>
-                <label className="block text-size-16 mb-1 font-semibold">
-                  Hora início *
-                </label>
-                <TimePicker
-                  className="form-group-lg"
-                  value={form.startTime}
-                  onChange={(val) => handleChange("startTime", val as string)}
-                  showIcon
-                />
-              </div>
-            </div>
 
-            <div className="grid grid-cols-2 gap-6 mt-[15px]">
-              <div>
-                <label className="block text-size-16 mb-1 font-semibold">
-                  Data Fim *
-                </label>
-                <DatePicker
-                  className="form-group-lg"
-                  value={form.endDate}
-                  onChange={(val) => handleChange("endDate", val as string)}
-                  inputProps={{ placeholder: "Escolha a data" }}
-                  dateFormat="DD-MM-YYYY"
-                  timeFormat={false}
-                  locale="pt-br"
-                />
+              <div className="grid grid-cols-2 gap-6 mt-[15px]">
+                <div>
+                  <label className="block text-size-16 mb-1 font-semibold">
+                    Data Início *
+                  </label>
+                  {isView ?
+                    <div className="text-[14px] text-[#98A2B3] mt-2">
+                      {initialData?.startDate?.toLocaleDateString('pt-BR', {
+                        day: '2-digit',
+                        month: '2-digit',
+                        year: 'numeric',
+                      })}
+                    </div>
+                    :
+                    <DatePicker
+                      className="form-group-lg"
+                      value={form.startDate}
+                      onChange={(val) => handleChange("startDate", val as string)}
+                      inputProps={{ placeholder: "Escolha a data" }}
+                      dateFormat="DD-MM-YYYY"
+                      timeFormat={false}
+                      locale="pt-br"
+                    />
+                  }
+                </div>
+                <div>
+                  <label className="block text-size-16 mb-1 font-semibold">
+                    Hora início *
+                  </label>
+                  {isView ?
+                    <div className="text-[14px] text-[#98A2B3] mt-2">
+                      {initialData?.startDate?.toLocaleTimeString('pt-BR', {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </div>
+                    :
+                  <TimePicker
+                    className="form-group-lg"
+                    value={form.startTime}
+                    onChange={(val) => handleChange("startTime", val as string)}
+                    showIcon
+                  />}
+                </div>
               </div>
-              <div>
-                <label className="block text-size-16 mb-1 font-semibold">
-                  Hora fim *
-                </label>
-                <TimePicker
-                  className="form-group-lg"
-                  value={form.endTime}
-                  onChange={(val) => handleChange("endTime", val as string)}
-                  showIcon
-                />
-              </div>
-            </div>
 
-            <div className="flex justify-end">
-              <div className="text-[14px] text-[#067647] bg-[#ECFDF3] border border-[#ABEFC6] px-3 py-1 inline-block rounded-full mt-3">
-                Agenda disponível
+              <div className="grid grid-cols-2 gap-6 mt-[15px]">
+                <div>
+                  <label className="block text-size-16 mb-1 font-semibold">
+                    Data Fim *
+                  </label>
+                  {isView ?
+                    <div className="text-[14px] text-[#98A2B3] mt-2">
+                      {initialData?.endDate?.toLocaleDateString('pt-BR', {
+                        day: '2-digit',
+                        month: '2-digit',
+                        year: 'numeric',
+                      })}
+                    </div>
+                    :
+                  <DatePicker
+                    className="form-group-lg"
+                    value={form.endDate}
+                    onChange={(val) => handleChange("endDate", val as string)}
+                    inputProps={{ placeholder: "Escolha a data" }}
+                    dateFormat="DD-MM-YYYY"
+                    timeFormat={false}
+                    locale="pt-br"
+                  />}
+                </div>
+                <div>
+                  <label className="block text-size-16 mb-1 font-semibold">
+                    Hora fim *
+                  </label>
+                  {isView ?
+                    <div className="text-[14px] text-[#98A2B3] mt-2">
+                      {initialData?.endDate?.toLocaleTimeString('pt-BR', {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </div>
+                    :
+                  <TimePicker
+                    className="form-group-lg"
+                    value={form.endTime}
+                    onChange={(val) => handleChange("endTime", val as string)}
+                    showIcon
+                  />}
+                </div>
               </div>
-            </div>
-          </div>
-        </Dialog.Body>
 
-        <Dialog.Footer>
-          <div className="flex justify-between w-full py-[5px]">
-            <button type="button" className="text-[14px] text-[#98A2B3] mt-2">
-              Excluir agenda
-            </button>
-            <Button type="submit" bsStyle="primary">
-              Salvar
-            </Button>
-          </div>
-        </Dialog.Footer>
-      </form>
-    </Dialog>
+              {/* 
+              TODO: Adicionar a lógica para verificar se a agenda está disponível
+              <div className="flex justify-end">
+                <div className="text-[14px] text-[#067647] bg-[#ECFDF3] border border-[#ABEFC6] px-3 py-1 inline-block rounded-full mt-3">
+                  Agenda disponível
+                </div>
+              </div> */}
+            </div>
+          </Dialog.Body>
+
+          <Dialog.Footer>
+            <div className="flex justify-between w-full py-[5px]">
+              {initialData?.id && <button
+                type="button"
+                className={`text-[14px] text-[#98A2B3] mt-2 ${isDeleting ? 'btn btn-loading disabled' : ''}`}
+                onClick={() => setIsDeleting(true)}
+                disabled={isDeleting}
+              >
+                Excluir agenda
+              </button>}
+              {!isView && <Button
+                className={`btn btn-primary ${isLoading ? 'btn-loading disabled' : ''}`}
+                type="submit"
+                disabled={isLoading}
+              >
+                Salvar
+              </Button>}
+            </div>
+          </Dialog.Footer>
+        </form>
+      </Dialog>
+
+      <ConfirmDialog
+        show={isDeleting}
+        title="Excluir agendamento"
+        body="Tem certeza que deseja excluir o agendamento?"
+        onClose={() => setIsDeleting(false)}
+        onConfirm={async () => {
+          setIsDeleting(true);
+          try {
+            await onDelete(initialData?.id);
+            onClose();
+          } catch (error: any) {
+            setError(error.message || 'Erro ao deletar agendamento');
+          } finally {
+            setIsDeleting(false);
+          }
+        }}
+      />
+
+      <ErrorDialog
+        show={!!error}
+        title="Erro no agendamento"
+        body={error}
+        onClose={() => setError(null)}
+      />
+    </>
   );
 };
 

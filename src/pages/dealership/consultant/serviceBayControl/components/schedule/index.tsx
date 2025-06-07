@@ -8,8 +8,6 @@ import Day from "./Day";
 import Week from "./Week";
 import Month from "./Month";
 
-import CreateSchedulingDialog from "./dialogs/CreateSchedulingDialog";
-
 interface IServiceBayScheduleProps {
   serviceBays: ServiceBay[];
   firstWeekDay: Date;
@@ -20,14 +18,11 @@ interface IServiceBayScheduleProps {
   handleScheduleSidebar: () => void;
   scheduleViewType: ScheduleViewType;
   setScheduleViewType: (type: ScheduleViewType) => void;
-  onCreateSchedule: () => void; // ✅ NOVA PROP
+  onCreateSchedule: () => void;
+  setSchedule: (schedule: ServiceBaySchedule) => void;
 }
 
 const Schedule = (props: IServiceBayScheduleProps) => {
-  const [scheduling, setScheduling] = useState<ServiceBaySchedule | undefined>();
-  const handleScheduling = (serviceBaySchedule: ServiceBaySchedule) =>
-    setScheduling(serviceBaySchedule);
-
   const boxCount = props.serviceBays.length;
 
   const getBoxWidthClass = () => {
@@ -60,7 +55,10 @@ const Schedule = (props: IServiceBayScheduleProps) => {
               <Week 
                 {...props} 
                 consultantMonthSchedule={props.consultantMonthSchedule.filter(schedule => schedule.serviceBay?.id === serviceBay.id)}
-                handleScheduling={handleScheduling} 
+                openScheduleModal={(schedule: ServiceBaySchedule) => {
+                  props.setSchedule(schedule);
+                  props.onCreateSchedule();
+                }}
               />
             )}
 
@@ -68,17 +66,15 @@ const Schedule = (props: IServiceBayScheduleProps) => {
               <Day 
                 {...props} 
                 consultantMonthSchedule={props.consultantMonthSchedule.filter(schedule => schedule.serviceBay?.id === serviceBay.id)}
-                handleScheduling={handleScheduling} 
+                openScheduleModal={(schedule: ServiceBaySchedule) => {
+                  props.setSchedule(schedule);
+                  props.onCreateSchedule();
+                }}
               />
             )}
           </div>
         ))}
       </div>
-
-      <CreateSchedulingDialog
-        show={!!scheduling}
-        onClose={() => setScheduling(undefined)}
-      />
     </div>
   );
 };

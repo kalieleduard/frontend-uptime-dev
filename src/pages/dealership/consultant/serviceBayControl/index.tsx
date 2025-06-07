@@ -11,7 +11,7 @@ import { Loading } from "../../../../utils/loading";
 
 import ServiceBayList from "./components/serviceBayList";
 import useServiceBay from "../../../../hooks/useServiceBay";
-import { ServiceBay } from "../../../../models/serviceBay";
+import { ServiceBay, ServiceBaySchedule } from "../../../../models/serviceBay";
 
 export type ScheduleViewType = "month" | "week" | "day";
 
@@ -29,16 +29,20 @@ const ServiceBayControl = () => {
     setServiceBayIdsSelected,
     save,
     remove,
+    scheduleServiceBay,
+    occurrences,
+    occurrencePage,
+    occurrenceLoading,
+    occurrenceHasMoreData,
+    getOccurrences,
+    unscheduleServiceBay,
    } = useServiceBay();
 
   const [scheduleSidebar, setScheduleSidebar] = useState(true);
   const [scheduleViewType, setScheduleViewType] = useState<ScheduleViewType>("week");
   const [showScheduleModal, setShowScheduleModal] = useState(false);
-
-  const handleSaveSchedule = (data: any) => {
-    console.log("Novo agendamento:", data);
-  };
-
+  const [schedule, setSchedule] = useState<ServiceBaySchedule | null>(null);
+  
   return (
     <Page>
       {loading ? (
@@ -93,15 +97,24 @@ const ServiceBayControl = () => {
                   scheduleViewType={scheduleViewType}
                   setScheduleViewType={setScheduleViewType}
                   onCreateSchedule={() => setShowScheduleModal(true)}
+                  setSchedule={setSchedule}
                 />
               </div>
             </div>
           </div>
 
           <ServiceBayScheduleModal
+            initialData={schedule}
+            serviceBays={serviceBays}
             isOpen={showScheduleModal}
             onClose={() => setShowScheduleModal(false)}
-            onSave={handleSaveSchedule}
+            onSave={scheduleServiceBay}
+            onDelete={unscheduleServiceBay}
+            occurrences={occurrences}
+            occurrencePage={occurrencePage}
+            occurrenceLoading={occurrenceLoading}
+            occurrenceHasMoreData={occurrenceHasMoreData}
+            getOccurrences={getOccurrences}
           />
         </>
       )}
