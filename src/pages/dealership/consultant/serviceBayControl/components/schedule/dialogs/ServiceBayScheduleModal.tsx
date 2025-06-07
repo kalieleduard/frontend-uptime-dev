@@ -249,21 +249,21 @@ const ServiceBayScheduleModal = ({
 
           <Dialog.Footer>
             <div className="flex justify-between w-full py-[5px]">
-              {initialData?.id && <button
+              {initialData?.id ? <button
                 type="button"
                 className={`text-[14px] text-[#98A2B3] mt-2 ${isDeleting ? 'btn btn-loading disabled' : ''}`}
                 onClick={() => setIsDeleting(true)}
                 disabled={isDeleting}
               >
                 Excluir agenda
-              </button>}
-              {!isView && <Button
+              </button> : <div />}
+              {!isView ? <Button
                 className={`btn btn-primary ${isLoading ? 'btn-loading disabled' : ''}`}
                 type="submit"
                 disabled={isLoading}
               >
                 Salvar
-              </Button>}
+              </Button> : <div />}
             </div>
           </Dialog.Footer>
         </form>
