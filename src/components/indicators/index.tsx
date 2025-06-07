@@ -1,86 +1,39 @@
-import { useState } from "react";
-import "./styles.scss";
 import RepairIndicators from "./components/repairIndicators";
+import useIndicators from "../../hooks/useIndicators";
 import VerticalBarChart from "./components/verticalBarChart";
 import GroupTable from "./components/table";
+
+import "./styles.scss";
 
 interface IIIndicatorProps {
   closeSidebar: () => void;
 }
 
-type CustomData = {
-  label: string;
-  color: string;
-  value: number;
-};
-
-const callsForClients: CustomData[] = [
-  { label: "Rodocentro", value: 32, color: "brand-info" },
-  { label: "LogExpress", value: 29, color: "brand-info" },
-  { label: "AlphaCarga", value: 26, color: "brand-info" },
-  { label: "RápidoSul", value: 24, color: "brand-info" },
-  { label: "MegaLog", value: 22, color: "brand-info" },
-  { label: "ViaNorte", value: 20, color: "brand-info" },
-  { label: "Movelog", value: 18, color: "brand-info" },
-  { label: "CargoMax", value: 15, color: "brand-info" },
-  { label: "TransLeste", value: 13, color: "brand-info" },
-];
-
-const callsByModel: CustomData[] = [
-  { label: "Constellation 24.280", value: 45, color: "brand-secondary" },
-  { label: "Delivery 11.180", value: 33, color: "brand-secondary" },
-  { label: "Meteor 28.460", value: 27, color: "brand-secondary" },
-  { label: "Constellation 31.320", value: 25, color: "brand-secondary" },
-  { label: "Delivery 9.170", value: 22, color: "brand-secondary" },
-  { label: "Worker 17.210", value: 20, color: "brand-secondary" },
-  { label: "Constellation 19.330", value: 18, color: "brand-secondary" },
-  { label: "Delivery Express", value: 16, color: "brand-secondary" },
-  { label: "Worker 13.180", value: 13, color: "brand-secondary" },
-];
-
-const callsByLegislation: CustomData[] = [
-  { label: "Euro 6", value: 31, color: "brand-primary" },
-  { label: "Euro 5", value: 27, color: "brand-primary" },
-  { label: "Euro 4", value: 21, color: "brand-primary" },
-  { label: "Elétrico", value: 19, color: "brand-primary" },
-];
-
-const callsByCity: CustomData[] = [
-  { label: "São Paulo (SP)", value: 36, color: "color-map-marker-geofence" },
-  {
-    label: "Belo Horizonte (MG)",
-    value: 32,
-    color: "color-map-marker-geofence",
-  },
-  { label: "Curitiba (PR)", value: 29, color: "color-map-marker-geofence" },
-  { label: "Salvador (BA)", value: 25, color: "color-map-marker-geofence" },
-  {
-    label: "Rio de Janeiro (RJ)",
-    value: 23,
-    color: "color-map-marker-geofence",
-  },
-  { label: "Porto Alegre (RS)", value: 21, color: "color-map-marker-geofence" },
-  { label: "Campinas (SP)", value: 18, color: "color-map-marker-geofence" },
-  { label: "Recife (PE)", value: 15, color: "color-map-marker-geofence" },
-  { label: "Goiânia (GO)", value: 12, color: "color-map-marker-geofence" },
-];
-
-const callsByState: CustomData[] = [
-  { label: "SP", value: 34, color: "color-warmup-salmon" },
-  { label: "MG", value: 30, color: "color-warmup-salmon" },
-  { label: "PR", value: 27, color: "color-warmup-salmon" },
-  { label: "BA", value: 25, color: "color-warmup-salmon" },
-  { label: "RJ", value: 22, color: "color-warmup-salmon" },
-  { label: "RS", value: 20, color: "color-warmup-salmon" },
-  { label: "SC", value: 18, color: "color-warmup-salmon" },
-  { label: "GO", value: 16, color: "color-warmup-salmon" },
-  { label: "PE", value: 14, color: "color-warmup-salmon" },
-];
-
 const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
-  const [selectedMetric, setSelectedMetric] = useState<"average" | "quantity">(
-    "average"
-  );
+  const {
+    loading,
+
+    inProgressIndicators,
+    selectedMetric,
+    setSelectedMetric,
+
+    customer,
+    model,
+    emissionStandard,
+    city,
+    state,
+
+    customerIndicators,
+    modelIndicators,
+    emissionStandardIndicators,
+    stateIndicators,
+    cityIndicators,
+    groupIndicators,
+
+    disableChart,
+    filterCharts,
+  } = useIndicators();
+
   return (
     <>
       <div className="bg-calendar-sidebar" onClick={() => closeSidebar()} />
@@ -95,17 +48,15 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
           <div className="flex">
             <div>
               <button
-                className={`btn rounded-tr-none rounded-br-none w-[125px] ${
-                  selectedMetric === "average" ? "btn-primary" : "btn-default"
-                }`}
+                className={`btn rounded-tr-none rounded-br-none w-[125px] ${selectedMetric === "average" ? "btn-primary" : "btn-default"
+                  }`}
                 onClick={() => setSelectedMetric("average")}
               >
                 Média de tempo
               </button>
               <button
-                className={`btn rounded-tl-none rounded-bl-none w-[125px] ${
-                  selectedMetric === "quantity" ? "btn-primary" : "btn-default"
-                }`}
+                className={`btn rounded-tl-none rounded-bl-none w-[125px] ${selectedMetric === "quantity" ? "btn-primary" : "btn-default"
+                  }`}
                 onClick={() => setSelectedMetric("quantity")}
               >
                 Quantidade
@@ -113,75 +64,116 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
             </div>
           </div>
         </div>
+
         {selectedMetric === "average" && (
           <div className="overflow-y-scroll h-[100%] pb-[10%]">
             <div className="flex pt-[15px] gap-6">
               <div className="w-[85%]">
-                <RepairIndicators />
+                <RepairIndicators
+                  steps={inProgressIndicators?.totalBySteps ?? []}
+                  loading={loading}
+                />
               </div>
               <div className="flex flex-column justify-between gap-6 w-[15%]">
                 <div className="border rounded flex flex-column items-center justify-center h-[80px]">
-                  <p className="text-color-info text-[30px] m-[0]">695</p>
-                  <p className="text-[15px] text-color-darker m-[0]">
-                    Total em reparo
-                  </p>
+                  <p className="text-color-info text-[30px]">{loading ? '-' : inProgressIndicators?.totalOfInProgressOccurrence}</p>
+                  <p className="text-[15px] text-color-darker">Total em reparo</p>
                 </div>
                 <div className="border rounded flex flex-column items-center justify-center h-[80px]">
-                  <p className="text-color-info text-[30px] m-[0]">1207</p>
-                  <p className="text-[15px] text-color-darker m-[0]">
-                    Total concluído
-                  </p>
+                  <p className="text-color-info text-[30px]">{loading ? '-' : inProgressIndicators?.totalOfFinishedOccurrence}</p>
+                  <p className="text-[15px] text-color-darker">Total concluído</p>
                 </div>
               </div>
             </div>
 
             <div className="flex pt-[25px] gap-6 vertical-charts">
-              <div className="w-[50%] min-h-[360px] overflow-auto">
-                <VerticalBarChart
-                  title="Chamados por cliente"
-                  data={callsForClients}
-                />
-              </div>
-              <div className="w-[50%] min-h-[360px] overflow-auto">
-                <VerticalBarChart
-                  title="Chamados por modelo"
-                  data={callsByModel}
-                  yAxisWidth={150}
-                  marginRight={-60}
-                />
-              </div>
-            </div>
+              <div className="min-h-[360px] overflow-auto">
+                <div className="flex pt-[25px] gap-6 vertical-charts">
+                  <div className="w-[50%] min-h-[360px] overflow-auto">
+                    <VerticalBarChart
+                      title="Chamados por cliente"
+                      data={customerIndicators
+                        .map(item => ({
+                          label: item.name,
+                          value: item.qtd,
+                          color: customer && customer !== item.name ? 'brand-primary-decent' : 'brand-info'
+                        }))
+                      }
+                      onBarClick={(element) => filterCharts("customer", element.label)}
+                    />
+                  </div>
+                  <div className="w-[50%] min-h-[360px] overflow-auto">
+                    <VerticalBarChart
+                      title="Chamados por modelo"
+                      data={modelIndicators
+                        .map(item => ({
+                          label: item.name,
+                          value: item.qtd,
+                          color: model && model !== item.name ? 'brand-secondary-decent' : 'brand-secondary'
+                        }))
+                      }
+                      yAxisWidth={150}
+                      marginRight={-60}
+                      onBarClick={(element) => filterCharts("model", element.label)}
+                    />
+                  </div>
+                </div>
 
-            <div className="flex pt-[25px] gap-6 vertical-charts">
-              <div className="w-[50%] min-h-[360px] overflow-auto">
-                <GroupTable />
-              </div>
-              <div className="w-[50%] min-h-[360px] overflow-auto">
-                <VerticalBarChart
-                  title="Chamados por legislação"
-                  data={callsByLegislation}
-                  yAxisWidth={60}
-                  marginRight={0}
-                />
-              </div>
-            </div>
+                <div className="flex pt-[25px] gap-6 vertical-charts">
+                  <div className="w-[50%] min-h-[360px] overflow-auto">
+                    <GroupTable
+                      data={groupIndicators}
+                    />
+                  </div>
+                  <div className="w-[50%] min-h-[360px] overflow-auto">
+                    <VerticalBarChart
+                      title="Chamados por legislação"
+                      data={emissionStandardIndicators
+                        .map(item => ({
+                          label: item.name,
+                          value: item.qtd,
+                          color: emissionStandard && emissionStandard !== item.name ? 'brand-primary-decent' : 'brand-primary'
+                        }))
+                      }
+                      yAxisWidth={60}
+                      marginRight={0}
+                      onBarClick={(element) => filterCharts("emissionStandard", element.label)}
+                    />
+                  </div>
+                </div>
 
-            <div className="flex pt-[25px] gap-6 vertical-charts">
-              <div className="w-[50%] min-h-[360px] overflow-auto">
-                <VerticalBarChart
-                  title="Chamados por cidade"
-                  data={callsByCity}
-                  yAxisWidth={140}
-                  marginRight={0}
-                />
-              </div>
-              <div className="w-[50%] min-h-[360px] overflow-auto">
-                <VerticalBarChart
-                  title="Chamados por estado"
-                  data={callsByState}
-                  yAxisWidth={50}
-                  marginRight={0}
-                />
+                <div className="flex pt-[25px] gap-6 vertical-charts">
+                  <div className="w-[50%] min-h-[360px] overflow-auto">
+                    <VerticalBarChart
+                      title="Chamados por cidade"
+                      data={cityIndicators
+                        .map(item => ({
+                          label: item.name,
+                          value: item.qtd,
+                          color: city && city !== item.name ? 'brand-warning-decent' : 'color-map-marker-geofence'
+                        }))
+                      }
+                      yAxisWidth={140}
+                      marginRight={0}
+                      onBarClick={(element) => filterCharts("city", element.label)}
+                    />
+                  </div>
+                  <div className="w-[50%] min-h-[360px] overflow-auto">
+                    <VerticalBarChart
+                      title="Chamados por estado"
+                      data={stateIndicators
+                        .map(item => ({
+                          label: item.name,
+                          value: item.qtd,
+                          color: state && state !== item.name ? 'brand-danger-decent' : 'color-warmup-salmon'
+                        }))
+                      }
+                      yAxisWidth={50}
+                      marginRight={0}
+                      onBarClick={(element) => filterCharts("state", element.label)}
+                    />
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -191,17 +183,20 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
           <div className="overflow-y-scroll h-[100%] pb-[10%]">
             <div className="flex pt-[15px] gap-6">
               <div className="w-[85%]">
-                <RepairIndicators />
+                <RepairIndicators
+                  steps={inProgressIndicators?.totalBySteps ?? []}
+                  loading={loading}
+                />
               </div>
               <div className="flex flex-column justify-between gap-6 w-[15%]">
                 <div className="border rounded flex flex-column items-center justify-center h-[80px]">
-                  <p className="text-color-info text-[30px] m-[0]">695</p>
+                  <p className="text-color-info text-[30px] m-[0]">{loading ? '-' : inProgressIndicators?.totalOfInProgressOccurrence}</p>
                   <p className="text-[15px] text-color-darker m-[0]">
                     Total em reparo
                   </p>
                 </div>
                 <div className="border rounded flex flex-column items-center justify-center h-[80px]">
-                  <p className="text-color-info text-[30px] m-[0]">1207</p>
+                  <p className="text-color-info text-[30px] m-[0]">{loading ? '-' : inProgressIndicators?.totalOfFinishedOccurrence}</p>
                   <p className="text-[15px] text-color-darker m-[0]">
                     Total concluído
                   </p>
@@ -213,29 +208,46 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
               <div className="w-[50%] min-h-[360px] overflow-auto">
                 <VerticalBarChart
                   title="Chamados por cliente"
-                  data={callsForClients}
+                  data={customerIndicators.map(item => ({
+                    label: item.name,
+                    value: item.qtd,
+                    color: customer && customer !== item.name ? 'brand-primary-decent' : 'brand-info'
+                  }))}
+                  onBarClick={(element) => filterCharts("customer", element.label)}
                 />
               </div>
               <div className="w-[50%] min-h-[360px] overflow-auto">
                 <VerticalBarChart
                   title="Chamados por modelo"
-                  data={callsByModel}
+                  data={modelIndicators.map(item => ({
+                    label: item.name,
+                    value: item.qtd,
+                    color: model && model !== item.name ? 'brand-secondary-decent' : 'brand-secondary'
+                  }))}
                   yAxisWidth={150}
                   marginRight={-60}
+                  onBarClick={(element) => filterCharts("model", element.label)}
                 />
               </div>
             </div>
 
             <div className="flex pt-[25px] gap-6 vertical-charts">
               <div className="w-[50%] min-h-[360px] overflow-auto">
-                <GroupTable />
+                <GroupTable
+                  data={groupIndicators}
+                />
               </div>
               <div className="w-[50%] min-h-[360px] overflow-auto">
                 <VerticalBarChart
                   title="Chamados por legislação"
-                  data={callsByLegislation}
+                  data={emissionStandardIndicators.map(item => ({
+                    label: item.name,
+                    value: item.qtd,
+                    color: emissionStandard && emissionStandard !== item.name ? 'brand-primary-decent' : 'brand-primary'
+                  }))}
                   yAxisWidth={60}
                   marginRight={0}
+                  onBarClick={(element) => filterCharts("emissionStandard", element.label)}
                 />
               </div>
             </div>
@@ -244,17 +256,27 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
               <div className="w-[50%] min-h-[360px] overflow-auto">
                 <VerticalBarChart
                   title="Chamados por cidade"
-                  data={callsByCity}
+                  data={cityIndicators.map(item => ({
+                    label: item.name,
+                    value: item.qtd,
+                    color: city && city !== item.name ? 'brand-warning-decent' : 'color-map-marker-geofence'
+                  }))}
                   yAxisWidth={140}
                   marginRight={0}
+                  onBarClick={(element) => filterCharts("city", element.label)}
                 />
               </div>
               <div className="w-[50%] min-h-[360px] overflow-auto">
                 <VerticalBarChart
                   title="Chamados por estado"
-                  data={callsByState}
+                  data={stateIndicators.map(item => ({
+                    label: item.name,
+                    value: item.qtd,
+                    color: state && state !== item.name ? 'brand-danger-decent' : 'color-warmup-salmon'
+                  }))}
                   yAxisWidth={50}
                   marginRight={0}
+                  onBarClick={(element) => filterCharts("state", element.label)}
                 />
               </div>
             </div>
