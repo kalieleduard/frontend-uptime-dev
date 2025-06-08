@@ -49,23 +49,23 @@ const ServiceBayScheduleModal = ({
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({
-    serviceBay: initialData?.serviceBay || "",
-    startDate: initialData?.startDate || defaultStartDate.toLocaleDateString('pt-BR'),
-    startTime: initialData?.startTime || defaultStartDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
-    endDate: initialData?.endDate || defaultEndDate.toLocaleDateString('pt-BR'),
-    endTime: initialData?.endTime || defaultEndDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
-    occurrence: initialData?.occurrence || "",
+    serviceBay: "",
+    startDate: null,
+    startTime: null,
+    endDate: null,
+    endTime: null,
+    occurrence: null,
   });
 
   useEffect(() => {
     setIsView(initialData?.serviceBay?.id && initialData?.occurrence?.id);
     setForm({
-      serviceBay: initialData?.serviceBay?.id || "",
-      startDate: initialData?.startDate || defaultStartDate.toLocaleDateString('pt-BR'),
-      startTime: initialData?.startTime || defaultStartDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
-      endDate: initialData?.endDate || defaultEndDate.toLocaleDateString('pt-BR'),
-      endTime: initialData?.endTime || defaultEndDate.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
-      occurrence: initialData?.occurrence?.id || "",
+      serviceBay: initialData?.serviceBay?.id,
+      startDate: initialData?.startDate,
+      startTime: initialData?.startTime,
+      endDate: initialData?.endDate,
+      endTime: initialData?.endTime,
+      occurrence: initialData?.occurrence?.id,
     });
   }, [isOpen]);
 
@@ -76,12 +76,13 @@ const ServiceBayScheduleModal = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
+    
     try {
       await onSave({
         serviceBay: form.serviceBay,
         occurrence: form.occurrence,
-        startDate: new Date(`${form.startDate} ${form.startTime}`),
-        endDate: new Date(`${form.endDate} ${form.endTime}`),
+        startDate: form.startDate && form.startTime ? new Date(form.startDate).setHours((form.startTime as any)?.split(':')[0], (form.startTime as any)?.split(':')[1], 0, 0) : null,
+        endDate: form.endDate && form.endTime ? new Date(form.endDate).setHours((form.endTime as any)?.split(':')[0], (form.endTime as any)?.split(':')[1], 0, 0) : null,
       });
       onClose();
     } catch (error: any) {
@@ -162,7 +163,7 @@ const ServiceBayScheduleModal = ({
                     :
                     <DatePicker
                       className="form-group-lg"
-                      value={form.startDate}
+                      value={form.startDate || ''}
                       onChange={(val) => handleChange("startDate", val as string)}
                       inputProps={{ placeholder: "Escolha a data" }}
                       dateFormat="DD-MM-YYYY"
@@ -185,7 +186,7 @@ const ServiceBayScheduleModal = ({
                     :
                   <TimePicker
                     className="form-group-lg"
-                    value={form.startTime}
+                    value={form.startTime || ''}
                     onChange={(val) => handleChange("startTime", val as string)}
                     showIcon
                   />}
@@ -208,7 +209,7 @@ const ServiceBayScheduleModal = ({
                     :
                   <DatePicker
                     className="form-group-lg"
-                    value={form.endDate}
+                    value={form.endDate || ''}
                     onChange={(val) => handleChange("endDate", val as string)}
                     inputProps={{ placeholder: "Escolha a data" }}
                     dateFormat="DD-MM-YYYY"
@@ -230,7 +231,7 @@ const ServiceBayScheduleModal = ({
                     :
                   <TimePicker
                     className="form-group-lg"
-                    value={form.endTime}
+                    value={form.endTime || ''}
                     onChange={(val) => handleChange("endTime", val as string)}
                     showIcon
                   />}

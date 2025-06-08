@@ -50,8 +50,8 @@ export const createServiceBaySchedule = async (serviceBaySchedule: any): Promise
     try {
         const response = await apiService.post<any>(`/service-bay-schedule`, 
             {
-                startDate: serviceBaySchedule.startDate?.toISOString(),
-                endDate: serviceBaySchedule.endDate?.toISOString(),
+                startDate: serviceBaySchedule.startDate ? new Date(new Date(serviceBaySchedule.startDate).getTime() - (3 * 60 * 60 * 1000)).toISOString() : null,
+                endDate: serviceBaySchedule.endDate ? new Date(new Date(serviceBaySchedule.endDate).getTime() - (3 * 60 * 60 * 1000)).toISOString() : null,
                 occurrenceUuid: serviceBaySchedule.occurrence,
                 serviceBayId: serviceBaySchedule.serviceBay
             }
