@@ -88,8 +88,12 @@ export const fetchOccurrencesByEmissionStandardIndicators = async (persona: stri
     try {
         const firstDayOfTheYear = new Date(new Date().getFullYear(), 0, 1).toISOString().split('T')[0];
         const lastDayOfTheYear = new Date(new Date().getFullYear(), 11, 31).toISOString().split('T')[0];
-        const response = await apiService.get<any[]>(`/occurrence/analytics/${persona}/occurrence-by-legislation`, { params: { createdStartAt: firstDayOfTheYear, createdEndAt: lastDayOfTheYear, ...filter } });
-        return (response.data ?? []).map((el: any) => ({ name: el.emission_standard, qtd: el.count, averageTime: el.average }));
+        const response = await apiService.get<any>(`/occurrence/analytics/${persona}/occurrence-by-legislation`, { params: { createdStartAt: firstDayOfTheYear, createdEndAt: lastDayOfTheYear, ...filter } });
+        return (response.data?.amount ?? []).map((el: any) => ({
+            name: el.emission_standard,
+            qtd: el.count,
+            averageTime: (response.data?.average ?? []).find((item: any) => item.emission_standard === el.emission_standard)?.avg_minutes ?? 0,
+        }));
     } catch (error) {
         console.error(error);
         return [];
