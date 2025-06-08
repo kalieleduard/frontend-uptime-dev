@@ -143,3 +143,21 @@ code {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+
+.icon-right .input-group-addon {
+  right: 0 !important;
+  left: auto !important;
+}
+
+.icon-right input {
+  padding-left: 10px !important;
+}
+
+.icon-right .rioglyph.rioglyph-time-alt {
+  position: absolute;
+  top: 13px;
+}
+
+.icon-right .TimePickerIncreaseButton.input-group-addon {
+  right: 20px !important;
+}

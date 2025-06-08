@@ -1,6 +1,9 @@
 import { useState } from "react";
 
-import { ServiceBay, ServiceBaySchedule } from "../../../../../../models/serviceBay";
+import {
+  ServiceBay,
+  ServiceBaySchedule,
+} from "../../../../../../models/serviceBay";
 
 import { ScheduleViewType } from "../..";
 import Title from "./Title";
@@ -40,21 +43,27 @@ const Schedule = (props: IServiceBayScheduleProps) => {
             key={index}
             className={`${getBoxWidthClass()} flex-shrink-0 flex flex-col border-t-2 border-r-8 p-8`}
           >
-            <span>{serviceBay.name}</span>
+            <span className="text-[16px] font-semibold uppercase">
+              {serviceBay.name}
+            </span>
 
             {props.scheduleViewType === "month" && (
               <Month
                 {...props}
-                consultantMonthSchedule={props.consultantMonthSchedule.filter(schedule => schedule.serviceBay?.id === serviceBay.id)}
+                consultantMonthSchedule={props.consultantMonthSchedule.filter(
+                  (schedule) => schedule.serviceBay?.id === serviceBay.id
+                )}
                 setCurrentDate={props.setCurrentDate}
                 setScheduleViewType={props.setScheduleViewType}
               />
             )}
 
             {props.scheduleViewType === "week" && (
-              <Week 
-                {...props} 
-                consultantMonthSchedule={props.consultantMonthSchedule.filter(schedule => schedule.serviceBay?.id === serviceBay.id)}
+              <Week
+                {...props}
+                consultantMonthSchedule={props.consultantMonthSchedule.filter(
+                  (schedule) => schedule.serviceBay?.id === serviceBay.id
+                )}
                 openScheduleModal={(schedule: ServiceBaySchedule) => {
                   props.setSchedule(schedule);
                   props.onCreateSchedule();
@@ -63,9 +72,11 @@ const Schedule = (props: IServiceBayScheduleProps) => {
             )}
 
             {props.scheduleViewType === "day" && (
-              <Day 
-                {...props} 
-                consultantMonthSchedule={props.consultantMonthSchedule.filter(schedule => schedule.serviceBay?.id === serviceBay.id)}
+              <Day
+                {...props}
+                consultantMonthSchedule={props.consultantMonthSchedule.filter(
+                  (schedule) => schedule.serviceBay?.id === serviceBay.id
+                )}
                 openScheduleModal={(schedule: ServiceBaySchedule) => {
                   props.setSchedule(schedule);
                   props.onCreateSchedule();

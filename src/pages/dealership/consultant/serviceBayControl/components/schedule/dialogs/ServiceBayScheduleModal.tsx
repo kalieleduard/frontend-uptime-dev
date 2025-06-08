@@ -42,8 +42,12 @@ const ServiceBayScheduleModal = ({
 
   const [isView, setIsView] = useState(false);
 
-  const defaultStartDate = new Date(new Date().setHours(new Date().getHours() + 1, 0, 0, 0));
-  const defaultEndDate = new Date(new Date().setHours(new Date().getHours() + 2, 0, 0, 0));
+  const defaultStartDate = new Date(
+    new Date().setHours(new Date().getHours() + 1, 0, 0, 0)
+  );
+  const defaultEndDate = new Date(
+    new Date().setHours(new Date().getHours() + 2, 0, 0, 0)
+  );
 
   const [isLoading, setIsLoading] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -76,17 +80,33 @@ const ServiceBayScheduleModal = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    
+
     try {
       await onSave({
         serviceBay: form.serviceBay,
         occurrence: form.occurrence,
-        startDate: form.startDate && form.startTime ? new Date(form.startDate).setHours((form.startTime as any)?.split(':')[0], (form.startTime as any)?.split(':')[1], 0, 0) : null,
-        endDate: form.endDate && form.endTime ? new Date(form.endDate).setHours((form.endTime as any)?.split(':')[0], (form.endTime as any)?.split(':')[1], 0, 0) : null,
+        startDate:
+          form.startDate && form.startTime
+            ? new Date(form.startDate).setHours(
+                (form.startTime as any)?.split(":")[0],
+                (form.startTime as any)?.split(":")[1],
+                0,
+                0
+              )
+            : null,
+        endDate:
+          form.endDate && form.endTime
+            ? new Date(form.endDate).setHours(
+                (form.endTime as any)?.split(":")[0],
+                (form.endTime as any)?.split(":")[1],
+                0,
+                0
+              )
+            : null,
       });
       onClose();
     } catch (error: any) {
-      setError(error.message || 'Erro ao criar agendamento');
+      setError(error.message || "Erro ao criar agendamento");
     } finally {
       setIsLoading(false);
     }
@@ -100,49 +120,124 @@ const ServiceBayScheduleModal = ({
 
           <Dialog.Body>
             <div>
-              {form.occurrence || isView ?
+              {form.occurrence || isView ? (
                 <div className="w-full border border-[#DADCE0] rounded p-8 flex items-center justify-between cursor-pointer">
-                  <div className="flex items-center gap-3 text-[16px]">
-                    <span className="rioglyph rioglyph-truck text-[20px]" />
-                    Ocorrência selecionada: <strong>Chassi: {occurrences.find(occurrence => occurrence.id === form.occurrence)?.vehicleChassis ?? '-'}</strong>
+                  <div
+                    onClick={() => setOccurrenceOptions(!occurrenceOptions)}
+                    className="flex items-center gap-6 text-[16px] w-full"
+                  >
+                    <img
+                      src="/assets/images/vehicle-thumb.png"
+                      alt="Veículo"
+                      className="w-16 h-16 rounded-md"
+                    />
+                    <div className="flex flex-col w-full">
+                      <span className="font-semibold text-size-14">
+                        {occurrences.find(
+                          (occurrence) => occurrence.id === form.occurrence
+                        )?.vehicleModel ?? "Sem nome"}
+                      </span>
+                      <span className="flex justify-between w-full text-size-14">
+                        <span>
+                          Chassi:{" "}
+                          {occurrences.find(
+                            (occurrence) => occurrence.id === form.occurrence
+                          )?.vehicleChassis ?? "-"}
+                        </span>
+                        <div className="flex gap-8">
+                          <span className="mt-[-8px]">
+                            <strong>
+                              Ocorrência:{" "}
+                              {occurrences.find(
+                                (occurrence) =>
+                                  occurrence.id === form.occurrence
+                              )?.scheduleNumber ?? "-"}
+                            </strong>
+                          </span>
+                          <span
+                            className={`mt-[-4px] rioglyph rioglyph-chevron-down ${
+                              occurrenceOptions
+                                ? "rioglyph-chevron-up"
+                                : "rioglyph-chevron-down"
+                            }`}
+                          />
+                        </div>
+                      </span>
+                    </div>
                   </div>
                 </div>
-                :
-                <div className="w-full border border-[#DADCE0] rounded p-8 flex items-center justify-between cursor-pointer" onClick={() => setOccurrenceOptions(!occurrenceOptions)}>
+              ) : (
+                <div
+                  className="w-full border border-[#DADCE0] rounded p-8 flex items-center justify-between cursor-pointer"
+                  onClick={() => setOccurrenceOptions(!occurrenceOptions)}
+                >
                   <div className="flex items-center gap-3 text-[16px]">
                     <span className="rioglyph rioglyph-truck text-[20px]" />
                     Clique para selecionar uma ocorrência na lista
                   </div>
-                  <span className={`rioglyph rioglyph-chevron-down ${occurrenceOptions ? 'rioglyph-chevron-up' : 'rioglyph-chevron-down'}`} />
-                </div>}
+                  <span
+                    className={`rioglyph rioglyph-chevron-down ${
+                      occurrenceOptions
+                        ? "rioglyph-chevron-up"
+                        : "rioglyph-chevron-down"
+                    }`}
+                  />
+                </div>
+              )}
 
-              {occurrenceOptions && <div className="bg-white rounded shadow p-2 mt-2 z-10 w-full max-h-80 overflow-y-auto">
-                {occurrences.map((optionEl, index) => (
-                  <div
-                    key={index}
-                    className="p-2 mb-2 cursor-pointer"
-                    onClick={() => {
-                      handleChange("occurrence", optionEl.id);
-                      setOccurrenceOptions(false);
-                    }}
-                  >
-                    <strong>Chassi:</strong> {optionEl.vehicleChassis ?? '-'} <strong>Modelo:</strong> {optionEl.vehicleModel || optionEl.vehicleName || '-'} <strong>Placa:</strong> {optionEl.vehicleLicensePlate ?? '-'}
-                  </div>
-                ))}
-                {occurrenceLoading && <div className="p-2 mb-2 cursor-block">Carregando...</div>}
-                {!occurrenceLoading && occurrenceHasMoreData && <div className="p-2 mb-2 cursor-block" onClick={() => getOccurrences(occurrencePage + 1)}>Carregar mais</div>}
-                {!occurrenceLoading && !occurrenceHasMoreData && occurrences.length === 0 && <div className="p-2 mb-2 cursor-block">Nenhum resultado encontrado</div>}
-              </div>}
+              {occurrenceOptions && (
+                <div className="bg-white rounded shadow p-2 mt-2 z-10 w-full max-h-80 overflow-y-auto">
+                  {occurrences.map((optionEl, index) => (
+                    <div
+                      key={index}
+                      className="p-2 mb-2 cursor-pointer"
+                      onClick={() => {
+                        handleChange("occurrence", optionEl.id);
+                        setOccurrenceOptions(false);
+                      }}
+                    >
+                      <strong>Chassi:</strong> {optionEl.vehicleChassis ?? "-"}{" "}
+                      <strong>Modelo:</strong>{" "}
+                      {optionEl.vehicleModel || optionEl.vehicleName || "-"}{" "}
+                      <strong>Placa:</strong>{" "}
+                      {optionEl.vehicleLicensePlate ?? "-"}
+                    </div>
+                  ))}
+                  {occurrenceLoading && (
+                    <div className="p-2 mb-2 cursor-block">Carregando...</div>
+                  )}
+                  {!occurrenceLoading && occurrenceHasMoreData && (
+                    <div
+                      className="p-2 mb-2 cursor-block"
+                      onClick={() => getOccurrences(occurrencePage + 1)}
+                    >
+                      Carregar mais
+                    </div>
+                  )}
+                  {!occurrenceLoading &&
+                    !occurrenceHasMoreData &&
+                    occurrences.length === 0 && (
+                      <div className="p-2 mb-2 cursor-block">
+                        Nenhum resultado encontrado
+                      </div>
+                    )}
+                </div>
+              )}
 
               <div className="pt-5">
                 <label className="block text-size-16 mb-1 font-semibold">
-                  Box
+                  Box *
                 </label>
                 <Select
-                  className="form-group-lg"
-                  options={serviceBays.map(serviceBay => ({ id: serviceBay.id!, label: serviceBay.name }))}
+                  className="form-group-lg icon-right"
+                  options={serviceBays.map((serviceBay) => ({
+                    id: serviceBay.id!,
+                    label: serviceBay.name,
+                  }))}
                   value={[form.serviceBay]}
-                  onChange={(item) => handleChange("serviceBay", item?.id || "")}
+                  onChange={(item) =>
+                    handleChange("serviceBay", item?.id || "")
+                  }
                   disabled={isView}
                 />
               </div>
@@ -152,44 +247,49 @@ const ServiceBayScheduleModal = ({
                   <label className="block text-size-16 mb-1 font-semibold">
                     Data Início *
                   </label>
-                  {isView ?
+                  {isView ? (
                     <div className="text-[14px] text-[#98A2B3] mt-2">
-                      {initialData?.startDate?.toLocaleDateString('pt-BR', {
-                        day: '2-digit',
-                        month: '2-digit',
-                        year: 'numeric',
+                      {initialData?.startDate?.toLocaleDateString("pt-BR", {
+                        day: "2-digit",
+                        month: "2-digit",
+                        year: "numeric",
                       })}
                     </div>
-                    :
+                  ) : (
                     <DatePicker
-                      className="form-group-lg"
-                      value={form.startDate || ''}
-                      onChange={(val) => handleChange("startDate", val as string)}
+                      className="form-group-lg icon-right"
+                      value={form.startDate || ""}
+                      onChange={(val) =>
+                        handleChange("startDate", val as string)
+                      }
                       inputProps={{ placeholder: "Escolha a data" }}
                       dateFormat="DD-MM-YYYY"
                       timeFormat={false}
                       locale="pt-br"
                     />
-                  }
+                  )}
                 </div>
                 <div>
                   <label className="block text-size-16 mb-1 font-semibold">
                     Hora início *
                   </label>
-                  {isView ?
+                  {isView ? (
                     <div className="text-[14px] text-[#98A2B3] mt-2">
-                      {initialData?.startDate?.toLocaleTimeString('pt-BR', {
-                        hour: '2-digit',
-                        minute: '2-digit',
+                      {initialData?.startDate?.toLocaleTimeString("pt-BR", {
+                        hour: "2-digit",
+                        minute: "2-digit",
                       })}
                     </div>
-                    :
-                  <TimePicker
-                    className="form-group-lg"
-                    value={form.startTime || ''}
-                    onChange={(val) => handleChange("startTime", val as string)}
-                    showIcon
-                  />}
+                  ) : (
+                    <TimePicker
+                      className="form-group-lg icon-right"
+                      value={form.startTime || ""}
+                      onChange={(val) =>
+                        handleChange("startTime", val as string)
+                      }
+                      showIcon
+                    />
+                  )}
                 </div>
               </div>
 
@@ -198,43 +298,45 @@ const ServiceBayScheduleModal = ({
                   <label className="block text-size-16 mb-1 font-semibold">
                     Data Fim *
                   </label>
-                  {isView ?
+                  {isView ? (
                     <div className="text-[14px] text-[#98A2B3] mt-2">
-                      {initialData?.endDate?.toLocaleDateString('pt-BR', {
-                        day: '2-digit',
-                        month: '2-digit',
-                        year: 'numeric',
+                      {initialData?.endDate?.toLocaleDateString("pt-BR", {
+                        day: "2-digit",
+                        month: "2-digit",
+                        year: "numeric",
                       })}
                     </div>
-                    :
-                  <DatePicker
-                    className="form-group-lg"
-                    value={form.endDate || ''}
-                    onChange={(val) => handleChange("endDate", val as string)}
-                    inputProps={{ placeholder: "Escolha a data" }}
-                    dateFormat="DD-MM-YYYY"
-                    timeFormat={false}
-                    locale="pt-br"
-                  />}
+                  ) : (
+                    <DatePicker
+                      className="form-group-lg icon-right"
+                      value={form.endDate || ""}
+                      onChange={(val) => handleChange("endDate", val as string)}
+                      inputProps={{ placeholder: "Escolha a data" }}
+                      dateFormat="DD-MM-YYYY"
+                      timeFormat={false}
+                      locale="pt-br"
+                    />
+                  )}
                 </div>
                 <div>
                   <label className="block text-size-16 mb-1 font-semibold">
                     Hora fim *
                   </label>
-                  {isView ?
+                  {isView ? (
                     <div className="text-[14px] text-[#98A2B3] mt-2">
-                      {initialData?.endDate?.toLocaleTimeString('pt-BR', {
-                        hour: '2-digit',
-                        minute: '2-digit',
+                      {initialData?.endDate?.toLocaleTimeString("pt-BR", {
+                        hour: "2-digit",
+                        minute: "2-digit",
                       })}
                     </div>
-                    :
-                  <TimePicker
-                    className="form-group-lg"
-                    value={form.endTime || ''}
-                    onChange={(val) => handleChange("endTime", val as string)}
-                    showIcon
-                  />}
+                  ) : (
+                    <TimePicker
+                      className="form-group-lg icon-right"
+                      value={form.endTime || ""}
+                      onChange={(val) => handleChange("endTime", val as string)}
+                      showIcon
+                    />
+                  )}
                 </div>
               </div>
 
@@ -250,21 +352,33 @@ const ServiceBayScheduleModal = ({
 
           <Dialog.Footer>
             <div className="flex justify-between w-full py-[5px]">
-              {initialData?.id ? <button
-                type="button"
-                className={`text-[14px] text-[#98A2B3] mt-2 ${isDeleting ? 'btn btn-loading disabled' : ''}`}
-                onClick={() => setIsDeleting(true)}
-                disabled={isDeleting}
-              >
-                Excluir agenda
-              </button> : <div />}
-              {!isView ? <Button
-                className={`btn btn-primary ${isLoading ? 'btn-loading disabled' : ''}`}
-                type="submit"
-                disabled={isLoading}
-              >
-                Salvar
-              </Button> : <div />}
+              {initialData?.id ? (
+                <button
+                  type="button"
+                  className={`text-[14px] text-[#98A2B3] mt-2 ${
+                    isDeleting ? "btn btn-loading disabled" : ""
+                  }`}
+                  onClick={() => setIsDeleting(true)}
+                  disabled={isDeleting}
+                >
+                  Excluir agenda
+                </button>
+              ) : (
+                <div />
+              )}
+              {!isView ? (
+                <Button
+                  className={`btn btn-primary ${
+                    isLoading ? "btn-loading disabled" : ""
+                  }`}
+                  type="submit"
+                  disabled={isLoading}
+                >
+                  Salvar
+                </Button>
+              ) : (
+                <div />
+              )}
             </div>
           </Dialog.Footer>
         </form>
@@ -281,7 +395,7 @@ const ServiceBayScheduleModal = ({
             await onDelete(initialData?.id);
             onClose();
           } catch (error: any) {
-            setError(error.message || 'Erro ao deletar agendamento');
+            setError(error.message || "Erro ao deletar agendamento");
           } finally {
             setIsDeleting(false);
           }
