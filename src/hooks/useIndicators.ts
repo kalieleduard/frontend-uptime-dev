@@ -11,7 +11,7 @@ import {
     fetchOccurrencesInProgressQtdIndicators
 } from "../api/fetchIndicators";
 
-function useIndicators() {
+function useIndicators(persona: 'TOWER' | 'MANAGER' | 'CONSULTANT') {
     const [loading, setLoading] = useState(true);
 
     const [selectedMetric, setSelectedMetric] = useState<"average" | "quantity">("average");
@@ -19,13 +19,13 @@ function useIndicators() {
     const [inProgressIndicators, setInProgressIndicators] = useState<OccurrencesInProgressIndicators | null>(null);
 
     const [customer, setCustomer] = useState<string | undefined>(undefined);
-    const [customerIndicators, setCustomerIndicators] = useState<{ name: string, qtd: number }[]>([]);
+    const [customerIndicators, setCustomerIndicators] = useState<{ name: string, qtd: number, averageTime: number }[]>([]);
 
     const [model, setModel] = useState<string | undefined>(undefined);
     const [modelIndicators, setModelIndicators] = useState<{ name: string, qtd: number }[]>([]);
 
     const [emissionStandard, setEmissionStandard] = useState<string | undefined>(undefined);
-    const [emissionStandardIndicators, setEmissionStandardIndicators] = useState<{ name: string, qtd: number }[]>([]);
+    const [emissionStandardIndicators, setEmissionStandardIndicators] = useState<{ name: string, qtd: number, averageTime: number }[]>([]);
 
     const [state, setState] = useState<string | undefined>(undefined);
     const [stateIndicators, setStateIndicators] = useState<{ name: string, qtd: number }[]>([]);
@@ -45,13 +45,14 @@ function useIndicators() {
 
             setInProgressIndicators(inProgressIndicators);
 
-            const customerIndicators = await fetchOccurrencesByCustomerIndicators();
+            const customerIndicators = await fetchOccurrencesByCustomerIndicators(persona, { model, city, state, emissionStandard });
             setCustomerIndicators(customerIndicators);
 
             const modelIndicators = await fetchOccurrencesByModelIndicators();
             setModelIndicators(modelIndicators);
 
-            const emissionStandardIndicators = await fetchOccurrencesByEmissionStandardIndicators();
+            const emissionStandardIndicators = await fetchOccurrencesByEmissionStandardIndicators(persona, { model, city, state, customer });
+            console.log(emissionStandardIndicators);
             setEmissionStandardIndicators(emissionStandardIndicators);
 
             const stateIndicators = await fetchOccurrencesByStateIndicators();

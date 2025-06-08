@@ -202,3 +202,22 @@ export const convertTimeStringToMilliseconds = (time: string): number => {
 	const [hours, minutes] = time.split(':').map(Number);
 	return (hours * 60 * 60 * 1000) + (minutes * 60 * 1000);
 }
+
+/**
+ * Converts a time string in the format "DD HH:MM" to total minutes.
+ * Example: "4D 3h 53m" -> 6233 minutes
+ *
+ * @param timeString - The time string to convert (e.g. "4D 3h 53m")
+ * @returns {number} The total number of minutes
+ */
+export const convertTimeStringToMinutes = (timeString: string): number => {
+	const daysMatch = timeString.match(/(\d+)D/);
+	const hoursMatch = timeString.match(/(\d+)h/);
+	const minutesMatch = timeString.match(/(\d+)m/);
+
+	const days = daysMatch ? parseInt(daysMatch[1]) : 0;
+	const hours = hoursMatch ? parseInt(hoursMatch[1]) : 0;
+	const minutes = minutesMatch ? parseInt(minutesMatch[1]) : 0;
+
+	return (days * 24 * 60) + (hours * 60) + minutes;
+}

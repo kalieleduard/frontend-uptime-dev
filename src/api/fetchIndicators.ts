@@ -3,7 +3,8 @@ import { OccurrenceStepEnum } from "../enums/occurrenceStep";
 import { OccurrencesInProgressIndicators } from "../models/indicators";
 import ApiService from "../services/api";
 
-import { barChartData, callsByCity, callsByLegislation, callsByModel, callsByState, callsForClients, callByGroup } from "../components/indicators/mocks/indicators-mock";
+import { barChartData, callsByCity, callsByState, callByGroup } from "../components/indicators/mocks/indicators-mock";
+import { convertTimeStringToMinutes } from "../utils/dateUtils";
 
 interface IFilterIndicators {
     customer?: string;
@@ -36,7 +37,7 @@ export const fetchOccurrencesInProgressQtdIndicators = async (filter: IFilterInd
 export const fetchOccurrencesInProgressAverageTimeIndicators = async (filter: IFilterIndicators): Promise<OccurrencesInProgressIndicators> => {
     const apiService = new ApiService();
     try {
-        const response = await apiService.get('/indicators/occurrences-in-progress-by-steps', { params: filter });
+        const response = await apiService.get('/analytics/occurrences-in-progress-by-steps', { params: filter });
         return OccurrencesInProgressIndicatorsDto(response.data);
     } catch (error) {
         console.error(error);
@@ -53,39 +54,46 @@ export const fetchOccurrencesInProgressAverageTimeIndicators = async (filter: IF
     }
 }
 
-export const fetchOccurrencesByCustomerIndicators = async (): Promise<{ name: string, qtd: number }[]> => {
+export const fetchOccurrencesByCustomerIndicators = async (persona: string, filter: IFilterIndicators): Promise<{ name: string, qtd: number, averageTime: number }[]> => {
     const apiService = new ApiService();
     try {
-        const response = await apiService.get<any[]>('/indicators/occurrences-by-customer');
-        return (response.data ?? []).map((el: any) => ({ name: el.name, qtd: el.qtd }));
+        const response = await apiService.get<any[]>(`/occurrence/analytics/${persona}/stats-by-customer`, { params: {...filter, vehicle: filter.model} });
+        return (response.data ?? []).map((el: any) => { 
+            const name = Object.keys(el)[0] as string;
+            return {
+                name,
+                qtd: el[name].total,
+                averageTime: convertTimeStringToMinutes(el[name].average)
+            }
+        });
     } catch (error) {
         console.error(error);
-        return callsForClients.map(item => ({ name: item.label, qtd: item.value }));
-        // return [];
+        return [];
     }
 }
 
 export const fetchOccurrencesByModelIndicators = async (): Promise<{ name: string, qtd: number }[]> => {
     const apiService = new ApiService();
     try {
+        throw new Error('teste');
         const response = await apiService.get<any[]>('/indicators/occurrences-by-model');
         return (response.data ?? []).map((el: any) => ({ name: el.name, qtd: el.qtd }));
     } catch (error) {
         console.error(error);
-        return callsByModel.map(item => ({ name: item.label, qtd: item.value }));
-        // return [];
+        return [];
     }
 }
 
-export const fetchOccurrencesByEmissionStandardIndicators = async (): Promise<{ name: string, qtd: number }[]> => {
+export const fetchOccurrencesByEmissionStandardIndicators = async (persona: string, filter: IFilterIndicators): Promise<{ name: string, qtd: number, averageTime: number }[]> => {
     const apiService = new ApiService();
     try {
-        const response = await apiService.get<any[]>('/indicators/occurrences-by-emission-standard');
-        return (response.data ?? []).map((el: any) => ({ name: el.name, qtd: el.qtd }));
+        const firstDayOfTheYear = new Date(new Date().getFullYear(), 0, 1).toISOString().split('T')[0];
+        const lastDayOfTheYear = new Date(new Date().getFullYear(), 11, 31).toISOString().split('T')[0];
+        const response = await apiService.get<any[]>(`/occurrence/analytics/${persona}/occurrence-by-legislation`, { params: { createdStartAt: firstDayOfTheYear, createdEndAt: lastDayOfTheYear, ...filter } });
+        return (response.data ?? []).map((el: any) => ({ name: el.emission_standard, qtd: el.count, averageTime: el.count }));
     } catch (error) {
         console.error(error);
-        return callsByLegislation.map(item => ({ name: item.label, qtd: item.value }));
-        // return [];
+        return [];
     }
 }
 

@@ -62,7 +62,7 @@ const LeftSidebar = (props: SidebarProps) => {
           </div>
 
           {showIndicators && (
-            <Indicators closeSidebar={() => handleIndicators()} />
+            <Indicators closeSidebar={() => handleIndicators()} persona={'TOWER'} />
           )}
 
           <ChatMessages />

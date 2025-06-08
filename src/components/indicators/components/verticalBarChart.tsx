@@ -13,6 +13,7 @@ interface VerticalBarChartProps {
   yAxisWidth?: number;
   marginRight?: number;
   onBarClick?: (value: { label: string, value: number }) => void;
+  formatValue?: (value: number) => string;
 }
 
 const VerticalBarChart = ({
@@ -21,6 +22,7 @@ const VerticalBarChart = ({
   yAxisWidth,
   marginRight,
   onBarClick,
+  formatValue,
 }: VerticalBarChartProps) => {
   return (
     <div className="panel panel-default panel-body margin-bottom-0 min-h-[360px]">
@@ -55,7 +57,7 @@ const VerticalBarChart = ({
             label={{
               position: "right",
               fill: "#666666",
-              formatter: (value: number) => `${value}`,
+              formatter: (value: number) => formatValue ? formatValue(value) : `${value}`,
             }}
             onClick={onBarClick}
           />,

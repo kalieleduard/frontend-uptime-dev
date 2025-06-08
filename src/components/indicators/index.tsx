@@ -4,12 +4,14 @@ import VerticalBarChart from "./components/verticalBarChart";
 import GroupTable from "./components/table";
 
 import "./styles.scss";
+import { formatMilisecondsInDaysHoursMinutes } from "../../utils/dateUtils";
 
 interface IIIndicatorProps {
   closeSidebar: () => void;
+  persona: 'TOWER' | 'MANAGER' | 'CONSULTANT';
 }
 
-const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
+const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
   const {
     loading,
 
@@ -32,7 +34,7 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
 
     disableChart,
     filterCharts,
-  } = useIndicators();
+  } = useIndicators(persona);
 
   return (
     <>
@@ -95,11 +97,12 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
                       data={customerIndicators
                         .map(item => ({
                           label: item.name,
-                          value: item.qtd,
+                          value: item.averageTime,
                           color: customer && customer !== item.name ? 'brand-primary-decent' : 'brand-info'
                         }))
                       }
                       onBarClick={(element) => filterCharts("customer", element.label)}
+                      formatValue={(value: number) => formatMilisecondsInDaysHoursMinutes(value * 60 * 1000)}
                     />
                   </div>
                   <div className="w-[50%] min-h-[360px] overflow-auto">
@@ -131,13 +134,14 @@ const Indicators = ({ closeSidebar }: IIIndicatorProps) => {
                       data={emissionStandardIndicators
                         .map(item => ({
                           label: item.name,
-                          value: item.qtd,
+                          value: item.averageTime,
                           color: emissionStandard && emissionStandard !== item.name ? 'brand-primary-decent' : 'brand-primary'
                         }))
                       }
                       yAxisWidth={60}
                       marginRight={0}
                       onBarClick={(element) => filterCharts("emissionStandard", element.label)}
+                      formatValue={(value: number) => formatMilisecondsInDaysHoursMinutes(value * 60 * 1000)}
                     />
                   </div>
                 </div>
