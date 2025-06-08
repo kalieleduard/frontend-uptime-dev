@@ -135,3 +135,11 @@ code {
   border: 0;
   box-shadow: none;
 }
+
+.ellipsis {
+  max-width: 150px;
+  width: 150px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
