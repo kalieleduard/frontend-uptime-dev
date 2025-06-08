@@ -19,8 +19,10 @@ const ServiceBayList = ({
   onCreateServiceBay,
   onRemoveServiceBay,
 }: IServiceBayListProps) => {
-
-  const [deleteDialog, setDeleteDialog] = useState<{show: boolean; serviceBayId: string;} | null>(null);
+  const [deleteDialog, setDeleteDialog] = useState<{
+    show: boolean;
+    serviceBayId: string;
+  } | null>(null);
   const [createDialog, setCreateDialog] = useState(false);
 
   return (
@@ -46,16 +48,28 @@ const ServiceBayList = ({
             <div key={key} className="flex items-center justify-between">
               <div className="flex items-center justify-between w-full gap-4 pt-[12px] pb-[8px] pl-[12px]">
                 <Switch
-                  onChange={() => serviceBay.id && selectServiceBay(serviceBay.id)}
-                  checked={!(serviceBay.id && !serviceBayIdsSelected.includes(serviceBay.id))}
+                  onChange={() =>
+                    serviceBay.id && selectServiceBay(serviceBay.id)
+                  }
+                  checked={
+                    !(
+                      serviceBay.id &&
+                      !serviceBayIdsSelected.includes(serviceBay.id)
+                    )
+                  }
                   labelPosition="left"
                 >
-                  <span className="text-[#2A3740] font-semibold text-[12px] uppercase">
+                  <span className="text-[#2A3740] font-semibold text-[12px] uppercase ellipsis">
                     {serviceBay.name}
                   </span>
                 </Switch>
                 <button
-                  onClick={() => setDeleteDialog({ show: true, serviceBayId: serviceBay.id ?? "" })}
+                  onClick={() =>
+                    setDeleteDialog({
+                      show: true,
+                      serviceBayId: serviceBay.id ?? "",
+                    })
+                  }
                   className="text-[24px] text-color-highlight-dark hover:text-color-danger"
                   title="Remover box"
                 >
