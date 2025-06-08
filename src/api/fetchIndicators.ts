@@ -1,10 +1,8 @@
 import { OccurrencesInProgressIndicatorsDto } from "../dtos/indicatorsDto";
 import { OccurrenceStepEnum } from "../enums/occurrenceStep";
 import { OccurrencesInProgressIndicators } from "../models/indicators";
-import ApiService from "../services/api";
-
-import { barChartData } from "../components/indicators/mocks/indicators-mock";
 import { convertTimeStringToMinutes } from "../utils/dateUtils";
+import ApiService from "../services/api";
 
 interface IFilterIndicators {
     customer?: string;
@@ -17,48 +15,49 @@ interface IFilterIndicators {
 export const fetchOccurrencesInProgressQtdIndicators = async (filter: IFilterIndicators): Promise<OccurrencesInProgressIndicators> => {
     const apiService = new ApiService();
     try {
+        throw new Error('teste');
         const response = await apiService.get('/indicators/occurrences-in-progress', { params: filter });
         return OccurrencesInProgressIndicatorsDto(response.data);
     } catch (error) {
         console.error(error);
         return {
-            totalOfInProgressOccurrence: barChartData.reduce((acc, curr) => acc + curr.value, 0),
+            totalOfInProgressOccurrence: 0,
             totalOfFinishedOccurrence: 0,
-            totalBySteps: barChartData.map(item => ({ step: item.step as OccurrenceStepEnum, total: item.value }))
+            totalBySteps: []
         };
-        // return {
-        //     totalOfInProgressOccurrence: 0,
-        //     totalOfFinishedOccurrence: 0,
-        //     totalBySteps: []
-        // };
     }
 }
 
 export const fetchOccurrencesInProgressAverageTimeIndicators = async (filter: IFilterIndicators): Promise<OccurrencesInProgressIndicators> => {
     const apiService = new ApiService();
     try {
-        const response = await apiService.get('/analytics/occurrences-in-progress-by-steps', { params: filter });
-        return OccurrencesInProgressIndicatorsDto(response.data);
+        const response = await apiService.get<{ step: string; averageSeconds: number }[]>('/maintenance/steps/average-time', { params: filter });
+        return {
+            totalOfInProgressOccurrence: (response.data.reduce((acc, curr) => acc + curr.averageSeconds, 0) || 0) * 1000,
+            totalOfFinishedOccurrence: 0,
+            totalBySteps: response.data.map(item => {
+                const step = Object.keys(OccurrenceStepEnum).find(key => OccurrenceStepEnum[key as keyof typeof OccurrenceStepEnum] === item.step);
+                return {
+                    step: step as OccurrenceStepEnum,
+                    total: item.averageSeconds * 1000
+                }
+            })
+        };
     } catch (error) {
         console.error(error);
         return {
-            totalOfInProgressOccurrence: barChartData.reduce((acc, curr) => acc + curr.value, 0),
+            totalOfInProgressOccurrence: 0,
             totalOfFinishedOccurrence: 0,
-            totalBySteps: barChartData.map(item => ({ step: item.step as OccurrenceStepEnum, total: item.value }))
-        }
-        // return {
-        //     totalOfInProgressOccurrence: 0,
-        //     totalOfFinishedOccurrence: 0,
-        //     totalBySteps: []
-        // };
+            totalBySteps: []
+        };
     }
 }
 
 export const fetchOccurrencesByCustomerIndicators = async (persona: string, filter: IFilterIndicators): Promise<{ name: string, qtd: number, averageTime: number }[]> => {
     const apiService = new ApiService();
     try {
-        const response = await apiService.get<any[]>(`/occurrence/analytics/${persona}/stats-by-customer`, { params: {...filter, vehicle: filter.model} });
-        return (response.data ?? []).map((el: any) => { 
+        const response = await apiService.get<any[]>(`/occurrence/analytics/${persona}/stats-by-customer`, { params: { ...filter, vehicle: filter.model } });
+        return (response.data ?? []).map((el: any) => {
             const name = Object.keys(el)[0] as string;
             return {
                 name,

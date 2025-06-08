@@ -2,6 +2,7 @@ import BarChart from "@rio-cloud/rio-uikit/BarChart";
 import Bar from "@rio-cloud/rio-uikit/Bar";
 import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../../../enums/occurrenceStep";
 import { Loading } from "../../../utils/loading";
+import { formatMilisecondsInDaysHoursMinutes } from "../../../utils/dateUtils";
 
 interface IRepairIndicators {
   steps: {
@@ -48,7 +49,7 @@ const RepairIndicators = (props: IRepairIndicators) => {
             radius={[3, 3, 0, 0]}
             label={{
               position: "top",
-              formatter: (value: number) => `${value}`,
+              formatter: (value: number) => formatMilisecondsInDaysHoursMinutes(value),
               fontSize: 14,
             }}
             barSize={50}
