@@ -34,16 +34,20 @@ const Month = ({
           (_, weekIndex) => (
             <tr key={weekIndex}>
               {Array.from({ length: 7 }).map((_, dayIndex) => {
-                let hasScheduling = false;
+                let schedulings = [];
                 const day = days[weekIndex * 7 + dayIndex];
 
+                let isCurrentDay = false;
                 if (day > 0) {
                   const date = new Date(
                     currentDate.getFullYear(),
                     currentDate.getMonth(),
                     day
                   );
-                  hasScheduling = !!consultantMonthSchedule.find(
+                  
+                  isCurrentDay = date.getDate() === currentDate.getDate() && date.getMonth() === currentDate.getMonth() && date.getFullYear() === currentDate.getFullYear();
+
+                  schedulings = consultantMonthSchedule.filter(
                     (scheduling: ServiceBaySchedule) =>
                       scheduling.startDate?.getDate() === date.getDate() &&
                       scheduling.startDate?.getMonth() === date.getMonth()
@@ -55,7 +59,7 @@ const Month = ({
                     className={`
                                             text-center text-size-18 border 
                                             ${
-                                              hasScheduling
+                                              isCurrentDay
                                                 ? "bg-highlight-decent"
                                                 : ""
                                             }
@@ -79,7 +83,20 @@ const Month = ({
                     }
                     key={`${weekIndex}_${dayIndex}`}
                   >
-                    {day < 0 ? day * -1 : day}
+                    <div className="h-[100%]">
+                      <div className="w-full text-left p-4 h-[50%] text-size-16">
+                        {day < 0 ? (day * -1 < 10 ? `0${day * -1}` : day * -1) : (day < 10 ? `0${day}` : day)}
+                      </div>
+                      <div className="w-full text-left relative h-[50%]">
+                        <span className="absolute bottom-4 left-4 text-size-14 font-bold text-color-highlight">
+                          {schedulings.length > 0
+                            ? `+${schedulings.length} veículo${
+                                schedulings.length > 1 ? "s" : ""
+                              }`
+                            : ""}
+                        </span>
+                      </div>
+                    </div>
                   </td>
                 );
               })}
