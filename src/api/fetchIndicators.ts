@@ -3,7 +3,7 @@ import { OccurrenceStepEnum } from "../enums/occurrenceStep";
 import { OccurrencesInProgressIndicators } from "../models/indicators";
 import ApiService from "../services/api";
 
-import { barChartData, callByGroup } from "../components/indicators/mocks/indicators-mock";
+import { barChartData } from "../components/indicators/mocks/indicators-mock";
 import { convertTimeStringToMinutes } from "../utils/dateUtils";
 
 interface IFilterIndicators {
@@ -122,11 +122,13 @@ export const fetchOccurrencesByCityIndicators = async (): Promise<{ name: string
 export const fetchOccurrencesByGroupIndicators = async (): Promise<{ group: string, items: { name: string, qtd: number }[] }[]> => {
     const apiService = new ApiService();
     try {
-        const response = await apiService.get<any[]>('/indicators/occurrences-by-group');
-        return (response.data ?? []).map((el: any) => ({ group: el.name, items: el.items.map((item: any) => ({ name: item.name, qtd: item.qtd })) }));
+        const response = await apiService.get<any[]>('/maintenance/chamados/grupo-qtd');
+        return [{
+            group: 'Concessionárias',
+            items: (response.data ?? []).map((el: any) => ({ name: el.grupo, qtd: el.quantidade }))
+        }];
     } catch (error) {
         console.error(error);
-        return callByGroup.map(group => ({ group: group.grupo, items: group.items.map((item: any) => ({ name: item.name, qtd: item.qtd })) }));
-        // return [];
+        return [];
     }
 }
