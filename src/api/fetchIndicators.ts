@@ -3,7 +3,7 @@ import { OccurrenceStepEnum } from "../enums/occurrenceStep";
 import { OccurrencesInProgressIndicators } from "../models/indicators";
 import ApiService from "../services/api";
 
-import { barChartData, callsByCity, callsByState, callByGroup } from "../components/indicators/mocks/indicators-mock";
+import { barChartData, callByGroup } from "../components/indicators/mocks/indicators-mock";
 import { convertTimeStringToMinutes } from "../utils/dateUtils";
 
 interface IFilterIndicators {
@@ -90,34 +90,32 @@ export const fetchOccurrencesByEmissionStandardIndicators = async (persona: stri
         const firstDayOfTheYear = new Date(new Date().getFullYear(), 0, 1).toISOString().split('T')[0];
         const lastDayOfTheYear = new Date(new Date().getFullYear(), 11, 31).toISOString().split('T')[0];
         const response = await apiService.get<any[]>(`/occurrence/analytics/${persona}/occurrence-by-legislation`, { params: { createdStartAt: firstDayOfTheYear, createdEndAt: lastDayOfTheYear, ...filter } });
-        return (response.data ?? []).map((el: any) => ({ name: el.emission_standard, qtd: el.count, averageTime: el.count }));
+        return (response.data ?? []).map((el: any) => ({ name: el.emission_standard, qtd: el.count, averageTime: el.average }));
     } catch (error) {
         console.error(error);
         return [];
     }
 }
 
-export const fetchOccurrencesByStateIndicators = async (): Promise<{ name: string, qtd: number }[]> => {
+export const fetchOccurrencesByStateIndicators = async (): Promise<{ name: string, qtd: number, averageTime: number }[]> => {
     const apiService = new ApiService();
     try {
-        const response = await apiService.get<any[]>('/indicators/occurrences-by-state');
-        return (response.data ?? []).map((el: any) => ({ name: el.name, qtd: el.qtd }));
+        const response = await apiService.get<any[]>('/analytics/calls/states');
+        return (response.data ?? []).map((el: any) => ({ name: el.name, qtd: el.count, averageTime: el.average }));
     } catch (error) {
         console.error(error);
-        return callsByState.map(item => ({ name: item.label, qtd: item.value }));
-        // return [];
+        return [];
     }
 }
 
-export const fetchOccurrencesByCityIndicators = async (): Promise<{ name: string, qtd: number }[]> => {
+export const fetchOccurrencesByCityIndicators = async (): Promise<{ name: string, qtd: number, averageTime: number }[]> => {
     const apiService = new ApiService();
     try {
-        const response = await apiService.get<any[]>('/indicators/occurrences-by-city');
-        return (response.data ?? []).map((el: any) => ({ name: el.name, qtd: el.qtd }));
+        const response = await apiService.get<any[]>('/analytics/calls/cities');
+        return (response.data ?? []).map((el: any) => ({ name: el.name, qtd: el.count, averageTime: el.average }));
     } catch (error) {
         console.error(error);
-        return callsByCity.map(item => ({ name: item.label, qtd: item.value }));
-        // return [];
+        return [];
     }
 }
 

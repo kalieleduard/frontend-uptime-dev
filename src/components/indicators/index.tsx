@@ -153,13 +153,14 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
                       data={cityIndicators
                         .map(item => ({
                           label: item.name,
-                          value: item.qtd,
+                          value: item.averageTime,
                           color: city && city !== item.name ? 'brand-warning-decent' : 'color-map-marker-geofence'
                         }))
                       }
                       yAxisWidth={140}
                       marginRight={0}
                       onBarClick={(element) => filterCharts("city", element.label)}
+                      formatValue={(value: number) => formatMilisecondsInDaysHoursMinutes(value * 60 * 1000)}
                     />
                   </div>
                   <div className="w-[50%] min-h-[360px] overflow-auto">
@@ -168,13 +169,14 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
                       data={stateIndicators
                         .map(item => ({
                           label: item.name,
-                          value: item.qtd,
+                          value: item.averageTime,
                           color: state && state !== item.name ? 'brand-danger-decent' : 'color-warmup-salmon'
                         }))
                       }
                       yAxisWidth={50}
                       marginRight={0}
                       onBarClick={(element) => filterCharts("state", element.label)}
+                      formatValue={(value: number) => formatMilisecondsInDaysHoursMinutes(value * 60 * 1000)}
                     />
                   </div>
                 </div>

@@ -28,10 +28,10 @@ function useIndicators(persona: 'TOWER' | 'MANAGER' | 'CONSULTANT') {
     const [emissionStandardIndicators, setEmissionStandardIndicators] = useState<{ name: string, qtd: number, averageTime: number }[]>([]);
 
     const [state, setState] = useState<string | undefined>(undefined);
-    const [stateIndicators, setStateIndicators] = useState<{ name: string, qtd: number }[]>([]);
+    const [stateIndicators, setStateIndicators] = useState<{ name: string, qtd: number, averageTime: number }[]>([]);
 
     const [city, setCity] = useState<string | undefined>(undefined);
-    const [cityIndicators, setCityIndicators] = useState<{ name: string, qtd: number }[]>([]);
+    const [cityIndicators, setCityIndicators] = useState<{ name: string, qtd: number, averageTime: number }[]>([]);
 
     const [groupIndicators, setGroupIndicators] = useState<{ group: string, items: { name: string, qtd: number }[] }[]>([]);
 
@@ -52,7 +52,6 @@ function useIndicators(persona: 'TOWER' | 'MANAGER' | 'CONSULTANT') {
             setModelIndicators(modelIndicators);
 
             const emissionStandardIndicators = await fetchOccurrencesByEmissionStandardIndicators(persona, { model, city, state, customer });
-            console.log(emissionStandardIndicators);
             setEmissionStandardIndicators(emissionStandardIndicators);
 
             const stateIndicators = await fetchOccurrencesByStateIndicators();
