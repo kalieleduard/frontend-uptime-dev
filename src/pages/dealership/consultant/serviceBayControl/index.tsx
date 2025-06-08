@@ -104,6 +104,7 @@ const ServiceBayControl = () => {
           </div>
 
           <ServiceBayScheduleModal
+            scheduleServiceBays={scheduleServiceBays}
             initialData={schedule}
             serviceBays={serviceBays}
             isOpen={showScheduleModal}

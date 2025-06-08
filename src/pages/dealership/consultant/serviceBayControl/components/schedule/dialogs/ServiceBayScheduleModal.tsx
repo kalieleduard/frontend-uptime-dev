@@ -4,12 +4,16 @@ import Select from "@rio-cloud/rio-uikit/Select";
 import DatePicker from "@rio-cloud/rio-uikit/DatePicker";
 import TimePicker from "@rio-cloud/rio-uikit/TimePicker";
 import { useEffect, useState } from "react";
-import { ServiceBay } from "../../../../../../../models/serviceBay";
+import {
+  ServiceBay,
+  ServiceBaySchedule,
+} from "../../../../../../../models/serviceBay";
 import ErrorDialog from "../../../../../../../components/dialogs/ErrorDialog";
 import { Occurrence } from "../../../../../../../models/occurrence";
 import ConfirmDialog from "../../../../../../../components/dialogs/ConfirmDialog";
 
 interface IServiceBayScheduleModalProps {
+  scheduleServiceBays: ServiceBaySchedule[];
   serviceBays: ServiceBay[];
   isOpen: boolean;
   onClose: () => void;
@@ -25,6 +29,7 @@ interface IServiceBayScheduleModalProps {
 }
 
 const ServiceBayScheduleModal = ({
+  scheduleServiceBays,
   serviceBays,
   isOpen,
   onClose,
@@ -41,13 +46,6 @@ const ServiceBayScheduleModal = ({
   const [occurrenceOptions, setOccurrenceOptions] = useState<boolean>(false);
 
   const [isView, setIsView] = useState(false);
-
-  const defaultStartDate = new Date(
-    new Date().setHours(new Date().getHours() + 1, 0, 0, 0)
-  );
-  const defaultEndDate = new Date(
-    new Date().setHours(new Date().getHours() + 2, 0, 0, 0)
-  );
 
   const [isLoading, setIsLoading] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -340,39 +338,50 @@ const ServiceBayScheduleModal = ({
                 </div>
               </div>
 
-              {/* 
-              TODO: Adicionar a lógica para verificar se a agenda está disponível
-              <div className="flex justify-end">
-                <div className="text-[14px] text-[#067647] bg-[#ECFDF3] border border-[#ABEFC6] px-3 py-1 inline-block rounded-full mt-3">
-                  Agenda disponível
-                </div>
-              </div> */}
+              {form.occurrence &&
+                !initialData?.id &&
+                (scheduleServiceBays.find(
+                  (schedule) => schedule.occurrence?.id === form.occurrence
+                ) ? (
+                  <div className="flex justify-end mt-3">
+                    <div className="text-[14px] text-[#DC2626] bg-[#FEF2F2] border border-[#FCA5A5] px-3 py-1 inline-block rounded-full mt-3">
+                      Agenda indisponível
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex justify-end mt-3">
+                    <div className="text-[14px] text-[#98A2B3] bg-[#ECFDF3] border border-[#ABEFC6] px-3 py-1 inline-block rounded-full mt-3">
+                      Agenda disponível
+                    </div>
+                  </div>
+                ))}
             </div>
           </Dialog.Body>
 
           <Dialog.Footer>
             <div className="flex justify-between w-full py-[5px]">
-              {initialData?.id ? (
-                <button
-                  type="button"
-                  className={`text-[14px] text-[#98A2B3] mt-2 ${
-                    isDeleting ? "btn btn-loading disabled" : ""
-                  }`}
-                  onClick={() => setIsDeleting(true)}
-                  disabled={isDeleting}
-                >
-                  Excluir agenda
-                </button>
-              ) : (
-                <div />
-              )}
+              <button
+                type="button"
+                className={`btn-link text-[14px] text-[#98A2B3] mt-2 ${
+                  isDeleting ? "btn btn-loading disabled" : ""
+                } ${initialData?.id ? "btn btn-danger" : ""}`}
+                onClick={() => setIsDeleting(true)}
+                disabled={isDeleting || !initialData?.id}
+              >
+                Excluir agenda
+              </button>
               {!isView ? (
                 <Button
                   className={`btn btn-primary ${
                     isLoading ? "btn-loading disabled" : ""
                   }`}
                   type="submit"
-                  disabled={isLoading}
+                  disabled={
+                    isLoading ||
+                    !!scheduleServiceBays.find(
+                      (schedule) => schedule.occurrence?.id === form.occurrence
+                    )
+                  }
                 >
                   Salvar
                 </Button>
