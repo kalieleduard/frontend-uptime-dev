@@ -39,7 +39,7 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
     <>
       <div className="bg-calendar-sidebar" onClick={() => closeSidebar()} />
       <div
-        className="w-[80%] fixed bg-white right-0 top-0 h-[100%] p-[20px]"
+        className="w-[85%] fixed bg-white right-0 top-0 h-[100%] p-[20px]"
         style={{ zIndex: "1000" }}
       >
         <div className="flex items-center justify-between border-b pb-[15px] mb-[15px]">
@@ -141,7 +141,7 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
                             : "brand-secondary",
                       }))}
                       yAxisWidth={150}
-                      marginRight={-60}
+                      marginRight={0}
                       onBarClick={(element) =>
                         filterCharts("model", element.label)
                       }
@@ -191,7 +191,7 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
                             ? "brand-warning-decent"
                             : "color-map-marker-geofence",
                       }))}
-                      yAxisWidth={140}
+                      yAxisWidth={100}
                       marginRight={0}
                       onBarClick={(element) =>
                         filterCharts("city", element.label)
@@ -290,7 +290,7 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
                         : "brand-secondary",
                   }))}
                   yAxisWidth={100}
-                  marginRight={0}
+                  marginRight={10}
                   onBarClick={(element) => filterCharts("model", element.label)}
                 />
               </div>
@@ -332,7 +332,7 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
                         ? "brand-warning-decent"
                         : "color-map-marker-geofence",
                   }))}
-                  yAxisWidth={140}
+                  yAxisWidth={100}
                   marginRight={0}
                   onBarClick={(element) => filterCharts("city", element.label)}
                 />
