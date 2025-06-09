@@ -24,11 +24,16 @@ const VerticalBarChart = ({
   onBarClick,
   formatValue,
 }: VerticalBarChartProps) => {
+  const sanitizedData = data.map((item) => ({
+    ...item,
+    label: item.label?.trim() || "-",
+  }));
+
   return (
     <div className="panel panel-default panel-body margin-bottom-0 min-h-[360px]">
       <p className="border-b pb-[12px] mb-[12px]">{title}</p>
       <BarChart
-        data={data}
+        data={sanitizedData}
         tooltip={false}
         layout="vertical"
         useDataColors
