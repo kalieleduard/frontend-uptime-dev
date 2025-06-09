@@ -16,6 +16,7 @@ import {
   OccurrenceStepLabelEnum,
 } from "../../../enums/occurrenceStep";
 import { formatMilisecondsInDaysHoursMinutes } from "../../../utils/dateUtils";
+import { OverlayTrigger, Tooltip } from "@rio-cloud/rio-uikit";
 
 type LineData = {
   date: string;
@@ -37,7 +38,7 @@ export const StepCharts = (props: {
   const CustomLabel = ({ x, y, width, index }: any) => {
     const label = formatMilisecondsInDaysHoursMinutes(
       (props.averageTimeAnalytics[activeTab][index]?.averageInMinutes ?? 0) *
-        60000
+      60000
     );
     return (
       <text
@@ -68,13 +69,13 @@ export const StepCharts = (props: {
 
       const start =
         sortedChartDataList[0] &&
-        firstDayOfMonth.getTime() >
+          firstDayOfMonth.getTime() >
           new Date(sortedChartDataList[0].day).getTime()
           ? new Date(sortedChartDataList[0].day)
           : firstDayOfMonth.toISOString().split("T")[0];
       const end =
         sortedChartDataList[sortedChartDataList.length - 1] &&
-        lastDayOfMonth.getTime() <
+          lastDayOfMonth.getTime() <
           new Date(
             sortedChartDataList[sortedChartDataList.length - 1].day
           ).getTime()
@@ -106,23 +107,21 @@ export const StepCharts = (props: {
 
       const start =
         sortedChartDataList[0] &&
-        new Date(`${sortedChartDataList[0].yearMonth}-01`).getTime() <
+          new Date(`${sortedChartDataList[0].yearMonth}-01`).getTime() <
           firstDayOfYear.getTime()
           ? new Date(`${sortedChartDataList[0].yearMonth}-01`)
           : firstDayOfYear;
       const end =
         sortedChartDataList[sortedChartDataList.length - 1] &&
-        lastDayOfYear.getTime() <
+          lastDayOfYear.getTime() <
           new Date(
-            `${
-              sortedChartDataList[sortedChartDataList.length - 1].yearMonth
+            `${sortedChartDataList[sortedChartDataList.length - 1].yearMonth
             }-01`
           ).getTime()
           ? new Date(
-              `${
-                sortedChartDataList[sortedChartDataList.length - 1].yearMonth
-              }-01`
-            )
+            `${sortedChartDataList[sortedChartDataList.length - 1].yearMonth
+            }-01`
+          )
           : lastDayOfYear;
 
       const dates = [];
@@ -151,23 +150,40 @@ export const StepCharts = (props: {
   const [showAverageTimeChart, setShowAverageTimeChart] = useState(true);
   const [showQuantityChart, setShowQuantityChart] = useState(true);
 
+  const contentWithTooltip = (content: any) => {
+    return (
+      <OverlayTrigger
+        placement={"top"}
+        overlay={
+          <Tooltip id="tooltip" allowOnTouch>
+            <div className="flex flex-col padding-10">
+              {content}
+            </div>
+          </Tooltip>
+        }
+      >
+        <div className="truncate">
+          {content}
+        </div>
+      </OverlayTrigger>
+    )
+  }
+
   return (
     <>
       <div className="flex justify-between items-center gap-4 bg-[#E8EDF3] rounded">
         <div className="flex overflow-hidden gap-6">
           <div>
             <button
-              className={`btn rounded-tr-none rounded-br-none w-1/2 ${
-                selectedMetric === "average" ? "btn-primary" : "btn-default"
-              }`}
+              className={`btn rounded-tr-none rounded-br-none w-1/2 ${selectedMetric === "average" ? "btn-primary" : "btn-default"
+                }`}
               onClick={() => setSelectedMetric("average")}
             >
               <span className="px-4">Média de tempo</span>
             </button>
             <button
-              className={`btn rounded-tl-none rounded-bl-none w-1/2 ${
-                selectedMetric === "quantity" ? "btn-primary" : "btn-default"
-              }`}
+              className={`btn rounded-tl-none rounded-bl-none w-1/2 ${selectedMetric === "quantity" ? "btn-primary" : "btn-default"
+                }`}
               onClick={() => setSelectedMetric("quantity")}
             >
               Quantidade
@@ -177,17 +193,15 @@ export const StepCharts = (props: {
           {selectedMetric === "quantity" && (
             <div>
               <button
-                className={`btn rounded-tr-none rounded-br-none w-1/2 ${
-                  timePeriod === "monthly" ? "btn-primary" : "btn-default"
-                }`}
+                className={`btn rounded-tr-none rounded-br-none w-1/2 ${timePeriod === "monthly" ? "btn-primary" : "btn-default"
+                  }`}
                 onClick={() => setTimePeriod("monthly")}
               >
                 Mensal
               </button>
               <button
-                className={`btn rounded-tl-none rounded-bl-none w-1/2 ${
-                  timePeriod === "daily" ? "btn-primary" : "btn-default"
-                }`}
+                className={`btn rounded-tl-none rounded-bl-none w-1/2 ${timePeriod === "daily" ? "btn-primary" : "btn-default"
+                  }`}
                 onClick={() => setTimePeriod("daily")}
               >
                 Diário
@@ -212,9 +226,8 @@ export const StepCharts = (props: {
                 onClick={() => setShowAverageTimeChart(!showAverageTimeChart)}
               >
                 <span
-                  className={`rioglyph rioglyph-chevron-${
-                    showAverageTimeChart ? "up" : "down"
-                  }`}
+                  className={`rioglyph rioglyph-chevron-${showAverageTimeChart ? "up" : "down"
+                    }`}
                 />
               </div>
             </span>
@@ -225,18 +238,16 @@ export const StepCharts = (props: {
                   <div
                     key={stepEnum}
                     onClick={() => setActiveTab(OccurrenceStepEnum[stepEnum])}
-                    className={`flex flex-col justify-center border-b-2 border-t-2 text-left transition bg-gray-100 h-[65px] px-4 flex-1 min-w-0 cursor-pointer ${
-                      activeTab === OccurrenceStepEnum[stepEnum]
-                        ? "bg-white text-color-primary font-semibold border-b-4 border-b-[#30B4C0]"
-                        : "hover:bg-gray-100 text-color-gray"
-                    } ${
-                      stepEnum !==
-                      Object.keys(OccurrenceStepEnum)[
+                    className={`flex flex-col justify-center border-b-2 border-t-2 text-left transition bg-gray-100 h-[65px] px-4 flex-1 min-w-0 cursor-pointer ${activeTab === OccurrenceStepEnum[stepEnum]
+                      ? "bg-white text-color-primary font-semibold border-b-4 border-b-[#30B4C0]"
+                      : "hover:bg-gray-100 text-color-gray"
+                      } ${stepEnum !==
+                        Object.keys(OccurrenceStepEnum)[
                         Object.keys(OccurrenceStepEnum).length - 1
-                      ]
+                        ]
                         ? "border-r-[1px]"
                         : ""
-                    }`}
+                      }`}
                   >
                     <div className="text-size-12 line-clamp-2 h-[25px]">
                       {OccurrenceStepLabelEnum[stepEnum]}
@@ -244,17 +255,17 @@ export const StepCharts = (props: {
                     <div className="font-semibold text-size-16 truncate mt-2">
                       {props.averageTimeAnalytics[OccurrenceStepEnum[stepEnum]]
                         ?.length > 0
-                        ? formatMilisecondsInDaysHoursMinutes(
-                            ((props.averageTimeAnalytics[
+                        ? contentWithTooltip(formatMilisecondsInDaysHoursMinutes(
+                          ((props.averageTimeAnalytics[
+                            OccurrenceStepEnum[stepEnum]
+                          ]?.reduce((acc, curr) => {
+                            return acc + (curr.averageInMinutes ?? 0);
+                          }, 0) ?? 0) /
+                            props.averageTimeAnalytics[
                               OccurrenceStepEnum[stepEnum]
-                            ]?.reduce((acc, curr) => {
-                              return acc + (curr.averageInMinutes ?? 0);
-                            }, 0) ?? 0) /
-                              props.averageTimeAnalytics[
-                                OccurrenceStepEnum[stepEnum]
-                              ]?.length) *
-                              60000
-                          )
+                            ]?.length) *
+                          60000
+                        ))
                         : "0m"}
                     </div>
                   </div>
@@ -267,9 +278,8 @@ export const StepCharts = (props: {
                 <div
                   style={{
                     minWidth: "100%",
-                    width: `${
-                      120 * (props.averageTimeAnalytics[activeTab]?.length || 0)
-                    }px`,
+                    width: `${120 * (props.averageTimeAnalytics[activeTab]?.length || 0)
+                      }px`,
                     height: "150px",
                   }}
                 >
@@ -294,7 +304,7 @@ export const StepCharts = (props: {
                     style={{ color: "#a7afbb", fontSize: 14 }}
                     width={Math.max(
                       (props.averageTimeAnalytics[activeTab]?.length || 0) *
-                        100,
+                      100,
                       600
                     )}
                     bars={[
@@ -327,9 +337,8 @@ export const StepCharts = (props: {
                 onClick={() => setShowQuantityChart(!showQuantityChart)}
               >
                 <span
-                  className={`rioglyph rioglyph-chevron-${
-                    showQuantityChart ? "up" : "down"
-                  }`}
+                  className={`rioglyph rioglyph-chevron-${showQuantityChart ? "up" : "down"
+                    }`}
                 />
               </div>
             </span>
@@ -340,26 +349,24 @@ export const StepCharts = (props: {
                   <div
                     key={stepEnum}
                     onClick={() => setActiveTab(OccurrenceStepEnum[stepEnum])}
-                    className={`flex flex-col justify-center border-b-2 border-t-2 text-left transition bg-gray-100 h-[65px] px-4 flex-1 min-w-0 cursor-pointer ${
-                      activeTab === OccurrenceStepEnum[stepEnum]
-                        ? "bg-white text-color-primary font-bold border-b-4 border-b-[#30B4C0]"
-                        : "hover:bg-gray-100 text-color-gray"
-                    } ${
-                      stepEnum !==
-                      Object.keys(OccurrenceStepEnum)[
+                    className={`flex flex-col justify-center border-b-2 border-t-2 text-left transition bg-gray-100 h-[65px] px-4 flex-1 min-w-0 cursor-pointer ${activeTab === OccurrenceStepEnum[stepEnum]
+                      ? "bg-white text-color-primary font-bold border-b-4 border-b-[#30B4C0]"
+                      : "hover:bg-gray-100 text-color-gray"
+                      } ${stepEnum !==
+                        Object.keys(OccurrenceStepEnum)[
                         Object.keys(OccurrenceStepEnum).length - 1
-                      ]
+                        ]
                         ? "border-r-[1px]"
                         : ""
-                    }`}
+                      }`}
                   >
                     <div className="text-size-12  line-clamp-2 h-[25px]">
                       {OccurrenceStepLabelEnum[stepEnum]}
                     </div>
                     <div className="font-semibold text-size-16 truncate mt-2">
-                      {props.chartQuantityAnalytics[timePeriod][
+                      {contentWithTooltip(props.chartQuantityAnalytics[timePeriod][
                         OccurrenceStepEnum[stepEnum]
-                      ]?.reduce((acc, curr) => acc + curr.quantity, 0) ?? 0}
+                      ]?.reduce((acc, curr) => acc + curr.quantity, 0) ?? 0)}
                     </div>
                   </div>
                 ))}
@@ -405,9 +412,8 @@ export const StepCharts = (props: {
                           "Nov",
                           "Dez",
                         ];
-                        item.date = `${
-                          monthNames[parseInt(month) - 1]
-                        }/${year}`;
+                        item.date = `${monthNames[parseInt(month) - 1]
+                          }/${year}`;
                       }
                       return {
                         date: item.date,
