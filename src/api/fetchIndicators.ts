@@ -3,6 +3,7 @@ import { convertTimeStringToMinutes } from "../utils/dateUtils";
 import ApiService from "../services/api";
 
 interface IFilterIndicators {
+    stepType?: string;
     customer?: string;
     model?: string;
     emissionStandard?: string;
@@ -25,14 +26,22 @@ export const fetchOccurrencesInProgressIndicators = async (persona: string, filt
 
         const response = await apiService.get<any>(`/occurrence/analytics/${persona}/occurrence-by-step`, { params: { createdStartAt, createdEndAt, legislation: filter.emissionStandard, ...filter } });
 
-        return (response.data?.amount ?? []).map((el: any) => {
-                const stepKey = Object.keys(OccurrenceStepLabelEnum).find(key => OccurrenceStepEnum[key as keyof typeof OccurrenceStepLabelEnum] === el.id_step);
+        return Object.keys(OccurrenceStepLabelEnum).map(key => {
+            const stepFound = (response.data?.amount ?? []).find((el: any) => el.id_step === OccurrenceStepEnum[key as keyof typeof OccurrenceStepEnum]);
+            if(!stepFound) {
                 return {
-                    name: OccurrenceStepLabelEnum[stepKey as keyof typeof OccurrenceStepLabelEnum],
-                    qtd: el.count,
-                    averageTime: (response.data?.average ?? []).find((item: any) => item.id_step === el.id_step)?.avg_minutes ?? 0,
+                    name: OccurrenceStepLabelEnum[key as keyof typeof OccurrenceStepLabelEnum],
+                    qtd: 0,
+                    averageTime: null,
                 }
-            });
+            }
+            const stepKey = Object.keys(OccurrenceStepLabelEnum).find(key => OccurrenceStepEnum[key as keyof typeof OccurrenceStepLabelEnum] === stepFound.id_step);
+            return {
+                name: OccurrenceStepLabelEnum[stepKey as keyof typeof OccurrenceStepLabelEnum],
+                qtd: stepFound.count,
+                averageTime: (response.data?.average ?? []).find((item: any) => item.id_step === stepFound.id_step)?.avg_minutes ?? 0,
+            }
+        });
     } catch (error) {
         console.error(error);
         return [];
