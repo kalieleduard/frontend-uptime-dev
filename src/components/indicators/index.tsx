@@ -91,14 +91,14 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
                   </p>
                 </div>
                 <div className="border rounded flex flex-column items-center justify-center h-[80px]">
-                  <p className="text-color-info text-[25px]">
+                  <p className="text-color-info text-[25px] m-[0]">
                     {loading
                       ? "-"
                       : formatMilisecondsInDaysHoursMinutes(
                           inProgressIndicators?.totalOfFinishedOccurrence ?? 0
                         )}
                   </p>
-                  <p className="text-[15px] text-color-darker">
+                  <p className="text-[15px] text-color-darker m-[0]">
                     Total concluído
                   </p>
                 </div>
