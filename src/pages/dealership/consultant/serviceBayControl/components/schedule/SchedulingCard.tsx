@@ -5,6 +5,7 @@ import "./styles.css";
 interface ISchedulingCardProps {
   serviceBaySchedule: ServiceBaySchedule;
   openScheduleModal: () => void;
+  showScheduleDate: boolean;
   atPoint?: 'start' | 'end' | 'allDay';
 }
 
@@ -34,7 +35,7 @@ const SchedulingCard = (props: ISchedulingCardProps) => {
             {props.serviceBaySchedule.occurrence?.vehicleModel || props.serviceBaySchedule.occurrence?.vehicleName || ''}
           </div>
           <div className="display-grid grid-cols-2-1fr-max-content truncate">
-            <div className="truncate">
+            {props.showScheduleDate && <div className="truncate">
               {
                 props.serviceBaySchedule.startDate?.toLocaleDateString('pt-BR', {
                   day: '2-digit',
@@ -60,7 +61,7 @@ const SchedulingCard = (props: ISchedulingCardProps) => {
                   minute: '2-digit',
                 })
               }
-            </div>
+            </div>}
           </div>
         </div>
       </div>

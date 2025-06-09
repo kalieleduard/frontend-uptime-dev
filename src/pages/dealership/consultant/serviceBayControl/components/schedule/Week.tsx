@@ -2,11 +2,12 @@ import {
   addDays,
   getStringWeekDaysStartingFromDate,
 } from "../../../../../../utils/dateUtils";
-import { ServiceBaySchedule } from "../../../../../../models/serviceBay";
+import { ServiceBay, ServiceBaySchedule } from "../../../../../../models/serviceBay";
 
 import SchedulingCard from "./SchedulingCard";
 
 interface IWeekProps {
+  serviceBays: ServiceBay[];
   firstWeekDay: Date;
   currentDate: Date;
   consultantMonthSchedule: ServiceBaySchedule[];
@@ -14,6 +15,7 @@ interface IWeekProps {
 }
 
 const Week = ({
+  serviceBays,
   firstWeekDay,
   currentDate,
   consultantMonthSchedule,
@@ -28,6 +30,7 @@ const Week = ({
             openScheduleModal(getServiceBaySchedule(date, hour)!)
           }
           atPoint="start"
+          showScheduleDate={serviceBays.length === 1}
         />
       );
     } else if (getFullDayServiceBaySchedule(date, hour)) {
@@ -38,6 +41,7 @@ const Week = ({
             openScheduleModal(getFullDayServiceBaySchedule(date, hour)!)
           }
           atPoint="allDay"
+          showScheduleDate={serviceBays.length === 1}
         />
       );
     } else if (getRemainingDayServiceBaySchedule(date, hour)) {
@@ -48,6 +52,7 @@ const Week = ({
             openScheduleModal(getRemainingDayServiceBaySchedule(date, hour)!)
           }
           atPoint="end"
+          showScheduleDate={serviceBays.length === 1}
         />
       );
     }

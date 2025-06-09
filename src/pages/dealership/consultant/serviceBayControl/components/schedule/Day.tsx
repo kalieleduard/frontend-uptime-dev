@@ -1,7 +1,8 @@
-import { ServiceBaySchedule } from "../../../../../../models/serviceBay";
+import { ServiceBay, ServiceBaySchedule } from "../../../../../../models/serviceBay";
 import SchedulingCard from "./SchedulingCard";
 
 interface IDayProps {
+  serviceBays: ServiceBay[];
   firstWeekDay: Date;
   currentDate: Date;
   consultantMonthSchedule: ServiceBaySchedule[];
@@ -9,6 +10,7 @@ interface IDayProps {
 }
 
 const Day = ({
+  serviceBays,
   currentDate,
   consultantMonthSchedule,
   openScheduleModal,
@@ -22,6 +24,7 @@ const Day = ({
             openScheduleModal(getServiceBaySchedule(date, hour)!)
           }
           atPoint="start"
+          showScheduleDate={serviceBays.length === 1}
         />
       );
     } else if (getFullDayServiceBaySchedule(date, hour)) {
@@ -32,6 +35,7 @@ const Day = ({
             openScheduleModal(getFullDayServiceBaySchedule(date, hour)!)
           }
           atPoint="allDay"
+          showScheduleDate={serviceBays.length === 1}
         />
       );
     } else if (getRemainingDayServiceBaySchedule(date, hour)) {
@@ -42,6 +46,7 @@ const Day = ({
             openScheduleModal(getRemainingDayServiceBaySchedule(date, hour)!)
           }
           atPoint="end"
+          showScheduleDate={serviceBays.length === 1}
         />
       );
     }
