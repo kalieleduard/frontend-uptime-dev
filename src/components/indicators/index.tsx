@@ -19,6 +19,8 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
 
     selectedMetric,
     setSelectedMetric,
+
+    inProgress,
     customer,
     model,
     emissionStandard,
@@ -75,9 +77,10 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
                   barChartData={inProgressIndicators.map(el => ({
                     name: el.name,
                     value: el.averageTime,
+                    color: inProgress && inProgress !== el.name ? "brand-primary-decent" : "brand-info",
                   }))}
-                  loading={loading}
                   formatValue={(value: number) => formatMilisecondsInDaysHoursMinutes(value * 60 * 1000)}
+                  onBarClick={(element) => filterCharts("inProgress", element.name)}
                 />
               </div>
               <div className="flex flex-column justify-between gap-6 w-[15%]">
@@ -239,8 +242,9 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
                   barChartData={inProgressIndicators.map(el => ({
                     name: el.name,
                     value: el.qtd,
+                    color: inProgress && inProgress !== el.name ? "brand-primary-decent" : "brand-info",
                   }))}
-                  loading={loading}
+                  onBarClick={(element) => filterCharts("inProgress", element.name)}
                 />
               </div>
               <div className="flex flex-column justify-between gap-6 w-[15%]">
