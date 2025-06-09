@@ -12,6 +12,15 @@ import ErrorDialog from "../../../../../../../components/dialogs/ErrorDialog";
 import { Occurrence } from "../../../../../../../models/occurrence";
 import ConfirmDialog from "../../../../../../../components/dialogs/ConfirmDialog";
 
+interface IServiceBayScheduleForm {
+  serviceBay?: string | null;
+  startDate?: string | null;
+  startTime?: string | null;
+  endDate?: string | null;
+  endTime?: string | null;
+  occurrence?: string | null;
+}
+
 interface IServiceBayScheduleModalProps {
   scheduleServiceBays: ServiceBaySchedule[];
   serviceBays: ServiceBay[];
@@ -47,17 +56,12 @@ const ServiceBayScheduleModal = ({
 
   const [isView, setIsView] = useState(false);
 
+  const [isServiceBayAvailable, setIsServiceBayAvailable] = useState(false);
+
   const [isLoading, setIsLoading] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [form, setForm] = useState({
-    serviceBay: "",
-    startDate: null,
-    startTime: null,
-    endDate: null,
-    endTime: null,
-    occurrence: null,
-  });
+  const [form, setForm] = useState<IServiceBayScheduleForm>({});
 
   useEffect(() => {
     setOccurrenceOptions(false);
@@ -74,6 +78,7 @@ const ServiceBayScheduleModal = ({
 
   const handleChange = (key: string, value: string) => {
     setForm((prev) => ({ ...prev, [key]: value }));
+    checkServiceBayAvailability({ ...form, [key]: value });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -111,15 +116,17 @@ const ServiceBayScheduleModal = ({
     }
   };
 
-  const isServiceBayAvailable = () => {
-    const startDateInMilliseconds = form.startDate ? new Date(form.startDate).setHours((form.startTime as any)?.split(":")[0], (form.startTime as any)?.split(":")[1], 0, 0) : null;
-    const endDateInMilliseconds = form.endDate ? new Date(form.endDate).setHours((form.endTime as any)?.split(":")[0], (form.endTime as any)?.split(":")[1], 0, 0) : null;
-
-    return !scheduleServiceBays.find(schedule =>
-      schedule.serviceBay?.id === form.serviceBay &&
-      (!startDateInMilliseconds || (startDateInMilliseconds >= (schedule.startDate?.getTime() ?? 0) && startDateInMilliseconds <= (schedule.endDate?.getTime() ?? 0))) ||
-      (!endDateInMilliseconds || (endDateInMilliseconds >= (schedule.startDate?.getTime() ?? 0) && endDateInMilliseconds <= (schedule.endDate?.getTime() ?? 0)))
-    );
+  const checkServiceBayAvailability = (formToCheck: IServiceBayScheduleForm) => {
+    const startDateInMilliseconds = formToCheck.startDate ? new Date(formToCheck.startDate).setHours((formToCheck.startTime as any)?.split(":")[0], (formToCheck.startTime as any)?.split(":")[1], 0, 0) : null;
+    const endDateInMilliseconds = formToCheck.endDate ? new Date(formToCheck.endDate).setHours((formToCheck.endTime as any)?.split(":")[0], (formToCheck.endTime as any)?.split(":")[1], 0, 0) : null;
+    const foundSchedule = scheduleServiceBays.find(schedule => {
+      if (!startDateInMilliseconds || !endDateInMilliseconds || !schedule.startDate || !schedule.endDate) return false;
+      return schedule.serviceBay?.id === formToCheck.serviceBay &&
+        ((startDateInMilliseconds >= schedule.startDate?.getTime() && startDateInMilliseconds <= schedule.endDate?.getTime()) ||
+        (endDateInMilliseconds >= schedule.startDate?.getTime() && endDateInMilliseconds <= schedule.endDate?.getTime()))
+    });
+    console.log(foundSchedule);
+    setIsServiceBayAvailable(!foundSchedule);
   }
 
   return (
@@ -244,7 +251,7 @@ const ServiceBayScheduleModal = ({
                     id: serviceBay.id!,
                     label: serviceBay.name,
                   }))}
-                  value={[form.serviceBay]}
+                  value={form.serviceBay ? [form.serviceBay] : undefined}
                   onChange={(item) =>
                     handleChange("serviceBay", item?.id || "")
                   }
@@ -351,7 +358,7 @@ const ServiceBayScheduleModal = ({
               </div>
 
               {form.serviceBay &&
-                (!isServiceBayAvailable() ? (
+                (!isServiceBayAvailable ? (
                   <div className="flex justify-end mt-3">
                     <div className="text-[14px] text-[#DC2626] bg-[#FEF2F2] border border-[#FCA5A5] px-3 py-1 inline-block rounded-full mt-3">
                       Agenda indisponível
