@@ -8,7 +8,7 @@ import { formatMilisecondsInDaysHoursMinutes } from "../../utils/dateUtils";
 
 interface IIIndicatorProps {
   closeSidebar: () => void;
-  persona: 'TOWER' | 'MANAGER' | 'CONSULTANT';
+  persona: "TOWER" | "MANAGER" | "CONSULTANT";
 }
 
 const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
@@ -41,7 +41,7 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
     <>
       <div className="bg-calendar-sidebar" onClick={() => closeSidebar()} />
       <div
-        className="w-[60%] fixed bg-white right-0 top-0 h-[100%] p-[20px]"
+        className="w-[80%] w-responsive fixed bg-white right-0 top-0 h-[100%] p-[20px] "
         style={{ zIndex: "1000" }}
       >
         <div className="flex items-center justify-between border-b pb-[15px] mb-[15px]">
@@ -51,15 +51,17 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
           <div className="flex">
             <div>
               <button
-                className={`btn rounded-tr-none rounded-br-none w-[125px] ${selectedMetric === "average" ? "btn-primary" : "btn-default"
-                  }`}
+                className={`btn rounded-tr-none rounded-br-none w-[125px] ${
+                  selectedMetric === "average" ? "btn-primary" : "btn-default"
+                }`}
                 onClick={() => setSelectedMetric("average")}
               >
                 Média de tempo
               </button>
               <button
-                className={`btn rounded-tl-none rounded-bl-none w-[125px] ${selectedMetric === "quantity" ? "btn-primary" : "btn-default"
-                  }`}
+                className={`btn rounded-tl-none rounded-bl-none w-[125px] ${
+                  selectedMetric === "quantity" ? "btn-primary" : "btn-default"
+                }`}
                 onClick={() => setSelectedMetric("quantity")}
               >
                 Quantidade
@@ -71,7 +73,7 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
         {selectedMetric === "average" && (
           <div className="overflow-y-scroll h-[100%] pb-[10%]">
             <div className="flex pt-[15px] gap-6">
-              <div className="w-[85%]">
+              <div className="w-[100%]">
                 <RepairIndicators
                   barChartData={inProgressIndicators.map(el => ({
                     name: el.name,
@@ -83,12 +85,28 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
               </div>
               <div className="flex flex-column justify-between gap-6 w-[15%]">
                 <div className="border rounded flex flex-column items-center justify-center h-[80px]">
-                  <p className="text-color-info text-[30px]">{loading ? '-' : formatMilisecondsInDaysHoursMinutes(inProgressTotals?.inProgressAverageTime ?? 0)}</p>
-                  <p className="text-[15px] text-color-darker">Total em reparo</p>
+                  <p className="text-color-info text-[25px] m-[0]">
+                    {loading
+                      ? "-"
+                      : formatMilisecondsInDaysHoursMinutes(
+                          inProgressTotals?.inProgressAverageTime ?? 0
+                        )}
+                  </p>
+                  <p className="text-[15px] text-color-darker m-[0]">
+                    Total em reparo
+                  </p>
                 </div>
                 <div className="border rounded flex flex-column items-center justify-center h-[80px]">
-                  <p className="text-color-info text-[30px]">{loading ? '-' : formatMilisecondsInDaysHoursMinutes(inProgressTotals?.finishedAverageTime ?? 0)}</p>
-                  <p className="text-[15px] text-color-darker">Total concluído</p>
+                  <p className="text-color-info text-[25px] m-[0]">
+                    {loading
+                      ? "-"
+                      : formatMilisecondsInDaysHoursMinutes(
+                          inProgressTotals?.finishedAverageTime ?? 0
+                        )}
+                  </p>
+                  <p className="text-[15px] text-color-darker m-[0]">
+                    Total concluído
+                  </p>
                 </div>
               </div>
             </div>
@@ -99,55 +117,70 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
                   <div className="w-[50%] min-h-[360px] overflow-auto">
                     <VerticalBarChart
                       title="Chamados por cliente"
-                      data={customerIndicators
-                        .map(item => ({
-                          label: item.name,
-                          value: item.averageTime,
-                          color: customer && customer !== item.name ? 'brand-primary-decent' : 'brand-info'
-                        }))
+                      data={customerIndicators.map((item) => ({
+                        label: item.name,
+                        value: item.averageTime,
+                        color:
+                          customer && customer !== item.name
+                            ? "brand-primary-decent"
+                            : "brand-info",
+                      }))}
+                      onBarClick={(element) =>
+                        filterCharts("customer", element.label)
                       }
-                      onBarClick={(element) => filterCharts("customer", element.label)}
-                      formatValue={(value: number) => formatMilisecondsInDaysHoursMinutes(value * 60 * 1000)}
+                      formatValue={(value: number) =>
+                        formatMilisecondsInDaysHoursMinutes(value * 60 * 1000)
+                      }
+                      yAxisWidth={120}
+                      marginRight={0}
                     />
                   </div>
                   <div className="w-[50%] min-h-[360px] overflow-auto">
                     <VerticalBarChart
                       title="Chamados por modelo"
-                      data={modelIndicators
-                        .map(item => ({
-                          label: item.name,
-                          value: item.averageTime,
-                          color: model && model !== item.name ? 'brand-secondary-decent' : 'brand-secondary'
-                        }))
-                      }
+                      data={modelIndicators.map((item) => ({
+                        label: item.name,
+                        value: item.averageTime,
+                        color:
+                          model && model !== item.name
+                            ? "brand-secondary-decent"
+                            : "brand-secondary",
+                      }))}
                       yAxisWidth={150}
-                      marginRight={-60}
-                      onBarClick={(element) => filterCharts("model", element.label)}
-                      formatValue={(value: number) => formatMilisecondsInDaysHoursMinutes(value * 60 * 1000)}
+                      marginRight={0}
+                      onBarClick={(element) =>
+                        filterCharts("model", element.label)
+                      }
+                      formatValue={(value: number) =>
+                        formatMilisecondsInDaysHoursMinutes(value * 60 * 1000)
+                      }
                     />
                   </div>
                 </div>
 
                 <div className="flex pt-[25px] gap-6 vertical-charts">
                   <div className="w-[50%] min-h-[360px] overflow-auto">
-                    <GroupTable
-                      data={groupIndicators}
-                    />
+                    <GroupTable data={groupIndicators} />
                   </div>
                   <div className="w-[50%] min-h-[360px] overflow-auto">
                     <VerticalBarChart
                       title="Chamados por legislação"
-                      data={emissionStandardIndicators
-                        .map(item => ({
-                          label: item.name,
-                          value: item.averageTime,
-                          color: emissionStandard && emissionStandard !== item.name ? 'brand-primary-decent' : 'brand-primary'
-                        }))
-                      }
-                      yAxisWidth={60}
+                      data={emissionStandardIndicators.map((item) => ({
+                        label: item.name,
+                        value: item.averageTime,
+                        color:
+                          emissionStandard && emissionStandard !== item.name
+                            ? "brand-primary-decent"
+                            : "brand-primary",
+                      }))}
+                      yAxisWidth={80}
                       marginRight={0}
-                      onBarClick={(element) => filterCharts("emissionStandard", element.label)}
-                      formatValue={(value: number) => formatMilisecondsInDaysHoursMinutes(value * 60 * 1000)}
+                      onBarClick={(element) =>
+                        filterCharts("emissionStandard", element.label)
+                      }
+                      formatValue={(value: number) =>
+                        formatMilisecondsInDaysHoursMinutes(value * 60 * 1000)
+                      }
                     />
                   </div>
                 </div>
@@ -156,33 +189,43 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
                   <div className="w-[50%] min-h-[360px] overflow-auto">
                     <VerticalBarChart
                       title="Chamados por cidade"
-                      data={cityIndicators
-                        .map(item => ({
-                          label: item.name,
-                          value: item.averageTime,
-                          color: city && city !== item.name ? 'brand-warning-decent' : 'color-map-marker-geofence'
-                        }))
-                      }
-                      yAxisWidth={140}
+                      data={cityIndicators.map((item) => ({
+                        label: item.name,
+                        value: item.averageTime,
+                        color:
+                          city && city !== item.name
+                            ? "brand-warning-decent"
+                            : "color-map-marker-geofence",
+                      }))}
+                      yAxisWidth={100}
                       marginRight={0}
-                      onBarClick={(element) => filterCharts("city", element.label)}
-                      formatValue={(value: number) => formatMilisecondsInDaysHoursMinutes(value * 60 * 1000)}
+                      onBarClick={(element) =>
+                        filterCharts("city", element.label)
+                      }
+                      formatValue={(value: number) =>
+                        formatMilisecondsInDaysHoursMinutes(value * 60 * 1000)
+                      }
                     />
                   </div>
                   <div className="w-[50%] min-h-[360px] overflow-auto">
                     <VerticalBarChart
                       title="Chamados por estado"
-                      data={stateIndicators
-                        .map(item => ({
-                          label: item.name,
-                          value: item.averageTime,
-                          color: state && state !== item.name ? 'brand-danger-decent' : 'color-warmup-salmon'
-                        }))
-                      }
+                      data={stateIndicators.map((item) => ({
+                        label: item.name,
+                        value: item.averageTime,
+                        color:
+                          state && state !== item.name
+                            ? "brand-danger-decent"
+                            : "color-warmup-salmon",
+                      }))}
                       yAxisWidth={50}
                       marginRight={0}
-                      onBarClick={(element) => filterCharts("state", element.label)}
-                      formatValue={(value: number) => formatMilisecondsInDaysHoursMinutes(value * 60 * 1000)}
+                      onBarClick={(element) =>
+                        filterCharts("state", element.label)
+                      }
+                      formatValue={(value: number) =>
+                        formatMilisecondsInDaysHoursMinutes(value * 60 * 1000)
+                      }
                     />
                   </div>
                 </div>
@@ -205,13 +248,21 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
               </div>
               <div className="flex flex-column justify-between gap-6 w-[15%]">
                 <div className="border rounded flex flex-column items-center justify-center h-[80px]">
-                  <p className="text-color-info text-[30px] m-[0]">{loading ? '-' : inProgressTotals?.inProgressQtd}</p>
+                  <p className="text-color-info text-[30px] m-[0]">
+                    {loading
+                      ? "-"
+                      : inProgressTotals?.inProgressQtd}
+                  </p>
                   <p className="text-[15px] text-color-darker m-[0]">
                     Total em reparo
                   </p>
                 </div>
                 <div className="border rounded flex flex-column items-center justify-center h-[80px]">
-                  <p className="text-color-info text-[30px] m-[0]">{loading ? '-' : inProgressTotals?.finishedQtd}</p>
+                  <p className="text-color-info text-[30px] m-[0]">
+                    {loading
+                      ? "-"
+                      : inProgressTotals?.finishedQtd}
+                  </p>
                   <p className="text-[15px] text-color-darker m-[0]">
                     Total concluído
                   </p>
@@ -223,24 +274,32 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
               <div className="w-[50%] min-h-[360px] overflow-auto">
                 <VerticalBarChart
                   title="Chamados por cliente"
-                  data={customerIndicators.map(item => ({
+                  data={customerIndicators.map((item) => ({
                     label: item.name,
                     value: item.qtd,
-                    color: customer && customer !== item.name ? 'brand-primary-decent' : 'brand-info'
+                    color:
+                      customer && customer !== item.name
+                        ? "brand-primary-decent"
+                        : "brand-info",
                   }))}
-                  onBarClick={(element) => filterCharts("customer", element.label)}
+                  onBarClick={(element) =>
+                    filterCharts("customer", element.label)
+                  }
                 />
               </div>
               <div className="w-[50%] min-h-[360px] overflow-auto">
                 <VerticalBarChart
                   title="Chamados por modelo"
-                  data={modelIndicators.map(item => ({
+                  data={modelIndicators.map((item) => ({
                     label: item.name,
                     value: item.qtd,
-                    color: model && model !== item.name ? 'brand-secondary-decent' : 'brand-secondary'
+                    color:
+                      model && model !== item.name
+                        ? "brand-secondary-decent"
+                        : "brand-secondary",
                   }))}
-                  yAxisWidth={150}
-                  marginRight={-60}
+                  yAxisWidth={120}
+                  marginRight={0}
                   onBarClick={(element) => filterCharts("model", element.label)}
                 />
               </div>
@@ -248,21 +307,24 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
 
             <div className="flex pt-[25px] gap-6 vertical-charts">
               <div className="w-[50%] min-h-[360px] overflow-auto">
-                <GroupTable
-                  data={groupIndicators}
-                />
+                <GroupTable data={groupIndicators} />
               </div>
               <div className="w-[50%] min-h-[360px] overflow-auto">
                 <VerticalBarChart
                   title="Chamados por legislação"
-                  data={emissionStandardIndicators.map(item => ({
+                  data={emissionStandardIndicators.map((item) => ({
                     label: item.name,
                     value: item.qtd,
-                    color: emissionStandard && emissionStandard !== item.name ? 'brand-primary-decent' : 'brand-primary'
+                    color:
+                      emissionStandard && emissionStandard !== item.name
+                        ? "brand-primary-decent"
+                        : "brand-primary",
                   }))}
-                  yAxisWidth={60}
+                  yAxisWidth={85}
                   marginRight={0}
-                  onBarClick={(element) => filterCharts("emissionStandard", element.label)}
+                  onBarClick={(element) =>
+                    filterCharts("emissionStandard", element.label)
+                  }
                 />
               </div>
             </div>
@@ -271,12 +333,15 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
               <div className="w-[50%] min-h-[360px] overflow-auto">
                 <VerticalBarChart
                   title="Chamados por cidade"
-                  data={cityIndicators.map(item => ({
+                  data={cityIndicators.map((item) => ({
                     label: item.name,
                     value: item.qtd,
-                    color: city && city !== item.name ? 'brand-warning-decent' : 'color-map-marker-geofence'
+                    color:
+                      city && city !== item.name
+                        ? "brand-warning-decent"
+                        : "color-map-marker-geofence",
                   }))}
-                  yAxisWidth={140}
+                  yAxisWidth={100}
                   marginRight={0}
                   onBarClick={(element) => filterCharts("city", element.label)}
                 />
@@ -284,10 +349,13 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
               <div className="w-[50%] min-h-[360px] overflow-auto">
                 <VerticalBarChart
                   title="Chamados por estado"
-                  data={stateIndicators.map(item => ({
+                  data={stateIndicators.map((item) => ({
                     label: item.name,
                     value: item.qtd,
-                    color: state && state !== item.name ? 'brand-danger-decent' : 'color-warmup-salmon'
+                    color:
+                      state && state !== item.name
+                        ? "brand-danger-decent"
+                        : "color-warmup-salmon",
                   }))}
                   yAxisWidth={50}
                   marginRight={0}

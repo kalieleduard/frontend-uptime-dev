@@ -161,3 +161,9 @@ code {
 .icon-right .TimePickerIncreaseButton.input-group-addon {
   right: 20px !important;
 }
+
+@media (max-width: 1600px) {
+  .w-responsive {
+    width: 95% !important;
+  }
+}

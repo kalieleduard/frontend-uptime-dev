@@ -99,7 +99,12 @@ const GroupTable = (props: IGroupTable) => {
               <>
                 <tr className="bg-[#F6F6F6] font-semibold">
                   <td>{row.group}</td>
-                  <td>{row.items.reduce((acc, curr) => acc + curr.qtd, 0).toString().padStart(2, "0")}</td>
+                  <td>
+                    {row.items
+                      .reduce((acc, curr) => acc + curr.qtd, 0)
+                      .toString()
+                      .padStart(2, "0")}
+                  </td>
                 </tr>
                 {row.items.map((item, index) => (
                   <tr key={index}>
@@ -111,11 +116,23 @@ const GroupTable = (props: IGroupTable) => {
             ))
           )}
 
-          {props.data.length ?
+          {props.data.length ? (
             <tr>
-              <td>Total</td>
-              <td>{props.data.map(e => e.items).flat().reduce((acc, curr) => acc + curr.qtd, 0).toString().padStart(2, "0")}</td>
-            </tr> : null}
+              <td>
+                <strong>Total</strong>
+              </td>
+              <td>
+                <strong>
+                  {props.data
+                    .map((e) => e.items)
+                    .flat()
+                    .reduce((acc, curr) => acc + curr.qtd, 0)
+                    .toString()
+                    .padStart(2, "0")}
+                </strong>
+              </td>
+            </tr>
+          ) : null}
         </tbody>
       </table>
     </div>

@@ -1,6 +1,9 @@
 import BarChart from "@rio-cloud/rio-uikit/BarChart";
 import Bar from "@rio-cloud/rio-uikit/Bar";
-import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../../../enums/occurrenceStep";
+import {
+  OccurrenceStepEnum,
+  OccurrenceStepLabelEnum,
+} from "../../../enums/occurrenceStep";
 import { Loading } from "../../../utils/loading";
 import { formatMilisecondsInDaysHoursMinutes } from "../../../utils/dateUtils";
 
@@ -23,33 +26,32 @@ const RepairIndicators = (props: IRepairIndicators) => {
           <Loading label="Carregando indicadores..." />
         </div>
       ) : (
-
-      <BarChart
-        data={barChartData}
-        dataKey="label"
-        xAxisOptions={{ dataKey: "label" }}
-        showYAxis={false}
-        margin={{ bottom: 0, top: 10 }}
-        tooltip={false}
-        style={{
-          color: "#666666",
-          fontSize: 10,
-          fontWeight: 600,
-        }}
-        bars={[
-          <Bar
-            key="bar"
-            isAnimationActive={false}
-            dataKey="value"
-            color="color-map-marker-info"
-            radius={[3, 3, 0, 0]}
-            label={{
-              position: "top",
-              formatter: (value: number) => formatValue ? formatValue(value) : value,
-              fontSize: 14,
-            }}
-            barSize={50}
-          />,
+        <BarChart
+          data={barChartData}
+          dataKey="label"
+          xAxisOptions={{ dataKey: "label" }}
+          showYAxis={false}
+          margin={{ bottom: -10, top: 15 }}
+          tooltip={false}
+          style={{
+            color: "#666666",
+            fontSize: 10,
+            fontWeight: 600,
+          }}
+          bars={[
+            <Bar
+              key="bar"
+              isAnimationActive={false}
+              dataKey="value"
+              color="color-map-marker-info"
+              radius={[3, 3, 0, 0]}
+              label={{
+                position: "top",
+                formatter: (value: number) => formatValue ? formatValue(value) : value,
+                fontSize: 14,
+              }}
+              barSize={50}
+            />,
           ]}
         />
       )}
