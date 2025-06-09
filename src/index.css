@@ -164,6 +164,6 @@ code {
 
 @media (max-width: 1600px) {
   .w-responsive {
-    width: 95% !important;
+    width: 85% !important;
   }
 }

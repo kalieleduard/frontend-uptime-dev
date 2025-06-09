@@ -14,17 +14,14 @@ interface IIIndicatorProps {
 const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
   const {
     loading,
-
     inProgressIndicators,
     selectedMetric,
     setSelectedMetric,
-
     customer,
     model,
     emissionStandard,
     city,
     state,
-
     customerIndicators,
     modelIndicators,
     emissionStandardIndicators,
@@ -154,7 +151,7 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
 
                 <div className="flex pt-[25px] gap-6 vertical-charts">
                   <div className="w-[50%] min-h-[360px] overflow-auto">
-                    <GroupTable data={groupIndicators} />
+                    <GroupTable data={groupIndicators} metric="average" />
                   </div>
                   <div className="w-[50%] min-h-[360px] overflow-auto">
                     <VerticalBarChart
@@ -298,7 +295,7 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
 
             <div className="flex pt-[25px] gap-6 vertical-charts">
               <div className="w-[50%] min-h-[360px] overflow-auto">
-                <GroupTable data={groupIndicators} />
+                <GroupTable data={groupIndicators} metric="quantity" />
               </div>
               <div className="w-[50%] min-h-[360px] overflow-auto">
                 <VerticalBarChart
