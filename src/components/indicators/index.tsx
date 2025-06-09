@@ -80,7 +80,7 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
                     value: el.averageTime,
                   }))}
                   loading={loading}
-                  formatValue={(value: number) => formatMilisecondsInDaysHoursMinutes(value)}
+                  formatValue={(value: number) => formatMilisecondsInDaysHoursMinutes(value * 60 * 1000)}
                 />
               </div>
               <div className="flex flex-column justify-between gap-6 w-[15%]">
@@ -89,7 +89,7 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
                     {loading
                       ? "-"
                       : formatMilisecondsInDaysHoursMinutes(
-                          inProgressTotals?.inProgressAverageTime ?? 0
+                          (inProgressTotals?.inProgressAverageTime ?? 0) * 60 * 1000
                         )}
                   </p>
                   <p className="text-[15px] text-color-darker m-[0]">
@@ -101,7 +101,7 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
                     {loading
                       ? "-"
                       : formatMilisecondsInDaysHoursMinutes(
-                          inProgressTotals?.finishedAverageTime ?? 0
+                          (inProgressTotals?.finishedAverageTime ?? 0) * 60 * 1000
                         )}
                   </p>
                   <p className="text-[15px] text-color-darker m-[0]">

@@ -17,6 +17,7 @@ interface IRepairIndicators {
 }
 
 const RepairIndicators = (props: IRepairIndicators) => {
+  console.log(props.barChartData);
   const { barChartData, loading, formatValue } = props;
 
   return (
@@ -28,8 +29,8 @@ const RepairIndicators = (props: IRepairIndicators) => {
       ) : (
         <BarChart
           data={barChartData}
-          dataKey="label"
-          xAxisOptions={{ dataKey: "label" }}
+          dataKey="name"
+          xAxisOptions={{ dataKey: "name" }}
           showYAxis={false}
           margin={{ bottom: -10, top: 15 }}
           tooltip={false}
