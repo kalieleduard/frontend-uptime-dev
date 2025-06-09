@@ -48,9 +48,10 @@ const Month = ({
                   isCurrentDay = date.getDate() === currentDate.getDate() && date.getMonth() === currentDate.getMonth() && date.getFullYear() === currentDate.getFullYear();
 
                   schedulings = consultantMonthSchedule.filter(
-                    (scheduling: ServiceBaySchedule) =>
-                      scheduling.startDate?.getDate() === date.getDate() &&
-                      scheduling.startDate?.getMonth() === date.getMonth()
+                    (scheduling: ServiceBaySchedule) => {
+                      if(!scheduling.startDate || !scheduling.endDate || scheduling.startDate.getMonth() !== date.getMonth() || scheduling.startDate.getFullYear() !== date.getFullYear()) return false;
+                      return scheduling.startDate.getDate() === date.getDate() || scheduling.endDate.getDate() === date.getDate() || (scheduling.startDate.getDate() < date.getDate() && scheduling.endDate.getDate() > date.getDate());
+                    }
                   );
                 }
                 return (
