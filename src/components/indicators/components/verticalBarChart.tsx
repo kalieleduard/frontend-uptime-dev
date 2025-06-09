@@ -12,7 +12,7 @@ interface VerticalBarChartProps {
   data: CustomData[];
   yAxisWidth?: number;
   marginRight?: number;
-  onBarClick?: (value: { label: string, value: number }) => void;
+  onBarClick?: (value: { label: string; value: number }) => void;
   formatValue?: (value: number) => string;
 }
 
@@ -57,7 +57,9 @@ const VerticalBarChart = ({
             label={{
               position: "right",
               fill: "#666666",
-              formatter: (value: number) => formatValue ? formatValue(value) : `${value}`,
+              fontSize: 12,
+              formatter: (value: number) =>
+                formatValue ? formatValue(value) : `${value}`,
             }}
             onClick={onBarClick}
           />,
