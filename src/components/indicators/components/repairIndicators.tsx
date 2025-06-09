@@ -34,12 +34,14 @@ const RepairIndicators = (props: IRepairIndicators) => {
             key="bar"
             isAnimationActive={false}
             dataKey="value"
-            color="color-map-marker-info"
             radius={[3, 3, 0, 0]}
             label={{
               position: "top",
-              formatter: (value: number) => formatValue ? formatValue(value) : value,
+              formatter: (value: number) =>
+                formatValue ? formatValue(value) : value,
               fontSize: 14,
+              fill: "#808080",
+              fontWeight: 500,
             }}
             barSize={50}
             onClick={onBarClick}
