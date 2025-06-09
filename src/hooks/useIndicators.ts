@@ -39,30 +39,26 @@ function useIndicators(persona: 'TOWER' | 'MANAGER' | 'CONSULTANT') {
         const fetchData = async () => {
             setLoading(true);
 
-            const inProgressIndicators = selectedMetric === "quantity" ?
-                await fetchOccurrencesInProgressQtdIndicators({ customer, model, emissionStandard, state, city }) :
-                await fetchOccurrencesInProgressAverageTimeIndicators({ customer, model, emissionStandard, state, city })
+            selectedMetric === "quantity" ?
+                fetchOccurrencesInProgressQtdIndicators({ customer, model, emissionStandard, state, city }).then(setInProgressIndicators) :
+                fetchOccurrencesInProgressAverageTimeIndicators({ customer, model, emissionStandard, state, city }).then(setInProgressIndicators)
 
-            setInProgressIndicators(inProgressIndicators);
+            const [customerIndicators, modelIndicators, emissionStandardIndicators, stateIndicators, cityIndicators, groupIndicators] = await Promise.all([
+                fetchOccurrencesByCustomerIndicators(persona, { model, city, state, emissionStandard }),
+                fetchOccurrencesByModelIndicators(persona, { city, state, emissionStandard, customer }),
+                fetchOccurrencesByEmissionStandardIndicators(persona, { model, city, state, customer }),
+                fetchOccurrencesByStateIndicators(persona, { model, city, emissionStandard, customer }),
+                fetchOccurrencesByCityIndicators(persona, { model, state, emissionStandard, customer }),
+                fetchOccurrencesByGroupIndicators(persona, { model, city, state, emissionStandard, customer }),
+            ]);
 
-            const customerIndicators = await fetchOccurrencesByCustomerIndicators(persona, { model, city, state, emissionStandard });
             setCustomerIndicators(customerIndicators);
-
-            const modelIndicators = await fetchOccurrencesByModelIndicators(persona, { city, state, emissionStandard, customer });
             setModelIndicators(modelIndicators);
-
-            const emissionStandardIndicators = await fetchOccurrencesByEmissionStandardIndicators(persona, { model, city, state, customer });
             setEmissionStandardIndicators(emissionStandardIndicators);
-
-            const stateIndicators = await fetchOccurrencesByStateIndicators(persona, { model, city, emissionStandard, customer });
             setStateIndicators(stateIndicators);
-
-            const cityIndicators = await fetchOccurrencesByCityIndicators();
             setCityIndicators(cityIndicators);
-
-            const groupIndicators = await fetchOccurrencesByGroupIndicators();
             setGroupIndicators(groupIndicators);
-
+            
             setLoading(false);
         }
 
