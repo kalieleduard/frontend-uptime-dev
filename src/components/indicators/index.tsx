@@ -39,7 +39,7 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
     <>
       <div className="bg-calendar-sidebar" onClick={() => closeSidebar()} />
       <div
-        className="w-[85%] fixed bg-white right-0 top-0 h-[100%] p-[20px]"
+        className="w-[80%] w-responsive fixed bg-white right-0 top-0 h-[100%] p-[20px] "
         style={{ zIndex: "1000" }}
       >
         <div className="flex items-center justify-between border-b pb-[15px] mb-[15px]">
@@ -71,7 +71,7 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
         {selectedMetric === "average" && (
           <div className="overflow-y-scroll h-[100%] pb-[10%]">
             <div className="flex pt-[15px] gap-6">
-              <div className="w-[85%]">
+              <div className="w-[100%]">
                 <RepairIndicators
                   steps={inProgressIndicators?.totalBySteps ?? []}
                   loading={loading}
@@ -125,7 +125,7 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
                       formatValue={(value: number) =>
                         formatMilisecondsInDaysHoursMinutes(value * 60 * 1000)
                       }
-                      yAxisWidth={100}
+                      yAxisWidth={120}
                       marginRight={0}
                     />
                   </div>
@@ -289,8 +289,8 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
                         ? "brand-secondary-decent"
                         : "brand-secondary",
                   }))}
-                  yAxisWidth={100}
-                  marginRight={10}
+                  yAxisWidth={120}
+                  marginRight={0}
                   onBarClick={(element) => filterCharts("model", element.label)}
                 />
               </div>

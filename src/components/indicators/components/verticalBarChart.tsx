@@ -49,6 +49,7 @@ const VerticalBarChart = ({
           tickLine: false,
           axisLine: false,
           tickMargin: 8,
+          fontStyle: "normal",
         }}
         bars={[
           <Bar
@@ -57,7 +58,8 @@ const VerticalBarChart = ({
             label={{
               position: "right",
               fill: "#666666",
-              fontSize: 12,
+              width: 100,
+              fontSize: 10,
               formatter: (value: number) =>
                 formatValue ? formatValue(value) : `${value}`,
             }}
