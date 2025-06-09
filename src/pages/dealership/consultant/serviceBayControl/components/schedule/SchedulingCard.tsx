@@ -4,11 +4,15 @@ import "./styles.css";
 
 interface ISchedulingCardProps {
   serviceBaySchedule: ServiceBaySchedule;
-  openScheduleModal: (schedule: ServiceBaySchedule) => void;
+  openScheduleModal: () => void;
+  atPoint?: 'start' | 'end' | 'allDay';
 }
 
 const SchedulingCard = (props: ISchedulingCardProps) => {
   const scheduleHours = (): number => {
+    if(props.atPoint === 'allDay') return 11;
+    if(props.atPoint === 'end') return props.serviceBaySchedule.endDate!.getHours() - 8;
+    
     const workdayEnd = new Date(props.serviceBaySchedule.startDate!);
     workdayEnd.setHours(19, 0, 0, 0);
     const hoursUntilEndOfDay = Math.ceil((workdayEnd.getTime() - props.serviceBaySchedule.startDate!.getTime()) / (1000 * 60 * 60));
@@ -23,7 +27,7 @@ const SchedulingCard = (props: ISchedulingCardProps) => {
         style={{
           height: `${scheduleHours() * 100}%`
         }}
-        onClick={() => props.openScheduleModal(props.serviceBaySchedule)}
+        onClick={() => props.openScheduleModal()}
       >
         <div className="text-size-10 width-100pct">
           <div className={`text-bold padding-bottom-5 text-capitalize truncate text-color-highlight-dark}`}>

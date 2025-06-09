@@ -60,6 +60,7 @@ const ServiceBayScheduleModal = ({
   });
 
   useEffect(() => {
+    setOccurrenceOptions(false);
     setIsView(initialData?.serviceBay?.id && initialData?.occurrence?.id);
     setForm({
       serviceBay: initialData?.serviceBay?.id,
@@ -86,20 +87,20 @@ const ServiceBayScheduleModal = ({
         startDate:
           form.startDate && form.startTime
             ? new Date(form.startDate).setHours(
-                (form.startTime as any)?.split(":")[0],
-                (form.startTime as any)?.split(":")[1],
-                0,
-                0
-              )
+              (form.startTime as any)?.split(":")[0],
+              (form.startTime as any)?.split(":")[1],
+              0,
+              0
+            )
             : null,
         endDate:
           form.endDate && form.endTime
             ? new Date(form.endDate).setHours(
-                (form.endTime as any)?.split(":")[0],
-                (form.endTime as any)?.split(":")[1],
-                0,
-                0
-              )
+              (form.endTime as any)?.split(":")[0],
+              (form.endTime as any)?.split(":")[1],
+              0,
+              0
+            )
             : null,
       });
       onClose();
@@ -110,6 +111,17 @@ const ServiceBayScheduleModal = ({
     }
   };
 
+  const isServiceBayAvailable = () => {
+    const startDateInMilliseconds = form.startDate ? new Date(form.startDate).setHours((form.startTime as any)?.split(":")[0], (form.startTime as any)?.split(":")[1], 0, 0) : null;
+    const endDateInMilliseconds = form.endDate ? new Date(form.endDate).setHours((form.endTime as any)?.split(":")[0], (form.endTime as any)?.split(":")[1], 0, 0) : null;
+
+    return !scheduleServiceBays.find(schedule =>
+      schedule.serviceBay?.id === form.serviceBay &&
+      (!startDateInMilliseconds || (startDateInMilliseconds >= (schedule.startDate?.getTime() ?? 0) && startDateInMilliseconds <= (schedule.endDate?.getTime() ?? 0))) ||
+      (!endDateInMilliseconds || (endDateInMilliseconds >= (schedule.startDate?.getTime() ?? 0) && endDateInMilliseconds <= (schedule.endDate?.getTime() ?? 0)))
+    );
+  }
+
   return (
     <>
       <Dialog show={isOpen} onClose={onClose} bsSize="md">
@@ -119,9 +131,9 @@ const ServiceBayScheduleModal = ({
           <Dialog.Body>
             <div>
               {form.occurrence || isView ? (
-                <div className="w-full border border-[#DADCE0] rounded p-8 flex items-center justify-between cursor-pointer">
+                <div className={`w-full border border-[#DADCE0] rounded p-8 flex items-center justify-between ${initialData?.id ? "cursor-default" : "cursor-pointer"}`}>
                   <div
-                    onClick={() => setOccurrenceOptions(!occurrenceOptions)}
+                    onClick={() => initialData?.id ? null : setOccurrenceOptions(!occurrenceOptions)}
                     className="flex items-center gap-6 text-[16px] w-full"
                   >
                     <img
@@ -153,11 +165,10 @@ const ServiceBayScheduleModal = ({
                             </strong>
                           </span>
                           <span
-                            className={`mt-[-4px] rioglyph rioglyph-chevron-down ${
-                              occurrenceOptions
-                                ? "rioglyph-chevron-up"
-                                : "rioglyph-chevron-down"
-                            }`}
+                            className={`mt-[-4px] rioglyph rioglyph-chevron-down ${occurrenceOptions
+                              ? "rioglyph-chevron-up"
+                              : "rioglyph-chevron-down"
+                              }`}
                           />
                         </div>
                       </span>
@@ -174,33 +185,34 @@ const ServiceBayScheduleModal = ({
                     Clique para selecionar uma ocorrência na lista
                   </div>
                   <span
-                    className={`rioglyph rioglyph-chevron-down ${
-                      occurrenceOptions
-                        ? "rioglyph-chevron-up"
-                        : "rioglyph-chevron-down"
-                    }`}
+                    className={`rioglyph rioglyph-chevron-down ${occurrenceOptions
+                      ? "rioglyph-chevron-up"
+                      : "rioglyph-chevron-down"
+                      }`}
                   />
                 </div>
               )}
 
               {occurrenceOptions && (
                 <div className="bg-white rounded shadow p-2 mt-2 z-10 w-full max-h-80 overflow-y-auto">
-                  {occurrences.map((optionEl, index) => (
-                    <div
-                      key={index}
-                      className="p-2 mb-2 cursor-pointer"
-                      onClick={() => {
-                        handleChange("occurrence", optionEl.id);
-                        setOccurrenceOptions(false);
-                      }}
-                    >
-                      <strong>Chassi:</strong> {optionEl.vehicleChassis ?? "-"}{" "}
-                      <strong>Modelo:</strong>{" "}
-                      {optionEl.vehicleModel || optionEl.vehicleName || "-"}{" "}
-                      <strong>Placa:</strong>{" "}
-                      {optionEl.vehicleLicensePlate ?? "-"}
-                    </div>
-                  ))}
+                  {occurrences
+                    .filter((occurrence) => !scheduleServiceBays.find(schedule => schedule.occurrence?.id === occurrence.id))
+                    .map((optionEl, index) => (
+                      <div
+                        key={index}
+                        className="p-2 mb-2 cursor-pointer"
+                        onClick={() => {
+                          handleChange("occurrence", optionEl.id);
+                          setOccurrenceOptions(false);
+                        }}
+                      >
+                        <strong>Chassi:</strong> {optionEl.vehicleChassis ?? "-"}{" "}
+                        <strong>Modelo:</strong>{" "}
+                        {optionEl.vehicleModel || optionEl.vehicleName || "-"}{" "}
+                        <strong>Placa:</strong>{" "}
+                        {optionEl.vehicleLicensePlate ?? "-"}
+                      </div>
+                    ))}
                   {occurrenceLoading && (
                     <div className="p-2 mb-2 cursor-block">Carregando...</div>
                   )}
@@ -338,11 +350,8 @@ const ServiceBayScheduleModal = ({
                 </div>
               </div>
 
-              {form.occurrence &&
-                !initialData?.id &&
-                (scheduleServiceBays.find(
-                  (schedule) => schedule.occurrence?.id === form.occurrence
-                ) ? (
+              {form.serviceBay &&
+                (!isServiceBayAvailable() ? (
                   <div className="flex justify-end mt-3">
                     <div className="text-[14px] text-[#DC2626] bg-[#FEF2F2] border border-[#FCA5A5] px-3 py-1 inline-block rounded-full mt-3">
                       Agenda indisponível
@@ -362,9 +371,8 @@ const ServiceBayScheduleModal = ({
             <div className="flex justify-between w-full py-[5px]">
               <button
                 type="button"
-                className={`btn-link text-[14px] text-[#98A2B3] mt-2 ${
-                  isDeleting ? "btn btn-loading disabled" : ""
-                } ${initialData?.id ? "btn btn-danger" : ""}`}
+                className={`btn-link text-[14px] text-[#98A2B3] mt-2 ${isDeleting ? "btn btn-loading disabled" : ""
+                  } ${initialData?.id ? "btn btn-danger" : ""}`}
                 onClick={() => setIsDeleting(true)}
                 disabled={isDeleting || !initialData?.id}
               >
@@ -372,9 +380,8 @@ const ServiceBayScheduleModal = ({
               </button>
               {!isView ? (
                 <Button
-                  className={`btn btn-primary ${
-                    isLoading ? "btn-loading disabled" : ""
-                  }`}
+                  className={`btn btn-primary ${isLoading ? "btn-loading disabled" : ""
+                    }`}
                   type="submit"
                   disabled={
                     isLoading ||

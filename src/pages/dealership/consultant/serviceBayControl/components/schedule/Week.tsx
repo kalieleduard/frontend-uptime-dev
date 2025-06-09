@@ -19,6 +19,41 @@ const Week = ({
   consultantMonthSchedule,
   openScheduleModal,
 }: IWeekProps) => {
+  const getCard = (date: Date, hour: number) => {
+    if (getServiceBaySchedule(date, hour)) {
+      return (
+        <SchedulingCard
+          serviceBaySchedule={getServiceBaySchedule(date, hour)!}
+          openScheduleModal={() =>
+            openScheduleModal(getServiceBaySchedule(date, hour)!)
+          }
+          atPoint="start"
+        />
+      );
+    } else if (getFullDayServiceBaySchedule(date, hour)) {
+      return (
+        <SchedulingCard
+          serviceBaySchedule={getFullDayServiceBaySchedule(date, hour)!}
+          openScheduleModal={() =>
+            openScheduleModal(getFullDayServiceBaySchedule(date, hour)!)
+          }
+          atPoint="allDay"
+        />
+      );
+    } else if (getRemainingDayServiceBaySchedule(date, hour)) {
+      return (
+        <SchedulingCard
+          serviceBaySchedule={getRemainingDayServiceBaySchedule(date, hour)!}
+          openScheduleModal={() =>
+            openScheduleModal(getRemainingDayServiceBaySchedule(date, hour)!)
+          }
+          atPoint="end"
+        />
+      );
+    }
+    return null;
+  };
+
   const getServiceBaySchedule = (
     date: Date,
     hour: number
@@ -30,6 +65,46 @@ const Week = ({
         schedule.startDate?.getFullYear() === date.getFullYear() &&
         schedule.startHour?.getHours() === hour
     );
+  };
+
+  const getFullDayServiceBaySchedule = (
+    date: Date,
+    hour: number
+  ): ServiceBaySchedule | undefined => {
+    if (hour !== 8) return undefined;
+    return consultantMonthSchedule.find((schedule) => {
+      if (
+        !schedule.startDate ||
+        !schedule.endDate ||
+        schedule.startDate?.getMonth() !== date.getMonth() ||
+        schedule.startDate?.getFullYear() !== date.getFullYear()
+      )
+        return false;
+      return (
+        schedule.startDate.getDate() < date.getDate() &&
+        schedule.endDate.getDate() > date.getDate()
+      );
+    });
+  };
+
+  const getRemainingDayServiceBaySchedule = (
+    date: Date,
+    hour: number
+  ): ServiceBaySchedule | undefined => {
+    if (hour !== 8) return undefined;
+    return consultantMonthSchedule.find((schedule) => {
+      if (
+        !schedule.startDate ||
+        !schedule.endDate ||
+        schedule.startDate?.getMonth() !== date.getMonth() ||
+        schedule.startDate?.getFullYear() !== date.getFullYear()
+      )
+        return false;
+      return (
+        schedule.startDate.getDate() < date.getDate() &&
+        schedule.endDate.getDate() === date.getDate()
+      );
+    });
   };
 
   return (
@@ -75,20 +150,7 @@ const Week = ({
                   }`}
                   key={day}
                 >
-                  {getServiceBaySchedule(
-                    addDays(firstWeekDay, day),
-                    hour + 8
-                  ) && (
-                    <SchedulingCard
-                      serviceBaySchedule={
-                        getServiceBaySchedule(
-                          addDays(firstWeekDay, day),
-                          hour + 8
-                        )!
-                      }
-                      openScheduleModal={openScheduleModal}
-                    />
-                  )}
+                  {getCard(addDays(firstWeekDay, day), hour + 8)}
                 </td>
               );
             })}
