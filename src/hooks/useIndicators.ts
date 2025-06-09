@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { OccurrencesInProgressIndicators } from "../models/indicators";
 import {
     fetchOccurrencesByCityIndicators,
     fetchOccurrencesByCustomerIndicators,
@@ -7,8 +6,9 @@ import {
     fetchOccurrencesByGroupIndicators,
     fetchOccurrencesByModelIndicators,
     fetchOccurrencesByStateIndicators,
-    fetchOccurrencesInProgressAverageTimeIndicators,
-    fetchOccurrencesInProgressQtdIndicators
+    fetchOccurrencesInProgressIndicators,
+    fetchOccurrencesInProgressTotaisIndicators,
+    IInProgressIndicators
 } from "../api/fetchIndicators";
 
 function useIndicators(persona: 'TOWER' | 'MANAGER' | 'CONSULTANT') {
@@ -16,7 +16,13 @@ function useIndicators(persona: 'TOWER' | 'MANAGER' | 'CONSULTANT') {
 
     const [selectedMetric, setSelectedMetric] = useState<"average" | "quantity">("average");
 
-    const [inProgressIndicators, setInProgressIndicators] = useState<OccurrencesInProgressIndicators | null>(null);
+    const [inProgressIndicators, setInProgressIndicators] = useState<{ name: string, qtd: number, averageTime: number }[]>([]);
+    const [inProgressTotals, setInProgressTotals] = useState<IInProgressIndicators>({
+        finishedQtd: 0,
+        finishedAverageTime: 0,
+        inProgressQtd: 0,
+        inProgressAverageTime: 0,
+    });
 
     const [customer, setCustomer] = useState<string | undefined>(undefined);
     const [customerIndicators, setCustomerIndicators] = useState<{ name: string, qtd: number, averageTime: number }[]>([]);
@@ -39,11 +45,9 @@ function useIndicators(persona: 'TOWER' | 'MANAGER' | 'CONSULTANT') {
         const fetchData = async () => {
             setLoading(true);
 
-            selectedMetric === "quantity" ?
-                fetchOccurrencesInProgressQtdIndicators({ customer, model, emissionStandard, state, city }).then(setInProgressIndicators) :
-                fetchOccurrencesInProgressAverageTimeIndicators({ customer, model, emissionStandard, state, city }).then(setInProgressIndicators)
-
-            const [customerIndicators, modelIndicators, emissionStandardIndicators, stateIndicators, cityIndicators, groupIndicators] = await Promise.all([
+            const [inProgressIndicators, inProgressTotals, customerIndicators, modelIndicators, emissionStandardIndicators, stateIndicators, cityIndicators, groupIndicators] = await Promise.all([
+                fetchOccurrencesInProgressIndicators(persona, { customer, model, emissionStandard, state, city }),
+                fetchOccurrencesInProgressTotaisIndicators(persona, { customer, model, emissionStandard, state, city }),
                 fetchOccurrencesByCustomerIndicators(persona, { model, city, state, emissionStandard }),
                 fetchOccurrencesByModelIndicators(persona, { city, state, emissionStandard, customer }),
                 fetchOccurrencesByEmissionStandardIndicators(persona, { model, city, state, customer }),
@@ -52,6 +56,8 @@ function useIndicators(persona: 'TOWER' | 'MANAGER' | 'CONSULTANT') {
                 fetchOccurrencesByGroupIndicators(persona, { model, city, state, emissionStandard, customer }),
             ]);
 
+            setInProgressIndicators(inProgressIndicators);
+            setInProgressTotals(inProgressTotals);
             setCustomerIndicators(customerIndicators);
             setModelIndicators(modelIndicators);
             setEmissionStandardIndicators(emissionStandardIndicators);
@@ -106,6 +112,8 @@ function useIndicators(persona: 'TOWER' | 'MANAGER' | 'CONSULTANT') {
     return {
         loading,
         inProgressIndicators,
+        inProgressTotals,
+
         selectedMetric,
         setSelectedMetric,
 
@@ -121,7 +129,7 @@ function useIndicators(persona: 'TOWER' | 'MANAGER' | 'CONSULTANT') {
         stateIndicators,
         cityIndicators,
         groupIndicators,
-        
+
         filterCharts,
     }
 }

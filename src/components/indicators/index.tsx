@@ -15,6 +15,8 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
   const {
     loading,
     inProgressIndicators,
+    inProgressTotals,
+
     selectedMetric,
     setSelectedMetric,
     customer,
@@ -70,8 +72,12 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
             <div className="flex pt-[15px] gap-6">
               <div className="w-[100%]">
                 <RepairIndicators
-                  steps={inProgressIndicators?.totalBySteps ?? []}
+                  barChartData={inProgressIndicators.map(el => ({
+                    name: el.name,
+                    value: el.averageTime,
+                  }))}
                   loading={loading}
+                  formatValue={(value: number) => formatMilisecondsInDaysHoursMinutes(value * 60 * 1000)}
                 />
               </div>
               <div className="flex flex-column justify-between gap-6 w-[15%]">
@@ -80,7 +86,7 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
                     {loading
                       ? "-"
                       : formatMilisecondsInDaysHoursMinutes(
-                          inProgressIndicators?.totalOfInProgressOccurrence ?? 0
+                          (inProgressTotals?.inProgressAverageTime ?? 0) * 60 * 1000
                         )}
                   </p>
                   <p className="text-[15px] text-color-darker m-[0]">
@@ -92,7 +98,7 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
                     {loading
                       ? "-"
                       : formatMilisecondsInDaysHoursMinutes(
-                          inProgressIndicators?.totalOfFinishedOccurrence ?? 0
+                          (inProgressTotals?.finishedAverageTime ?? 0) * 60 * 1000
                         )}
                   </p>
                   <p className="text-[15px] text-color-darker m-[0]">
@@ -230,7 +236,10 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
             <div className="flex pt-[15px] gap-6">
               <div className="w-[85%]">
                 <RepairIndicators
-                  steps={inProgressIndicators?.totalBySteps ?? []}
+                  barChartData={inProgressIndicators.map(el => ({
+                    name: el.name,
+                    value: el.qtd,
+                  }))}
                   loading={loading}
                 />
               </div>
@@ -239,7 +248,7 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
                   <p className="text-color-info text-[30px] m-[0]">
                     {loading
                       ? "-"
-                      : inProgressIndicators?.totalOfInProgressOccurrence}
+                      : inProgressTotals?.inProgressQtd}
                   </p>
                   <p className="text-[15px] text-color-darker m-[0]">
                     Total em reparo
@@ -249,7 +258,7 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
                   <p className="text-color-info text-[30px] m-[0]">
                     {loading
                       ? "-"
-                      : inProgressIndicators?.totalOfFinishedOccurrence}
+                      : inProgressTotals?.finishedQtd}
                   </p>
                   <p className="text-[15px] text-color-darker m-[0]">
                     Total concluído

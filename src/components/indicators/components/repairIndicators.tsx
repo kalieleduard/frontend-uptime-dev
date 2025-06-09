@@ -8,23 +8,17 @@ import { Loading } from "../../../utils/loading";
 import { formatMilisecondsInDaysHoursMinutes } from "../../../utils/dateUtils";
 
 interface IRepairIndicators {
-  steps: {
-    step: OccurrenceStepEnum;
-    total: number;
+  barChartData: {
+    name: string;
+    value: number;
   }[];
   loading?: boolean;
+  formatValue?: (value: number) => string;
 }
 
 const RepairIndicators = (props: IRepairIndicators) => {
-  const { steps, loading } = props;
-
-  const barChartData = steps.map((step) => ({
-    label:
-      OccurrenceStepLabelEnum[
-        step.step as keyof typeof OccurrenceStepLabelEnum
-      ] ?? "Não definido",
-    value: step.total,
-  }));
+  console.log(props.barChartData);
+  const { barChartData, loading, formatValue } = props;
 
   return (
     <div className="panel panel-default panel-body margin-bottom-0 w-full h-[177px]">
@@ -35,8 +29,8 @@ const RepairIndicators = (props: IRepairIndicators) => {
       ) : (
         <BarChart
           data={barChartData}
-          dataKey="label"
-          xAxisOptions={{ dataKey: "label" }}
+          dataKey="name"
+          xAxisOptions={{ dataKey: "name" }}
           showYAxis={false}
           margin={{ bottom: -10, top: 15 }}
           tooltip={false}
@@ -54,8 +48,7 @@ const RepairIndicators = (props: IRepairIndicators) => {
               radius={[3, 3, 0, 0]}
               label={{
                 position: "top",
-                formatter: (value: number) =>
-                  formatMilisecondsInDaysHoursMinutes(value),
+                formatter: (value: number) => formatValue ? formatValue(value) : value,
                 fontSize: 14,
               }}
               barSize={50}
