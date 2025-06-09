@@ -22,7 +22,7 @@ function useIndicators(persona: 'TOWER' | 'MANAGER' | 'CONSULTANT') {
     const [customerIndicators, setCustomerIndicators] = useState<{ name: string, qtd: number, averageTime: number }[]>([]);
 
     const [model, setModel] = useState<string | undefined>(undefined);
-    const [modelIndicators, setModelIndicators] = useState<{ name: string, qtd: number }[]>([]);
+    const [modelIndicators, setModelIndicators] = useState<{ name: string, qtd: number, averageTime: number }[]>([]);
 
     const [emissionStandard, setEmissionStandard] = useState<string | undefined>(undefined);
     const [emissionStandardIndicators, setEmissionStandardIndicators] = useState<{ name: string, qtd: number, averageTime: number }[]>([]);
@@ -39,55 +39,31 @@ function useIndicators(persona: 'TOWER' | 'MANAGER' | 'CONSULTANT') {
         const fetchData = async () => {
             setLoading(true);
 
-            const inProgressIndicators = selectedMetric === "quantity" ?
-                await fetchOccurrencesInProgressQtdIndicators({ customer, model, emissionStandard, state, city }) :
-                await fetchOccurrencesInProgressAverageTimeIndicators({ customer, model, emissionStandard, state, city })
+            selectedMetric === "quantity" ?
+                fetchOccurrencesInProgressQtdIndicators({ customer, model, emissionStandard, state, city }).then(setInProgressIndicators) :
+                fetchOccurrencesInProgressAverageTimeIndicators({ customer, model, emissionStandard, state, city }).then(setInProgressIndicators)
 
-            setInProgressIndicators(inProgressIndicators);
+            const [customerIndicators, modelIndicators, emissionStandardIndicators, stateIndicators, cityIndicators, groupIndicators] = await Promise.all([
+                fetchOccurrencesByCustomerIndicators(persona, { model, city, state, emissionStandard }),
+                fetchOccurrencesByModelIndicators(persona, { city, state, emissionStandard, customer }),
+                fetchOccurrencesByEmissionStandardIndicators(persona, { model, city, state, customer }),
+                fetchOccurrencesByStateIndicators(persona, { model, city, emissionStandard, customer }),
+                fetchOccurrencesByCityIndicators(persona, { model, state, emissionStandard, customer }),
+                fetchOccurrencesByGroupIndicators(persona, { model, city, state, emissionStandard, customer }),
+            ]);
 
-            const customerIndicators = await fetchOccurrencesByCustomerIndicators(persona, { model, city, state, emissionStandard });
             setCustomerIndicators(customerIndicators);
-
-            const modelIndicators = await fetchOccurrencesByModelIndicators();
             setModelIndicators(modelIndicators);
-
-            const emissionStandardIndicators = await fetchOccurrencesByEmissionStandardIndicators(persona, { model, city, state, customer });
             setEmissionStandardIndicators(emissionStandardIndicators);
-
-            const stateIndicators = await fetchOccurrencesByStateIndicators();
             setStateIndicators(stateIndicators);
-
-            const cityIndicators = await fetchOccurrencesByCityIndicators();
             setCityIndicators(cityIndicators);
-
-            const groupIndicators = await fetchOccurrencesByGroupIndicators();
             setGroupIndicators(groupIndicators);
-
+            
             setLoading(false);
         }
 
         fetchData();
     }, [selectedMetric, customer, model, emissionStandard, state, city]);
-
-    const disableChart = (chart: "customer" | "model" | "emissionStandard" | "state" | "city"): boolean => {
-        if (chart === "customer") {
-            return !!(model || emissionStandard || state || city);
-        }
-        if (chart === "model") {
-            return !!(emissionStandard || state || city || customer);
-        }
-        if (chart === "emissionStandard") {
-            return !!(state || city || customer || model);
-        }
-        if (chart === "state") {
-            return !!(city || customer || model || emissionStandard);
-        }
-        if (chart === "city") {
-            return !!(customer || model || emissionStandard || state);
-        }
-
-        return false;
-    }
 
     const filterCharts = (chart: "customer" | "model" | "emissionStandard" | "state" | "city", value: string) => {
         if (chart === "customer") {
@@ -146,7 +122,6 @@ function useIndicators(persona: 'TOWER' | 'MANAGER' | 'CONSULTANT') {
         cityIndicators,
         groupIndicators,
         
-        disableChart,
         filterCharts,
     }
 }

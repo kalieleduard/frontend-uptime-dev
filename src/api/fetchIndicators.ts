@@ -71,12 +71,17 @@ export const fetchOccurrencesByCustomerIndicators = async (persona: string, filt
     }
 }
 
-export const fetchOccurrencesByModelIndicators = async (): Promise<{ name: string, qtd: number }[]> => {
+export const fetchOccurrencesByModelIndicators = async (persona: string, filter: IFilterIndicators): Promise<{ name: string, qtd: number, averageTime: number }[]> => {
     const apiService = new ApiService();
     try {
-        throw new Error('teste');
-        const response = await apiService.get<any[]>('/indicators/occurrences-by-model');
-        return (response.data ?? []).map((el: any) => ({ name: el.name, qtd: el.qtd }));
+        const createdStartAt = new Date(new Date().getFullYear(), 0, 1).toISOString().split('T')[0];
+        const createdEndAt = new Date(new Date().getFullYear(), 11, 31).toISOString().split('T')[0];
+        const response = await apiService.get<any>(`/occurrence/analytics/${persona}/occurrence-by-model`, { params: { createdStartAt, createdEndAt, legislation: filter.emissionStandard, ...filter } });
+        return (response.data?.average ?? []).map((el: any) => ({
+            name: el.model,
+            qtd: el.count,
+            averageTime: (response.data?.amount ?? []).find((item: any) => item.model === el.model)?.avg_minutes ?? 0,
+        }));
     } catch (error) {
         console.error(error);
         return [];
@@ -100,35 +105,55 @@ export const fetchOccurrencesByEmissionStandardIndicators = async (persona: stri
     }
 }
 
-export const fetchOccurrencesByStateIndicators = async (): Promise<{ name: string, qtd: number, averageTime: number }[]> => {
+export const fetchOccurrencesByStateIndicators = async (persona: string, filter: IFilterIndicators): Promise<{ name: string, qtd: number, averageTime: number }[]> => {
     const apiService = new ApiService();
     try {
-        const response = await apiService.get<any[]>('/analytics/calls/states');
-        return (response.data ?? []).map((el: any) => ({ name: el.name, qtd: el.count, averageTime: el.average }));
+        const createdStartAt = new Date(new Date().getFullYear(), 0, 1).toISOString().split('T')[0];
+        const createdEndAt = new Date(new Date().getFullYear(), 11, 31).toISOString().split('T')[0];
+
+        const response = await apiService.get<any>(`/occurrence/analytics/${persona}/occurrence-by-state`, { params: { createdStartAt, createdEndAt, legislation: filter.emissionStandard, ...filter } });
+        return (response.data?.amount ?? []).map((el: any) => ({
+            name: el.state,
+            qtd: el.count,
+            averageTime: (response.data?.average ?? []).find((item: any) => item.state === el.state)?.avg_minutes ?? 0,
+        }));
     } catch (error) {
         console.error(error);
         return [];
     }
 }
 
-export const fetchOccurrencesByCityIndicators = async (): Promise<{ name: string, qtd: number, averageTime: number }[]> => {
+export const fetchOccurrencesByCityIndicators = async (persona: string, filter: IFilterIndicators): Promise<{ name: string, qtd: number, averageTime: number }[]> => {
     const apiService = new ApiService();
     try {
-        const response = await apiService.get<any[]>('/analytics/calls/cities');
-        return (response.data ?? []).map((el: any) => ({ name: el.name, qtd: el.count, averageTime: el.average }));
+        const createdStartAt = new Date(new Date().getFullYear(), 0, 1).toISOString().split('T')[0];
+        const createdEndAt = new Date(new Date().getFullYear(), 11, 31).toISOString().split('T')[0];
+        const response = await apiService.get<any>(`/occurrence/analytics/${persona}/occurrence-by-city`, { params: { createdStartAt, createdEndAt, legislation: filter.emissionStandard, ...filter } });
+        return (response.data?.amount ?? []).map((el: any) => ({
+            name: el.city,
+            qtd: el.count,
+            averageTime: (response.data?.average ?? []).find((item: any) => item.city === el.city)?.avg_minutes ?? 0,
+        }));
     } catch (error) {
         console.error(error);
         return [];
     }
 }
 
-export const fetchOccurrencesByGroupIndicators = async (): Promise<{ group: string, items: { name: string, qtd: number }[] }[]> => {
+export const fetchOccurrencesByGroupIndicators = async (persona: string, filter: IFilterIndicators): Promise<{ group: string, items: { name: string, qtd: number }[] }[]> => {
     const apiService = new ApiService();
     try {
-        const response = await apiService.get<any[]>('/maintenance/chamados/grupo-qtd');
+        const response = await apiService.get<any[]>(`/occurrence/analytics/${persona}/stats-by-dealership`, { params: { legislation: filter.emissionStandard, ...filter } });
         return [{
             group: 'Concessionárias',
-            items: (response.data ?? []).map((el: any) => ({ name: el.grupo, qtd: el.quantidade }))
+            items: (response.data ?? []).map((el: any) => {
+                const name = Object.keys(el)[0] as string;
+                return {
+                    name,
+                    qtd: el[name].total,
+                    averageTime: convertTimeStringToMinutes(el[name].average)
+                }
+            })
         }];
     } catch (error) {
         console.error(error);

@@ -32,7 +32,6 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
     cityIndicators,
     groupIndicators,
 
-    disableChart,
     filterCharts,
   } = useIndicators(persona);
 
@@ -135,16 +134,19 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
                       title="Chamados por modelo"
                       data={modelIndicators.map((item) => ({
                         label: item.name,
-                        value: item.qtd,
+                        value: item.averageTime,
                         color:
                           model && model !== item.name
                             ? "brand-secondary-decent"
                             : "brand-secondary",
                       }))}
-                      yAxisWidth={200}
+                      yAxisWidth={150}
                       marginRight={-60}
                       onBarClick={(element) =>
                         filterCharts("model", element.label)
+                      }
+                      formatValue={(value: number) =>
+                        formatMilisecondsInDaysHoursMinutes(value * 60 * 1000)
                       }
                     />
                   </div>
