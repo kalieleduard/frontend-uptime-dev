@@ -7,6 +7,7 @@ import SortDirection, {
 } from "@rio-cloud/rio-uikit/SortDirection";
 import SortArrows from "@rio-cloud/rio-uikit/SortArrows";
 import NotFoundState from "@rio-cloud/rio-uikit/NotFoundState";
+import { formatMilisecondsInDaysHoursMinutes } from "../../../utils/dateUtils";
 
 const columnLabels: { [key: string]: string } = {
   group: "Grupo",
@@ -17,14 +18,17 @@ const columnLabels: { [key: string]: string } = {
 const defaultColumnOrder = ["group", "und", "qtd"];
 
 interface IGroupTable {
+  metric: "average" | "quantity";
   data: {
     group: string;
     items: {
       name: string;
       qtd: number;
+      averageTime?: string;
     }[];
   }[];
 }
+
 const GroupTable = (props: IGroupTable) => {
   const [columnOrder, setColumnOrder] = useState<string[]>(defaultColumnOrder);
   const [hiddenColumns, setHiddenColumns] = useState<string[]>([]);
@@ -106,12 +110,20 @@ const GroupTable = (props: IGroupTable) => {
                       .padStart(2, "0")}
                   </td>
                 </tr>
-                {row.items.map((item, index) => (
-                  <tr key={index}>
-                    <td>{item.name}</td>
-                    <td>{item.qtd.toString().padStart(2, "0")}</td>
-                  </tr>
-                ))}
+                {row.items.map((item, index) => {
+                  return (
+                    <tr key={index}>
+                      <td>{item.name}</td>
+                      <td>
+                        {props.metric === "average"
+                          ? formatMilisecondsInDaysHoursMinutes(
+                              (Number(item.averageTime) || 0) * 60000
+                            )
+                          : item.qtd.toString().padStart(2, "0")}
+                      </td>
+                    </tr>
+                  );
+                })}
               </>
             ))
           )}
@@ -119,16 +131,29 @@ const GroupTable = (props: IGroupTable) => {
           {props.data.length ? (
             <tr>
               <td>
-                <strong>Total</strong>
+                <strong>
+                  {props.metric === "average" ? "Média Total" : "Total"}
+                </strong>
               </td>
               <td>
                 <strong>
-                  {props.data
-                    .map((e) => e.items)
-                    .flat()
-                    .reduce((acc, curr) => acc + curr.qtd, 0)
-                    .toString()
-                    .padStart(2, "0")}
+                  {props.metric === "average"
+                    ? formatMilisecondsInDaysHoursMinutes(
+                        props.data
+                          .map((e) => e.items)
+                          .flat()
+                          .reduce(
+                            (acc, curr) =>
+                              acc + (Number(curr.averageTime) || 0),
+                            0
+                          ) * 60000
+                      )
+                    : props.data
+                        .map((e) => e.items)
+                        .flat()
+                        .reduce((acc, curr) => acc + curr.qtd, 0)
+                        .toString()
+                        .padStart(2, "0")}
                 </strong>
               </td>
             </tr>
