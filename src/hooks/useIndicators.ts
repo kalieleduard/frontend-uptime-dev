@@ -54,7 +54,7 @@ function useIndicators(persona: 'TOWER' | 'MANAGER' | 'CONSULTANT') {
             const emissionStandardIndicators = await fetchOccurrencesByEmissionStandardIndicators(persona, { model, city, state, customer });
             setEmissionStandardIndicators(emissionStandardIndicators);
 
-            const stateIndicators = await fetchOccurrencesByStateIndicators();
+            const stateIndicators = await fetchOccurrencesByStateIndicators(persona, { model, city, emissionStandard, customer });
             setStateIndicators(stateIndicators);
 
             const cityIndicators = await fetchOccurrencesByCityIndicators();

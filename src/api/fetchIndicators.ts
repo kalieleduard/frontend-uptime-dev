@@ -105,11 +105,18 @@ export const fetchOccurrencesByEmissionStandardIndicators = async (persona: stri
     }
 }
 
-export const fetchOccurrencesByStateIndicators = async (): Promise<{ name: string, qtd: number, averageTime: number }[]> => {
+export const fetchOccurrencesByStateIndicators = async (persona: string, filter: IFilterIndicators): Promise<{ name: string, qtd: number, averageTime: number }[]> => {
     const apiService = new ApiService();
     try {
-        const response = await apiService.get<any[]>('/analytics/calls/states');
-        return (response.data ?? []).map((el: any) => ({ name: el.name, qtd: el.count, averageTime: el.average }));
+        const createdStartAt = new Date(new Date().getFullYear(), 0, 1).toISOString().split('T')[0];
+        const createdEndAt = new Date(new Date().getFullYear(), 11, 31).toISOString().split('T')[0];
+
+        const response = await apiService.get<any>(`/occurrence/analytics/${persona}/occurrence-by-state`, { params: { createdStartAt, createdEndAt, legislation: filter.emissionStandard, ...filter } });
+        return (response.data?.amount ?? []).map((el: any) => ({
+            name: el.state,
+            qtd: el.count,
+            averageTime: (response.data?.average ?? []).find((item: any) => item.state === el.state)?.avg_minutes ?? 0,
+        }));
     } catch (error) {
         console.error(error);
         return [];
