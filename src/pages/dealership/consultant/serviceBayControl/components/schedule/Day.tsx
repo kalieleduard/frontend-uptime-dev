@@ -13,10 +13,18 @@ const Day = ({
   consultantMonthSchedule,
   openScheduleModal,
 }: IDayProps) => {
-
-  const getServiceBaySchedule = (date: Date, hour: number): ServiceBaySchedule | undefined => {
-    return consultantMonthSchedule.find(schedule => schedule.startDate?.getDate() === date.getDate() && schedule.startDate?.getMonth() === date.getMonth() && schedule.startDate?.getFullYear() === date.getFullYear() && schedule.startHour?.getHours() === hour);
-  }
+  const getServiceBaySchedule = (
+    date: Date,
+    hour: number
+  ): ServiceBaySchedule | undefined => {
+    return consultantMonthSchedule.find(
+      (schedule) =>
+        schedule.startDate?.getDate() === date.getDate() &&
+        schedule.startDate?.getMonth() === date.getMonth() &&
+        schedule.startDate?.getFullYear() === date.getFullYear() &&
+        schedule.startHour?.getHours() === hour
+    );
+  };
 
   return (
     <table className="width-100pct table-fixed">
@@ -37,14 +45,14 @@ const Day = ({
               <td className="display-flex justify-content-center align-items-center">{`${
                 hour + 8
               }:00`}</td>
-              <td
-                style={{ height: 121, width: 100 }}
-                className={`border ${
-                  !availableDateTime ? "bg-lighter" : "bg-highlight-decent"
-                }`}
-              >
+              <td style={{ height: 121, width: 100 }} className={`border`}>
                 {getServiceBaySchedule(currentDate, hour + 8) && (
-                  <SchedulingCard serviceBaySchedule={getServiceBaySchedule(currentDate, hour + 8)!} openScheduleModal={openScheduleModal} />
+                  <SchedulingCard
+                    serviceBaySchedule={
+                      getServiceBaySchedule(currentDate, hour + 8)!
+                    }
+                    openScheduleModal={openScheduleModal}
+                  />
                 )}
               </td>
             </tr>

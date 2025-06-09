@@ -19,10 +19,18 @@ const Week = ({
   consultantMonthSchedule,
   openScheduleModal,
 }: IWeekProps) => {
-
-  const getServiceBaySchedule = (date: Date, hour: number): ServiceBaySchedule | undefined => {
-    return consultantMonthSchedule.find(schedule => schedule.startDate?.getDate() === date.getDate() && schedule.startDate?.getMonth() === date.getMonth() && schedule.startDate?.getFullYear() === date.getFullYear() && schedule.startHour?.getHours() === hour);
-  }
+  const getServiceBaySchedule = (
+    date: Date,
+    hour: number
+  ): ServiceBaySchedule | undefined => {
+    return consultantMonthSchedule.find(
+      (schedule) =>
+        schedule.startDate?.getDate() === date.getDate() &&
+        schedule.startDate?.getMonth() === date.getMonth() &&
+        schedule.startDate?.getFullYear() === date.getFullYear() &&
+        schedule.startHour?.getHours() === hour
+    );
+  };
 
   return (
     <table className="width-100pct table-fixed">
@@ -54,21 +62,32 @@ const Week = ({
                 day === 6 ||
                 (day === 5 && hour + 8 > 12)
               );
-              
+
               return (
                 <td
                   style={{ height: 121, width: 100 }}
                   className={`border ${
                     !availableDateTime
-                      ? "bg-lighter"
+                      ? ""
                       : currentDate.getDate() === firstWeekDay.getDate() + day
                       ? "bg-highlight-decent"
                       : ""
                   }`}
                   key={day}
                 >
-                  {getServiceBaySchedule(addDays(firstWeekDay, day), hour + 8) && (
-                    <SchedulingCard serviceBaySchedule={getServiceBaySchedule(addDays(firstWeekDay, day), hour + 8)!} openScheduleModal={openScheduleModal} />
+                  {getServiceBaySchedule(
+                    addDays(firstWeekDay, day),
+                    hour + 8
+                  ) && (
+                    <SchedulingCard
+                      serviceBaySchedule={
+                        getServiceBaySchedule(
+                          addDays(firstWeekDay, day),
+                          hour + 8
+                        )!
+                      }
+                      openScheduleModal={openScheduleModal}
+                    />
                   )}
                 </td>
               );
