@@ -162,7 +162,7 @@ code {
   right: 20px !important;
 }
 
-@media (max-width: 1366px) {
+@media (max-width: 1600px) {
   .w-responsive {
     width: 95% !important;
   }

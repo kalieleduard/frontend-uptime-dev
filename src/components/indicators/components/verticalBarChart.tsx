@@ -59,7 +59,7 @@ const VerticalBarChart = ({
               position: "right",
               fill: "#666666",
               width: 100,
-              fontSize: 12,
+              fontSize: 14,
               formatter: (value: number) =>
                 formatValue ? formatValue(value) : `${value}`,
             }}

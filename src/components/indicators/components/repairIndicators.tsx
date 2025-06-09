@@ -56,7 +56,7 @@ const RepairIndicators = (props: IRepairIndicators) => {
                 position: "top",
                 formatter: (value: number) =>
                   formatMilisecondsInDaysHoursMinutes(value),
-                fontSize: 12,
+                fontSize: 14,
               }}
               barSize={50}
             />,
