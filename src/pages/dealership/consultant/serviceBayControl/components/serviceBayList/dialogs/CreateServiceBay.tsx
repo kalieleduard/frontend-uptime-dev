@@ -18,7 +18,7 @@ const CreateServiceBayDialog = ({
 
   const [name, setName] = useState("");
   const [hasError, setHasError] = useState(false);
-  
+
   const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -36,7 +36,7 @@ const CreateServiceBayDialog = ({
       onClose();
       setError(null);
     } catch (error: any) {
-      setError(error.message || 'Erro ao criar box');
+      setError(error.message || "Erro ao criar box");
     } finally {
       setIsLoading(false);
     }
@@ -68,20 +68,25 @@ const CreateServiceBayDialog = ({
                 value={name}
                 onChange={handleInputChange}
                 required
+                maxLength={20}
               />
               {hasError && (
-                <p className="text-danger text-sm mt-1">O nome é obrigatório.</p>
+                <p className="text-danger text-sm mt-1">
+                  O nome é obrigatório.
+                </p>
               )}
             </div>
           </Dialog.Body>
 
           <Dialog.Footer>
-            <Button 
-              className={`btn btn-primary ${isLoading ? 'btn-loading disabled' : ''}`}
-              type="submit" 
+            <Button
+              className={`btn btn-primary ${
+                isLoading ? "btn-loading disabled" : ""
+              }`}
+              type="submit"
               disabled={isLoading}
             >
-              {isLoading ? 'Salvando...' : 'Salvar'}
+              {isLoading ? "Salvando..." : "Salvar"}
             </Button>
           </Dialog.Footer>
         </form>

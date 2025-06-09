@@ -43,7 +43,7 @@ const Schedule = (props: IServiceBayScheduleProps) => {
             key={index}
             className={`${getBoxWidthClass()} flex-shrink-0 flex flex-col border-t-2 border-r-8 p-8`}
           >
-            <span className="text-[16px] font-semibold uppercase">
+            <span className="text-[16px] font-semibold uppercase p-[10px]">
               {serviceBay.name}
             </span>
 
