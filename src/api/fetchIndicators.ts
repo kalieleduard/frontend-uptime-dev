@@ -1,6 +1,4 @@
-import { OccurrencesInProgressIndicatorsDto } from "../dtos/indicatorsDto";
-import { OccurrenceStepEnum } from "../enums/occurrenceStep";
-import { OccurrencesInProgressIndicators } from "../models/indicators";
+import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../enums/occurrenceStep";
 import { convertTimeStringToMinutes } from "../utils/dateUtils";
 import ApiService from "../services/api";
 
@@ -12,43 +10,56 @@ interface IFilterIndicators {
     city?: string;
 }
 
-export const fetchOccurrencesInProgressQtdIndicators = async (filter: IFilterIndicators): Promise<OccurrencesInProgressIndicators> => {
+export interface IInProgressIndicators {
+    finishedQtd: number;
+    finishedAverageTime: number;
+    inProgressQtd: number;
+    inProgressAverageTime: number;
+}
+
+export const fetchOccurrencesInProgressIndicators = async (persona: string, filter: IFilterIndicators): Promise<{ name: string, qtd: number, averageTime: number }[]> => {
     const apiService = new ApiService();
     try {
-        throw new Error('teste');
-        const response = await apiService.get('/indicators/occurrences-in-progress', { params: filter });
-        return OccurrencesInProgressIndicatorsDto(response.data);
+        const createdStartAt = new Date(new Date().getFullYear(), 0, 1).toISOString().split('T')[0];
+        const createdEndAt = new Date(new Date().getFullYear(), 11, 31).toISOString().split('T')[0];
+
+        const response = await apiService.get<any>(`/occurrence/analytics/${persona}/occurrence-by-step`, { params: { createdStartAt, createdEndAt, legislation: filter.emissionStandard, ...filter } });
+
+        return (response.data?.amount ?? []).map((el: any) => {
+                const stepKey = Object.keys(OccurrenceStepLabelEnum).find(key => OccurrenceStepEnum[key as keyof typeof OccurrenceStepLabelEnum] === el.id_step);
+                return {
+                    name: OccurrenceStepLabelEnum[stepKey as keyof typeof OccurrenceStepLabelEnum],
+                    qtd: el.count,
+                    averageTime: (response.data?.average ?? []).find((item: any) => item.id_step === el.id_step)?.avg_minutes ?? 0,
+                }
+            });
     } catch (error) {
         console.error(error);
-        return {
-            totalOfInProgressOccurrence: 0,
-            totalOfFinishedOccurrence: 0,
-            totalBySteps: []
-        };
+        return [];
     }
 }
 
-export const fetchOccurrencesInProgressAverageTimeIndicators = async (filter: IFilterIndicators): Promise<OccurrencesInProgressIndicators> => {
+export const fetchOccurrencesInProgressTotaisIndicators = async (persona: string, filter: IFilterIndicators): Promise<IInProgressIndicators> => {
     const apiService = new ApiService();
     try {
-        const response = await apiService.get<{ step: string; averageSeconds: number }[]>('/maintenance/steps/average-time', { params: filter });
+        const createdStartAt = new Date(new Date().getFullYear(), 0, 1).toISOString().split('T')[0];
+        const createdEndAt = new Date(new Date().getFullYear(), 11, 31).toISOString().split('T')[0];
+
+        const response = await apiService.get<any>(`/occurrence/analytics/${persona}/occurrence-totals`, { params: { createdStartAt, createdEndAt, legislation: filter.emissionStandard, ...filter } });
+
         return {
-            totalOfInProgressOccurrence: (response.data.reduce((acc, curr) => acc + curr.averageSeconds, 0) || 0) * 1000,
-            totalOfFinishedOccurrence: 0,
-            totalBySteps: response.data.map(item => {
-                const step = Object.keys(OccurrenceStepEnum).find(key => OccurrenceStepEnum[key as keyof typeof OccurrenceStepEnum] === item.step);
-                return {
-                    step: step as OccurrenceStepEnum,
-                    total: item.averageSeconds * 1000
-                }
-            })
+            finishedQtd: response.data?.total_finished_count ?? 0,
+            finishedAverageTime: response.data?.total_finished_avg_minutes ?? 0,
+            inProgressQtd: response.data?.total_in_progress_count ?? 0,
+            inProgressAverageTime: response.data?.total_in_progress_avg_minutes ?? 0,
         };
     } catch (error) {
         console.error(error);
         return {
-            totalOfInProgressOccurrence: 0,
-            totalOfFinishedOccurrence: 0,
-            totalBySteps: []
+            finishedQtd: 0,
+            finishedAverageTime: 0,
+            inProgressQtd: 0,
+            inProgressAverageTime: 0,
         };
     }
 }
