@@ -72,15 +72,22 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
         {selectedMetric === "average" && (
           <div className="overflow-y-scroll h-[100%] pb-[10%]">
             <div className="flex pt-[15px] gap-6">
-              <div className="w-[100%]">
+              <div className="w-[100%] overflow-x-scroll panel panel-default panel-body py-[0] h-[190px]">
                 <RepairIndicators
-                  barChartData={inProgressIndicators.map(el => ({
+                  barChartData={inProgressIndicators.map((el) => ({
                     name: el.name,
                     value: el.averageTime,
-                    color: inProgress && inProgress !== el.name ? "brand-primary-decent" : "brand-info",
+                    color:
+                      inProgress && inProgress !== el.name
+                        ? "brand-primary-decent"
+                        : "brand-info",
                   }))}
-                  formatValue={(value: number) => formatMilisecondsInDaysHoursMinutes(value * 60 * 1000)}
-                  onBarClick={(element) => filterCharts("inProgress", element.name)}
+                  formatValue={(value: number) =>
+                    formatMilisecondsInDaysHoursMinutes(value * 60 * 1000)
+                  }
+                  onBarClick={(element) =>
+                    filterCharts("inProgress", element.name)
+                  }
                 />
               </div>
               <div className="flex flex-column justify-between gap-6 w-[15%]">
@@ -89,7 +96,9 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
                     {loading
                       ? "-"
                       : formatMilisecondsInDaysHoursMinutes(
-                          (inProgressTotals?.inProgressAverageTime ?? 0) * 60 * 1000
+                          (inProgressTotals?.inProgressAverageTime ?? 0) *
+                            60 *
+                            1000
                         )}
                   </p>
                   <p className="text-[15px] text-color-darker m-[0]">
@@ -101,7 +110,9 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
                     {loading
                       ? "-"
                       : formatMilisecondsInDaysHoursMinutes(
-                          (inProgressTotals?.finishedAverageTime ?? 0) * 60 * 1000
+                          (inProgressTotals?.finishedAverageTime ?? 0) *
+                            60 *
+                            1000
                         )}
                   </p>
                   <p className="text-[15px] text-color-darker m-[0]">
@@ -239,20 +250,23 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
             <div className="flex pt-[15px] gap-6">
               <div className="w-[85%]">
                 <RepairIndicators
-                  barChartData={inProgressIndicators.map(el => ({
+                  barChartData={inProgressIndicators.map((el) => ({
                     name: el.name,
                     value: el.qtd,
-                    color: inProgress && inProgress !== el.name ? "brand-primary-decent" : "brand-info",
+                    color:
+                      inProgress && inProgress !== el.name
+                        ? "brand-primary-decent"
+                        : "brand-info",
                   }))}
-                  onBarClick={(element) => filterCharts("inProgress", element.name)}
+                  onBarClick={(element) =>
+                    filterCharts("inProgress", element.name)
+                  }
                 />
               </div>
               <div className="flex flex-column justify-between gap-6 w-[15%]">
                 <div className="border rounded flex flex-column items-center justify-center h-[80px]">
                   <p className="text-color-info text-[30px] m-[0]">
-                    {loading
-                      ? "-"
-                      : inProgressTotals?.inProgressQtd}
+                    {loading ? "-" : inProgressTotals?.inProgressQtd}
                   </p>
                   <p className="text-[15px] text-color-darker m-[0]">
                     Total em reparo
@@ -260,9 +274,7 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
                 </div>
                 <div className="border rounded flex flex-column items-center justify-center h-[80px]">
                   <p className="text-color-info text-[30px] m-[0]">
-                    {loading
-                      ? "-"
-                      : inProgressTotals?.finishedQtd}
+                    {loading ? "-" : inProgressTotals?.finishedQtd}
                   </p>
                   <p className="text-[15px] text-color-darker m-[0]">
                     Total concluído
