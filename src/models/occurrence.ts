@@ -102,12 +102,14 @@ export interface Occurrence {
   
   // Mechanical Assistance
   activation?: MechanicalAssistanceActivation;
-  
+  boxMechanic?: string;  // Consultor mecânico para o box
+  boxDate?: Date | string;  // Data/Hora do agendamento do box
+  repairBox?: string;
   createdAt?: Date;
   updatedAt?: Date;
   
   visualInspection?: string; // Inspeção visual (Anexo, OPCIONAL)
-} 
+}
 
 export interface QuantityOccurrenceAnalytics {
   monthly: {
