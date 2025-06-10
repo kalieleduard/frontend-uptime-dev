@@ -16,6 +16,7 @@ interface TagRowProps {
 	isIndeterminate: boolean;
 	assets: { id: string; name: string }[];
 	isTagSelected: boolean;
+	hasAnyTagSelected: boolean;
 	isAssetSelected: (assetId: string) => boolean;
 	onTagSelect: (event: ChangeEvent<HTMLInputElement>) => void;
 	onTagToggle: () => void;
@@ -32,6 +33,7 @@ const TagRow = memo(
 		isIndeterminate,
 		assets,
 		isTagSelected,
+		hasAnyTagSelected,
 		isAssetSelected,
 		onTagSelect,
 		onTagToggle,
@@ -85,6 +87,7 @@ const TagRow = memo(
 						asset={asset}
 						tagName={tagName}
 						isTagSelected={isTagSelected}
+						hasAnyTagSelected={hasAnyTagSelected}
 						isAssetSelected={isAssetSelected}
 						onAssetSelect={onAssetSelect}
 					/>)}

@@ -22,7 +22,7 @@ const LeftSidebar = (props: SidebarProps) => {
   const [showIndicators, setShowIndicators] = useState(false);
   const [showSidebarLeft, setShowSidebarLeft] = useState(false);
 
-  const showAssetTreeFromRoutes = ["/control-tower/monitoring"];
+  const showAssetTreeFromRoutes = ["/control-tower/monitoring", "/control-tower/maintenance-monitoring"];
   const location = useLocation();
   const currentRoute = location.pathname;
   const showAssetTree = showAssetTreeFromRoutes.some((route) =>
@@ -104,6 +104,7 @@ const LeftSidebar = (props: SidebarProps) => {
             setAssetIds={props.setAssetIds}
             groupIds={props.groupIds}
             setGroupIds={props.setGroupIds}
+            selectionLimit={currentRoute.includes("/control-tower/maintenance-monitoring") ? 50 : undefined}
           />
         </div>
       </Sidebar>
