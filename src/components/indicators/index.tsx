@@ -248,7 +248,7 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
         {selectedMetric === "quantity" && (
           <div className="overflow-y-scroll h-[100%] pb-[10%]">
             <div className="flex pt-[15px] gap-6">
-              <div className="w-[85%]">
+              <div className="w-[100%] overflow-x-scroll panel panel-default panel-body py-[0] h-[190px]">
                 <RepairIndicators
                   barChartData={inProgressIndicators.map((el) => ({
                     name: el.name,
