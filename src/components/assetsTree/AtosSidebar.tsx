@@ -318,24 +318,42 @@ const CustomSidebar = ({
 			} else {
 				// Check if adding this tag would exceed the limit
 				if (selectionLimit) {
-					const newTotal = updatedTags.size + 1; // +1 for the new tag
-					if (newTotal > selectionLimit) {
+					const uniqueAssetIds = new Set<string>();
+					updatedAssets.forEach((tagAssetId) => {
+						const { assetId } = parseTagAssetId(tagAssetId);
+						uniqueAssetIds.add(assetId);
+					});
+
+					const remainingSlots = selectionLimit - uniqueAssetIds.size;
+					
+					if (remainingSlots <= 0) {
 						onSelectionChange({
 							groups: Array.from(updatedTags),
-							items: Array.from(updatedAssets).map(tagAssetId => {
-								const { assetId } = parseTagAssetId(tagAssetId);
-								return assetId;
-							}),
+							items: Array.from(uniqueAssetIds),
 						});
-						return; // Don't proceed with selection if it would exceed the limit
+						return; // Don't proceed with selection if no slots available
 					}
-				}
 
-				// Select tag and all its assets
-				updatedTags.add(tagId);
-				relatedAssets.forEach((asset: { id: string }) => {
-					updatedAssets.add(createTagAssetId(tagId, asset.id));
-				});
+					// If we have remaining slots but not enough for all assets in the tag
+					if (remainingSlots < relatedAssets.length) {
+						// Only select the first N assets that fit within the limit
+						relatedAssets.slice(0, remainingSlots).forEach((asset: { id: string }) => {
+							updatedAssets.add(createTagAssetId(tagId, asset.id));
+						});
+					} else {
+						// We have enough slots for all assets in the tag
+						updatedTags.add(tagId);
+						relatedAssets.forEach((asset: { id: string }) => {
+							updatedAssets.add(createTagAssetId(tagId, asset.id));
+						});
+					}
+				} else {
+					// No selection limit, select all assets in the tag
+					updatedTags.add(tagId);
+					relatedAssets.forEach((asset: { id: string }) => {
+						updatedAssets.add(createTagAssetId(tagId, asset.id));
+					});
+				}
 			}
 
 			setSelectedTags(updatedTags);

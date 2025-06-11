@@ -6,14 +6,19 @@ import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../enums/occurrence
 import { changeOccurrenceStep, createOccurrence, finishOccurrence, updateOccurrence } from "../api/occurrence";
 import { fetchParts } from "../api/fetchParts";
 import { fetchDtcModules } from "../api/fetchDtcModules";
+import { getChassisListFromAssetIds } from "../utils/assetUtils";
+import useAssets from "./useAssets";
 
-function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER', finalizedFilter?: boolean) {
+function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER', finalizedFilter?: boolean, assetIds?: string[]) {
+    const { allAssets } = useAssets();
+    
     const limit = 20;
 
     const [viewType, setViewType] = useState<"card" | "list">("card");
 
     const [criticalityFilter, setCriticalityFilter] = useState<string>("");
     const [chassisFilter, setChassisFilter] = useState<string>("");
+    const [chassisListFilter, setChassisListFilter] = useState<string[]>([]);
     const [startDateFilter, setStartDateFilter] = useState<{ start?: string, end?: string } | null>(null);
     const [updateDateFilter, setUpdateDateFilter] = useState<{ start?: string, end?: string } | null>(null);
 
@@ -39,7 +44,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER', finalizedFi
         });
 
         if (chassisParam) {
-            getOccurrenceList({ localChassisFilter: chassisParam });
+            getOccurrenceList({ localChassisListFilter: [chassisParam] });
             getChartAnalytics({localChassisFilter: chassisParam});
             getAverageTimeAnalytics({localChassisFilter: chassisParam});
             getBigNumberAnalytics({localChassisFilter: chassisParam});
@@ -59,6 +64,16 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER', finalizedFi
 
         fetchPartsAndDtcModules();
     }, []);
+
+    useEffect(() => {
+        if (assetIds) {
+            getOccurrenceList({ localPage: 0, localChassisListFilter: getChassisListFromAssetIds(allAssets, assetIds) });
+            getChartAnalytics({});
+            getAverageTimeAnalytics({});
+            getBigNumberAnalytics({});
+            setChassisListFilter(getChassisListFromAssetIds(allAssets, assetIds));
+        }
+    }, [assetIds]);
 
     useEffect(() => {
         if (chassisFilter || chassisFilter === "") {
@@ -106,13 +121,13 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER', finalizedFi
 
     const searchByChassis = useMemo(() => debounce(async (searchTerm: string) => setChassisFilter(prev => prev = searchTerm), 500), []);
 
-    const getOccurrenceList = async ({ localPage, localChassisFilter }: { localPage?: number, localChassisFilter?: string }) => {
+    const getOccurrenceList = async ({ localPage, localChassisListFilter }: { localPage?: number, localChassisListFilter?: string[] }) => {
         if (localPage === 0 || page === 0) setLoading(true);
         else setLoadingMoreData(true);
 
         const data = await fetchOccurenceList({
             criticalityFilter: criticalityFilter === "undefined" ? undefined : criticalityFilter,
-            chassisFilter: localChassisFilter ?? chassisFilter,
+            chassisListFilter: [chassisFilter, ...(localChassisListFilter ?? [])].filter(Boolean),
             startDateFilter: startDateFilter?.start,
             endDateFilter: startDateFilter?.end,
             updateDateFilter: updateDateFilter?.start,
@@ -132,6 +147,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER', finalizedFi
             const data = await fetchOccurenceList({
                 criticalityFilter: criticalityFilter === "undefined" ? undefined : criticalityFilter,
                 chassisFilter,
+                chassisListFilter: chassisListFilter,
                 startDateFilter: startDateFilter?.start,
                 endDateFilter: startDateFilter?.end,
                 updateDateFilter: updateDateFilter?.start,

@@ -104,7 +104,7 @@ const LeftSidebar = (props: SidebarProps) => {
             setAssetIds={props.setAssetIds}
             groupIds={props.groupIds}
             setGroupIds={props.setGroupIds}
-            selectionLimit={currentRoute.includes("/control-tower/maintenance-monitoring") ? 50 : undefined}
+            selectionLimit={currentRoute.includes("/control-tower/maintenance-monitoring") ? 60000 : undefined}
           />
         </div>
       </Sidebar>

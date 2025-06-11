@@ -6,6 +6,7 @@ export const fetchOccurenceList = async (
     filters: {
         criticalityFilter?: string | null,
         chassisFilter?: string | null,
+        chassisListFilter?: string[] | null,
         startDateFilter?: string | null,
         endDateFilter?: string | null,
         updateDateFilter?: string | null,
@@ -21,7 +22,10 @@ export const fetchOccurenceList = async (
         const createdAtFilter = filters.startDateFilter && filters.endDateFilter ? `&createdStartAt=${filters.startDateFilter}&createdEndAt=${filters.endDateFilter}` : '';
         const updatedAtFilter = filters.updateDateFilter && filters.updateDateFilterEnd ? `&updatedStartAt=${filters.updateDateFilter}&updatedEndAt=${filters.updateDateFilterEnd}` : '';
 
-        const response = await apiService.get<any>(`/occurrence/${userRole}${finalizedFilter ? `/finished` : ''}?page=${page}&size=${limit}${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}`);
+        const response = await apiService.post<any>(
+            `/occurrence/${userRole}${finalizedFilter ? `/finished` : ''}?page=${page}&size=${limit}${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}`,
+            { chassisList: filters.chassisListFilter}
+        );
         if (response.status === 200) {
             return response.data.map(SummaryOccurrenceDto);
         } else return [];

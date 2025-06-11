@@ -59,6 +59,7 @@ export interface IChildForm {
 export interface IKanbanPageProps {
   persona: 'MANAGER' | 'TOWER' | 'CONSULTANT';
   finalized?: boolean;
+  assetIds?: string[];
 }
 
 const KanbanPage = (props: IKanbanPageProps) => {
@@ -86,7 +87,7 @@ const KanbanPage = (props: IKanbanPageProps) => {
     loadingMoreData,
     getOccurrenceList,
     bigNumberAnalytics,
-  } = useOccurrence(props.persona, props.finalized);
+  } = useOccurrence(props.persona, props.finalized, props.assetIds);
 
   return (
     <>

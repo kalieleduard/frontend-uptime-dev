@@ -1,4 +1,5 @@
 import { IAssetSummary } from "../api/fetchMaintenance";
+import { Asset } from "../models/asset";
 
 export const getAssetIdsByChassisList = (assets: any[], chassisList: string[]): string[] => {
   return assets
@@ -10,4 +11,10 @@ export const getAssetIdsByChassisListFromAssetSummary = (assets: IAssetSummary[]
   return assets
     .filter((asset) => chassisList.includes(asset.identification))
     .map((asset) => asset.id);
+}
+
+export const getChassisListFromAssetIds = (allAssets: Asset[], assetIds: string[]): string[] => {
+  return allAssets
+    .filter((asset) => assetIds.includes(asset.id))
+    .map((asset) => asset.chassis);
 }

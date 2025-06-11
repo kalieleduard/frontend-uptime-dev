@@ -30,8 +30,6 @@ const AssetTreeSidebar = (props: IAssetsTreeProps) => {
   const [error,] = useState<string | null>(null);
   const [dataLoaded, setDataLoaded] = useState(false);
   const [showLimitDialog, setShowLimitDialog] = useState(false);
-  const [selectedGroups, setSelectedGroups] = useState<string[]>([]);
-  const [selectedItems, setSelectedItems] = useState<string[]>([]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -56,20 +54,16 @@ const AssetTreeSidebar = (props: IAssetsTreeProps) => {
 
   const handleSelectAsset = useCallback(
     (selection: { groups: string[]; items: string[] }) => {
+      props.setGroupIds(selection.groups);
+      props.setAssetIds(selection.items);
       if (props.selectionLimit) {
-        console.log(selection.groups);
-        if(selection.groups.length > 0 && selection.groups.length === props.selectionLimit) {
-          setShowLimitDialog(true);
-          return;
-        } else if (selection.groups.length === 0 && selection.items.length > 0 && selection.items.length === props.selectionLimit) {
+        if (selection.items.length > 0 && selection.items.length >= props.selectionLimit) {
           setShowLimitDialog(true);
           return;
         }
         setShowLimitDialog(false);
       }
 
-      setSelectedGroups(selection.groups);
-      setSelectedItems(selection.items);
     },
     [props.selectionLimit],
   );
@@ -111,7 +105,7 @@ const AssetTreeSidebar = (props: IAssetsTreeProps) => {
             selectedTags={props.groupIds}
             selectedAssets={props.assetIds}
             onSelectionChange={handleSelectAsset}
-            considerAnyTagSelected={!!props.selectionLimit}
+            considerAnyTagSelected={false}
             selectionLimit={props.selectionLimit}
           />
         </TreeCategory>
