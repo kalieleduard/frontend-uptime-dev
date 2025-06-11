@@ -127,7 +127,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER', finalizedFi
 
         const data = await fetchOccurenceList({
             criticalityFilter: criticalityFilter === "undefined" ? undefined : criticalityFilter,
-            chassisListFilter: [chassisFilter, ...(localChassisListFilter ?? [])].filter(Boolean),
+            chassisListFilter: chassisFilter ? [chassisFilter] : localChassisListFilter ?? chassisListFilter,
             startDateFilter: startDateFilter?.start,
             endDateFilter: startDateFilter?.end,
             updateDateFilter: updateDateFilter?.start,
