@@ -1,6 +1,7 @@
 import React from "react";
 import { Occurrence, OccurrenceStep } from "../../../../../models/occurrence";
-import {OccurrenceStepLabelEnum} from "../../../../../enums/occurrenceStep";
+import { OccurrenceStepLabelEnum } from "../../../../../enums/occurrenceStep";
+
 interface CallFormProps {
     occurrence?: Occurrence | null;
     disabledAllFields: boolean;
@@ -11,6 +12,17 @@ interface CallFormProps {
         value: string | Date
     ) => void;
     save: (occurrence: Occurrence) => Promise<boolean>;
+
+    mechanics: string[];
+    repairBoxes: string[];
+}
+
+function formatForInput(date: string | Date): string {
+    const d = new Date(date);
+    const pad = (n: number) => n.toString().padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(
+        d.getHours()
+    )}:${pad(d.getMinutes())}`;
 }
 
 const CallFormBoxSchedule: React.FC<CallFormProps> = ({
@@ -19,15 +31,35 @@ const CallFormBoxSchedule: React.FC<CallFormProps> = ({
                                                           disabledAllFields,
                                                           setOccurrenceStepValue,
                                                           save,
+                                                          mechanics,
+                                                          repairBoxes,
                                                       }) => {
     const stepName = step?.name;
+
+    // Local states for immediate UI update
+    const [localMechanic, setLocalMechanic] = React.useState<string>(
+        occurrence?.boxMechanic || ""
+    );
+    const [localRepairBox, setLocalRepairBox] = React.useState<string>(
+        occurrence?.repairBox || ""
+    );
+    const [localBoxDate, setLocalBoxDate] = React.useState<string>(
+        occurrence?.boxDate ? formatForInput(occurrence.boxDate) : ""
+    );
+
+    // Sync local state when occurrence changes
+    React.useEffect(() => {
+        setLocalMechanic(occurrence?.boxMechanic || "");
+        setLocalRepairBox(occurrence?.repairBox || "");
+        setLocalBoxDate(occurrence?.boxDate ? formatForInput(occurrence.boxDate) : "");
+    }, [occurrence?.boxMechanic, occurrence?.repairBox, occurrence?.boxDate]);
 
     if (!stepName) return null;
 
     const handleScheduleBox = async (): Promise<void> => {
         if (!occurrence) return;
 
-        if (!occurrence.boxMechanic) {
+        if (!localMechanic) {
             alert("Por favor, selecione um consultor mecânico.");
             return;
         }
@@ -70,20 +102,19 @@ const CallFormBoxSchedule: React.FC<CallFormProps> = ({
                                 <select
                                     id="boxMechanic"
                                     className="form-select w-full"
-                                    value={occurrence?.boxMechanic || ""}
-                                    onChange={(e) =>
-                                        setOccurrenceStepValue(
-                                            stepName,
-                                            "boxMechanic",
-                                            e.target.value
-                                        )
-                                    }
+                                    value={localMechanic}
+                                    onChange={(e) => {
+                                        setLocalMechanic(e.target.value);
+                                        setOccurrenceStepValue(stepName, "boxMechanic", e.target.value);
+                                    }}
                                     disabled={disabledAllFields}
                                 >
                                     <option value="">Selecione...</option>
-                                    <option value="Consultor 1">Consultor 1</option>
-                                    <option value="Consultor 2">Consultor 2</option>
-                                    <option value="Consultor 3">Consultor 3</option>
+                                    {mechanics.map((m) => (
+                                        <option key={m} value={m}>
+                                            {m}
+                                        </option>
+                                    ))}
                                 </select>
                             </div>
                         </div>
@@ -98,11 +129,21 @@ const CallFormBoxSchedule: React.FC<CallFormProps> = ({
                                 >
                                     Data de atualização
                                 </label>
-                                <div className="text-sm text-gray-700">
-                                    {occurrence?.boxDate
-                                        ? new Date(occurrence.boxDate).toLocaleString()
-                                        : "Não agendado"}
-                                </div>
+                                <input
+                                    type="datetime-local"
+                                    id="boxDate"
+                                    className="form-control"
+                                    disabled={disabledAllFields}
+                                    value={localBoxDate}
+                                    onChange={(e) => {
+                                        const value = e.target.value;
+                                        setLocalBoxDate(value);
+                                        const date = value ? new Date(value) : null;
+                                        if (date && stepName) {
+                                            setOccurrenceStepValue(stepName, "boxDate", date);
+                                        }
+                                    }}
+                                />
                             </div>
                         </div>
 
@@ -119,16 +160,19 @@ const CallFormBoxSchedule: React.FC<CallFormProps> = ({
                                 <select
                                     id="repairBox"
                                     className="form-select w-full"
-                                    value={occurrence?.repairBox || ""}
-                                    onChange={(e) =>
-                                        setOccurrenceStepValue(stepName, "repairBox", e.target.value)
-                                    }
+                                    value={localRepairBox}
+                                    onChange={(e) => {
+                                        setLocalRepairBox(e.target.value);
+                                        setOccurrenceStepValue(stepName, "repairBox", e.target.value);
+                                    }}
                                     disabled={disabledAllFields}
                                 >
                                     <option value="">Selecione...</option>
-                                    <option value="Box 1">Box 1</option>
-                                    <option value="Box 2">Box 2</option>
-                                    <option value="Box 3">Box 3</option>
+                                    {repairBoxes.map((box) => (
+                                        <option key={box} value={box}>
+                                            {box}
+                                        </option>
+                                    ))}
                                 </select>
                             </div>
                         </div>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import VehicleChildForm from "./components/vehicleChildForm";
 import DriverChildForm from "./components/driverChildForm";
 import DealershipChildForm from "./components/dealershipChildForm";
@@ -14,10 +14,38 @@ const CallForm = (props: IForm) => {
     const [showErrorDialog, setShowErrorDialog] = useState(false);
     const [showSuccessDialog, setShowSuccessDialog] = useState(false);
 
-    // Garante valores booleanos para evitar erros TS2322
+
+    const [mechanics, setMechanics] = useState<string[]>([]);
+    const [repairBoxes, setRepairBoxes] = useState<string[]>([]);
+
+
     const finalized = props.finalized ?? false;
     const loading = props.loading ?? false;
     const disabledAllFields = props.disabledAllFields ?? false;
+
+
+    useEffect(() => {
+        async function fetchLists() {
+            try {
+
+                const fetchedMechanics = await Promise.resolve([
+                    "Carlos Silva",
+                    "Ana Souza",
+                    "Pedro Oliveira",
+                ]);
+                const fetchedRepairBoxes = await Promise.resolve([
+                    "Box A",
+                    "Box B",
+                    "Box C",
+                ]);
+                setMechanics(fetchedMechanics);
+                setRepairBoxes(fetchedRepairBoxes);
+            } catch (error) {
+                console.error("Erro ao carregar mecânicos ou boxes:", error);
+            }
+        }
+        fetchLists();
+    }, []);
 
     return (
         <div>
@@ -56,13 +84,16 @@ const CallForm = (props: IForm) => {
                 disabledAllFields={disabledAllFields}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
-            {/* Adicionando o componente de agendamento de box */}
+
+            {/* Passando as listas dinâmicas para o agendamento de box */}
             <CallFormBoxSchedule
                 occurrence={props.occurrence}
                 disabledAllFields={disabledAllFields}
                 step={props.step}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
                 save={props.save}
+                mechanics={mechanics}
+                repairBoxes={repairBoxes}
             />
 
             <ServiceChildForm
@@ -96,8 +127,6 @@ const CallForm = (props: IForm) => {
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
 
-
-
             {props.occurrence?.activation && (
                 <div className="mb-6 border rounded p-6">
                     <ActivationCard occurrence={props.occurrence} />
@@ -106,7 +135,7 @@ const CallForm = (props: IForm) => {
 
             <hr className="my-6" />
 
-            {(props.persona !== "MANAGER" && !finalized) && (
+            {props.persona !== "MANAGER" && !finalized && (
                 <div className="flex justify-end">
                     <button
                         className={`btn btn-primary ${loading ? "btn-loading disabled" : ""}`}
