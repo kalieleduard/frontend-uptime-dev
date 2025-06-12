@@ -45,9 +45,9 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER', finalizedFi
 
         if (chassisParam) {
             getOccurrenceList({ localChassisListFilter: [chassisParam] });
-            getChartAnalytics({localChassisFilter: chassisParam});
-            getAverageTimeAnalytics({localChassisFilter: chassisParam});
-            getBigNumberAnalytics({localChassisFilter: chassisParam});
+            getChartAnalytics({localChassisFilter: chassisParam, localChassisListFilter: [chassisParam]});
+            getAverageTimeAnalytics({localChassisFilter: chassisParam, localChassisListFilter: [chassisParam]});
+            getBigNumberAnalytics({localChassisFilter: chassisParam, localChassisListFilter: [chassisParam]});
         } else {
             getOccurrenceList({});
             getChartAnalytics({});
@@ -68,9 +68,9 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER', finalizedFi
     useEffect(() => {
         if (assetIds) {
             getOccurrenceList({ localPage: 0, localChassisListFilter: getChassisListFromAssetIds(allAssets, assetIds) });
-            getChartAnalytics({});
-            getAverageTimeAnalytics({});
-            getBigNumberAnalytics({});
+            getChartAnalytics({localChassisListFilter: getChassisListFromAssetIds(allAssets, assetIds)});
+            getAverageTimeAnalytics({localChassisListFilter: getChassisListFromAssetIds(allAssets, assetIds)});
+            getBigNumberAnalytics({localChassisListFilter: getChassisListFromAssetIds(allAssets, assetIds)});
             setChassisListFilter(getChassisListFromAssetIds(allAssets, assetIds));
         }
     }, [assetIds]);
@@ -306,10 +306,10 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER', finalizedFi
         averageInService: '',
     });
 
-    const getChartAnalytics = async ({ localChassisFilter }: { localChassisFilter?: string }) => {
+    const getChartAnalytics = async ({ localChassisFilter, localChassisListFilter }: { localChassisFilter?: string, localChassisListFilter?: string[] }) => {
         const response = await fetchQuantityOccurrenceChartAnalytics({
             criticalityFilter: criticalityFilter === "undefined" ? undefined : criticalityFilter,
-            chassisFilter: localChassisFilter ?? chassisFilter,
+            chassisListFilter: localChassisFilter ? [localChassisFilter] : localChassisListFilter ?? chassisListFilter,
             startDateFilter: startDateFilter?.start,
             endDateFilter: startDateFilter?.end,
             updateDateFilter: updateDateFilter?.start,
@@ -318,10 +318,10 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER', finalizedFi
         setChartQuantityAnalytics(prev => prev = response);
     }
 
-    const getAverageTimeAnalytics = async ({ localChassisFilter }: { localChassisFilter?: string }) => {
+    const getAverageTimeAnalytics = async ({ localChassisFilter, localChassisListFilter }: { localChassisFilter?: string, localChassisListFilter?: string[] }) => {
         const response = await fetchAverageTimeOccurrenceAnalytics({
             criticalityFilter: criticalityFilter === "undefined" ? undefined : criticalityFilter,
-            chassisFilter: localChassisFilter ?? chassisFilter,
+            chassisListFilter: localChassisFilter ? [localChassisFilter] : localChassisListFilter ?? chassisListFilter,
             startDateFilter: startDateFilter?.start,
             endDateFilter: startDateFilter?.end,
             updateDateFilter: updateDateFilter?.start,
@@ -330,10 +330,10 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER', finalizedFi
         setAverageTimeAnalytics(prev => prev = response);
     }
 
-    const getBigNumberAnalytics = async ({ localChassisFilter }: { localChassisFilter?: string }) => {
+    const getBigNumberAnalytics = async ({ localChassisFilter, localChassisListFilter }: { localChassisFilter?: string, localChassisListFilter?: string[] }) => {
         const response = await fetchBigNumberOccurrenceAnalytics({
             criticalityFilter: criticalityFilter === "undefined" ? undefined : criticalityFilter,
-            chassisFilter: localChassisFilter ?? chassisFilter,
+            chassisListFilter: localChassisFilter ? [localChassisFilter] : localChassisListFilter ?? chassisListFilter,
             startDateFilter: startDateFilter?.start,
             endDateFilter: startDateFilter?.end,
             updateDateFilter: updateDateFilter?.start,
