@@ -1,193 +1,121 @@
 import React from "react";
-import { Occurrence, OccurrenceStep } from "../../../../../models/occurrence";
-import { OccurrenceStepLabelEnum } from "../../../../../enums/occurrenceStep";
+import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 
-interface CallFormProps {
-    occurrence?: Occurrence | null;
-    disabledAllFields: boolean;
-    step?: OccurrenceStep | null;
-    setOccurrenceStepValue: (
-        step: OccurrenceStepLabelEnum,
-        field: keyof Occurrence,
-        value: string | Date
-    ) => void;
-    save: (occurrence: Occurrence) => Promise<boolean>;
-
-    mechanics: string[];
-    repairBoxes: string[];
+interface CallFormBoxScheduleProps {
+    mechanic?: string | null;
+    boxDateStart?: string | Date | null;
+    boxDateEnd?: string | Date | null;
+    repairBox?: string | null;
+    dealership?: string | null;
+    onScheduleBox?: () => void;
 }
 
-function formatForInput(date: string | Date): string {
-    const d = new Date(date);
+// Mesma função, só para garantir o padrão do projeto
+function formatDateRange(start?: string | Date | null, end?: string | Date | null): string {
+    if (!start) return "-";
+    const d1 = new Date(start);
     const pad = (n: number) => n.toString().padStart(2, "0");
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(
-        d.getHours()
-    )}:${pad(d.getMinutes())}`;
+    const data1 = `${pad(d1.getDate())}/${pad(d1.getMonth() + 1)}/${d1.getFullYear()}`;
+    const hora1 = `${pad(d1.getHours())}h${pad(d1.getMinutes())}`;
+    if (!end) return `${data1} - ${hora1}`;
+    const d2 = new Date(end);
+    const data2 = `${pad(d2.getDate())}/${pad(d2.getMonth() + 1)}/${pad(d2.getFullYear())}`;
+    const hora2 = `${pad(d2.getHours())}h${pad(d2.getMinutes())}`;
+    return `${data1} - ${hora1} até ${data2} - ${hora2}`;
 }
 
-const CallFormBoxSchedule: React.FC<CallFormProps> = ({
-                                                          occurrence,
-                                                          step,
-                                                          disabledAllFields,
-                                                          setOccurrenceStepValue,
-                                                          save,
-                                                          mechanics,
-                                                          repairBoxes,
-                                                      }) => {
-    const stepName = step?.name;
-
-    const [localMechanic, setLocalMechanic] = React.useState<string>(
-        occurrence?.boxMechanic || ""
-    );
-    const [localRepairBox, setLocalRepairBox] = React.useState<string>(
-        occurrence?.repairBox || ""
-    );
-    const [localBoxDate, setLocalBoxDate] = React.useState<string>(
-        occurrence?.boxDate ? formatForInput(occurrence.boxDate) : ""
-    );
-
-    React.useEffect(() => {
-        setLocalMechanic(occurrence?.boxMechanic || "");
-        setLocalRepairBox(occurrence?.repairBox || "");
-        setLocalBoxDate(occurrence?.boxDate ? formatForInput(occurrence.boxDate) : "");
-    }, [occurrence?.boxMechanic, occurrence?.repairBox, occurrence?.boxDate]);
-
-    if (!stepName) return null;
-
-    const handleScheduleBox = async (): Promise<void> => {
-        if (!occurrence) return;
-
-        if (!localMechanic) {
-            alert("Por favor, selecione um consultor mecânico.");
-            return;
-        }
-
-        const now = new Date();
-        setOccurrenceStepValue(stepName, "boxDate", now);
-
-        const success = await save(occurrence);
-        if (success) {
-            alert("Box agendado com sucesso!");
-        } else {
-            alert("Erro ao agendar box. Tente novamente.");
-        }
-    };
-
-    const inputClass =
-        "form-input w-full rounded-md border border-gray-300 px-3 py-2 text-sm h-[38px]";
-
+const CallFormBoxSchedule: React.FC<CallFormBoxScheduleProps> = ({
+                                                                     mechanic,
+                                                                     boxDateStart,
+                                                                     boxDateEnd,
+                                                                     repairBox,
+                                                                     dealership,
+                                                                     onScheduleBox
+                                                                 }) => {
     return (
-        <>
-            {!disabledAllFields && (
-                <section
-                    aria-label="Agendamento de Box"
-                    className="mb-6 p-4 rounded border border-gray-300 bg-white"
-                    style={{ maxWidth: "100%" }}
-                >
-                    {/* Título único "Box de reparo" com ícone */}
-                    <div className="flex items-center gap-2 mb-4">
-                        <span className="rioglyph rioglyph-wrench text-color-primary text-lg" />
-                        <h3 className="text-gray-700 font-semibold text-sm m-0">Box de reparo</h3>
-                    </div>
+        <div className="w-full my-6 p-6 pb-0 border rounded">
+            <div className="flex items-center gap-2 mb-4">
+                <span className="rioglyph rioglyph-wrench text-color-primary text-lg" />
+                <h3 className="text-gray-700 font-semibold text-sm m-0">Box de reparo</h3>
+            </div>
+            <div className={`flex justify-between w-full gap-6 ${isMobile() ? 'flex-wrap' : ''}`}>
+                {/* Consultor mecânico */}
+                <div className="form-group form-group-lg w-full">
+                    <label htmlFor="boxMechanic" className="truncate">
+                        <span className="rioglyph rioglyph-user text-color-muted text-base" /> Consultor mecânico
+                    </label>
+                    <input
+                        type="text"
+                        className="form-control"
+                        id="boxMechanic"
+                        placeholder="-"
+                        disabled={true}
+                        value={mechanic || "-"}
+                        maxLength={100}
+                    />
+                </div>
 
-                    <div className="flex items-center gap-6 flex-wrap">
-                        {/* Consultor mecânico */}
-                        <div className="flex flex-col flex-1 min-w-[200px]">
-                            <label
-                                htmlFor="boxMechanic"
-                                className="text-xs font-medium text-gray-600 mb-1 flex items-center gap-1"
-                            >
-                                <span className="rioglyph rioglyph-user text-color-muted text-base" />
-                                Consultor mecânico
-                            </label>
-                            <select
-                                id="boxMechanic"
-                                className={inputClass}
-                                value={localMechanic}
-                                onChange={(e) => {
-                                    setLocalMechanic(e.target.value);
-                                    setOccurrenceStepValue(stepName, "boxMechanic", e.target.value);
-                                }}
-                                disabled={disabledAllFields}
-                            >
-                                <option value="">Selecione...</option>
-                                {mechanics.map((m) => (
-                                    <option key={m} value={m}>
-                                        {m}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
+                {/* Data de atualização */}
+                <div className="form-group form-group-lg w-full">
+                    <label htmlFor="boxDate" className="truncate">
+                        <span className="rioglyph rioglyph-clock text-color-muted text-base" /> Data de atualização
+                    </label>
+                    <input
+                        type="text"
+                        className="form-control"
+                        id="boxDate"
+                        placeholder="-"
+                        disabled={true}
+                        value={formatDateRange(boxDateStart, boxDateEnd)}
+                        maxLength={100}
+                    />
+                </div>
 
-                        {/* Data de atualização */}
-                        <div className="flex flex-col flex-1 min-w-[200px]">
-                            <label
-                                htmlFor="boxDate"
-                                className="text-xs font-medium text-gray-600 mb-1 flex items-center gap-1"
-                            >
-                                <span className="rioglyph rioglyph-clock text-color-muted text-base" />
-                                Data de atualização
-                            </label>
-                            <input
-                                type="datetime-local"
-                                id="boxDate"
-                                className={inputClass}
-                                value={localBoxDate}
-                                onChange={(e) => {
-                                    const value = e.target.value;
-                                    setLocalBoxDate(value);
-                                    const date = value ? new Date(value) : null;
-                                    if (date && stepName) {
-                                        setOccurrenceStepValue(stepName, "boxDate", date);
-                                    }
-                                }}
-                                disabled={disabledAllFields}
-                            />
-                        </div>
+                {/* Box de reparo */}
+                <div className="form-group form-group-lg w-full">
+                    <label htmlFor="repairBox" className="truncate">
+                        <span className="rioglyph rioglyph-box text-color-muted text-base" /> Box de reparo
+                    </label>
+                    <input
+                        type="text"
+                        className="form-control"
+                        id="repairBox"
+                        placeholder="-"
+                        disabled={true}
+                        value={repairBox || "-"}
+                        maxLength={100}
+                    />
+                </div>
 
-                        {/* Box de reparo */}
-                        <div className="flex flex-col flex-1 min-w-[200px]">
-                            <label
-                                htmlFor="repairBox"
-                                className="text-xs font-medium text-gray-600 mb-1 flex items-center gap-1"
-                            >
-                                <span className="rioglyph rioglyph-box text-color-muted text-base" />
-                                Box de reparo
-                            </label>
-                            <select
-                                id="repairBox"
-                                className={inputClass}
-                                value={localRepairBox}
-                                onChange={(e) => {
-                                    setLocalRepairBox(e.target.value);
-                                    setOccurrenceStepValue(stepName, "repairBox", e.target.value);
-                                }}
-                                disabled={disabledAllFields}
-                            >
-                                <option value="">Selecione...</option>
-                                {repairBoxes.map((box) => (
-                                    <option key={box} value={box}>
-                                        {box}
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
+                {/* Concessionária */}
+                <div className="form-group form-group-lg w-full">
+                    <label htmlFor="dealership" className="truncate">
+                        <span className="rioglyph rioglyph-building text-color-muted text-base" /> Concessionária
+                    </label>
+                    <input
+                        type="text"
+                        className="form-control"
+                        id="dealership"
+                        placeholder="-"
+                        disabled={true}
+                        value={dealership || "-"}
+                        maxLength={100}
+                    />
+                </div>
 
-                        {/* Botão Agendar Box */}
-                        <div className="ml-auto">
-                            <button
-                                type="button"
-                                className="btn btn-primary"
-                                disabled={disabledAllFields}
-                                onClick={handleScheduleBox}
-                            >
-                                Agendar Box
-                            </button>
-                        </div>
-                    </div>
-                </section>
-            )}
-        </>
+                {/* Botão Agendar Box */}
+                <div className="form-group form-group-lg flex items-end ml-auto" style={{ minWidth: 160 }}>
+                    <button
+                        type="button"
+                        className="btn btn-primary w-full"
+                        style={{ height: 38, fontWeight: 600, fontSize: 15, borderRadius: 8 }}
+                        onClick={onScheduleBox}
+                    >
+                        Agendar Box
+                    </button>
+                </div>
+            </div>
+        </div>
     );
 };
 
