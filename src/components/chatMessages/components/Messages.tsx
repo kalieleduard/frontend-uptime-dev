@@ -8,12 +8,13 @@ interface IMessagesProps {
     handleNewChat: () => void;
     handleOpenScheduling: () => void;
     handleOpenMessages: (channel: IChannel) => void;
+    handleOpenChameVolks: () => void;
     channels: IChannel[];
 }
 
-const Messages = ({ loadingChats, handleNewChat, handleOpenScheduling, handleOpenMessages, channels }: IMessagesProps) => {
+const Messages = ({ loadingChats, handleNewChat, handleOpenScheduling, handleOpenMessages, handleOpenChameVolks, channels }: IMessagesProps) => {
     const [searchTerm, setSearchTerm] = useState<string>('');
-    
+
     return (
         <>
             <h3 className="flex justify-between items-center gap-6 chat-sidebar__title">
@@ -64,6 +65,13 @@ const Messages = ({ loadingChats, handleNewChat, handleOpenScheduling, handleOpe
                 {
                     loadingChats && <Loading label="Carregando..." />
                 }
+
+                <div className="flex items-center gap-6 card-info" onClick={handleOpenChameVolks}>
+                    <img src="/assets/images/profile.png" alt="" className="size-16 rounded-full object-cover" />
+                    <span className="text-color-black text-size-18 text-medium">
+                        Chame Volks
+                    </span>
+                </div>
 
                 {channels
                     .filter((channel) => channel.displayName.toLowerCase().includes(searchTerm.toLowerCase()))
