@@ -18,11 +18,18 @@ interface IGenericCardProps {
   isValidStep: (requiredFields: string[], occurrence: Occurrence) => boolean;
   loading: boolean;
   save: (occurrence: Occurrence) => Promise<boolean>;
-  changeStep: (service: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum) => Promise<Occurrence | null>;
-  getNotFilledRequiredFields: (requiredFields: string[], occurrence: Occurrence) => string[];
+  changeStep: (
+    service: Occurrence,
+    from: OccurrenceStepEnum,
+    to: OccurrenceStepEnum
+  ) => Promise<Occurrence | null>;
+  getNotFilledRequiredFields: (
+    requiredFields: string[],
+    occurrence: Occurrence
+  ) => string[];
   finishOccurrence: (occurrence: Occurrence) => Promise<boolean>;
   disabledAllFields?: boolean;
-  persona: 'MANAGER' | 'TOWER' | 'CONSULTANT';
+  persona: "MANAGER" | "TOWER" | "CONSULTANT";
   finalized?: boolean;
 }
 
@@ -58,23 +65,34 @@ const statusStyles = {
 
 export const GenericCard = (props: IGenericCardProps) => {
   const [isHovered, setIsHovered] = useState(false);
-  const [view, setView] = useState<"form" | "changeStep" | null>(null);
+  const [view, setView] = useState<"form" | "changeStep" | "comments" | null>(
+    null
+  );
   const [isLoading, setIsLoading] = useState(false);
 
-  const [errorDialog, setErrorDialog] = useState({ show: false, title: '', body: <></> });
+  const [errorDialog, setErrorDialog] = useState({
+    show: false,
+    title: "",
+    body: <></>,
+  });
 
   const checkOutAt = props.summaryStep?.dtEnd;
-  
+
   const [completionTime, setCompletionTime] = useState(0);
   useEffect(() => {
-    setCompletionTime(props.summaryStep?.dtEnd && props.summaryStep?.dtStart ?
-    props.summaryStep?.dtEnd.getTime() - props.summaryStep?.dtStart.getTime() :
-    props.summaryStep?.dtStart ? new Date().getTime() - new Date(props.summaryStep?.dtStart).getTime() :
-      0);
+    setCompletionTime(
+      props.summaryStep?.dtEnd && props.summaryStep?.dtStart
+        ? props.summaryStep?.dtEnd.getTime() -
+            props.summaryStep?.dtStart.getTime()
+        : props.summaryStep?.dtStart
+        ? new Date().getTime() - new Date(props.summaryStep?.dtStart).getTime()
+        : 0
+    );
   }, [props.summaryStep]);
 
   const isCompleted = checkOutAt !== undefined && checkOutAt !== null;
-  const isInProgress = props.summaryStep && checkOutAt === undefined || checkOutAt === null;
+  const isInProgress =
+    (props.summaryStep && checkOutAt === undefined) || checkOutAt === null;
 
   let styles = statusStyles.isOpen;
   if (isCompleted) {
@@ -91,7 +109,11 @@ export const GenericCard = (props: IGenericCardProps) => {
       if (isInProgress) return "Finalizar";
       if (isCompleted) return "Reabrir";
     }
-    return !props.summaryStep ? "Não iniciado" : isInProgress ? "Em progresso" : "Concluído";
+    return !props.summaryStep
+      ? "Não iniciado"
+      : isInProgress
+      ? "Em progresso"
+      : "Concluído";
   };
 
   return (
@@ -105,31 +127,57 @@ export const GenericCard = (props: IGenericCardProps) => {
       >
         <div
           key={props.occurrence.id}
-          className={`width-300 border ${props.summaryStep ? "cursor-pointer" : ""} ${styles.border} rounded-lg p-4 ${styles.cardBg} text-size-14 text-gray-800 space-y-3`}
+          className={`width-300 border ${
+            props.summaryStep ? "cursor-pointer" : ""
+          } ${styles.border} rounded-lg p-4 ${
+            styles.cardBg
+          } text-size-14 text-gray-800 space-y-3`}
           style={{ height: "149px", borderWidth: "1.7px" }}
           onClick={() => props.summaryStep && setView("form")}
         >
           <div className="space-y-2">
             <div className="flex justify-between">
               <span>Início:</span>
-              <span>{props.summaryStep?.dtStart?.toLocaleString('pt-BR', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' }) ?? '-'}</span>
+              <span>
+                {props.summaryStep?.dtStart?.toLocaleString("pt-BR", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  day: "2-digit",
+                  month: "2-digit",
+                  year: "numeric",
+                }) ?? "-"}
+              </span>
             </div>
             <div className="flex justify-between">
               <span>Conclusão:</span>
-              <span>{props.summaryStep?.dtEnd?.toLocaleString('pt-BR', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' }) ?? '-'}</span>
+              <span>
+                {props.summaryStep?.dtEnd?.toLocaleString("pt-BR", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  day: "2-digit",
+                  month: "2-digit",
+                  year: "numeric",
+                }) ?? "-"}
+              </span>
             </div>
             <div className="flex justify-between items-center">
               <span>Tempo estimado:</span>
               <div className="flex items-center gap-1 text-gray-500">
                 <span className="rioglyph rioglyph-time-alt" />
-                <span>{props.summaryStep?.estimatedTime ?? '-'}</span>
+                <span>{props.summaryStep?.estimatedTime ?? "-"}</span>
               </div>
             </div>
             <div className="flex justify-between items-center">
               <span>Tempo corrido:</span>
               <div className="flex items-center gap-1 font-bold">
                 <span className="rioglyph rioglyph-time-alt" />
-                <span>{completionTime ? formatMilisecondsInDaysHoursMinutes(parseInt(completionTime.toString())) : '-'}</span>
+                <span>
+                  {completionTime
+                    ? formatMilisecondsInDaysHoursMinutes(
+                        parseInt(completionTime.toString())
+                      )
+                    : "-"}
+                </span>
               </div>
             </div>
           </div>
@@ -138,15 +186,32 @@ export const GenericCard = (props: IGenericCardProps) => {
             className={`
               mt-3 w-full text-center py-1.5 rounded-full font-medium 
               ${styles.bg} ${styles.text} ${styles.ring} 
-              ${(props.persona === 'MANAGER' || props.finalized) ? '' : styles.hoverBg} 
-              ${(props.persona === 'MANAGER' || props.finalized) ? '' : styles.hoverText} 
+              ${
+                props.persona === "MANAGER" || props.finalized
+                  ? ""
+                  : styles.hoverBg
+              } 
+              ${
+                props.persona === "MANAGER" || props.finalized
+                  ? ""
+                  : styles.hoverText
+              } 
               transition-colors duration-200 
-              ${isLoading ? 'btn btn-loading' : ''}
+              ${isLoading ? "btn btn-loading" : ""}
             `}
-            onMouseEnter={() => (props.persona !== 'MANAGER' && !props.finalized) && setIsHovered(true)}
-            onMouseLeave={() => (props.persona !== 'MANAGER' && !props.finalized) && setIsHovered(false)}
+            onMouseEnter={() =>
+              props.persona !== "MANAGER" &&
+              !props.finalized &&
+              setIsHovered(true)
+            }
+            onMouseLeave={() =>
+              props.persona !== "MANAGER" &&
+              !props.finalized &&
+              setIsHovered(false)
+            }
             onClick={async (e) => {
-              if (isLoading || (props.persona === 'MANAGER' || props.finalized)) return;
+              if (isLoading || props.persona === "MANAGER" || props.finalized)
+                return;
 
               e.stopPropagation();
 
@@ -158,8 +223,12 @@ export const GenericCard = (props: IGenericCardProps) => {
                 return;
               }
 
-              const fromStep = props.occurrence.steps?.find(s => !s.dtEnd)?.step;
-              const fromStepEnum = Object.keys(OccurrenceStepEnum).find(key => OccurrenceStepEnum[key] === fromStep) as OccurrenceStepEnum;
+              const fromStep = props.occurrence.steps?.find(
+                (s) => !s.dtEnd
+              )?.step;
+              const fromStepEnum = Object.keys(OccurrenceStepEnum).find(
+                (key) => OccurrenceStepEnum[key] === fromStep
+              ) as OccurrenceStepEnum;
               if (!fromStepEnum && props.step === OccurrenceStepEnum.CALL) {
                 props.changeStep(props.occurrence, props.step, props.step);
                 setIsLoading(false);
@@ -168,31 +237,84 @@ export const GenericCard = (props: IGenericCardProps) => {
 
               if (!fromStepEnum) {
                 setErrorDialog({
-                  show: true, title: 'Erro ao iniciar etapa', body: <div>
-                    <div className="mb-2">Para iniciar essa etapa, é necessário que a etapa de chamado tenha sido iniciada.</div>
-                    <div className="mb-2">Campos obrigatórios não preenchidos:</div>
-                    <ul className="list-disc list-inside">{props.getNotFilledRequiredFields(requiredFieldsByStep[fromStepEnum as keyof typeof requiredFieldsByStep], props.occurrence).map(field => <li key={field}>{fieldsLabels[field as keyof typeof fieldsLabels]}</li>)}</ul>
-                  </div>
+                  show: true,
+                  title: "Erro ao iniciar etapa",
+                  body: (
+                    <div>
+                      <div className="mb-2">
+                        Para iniciar essa etapa, é necessário que a etapa de
+                        chamado tenha sido iniciada.
+                      </div>
+                      <div className="mb-2">
+                        Campos obrigatórios não preenchidos:
+                      </div>
+                      <ul className="list-disc list-inside">
+                        {props
+                          .getNotFilledRequiredFields(
+                            requiredFieldsByStep[
+                              fromStepEnum as keyof typeof requiredFieldsByStep
+                            ],
+                            props.occurrence
+                          )
+                          .map((field) => (
+                            <li key={field}>
+                              {fieldsLabels[field as keyof typeof fieldsLabels]}
+                            </li>
+                          ))}
+                      </ul>
+                    </div>
+                  ),
                 });
                 setIsLoading(false);
                 return;
               }
 
-              const fromOccurrence = await fetchOccurrence(props.occurrence.id, props.persona, props.finalized);
+              const fromOccurrence = await fetchOccurrence(
+                props.occurrence.id,
+                props.persona,
+                props.finalized
+              );
               if (!fromOccurrence) {
                 setIsLoading(false);
                 return;
               }
 
-              if (!props.isValidStep(requiredFieldsByStep[fromStepEnum as keyof typeof requiredFieldsByStep], fromOccurrence)) {
+              if (
+                !props.isValidStep(
+                  requiredFieldsByStep[
+                    fromStepEnum as keyof typeof requiredFieldsByStep
+                  ],
+                  fromOccurrence
+                )
+              ) {
                 setErrorDialog({
                   show: true,
-                  title: 'Erro ao iniciar etapa',
-                  body: <div>
-                    <div className="mb-2">É necessário preencher todos os campos obrigatórios da etapa em progresso antes de avançar.</div>
-                    <div className="mb-2">Campos obrigatórios não preenchidos:</div>
-                    <ul className="list-disc list-inside">{props.getNotFilledRequiredFields(requiredFieldsByStep[fromStepEnum as keyof typeof requiredFieldsByStep], fromOccurrence).map(field => <li key={field}>{fieldsLabels[field as keyof typeof fieldsLabels]}</li>)}</ul>
-                  </div>
+                  title: "Erro ao iniciar etapa",
+                  body: (
+                    <div>
+                      <div className="mb-2">
+                        É necessário preencher todos os campos obrigatórios da
+                        etapa em progresso antes de avançar.
+                      </div>
+                      <div className="mb-2">
+                        Campos obrigatórios não preenchidos:
+                      </div>
+                      <ul className="list-disc list-inside">
+                        {props
+                          .getNotFilledRequiredFields(
+                            requiredFieldsByStep[
+                              fromStepEnum as keyof typeof requiredFieldsByStep
+                            ],
+                            fromOccurrence
+                          )
+                          .map((field) => (
+                            <li key={field}>
+                              {fieldsLabels[field as keyof typeof fieldsLabels]}
+                            </li>
+                          ))}
+                      </ul>
+                    </div>
+                  ),
                 });
                 setIsLoading(false);
                 return;
@@ -201,7 +323,11 @@ export const GenericCard = (props: IGenericCardProps) => {
               if (props.step === OccurrenceStepEnum.RELEASE) {
                 await props.finishOccurrence(props.occurrence);
               } else {
-                await props.changeStep(props.occurrence, fromStepEnum, props.step);
+                await props.changeStep(
+                  props.occurrence,
+                  fromStepEnum,
+                  props.step
+                );
               }
               setIsLoading(false);
             }}
@@ -223,9 +349,11 @@ export const GenericCard = (props: IGenericCardProps) => {
           isValidStep={props.isValidStep}
           loading={props.loading}
           save={props.save}
-          disabledAllFields={!!props.summaryStep?.dtEnd || props.disabledAllFields}
+          disabledAllFields={
+            !!props.summaryStep?.dtEnd || props.disabledAllFields
+          }
           changeStep={props.changeStep}
-          view={view ?? "form"}
+          view={view as "form" | "changeStep"}
           setView={setView}
           getNotFilledRequiredFields={props.getNotFilledRequiredFields}
           finishOccurrence={props.finishOccurrence}
@@ -238,7 +366,7 @@ export const GenericCard = (props: IGenericCardProps) => {
         show={errorDialog.show}
         title={errorDialog.title}
         body={errorDialog.body}
-        onClose={() => setErrorDialog({ show: false, title: '', body: <></> })}
+        onClose={() => setErrorDialog({ show: false, title: "", body: <></> })}
       />
     </>
   );
@@ -293,5 +421,5 @@ export const SkeletonGenericCard = (props: { index: number }) => {
         <div className="mt-8 w-full h-[28px] animate-pulse rounded-full bg-gray-200 mb-2"></div>
       </div>
     </div>
-  )
-}
+  );
+};
