@@ -23,6 +23,11 @@ export const Main = () => {
                 window.location.href = "/control-tower";
                 return;
             }
+
+            if(role === UserRoleEnum.PARTNERSHIP) {
+                window.location.href = "/partnership";
+                return;
+            }
         }
 
         fetchData();

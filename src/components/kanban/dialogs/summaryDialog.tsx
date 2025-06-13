@@ -33,7 +33,7 @@ interface ISummaryDialogProps {
     save: () => Promise<boolean>;
     onClose: () => void;
     disabledAllFields?: boolean;
-    persona: 'MANAGER' | 'TOWER' | 'CONSULTANT';
+    persona: 'MANAGER' | 'TOWER' | 'CONSULTANT' | 'PARTNERSHIP';
     finalized?: boolean;
 }
 

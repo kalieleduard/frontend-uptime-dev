@@ -12,7 +12,7 @@ export const fetchOccurenceList = async (
         updateDateFilter?: string | null,
         updateDateFilterEnd?: string | null,
     },
-    userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER',
+    userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSHIP',
     page: number,
     limit: number = 20,
     finalizedFilter?: boolean,
@@ -37,7 +37,7 @@ export const fetchOccurenceList = async (
 
 export const fetchOccurrence = async (
     occurrenceId: string,
-    userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER',
+    userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSHIP',
     finalizedFilter?: boolean,
 ): Promise<Occurrence | undefined> => {
     const apiService = new ApiService();
@@ -62,7 +62,7 @@ export const fetchQuantityOccurrenceChartAnalytics = async (
         updateDateFilter?: string | null,
         updateDateFilterEnd?: string | null,
     },
-    userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER',
+    userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSHIP',
     finalizedFilter?: boolean,
 ): Promise<QuantityOccurrenceAnalytics> => {
     const apiService = new ApiService();
@@ -99,7 +99,7 @@ export const fetchAverageTimeOccurrenceAnalytics = async (
         updateDateFilter?: string | null,
         updateDateFilterEnd?: string | null,
     },
-    userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER',
+    userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSHIP',
     finalizedFilter?: boolean,
 ): Promise<AverageTimeOccurrenceAnalytics> => {
     const apiService = new ApiService();
@@ -130,7 +130,7 @@ export const fetchBigNumberOccurrenceAnalytics = async (
         updateDateFilter?: string | null,
         updateDateFilterEnd?: string | null,
     },
-    userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER',
+    userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSHIP',
     finalizedFilter?: boolean,
 ): Promise<BigNumberOccurrence> => {
     const apiService = new ApiService();

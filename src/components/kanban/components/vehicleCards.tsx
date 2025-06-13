@@ -11,7 +11,7 @@ interface IVehicleCardProps {
   loading: boolean;
   save: () => Promise<boolean>;
   disabledAllFields?: boolean;
-  persona: 'MANAGER' | 'TOWER' | 'CONSULTANT';
+  persona: 'MANAGER' | 'TOWER' | 'CONSULTANT' | 'PARTNERSHIP';
   finalized?: boolean;
 }
 

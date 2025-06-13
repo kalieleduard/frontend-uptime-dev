@@ -34,7 +34,7 @@ export interface IForm {
     attr: string,
     value: any
   ) => void;
-  persona: 'MANAGER' | 'TOWER' | 'CONSULTANT';
+  persona: 'MANAGER' | 'TOWER' | 'CONSULTANT' | 'PARTNERSHIP';
   finalized?: boolean;
 }
 
@@ -57,7 +57,7 @@ export interface IChildForm {
 }
 
 export interface IKanbanPageProps {
-  persona: 'MANAGER' | 'TOWER' | 'CONSULTANT';
+  persona: 'MANAGER' | 'TOWER' | 'CONSULTANT' | 'PARTNERSHIP';
   finalized?: boolean;
   assetIds?: string[];
 }
@@ -103,7 +103,7 @@ const KanbanPage = (props: IKanbanPageProps) => {
       <div
         className={`flex items-center gap-4 mt-4 ${isMobile() ? "flex-wrap" : ""}`}
       >
-        {(props.persona !== 'MANAGER' && !props.finalized) && <NewOccurrenceButton
+        {(props.persona !== 'MANAGER' && props.persona !== 'PARTNERSHIP' && !props.finalized) && <NewOccurrenceButton
           parts={parts}
           dtcModules={dtcModules}
           create={create}

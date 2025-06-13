@@ -9,7 +9,7 @@ import { fetchDtcModules } from "../api/fetchDtcModules";
 import { getChassisListFromAssetIds } from "../utils/assetUtils";
 import useAssets from "./useAssets";
 
-function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER', finalizedFilter?: boolean, assetIds?: string[]) {
+function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSHIP', finalizedFilter?: boolean, assetIds?: string[]) {
     const { allAssets } = useAssets();
     
     const limit = 20;

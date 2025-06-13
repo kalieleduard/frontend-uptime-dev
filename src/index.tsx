@@ -18,6 +18,7 @@ import ControlTowerRoutes from "./pages/controlTower/routes";
 import DealershipRoutes from "./pages/dealership/consultant/routes";
 import DealershipMechanicRoutes from "./pages/dealership/mechanic/routes";
 import FleetManagerRoutes from "./pages/fleetManager/routes";
+import PartnershipRoutes from "./pages/partnership/routes";
 
 import "./index.css";
 
@@ -44,6 +45,7 @@ const App = () => {
             <Route path="/dealership/*" index element={<DealershipRoutes />} />
             <Route path="/dealership/mechanic/*" index element={<DealershipMechanicRoutes />} />
             <Route path="/control-tower/*" index element={<ControlTowerRoutes />} />
+            <Route path="/partnership/*" index element={<PartnershipRoutes />} />
           </Routes>
         </BrowserRouter>
       </ErrorBoundary>

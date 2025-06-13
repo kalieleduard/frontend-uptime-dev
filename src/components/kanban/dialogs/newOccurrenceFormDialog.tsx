@@ -15,7 +15,7 @@ interface IFormDialogProps {
     dtcModules: { module: string }[];
     create: (occurrence: Occurrence) => Promise<{ wasCreated: boolean, error?: string }>;
     isValidStep: (requiredFields: string[], occurrence: Occurrence) => boolean;
-    persona: 'MANAGER' | 'TOWER' | 'CONSULTANT';
+    persona: 'MANAGER' | 'TOWER' | 'CONSULTANT' | 'PARTNERSHIP';
 }
 
 const NewOccurrenceFormDialog = (props: IFormDialogProps) => {

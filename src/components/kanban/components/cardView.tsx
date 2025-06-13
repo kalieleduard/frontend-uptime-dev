@@ -24,7 +24,7 @@ interface ICardViewProps {
   getNotFilledRequiredFields: (requiredFields: string[], occurrence: Occurrence) => string[];
   finishOccurrence: (occurrence: Occurrence) => Promise<boolean>;
   disabledAllFields?: boolean;
-  persona: 'MANAGER' | 'TOWER' | 'CONSULTANT';
+  persona: 'MANAGER' | 'TOWER' | 'CONSULTANT' | 'PARTNERSHIP';
   finalized?: boolean;
   review: OccurrenceReview[];
   reviewStep: (occurrenceId: string, step: OccurrenceStepEnum, rate: number, comment?: string) => Promise<void>;
