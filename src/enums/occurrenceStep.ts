@@ -31,3 +31,15 @@ export enum OccurrenceStepEnum {
   REPAIR = 'REPAIR',
   RELEASE = 'RELEASE',
 }
+
+export const getOccurrenceStepLabelByStepValue = (stepValue: string) => {
+  const key = Object.keys(OccurrenceStepLabelEnum).find(key => OccurrenceStepEnum[key] === stepValue);
+  if (!key) return "";
+  return OccurrenceStepLabelEnum[key as keyof typeof OccurrenceStepLabelEnum];
+}
+
+export const getOccurrenceStepKeyOfValue = (stepValue: string) => {
+  const key = Object.keys(OccurrenceStepEnum).find(key => OccurrenceStepEnum[key] === stepValue);
+  if (!key) return "";
+  return key;
+}

@@ -1,6 +1,6 @@
 import { OccurrenceDto } from "../dtos/occurrenceDto";
 import { OccurrenceStepEnum } from "../enums/occurrenceStep";
-import { Occurrence } from "../models/occurrence";
+import { Occurrence, OccurrenceReview } from "../models/occurrence";
 import { createOccurrenceJson, occurrenceToJson } from "../components/kanban/components/form/utils/occurrence-to-json";
 
 import ApiService from "../services/api";
@@ -42,4 +42,27 @@ export const changeOccurrenceStep = async (occurrence: Occurrence, toStep: Occur
 export const finishOccurrence = async (occurrence: Occurrence): Promise<void> => {
     const apiService = new ApiService();
     await apiService.put(`/occurrence/${occurrence.id}/finalized`, {});
+}
+
+export const reviewOccurrenceStep = async (occurrenceId: string, review: OccurrenceReview): Promise<void> => {
+    const apiService = new ApiService();
+    await apiService.post(`/occurrence/review/${occurrenceId}/${review.step}`, review);
+}
+
+export const getOccurrenceReview = async (occurrenceId: string): Promise<OccurrenceReview[]> => {
+    const apiService = new ApiService();
+    try {
+        const response = await apiService.get<any[]>(`/occurrence/review/${occurrenceId}`);
+        if (response.status === 200) {
+        return (response.data ?? []).map((review: any) => ({
+            id: review.uuid,
+            step: review.step,
+            rate: review.rate,
+            comment: review.comment,
+        }));
+        } else return [];
+    } catch (error) {
+        console.error(error);
+        return [];
+    }
 }

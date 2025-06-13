@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { debounce } from "lodash";
-import { AverageTimeOccurrenceAnalytics, BigNumberOccurrence, Occurrence, OccurrenceStep, QuantityOccurrenceAnalytics } from "../models/occurrence";
+import { AverageTimeOccurrenceAnalytics, BigNumberOccurrence, Occurrence, OccurrenceReview, OccurrenceStep, QuantityOccurrenceAnalytics } from "../models/occurrence";
 import { fetchAverageTimeOccurrenceAnalytics, fetchBigNumberOccurrenceAnalytics, fetchOccurenceList, fetchQuantityOccurrenceChartAnalytics } from "../api/fetchOccurence";
 import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../enums/occurrenceStep";
-import { changeOccurrenceStep, createOccurrence, finishOccurrence, updateOccurrence } from "../api/occurrence";
+import { changeOccurrenceStep, createOccurrence, finishOccurrence, getOccurrenceReview, reviewOccurrenceStep, updateOccurrence } from "../api/occurrence";
 import { fetchParts } from "../api/fetchParts";
 import { fetchDtcModules } from "../api/fetchDtcModules";
 import { getChassisListFromAssetIds } from "../utils/assetUtils";
@@ -342,6 +342,21 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER', finalizedFi
         setBigNumberAnalytics(prev => prev = response);
     }
 
+    /**
+     * Review
+     */
+    const [review, setReview] = useState<OccurrenceReview[]>([]);
+
+    const getReview = async (occurrenceId: string) => {
+        const response = await getOccurrenceReview(occurrenceId);
+        setReview(response);
+    }
+
+    const reviewStep = async (occurrenceId: string, step: OccurrenceStepEnum, rate: number, comment?: string) => {
+        await reviewOccurrenceStep(occurrenceId, { step, rate, comment });
+        await getReview(occurrenceId);
+    }
+
     return {
         viewType,
         setViewType,
@@ -365,6 +380,9 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER', finalizedFi
         loadingMoreData,
         getOccurrenceList,
         bigNumberAnalytics,
+        review,
+        getReview,
+        reviewStep,
     }
 }
 

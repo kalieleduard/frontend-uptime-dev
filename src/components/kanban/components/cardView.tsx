@@ -3,7 +3,7 @@ import {
   OccurrenceStepEnum,
   OccurrenceStepLabelEnum,
 } from "../../../enums/occurrenceStep";
-import { Occurrence } from "../../../models/occurrence";
+import { Occurrence, OccurrenceReview } from "../../../models/occurrence";
 import { capitalize } from "../../../utils/stringUtils";
 import { GenericCard, SkeletonGenericCard } from "./genericCards";
 import { SkeletonVehicleCard, VehicleCard } from "./vehicleCards";
@@ -26,6 +26,9 @@ interface ICardViewProps {
   disabledAllFields?: boolean;
   persona: 'MANAGER' | 'TOWER' | 'CONSULTANT';
   finalized?: boolean;
+  review: OccurrenceReview[];
+  reviewStep: (occurrenceId: string, step: OccurrenceStepEnum, rate: number, comment?: string) => Promise<void>;
+  getReview: (occurrenceId: string) => Promise<void>;
 }
 
 const CardView = (props: ICardViewProps) => {
@@ -42,7 +45,10 @@ const CardView = (props: ICardViewProps) => {
     disabledAllFields,
     persona,
     finalized,
-  } = props;
+    review,
+    reviewStep,
+    getReview,
+    } = props;
 
   return (
     <div className="bg-white p-[12px] pt-[6px] kanban-cards">
@@ -179,6 +185,9 @@ const CardView = (props: ICardViewProps) => {
                           disabledAllFields={disabledAllFields}
                           persona={persona}
                           finalized={finalized}
+                          review={review}
+                          reviewStep={reviewStep}
+                          getReview={getReview}
                         />
                       );
                     })}

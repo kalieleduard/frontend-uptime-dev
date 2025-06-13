@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Occurrence, OccurrenceStep } from "../../../models/occurrence";
+import { Occurrence, OccurrenceReview, OccurrenceStep } from "../../../models/occurrence";
 import {
   OccurrenceStepEnum,
   OccurrenceStepLabelEnum,
@@ -54,18 +54,14 @@ interface IFormDialogProps {
   finishOccurrence: (occurrence: Occurrence) => Promise<boolean>;
   persona: "MANAGER" | "TOWER" | "CONSULTANT";
   finalized?: boolean;
+  review: OccurrenceReview[];
+  reviewStep: (occurrenceId: string, step: OccurrenceStepEnum, rate: number, comment?: string) => Promise<void>;
 }
 
 const StepFormDialog = (props: IFormDialogProps) => {
   const [occurrenceInit, setOccurrenceInit] = useState<Occurrence | null>(null);
   const [occurrence, setOccurrence] = useState<Occurrence | null>(null);
-  const [step, setStep] = useState<OccurrenceStepLabelEnum | undefined>(
-    OccurrenceStepLabelEnum.CALL
-  );
   const [loading, setLoading] = useState<boolean>(false);
-  const [rating, setRating] = useState<number>(0);
-  const [description, setDescription] = useState<string>("");
-  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   useEffect(() => {
     const fetchStep = async () => {
@@ -356,7 +352,13 @@ const StepFormDialog = (props: IFormDialogProps) => {
                 ) : props.view === "changeStep" ? (
                   changeStep()
                 ) : props.view === "comments" ? (
-                  <AssessmentForm />
+                  <AssessmentForm 
+                    occurrenceId={occurrence.id}
+                    defaultStep={props.step}
+                    review={props.review}
+                    reviewStep={props.reviewStep}
+                    steps={occurrence.steps ?? []}
+                  />
                 ) : null
               ) : (
                 <div className="flex items-center justify-center text-center h-full">

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { OccurrenceStep } from "../../../models/occurrence";
+import { OccurrenceReview, OccurrenceStep } from "../../../models/occurrence";
 import { Occurrence } from "../../../models/occurrence";
 import { OccurrenceStepEnum } from "../../../enums/occurrenceStep";
 import { formatMilisecondsInDaysHoursMinutes } from "../../../utils/dateUtils";
@@ -31,6 +31,9 @@ interface IGenericCardProps {
   disabledAllFields?: boolean;
   persona: "MANAGER" | "TOWER" | "CONSULTANT";
   finalized?: boolean;
+  review: OccurrenceReview[];
+  reviewStep: (occurrenceId: string, step: OccurrenceStepEnum, rate: number, comment?: string) => Promise<void>;
+  getReview: (occurrenceId: string) => Promise<void>;
 }
 
 const statusStyles = {
@@ -133,7 +136,10 @@ export const GenericCard = (props: IGenericCardProps) => {
             styles.cardBg
           } text-size-14 text-gray-800 space-y-3`}
           style={{ height: "149px", borderWidth: "1.7px" }}
-          onClick={() => props.summaryStep && setView("form")}
+          onClick={() => {
+            props.summaryStep && setView("form");
+            props.getReview(props.occurrence.id);
+          }}
         >
           <div className="space-y-2">
             <div className="flex justify-between">
@@ -359,6 +365,8 @@ export const GenericCard = (props: IGenericCardProps) => {
           finishOccurrence={props.finishOccurrence}
           persona={props.persona}
           finalized={props.finalized}
+          review={props.review}
+          reviewStep={props.reviewStep} 
         />
       )}
 

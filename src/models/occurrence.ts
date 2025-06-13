@@ -137,3 +137,10 @@ export interface BigNumberOccurrence {
   totalInService: string;
   averageInService: string;
 }
+
+export interface OccurrenceReview {
+  id?: string;
+  step: OccurrenceStepEnum;
+  rate: number;
+  comment?: string;
+}

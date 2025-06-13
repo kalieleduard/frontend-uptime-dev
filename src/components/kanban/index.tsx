@@ -87,6 +87,9 @@ const KanbanPage = (props: IKanbanPageProps) => {
     loadingMoreData,
     getOccurrenceList,
     bigNumberAnalytics,
+    getReview,
+    review,
+    reviewStep,
   } = useOccurrence(props.persona, props.finalized, props.assetIds);
 
   return (
@@ -143,6 +146,9 @@ const KanbanPage = (props: IKanbanPageProps) => {
               disabledAllFields={props.persona === 'MANAGER' || props.finalized}
               persona={props.persona}
               finalized={props.finalized}
+              review={review}
+              reviewStep={reviewStep}
+              getReview={getReview}
             />
           )}
 
