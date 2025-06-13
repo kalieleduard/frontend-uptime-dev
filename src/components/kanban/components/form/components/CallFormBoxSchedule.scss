@@ -120,6 +120,7 @@
   transition: background 0.2s, box-shadow 0.2s;
   letter-spacing: 0.02em;
   min-width: 140px;
+  white-space: nowrap;
 
   &:hover,
   &:focus {
