@@ -1,7 +1,7 @@
 import BlipChat from "./blipChat";
 
 const ChameVolks: React.FC<{ handleBackToList: () => void }> = ({ handleBackToList }) => {
-  const selectedCode = { title: 'teste', code: 'a3VubGFib3Q6YTRkMGY4NTEtZGRmZi00MmIyLWE3ZWQtNGU4MjdjMThlMGQ3' };
+  const selectedCode = { title: 'uptime', code: import.meta.env.VITE_BLIP_CHAT_APP_KEY };
 
   return (
     <div className="chat-view flex flex-col h-full">
