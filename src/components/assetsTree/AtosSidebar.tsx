@@ -12,6 +12,8 @@ interface AtosSidebarProps {
 	selectedTags: string[];
 	selectedAssets: string[];
 	onSelectionChange: (selection: { groups: string[]; items: string[] }) => void;
+	considerAnyTagSelected?: boolean;
+	selectionLimit?: number;
 }
 
 interface Tag {
@@ -33,6 +35,8 @@ const CustomSidebar = ({
 	selectedAssets: initialSelectedAssets = [],
 	selectedTags: initialSelectedTags = [],
 	assets = [],
+	considerAnyTagSelected = false,
+	selectionLimit,
 }: AtosSidebarProps) => {
 	const [searchQuery, setSearchQuery] = useState("");
 	const [hasError, setHasError] = useState(false);
@@ -216,6 +220,7 @@ const CustomSidebar = ({
 					isIndeterminate: false,
 					assets: matchingAssets,
 					isTagSelected: false,
+					hasAnyTagSelected: considerAnyTagSelected ? selectedTags.size > 0 : false,
 					isAssetSelected: (assetId: string) => {
 						// Check if the asset is selected under any tag
 						return Array.from(selectedAssets).some((tagAssetId) => {
@@ -239,6 +244,7 @@ const CustomSidebar = ({
 			isIndeterminate: indeterminateTags[tagId],
 			assets: data.assets,
 			isTagSelected: selectedTags.has(data.tag.id),
+			hasAnyTagSelected: considerAnyTagSelected ? selectedTags.size > 0 : false,
 			isAssetSelected: (assetId: string) => selectedAssets.has(createTagAssetId(data.tag.id, assetId)),
 			onTagSelect: (e: ChangeEvent<HTMLInputElement>) => {
 				e.stopPropagation();
@@ -247,7 +253,7 @@ const CustomSidebar = ({
 			onTagToggle: () => toggleTag(tagId),
 			onAssetSelect: (assetId: string) => selectAsset(data.tag.id, assetId),
 		}));
-	}, [filteredAssetsByTag, expandedTags, selectedTags, indeterminateTags, selectedAssets, searchQuery, viewMode, assets]);
+	}, [filteredAssetsByTag, expandedTags, selectedTags, indeterminateTags, selectedAssets, searchQuery, viewMode, assets, considerAnyTagSelected]);
 
 	// Modified header indeterminate calculation
 	const calculateHeaderIndeterminate = useCallback(() => {
@@ -310,11 +316,44 @@ const CustomSidebar = ({
 					}),
 				);
 			} else {
-				// Select tag and all its assets
-				updatedTags.add(tagId);
-				relatedAssets.forEach((asset: { id: string }) => {
-					updatedAssets.add(createTagAssetId(tagId, asset.id));
-				});
+				// Check if adding this tag would exceed the limit
+				if (selectionLimit) {
+					const uniqueAssetIds = new Set<string>();
+					updatedAssets.forEach((tagAssetId) => {
+						const { assetId } = parseTagAssetId(tagAssetId);
+						uniqueAssetIds.add(assetId);
+					});
+
+					const remainingSlots = selectionLimit - uniqueAssetIds.size;
+					
+					if (remainingSlots <= 0) {
+						onSelectionChange({
+							groups: Array.from(updatedTags),
+							items: Array.from(uniqueAssetIds),
+						});
+						return; // Don't proceed with selection if no slots available
+					}
+
+					// If we have remaining slots but not enough for all assets in the tag
+					if (remainingSlots < relatedAssets.length) {
+						// Only select the first N assets that fit within the limit
+						relatedAssets.slice(0, remainingSlots).forEach((asset: { id: string }) => {
+							updatedAssets.add(createTagAssetId(tagId, asset.id));
+						});
+					} else {
+						// We have enough slots for all assets in the tag
+						updatedTags.add(tagId);
+						relatedAssets.forEach((asset: { id: string }) => {
+							updatedAssets.add(createTagAssetId(tagId, asset.id));
+						});
+					}
+				} else {
+					// No selection limit, select all assets in the tag
+					updatedTags.add(tagId);
+					relatedAssets.forEach((asset: { id: string }) => {
+						updatedAssets.add(createTagAssetId(tagId, asset.id));
+					});
+				}
 			}
 
 			setSelectedTags(updatedTags);
@@ -343,7 +382,7 @@ const CustomSidebar = ({
 				});
 			}
 		},
-		[filteredAssetsByTag, selectedTags, selectedAssets, indeterminateTags, assetsByTag, calculateTagIndeterminateState],
+		[filteredAssetsByTag, selectedTags, selectedAssets, indeterminateTags, assetsByTag, calculateTagIndeterminateState, selectionLimit, onSelectionChange],
 	);
 
 	// Modified selectAsset to use batch updates
@@ -363,9 +402,25 @@ const CustomSidebar = ({
 
 			setSelectedAssets((prev) => {
 				const updatedAssets = new Set(prev);
+
 				if (updatedAssets.has(tagAssetId)) {
 					updatedAssets.delete(tagAssetId);
 				} else {
+					// Check if adding this asset would exceed the limit
+					if (selectionLimit) {
+						const uniqueAssetIds = new Set<string>();
+						updatedAssets.forEach((tagAssetId) => {
+							const { assetId } = parseTagAssetId(tagAssetId);
+							uniqueAssetIds.add(assetId);
+						});
+						if (uniqueAssetIds.size >= selectionLimit) {
+							onSelectionChange({
+								groups: Array.from(selectedTags),
+								items: Array.from(uniqueAssetIds),
+							});
+							return prev; // Don't proceed with selection if it would exceed the limit
+						}
+					}
 					updatedAssets.add(tagAssetId);
 				}
 
@@ -397,7 +452,7 @@ const CustomSidebar = ({
 				return updatedAssets;
 			});
 		},
-		[selectedTags, findAssetTag, assetsByTag, calculateTagIndeterminateState],
+		[selectedTags, findAssetTag, assetsByTag, calculateTagIndeterminateState, selectionLimit, onSelectionChange],
 	);
 
 	const performSearch = useMemo(

@@ -63,19 +63,6 @@ function useServiceBay() {
         currentDate,
         data.map((serviceBay) => serviceBay.id ?? "")
       );
-
-      setTodaySchedule(
-        await getDateSchedule(
-          new Date(),
-          data.map((serviceBay) => serviceBay.id ?? "")
-        )
-      );
-      setTomorrowSchedule(
-        await getDateSchedule(
-          new Date(new Date().setDate(new Date().getDate() + 1)),
-          data.map((serviceBay) => serviceBay.id ?? "")
-        )
-      );
     }
     setLoading(false);
   };
@@ -101,34 +88,35 @@ function useServiceBay() {
     );
     if (data) {
       setScheduleServiceBays(data);
+      setTodaySchedule(
+        await getDateSchedule(
+          new Date(),
+          data
+        )
+      );
+      setTomorrowSchedule(
+        await getDateSchedule(
+          new Date(new Date().setDate(new Date().getDate() + 1)),
+          data
+        )
+      );
     }
   };
 
   const getDateSchedule = async (
     date: Date,
-    localServiceBayIds: string[]
+    localServiceBaySchedule: ServiceBaySchedule[]
   ): Promise<ServiceBaySchedule[]> => {
-    const firstHour = new Date(
-      date.getFullYear(),
-      date.getMonth(),
-      date.getDate(),
-      0,
-      0,
-      0
-    );
-    const lastHour = new Date(
-      date.getFullYear(),
-      date.getMonth(),
-      date.getDate(),
-      23,
-      59,
-      59
-    );
-    const data = await fetchServiceBayScheduleList(
-      firstHour,
-      lastHour,
-      localServiceBayIds
-    );
+    const data = localServiceBaySchedule.filter((serviceBaySchedule) => {
+      if(serviceBaySchedule.startDate?.getMonth() !== date.getMonth() || serviceBaySchedule.startDate?.getFullYear() !== date.getFullYear())
+        return false;
+      const startDate = serviceBaySchedule.startDate?.getDate();
+      const endDate = serviceBaySchedule.endDate?.getDate();
+      const currentDate = date.getDate();
+      if((startDate && (startDate === currentDate)) || (endDate && (endDate === currentDate)) || (startDate && endDate && (startDate < currentDate && endDate > currentDate)))
+        return true;
+      return false;
+    });
     return data ?? [];
   };
 

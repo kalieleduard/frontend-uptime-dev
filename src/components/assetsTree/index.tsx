@@ -1,10 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import isEmpty from "lodash/fp/isEmpty";
 import TreeCategory from "@rio-cloud/rio-uikit/TreeCategory";
 import { AssetGroup, Asset } from "../../models/asset";
 import { fetchAssetGroups } from "../../api/fetchAssetGroups";
 import AtosSidebar, { AtosAsset } from "./AtosSidebar";
 import { Loading } from "../../utils/loading";
+import InfoDialog from "../dialogs/InfoDialog";
 
 import useAssets from "../../hooks/useAssets";
 
@@ -18,6 +19,7 @@ interface IAssetsTreeProps {
   groupIds: string[];
   setAssetIds: (assetIds: string[]) => void;
   setGroupIds: (groupIds: string[]) => void;
+  selectionLimit?: number;
 }
 
 const AssetTreeSidebar = (props: IAssetsTreeProps) => {
@@ -27,6 +29,7 @@ const AssetTreeSidebar = (props: IAssetsTreeProps) => {
   const [loading, setLoading] = useState(true);
   const [error,] = useState<string | null>(null);
   const [dataLoaded, setDataLoaded] = useState(false);
+  const [showLimitDialog, setShowLimitDialog] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -49,16 +52,21 @@ const AssetTreeSidebar = (props: IAssetsTreeProps) => {
     if (!dataLoaded) fetchData();
   }, []);
 
-  const handleSelectAsset = ({ items, groups }: any) => {
-    props.setAssetIds(items);
-    props.setGroupIds(groups);
+  const handleSelectAsset = useCallback(
+    (selection: { groups: string[]; items: string[] }) => {
+      props.setGroupIds(selection.groups);
+      props.setAssetIds(selection.items);
+      if (props.selectionLimit) {
+        if (selection.items.length > 0 && selection.items.length >= props.selectionLimit) {
+          setShowLimitDialog(true);
+          return;
+        }
+        setShowLimitDialog(false);
+      }
 
-    if (groups.length > 0) {
-      props.setAssetIds(
-        assets.filter(asset => groups.some((group: any) => asset.groupIds?.includes(group))).map(asset => asset.id)
-      );
-    }
-  };
+    },
+    [props.selectionLimit],
+  );
 
   if (loading) {
     return <Loading label="Carregando..." />;
@@ -97,9 +105,18 @@ const AssetTreeSidebar = (props: IAssetsTreeProps) => {
             selectedTags={props.groupIds}
             selectedAssets={props.assetIds}
             onSelectionChange={handleSelectAsset}
+            considerAnyTagSelected={false}
+            selectionLimit={props.selectionLimit}
           />
         </TreeCategory>
       </div>
+
+      <InfoDialog 
+        show={showLimitDialog}
+        title="Limite de seleção máximo"
+        body={`Este é o limite de seleção máximo. Você pode selecionar no máximo ${props.selectionLimit} ${props.selectionLimit === 1 ? 'item' : 'itens'}.`}
+        onClose={() => setShowLimitDialog(false)}
+      />
     </div>
   );
 };
