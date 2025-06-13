@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import VehicleChildForm from "./components/vehicleChildForm";
 import DriverChildForm from "./components/driverChildForm";
 import DealershipChildForm from "./components/dealershipChildForm";
@@ -13,10 +13,10 @@ import { IForm } from "../..";
 const CallForm = (props: IForm) => {
     const [showErrorDialog, setShowErrorDialog] = useState(false);
     const [showSuccessDialog, setShowSuccessDialog] = useState(false);
+    const handleScheduleBox = () => {};
 
 
-    const [mechanics, setMechanics] = useState<string[]>([]);
-    const [repairBoxes, setRepairBoxes] = useState<string[]>([]);
+
 
 
     const finalized = props.finalized ?? false;
@@ -24,28 +24,7 @@ const CallForm = (props: IForm) => {
     const disabledAllFields = props.disabledAllFields ?? false;
 
 
-    useEffect(() => {
-        async function fetchLists() {
-            try {
 
-                const fetchedMechanics = await Promise.resolve([
-                    "Carlos Silva",
-                    "Ana Souza",
-                    "Pedro Oliveira",
-                ]);
-                const fetchedRepairBoxes = await Promise.resolve([
-                    "Box A",
-                    "Box B",
-                    "Box C",
-                ]);
-                setMechanics(fetchedMechanics);
-                setRepairBoxes(fetchedRepairBoxes);
-            } catch (error) {
-                console.error("Erro ao carregar mecânicos ou boxes:", error);
-            }
-        }
-        fetchLists();
-    }, []);
 
     return (
         <div>
@@ -85,16 +64,16 @@ const CallForm = (props: IForm) => {
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
             />
 
-            {/* Passando as listas dinâmicas para o agendamento de box */}
+
             <CallFormBoxSchedule
-                occurrence={props.occurrence}
-                disabledAllFields={disabledAllFields}
-                step={props.step}
-                setOccurrenceStepValue={props.setOccurrenceStepValue}
-                save={props.save}
-                mechanics={mechanics}
-                repairBoxes={repairBoxes}
+                mechanic={props.occurrence?.boxMechanic}
+                boxDateStart={props.occurrence?.boxDateStart}
+                boxDateEnd={props.occurrence?.boxDateEnd}
+                repairBox={props.occurrence?.repairBox}
+                dealership={props.occurrence?.dealershipName}
+                onScheduleBox={handleScheduleBox}
             />
+
 
             <ServiceChildForm
                 occurrence={props.occurrence}
