@@ -81,6 +81,7 @@ const NewOccurrenceForm = (props: IForm) => {
         step={props.step}
         disabledAllFields={props.disabledAllFields}
         setOccurrenceStepValue={props.setOccurrenceStepValue}
+        partners={props.partners}
       />
 
       {(props.persona !== 'MANAGER' && !props.finalized) && <div className="flex justify-end">

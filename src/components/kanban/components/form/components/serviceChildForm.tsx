@@ -710,32 +710,53 @@ const ServiceChildForm = (props: IChildForm) => {
                 )}
 
                 {props.hiddenFields.includes('occurrenceType') ? null : (
-                    <div className="form-group form-group-lg w-full">
-                        <label htmlFor="occurrenceType" className="truncate">Tipo de ocorrência{props.requiredFields.includes('occurrenceType') ? ' *' : ''}</label>
-                        <Select
-                            id="occurrenceType"
-                            options={[
-                                { id: "undefined", label: "Selecione o tipo de ocorrência" },
-                                { id: "P", label: "Preventiva" },
-                                { id: "A", label: "Socorro" },
-                                { id: "W", label: "Guincho" },
-                            ].filter((option) => {
-                                if (!props.occurrence?.scheduleNumber) return option.id !== 'P';
-                                else return option.id === 'P';
-                            })}
-                            value={[
-                                (props.occurrence?.scheduleNumber ? 'P' : (props.occurrence?.occurrenceType ?? "undefined"))
-                            ]}
-                            onChange={(e) => {
-                                if (e?.id !== "undefined") {
-                                    props.occurrence && props.setOccurrenceValue('occurrenceType', e?.id);
-                                } else {
-                                    props.occurrence && props.setOccurrenceValue('occurrenceType', undefined);
-                                }
-                            }}
-                            disabled={!!props.occurrence?.scheduleNumber || props.disabledAllFields || props.disabledFields.includes('occurrenceType')}
-                        />
-                    </div>
+                    <>
+                        <div className="form-group form-group-lg w-full">
+                            <label htmlFor="occurrenceType" className="truncate">Tipo de ocorrência{props.requiredFields.includes('occurrenceType') ? ' *' : ''}</label>
+                            <Select
+                                id="occurrenceType"
+                                options={[
+                                    { id: "undefined", label: "Selecione o tipo de ocorrência" },
+                                    { id: "P", label: "Preventiva" },
+                                    { id: "A", label: "Socorro" },
+                                    { id: "W", label: "Guincho" },
+                                ].filter((option) => {
+                                    if (!props.occurrence?.scheduleNumber) return option.id !== 'P';
+                                    else return option.id === 'P';
+                                })}
+                                value={[
+                                    (props.occurrence?.scheduleNumber ? 'P' : (props.occurrence?.occurrenceType ?? "undefined"))
+                                ]}
+                                onChange={(e) => {
+                                    if (props.occurrence && e?.id !== "undefined") {
+                                        props.setOccurrenceValue('occurrenceType', e?.id);
+                                        e?.id === 'W' ? props.setOccurrenceValue('partnerId', props.partners?.[0]?.id) : props.setOccurrenceValue('partnerId', undefined);
+                                    } else if (props.occurrence && e?.id === "undefined") {
+                                        props.setOccurrenceValue('occurrenceType', undefined);
+                                        props.setOccurrenceValue('partnerId', undefined);
+                                    }
+                                }}
+                                disabled={!!props.occurrence?.scheduleNumber || props.disabledAllFields || props.disabledFields.includes('occurrenceType')}
+                            />
+                        </div>
+                        {props.occurrence?.occurrenceType === 'W' && (
+                            <div className="form-group form-group-lg w-full">
+                                <label htmlFor="partner" className="truncate">Guincho</label>
+                                <Select
+                                    id="partner"
+                                    options={[
+                                        { id: "undefined", label: "Selecione o guincho" },
+                                        ...(props.partners?.map((partner: any) => ({ id: partner.id, label: partner.name })) ?? [])
+                                    ]}
+                                    value={[props.occurrence?.partnerId ?? "undefined"]}
+                                    onChange={(e) => {
+                                        props.occurrence && props.setOccurrenceValue('partnerId', e?.id);
+                                    }}
+                                    disabled={true}
+                                />
+                            </div>
+                        )}
+                    </>
                 )}
 
                 {props.hiddenFields.includes('timeOpenProtocol') ? null : (

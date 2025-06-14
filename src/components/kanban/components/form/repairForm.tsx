@@ -85,6 +85,7 @@ const RepairForm = (props: IForm) => {
                 requiredFields={requiredFieldsByStep.REPAIR}
                 step={props.step}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
+                partners={props.partners}
             />
 
             <hr className="my-6" />

@@ -109,6 +109,8 @@ export const OccurrenceDto = (data: any): Occurrence => {
       quantity: part.quantity,
     })),
 
+    partnerId: data.partnerId,
+
     createdAt: data.createdAt ? new Date(data.createdAt) : undefined,
     updatedAt: data.updatedAt ? new Date(data.updatedAt) : undefined,
   };

@@ -15,12 +15,14 @@ import { OccurrenceStepLabelEnum } from "../../enums/occurrenceStep";
 import TableKanbanView from "./components/tableView";
 
 import "./styles.scss";
+import usePartner from "../../hooks/usePartner";
 
 export interface IForm {
   occurrence: Occurrence | null;
   step?: OccurrenceStep | null;
   parts?: { partNumber: string }[];
   dtcModules?: { module: string }[];
+  partners?: { id: string, name: string }[];
   isValidStep: (requiredFields: string[]) => boolean;
   loading: boolean;
   save: (occurrence: Occurrence) => Promise<boolean>;
@@ -41,6 +43,7 @@ export interface IForm {
 export interface IChildForm {
   parts?: { partNumber: string }[];
   dtcModules?: { module: string }[];
+  partners?: { id: string, name: string }[];
   hiddenFields: string[];
   disabledFields: string[];
   disabledAllFields?: boolean;
@@ -92,6 +95,8 @@ const KanbanPage = (props: IKanbanPageProps) => {
     reviewStep,
   } = useOccurrence(props.persona, props.finalized, props.assetIds);
 
+  const { partners } = usePartner();
+
   return (
     <>
       <StepCharts
@@ -137,6 +142,7 @@ const KanbanPage = (props: IKanbanPageProps) => {
               occurrenceList={occurrenceList}
               parts={parts}
               dtcModules={dtcModules}
+              partners={partners}
               isValidStep={isValidStep}
               loading={loading}
               save={save}

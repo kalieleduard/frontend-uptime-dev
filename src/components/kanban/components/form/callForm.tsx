@@ -120,6 +120,7 @@ const CallForm = (props: IForm) => {
                 step={props.step}
                 disabledAllFields={disabledAllFields}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
+                partners={props.partners}
             />
 
             {props.occurrence?.activation && (

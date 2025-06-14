@@ -112,6 +112,8 @@ export interface Occurrence {
   updatedAt?: Date;
   
   visualInspection?: string; // Inspeção visual (Anexo, OPCIONAL)
+
+  partnerId?: string; // ID do parceiro (ABERTO, OPCIONAL)
 }
 
 export interface QuantityOccurrenceAnalytics {

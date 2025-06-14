@@ -82,6 +82,7 @@ const ThirdDiagnosisForm = (props: IForm) => {
                 requiredFields={requiredFieldsByStep.THIRD_DIAGNOSIS}
                 step={props.step}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
+                partners={props.partners}
             />
 
             <hr className="my-6" />

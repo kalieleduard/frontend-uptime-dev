@@ -34,6 +34,7 @@ interface IFormDialogProps {
   occurrence: Occurrence | null;
   parts: { partNumber: string }[];
   dtcModules: { module: string }[];
+  partners?: { id: string, name: string }[];
   summaryStep?: OccurrenceStep | null;
   step: OccurrenceStepEnum;
   isValidStep: (requiredFields: string[], occurrence: Occurrence) => boolean;
@@ -95,12 +96,11 @@ const StepFormDialog = (props: IFormDialogProps) => {
     occurrence: occurrence,
     parts: props.parts,
     dtcModules: props.dtcModules,
+    partners: props.partners,
     setOccurrence: (updatedOccurrence: Partial<Occurrence>) => {
       setOccurrence({ ...occurrence, ...updatedOccurrence } as Occurrence);
     },
-    setOccurrenceValue: (attr: string, value: any) => {
-      setOccurrence({ ...occurrence, [attr]: value } as Occurrence);
-    },
+    setOccurrenceValue: (attr: string, value: any) => setOccurrence(prev => ({ ...prev, [attr]: value } as Occurrence)),
     setOccurrenceStepValue: (
       step: OccurrenceStepLabelEnum,
       attr: string,

@@ -90,6 +90,7 @@ const ScreeningForm = (props: IForm) => {
                 disabledAllFields={props.disabledAllFields}
                 step={props.step}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
+                partners={props.partners}
             />
 
             <hr className="my-6" />

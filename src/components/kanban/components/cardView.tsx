@@ -13,6 +13,7 @@ interface ICardViewProps {
   occurrenceList: Occurrence[];
   parts: { partNumber: string }[];
   dtcModules: { module: string }[];
+  partners?: { id: string, name: string }[];
   isValidStep: (requiredFields: string[], occurrence: Occurrence) => boolean;
   loading: boolean;
   changeStep: (
@@ -36,6 +37,7 @@ const CardView = (props: ICardViewProps) => {
     occurrenceList,
     parts,
     dtcModules,
+    partners,
     isValidStep,
     loading,
     save,
@@ -174,6 +176,7 @@ const CardView = (props: ICardViewProps) => {
                           step={step}
                           parts={parts}
                           dtcModules={dtcModules}
+                          partners={partners}
                           isValidStep={isValidStep}
                           loading={loading}
                           save={(occurrenceUpdated: Occurrence) =>

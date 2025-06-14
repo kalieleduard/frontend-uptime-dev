@@ -83,6 +83,7 @@ const ReleaseForm = (props: IForm) => {
                 requiredFields={requiredFieldsByStep.RELEASE}
                 step={props.step}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
+                partners={props.partners}
             />
 
             <hr className="my-6" />

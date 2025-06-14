@@ -13,6 +13,7 @@ interface IGenericCardProps {
   occurrence: Occurrence;
   parts: { partNumber: string }[];
   dtcModules: { module: string }[];
+  partners?: { id: string, name: string }[];
   summaryStep?: OccurrenceStep | null;
   step: OccurrenceStepEnum;
   isValidStep: (requiredFields: string[], occurrence: Occurrence) => boolean;
@@ -350,6 +351,7 @@ export const GenericCard = (props: IGenericCardProps) => {
           occurrence={props.occurrence}
           parts={props.parts}
           dtcModules={props.dtcModules}
+          partners={props.partners}
           summaryStep={props.summaryStep}
           step={props.step}
           isValidStep={props.isValidStep}

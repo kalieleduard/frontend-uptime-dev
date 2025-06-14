@@ -84,6 +84,7 @@ const PartsInTransitForm = (props: IForm) => {
                 requiredFields={requiredFieldsByStep.PARTS_IN_TRANSIT}
                 step={props.step}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
+                partners={props.partners}
             />
 
             <hr className="my-6" />
