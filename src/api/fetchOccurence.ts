@@ -23,7 +23,7 @@ export const fetchOccurenceList = async (
         const updatedAtFilter = filters.updateDateFilter && filters.updateDateFilterEnd ? `&updatedStartAt=${filters.updateDateFilter}&updatedEndAt=${filters.updateDateFilterEnd}` : '';
 
         const response = await apiService.post<any>(
-            `/occurrence/list/${userRole}${finalizedFilter ? '/finished' : ''}?page=${page}&size=${limit}${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}${userRole === 'PARTNERSHIP' ? `&isPartner=true` : ''}`,
+            `/occurrence/list/${userRole}${finalizedFilter ? '/finished' : ''}?page=${page}&size=${limit}${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}`,
             { chassisList: filters.chassisListFilter }
         );
         if (response.status === 200) {
@@ -71,7 +71,7 @@ export const fetchQuantityOccurrenceChartAnalytics = async (
         const updatedAtFilter = filters.updateDateFilter && filters.updateDateFilterEnd ? `&updatedStartAt=${filters.updateDateFilter}&updatedEndAt=${filters.updateDateFilterEnd}` : '';
 
         const response = await apiService.post(
-            `/occurrence/analytics/${userRole}/quantity${finalizedFilter ? `/finished` : ''}?${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}${userRole === 'PARTNERSHIP' ? `&isPartner=true` : ''}`,
+            `/occurrence/analytics/${userRole}/quantity${finalizedFilter ? `/finished` : ''}?${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}`,
             { chassisList: filters.chassisListFilter }
         );
         if (response.status === 200) {
@@ -108,7 +108,7 @@ export const fetchAverageTimeOccurrenceAnalytics = async (
         const updatedAtFilter = filters.updateDateFilter && filters.updateDateFilterEnd ? `&updatedStartAt=${filters.updateDateFilter}&updatedEndAt=${filters.updateDateFilterEnd}` : '';
 
         const response = await apiService.post(
-            `/occurrence/analytics/${userRole}/average-by-step${finalizedFilter ? `/finished` : ''}?${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}${userRole === 'PARTNERSHIP' ? `&isPartner=true` : ''}`,
+            `/occurrence/analytics/${userRole}/average-by-step${finalizedFilter ? `/finished` : ''}?${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}`,
             { chassisList: filters.chassisListFilter }
         );
         if (response.status === 200) {
@@ -139,7 +139,7 @@ export const fetchBigNumberOccurrenceAnalytics = async (
         const updatedAtFilter = filters.updateDateFilter && filters.updateDateFilterEnd ? `&updatedStartAt=${filters.updateDateFilter}&updatedEndAt=${filters.updateDateFilterEnd}` : '';
 
         const response = await apiService.post(
-            `/occurrence/analytics/${userRole}/big-numbers${finalizedFilter ? `/finished` : ''}?${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}${userRole === 'PARTNERSHIP' ? `&isPartner=true` : ''}`,
+            `/occurrence/analytics/${userRole}/big-numbers${finalizedFilter ? `/finished` : ''}?${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}`,
             { chassisList: filters.chassisListFilter }
         );
         if (response.status === 200) {
