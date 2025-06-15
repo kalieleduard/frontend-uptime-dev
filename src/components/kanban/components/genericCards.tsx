@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { OccurrenceReview, OccurrenceStep } from "../../../models/occurrence";
 import { Occurrence } from "../../../models/occurrence";
-import { OccurrenceStepEnum } from "../../../enums/occurrenceStep";
+import { getOccurrenceStepKeyOfValue, OccurrenceStepEnum } from "../../../enums/occurrenceStep";
 import { formatMilisecondsInDaysHoursMinutes } from "../../../utils/dateUtils";
 import StepFormDialog from "../dialogs/stepFormDialog";
 import { fetchOccurrence } from "../../../api/fetchOccurence";
@@ -225,18 +225,35 @@ export const GenericCard = (props: IGenericCardProps) => {
 
               setIsLoading(true);
 
-              if (isInProgress && props.step !== OccurrenceStepEnum.RELEASE) {
+              const lastStepIndex = props.occurrenceStepAvailable.length - 1;
+              const fromStep = props.occurrence.steps?.find((s) => !s.dtEnd)?.step;
+              const fromStepEnum = Object.keys(OccurrenceStepEnum).find((key) => OccurrenceStepEnum[key] === fromStep) as OccurrenceStepEnum;
+
+              // Verifica se a etapa atual não é a última e exibe o modal de mudança de etapa
+              if (
+                isInProgress && props.step !== OccurrenceStepEnum.RELEASE &&
+                OccurrenceStepEnum[props.occurrenceStepAvailable[lastStepIndex] as keyof typeof OccurrenceStepEnum] !== props.step
+              ) {
                 setView("changeStep");
                 setIsLoading(false);
                 return;
               }
 
-              const fromStep = props.occurrence.steps?.find(
-                (s) => !s.dtEnd
-              )?.step;
-              const fromStepEnum = Object.keys(OccurrenceStepEnum).find(
-                (key) => OccurrenceStepEnum[key] === fromStep
-              ) as OccurrenceStepEnum;
+              // Verifica se a etapa atual é a última (excluindo a RELEASE) e inicia a próxima etapa
+              const currentStep = getOccurrenceStepKeyOfValue(props.step);
+              if(
+                props.occurrenceStepAvailable[lastStepIndex] === currentStep && 
+                props.step !== OccurrenceStepEnum.RELEASE &&
+                fromStepEnum === currentStep
+              ) {
+                const nextStepIndex = Object.values(OccurrenceStepEnum).indexOf(props.step) + 1;
+                const nextStep = Object.values(OccurrenceStepEnum)[nextStepIndex];
+                await props.changeStep(props.occurrence, props.step, nextStep);
+                setIsLoading(false);
+                return;
+              }
+
+              // Verifica se o chamado não foi iniciado e inicia a etapa de chamado
               if (!fromStepEnum && props.step === OccurrenceStepEnum.CALL) {
                 props.changeStep(props.occurrence, props.step, props.step);
                 setIsLoading(false);
