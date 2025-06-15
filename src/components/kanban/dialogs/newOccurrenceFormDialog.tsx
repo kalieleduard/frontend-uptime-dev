@@ -1,5 +1,4 @@
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import NewOccurrenceForm from "../components/form/newOccurrenceForm";
 import { OccurrenceStepLabelEnum } from "../../../enums/occurrenceStep";
 import { Occurrence } from "../../../models/occurrence";
@@ -22,6 +21,10 @@ interface IFormDialogProps {
 const NewOccurrenceFormDialog = (props: IFormDialogProps) => {
     const [occurrence, setOccurrence] = useState<Occurrence | null>(props.occurrence);
     const [loading, setLoading] = useState<boolean>(false);
+
+    useEffect(() => {
+        setOccurrence({} as Occurrence);
+    }, [props.showDialog]);
 
     const formProps = {
         occurrence: occurrence,

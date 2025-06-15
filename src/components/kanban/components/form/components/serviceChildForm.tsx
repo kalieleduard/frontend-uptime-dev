@@ -677,7 +677,7 @@ const ServiceChildForm = (props: IChildForm) => {
 
             <div className={`flex justify-between w-full gap-6 ${isMobile() ? 'flex-wrap' : ''}`}>
                 {props.hiddenFields.includes('vehicleStopped') ? null : (
-                    <div className={`form-group form-group-lg w-full ${props.hasError && props.requiredFields.includes('vehicleStopped') && !props.occurrence?.vehicleStopped ? 'has-error' : ''}`}>
+                    <div className={`form-group form-group-lg w-full ${props.hasError && props.requiredFields.includes('vehicleStopped') && props.occurrence?.vehicleStopped === undefined ? 'has-error' : ''}`}>
                         <label htmlFor="vehicleStopped" className="truncate">Unidade parada{props.requiredFields.includes('vehicleStopped') ? ' *' : ''}</label>
                         <Select
                             id="vehicleStopped"
@@ -826,7 +826,7 @@ const ServiceChildForm = (props: IChildForm) => {
 
             <div className={`flex justify-between w-full gap-6 ${isMobile() ? 'flex-wrap' : ''}`}>
                 {props.hiddenFields.includes('hasLink') ? null : (
-                    <div className={`form-group form-group-lg w-full ${props.hasError && props.requiredFields.includes('hasLink') && !props.occurrence?.hasLink ? 'has-error' : ''}`}>
+                    <div className={`form-group form-group-lg w-full ${props.hasError && props.requiredFields.includes('hasLink') && props.occurrence?.hasLink === undefined ? 'has-error' : ''}`}>
                         <label htmlFor="hasLink" className="truncate">Possui vínculo{props.requiredFields.includes('hasLink') ? ' *' : ''}</label>
                         <Select
                             id="hasLink"
@@ -851,7 +851,7 @@ const ServiceChildForm = (props: IChildForm) => {
                 )}
 
                 {props.hiddenFields.includes('mainOccurrence') ? null : (
-                    <div className={`form-group form-group-lg w-full ${props.hasError && props.requiredFields.includes('mainOccurrence') && !props.occurrence?.mainOccurrence ? 'has-error' : ''}`}>
+                    <div className={`form-group form-group-lg w-full ${props.hasError && props.requiredFields.includes('mainOccurrence') && props.occurrence?.mainOccurrence === undefined ? 'has-error' : ''}`}>
                         <label htmlFor="mainOccurrence" className="truncate">Ocorrência principal{props.requiredFields.includes('mainOccurrence') ? ' *' : ''}</label>
                         <Select
                             id="mainOccurrence"
@@ -926,7 +926,7 @@ const ServiceChildForm = (props: IChildForm) => {
                 )}
 
                 {props.hiddenFields.includes('vehicleCriticalPayload') ? null : (
-                    <div className={`form-group form-group-lg w-full ${props.hasError && props.requiredFields.includes('vehicleCriticalPayload') && !props.occurrence?.vehicleCriticalPayload ? 'has-error' : ''}`}>
+                    <div className={`form-group form-group-lg w-full ${props.hasError && props.requiredFields.includes('vehicleCriticalPayload') && props.occurrence?.vehicleCriticalPayload === undefined ? 'has-error' : ''}`}>
                         <label htmlFor="vehicleCriticalPayload" className="truncate">Carga crítica{props.requiredFields.includes('vehicleCriticalPayload') ? ' *' : ''}</label>
                         <Select
                             id="vehicleCriticalPayload"
