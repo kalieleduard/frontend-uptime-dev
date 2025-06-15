@@ -1,6 +1,7 @@
 import ApiService from "../services/api";
 import { AverageTimeOccurrenceAnalytics, BigNumberOccurrence, Occurrence, QuantityOccurrenceAnalytics } from "../models/occurrence";
 import { OccurrenceDto, SummaryOccurrenceDto } from "../dtos/occurrenceDto";
+import { OccurrenceStepEnum } from "../enums/occurrenceStep";
 
 export const fetchOccurenceList = async (
     filters: {
@@ -158,5 +159,21 @@ export const fetchBigNumberOccurrenceAnalytics = async (
             totalInService: '',
             averageInService: '',
         };
+    }
+}
+
+export const fetchOccurrenceStepAvailable = async (persona: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSHIP'): Promise<OccurrenceStepEnum[]> => {
+    const apiService = new ApiService();
+    try {
+        throw new Error('teste');
+        const response = await apiService.get(`/occurrence/step/available/${persona}`);
+        if (response.status === 200) {
+            return response.data as OccurrenceStepEnum[];
+        } else return [];
+    } catch (error) {
+        console.error(error);
+        // if (persona === 'PARTNERSHIP')
+        //     return ['TICKE', 'TRIAG', 'RELOC', 'DIAG2', 'REMOC'].map(step => step as OccurrenceStepEnum);
+        return Object.values(OccurrenceStepEnum);
     }
 }

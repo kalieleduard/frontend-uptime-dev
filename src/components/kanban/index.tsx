@@ -93,6 +93,7 @@ const KanbanPage = (props: IKanbanPageProps) => {
     getReview,
     review,
     reviewStep,
+    occurrenceStepAvailable,
   } = useOccurrence(props.persona, props.finalized, props.assetIds);
 
   const { partners } = usePartner();
@@ -155,6 +156,7 @@ const KanbanPage = (props: IKanbanPageProps) => {
               review={review}
               reviewStep={reviewStep}
               getReview={getReview}
+              occurrenceStepAvailable={occurrenceStepAvailable}
             />
           )}
 

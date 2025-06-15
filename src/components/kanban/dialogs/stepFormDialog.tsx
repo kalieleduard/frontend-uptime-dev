@@ -57,6 +57,7 @@ interface IFormDialogProps {
   finalized?: boolean;
   review: OccurrenceReview[];
   reviewStep: (occurrenceId: string, step: OccurrenceStepEnum, rate: number, comment?: string) => Promise<void>;
+  occurrenceStepAvailable: string[];
 }
 
 const StepFormDialog = (props: IFormDialogProps) => {
@@ -210,6 +211,7 @@ const StepFormDialog = (props: IFormDialogProps) => {
       const result = await props.finishOccurrence(occurrence);
       return result;
     },
+    occurrenceStepAvailable: props.occurrenceStepAvailable,
   };
 
   const changeStep = () => {

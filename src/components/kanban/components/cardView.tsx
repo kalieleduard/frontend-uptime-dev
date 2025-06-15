@@ -4,7 +4,6 @@ import {
   OccurrenceStepLabelEnum,
 } from "../../../enums/occurrenceStep";
 import { Occurrence, OccurrenceReview } from "../../../models/occurrence";
-import { capitalize } from "../../../utils/stringUtils";
 import { GenericCard, SkeletonGenericCard } from "./genericCards";
 import { SkeletonVehicleCard, VehicleCard } from "./vehicleCards";
 import ScrollTopWrapper from "../../../components/ScrollTopWrapper";
@@ -30,6 +29,7 @@ interface ICardViewProps {
   review: OccurrenceReview[];
   reviewStep: (occurrenceId: string, step: OccurrenceStepEnum, rate: number, comment?: string) => Promise<void>;
   getReview: (occurrenceId: string) => Promise<void>;
+  occurrenceStepAvailable: string[];
 }
 
 const CardView = (props: ICardViewProps) => {
@@ -50,11 +50,12 @@ const CardView = (props: ICardViewProps) => {
     review,
     reviewStep,
     getReview,
+    occurrenceStepAvailable,
     } = props;
 
   return (
     <div className="bg-white p-[12px] pt-[6px] kanban-cards">
-      <div style={{ backgroundColor: "#C7D1D9" }} className="flex">
+      <div className="flex">
         {!isMobile() ? (
           <div className="gap-4 kanban-cards__vehicles">
             <div
@@ -95,14 +96,11 @@ const CardView = (props: ICardViewProps) => {
           </div>
         ) : null}
 
-        <div
-          className={`bg-white kanban-cards__generics ${isMobile() ? "!pl-0" : ""
-            }`}
-        >
-          <ScrollTopWrapper contentWidth={isMobile() ? "4800px" : "4480px"} maxHeight="100%">
+        <div className={`bg-white kanban-cards__generics ${isMobile() ? "!pl-0" : ""}`}>
+          <ScrollTopWrapper contentWidth={isMobile() ? `${occurrenceStepAvailable.length * 365}px` : `${occurrenceStepAvailable.length * 320}px`} maxHeight="100%">
             <div>
               <div className="flex bg-[#C7D1D9] pl-[8px] pr-[8px] pb-[0px] pt-[8px] mt-[6px]">
-                {["Veículo", ...Object.values(OccurrenceStepLabelEnum)]
+                {["Veículo", ...occurrenceStepAvailable.map(step => OccurrenceStepLabelEnum[step as keyof typeof OccurrenceStepLabelEnum])]
                   .filter((step) => (!isMobile() ? step !== "Veículo" : true))
                   .map((step) => (
                     <div
@@ -112,7 +110,7 @@ const CardView = (props: ICardViewProps) => {
                     >
                       <div style={{ backgroundColor: "#C7D1D9" }}>
                         <span className="text-size-16 font-semibold flex items-center bg-white uppercase card-title">
-                          {capitalize(step ?? "")}
+                          {step}
                         </span>
                       </div>
                     </div>
@@ -163,7 +161,8 @@ const CardView = (props: ICardViewProps) => {
                       </div>
                     ) : null}
 
-                    {Object.values(OccurrenceStepEnum).map((step, index) => {
+                    {occurrenceStepAvailable.map((stepKey, index) => {
+                      const step = OccurrenceStepEnum[stepKey as keyof typeof OccurrenceStepEnum];
                       const summaryStep = occurrence.steps?.find(
                         (s) => s.step === step
                       );
@@ -191,6 +190,7 @@ const CardView = (props: ICardViewProps) => {
                           review={review}
                           reviewStep={reviewStep}
                           getReview={getReview}
+                          occurrenceStepAvailable={occurrenceStepAvailable}
                         />
                       );
                     })}

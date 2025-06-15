@@ -35,6 +35,7 @@ interface IGenericCardProps {
   review: OccurrenceReview[];
   reviewStep: (occurrenceId: string, step: OccurrenceStepEnum, rate: number, comment?: string) => Promise<void>;
   getReview: (occurrenceId: string) => Promise<void>;
+  occurrenceStepAvailable: string[];
 }
 
 const statusStyles = {
@@ -369,6 +370,7 @@ export const GenericCard = (props: IGenericCardProps) => {
           finalized={props.finalized}
           review={props.review}
           reviewStep={props.reviewStep} 
+          occurrenceStepAvailable={props.occurrenceStepAvailable}
         />
       )}
 

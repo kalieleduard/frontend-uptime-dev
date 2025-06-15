@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { debounce } from "lodash";
 import { AverageTimeOccurrenceAnalytics, BigNumberOccurrence, Occurrence, OccurrenceReview, OccurrenceStep, QuantityOccurrenceAnalytics } from "../models/occurrence";
-import { fetchAverageTimeOccurrenceAnalytics, fetchBigNumberOccurrenceAnalytics, fetchOccurenceList, fetchQuantityOccurrenceChartAnalytics } from "../api/fetchOccurence";
-import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../enums/occurrenceStep";
+import { fetchAverageTimeOccurrenceAnalytics, fetchBigNumberOccurrenceAnalytics, fetchOccurenceList, fetchOccurrenceStepAvailable, fetchQuantityOccurrenceChartAnalytics } from "../api/fetchOccurence";
+import { getOccurrenceStepKeyOfValue, OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../enums/occurrenceStep";
 import { changeOccurrenceStep, createOccurrence, finishOccurrence, getOccurrenceReview, reviewOccurrenceStep, updateOccurrence } from "../api/occurrence";
 import { fetchParts } from "../api/fetchParts";
 import { fetchDtcModules } from "../api/fetchDtcModules";
@@ -32,6 +32,8 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
 
     const [parts, setParts] = useState<{ partNumber: string }[]>([]);
     const [dtcModules, setDtcModules] = useState<{ module: string }[]>([]);
+
+    const [occurrenceStepAvailable, setOccurrenceStepAvailable] = useState<string[]>([]);
 
     useEffect(() => {
         const queryParams = new URLSearchParams(window.location.search);
@@ -63,6 +65,13 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
         }
 
         fetchPartsAndDtcModules();
+
+        const fetchStepsAvailable = async () => {
+            const steps = await fetchOccurrenceStepAvailable(userRole);
+            setOccurrenceStepAvailable(steps.map(step => getOccurrenceStepKeyOfValue(step)));
+        }
+
+        fetchStepsAvailable();
     }, []);
 
     useEffect(() => {
@@ -383,6 +392,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
         review,
         getReview,
         reviewStep,
+        occurrenceStepAvailable,
     }
 }
 

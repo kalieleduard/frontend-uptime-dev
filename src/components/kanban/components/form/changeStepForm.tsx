@@ -17,6 +17,7 @@ interface IChangeStepFormProps {
     hasUnsavedChanges: () => boolean;
     getNotFilledRequiredFields: (requiredFields: string[], occurrence: Occurrence) => string[];
     finishOccurrence: (occurrence: Occurrence) => Promise<boolean>;
+    occurrenceStepAvailable: string[];
 }
 
 const ChangeStepForm = (props: IChangeStepFormProps) => {
@@ -60,10 +61,9 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
                 <label htmlFor="nextStep">Próxima etapa</label>
                 <Select
                     id="nextStep"
-                    options={Object.keys(OccurrenceStepEnum)
+                    options={props.occurrenceStepAvailable
                         .filter((s) => {
-                            const stepEnum = OccurrenceStepEnum[s as keyof typeof OccurrenceStepEnum];
-                            return stepEnum !== props.step.step;
+                            return OccurrenceStepEnum[s as keyof typeof OccurrenceStepEnum] !== props.step.step;
                         })
                         .map((s) => ({
                             label: OccurrenceStepLabelEnum[s as keyof typeof OccurrenceStepLabelEnum],
