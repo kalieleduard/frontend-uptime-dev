@@ -3,7 +3,7 @@ import ApiService from "../services/api";
 const partnerMock = [
     {
         id: "e223c062-adeb-4346-b4ba-e6783d760f66",
-        name: "Chamevolks - Allianz"
+        name: "Chame|Volks - Allianz"
     },
 ]
 

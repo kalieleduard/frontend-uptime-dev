@@ -769,7 +769,7 @@ const ServiceChildForm = (props: IChildForm) => {
                                 value={props.occurrence?.timeOpenProtocol}
                                 disabled={true}
                             /> : <TimePicker
-                                inputProps={{ placeholder: "Tempo para abertura do protocolo" }}
+                                inputProps={{ placeholder: "Tempo para abertura do protocolo", className: "timePicker" }}
                                 className="pb-0 mb-0"
                                 value={props.occurrence?.timeOpenProtocol ?? '00:00'}
                                 onChange={(result: Moment | string) => {
@@ -919,7 +919,7 @@ const ServiceChildForm = (props: IChildForm) => {
                         <input
                             id="vehicleMaximumPayload"
                             className="form-control"
-                            value={props.occurrence?.vehicleMaximumPayload?.toString() ?? '0'}
+                            value={props.occurrence?.vehicleMaximumPayload?.toString() ?? ''}
                             onChange={(e) => {
                                 if (/^\d*$/.test(e.target.value) && !isNaN(parseInt(e.target.value))) {
                                     props.occurrence && props.setOccurrenceValue('vehicleMaximumPayload', parseInt(e.target.value))

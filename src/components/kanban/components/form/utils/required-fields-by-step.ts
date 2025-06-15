@@ -2,10 +2,10 @@ export const requiredFieldsByStep = {
     VEHICLE: [
         'vehicleLicensePlate', 
         'vehicleType',
-        'vehicleOdometer',
-        'vehicleHourmeter',
         'customer',
         'vehicleId',
+        // 'vehicleOdometer',
+        // 'vehicleHourmeter',
     ],
 
     DRIVER: [
@@ -13,7 +13,7 @@ export const requiredFieldsByStep = {
     ],
 
     DEALERSHIP: [
-        'dealershipDemarcatedArea',
+        // 'dealershipDemarcatedArea',
         // 'dealershipDn',
         // 'dealershipRepresentative',
         // 'dealershipPhone',
