@@ -36,7 +36,7 @@ const DealershipChildForm = (props: IChildForm) => {
             
             <div className={`flex justify-between w-full gap-6 ${isMobile() ? 'flex-wrap' : ''}`}>
                 {props.hiddenFields.includes("dealershipName") ? null : (
-                    <div className={`form-group form-group-lg w-full ${props.hasError && props.requiredFields.includes('dealershipName') ? 'has-error' : ''}`}>
+                    <div className={`form-group form-group-lg w-full ${props.hasError && props.requiredFields.includes('dealershipName') && !props.occurrence?.dealershipName ? 'has-error' : ''}`}>
                         <label htmlFor="dealershipName" className="truncate">Nome da concessionária{props.requiredFields.includes("dealershipName") ? ' *' : ''}</label>
                         <input
                             type="text"
@@ -51,7 +51,7 @@ const DealershipChildForm = (props: IChildForm) => {
                 )}
 
                 {props.hiddenFields.includes("dealershipDn") ? null : (
-                    <div className={`form-group form-group-lg w-full ${props.hasError && props.requiredFields.includes('dealershipDn') ? 'has-error' : ''}`}>
+                    <div className={`form-group form-group-lg w-full ${props.hasError && props.requiredFields.includes('dealershipDn') && !props.occurrence?.dealershipDn ? 'has-error' : ''}`}>
                         <label htmlFor="dn" className="truncate">DN{props.requiredFields.includes("dealershipDn") ? ' *' : ''}</label>
                         <input
                             type="text"
@@ -68,7 +68,7 @@ const DealershipChildForm = (props: IChildForm) => {
 
             <div className={`flex justify-between w-full gap-6 ${isMobile() ? 'flex-wrap' : ''}`}>
                 {props.hiddenFields.includes("dealershipUniqueId") ? null : (
-                    <div className={`form-group form-group-lg w-full ${props.hasError && props.requiredFields.includes('dealershipUniqueId') ? 'has-error' : ''}`}>
+                    <div className={`form-group form-group-lg w-full ${props.hasError && props.requiredFields.includes('dealershipUniqueId') && !props.occurrence?.dealershipUniqueId ? 'has-error' : ''}`}>
                         <label htmlFor="cnpj" className="truncate">CNPJ{props.requiredFields.includes("dealershipUniqueId") ? ' *' : ''}</label>
                         <input
                             type="text"
@@ -83,7 +83,7 @@ const DealershipChildForm = (props: IChildForm) => {
                 )}
 
                 {props.hiddenFields.includes("dealershipLocation") ? null : (
-                    <div className={`form-group form-group-lg w-full ${props.hasError && props.requiredFields.includes('dealershipLocation') ? 'has-error' : ''}`}>
+                    <div className={`form-group form-group-lg w-full ${props.hasError && props.requiredFields.includes('dealershipLocation') && !props.occurrence?.dealershipLocation ? 'has-error' : ''}`}>
                         <label htmlFor="location" className="truncate">Local{props.requiredFields.includes("dealershipLocation") ? ' *' : ''}</label>
                         <input
                             type="text"
@@ -98,7 +98,7 @@ const DealershipChildForm = (props: IChildForm) => {
                 )}
 
                 {props.hiddenFields.includes("dealershipRepresentative") ? null : (
-                    <div className={`form-group form-group-lg w-full ${props.hasError && props.requiredFields.includes('dealershipRepresentative') ? 'has-error' : ''}`}>
+                    <div className={`form-group form-group-lg w-full ${props.hasError && props.requiredFields.includes('dealershipRepresentative') && !props.occurrence?.dealershipRepresentative ? 'has-error' : ''}`}>
                         <label htmlFor="representative" className="truncate">Representante{props.requiredFields.includes("dealershipRepresentative") ? ' *' : ''}</label>
                         <input
                             type="text"
@@ -115,7 +115,7 @@ const DealershipChildForm = (props: IChildForm) => {
 
             <div className={`flex justify-between w-full gap-6 ${isMobile() ? 'flex-wrap' : ''}`}>
                 {props.hiddenFields.includes("dealershipRegional") ? null : (
-                    <div className={`form-group form-group-lg w-full ${props.hasError && props.requiredFields.includes('dealershipRegional') ? 'has-error' : ''}`}>
+                    <div className={`form-group form-group-lg w-full ${props.hasError && props.requiredFields.includes('dealershipRegional') && !props.occurrence?.dealershipRegional ? 'has-error' : ''}`}>
                         <label htmlFor="regional" className="truncate">Regional{props.requiredFields.includes("dealershipRegional") ? ' *' : ''}</label>
                         <input
                             type="text"
@@ -130,7 +130,7 @@ const DealershipChildForm = (props: IChildForm) => {
                 )}
 
                 {props.hiddenFields.includes("dealershipPhone") ? null : (
-                    <div className={`form-group form-group-lg w-full ${props.hasError && props.requiredFields.includes('dealershipPhone') ? 'has-error' : ''}`}>
+                    <div className={`form-group form-group-lg w-full ${props.hasError && props.requiredFields.includes('dealershipPhone') && !props.occurrence?.dealershipPhone ? 'has-error' : ''}`}>
                         <label htmlFor="cellNumber" className="truncate">Número da célula{props.requiredFields.includes("dealershipPhone") ? ' *' : ''}</label>
                         <input
                             type="text"
@@ -145,7 +145,7 @@ const DealershipChildForm = (props: IChildForm) => {
                 )}
 
                 {props.hiddenFields.includes("dealershipDemarcatedArea") ? null : (
-                    <div className={`form-group form-group-lg w-full ${props.hasError && props.requiredFields.includes('dealershipDemarcatedArea') ? 'has-error' : ''}`}>
+                    <div className={`form-group form-group-lg w-full ${props.hasError && props.requiredFields.includes('dealershipDemarcatedArea') && !props.occurrence?.dealershipDemarcatedArea ? 'has-error' : ''}`}>
                         <label htmlFor="demarcatedArea" className="truncate">Área demarcada{props.requiredFields.includes("dealershipDemarcatedArea") ? ' *' : ''}</label>
                         <input
                             type="text"
