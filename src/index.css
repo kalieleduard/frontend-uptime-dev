@@ -163,6 +163,11 @@ code {
   border-bottom-right-radius: 8px !important;
 }
 
+.input-group-addon+.form-control-feedback-wrapper:not(:last-child) .form-control.timePicker {
+  border-top-right-radius: 8px !important;
+  border-bottom-right-radius: 8px !important;
+}
+
 .TimePickerIncreaseButton {
   background: transparent !important;
 }

@@ -26,8 +26,8 @@ export const requiredFieldsByStep = {
     CALL: [
         'vehicleLicensePlate', 
         'vehicleType',
-        'vehicleOdometer',
-        'vehicleHourmeter',
+        // 'vehicleOdometer',
+        // 'vehicleHourmeter',
         'customer',
         'driverName',
         'dealershipDn',

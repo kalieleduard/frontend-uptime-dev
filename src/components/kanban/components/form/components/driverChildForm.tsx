@@ -7,7 +7,7 @@ const DriverChildForm = (props: IChildForm) => {
         <div className="w-full my-6 p-6 pb-0 border rounded">
 
             <div className={`flex justify-between w-full gap-6 ${isMobile() ? 'flex-wrap' : ''}`}>
-                {!props.hiddenFields.includes("driverName") && <div className="form-group form-group-lg w-full">
+                {!props.hiddenFields.includes("driverName") && <div className={`form-group form-group-lg w-full ${props.hasError && props.requiredFields.includes('driverName') ? 'has-error' : ''}`}>
                     <label htmlFor="driverName" className="truncate">Nome do motorista{props.requiredFields.includes("driverName") ? ' *' : ''}</label>
                     <input
                         type="text"
@@ -21,7 +21,7 @@ const DriverChildForm = (props: IChildForm) => {
                     />
                 </div>}
 
-                {!props.hiddenFields.includes("driverLicenseNumber") && <div className="form-group form-group-lg w-full">
+                {!props.hiddenFields.includes("driverLicenseNumber") && <div className={`form-group form-group-lg w-full ${props.hasError && props.requiredFields.includes('driverLicenseNumber') ? 'has-error' : ''}`}>
                     <label htmlFor="driverLicenseNumber" className="truncate">CNH do motorista{props.requiredFields.includes("driverLicenseNumber") ? ' *' : ''}</label>
                     <input
                         type="text"
@@ -35,7 +35,7 @@ const DriverChildForm = (props: IChildForm) => {
                     />
                 </div>}
 
-                {!props.hiddenFields.includes("driverPhone") && <div className="form-group form-group-lg w-full">
+                {!props.hiddenFields.includes("driverPhone") && <div className={`form-group form-group-lg w-full ${props.hasError && props.requiredFields.includes('driverPhone') ? 'has-error' : ''}`}>
                     <label htmlFor="driverPhone" className="truncate">Telefone do motorista{props.requiredFields.includes("driverPhone") ? ' *' : ''}</label>
                     <input
                         type="text"

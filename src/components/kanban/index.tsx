@@ -57,6 +57,7 @@ export interface IChildForm {
     attr: string,
     value: any
   ) => void;
+  hasError?: boolean;
 }
 
 export interface IKanbanPageProps {
@@ -112,6 +113,7 @@ const KanbanPage = (props: IKanbanPageProps) => {
         {(props.persona !== 'MANAGER' && props.persona !== 'PARTNERSHIP' && !props.finalized) && <NewOccurrenceButton
           parts={parts}
           dtcModules={dtcModules}
+          partners={partners}
           create={create}
           isValidStep={(
             requiredFields: string[],
