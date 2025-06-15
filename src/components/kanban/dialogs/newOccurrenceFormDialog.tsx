@@ -38,7 +38,7 @@ const NewOccurrenceFormDialog = (props: IFormDialogProps) => {
             dtEnd: null,
             latest: 0,
         },
-        isValidStep: (requiredFields: string[]) => props.isValidStep(requiredFields, props.occurrence),
+        isValidStep: (requiredFields: string[]) => !!(occurrence && props.isValidStep(requiredFields, occurrence)),
         loading,
         save: (occurrence: Occurrence) => { return Promise.resolve(false) },
         create: async (occurrence: Occurrence) => {
