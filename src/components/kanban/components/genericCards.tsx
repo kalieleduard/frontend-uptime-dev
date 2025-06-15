@@ -362,7 +362,7 @@ export const GenericCard = (props: IGenericCardProps) => {
             !!props.summaryStep?.dtEnd || props.disabledAllFields
           }
           changeStep={props.changeStep}
-          view={view as "form" | "changeStep"}
+          view={view as "form" | "changeStep" | "comments"}
           setView={setView}
           getNotFilledRequiredFields={props.getNotFilledRequiredFields}
           finishOccurrence={props.finishOccurrence}

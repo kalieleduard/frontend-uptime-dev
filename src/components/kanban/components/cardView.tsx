@@ -91,6 +91,8 @@ const CardView = (props: ICardViewProps) => {
                 disabledAllFields={disabledAllFields}
                 persona={persona}
                 finalized={finalized}
+                occurrenceStepAvailable={occurrenceStepAvailable}
+                partners={partners}
               />
             ))}
           </div>
@@ -157,6 +159,8 @@ const CardView = (props: ICardViewProps) => {
                           disabledAllFields={disabledAllFields}
                           persona={persona}
                           finalized={finalized}
+                          occurrenceStepAvailable={occurrenceStepAvailable}
+                          partners={partners}
                         />
                       </div>
                     ) : null}

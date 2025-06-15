@@ -336,7 +336,7 @@ const StepFormDialog = (props: IFormDialogProps) => {
                 />
               </div>
 
-              <div className="p-2 mb-4">
+              {props.persona === "MANAGER" && <div className="p-2 mb-4">
                 <span
                   className={`rioglyph rioglyph-comment text-size-h1 cursor-pointer ${
                     props.view === "comments"
@@ -345,7 +345,7 @@ const StepFormDialog = (props: IFormDialogProps) => {
                   }`}
                   onClick={() => props.setView("comments")}
                 />
-              </div>
+              </div>}
             </div>
             <div className="w-full py-6 px-6 overflow-y-auto h-[calc(100vh-50px)]">
               {occurrence ? (

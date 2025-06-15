@@ -58,7 +58,7 @@ export default function ScrollTopWrapper({
   const stopDrag = () => setIsDragging(false);
 
   return (
-    <div className="relative w-full select-none bg-[#C7D1D9]">
+    <div className="relative w-full select-none">
       <div
         ref={fakeScrollRef}
         className="w-full overflow-x-auto h-[8px] scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent"

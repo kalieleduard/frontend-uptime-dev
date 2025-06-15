@@ -172,8 +172,8 @@ export const fetchOccurrenceStepAvailable = async (persona: 'TOWER' | 'CONSULTAN
         } else return [];
     } catch (error) {
         console.error(error);
-        // if (persona === 'PARTNERSHIP')
-        //     return ['TICKE', 'TRIAG', 'RELOC', 'DIAG2', 'REMOC'].map(step => step as OccurrenceStepEnum);
+        if (persona === 'PARTNERSHIP')
+            return ['TICKE', 'TRIAG', 'RELOC', 'DIAG2', 'REMOC'].map(step => step as OccurrenceStepEnum);
         return Object.values(OccurrenceStepEnum);
     }
 }
