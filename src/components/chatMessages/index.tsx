@@ -5,6 +5,7 @@ import Appointments from "./components/Appointments";
 import useChatMessages from "../../hooks/useChatMessages";
 
 import "./styles.scss";
+import ChameVolks from "./components/chameVolks";
 
 const ChatMessages = () => {
   const {
@@ -18,6 +19,7 @@ const ChatMessages = () => {
     handleBackToList,
     handleNewChat,
     handleOpenScheduling,
+    handleOpenChameVolks,
     toggleSidebar
   } = useChatMessages();
 
@@ -45,6 +47,7 @@ const ChatMessages = () => {
               handleNewChat={handleNewChat} 
               handleOpenScheduling={handleOpenScheduling} 
               handleOpenMessages={handleOpenMessages} 
+              handleOpenChameVolks={handleOpenChameVolks}
             />}
 
           {currentView === 'chat' && 
@@ -66,6 +69,9 @@ const ChatMessages = () => {
             <Appointments 
               handleBackToList={handleBackToList} 
             />}
+
+          {currentView === "chameVolks" && 
+            <ChameVolks handleBackToList={handleBackToList} />}
         </div>
       </div>}
     </div>

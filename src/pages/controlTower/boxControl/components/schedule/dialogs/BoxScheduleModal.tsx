@@ -89,6 +89,7 @@ const BoxScheduleModal = ({
                   Hora início *
                 </label>
                 <TimePicker
+                  inputProps={{ className: "timePicker" }}
                   className="form-group-lg"
                   value={form.startTime}
                   onChange={(val) => handleChange("startTime", val as string)}
@@ -117,6 +118,7 @@ const BoxScheduleModal = ({
                   Hora fim *
                 </label>
                 <TimePicker
+                  inputProps={{ className: "timePicker" }}
                   className="form-group-lg"
                   value={form.endTime}
                   onChange={(val) => handleChange("endTime", val as string)}

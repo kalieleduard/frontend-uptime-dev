@@ -33,8 +33,10 @@ interface ISummaryDialogProps {
     save: () => Promise<boolean>;
     onClose: () => void;
     disabledAllFields?: boolean;
-    persona: 'MANAGER' | 'TOWER' | 'CONSULTANT';
+    persona: 'MANAGER' | 'TOWER' | 'CONSULTANT' | 'PARTNERSHIP';
     finalized?: boolean;
+    occurrenceStepAvailable: string[];
+    partners?: { id: string, name: string }[];
 }
 
 const SummaryDialog = (props: ISummaryDialogProps) => {
@@ -60,7 +62,9 @@ const SummaryDialog = (props: ISummaryDialogProps) => {
         onClose: props.onClose,
         disabledAllFields: true,
         persona: props.persona,
-        finalized: props.finalized
+        finalized: props.finalized,
+        occurrenceStepAvailable: props.occurrenceStepAvailable,
+        partners: props.partners
     }
 
     const form = () => {
@@ -117,7 +121,8 @@ const SummaryDialog = (props: ISummaryDialogProps) => {
     const mobileStepMenu = () => {
         const [isOpen, setIsOpen] = useState(false);
 
-        const mobileMenuItems = Object.values(OccurrenceStepLabelEnum)
+        const mobileMenuItems = props.occurrenceStepAvailable
+            .map(childStep => OccurrenceStepLabelEnum[childStep as keyof typeof OccurrenceStepLabelEnum])
             .slice(0, 8)
             .filter((childStep) => childStep !== null)
             .map((childStep) => ({
@@ -159,7 +164,8 @@ const SummaryDialog = (props: ISummaryDialogProps) => {
                     <div className="px-6">
                         <ul className="nav nav-tabs nav-justified">
                             {
-                                Object.values(OccurrenceStepLabelEnum)
+                                props.occurrenceStepAvailable
+                                    .map(childStep => OccurrenceStepLabelEnum[childStep as keyof typeof OccurrenceStepLabelEnum])
                                     .slice(0, 8)
                                     .filter((childStep) => childStep !== null)
                                     .map((childStep) => (
@@ -172,7 +178,8 @@ const SummaryDialog = (props: ISummaryDialogProps) => {
                         <div className="h-[10px] w-full" />
                         <ul className="nav nav-tabs nav-justified mt-4">
                             {
-                                Object.values(OccurrenceStepLabelEnum)
+                                props.occurrenceStepAvailable
+                                    .map(childStep => OccurrenceStepLabelEnum[childStep as keyof typeof OccurrenceStepLabelEnum])
                                     .slice(8)
                                     .filter((childStep) => childStep !== null)
                                     .map((childStep) => (

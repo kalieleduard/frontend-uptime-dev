@@ -78,6 +78,7 @@ export const occurrenceToJson = (occurrence: Occurrence): any => {
         "quantity": part.quantity,
       })),
     },
+    "partnerId": occurrence.partnerId,
     "createdBy": occurrence.createdBy,
   }
 };
@@ -133,6 +134,7 @@ export const createOccurrenceJson = (occurrence: Occurrence): any => {
     "origin": occurrence.source,
     "payloadType": occurrence.vehiclePayloadType,
     "loadWeight": occurrence.vehicleMaximumPayload,
-    "criticalLoad": occurrence.vehicleCriticalPayload
+    "criticalLoad": occurrence.vehicleCriticalPayload,
+    "partnerId": occurrence.partnerId,
   }
 };

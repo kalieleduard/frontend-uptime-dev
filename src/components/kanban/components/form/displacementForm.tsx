@@ -94,6 +94,7 @@ const DisplacementForm = (props: IForm) => {
                 requiredFields={requiredFieldsByStep.DISPLACEMENT}
                 step={props.step}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
+                partners={props.partners}
             />
 
             <hr className="my-6" />

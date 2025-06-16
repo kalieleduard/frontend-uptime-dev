@@ -86,6 +86,7 @@ const CustomerOkForm = (props: IForm) => {
                 requiredFields={requiredFieldsByStep.CUSTOMER_OK}
                 step={props.step}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
+                partners={props.partners}
             />
 
             <hr className="my-6" />

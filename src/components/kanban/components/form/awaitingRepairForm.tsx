@@ -85,6 +85,7 @@ const AwaitingRepairForm = (props: IForm) => {
                 requiredFields={requiredFieldsByStep.AWAITING_REPAIR}
                 step={props.step}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
+                partners={props.partners}
             />
 
             <hr className="my-6" />

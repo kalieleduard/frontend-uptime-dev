@@ -9,7 +9,8 @@ export interface INewOccurrenceButtonProps {
     dtcModules: {module: string}[];
     create: (occurrence: Occurrence) => Promise<{wasCreated: boolean, error?: string}>;
     isValidStep: (requiredFields: string[], occurrence: Occurrence) => boolean;
-    persona: 'MANAGER' | 'TOWER' | 'CONSULTANT';
+    persona: 'MANAGER' | 'TOWER' | 'CONSULTANT' | 'PARTNERSHIP';
+    partners: { id: string, name: string }[];
 }
 
 const NewOccurrenceButton = (props: INewOccurrenceButtonProps) => {
@@ -56,6 +57,7 @@ const NewOccurrenceButton = (props: INewOccurrenceButtonProps) => {
                 showDialog={showDialog}
                 onClose={() => setShowDialog(false)}
                 parts={props.parts}
+                partners={props.partners}
                 dtcModules={props.dtcModules}
                 create={props.create}
                 isValidStep={props.isValidStep}

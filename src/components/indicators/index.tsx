@@ -8,7 +8,7 @@ import { formatMilisecondsInDaysHoursMinutes } from "../../utils/dateUtils";
 
 interface IIIndicatorProps {
   closeSidebar: () => void;
-  persona: "TOWER" | "MANAGER" | "CONSULTANT";
+  persona: "TOWER" | "MANAGER" | "CONSULTANT" | "PARTNERSHIP";
 }
 
 const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {

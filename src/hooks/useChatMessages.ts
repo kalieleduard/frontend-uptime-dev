@@ -5,7 +5,7 @@ import { fetchRoutingUserProfileId, fetchUser, fetchUserId } from "../api/fetchU
 import { useSelector } from "react-redux";
 import { getUserProfile } from "../configuration/login/loginSlice";
 
-export type ChatView = "list" | "chat" | "newChat" | "appointments";
+export type ChatView = "list" | "chat" | "newChat" | "appointments" | "chameVolks";
 
 function useChatMessages() {
   const [loadingChats, setLoadingChats] = useState<boolean>(false);
@@ -92,6 +92,8 @@ function useChatMessages() {
 
   const handleOpenScheduling = () => setCurrentView("appointments");
 
+  const handleOpenChameVolks = () => setCurrentView("chameVolks");
+
   const toggleSidebar = () => setShowSidebar(!showSidebar);
 
   return {
@@ -105,6 +107,7 @@ function useChatMessages() {
     handleBackToList,
     handleNewChat,
     handleOpenScheduling,
+    handleOpenChameVolks,
     toggleSidebar
   };
 }

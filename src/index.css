@@ -158,6 +158,20 @@ code {
   top: 13px;
 }
 
+.input-group:not(.ClearableInput)>.form-control-feedback-wrapper:first-child:not(:last-child) .form-control.timePicker {
+  border-top-right-radius: 8px !important;
+  border-bottom-right-radius: 8px !important;
+}
+
+.input-group-addon+.form-control-feedback-wrapper:not(:last-child) .form-control.timePicker {
+  border-top-right-radius: 8px !important;
+  border-bottom-right-radius: 8px !important;
+}
+
+.TimePickerIncreaseButton {
+  background: transparent !important;
+}
+
 .icon-right .TimePickerIncreaseButton.input-group-addon {
   right: 20px !important;
 }

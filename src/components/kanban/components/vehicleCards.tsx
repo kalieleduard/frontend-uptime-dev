@@ -11,8 +11,10 @@ interface IVehicleCardProps {
   loading: boolean;
   save: () => Promise<boolean>;
   disabledAllFields?: boolean;
-  persona: 'MANAGER' | 'TOWER' | 'CONSULTANT';
+  persona: 'MANAGER' | 'TOWER' | 'CONSULTANT' | 'PARTNERSHIP';
   finalized?: boolean;
+  occurrenceStepAvailable: string[];
+  partners?: { id: string, name: string }[];
 }
 
 export const VehicleCard = (props: IVehicleCardProps) => {
@@ -126,6 +128,8 @@ export const VehicleCard = (props: IVehicleCardProps) => {
         disabledAllFields={props.disabledAllFields}
         persona={props.persona}
         finalized={props.finalized}
+        occurrenceStepAvailable={props.occurrenceStepAvailable}
+        partners={props.partners}
       />
     </>
   );

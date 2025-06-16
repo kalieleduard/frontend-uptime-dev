@@ -80,6 +80,7 @@ const FourthDiagnosisForm = (props: IForm) => {
                 requiredFields={requiredFieldsByStep.FOURTH_DIAGNOSIS}
                 step={props.step}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
+                partners={props.partners}
             />
 
             <hr className="my-6" />

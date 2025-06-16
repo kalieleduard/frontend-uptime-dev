@@ -13,7 +13,8 @@ const NewOccurrenceForm = (props: IForm) => {
   const [showErrorDialog, setShowErrorDialog] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
-  
+  const [hasError, setHasError] = useState(false);
+
   return (
     <div>
       <VehicleChildForm
@@ -27,6 +28,7 @@ const NewOccurrenceForm = (props: IForm) => {
         requiredFields={requiredFieldsByStep.VEHICLE}
         disabledAllFields={props.disabledAllFields}
         setOccurrenceStepValue={props.setOccurrenceStepValue}
+        hasError={hasError}
       />
 
       <DriverChildForm
@@ -37,6 +39,7 @@ const NewOccurrenceForm = (props: IForm) => {
         requiredFields={requiredFieldsByStep.DRIVER}
         disabledAllFields={props.disabledAllFields}
         setOccurrenceStepValue={props.setOccurrenceStepValue}
+        hasError={hasError}
       />
 
       <DealershipChildForm
@@ -50,6 +53,7 @@ const NewOccurrenceForm = (props: IForm) => {
         requiredFields={requiredFieldsByStep.DEALERSHIP}
         disabledAllFields={props.disabledAllFields}
         setOccurrenceStepValue={props.setOccurrenceStepValue}
+        hasError={hasError}
       />
 
       <ServiceChildForm
@@ -81,6 +85,8 @@ const NewOccurrenceForm = (props: IForm) => {
         step={props.step}
         disabledAllFields={props.disabledAllFields}
         setOccurrenceStepValue={props.setOccurrenceStepValue}
+        partners={props.partners}
+        hasError={hasError}
       />
 
       {(props.persona !== 'MANAGER' && !props.finalized) && <div className="flex justify-end">
@@ -89,6 +95,9 @@ const NewOccurrenceForm = (props: IForm) => {
           type="button"
           onClick={async () => {
             if (!props.occurrence || !props.create) return;
+            if (!props.isValidStep(requiredFieldsByStep.CALL)) return setHasError(true);
+            setHasError(false);
+
             const {wasCreated, error} = await props.create({
               ...props.occurrence,
               steps: [{...props.step, latest: 0 }]
@@ -100,7 +109,7 @@ const NewOccurrenceForm = (props: IForm) => {
               setShowErrorDialog(true);
             }
           }}
-          disabled={props.loading || !props.isValidStep(requiredFieldsByStep.CALL) || props.disabledAllFields}
+          disabled={props.loading || props.disabledAllFields}
         >Criar chamado</button>
       </div>}
 

@@ -1,5 +1,4 @@
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import NewOccurrenceForm from "../components/form/newOccurrenceForm";
 import { OccurrenceStepLabelEnum } from "../../../enums/occurrenceStep";
 import { Occurrence } from "../../../models/occurrence";
@@ -12,22 +11,29 @@ interface IFormDialogProps {
     showDialog: boolean;
     onClose: () => void;
     parts: { partNumber: string }[];
+    partners: { id: string, name: string }[];
     dtcModules: { module: string }[];
     create: (occurrence: Occurrence) => Promise<{ wasCreated: boolean, error?: string }>;
     isValidStep: (requiredFields: string[], occurrence: Occurrence) => boolean;
-    persona: 'MANAGER' | 'TOWER' | 'CONSULTANT';
+    persona: 'MANAGER' | 'TOWER' | 'CONSULTANT' | 'PARTNERSHIP';
 }
 
 const NewOccurrenceFormDialog = (props: IFormDialogProps) => {
+    const [occurrence, setOccurrence] = useState<Occurrence | null>(props.occurrence);
     const [loading, setLoading] = useState<boolean>(false);
 
+    useEffect(() => {
+        setOccurrence({} as Occurrence);
+    }, [props.showDialog]);
+
     const formProps = {
-        occurrence: props.occurrence,
+        occurrence: occurrence,
         parts: props.parts,
+        partners: props.partners,
         dtcModules: props.dtcModules,
-        setOccurrence: (updatedOccurrence: Partial<Occurrence>) => props.setOccurrence({ ...props.occurrence, ...updatedOccurrence }),
-        setOccurrenceValue: (attr: string, value: any) => props.setOccurrence({ ...props.occurrence, [attr]: value }),
-        setOccurrenceStepValue: (step: OccurrenceStepLabelEnum, attr: string, value: any) => props.setOccurrence({ ...props.occurrence, steps: props.occurrence.steps?.map(stepEl => stepEl.name === step ? { ...stepEl, [attr]: value } : stepEl) ?? [] }),
+        setOccurrence: (updatedOccurrence: Partial<Occurrence>) => setOccurrence(prev => ({ ...prev, ...updatedOccurrence } as Occurrence)),
+        setOccurrenceValue: (attr: string, value: any) => setOccurrence(prev => ({ ...prev, [attr]: value } as Occurrence)),
+        setOccurrenceStepValue: (step: OccurrenceStepLabelEnum, attr: string, value: any) => setOccurrence(prev => ({ ...prev, steps: prev?.steps?.map(stepEl => stepEl.name === step ? { ...stepEl, [attr]: value } : stepEl) ?? [] }) as Occurrence),
         step: {
             id: OccurrenceStepLabelEnum.CALL,
             name: OccurrenceStepLabelEnum.CALL,
@@ -35,7 +41,7 @@ const NewOccurrenceFormDialog = (props: IFormDialogProps) => {
             dtEnd: null,
             latest: 0,
         },
-        isValidStep: (requiredFields: string[]) => props.isValidStep(requiredFields, props.occurrence),
+        isValidStep: (requiredFields: string[]) => !!(occurrence && props.isValidStep(requiredFields, occurrence)),
         loading,
         save: (occurrence: Occurrence) => { return Promise.resolve(false) },
         create: async (occurrence: Occurrence) => {

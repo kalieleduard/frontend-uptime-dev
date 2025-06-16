@@ -12,7 +12,7 @@ import {
 } from "../api/fetchIndicators";
 import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../enums/occurrenceStep";
 
-function useIndicators(persona: 'TOWER' | 'MANAGER' | 'CONSULTANT') {
+function useIndicators(persona: 'TOWER' | 'MANAGER' | 'CONSULTANT' | 'PARTNERSHIP') {
     const [loading, setLoading] = useState(true);
 
     const [selectedMetric, setSelectedMetric] = useState<"average" | "quantity">("average");

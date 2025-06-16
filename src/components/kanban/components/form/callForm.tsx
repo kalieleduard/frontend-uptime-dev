@@ -9,11 +9,16 @@ import ServiceChildForm from "./components/serviceChildForm";
 import SuccessDialog from "../../../../components/dialogs/SuccessDialog";
 import CallFormBoxSchedule from "./components/callFormBoxSchedule";
 import { IForm } from "../..";
+import BoxScheduleModal from "../../../../pages/controlTower/boxControl/components/schedule/dialogs/BoxScheduleModal";
+
 
 const CallForm = (props: IForm) => {
     const [showErrorDialog, setShowErrorDialog] = useState(false);
     const [showSuccessDialog, setShowSuccessDialog] = useState(false);
-    const handleScheduleBox = () => {};
+    const handleScheduleBox = () => {
+        setBoxModalOpen(true);
+    };
+    const [isBoxModalOpen, setBoxModalOpen] = useState(false);
 
 
 
@@ -22,6 +27,9 @@ const CallForm = (props: IForm) => {
     const finalized = props.finalized ?? false;
     const loading = props.loading ?? false;
     const disabledAllFields = props.disabledAllFields ?? false;
+    const handleCloseBoxModal = () => {
+        setBoxModalOpen(false);
+    };
 
 
 
@@ -73,6 +81,14 @@ const CallForm = (props: IForm) => {
                 dealership={props.occurrence?.dealershipName}
                 onScheduleBox={handleScheduleBox}
             />
+            <BoxScheduleModal
+                isOpen={isBoxModalOpen}
+                onClose={handleCloseBoxModal}
+                onSave={() => {
+                    setBoxModalOpen(false);
+                }}
+            />
+
 
 
             <ServiceChildForm
@@ -104,6 +120,7 @@ const CallForm = (props: IForm) => {
                 step={props.step}
                 disabledAllFields={disabledAllFields}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
+                partners={props.partners}
             />
 
             {props.occurrence?.activation && (

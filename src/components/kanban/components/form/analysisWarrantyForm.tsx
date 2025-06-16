@@ -85,6 +85,7 @@ const AnalysisWarrantyForm = (props: IForm) => {
                 requiredFields={requiredFieldsByStep.ANALYSIS_WARRANTY}
                 step={props.step}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
+                partners={props.partners}
             />
 
             <hr className="my-6" />

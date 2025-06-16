@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { OccurrenceStep } from "../../../models/occurrence";
+import { OccurrenceReview, OccurrenceStep } from "../../../models/occurrence";
 import { Occurrence } from "../../../models/occurrence";
-import { OccurrenceStepEnum } from "../../../enums/occurrenceStep";
+import { getOccurrenceStepKeyOfValue, OccurrenceStepEnum } from "../../../enums/occurrenceStep";
 import { formatMilisecondsInDaysHoursMinutes } from "../../../utils/dateUtils";
 import StepFormDialog from "../dialogs/stepFormDialog";
 import { fetchOccurrence } from "../../../api/fetchOccurence";
@@ -13,6 +13,7 @@ interface IGenericCardProps {
   occurrence: Occurrence;
   parts: { partNumber: string }[];
   dtcModules: { module: string }[];
+  partners?: { id: string, name: string }[];
   summaryStep?: OccurrenceStep | null;
   step: OccurrenceStepEnum;
   isValidStep: (requiredFields: string[], occurrence: Occurrence) => boolean;
@@ -29,8 +30,12 @@ interface IGenericCardProps {
   ) => string[];
   finishOccurrence: (occurrence: Occurrence) => Promise<boolean>;
   disabledAllFields?: boolean;
-  persona: "MANAGER" | "TOWER" | "CONSULTANT";
+  persona: "MANAGER" | "TOWER" | "CONSULTANT" | "PARTNERSHIP";
   finalized?: boolean;
+  review: OccurrenceReview[];
+  reviewStep: (occurrenceId: string, step: OccurrenceStepEnum, rate: number, comment?: string) => Promise<void>;
+  getReview: (occurrenceId: string) => Promise<void>;
+  occurrenceStepAvailable: string[];
 }
 
 const statusStyles = {
@@ -133,7 +138,10 @@ export const GenericCard = (props: IGenericCardProps) => {
             styles.cardBg
           } text-size-14 text-gray-800 space-y-3`}
           style={{ height: "149px", borderWidth: "1.7px" }}
-          onClick={() => props.summaryStep && setView("form")}
+          onClick={() => {
+            props.summaryStep && setView("form");
+            props.getReview(props.occurrence.id);
+          }}
         >
           <div className="space-y-2">
             <div className="flex justify-between">
@@ -217,18 +225,35 @@ export const GenericCard = (props: IGenericCardProps) => {
 
               setIsLoading(true);
 
-              if (isInProgress && props.step !== OccurrenceStepEnum.RELEASE) {
+              const lastStepIndex = props.occurrenceStepAvailable.length - 1;
+              const fromStep = props.occurrence.steps?.find((s) => !s.dtEnd)?.step;
+              const fromStepEnum = Object.keys(OccurrenceStepEnum).find((key) => OccurrenceStepEnum[key] === fromStep) as OccurrenceStepEnum;
+
+              // Verifica se a etapa atual não é a última e exibe o modal de mudança de etapa
+              if (
+                isInProgress && props.step !== OccurrenceStepEnum.RELEASE &&
+                OccurrenceStepEnum[props.occurrenceStepAvailable[lastStepIndex] as keyof typeof OccurrenceStepEnum] !== props.step
+              ) {
                 setView("changeStep");
                 setIsLoading(false);
                 return;
               }
 
-              const fromStep = props.occurrence.steps?.find(
-                (s) => !s.dtEnd
-              )?.step;
-              const fromStepEnum = Object.keys(OccurrenceStepEnum).find(
-                (key) => OccurrenceStepEnum[key] === fromStep
-              ) as OccurrenceStepEnum;
+              // Verifica se a etapa atual é a última (excluindo a RELEASE) e inicia a próxima etapa
+              const currentStep = getOccurrenceStepKeyOfValue(props.step);
+              if(
+                props.occurrenceStepAvailable[lastStepIndex] === currentStep && 
+                props.step !== OccurrenceStepEnum.RELEASE &&
+                fromStepEnum === currentStep
+              ) {
+                const nextStepIndex = Object.values(OccurrenceStepEnum).indexOf(props.step) + 1;
+                const nextStep = Object.values(OccurrenceStepEnum)[nextStepIndex];
+                await props.changeStep(props.occurrence, props.step, nextStep);
+                setIsLoading(false);
+                return;
+              }
+
+              // Verifica se o chamado não foi iniciado e inicia a etapa de chamado
               if (!fromStepEnum && props.step === OccurrenceStepEnum.CALL) {
                 props.changeStep(props.occurrence, props.step, props.step);
                 setIsLoading(false);
@@ -344,6 +369,7 @@ export const GenericCard = (props: IGenericCardProps) => {
           occurrence={props.occurrence}
           parts={props.parts}
           dtcModules={props.dtcModules}
+          partners={props.partners}
           summaryStep={props.summaryStep}
           step={props.step}
           isValidStep={props.isValidStep}
@@ -353,12 +379,15 @@ export const GenericCard = (props: IGenericCardProps) => {
             !!props.summaryStep?.dtEnd || props.disabledAllFields
           }
           changeStep={props.changeStep}
-          view={view as "form" | "changeStep"}
+          view={view as "form" | "changeStep" | "comments"}
           setView={setView}
           getNotFilledRequiredFields={props.getNotFilledRequiredFields}
           finishOccurrence={props.finishOccurrence}
           persona={props.persona}
           finalized={props.finalized}
+          review={props.review}
+          reviewStep={props.reviewStep} 
+          occurrenceStepAvailable={props.occurrenceStepAvailable}
         />
       )}
 

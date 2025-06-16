@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Occurrence, OccurrenceStep } from "../../../models/occurrence";
+import { Occurrence, OccurrenceReview, OccurrenceStep } from "../../../models/occurrence";
 import {
   OccurrenceStepEnum,
   OccurrenceStepLabelEnum,
@@ -34,6 +34,7 @@ interface IFormDialogProps {
   occurrence: Occurrence | null;
   parts: { partNumber: string }[];
   dtcModules: { module: string }[];
+  partners?: { id: string, name: string }[];
   summaryStep?: OccurrenceStep | null;
   step: OccurrenceStepEnum;
   isValidStep: (requiredFields: string[], occurrence: Occurrence) => boolean;
@@ -52,20 +53,17 @@ interface IFormDialogProps {
     occurrence: Occurrence
   ) => string[];
   finishOccurrence: (occurrence: Occurrence) => Promise<boolean>;
-  persona: "MANAGER" | "TOWER" | "CONSULTANT";
+  persona: "MANAGER" | "TOWER" | "CONSULTANT" | "PARTNERSHIP";
   finalized?: boolean;
+  review: OccurrenceReview[];
+  reviewStep: (occurrenceId: string, step: OccurrenceStepEnum, rate: number, comment?: string) => Promise<void>;
+  occurrenceStepAvailable: string[];
 }
 
 const StepFormDialog = (props: IFormDialogProps) => {
   const [occurrenceInit, setOccurrenceInit] = useState<Occurrence | null>(null);
   const [occurrence, setOccurrence] = useState<Occurrence | null>(null);
-  const [step, setStep] = useState<OccurrenceStepLabelEnum | undefined>(
-    OccurrenceStepLabelEnum.CALL
-  );
   const [loading, setLoading] = useState<boolean>(false);
-  const [rating, setRating] = useState<number>(0);
-  const [description, setDescription] = useState<string>("");
-  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   useEffect(() => {
     const fetchStep = async () => {
@@ -99,12 +97,11 @@ const StepFormDialog = (props: IFormDialogProps) => {
     occurrence: occurrence,
     parts: props.parts,
     dtcModules: props.dtcModules,
+    partners: props.partners,
     setOccurrence: (updatedOccurrence: Partial<Occurrence>) => {
       setOccurrence({ ...occurrence, ...updatedOccurrence } as Occurrence);
     },
-    setOccurrenceValue: (attr: string, value: any) => {
-      setOccurrence({ ...occurrence, [attr]: value } as Occurrence);
-    },
+    setOccurrenceValue: (attr: string, value: any) => setOccurrence(prev => ({ ...prev, [attr]: value } as Occurrence)),
     setOccurrenceStepValue: (
       step: OccurrenceStepLabelEnum,
       attr: string,
@@ -214,6 +211,7 @@ const StepFormDialog = (props: IFormDialogProps) => {
       const result = await props.finishOccurrence(occurrence);
       return result;
     },
+    occurrenceStepAvailable: props.occurrenceStepAvailable,
   };
 
   const changeStep = () => {
@@ -338,7 +336,7 @@ const StepFormDialog = (props: IFormDialogProps) => {
                 />
               </div>
 
-              <div className="p-2 mb-4">
+              {props.persona === "MANAGER" && <div className="p-2 mb-4">
                 <span
                   className={`rioglyph rioglyph-comment text-size-h1 cursor-pointer ${
                     props.view === "comments"
@@ -347,7 +345,7 @@ const StepFormDialog = (props: IFormDialogProps) => {
                   }`}
                   onClick={() => props.setView("comments")}
                 />
-              </div>
+              </div>}
             </div>
             <div className="w-full py-6 px-6 overflow-y-auto h-[calc(100vh-50px)]">
               {occurrence ? (
@@ -356,7 +354,13 @@ const StepFormDialog = (props: IFormDialogProps) => {
                 ) : props.view === "changeStep" ? (
                   changeStep()
                 ) : props.view === "comments" ? (
-                  <AssessmentForm />
+                  <AssessmentForm 
+                    occurrenceId={occurrence.id}
+                    defaultStep={props.step}
+                    review={props.review}
+                    reviewStep={props.reviewStep}
+                    steps={occurrence.steps ?? []}
+                  />
                 ) : null
               ) : (
                 <div className="flex items-center justify-center text-center h-full">

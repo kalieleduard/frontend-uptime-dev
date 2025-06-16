@@ -17,6 +17,7 @@ interface IChangeStepFormProps {
     hasUnsavedChanges: () => boolean;
     getNotFilledRequiredFields: (requiredFields: string[], occurrence: Occurrence) => string[];
     finishOccurrence: (occurrence: Occurrence) => Promise<boolean>;
+    occurrenceStepAvailable: string[];
 }
 
 const ChangeStepForm = (props: IChangeStepFormProps) => {
@@ -26,9 +27,13 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
     const [nextStep, setNextStep] = useState<OccurrenceStepEnum | null>(null);
     const [loading, setLoading] = useState(false);
     const [finishLoading, setFinishLoading] = useState(false);
+    const [concludeLoading, setConcludeLoading] = useState(false);
     const [errorDialog, setErrorDialog] = useState({ show: false, title: '', body: <></> });
 
     const [unSavedDialog, setUnSavedDialog] = useState({ show: false, title: '', body: '' });
+
+    const lastStep = props.occurrenceStepAvailable[props.occurrenceStepAvailable.length - 1];
+    const isLastStep = OccurrenceStepEnum[lastStep as keyof typeof OccurrenceStepEnum] === props.step.step;
 
     return <div className="w-full">
         <div className="text-size-h4 font-bold">Avançar etapa</div>
@@ -60,10 +65,9 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
                 <label htmlFor="nextStep">Próxima etapa</label>
                 <Select
                     id="nextStep"
-                    options={Object.keys(OccurrenceStepEnum)
+                    options={props.occurrenceStepAvailable
                         .filter((s) => {
-                            const stepEnum = OccurrenceStepEnum[s as keyof typeof OccurrenceStepEnum];
-                            return stepEnum !== props.step.step;
+                            return OccurrenceStepEnum[s as keyof typeof OccurrenceStepEnum] !== props.step.step;
                         })
                         .map((s) => ({
                             label: OccurrenceStepLabelEnum[s as keyof typeof OccurrenceStepLabelEnum],
@@ -154,6 +158,47 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
                         setFinishLoading(false);
                     }}
                 >Concluir ocorrência</button>
+            )}
+            
+            {isLastStep && (
+                <button
+                    className={`btn btn-info w-[150px] ${concludeLoading ? "btn-loading disabled" : ""}`}
+                    type="button"
+                    disabled={concludeLoading}
+                    onClick={async () => {
+                        if (!props.occurrence || !props.step.step) return;
+
+                        if (props.hasUnsavedChanges()) {
+                            setUnSavedDialog({ show: true, title: 'Atenção', body: 'Existem alterações não salvas. Deseja continuar sem salvar?' });
+                            return;
+                        }
+
+                        if (!props.isValidStep(props.requiredFields)) {
+                            setErrorDialog({
+                                show: true, title: 'Erro ao concluir etapa', body: <div>
+                                    <div className="mb-2">É necessário preencher todos os campos obrigatórios para concluir a etapa.</div>
+                                    <div className="mb-2">Campos obrigatórios não preenchidos:</div>
+                                    <ul className="list-disc list-inside">{props.getNotFilledRequiredFields(props.requiredFields, props.occurrence).map(field => <li key={field}>{fieldsLabels[field as keyof typeof fieldsLabels]}</li>)}</ul>
+                                </div>
+                            });
+                            return;
+                        }
+
+                        setConcludeLoading(true);
+
+                        const nextStepIndex = Object.values(OccurrenceStepEnum).indexOf(props.step.step) + 1;
+                        const _nextStep = Object.values(OccurrenceStepEnum)[nextStepIndex];
+                        const newOccurrence = await props.changeStep(props.occurrence, props.step.step, _nextStep);
+                        if (!newOccurrence) {
+                            setConcludeLoading(false);
+                            setErrorDialog({ show: true, title: 'Erro ao concluir etapa', body: <div>Verifique os dados e tente novamente ou entre em contato com o suporte.</div> });
+                            return;
+                        }
+
+                        props.onClose();
+                        setConcludeLoading(false);
+                    }}
+                >Concluir etapa</button>
             )}
         </div>
 

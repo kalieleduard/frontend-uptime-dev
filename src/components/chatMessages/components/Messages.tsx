@@ -8,12 +8,13 @@ interface IMessagesProps {
     handleNewChat: () => void;
     handleOpenScheduling: () => void;
     handleOpenMessages: (channel: IChannel) => void;
+    handleOpenChameVolks: () => void;
     channels: IChannel[];
 }
 
-const Messages = ({ loadingChats, handleNewChat, handleOpenScheduling, handleOpenMessages, channels }: IMessagesProps) => {
+const Messages = ({ loadingChats, handleNewChat, handleOpenScheduling, handleOpenMessages, handleOpenChameVolks, channels }: IMessagesProps) => {
     const [searchTerm, setSearchTerm] = useState<string>('');
-    
+
     return (
         <>
             <h3 className="flex justify-between items-center gap-6 chat-sidebar__title">
@@ -63,6 +64,24 @@ const Messages = ({ loadingChats, handleNewChat, handleOpenScheduling, handleOpe
 
                 {
                     loadingChats && <Loading label="Carregando..." />
+                }
+
+                {!loadingChats &&
+                    <>
+                        <div className="flex items-center gap-6 card-info" onClick={handleOpenChameVolks}>
+                            <img src="/assets/images/volkinho.svg" alt="Volkinho" />
+                            <div>
+                                <div className="text-color-black text-size-18 text-medium">
+                                    Volkinho do Chame|Volks
+                                </div>
+                                <div className="text-color-gray font-size-12 truncate">
+                                    Olá, Precisa de ajuda? Fale com o Volkinho!
+                                </div>
+                            </div>
+
+                        </div>
+                        <hr className="mx-8" />
+                    </>
                 }
 
                 {channels

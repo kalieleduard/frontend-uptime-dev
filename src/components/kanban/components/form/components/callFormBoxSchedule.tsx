@@ -77,9 +77,10 @@ const CallFormBoxSchedule: React.FC<CallFormBoxScheduleProps> = ({
                             aria-label="Ação do card de box de reparo"
                             onClick={() => {}}
                         >
-                            {/* Ícone de box */}
-                            <i className="rioglyph rioglyph rioglyph-time-alt cfb-box__tag-icon" />
-                            <div className="cfb-box__tag-content">
+                            <div className="cfb-box__tag-icon">
+                                <i className="rioglyph rioglyph-time-alt" />
+                            </div>
+                                <div className="cfb-box__tag-content">
                                 <span className="cfb-box__tag-value">{repairBox || "-"}</span>
                             </div>
                         </div>
@@ -95,9 +96,10 @@ const CallFormBoxSchedule: React.FC<CallFormBoxScheduleProps> = ({
                             aria-label="Ação do card de concessionária"
                             onClick={() => {}}
                         >
-                            {/* Ícone de concessionária */}
-                            <i className="rioglyph rioglyph rioglyph-workshop cfb-box__tag-icon" />
-                            <div className="cfb-box__tag-content">
+                            <div className="cfb-box__tag-icon">
+                                <i className="rioglyph rioglyph-workshop" />
+                            </div>
+                                <div className="cfb-box__tag-content">
                                 <span className="cfb-box__tag-value">{dealership || "-"}</span>
                             </div>
                         </div>

@@ -112,6 +112,8 @@ export interface Occurrence {
   updatedAt?: Date;
   
   visualInspection?: string; // Inspeção visual (Anexo, OPCIONAL)
+
+  partnerId?: string; // ID do parceiro (ABERTO, OPCIONAL)
 }
 
 export interface QuantityOccurrenceAnalytics {
@@ -136,4 +138,11 @@ export interface BigNumberOccurrence {
   totalOfVehicle: number;
   totalInService: string;
   averageInService: string;
+}
+
+export interface OccurrenceReview {
+  id?: string;
+  step: OccurrenceStepEnum;
+  rate: number;
+  comment?: string;
 }

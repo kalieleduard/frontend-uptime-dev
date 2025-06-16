@@ -91,6 +91,7 @@ const RemovalForm = (props: IForm) => {
                 requiredFields={requiredFieldsByStep.REMOVAL}
                 step={props.step}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
+                partners={props.partners}
             />
 
             <hr className="my-6" />

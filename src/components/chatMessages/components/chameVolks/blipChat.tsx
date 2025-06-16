@@ -1,0 +1,69 @@
+export type BlipChatProp = {
+    appKey: string
+    accessibilityLabel: string
+}
+
+const HTML = `<!DOCTYPE html>
+  <html lang="en">
+        <head>  
+            <meta charset="UTF-8">  
+            <meta name="viewport" content="width=device-width, initial-scale=1"> 
+            <meta http-equiv="X-UA-Compatible" content="ie=edge">  
+            <script type="text/javascript" src="https://unpkg.com/blip-chat-widget"></script>  
+            <style>html, body { width: 100%; height: 100%; margin: 0; }</style>
+        </head>
+        
+        <body id="sdkTarget">
+            <script>
+                (function () {
+                    window.onload = function () {
+                        var blipClient = new BlipChat()
+                            .withAppKey('%appKey%')
+                            .withTarget('sdkTarget')
+                            .withAuth({"authType":"Guest"})
+                            .withAccount(null)
+                            .withConnectionData({})
+                            .withCustomCommonUrl('%baseUrl%')
+                            .withEventHandler(BlipChat.LOAD_EVENT,function () {
+                                blipClient.sendMessage({
+                                "type": "text/plain",    
+                                "content": "Start",    
+                                "metadata":{    
+                                "#blip.hiddenMessage": true    
+                                }    
+                            });
+                        });
+                        blipClient.build();
+                    }        
+                })();
+            </script>
+        </body>
+  </html>
+  `;
+
+const BlipChat = ({ appKey, accessibilityLabel }: BlipChatProp) => {
+    const content = HTML.replace("%appKey%", appKey).replace("%baseUrl%", "https://alexis-barros-g2vuf.chat.blip.ai/");
+
+    return (
+        <div
+            style={{
+                width: '100%',
+                height: '100%'
+            }}
+            data-testid={`${accessibilityLabel}_blipChat`}
+        >
+            <iframe
+                title="Blip Chat"
+                srcDoc={content}
+                style={{
+                    width: '100%',
+                    height: '100%',
+                    border: 'none'
+                }}
+                data-testid={`${accessibilityLabel}_blipChatFrame`}
+            />
+        </div>
+    );
+};
+
+export default BlipChat;

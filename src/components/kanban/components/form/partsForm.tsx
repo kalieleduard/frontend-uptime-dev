@@ -78,6 +78,7 @@ const PartsForm = (props: IForm) => {
                 requiredFields={requiredFieldsByStep.PARTS}
                 step={props.step}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
+                partners={props.partners}
             />
 
             <hr className="my-6" />

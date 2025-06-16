@@ -55,6 +55,7 @@
   align-items: flex-start;  // Alinha à esquerda (use center se quiser centralizado)
   height: 100%;
   gap: 2px;
+  color: #101828;
 }
 
 // === COLUNA 3: Data de atualização ===
@@ -65,6 +66,7 @@
   align-items: flex-start;
   height: 100%;
   gap: 2px;
+  color: #101828;
 }
 
 // === COLUNA 4: Box de reparo (card com borda) ===
@@ -80,7 +82,7 @@
   align-items: center;
   border: 1.5px solid #b6ecf7;
   border-radius: 10px;
-  background: #e6fafd;
+  background: #F9FDFD;
   padding: 10px 14px;
   gap: 12px;
 }
@@ -100,8 +102,17 @@
   justify-content: center;  // Centraliza horizontalmente
   height: 100%;
 }
+.cfb-box__tag-icon {
+
+  box-shadow: 0 2px 6px #0002;
+border-radius: 5px;
+  box-shadow: 0 2px 6px #0002;
+  align-items: center;
+  font-size: 23px;
+}
+
 .cfb-box__button {
-  background: #41bad9;
+  background: #329DA6;
   color: #fff;
   font-weight: 700;
   font-size: 1.08em;
@@ -120,11 +131,14 @@
   transition: background 0.2s, box-shadow 0.2s;
   letter-spacing: 0.02em;
   min-width: 140px;
+  white-space: nowrap;
 
   &:hover,
   &:focus {
     background: #24a2c6;
     box-shadow: 0 4px 14px #0003;
   }
+
+
 
 }
