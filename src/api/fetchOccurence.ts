@@ -162,18 +162,22 @@ export const fetchBigNumberOccurrenceAnalytics = async (
     }
 }
 
-export const fetchOccurrenceStepAvailable = async (persona: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSHIP'): Promise<OccurrenceStepEnum[]> => {
+export const fetchOccurrenceStepAvailable = async (): Promise<OccurrenceStepEnum[]> => {
     const apiService = new ApiService();
     try {
-        throw new Error('teste');
-        const response = await apiService.get(`/occurrence/step/available/${persona}`);
+        const response = await apiService.get(`/users/permissions/occurrence`);
         if (response.status === 200) {
-            return response.data as OccurrenceStepEnum[];
+            return Object.keys(response.data ?? {})
+                .map((step: any) => ({ step: step, value: (response.data as any)[step] }))
+                .filter((step: any) => step.value === 'W')
+                .map((step: any) => step.step)
+                .sort((a: string, b: string) => {
+                    const steps = Object.values(OccurrenceStepEnum);
+                    return steps.indexOf(a as OccurrenceStepEnum) - steps.indexOf(b as OccurrenceStepEnum);
+                });
         } else return [];
     } catch (error) {
         console.error(error);
-        if (persona === 'PARTNERSHIP')
-            return ['TICKE', 'TRIAG', 'RELOC', 'DIAG2', 'REMOC'].map(step => step as OccurrenceStepEnum);
-        return Object.values(OccurrenceStepEnum);
+        return [];
     }
 }

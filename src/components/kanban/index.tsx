@@ -14,8 +14,9 @@ import { Occurrence } from "../../models/occurrence";
 import { OccurrenceStepLabelEnum } from "../../enums/occurrenceStep";
 import TableKanbanView from "./components/tableView";
 
-import "./styles.scss";
 import usePartner from "../../hooks/usePartner";
+
+import "./styles.scss";
 
 export interface IForm {
   occurrence: Occurrence | null;
@@ -106,6 +107,7 @@ const KanbanPage = (props: IKanbanPageProps) => {
         averageTimeAnalytics={averageTimeAnalytics}
         bigNumberAnalytics={bigNumberAnalytics}
         finalized={props.finalized}
+        occurrenceStepAvailable={occurrenceStepAvailable}
       />
       <div
         className={`flex items-center gap-4 mt-4 ${isMobile() ? "flex-wrap" : ""}`}
@@ -162,7 +164,7 @@ const KanbanPage = (props: IKanbanPageProps) => {
             />
           )}
 
-          {viewType === "list" && <TableKanbanView occurrenceList={occurrenceList} loading={loading} />}
+          {viewType === "list" && <TableKanbanView occurrenceList={occurrenceList} loading={loading} occurrenceStepAvailable={occurrenceStepAvailable} />}
 
           {hasMoreData && !loading && !loadingMoreData ? (
             <div className="flex justify-center padding-top-20">

@@ -1,16 +1,16 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { fixedColumns as defaultFixedColumns } from "./tableConfigs";
 import { renderTableCaption, renderTableHead } from "../../../utils/tableUtils";
 import { Occurrence } from "../../../models/occurrence";
 import {
+  getOccurrenceStepKeyOfValue,
+  getOccurrenceStepLabelByStepValue,
   OccurrenceStepEnum,
   OccurrenceStepLabelEnum,
 } from "../../../enums/occurrenceStep";
 import { formatMilisecondsInDaysHoursMinutes } from "../../../utils/dateUtils";
 import useTableScroll from "../../../hooks/useTableScroll";
-import TableSettingsModal, {
-  ColumnConfig,
-} from "../dialogs/tableSettingsDialog";
+import { ColumnConfig } from "../dialogs/tableSettingsDialog";
 import "../styles.scss";
 
 const renderCellContent = (
@@ -168,12 +168,12 @@ const renderCellContent = (
 interface TableKanbanViewProps {
   occurrenceList: Occurrence[];
   loading: boolean;
+  occurrenceStepAvailable: string[];
 }
 
 const TableKanbanView = (props: TableKanbanViewProps) => {
   const { scrolledClass, scrollableTableRef } = useTableScroll();
-  const [modalOpen, setModalOpen] = useState(false);
-  const [fixedColumnsState, setFixedColumnsState] = useState<ColumnConfig[]>(
+  const [fixedColumnsState, ] = useState<ColumnConfig[]>(
     defaultFixedColumns.map((col) => ({ ...col, visible: true }))
   );
   const visibleFixedColumns = fixedColumnsState.filter((c) => c.visible);
@@ -254,10 +254,10 @@ const TableKanbanView = (props: TableKanbanViewProps) => {
         >
           <table
             className="table table-layout-fixed table-column-overflow-hidden table-bordered table-head-filled"
-            style={{ minWidth: "2000px" }}
+            style={{ width: `${props.occurrenceStepAvailable.length * 140}px` }}
           >
             <colgroup>
-              {Object.values(OccurrenceStepLabelEnum).map((column) =>
+              {props.occurrenceStepAvailable.map((column) =>
                 renderTableCaption(column, {
                   width: 200,
                   defaultWidth: 200,
@@ -267,12 +267,10 @@ const TableKanbanView = (props: TableKanbanViewProps) => {
             </colgroup>
             <thead>
               <tr>
-                {Object.keys(OccurrenceStepLabelEnum).map((column) =>
+                {props.occurrenceStepAvailable.map((column) =>
                   renderTableHead(
-                    column,
-                    OccurrenceStepLabelEnum[
-                      column as keyof typeof OccurrenceStepLabelEnum
-                    ],
+                    getOccurrenceStepKeyOfValue(column),
+                    OccurrenceStepLabelEnum[column as keyof typeof OccurrenceStepLabelEnum],
                     "veiculo",
                     () => {}
                   )
@@ -285,19 +283,11 @@ const TableKanbanView = (props: TableKanbanViewProps) => {
                 : props.occurrenceList
               ).map((occurrence, occurrenceIndex) => (
                 <tr key={occurrenceIndex}>
-                  {Object.keys(OccurrenceStepLabelEnum).map(
+                  {props.occurrenceStepAvailable.map(
                     (column, colIndex) => (
                       <td
-                        key={`${
-                          OccurrenceStepEnum[
-                            column as keyof typeof OccurrenceStepEnum
-                          ]
-                        }-${occurrenceIndex}-${colIndex}`}
-                        data-field={
-                          OccurrenceStepLabelEnum[
-                            column as keyof typeof OccurrenceStepLabelEnum
-                          ]
-                        }
+                        key={`${column}-${occurrenceIndex}-${colIndex}`}
+                        data-field={getOccurrenceStepLabelByStepValue(column)}
                       >
                         {renderCellContent(column, occurrence, props.loading)}
                       </td>
