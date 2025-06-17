@@ -293,7 +293,7 @@ export const GenericCard = (props: IGenericCardProps) => {
                 setIsLoading(false);
                 return;
               }
-
+              
               const fromOccurrence = await fetchOccurrence(
                 props.occurrence.id,
                 props.persona,
@@ -303,7 +303,7 @@ export const GenericCard = (props: IGenericCardProps) => {
                 setIsLoading(false);
                 return;
               }
-
+              
               if (
                 !props.isValidStep(
                   requiredFieldsByStep[
@@ -345,7 +345,7 @@ export const GenericCard = (props: IGenericCardProps) => {
                 return;
               }
 
-              if (props.step === OccurrenceStepEnum.RELEASE) {
+              if (isInProgress && props.step === OccurrenceStepEnum.RELEASE) {
                 await props.finishOccurrence(props.occurrence);
               } else {
                 await props.changeStep(
