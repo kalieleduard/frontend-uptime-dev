@@ -16,8 +16,11 @@ function useMaintenance(ids?: string[]) {
     const [disableBigNumber, setDisableBigNumber] = useState<boolean>(false)
 
     const loadAssetsPaged = async (filteredAssetIds?: string[], filteredByAssetTree?: boolean, allAssets?: Asset[]) => {
-        if(!allAssets?.length) return;
-        const fetchedAssets = allAssets;
+        if(!allAssets?.length) {
+            setLoading(false);
+            return
+        };
+        const fetchedAssets = allAssets ?? [];
 
         const assetIds = filteredAssetIds !== undefined && filteredAssetIds !== null ? filteredAssetIds : fetchedAssets.map(asset => asset.id);
         setAssetIds(assetIds);
