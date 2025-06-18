@@ -169,7 +169,7 @@ export const fetchOccurrenceStepAvailable = async (): Promise<OccurrenceStepEnum
         if (response.status === 200) {
             return Object.keys(response.data ?? {})
                 .map((step: any) => ({ step: step, value: (response.data as any)[step] }))
-                .filter((step: any) => step.value === 'W')
+                // .filter((step: any) => step.value === 'W')
                 .map((step: any) => step.step)
                 .sort((a: string, b: string) => {
                     const steps = Object.values(OccurrenceStepEnum);
