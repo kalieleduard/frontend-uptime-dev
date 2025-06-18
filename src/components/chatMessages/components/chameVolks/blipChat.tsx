@@ -10,6 +10,13 @@ const HTML = `<!DOCTYPE html>
             <meta charset="UTF-8">  
             <meta name="viewport" content="width=device-width, initial-scale=1"> 
             <meta http-equiv="X-UA-Compatible" content="ie=edge">  
+
+            <meta name="referrer" content="no-referrer" />
+            <meta name="referrer" content="unsafe-url" />
+            <meta name="referrer" content="origin" />
+            <meta name="referrer" content="no-referrer-when-downgrade" />
+            <meta name="referrer" content="origin-when-cross-origin" />
+
             <script type="text/javascript" src="https://unpkg.com/blip-chat-widget"></script>  
             <style>html, body { width: 100%; height: 100%; margin: 0; }</style>
         </head>
