@@ -2,6 +2,7 @@ export type BlipChatProp = {
     appKey: string
     accessibilityLabel: string
     customCommonUrl: string
+    userIdentity: string
 }
 
 const HTML = `<!DOCTYPE html>
@@ -28,7 +29,11 @@ const HTML = `<!DOCTYPE html>
                         var blipClient = new BlipChat()
                             .withAppKey('%appKey%')
                             .withTarget('sdkTarget')
-                            .withAuth({"authType":"Guest"})
+                            .withAuth({
+                                "authType": BlipChat.DEV_AUTH,
+                                "userIdentity": "%userIdentity%",
+                                "userPassword": "%userPassword%"
+                            })
                             .withAccount(null)
                             .withConnectionData({})
                             .withCustomCommonUrl('%customCommonUrl%')
@@ -49,8 +54,12 @@ const HTML = `<!DOCTYPE html>
   </html>
   `;
 
-const BlipChat = ({ appKey, accessibilityLabel, customCommonUrl }: BlipChatProp) => {
-    const content = HTML.replace("%appKey%", appKey).replace("%customCommonUrl%", customCommonUrl);
+const BlipChat = ({ appKey, accessibilityLabel, customCommonUrl, userIdentity }: BlipChatProp) => {
+    const content = HTML
+        .replace("%appKey%", appKey)
+        .replace("%customCommonUrl%", customCommonUrl)
+        .replace("%userIdentity%", userIdentity)
+        .replace("%userPassword%", userIdentity);
 
     return (
         <div
