@@ -1,7 +1,7 @@
 import BlipChat from "./blipChat";
 
 const ChameVolks: React.FC<{ handleBackToList: () => void }> = ({ handleBackToList }) => {
-  const selectedCode = { title: 'uptime', code: import.meta.env.VITE_BLIP_CHAT_APP_KEY };
+  const selectedCode = { title: 'uptime', code: import.meta.env.VITE_BLIP_CHAT_APP_KEY, customCommonUrl: import.meta.env.VITE_BLIP_CHAT_CUSTOM_COMMON_URL };
 
   return (
     <div className="chat-view flex flex-col h-full">
@@ -19,6 +19,7 @@ const ChameVolks: React.FC<{ handleBackToList: () => void }> = ({ handleBackToLi
         <BlipChat
           accessibilityLabel={selectedCode.title}
           appKey={selectedCode.code}
+          customCommonUrl={selectedCode.customCommonUrl}
         />
       </div>
     </div>

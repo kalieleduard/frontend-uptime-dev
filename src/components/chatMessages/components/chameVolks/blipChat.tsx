@@ -1,6 +1,7 @@
 export type BlipChatProp = {
     appKey: string
     accessibilityLabel: string
+    customCommonUrl: string
 }
 
 const HTML = `<!DOCTYPE html>
@@ -23,7 +24,7 @@ const HTML = `<!DOCTYPE html>
                             .withAuth({"authType":"Guest"})
                             .withAccount(null)
                             .withConnectionData({})
-                            .withCustomCommonUrl('%baseUrl%')
+                            .withCustomCommonUrl('%customCommonUrl%')
                             .withEventHandler(BlipChat.LOAD_EVENT,function () {
                                 blipClient.sendMessage({
                                 "type": "text/plain",    
@@ -41,8 +42,8 @@ const HTML = `<!DOCTYPE html>
   </html>
   `;
 
-const BlipChat = ({ appKey, accessibilityLabel }: BlipChatProp) => {
-    const content = HTML.replace("%appKey%", appKey).replace("%baseUrl%", "https://alexis-barros-g2vuf.chat.blip.ai/");
+const BlipChat = ({ appKey, accessibilityLabel, customCommonUrl }: BlipChatProp) => {
+    const content = HTML.replace("%appKey%", appKey).replace("%customCommonUrl%", customCommonUrl);
 
     return (
         <div
