@@ -336,7 +336,7 @@ const StepFormDialog = (props: IFormDialogProps) => {
                 />
               </div>
 
-              {props.persona === "MANAGER" && <div className="p-2 mb-4">
+              {props.persona === "MANAGER" && (props.occurrence?.steps?.find(step => step.step === props.step)?.dtEnd) && <div className="p-2 mb-4">
                 <span
                   className={`rioglyph rioglyph-comment text-size-h1 cursor-pointer ${
                     props.view === "comments"

@@ -65,6 +65,12 @@ const RioPlanBigNumbers = (
         }
 
         if(assetIds.length && !dataLoaded) fetchData();
+        else if (!assetIds.length) {
+            setDataLoaded(true);
+            setWithRioPlanLoading(false);
+            setWithoutRioPlanLoading(false);
+            setByRioPlanLoading(false);
+        }
 
     }, [assetIds]);
 

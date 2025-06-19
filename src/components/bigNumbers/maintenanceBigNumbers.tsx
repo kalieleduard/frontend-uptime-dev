@@ -68,6 +68,12 @@ const MaintenanceBigNumbers = (
         }
 
         if (assetIds.length && !dataLoaded) fetchData();
+        else if (!assetIds.length) {
+            setDataLoaded(true);
+            setDelayedMaintenanceLoading(false);
+            setScheduledLoading(false);
+            setUnderMaintenanceLoading(false);
+        }
     }, [assetIds]);
 
     const getBigNumberValue = (bigNumberAssetIds: string[]): number => {

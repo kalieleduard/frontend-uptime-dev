@@ -70,7 +70,15 @@ export const BigNumbers = ({ assets, assetIds, setAssetIds, disabled }: IBigNumb
       setDataLoaded(true);
     };
 
-    if (assetIds.length && !dataLoaded) fetchData();
+    if (assetIds.length && !dataLoaded) fetchData()
+    else if (!assetIds.length) {
+      setDataLoaded(true);
+      setCriticalAttentionScoresLoading(false);
+      setPrimaryAttentionScoresLoading(false);
+      setInProgressLoading(false);
+      setDueMaintenanceLoading(false);
+      setToScheduleLoading(false);
+    }
   }, [assetIds]);
 
   const getBigNumberValue = (bigNumberAssetIds: string[]): number => {

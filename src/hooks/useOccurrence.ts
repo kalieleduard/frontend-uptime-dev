@@ -67,7 +67,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
         fetchPartsAndDtcModules();
 
         const fetchStepsAvailable = async () => {
-            const steps = await fetchOccurrenceStepAvailable(userRole);
+            const steps = await fetchOccurrenceStepAvailable();
             setOccurrenceStepAvailable(steps.map(step => getOccurrenceStepKeyOfValue(step)));
         }
 

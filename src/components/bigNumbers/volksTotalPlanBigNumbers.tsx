@@ -51,6 +51,11 @@ const VolksTotalPlanBigNumbers = (
         }
 
         if (assetIds.length && !dataLoaded) fetchData();
+        else if (!assetIds.length) {
+            setDataLoaded(true);
+            setWithVolksTotalPlanLoading(false);
+            setWithoutVolksTotalPlanLoading(false);
+        }
     }, [assetIds]);
 
     const getBigNumberValue = (bigNumberAssetIds: string[]): number => {

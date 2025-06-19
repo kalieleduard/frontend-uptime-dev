@@ -55,12 +55,14 @@ interface IHeaderProps {
 }
 
 const Page = ({ children }: IHeaderProps) => {
-  const { allAssets, getAssets } = useAssets();
+  const { getAssets } = useAssets();
+  const [loadingAssets, setLoadingAssets] = useState(true)
 
   useEffect(() => {
     const checkUserRole = async () => {
       await checkRole(UserRoleEnum.TOWER);
-      getAssets();
+      await getAssets();
+      setLoadingAssets(false);
     };
 
     checkUserRole();
@@ -71,7 +73,7 @@ const Page = ({ children }: IHeaderProps) => {
   const [assetIds, setAssetIds] = useState<string[]>([]);
   const [groupIds, setGroupIds] = useState<string[]>([]);
 
-  return !allAssets.length ? (
+  return loadingAssets ? (
     <Spinner show text="Carregando..." isFullScreen />
   ) : (
     <AppContext.Provider value={{ sidebarRef }}>
