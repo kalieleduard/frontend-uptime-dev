@@ -60,7 +60,7 @@ const CallFormBoxSchedule: React.FC<CallFormBoxScheduleProps> = ({
           </div>
           <button
             type="button"
-            className="btn btn-primary h-[48px] w-[150px] text-size-16"
+            className="btn btn-lg btn-primary h-[48px] w-[150px] text-size-16"
             onClick={onScheduleBox}
             aria-label="Agendar box de reparo"
           >

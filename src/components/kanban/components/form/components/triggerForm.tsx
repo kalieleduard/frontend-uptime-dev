@@ -1,5 +1,6 @@
 import { Select } from "@rio-cloud/rio-uikit";
 import TriggerCard from "./triggerCard";
+import { useNavigate } from "react-router-dom";
 
 const options1 = [
   { id: "1", label: "Socorro Mecânico" },
@@ -12,6 +13,7 @@ const options2 = [
 ];
 
 const TriggerForm = () => {
+  const navigate = useNavigate();
   return (
     <>
       <div className="flex justify-between w-full gap-6 items-end my-6 p-6 pb-0 border rounded">
@@ -81,7 +83,10 @@ const TriggerForm = () => {
         </div>
 
         <div className="form-group form-group-lg w-full">
-          <button className="btn btn-lg btn-default w-full">
+          <button
+            className="btn btn-lg btn-default w-full"
+            onClick={() => navigate(`/control-tower/appointments/trigger`)}
+          >
             Atribuir novo acionamento
           </button>
         </div>
