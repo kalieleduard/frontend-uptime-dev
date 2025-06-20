@@ -2,11 +2,9 @@ import React from "react";
 import "./CallFormBoxSchedule.scss";
 
 interface CallFormBoxScheduleProps {
-    mechanic?: string | null;
     boxDateStart?: string | Date | null;
     boxDateEnd?: string | Date | null;
     repairBox?: string | null;
-    dealership?: string | null;
     onScheduleBox?: () => void;
 }
 
@@ -27,86 +25,52 @@ function formatDateRange(
 }
 
 const CallFormBoxSchedule: React.FC<CallFormBoxScheduleProps> = ({
-                                                                     mechanic,
                                                                      boxDateStart,
                                                                      boxDateEnd,
                                                                      repairBox,
-                                                                     dealership,
                                                                      onScheduleBox,
                                                                  }) => {
     return (
         <section className="cfb-box">
-            {/* Header */}
             <div className="cfb-box__header">
-
-
                 <span className="cfb-box__title">Box de reparo</span>
             </div>
-            {/* Card de informações */}
             <div className="cfb-box__card">
                 <div className="cfb-box__grid">
-                    {/* Coluna 1: Ícone vertical (ocupa 2 linhas) */}
+                    {/* Coluna 1: Ícone vertical */}
                     <div
                         className="cfb-box__grid-icon"
-                        role="button"
-                        tabIndex={0}
-                        aria-label="Ação do ícone de ferramenta"
-                        onClick={() => {}}
+                        role="presentation"
+                        tabIndex={-1}
+                        aria-label="Ícone de ferramenta"
                     >
                         <i className="rioglyph rioglyph-clipboard cfb-box__grid-bigicon" />
                     </div>
 
-                    {/* Coluna 2: Consultor mecânico */}
-                    <div className="cfb-box__grid-cell">
-                        <span className="cfb-box__label">Consultor mecânico</span>
-                        <span className="cfb-box__value">{mechanic || "-"}</span>
-                    </div>
-
-                    {/* Coluna 3: Data de atualização */}
+                    {/* Coluna 2: Data de atualização */}
                     <div className="cfb-box__grid-cell">
                         <span className="cfb-box__label">Data de atualização</span>
                         <span className="cfb-box__value">{formatDateRange(boxDateStart, boxDateEnd)}</span>
                     </div>
 
-                    {/* Coluna 4: Box de reparo (merge 2 linhas, label com borda) */}
+                    {/* Coluna 3: Box de reparo */}
                     <div className="cfb-box__merge-cell">
                         <div
                             className="cfb-box__tag"
-                            role="button"
-                            tabIndex={0}
-                            aria-label="Ação do card de box de reparo"
-                            onClick={() => {}}
+                            role="presentation"
+                            tabIndex={-1}
+                            aria-label="Box de reparo"
                         >
                             <div className="cfb-box__tag-icon">
                                 <i className="rioglyph rioglyph-time-alt" />
                             </div>
-                                <div className="cfb-box__tag-content">
+                            <div className="cfb-box__tag-content">
                                 <span className="cfb-box__tag-value">{repairBox || "-"}</span>
                             </div>
                         </div>
-
                     </div>
 
-                    {/* Coluna 5: Concessionária (merge 2 linhas, label com borda) */}
-                    <div className="cfb-box__merge-cell">
-                        <div
-                            className="cfb-box__tag"
-                            role="button"
-                            tabIndex={0}
-                            aria-label="Ação do card de concessionária"
-                            onClick={() => {}}
-                        >
-                            <div className="cfb-box__tag-icon">
-                                <i className="rioglyph rioglyph-workshop" />
-                            </div>
-                                <div className="cfb-box__tag-content">
-                                <span className="cfb-box__tag-value">{dealership || "-"}</span>
-                            </div>
-                        </div>
-
-                    </div>
-
-                    {/* Coluna 6: Botão (merge 2 linhas, alinhado ao final) */}
+                    {/* Coluna 4: Botão Agendar Box */}
                     <div className="cfb-box__grid-action">
                         <button
                             type="button"
@@ -120,7 +84,6 @@ const CallFormBoxSchedule: React.FC<CallFormBoxScheduleProps> = ({
                 </div>
             </div>
         </section>
-
     );
 };
 

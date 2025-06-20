@@ -3,7 +3,7 @@ import Button from "@rio-cloud/rio-uikit/Button";
 import Select from "@rio-cloud/rio-uikit/Select";
 import DatePicker from "@rio-cloud/rio-uikit/DatePicker";
 import TimePicker from "@rio-cloud/rio-uikit/TimePicker";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 const boxes = [
   { id: "Box 1", label: "Box 1" },
@@ -19,11 +19,11 @@ interface BoxScheduleModalProps {
 }
 
 const BoxScheduleModal = ({
-  isOpen,
-  onClose,
-  onSave,
-  initialData,
-}: BoxScheduleModalProps) => {
+                            isOpen,
+                            onClose,
+                            onSave,
+                            initialData,
+                          }: BoxScheduleModalProps) => {
   const [form, setForm] = useState({
     box: initialData?.box || "Box 1",
     startDate: initialData?.startDate || "2025-05-10",
@@ -31,6 +31,17 @@ const BoxScheduleModal = ({
     endDate: initialData?.endDate || "2025-05-11",
     endTime: initialData?.endTime || "12:00",
   });
+
+  // **Este useEffect mantém o formulário sempre sincronizado**
+  useEffect(() => {
+    setForm({
+      box: initialData?.box || "Box 1",
+      startDate: initialData?.startDate || "2025-05-10",
+      startTime: initialData?.startTime || "12:00",
+      endDate: initialData?.endDate || "2025-05-11",
+      endTime: initialData?.endTime || "12:00",
+    });
+  }, [initialData, isOpen]);
 
   const handleChange = (key: string, value: string) => {
     setForm((prev) => ({ ...prev, [key]: value }));
