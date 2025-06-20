@@ -10,7 +10,7 @@ import SuccessDialog from "../../../../components/dialogs/SuccessDialog";
 import CallFormBoxSchedule from "./components/callFormBoxSchedule";
 import { IForm } from "../..";
 import BoxScheduleModal from "../../../../pages/controlTower/boxControl/components/schedule/dialogs/BoxScheduleModal";
-import DriveForm from "./components/driveForm";
+import TriggerForm from "./components/triggerForm";
 
 const CallForm = (props: IForm) => {
   const [showErrorDialog, setShowErrorDialog] = useState(false);
@@ -114,7 +114,7 @@ const CallForm = (props: IForm) => {
         partners={props.partners}
       />
 
-      <DriveForm />
+      <TriggerForm />
 
       {props.occurrence?.activation && (
         <div className="mb-6 border rounded p-6">
