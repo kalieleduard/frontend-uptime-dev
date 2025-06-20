@@ -22,8 +22,29 @@ const CallForm = (props: IForm) => {
 
 
 
+    const [boxSchedule, setBoxSchedule] = useState<{
+        box?: string;
+        startDate?: string;
+        startTime?: string;
+        endDate?: string;
+        endTime?: string;
+    } | null>(null);
 
 
+    const handleSaveBoxSchedule = (data: any) => {
+        setBoxModalOpen(false);
+        setBoxSchedule(data);
+        // Aqui, se quiser, pode notificar o backend ou atualizar o objeto occurrence!
+    };
+
+    // Agora, transforme as datas/hora do agendamento em Date (ou string, conforme sua view):
+    const getBoxDateTime = (date?: string, time?: string) => {
+        if (!date || !time) return undefined;
+        // Supondo formato DD-MM-YYYY e HH:mm:
+        const [day, month, year] = date.split("-");
+        const [hour, minute] = time.split(":");
+        return new Date(Number(year), Number(month) - 1, Number(day), Number(hour), Number(minute));
+    };
     const finalized = props.finalized ?? false;
     const loading = props.loading ?? false;
     const disabledAllFields = props.disabledAllFields ?? false;
@@ -74,20 +95,20 @@ const CallForm = (props: IForm) => {
 
 
             <CallFormBoxSchedule
-                mechanic={props.occurrence?.boxMechanic}
-                boxDateStart={props.occurrence?.boxDateStart}
-                boxDateEnd={props.occurrence?.boxDateEnd}
-                repairBox={props.occurrence?.repairBox}
-                dealership={props.occurrence?.dealershipName}
+
+                boxDateStart={getBoxDateTime(boxSchedule?.startDate, boxSchedule?.startTime)}
+                boxDateEnd={getBoxDateTime(boxSchedule?.endDate, boxSchedule?.endTime)}
+                repairBox={boxSchedule?.box}
+
                 onScheduleBox={handleScheduleBox}
             />
             <BoxScheduleModal
                 isOpen={isBoxModalOpen}
                 onClose={handleCloseBoxModal}
-                onSave={() => {
-                    setBoxModalOpen(false);
-                }}
+                onSave={handleSaveBoxSchedule}
+                initialData={boxSchedule}
             />
+
 
 
 

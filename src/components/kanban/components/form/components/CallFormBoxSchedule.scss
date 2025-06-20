@@ -1,65 +1,58 @@
-
 .cfb-box {
-  border: 1.5px solid #b6c2cf; // Borda externa
+  border: 1.5px solid #b6c2cf;
   border-radius: 10px;
-  min-height: 120px; // Aumente conforme o necessário (exemplo: 120px)
-  /* Se quiser altura fixa, troque por height: 120px; */
-  background: #fff; // Mantenha o fundo se já estava no seu CSS
+  min-height: 120px;
+  background: #fff;
   box-shadow: 0 2px 8px #0001;
   margin-bottom: 24px;
-  padding: 0; // Ou ajuste para espaçamento interno, se desejar
+  padding: 0;
 }
+
 .cfb-box__header {
-  margin-top: 10px;    // Margem superior: ajuste conforme o Figma (ex: 20px)
-  margin-left: 24px;   // Margem esquerda: ajuste conforme o Figma (ex: 24px)
+  margin-top: 10px;
+  margin-left: 24px;
 }
-// GRID PRINCIPAL: Define o layout horizontal (1 linha, 6 colunas)
+
+.cfb-box__title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #329DA6;
+  letter-spacing: 0.01em;
+}
+
+// === GRID PRINCIPAL: 4 COLUNAS ===
 .cfb-box__grid {
   display: grid;
-  grid-template-columns: 52px 1.1fr 1.1fr 1.5fr 1.5fr 125px; // [1] Ícone, [2] Consultor, [3] Data, [4] Box, [5] Concessionária, [6] Botão
-  grid-template-rows: 1fr; // Uma linha só!
-  align-items: stretch;    // Todos os itens mesma altura
+  grid-template-columns: 52px 1.6fr 2fr 170px;
+  grid-template-rows: 1fr;
+  align-items: stretch;
   gap: 14px;
-  min-height: 48px;        // Altura mínima reduzida para um visual mais compacto
-
+  min-height: 48px;
   border-radius: 10px;
-  border: 1.5px solid #e3e9ee; // Um cinza ainda mais claro, bem suave
-  padding: 0 20px;         // Espaço interno à esquerda e à direita
-  box-sizing: border-box;  // Garante que padding e border fazem parte da largura total
-  overflow: hidden;        // Impede que qualquer conteúdo ultrapasse o container
-  background: #fff;        // Cor de fundo, opcional mas recomendado para visuais enterprise
+  border: 1.5px solid #e3e9ee;
+  padding: 0 20px;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: #fff;
   margin-left: 16px;
   margin-right: 16px;
 }
 
-
-// === COLUNA 1: Ícone principal ===
 .cfb-box__grid-icon {
   display: flex;
-  align-items: center;   // Centraliza o ícone verticalmente na célula
-  justify-content: center; // Centraliza horizontalmente
-  height: 100%;          // Ocupa toda a altura da linha da grid
-  min-height: 72px;      // Ajuste visual se necessário
-}
-.cfb-box__grid-bigicon {
-  font-size: 44px;       // Tamanho do ícone (ajuste para bater com o Figma)
-  color: #198caa;
-  line-height: 1;        // Remove espaço extra
-}
-
-// === COLUNA 2: Consultor mecânico ===
-.cfb-box__grid-cell:nth-of-type(2) { // Segunda célula dentro do .cfb-box__grid
-  display: flex;
-  flex-direction: column;   // Label em cima, valor embaixo (quebra vertical)
-  justify-content: center;  // Centraliza verticalmente na célula
-  align-items: flex-start;  // Alinha à esquerda (use center se quiser centralizado)
+  align-items: center;
+  justify-content: center;
   height: 100%;
-  gap: 2px;
-  color: #101828;
+  min-height: 72px;
 }
 
-// === COLUNA 3: Data de atualização ===
-.cfb-box__grid-cell:nth-of-type(3) { // Terceira célula dentro do .cfb-box__grid
+.cfb-box__grid-bigicon {
+  font-size: 44px;
+  color: #198caa;
+  line-height: 1;
+}
+
+.cfb-box__grid-cell {
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -69,12 +62,12 @@
   color: #101828;
 }
 
-// === COLUNA 4: Box de reparo (card com borda) ===
-.cfb-box__merge-cell:nth-of-type(4) { // Quarta célula
+.cfb-box__merge-cell {
   display: flex;
   align-items: center;
   height: 100%;
 }
+
 .cfb-box__tag {
   width: 100%;
   min-height: 56px;
@@ -87,28 +80,31 @@
   gap: 12px;
 }
 
-// === COLUNA 5: Concessionária (card com borda) ===
-.cfb-box__merge-cell:nth-of-type(5) { // Quinta célula
-  display: flex;
+.cfb-box__tag-icon {
+  box-shadow: 0 2px 6px #0002;
+  border-radius: 5px;
+  font-size: 23px;
   align-items: center;
-  height: 100%;
-  background: #f7fafc;
+  display: flex;
 }
 
-// === COLUNA 6: Botão "Agendar Box" ===
+.cfb-box__tag-content {
+  display: flex;
+  align-items: center;
+  font-size: 1.12em;
+  font-weight: 600;
+  color: #198caa;
+}
+
+.cfb-box__tag-value {
+  display: inline-block;
+}
+
 .cfb-box__grid-action {
   display: flex;
-  align-items: center;      // Centraliza o botão verticalmente
-  justify-content: center;  // Centraliza horizontalmente
-  height: 100%;
-}
-.cfb-box__tag-icon {
-
-  box-shadow: 0 2px 6px #0002;
-border-radius: 5px;
-  box-shadow: 0 2px 6px #0002;
   align-items: center;
-  font-size: 23px;
+  justify-content: center;
+  height: 100%;
 }
 
 .cfb-box__button {
@@ -138,7 +134,4 @@ border-radius: 5px;
     background: #24a2c6;
     box-shadow: 0 4px 14px #0003;
   }
-
-
-
 }
