@@ -86,3 +86,20 @@ export const searchAddresses = async (
         return [];
     }
 };
+
+export const getLatLng = async (address: string): Promise<{ lat: number, lng: number } | null> => {
+    const apiKey = import.meta.env.VITE_HERE_MAPS_API_KEY;
+    const url = `https://geocode.search.hereapi.com/v1/geocode?q=${encodeURIComponent(
+        address
+    )}&apiKey=${apiKey}`;
+
+    try {
+        const response = await axios(url);
+        const data = response.data;
+
+        return data.items[0].position;
+    } catch (error) {
+        console.error("Erro ao buscar geolocalização:", error);
+        return null;
+    }
+}
