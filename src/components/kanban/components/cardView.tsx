@@ -3,7 +3,7 @@ import {
   OccurrenceStepEnum,
   OccurrenceStepLabelEnum,
 } from "../../../enums/occurrenceStep";
-import { Occurrence, OccurrenceReview } from "../../../models/occurrence";
+import { Occurrence, OccurrenceDispatch, OccurrenceReview } from "../../../models/occurrence";
 import { GenericCard, SkeletonGenericCard } from "./genericCards";
 import { SkeletonVehicleCard, VehicleCard } from "./vehicleCards";
 import ScrollTopWrapper from "../../../components/ScrollTopWrapper";
@@ -30,6 +30,8 @@ interface ICardViewProps {
   reviewStep: (occurrenceId: string, step: OccurrenceStepEnum, rate: number, comment?: string) => Promise<void>;
   getReview: (occurrenceId: string) => Promise<void>;
   occurrenceStepAvailable: string[];
+  addDispatch?: (occurrence: Occurrence, dispatch: OccurrenceDispatch) => Promise<{wasCreated: boolean, error?: string, dispatch?: OccurrenceDispatch}>;
+  cancelDispatch?: (occurrence: Occurrence, dispatch: OccurrenceDispatch, reason: string, description: string) => Promise<{wasCanceled: boolean, error?: string, dispatch?: OccurrenceDispatch}>;
 }
 
 const CardView = (props: ICardViewProps) => {
@@ -51,6 +53,8 @@ const CardView = (props: ICardViewProps) => {
     reviewStep,
     getReview,
     occurrenceStepAvailable,
+    addDispatch,
+    cancelDispatch,
     } = props;
 
   return (
@@ -195,6 +199,8 @@ const CardView = (props: ICardViewProps) => {
                           reviewStep={reviewStep}
                           getReview={getReview}
                           occurrenceStepAvailable={occurrenceStepAvailable}
+                          addDispatch={addDispatch}
+                          cancelDispatch={cancelDispatch}
                         />
                       );
                     })}

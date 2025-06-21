@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { debounce } from "lodash";
-import { AverageTimeOccurrenceAnalytics, BigNumberOccurrence, Occurrence, OccurrenceReview, OccurrenceStep, QuantityOccurrenceAnalytics } from "../models/occurrence";
+import { AverageTimeOccurrenceAnalytics, BigNumberOccurrence, Occurrence, OccurrenceDispatch, OccurrenceReview, OccurrenceStep, QuantityOccurrenceAnalytics } from "../models/occurrence";
 import { fetchAverageTimeOccurrenceAnalytics, fetchBigNumberOccurrenceAnalytics, fetchOccurenceList, fetchOccurrenceStepAvailable, fetchQuantityOccurrenceChartAnalytics } from "../api/fetchOccurence";
 import { getOccurrenceStepKeyOfValue, OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../enums/occurrenceStep";
-import { changeOccurrenceStep, createOccurrence, finishOccurrence, getOccurrenceReview, reviewOccurrenceStep, updateOccurrence } from "../api/occurrence";
+import { cancelOccurrenceDispatch, changeOccurrenceStep, createOccurrence, createOccurrenceDispatch, finishOccurrence, getOccurrenceReview, reviewOccurrenceStep, updateOccurrence } from "../api/occurrence";
 import { fetchParts } from "../api/fetchParts";
 import { fetchDtcModules } from "../api/fetchDtcModules";
 import { getChassisListFromAssetIds } from "../utils/assetUtils";
@@ -254,6 +254,40 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
         });
     }
 
+    const addDispatch = async (occurrence: Occurrence, dispatch: OccurrenceDispatch): Promise<{wasCreated: boolean, error?: string, dispatch?: OccurrenceDispatch}> => {
+        setLoading(true);
+        try {
+            const dispatchCreated = await createOccurrenceDispatch(occurrence.id, dispatch, occurrence.dealershipDn ?? "");
+            if(dispatchCreated) {
+                return {wasCreated: true, dispatch: dispatchCreated};
+            } else {
+                setLoading(false);
+                return {wasCreated: false, error: "Erro ao criar acionamento"};
+            }
+        } catch (error: any) {
+            console.error("Erro ao criar acionamento:", error);
+            setLoading(false);
+            return {wasCreated: false, error: error};
+        }
+    }
+
+    const cancelDispatch = async (occurrence: Occurrence, dispatch: OccurrenceDispatch, reason: string, description: string): Promise<{wasCanceled: boolean, error?: string, dispatch?: OccurrenceDispatch}> => {
+        setLoading(true);
+        try {
+            const dispatchCanceled = await cancelOccurrenceDispatch(occurrence.id, dispatch.id!, {reason, description});
+            if(dispatchCanceled) {
+                return {wasCanceled: true, dispatch: dispatchCanceled};
+            } else {
+                setLoading(false);
+                return {wasCanceled: false, error: "Erro ao cancelar acionamento"};
+            }
+        } catch (error: any) {
+            console.error("Erro ao cancelar acionamento:", error);
+            setLoading(false);
+            return {wasCanceled: false, error: error};
+        }
+    }
+
     const create = async (occurrence: Occurrence): Promise<{wasCreated: boolean, error?: string}> => {
         setLoading(true);
         try {
@@ -379,6 +413,8 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
         loading,
         isValidStep,
         getNotFilledRequiredFields,
+        addDispatch,
+        cancelDispatch,
         create,
         save,
         changeStep,

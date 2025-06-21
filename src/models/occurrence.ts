@@ -1,5 +1,4 @@
 import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../enums/occurrenceStep";
-import { MechanicalAssistanceActivation } from "./mechanicalAssistance";
 
 export interface OccurrenceStep {
   id?: string;
@@ -104,7 +103,7 @@ export interface Occurrence {
   steps?: OccurrenceStep[];
   
   // Mechanical Assistance
-  activation?: MechanicalAssistanceActivation;
+  dispatches?: OccurrenceDispatch[];
   boxMechanic?: string;  // Consultor mecânico para o box
   boxDate?: Date | string;  // Data/Hora do agendamento do box
   repairBox?: string;
@@ -145,4 +144,14 @@ export interface OccurrenceReview {
   step: OccurrenceStepEnum;
   rate: number;
   comment?: string;
+}
+
+export interface OccurrenceDispatch {
+  id?: string;
+  occurrenceType?: string;
+  payer?: string;
+  authorizePayment?: boolean;
+  dn?: string;
+  createdAt?: Date;
+  status?: string;
 }

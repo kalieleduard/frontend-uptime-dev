@@ -1,7 +1,8 @@
-import { Occurrence } from "../../../../../models/occurrence";
+import { Occurrence, OccurrenceDispatch } from "../../../../../models/occurrence";
 
 interface IActivationCardProps {
   occurrence?: Occurrence | null;
+  occurrenceDispatch?: OccurrenceDispatch | null;
   hasMenu?: boolean;
 }
 
@@ -19,25 +20,25 @@ const AssistanceActivationCard = (props: IActivationCardProps) => {
               <div className="text-medium">
                 <div>Socorro mecânico</div>
                 <div>
-                  {props.occurrence?.activation?.expectedStartDate?.toLocaleDateString(
+                  {props.occurrenceDispatch?.createdAt?.toLocaleDateString(
                     "pt-BR",
                     { day: "2-digit", month: "long", year: "numeric" }
                   )}
                 </div>
               </div>
             </span>
-            {props.occurrence?.activation?.expectedStartDate && (
+            {props.occurrenceDispatch?.createdAt && (
               <span className="flex items-center gap-1 bg-highlight-lightest px-3 py-2 rounded text-gray-700 border-2 border-color-highlight-lighter mr-4">
                 <div className="px-2 py-1 rounded-lg border border-gray-200 mr-2 bg-white">
                   <span className="rioglyph rioglyph-time-alt text-size-18"></span>
                 </div>
                 <span className="text-medium">
-                  {props.occurrence?.activation?.expectedStartDate?.toLocaleTimeString(
+                  {props.occurrenceDispatch?.createdAt?.toLocaleTimeString(
                     "pt-BR",
                     { hour: "2-digit", minute: "2-digit" }
                   )}{" "}
                   -{" "}
-                  {props.occurrence?.activation?.expectedEndDate?.toLocaleTimeString(
+                  {props.occurrenceDispatch?.createdAt?.toLocaleTimeString(
                     "pt-BR",
                     { hour: "2-digit", minute: "2-digit" }
                   )}
@@ -50,7 +51,7 @@ const AssistanceActivationCard = (props: IActivationCardProps) => {
                 <span className="rioglyph rioglyph-workshop text-size-18"></span>
               </div>
               <span className="text-medium">
-                {props.occurrence?.activation?.dealership?.name}
+                {props.occurrence?.dealershipName}
               </span>
             </span>
 
@@ -59,8 +60,7 @@ const AssistanceActivationCard = (props: IActivationCardProps) => {
                 <span className="rioglyph rioglyph-pin text-size-18"></span>
               </div>
               <span className="text-medium">
-                {props.occurrence?.activation?.dealership?.city},{" "}
-                {props.occurrence?.activation?.dealership?.state}
+                {props.occurrence?.dealershipLocation}
               </span>
             </span>
 
@@ -76,9 +76,9 @@ const AssistanceActivationCard = (props: IActivationCardProps) => {
             ) : null}
           </div>
 
-          {props.occurrence?.activation?.status && (
+          {props.occurrenceDispatch?.status && (
             <span className="bg-highlight-lightest px-3 py-1 rounded-full text-sm text-color-info border border-color-info ml-auto truncate">
-              {props.occurrence?.activation?.status}
+              {props.occurrenceDispatch?.status}
             </span>
           )}
 
@@ -114,10 +114,10 @@ const AssistanceActivationCard = (props: IActivationCardProps) => {
               <strong>Localização do veículo</strong>
             </p>
             <p className="text-gray-600">
-              {props.occurrence?.activation?.vehicleLocation?.street}{" "}
-              {props.occurrence?.activation?.vehicleLocation?.neighbourhood},{" "}
-              {props.occurrence?.activation?.vehicleLocation?.city},{" "}
-              {props.occurrence?.activation?.vehicleLocation?.state}
+              {/* {props.occurrence?.dispatches?.vehicleLocation?.street}{" "}
+              {props.occurrence?.dispatches?.vehicleLocation?.neighbourhood},{" "}
+              {props.occurrence?.dispatches?.vehicleLocation?.city},{" "}
+              {props.occurrence?.dispatches?.vehicleLocation?.state} */}
             </p>
           </div>
 

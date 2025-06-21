@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { OccurrenceReview, OccurrenceStep } from "../../../models/occurrence";
+import { OccurrenceDispatch, OccurrenceReview, OccurrenceStep } from "../../../models/occurrence";
 import { Occurrence } from "../../../models/occurrence";
 import { getOccurrenceStepKeyOfValue, OccurrenceStepEnum } from "../../../enums/occurrenceStep";
 import { formatMilisecondsInDaysHoursMinutes } from "../../../utils/dateUtils";
@@ -36,6 +36,8 @@ interface IGenericCardProps {
   reviewStep: (occurrenceId: string, step: OccurrenceStepEnum, rate: number, comment?: string) => Promise<void>;
   getReview: (occurrenceId: string) => Promise<void>;
   occurrenceStepAvailable: string[];
+  addDispatch?: (occurrence: Occurrence, dispatch: OccurrenceDispatch) => Promise<{wasCreated: boolean, error?: string, dispatch?: OccurrenceDispatch}>;
+  cancelDispatch?: (occurrence: Occurrence, dispatch: OccurrenceDispatch, reason: string, description: string) => Promise<{wasCanceled: boolean, error?: string, dispatch?: OccurrenceDispatch}>;
 }
 
 const statusStyles = {
@@ -388,6 +390,8 @@ export const GenericCard = (props: IGenericCardProps) => {
           review={props.review}
           reviewStep={props.reviewStep} 
           occurrenceStepAvailable={props.occurrenceStepAvailable}
+          addDispatch={props.addDispatch}
+          cancelDispatch={props.cancelDispatch}
         />
       )}
 

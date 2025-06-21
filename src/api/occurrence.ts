@@ -1,6 +1,6 @@
-import { OccurrenceDto } from "../dtos/occurrenceDto";
+import { OccurrenceDispatchDto, OccurrenceDto } from "../dtos/occurrenceDto";
 import { OccurrenceStepEnum } from "../enums/occurrenceStep";
-import { Occurrence, OccurrenceReview } from "../models/occurrence";
+import { Occurrence, OccurrenceDispatch, OccurrenceReview } from "../models/occurrence";
 import { createOccurrenceJson, occurrenceToJson } from "../components/kanban/components/form/utils/occurrence-to-json";
 
 import ApiService from "../services/api";
@@ -64,5 +64,31 @@ export const getOccurrenceReview = async (occurrenceId: string): Promise<Occurre
     } catch (error) {
         console.error(error);
         return [];
+    }
+}
+
+export const createOccurrenceDispatch = async (occurrenceId: string, dispatch: OccurrenceDispatch, dn: string): Promise<OccurrenceDispatch | undefined> => {
+    const apiService = new ApiService();
+    try {
+        const response = await apiService.post(`/occurrence/${occurrenceId}/dispatch`, { ...dispatch, dn });
+        if (response.status === 200) {
+            return OccurrenceDispatchDto(response.data);
+        } else return undefined;
+    } catch (error) {
+        console.error(error);
+        return undefined;
+    }
+}
+
+export const cancelOccurrenceDispatch = async (occurrenceId: string, dispatchId: string, data: {reason: string, description: string}): Promise<OccurrenceDispatch | undefined> => {
+    const apiService = new ApiService();
+    try {
+        const response = await apiService.put(`/occurrence/${occurrenceId}/dispatch/${dispatchId}/cancel`, { ...data });
+        if (response.status === 204) {
+            return OccurrenceDispatchDto(response.data);
+        } else return undefined;
+    } catch (error) {
+        console.error(error);
+        return undefined;
     }
 }

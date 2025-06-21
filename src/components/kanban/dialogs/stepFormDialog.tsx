@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Occurrence, OccurrenceReview, OccurrenceStep } from "../../../models/occurrence";
+import { Occurrence, OccurrenceDispatch, OccurrenceReview, OccurrenceStep } from "../../../models/occurrence";
 import {
   OccurrenceStepEnum,
   OccurrenceStepLabelEnum,
@@ -58,6 +58,8 @@ interface IFormDialogProps {
   review: OccurrenceReview[];
   reviewStep: (occurrenceId: string, step: OccurrenceStepEnum, rate: number, comment?: string) => Promise<void>;
   occurrenceStepAvailable: string[];
+  addDispatch?: (occurrence: Occurrence, dispatch: OccurrenceDispatch) => Promise<{wasCreated: boolean, error?: string, dispatch?: OccurrenceDispatch}>;
+  cancelDispatch?: (occurrence: Occurrence, dispatch: OccurrenceDispatch, reason: string, description: string) => Promise<{wasCanceled: boolean, error?: string, dispatch?: OccurrenceDispatch}>;
 }
 
 const StepFormDialog = (props: IFormDialogProps) => {
@@ -132,6 +134,8 @@ const StepFormDialog = (props: IFormDialogProps) => {
     disabledAllFields: props.disabledAllFields,
     persona: props.persona,
     finalized: props.finalized,
+    addDispatch: props.addDispatch,
+    cancelDispatch: props.cancelDispatch,
   };
 
   const form = () => {

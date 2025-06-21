@@ -1,27 +1,40 @@
-import React from "react";
+import React, { useState } from "react";
 import { OverlayTrigger, Popover } from "@rio-cloud/rio-uikit";
 import CancelTriggerDialog from "../dialogs/cancelTrigger";
+import { Occurrence, OccurrenceDispatch } from "../../../../../models/occurrence";
 
-interface AcionamentoCardProps {
-  data: string;
-  fontePagadora?: string;
-  fornecedor: string;
-  localizacao: string;
-  statusTexto: string;
-  statusCor: string;
+interface TriggerCardProps {
+  statusTexto?: string;
   exibirParecer?: boolean;
+
+  occurrence: Occurrence | null;
+  occurrenceDispatch: OccurrenceDispatch;
+  cancelDispatch?: (occurrence: Occurrence, dispatch: OccurrenceDispatch, reason: string, description: string) => Promise<{wasCanceled: boolean, error?: string, dispatch?: OccurrenceDispatch}>;
 }
 
-const TriggerCard: React.FC<AcionamentoCardProps> = ({
-  data,
-  fontePagadora = "-",
-  fornecedor,
-  localizacao,
+const TriggerCard: React.FC<TriggerCardProps> = ({
   statusTexto,
-  statusCor,
   exibirParecer = false,
+
+  occurrence,
+  occurrenceDispatch,
+  cancelDispatch,
 }) => {
   const [showCancelDialog, setShowCancelDialog] = React.useState(false);
+
+  const statusColor = (status: string) => {
+    switch (status) {
+      case "Indisponível para atendimento":
+        return "#AB2A34";
+      case "Aguardando concessionária":
+        return "#428AC9";
+      default:
+        return "#10B981";
+    }
+  }
+
+  const [newStatus, setNewStatus] = useState<string>(statusTexto ?? "");
+
   return (
     <>
       <div className="p-6 mt-[10px] border rounded">
@@ -39,7 +52,7 @@ const TriggerCard: React.FC<AcionamentoCardProps> = ({
                 <span className="text-color-dark font-semibold text-size-14">
                   Socorro mecânico
                 </span>
-                <span className="text-color-dark text-size-14">{data}</span>
+                <span className="text-color-dark text-size-14">{occurrenceDispatch.createdAt?.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" })}</span>
               </div>
             </div>
 
@@ -54,21 +67,22 @@ const TriggerCard: React.FC<AcionamentoCardProps> = ({
               <span className="text-color-dark font-semibold text-size-14">
                 Fonte pagadora
               </span>
-              <span className="text-color-dark text-size-14">-</span>
+              <span className="text-color-dark text-size-14">{occurrenceDispatch.payer}</span>
             </div>
 
             <div className="flex items-center justify-center px-[10px] gap-2 h-[48px] bg-[#F9FDFD] border-2 border-[#CEF0F3] rounded">
               <span className="rioglyph rioglyph-workshop bg-[#FFFFFF] p-2 border rounded"></span>
-              <span className="font-semibold">{fornecedor}</span>
+              <span className="font-semibold">{occurrenceDispatch.occurrenceType}</span>
             </div>
 
             <div className="flex items-center justify-center px-[10px] gap-2 h-[48px] bg-[#F9FDFD] border-2 border-[#CEF0F3] rounded">
               <span className="rioglyph rioglyph-pin bg-[#FFFFFF] p-2 border rounded"></span>
-              <span className="font-semibold">{localizacao}</span>
+              <span className="font-semibold">{occurrence?.dealershipLocation}</span>
             </div>
           </div>
 
           <div className="flex items-center justify-end w-[10%]">
+            {newStatus === "Aguardando concessionária" && (
             <OverlayTrigger
               trigger="click"
               key="left"
@@ -91,6 +105,7 @@ const TriggerCard: React.FC<AcionamentoCardProps> = ({
                 <span className="rioglyph rioglyph-option-vertical cursor-pointer"></span>
               </div>
             </OverlayTrigger>
+            )}
           </div>
         </div>
 
@@ -105,14 +120,14 @@ const TriggerCard: React.FC<AcionamentoCardProps> = ({
             <div className="flex flex-col">
               <div className="flex gap-[20px] mb-1">
                 <span className="text-size-14 text-color-dark">
-                  <span className="font-semibold">Modelo:</span> -
+                  <span className="font-semibold">Modelo:</span> {occurrence?.vehicleModel}
                 </span>
                 <span className="text-size-14 text-color-dark">
-                  <span className="font-semibold">Placa:</span> -
+                  <span className="font-semibold">Placa:</span> {occurrence?.vehicleLicensePlate}
                 </span>
               </div>
               <span className="text-size-14 text-color-dark">
-                <span className="font-semibold">Chassi:</span> -
+                <span className="font-semibold">Chassi:</span> {occurrence?.vehicleChassis}
               </span>
             </div>
 
@@ -120,7 +135,7 @@ const TriggerCard: React.FC<AcionamentoCardProps> = ({
               <span className="text-size-14 font-semibold text-color-dark">
                 Localização do veículo
               </span>
-              <span className="text-size-14">-</span>
+              <span className="text-size-14">{occurrence?.dealershipLocation}</span>
             </div>
 
             <div className="flex flex-col ml-8">
@@ -143,16 +158,21 @@ const TriggerCard: React.FC<AcionamentoCardProps> = ({
 
             <span
               className={`px-[10px] py-[4px] bg-[#F5F8FB] border rounded-full text-size-14`}
-              style={{ borderColor: statusCor, color: statusCor }}
+              style={{ borderColor: statusColor(newStatus), color: statusColor(newStatus) }}
             >
-              {statusTexto}
+              {newStatus}
             </span>
           </div>
         </div>
       </div>
+
       <CancelTriggerDialog
         open={showCancelDialog}
         onClose={() => setShowCancelDialog(false)}
+        occurrence={occurrence}
+        occurrenceDispatch={occurrenceDispatch}
+        cancelDispatch={cancelDispatch}
+        updateStatus={setNewStatus}
       />
     </>
   );

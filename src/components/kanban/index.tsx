@@ -9,7 +9,7 @@ import NewOccurrenceButton from "./components/newOccurrenceButton";
 import TypeButtonGroup from "./components/typeButtonGroup";
 import CardView from "./components/cardView";
 import EmptyData from "./components/emptyData";
-import { OccurrenceStep } from "../../models/occurrence";
+import { OccurrenceDispatch, OccurrenceStep } from "../../models/occurrence";
 import { Occurrence } from "../../models/occurrence";
 import { OccurrenceStepLabelEnum } from "../../enums/occurrenceStep";
 import TableKanbanView from "./components/tableView";
@@ -39,6 +39,8 @@ export interface IForm {
   ) => void;
   persona: 'MANAGER' | 'TOWER' | 'CONSULTANT' | 'PARTNERSHIP';
   finalized?: boolean;
+  addDispatch?: (occurrence: Occurrence, dispatch: OccurrenceDispatch) => Promise<{wasCreated: boolean, error?: string, dispatch?: OccurrenceDispatch}>;
+  cancelDispatch?: (occurrence: Occurrence, dispatch: OccurrenceDispatch, reason: string, description: string) => Promise<{wasCanceled: boolean, error?: string, dispatch?: OccurrenceDispatch}>;
 }
 
 export interface IChildForm {
@@ -96,6 +98,8 @@ const KanbanPage = (props: IKanbanPageProps) => {
     review,
     reviewStep,
     occurrenceStepAvailable,
+    addDispatch,
+    cancelDispatch,
   } = useOccurrence(props.persona, props.finalized, props.assetIds);
 
   const { partners } = usePartner();
@@ -161,6 +165,8 @@ const KanbanPage = (props: IKanbanPageProps) => {
               reviewStep={reviewStep}
               getReview={getReview}
               occurrenceStepAvailable={occurrenceStepAvailable}
+              addDispatch={addDispatch}
+              cancelDispatch={cancelDispatch}
             />
           )}
 
