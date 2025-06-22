@@ -196,7 +196,7 @@ const ChooseDealershipDialog = (props: ChooseDealershipDialogProps) => {
                                                                         {foundDealership.name}
                                                                     </strong>
                                                                     <span className="card-km text-size-14 font-semibold">
-                                                                        {foundDealership.distance} Km
+                                                                        {Math.round(foundDealership.distance ?? 0)} Km
                                                                     </span>
                                                                     <OverlayTrigger
                                                                         placement="top"
