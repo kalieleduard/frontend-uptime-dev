@@ -132,10 +132,11 @@ export const SummaryOccurrenceDto = (data: any): Occurrence => ({
 
 export const OccurrenceDispatchDto = (data: any): OccurrenceDispatch => ({
   id: data.uuid,
-  occurrenceType: data.occurrenceType,
+  occurrenceType: data.type,
   payer: data.payer,
   authorizePayment: data.authorizePayment,
   dn: data.dn,
   createdAt: data.createdAt ? new Date(data.createdAt) : undefined,
   status: data.status,
+  route: data.route,
 });

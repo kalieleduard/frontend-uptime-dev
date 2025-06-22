@@ -61,6 +61,8 @@ export interface IChildForm {
     value: any
   ) => void;
   hasError?: boolean;
+  addDispatch?: (occurrence: Occurrence, dispatch: OccurrenceDispatch) => Promise<{wasCreated: boolean, error?: string, dispatch?: OccurrenceDispatch}>;
+  cancelDispatch?: (occurrence: Occurrence, dispatch: OccurrenceDispatch, reason: string, description: string) => Promise<{wasCanceled: boolean, error?: string, dispatch?: OccurrenceDispatch}>;
 }
 
 export interface IKanbanPageProps {

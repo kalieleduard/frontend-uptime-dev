@@ -6,8 +6,14 @@ import { OccurrenceStepLabelEnum } from "../../../../../enums/occurrenceStep";
 import { convertTimeStringToMilliseconds } from "../../../../../utils/dateUtils";
 import Upload from "../../../../../components/form/upload";
 import AddressSearch from "../../../../form/AddressSearch";
+import { OccurrenceDispatch } from "../../../../../models/occurrence";
+import DispatchForm from "./dispatch/dispatchForm";
+import DispatchCard from "./dispatch/dispatchCard";
+import { useState } from "react";
 
 const ServiceChildForm = (props: IChildForm) => {
+    const [newDispatches, setNewDispatches] = useState<OccurrenceDispatch[]>([]);
+
     return (
         <div className="w-full my-6 p-6 pb-0 border rounded">
 
@@ -968,6 +974,32 @@ const ServiceChildForm = (props: IChildForm) => {
                 )}
             </div>
 
+            {props.addDispatch && props.cancelDispatch && (
+                <>
+                    {[
+                        ...props.occurrence?.dispatches ?? [],
+                        ...newDispatches
+                    ]?.map((dispatch) => (
+                        <div className="flex justify-between w-full gap-6 items-end my-6 p-6 pb-0 border rounded">
+                            <div className="form-group form-group-lg w-full">
+                                <span className="text-color-dark">Dados do acionamento</span>
+
+                                <DispatchCard
+                                    statusTexto={dispatch.status}
+                                    exibirParecer={false}
+
+                                    occurrence={props.occurrence}
+                                    occurrenceDispatch={dispatch}
+                                    cancelDispatch={props.cancelDispatch}
+                                />
+                            </div>
+                        </div>
+                    ))}
+
+                    {props.disabledAllFields ? null :
+                        <DispatchForm occurrence={props.occurrence} addDispatch={props.addDispatch} updateDispatchList={(dispatch: OccurrenceDispatch) => setNewDispatches([...newDispatches, dispatch])} />}
+                </>
+            )}
         </div>
     )
 }

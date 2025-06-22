@@ -1,12 +1,12 @@
 import { Dialog } from "@rio-cloud/rio-uikit";
 import { Select } from "@rio-cloud/rio-uikit";
 import { useState } from "react";
-import { OccurrenceDispatch } from "../../../../../models/occurrence";
-import { Occurrence } from "../../../../../models/occurrence";
-import SuccessDialog from "../../../../../components/dialogs/SuccessDialog";
-import ErrorDialog from "../../../../../components/dialogs/ErrorDialog";
+import { OccurrenceDispatch } from "../../../../../../../models/occurrence";
+import { Occurrence } from "../../../../../../../models/occurrence";
+import SuccessDialog from "../../../../../../dialogs/SuccessDialog";
+import ErrorDialog from "../../../../../../dialogs/ErrorDialog";
 
-interface CancelTriggerDialogProps {
+interface CancelDispatchDialogProps {
   open: boolean;
   onClose: () => void;
   occurrence?: Occurrence | null;
@@ -22,7 +22,7 @@ const options1 = [
   { id: "NA", label: "Outro" },
 ];
 
-const CancelTriggerDialog = (props: CancelTriggerDialogProps) => {
+const CancelDispatchDialog = (props: CancelDispatchDialogProps) => {
   const [loading, setLoading] = useState(false);
 
   const [showErrorDialog, setShowErrorDialog] = useState(false);
@@ -144,4 +144,4 @@ const CancelTriggerDialog = (props: CancelTriggerDialogProps) => {
   );
 };
 
-export default CancelTriggerDialog;
+export default CancelDispatchDialog;

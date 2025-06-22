@@ -67,10 +67,10 @@ export const getOccurrenceReview = async (occurrenceId: string): Promise<Occurre
     }
 }
 
-export const createOccurrenceDispatch = async (occurrenceId: string, dispatch: OccurrenceDispatch, dn: string): Promise<OccurrenceDispatch | undefined> => {
+export const createOccurrenceDispatch = async (occurrenceId: string, dispatch: OccurrenceDispatch): Promise<OccurrenceDispatch | undefined> => {
     const apiService = new ApiService();
     try {
-        const response = await apiService.post(`/occurrence/${occurrenceId}/dispatch`, { ...dispatch, dn });
+        const response = await apiService.post(`/occurrence/${occurrenceId}/dispatch`, dispatch);
         if (response.status === 200) {
             return OccurrenceDispatchDto(response.data);
         } else return undefined;

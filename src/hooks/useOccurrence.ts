@@ -257,7 +257,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
     const addDispatch = async (occurrence: Occurrence, dispatch: OccurrenceDispatch): Promise<{wasCreated: boolean, error?: string, dispatch?: OccurrenceDispatch}> => {
         setLoading(true);
         try {
-            const dispatchCreated = await createOccurrenceDispatch(occurrence.id, dispatch, occurrence.dealershipDn ?? "");
+            const dispatchCreated = await createOccurrenceDispatch(occurrence.id, dispatch);
             if(dispatchCreated) {
                 return {wasCreated: true, dispatch: dispatchCreated};
             } else {

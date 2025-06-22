@@ -7,15 +7,10 @@ import DealershipChildForm from "./components/dealershipChildForm";
 import ServiceChildForm from "./components/serviceChildForm";
 import ErrorDialog from "../../../../components/dialogs/ErrorDialog";
 import SuccessDialog from "../../../../components/dialogs/SuccessDialog";
-import TriggerForm from "./components/triggerForm";
-import TriggerCard from "./components/triggerCard";
-import { OccurrenceDispatch } from "../../../../models/occurrence";
 
 const ScreeningForm = (props: IForm) => {
   const [showErrorDialog, setShowErrorDialog] = useState(false);
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
-
-  const [newDispatches, setNewDispatches] = useState<OccurrenceDispatch[]>([]);
 
   return (
     <div>
@@ -95,30 +90,9 @@ const ScreeningForm = (props: IForm) => {
         step={props.step}
         setOccurrenceStepValue={props.setOccurrenceStepValue}
         partners={props.partners}
+        addDispatch={props.addDispatch}
+        cancelDispatch={props.cancelDispatch}
       />
-
-      {[
-        ...props.occurrence?.dispatches ?? [],
-        ...newDispatches
-      ]?.map((dispatch) => (
-        <div className="flex justify-between w-full gap-6 items-end my-6 p-6 pb-0 border rounded">
-          <div className="form-group form-group-lg w-full">
-            <span className="text-color-dark">Dados do acionamento</span>
-
-            <TriggerCard
-              statusTexto={dispatch.status}
-              exibirParecer={false}
-
-              occurrence={props.occurrence}
-              occurrenceDispatch={dispatch}
-              cancelDispatch={props.cancelDispatch}
-            />
-          </div>
-        </div>
-      ))}
-
-      {props.disabledAllFields || props.finalized ? null : 
-        <TriggerForm occurrence={props.occurrence} addDispatch={props.addDispatch} updateDispatchList={(dispatch: OccurrenceDispatch) => setNewDispatches([...newDispatches, dispatch])} />}
 
       <hr className="my-6" />
 

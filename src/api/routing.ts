@@ -1,17 +1,14 @@
 import RoutingV2ApiService from "../services/routingV2Api";
 import { getLatLng } from "../services/hereMapsService";
-import { useSelector } from "react-redux";
-import { getUserProfile } from "../configuration/login/loginSlice";
 
 export const createRoute = async (
     origin: string,
     destination: string,
     routeName: string,
+    responsibleId: string
 ): Promise<{ wasCreated: boolean, routeId: string, error?: string }> => {
     const originLatLng = await getLatLng(origin);
     const destinationLatLng = await getLatLng(destination);
-
-    const userProfile = useSelector(getUserProfile);
 
     const routingV2ApiService = new RoutingV2ApiService();
 
@@ -64,7 +61,7 @@ export const createRoute = async (
                 "averageConsume": "0",
                 "totalCosts": "0.00"
             },
-            "responsibleId": userProfile?.sub?.split(":")[1],
+            "responsibleId": responsibleId,
             "status": true,
             "linkedVehicles": [],
             "responseHere": {
@@ -86,6 +83,53 @@ export const createRoute = async (
             wasCreated: false,
             routeId: "",
             error: error instanceof Error ? error.message : "Erro ao criar rota"
+        };
+    }
+}
+
+export interface Route {
+    id: string;
+    name: string;
+    origin: string;
+    originGeoLocation: {
+        lat: number;
+        lng: number;
+    };
+    destination: string;
+    destinationGeoLocation: {
+        lat: number;
+        lng: number;
+    };
+}
+
+export const getRoute = async (routeId: string): Promise<{ wasCreated: boolean, route: Route | null, error?: string }> => {
+    const routingV2ApiService = new RoutingV2ApiService();
+    const response = await routingV2ApiService.get<any>(`/routes/route/${routeId}`);
+    if (response.status < 300) {
+        const data = response.data.data.result;
+
+        return {
+            wasCreated: true,
+            route: {
+                id: data.id,
+                name: data.routeName,
+                origin: data.originRoute.address.label,
+                originGeoLocation: {
+                    lat: data.originRoute.lat,
+                    lng: data.originRoute.lng
+                },
+                destination: data.destinyRoute.address.label,
+                destinationGeoLocation: {
+                    lat: data.destinyRoute.lat,
+                    lng: data.destinyRoute.lng
+                }
+            }
+        }
+    } else {
+        return {
+            wasCreated: false,
+            route: null,
+            error: "Erro ao buscar rota"
         };
     }
 }

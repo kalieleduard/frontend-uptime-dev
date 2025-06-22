@@ -152,6 +152,7 @@ export interface OccurrenceDispatch {
   payer?: string;
   authorizePayment?: boolean;
   dn?: string;
+  route?: string;
   createdAt?: Date;
   status?: string;
 }
