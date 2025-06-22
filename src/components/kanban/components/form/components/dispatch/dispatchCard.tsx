@@ -1,20 +1,24 @@
-import { OverlayTrigger, Popover } from "@rio-cloud/rio-uikit";
+import { useState } from "react";
+import { Dialog, OverlayTrigger, Popover } from "@rio-cloud/rio-uikit";
 import CancelDispatchDialog from "./dialogs/cancelDispatchDialog";
 import { Occurrence, OccurrenceDispatch } from "../../../../../../models/occurrence";
-import { useDispatch } from "../../../../../../hooks/useDispatch";
+import { reasonsRefusalOptions, useDispatch } from "../../../../../../hooks/useDispatch";
+import { makeOccurrenceDispatchAvailable } from "../../../../../../api/occurrence";
+import ErrorDialog from "../../../../../dialogs/ErrorDialog";
 
 interface DispatchCardProps {
-  statusTexto?: string;
-  exibirParecer?: boolean;
-
+  status?: string;
   occurrence: Occurrence | null;
   occurrenceDispatch: OccurrenceDispatch;
-  cancelDispatch?: (occurrence: Occurrence, dispatch: OccurrenceDispatch, reason: string, description: string) => Promise<{wasCanceled: boolean, error?: string, dispatch?: OccurrenceDispatch}>;
+  cancelDispatch?: (occurrence: Occurrence, dispatch: OccurrenceDispatch, reason: string, description: string) => Promise<{ wasCanceled: boolean, error?: string, dispatch?: OccurrenceDispatch }>;
+  persona?: 'MANAGER' | 'TOWER' | 'CONSULTANT' | 'PARTNERSHIP';
 }
 
 const DispatchCard = (props: DispatchCardProps) => {
 
-  const { dealership, statusColor, newStatus, setNewStatus, showCancelDialog, setShowCancelDialog, route } = useDispatch(props);
+  const { dealership, statusColor, newStatus, setNewStatus, showCancelDialog, setShowCancelDialog, route, showCancelReasonDialog, setShowCancelReasonDialog, setNewRefusal, newRefusal } = useDispatch(props);
+
+  const [errorDialog, setErrorDialog] = useState<string | null>(null);
 
   return (
     <>
@@ -63,29 +67,48 @@ const DispatchCard = (props: DispatchCardProps) => {
           </div>
 
           <div className="flex items-center justify-end w-[10%]">
-            {newStatus === "Aguardando concessionária" && (
-            <OverlayTrigger
-              trigger="click"
-              key="left"
-              placement="left"
-              overlay={
-                <Popover id={`popover-positioned-left`}>
-                  <div
-                    className="popover-item flex items-center cursor-pointer"
-                    onClick={() => setShowCancelDialog(true)}
-                  >
-                    <span className="flex items-center justify-center text-color-darkest text-size-h4 rioglyph rioglyph-eye-option"></span>
-                    <span className="text-color-darkest text-size-14 font-semibold">
-                      Cancelar acionamento
-                    </span>
-                  </div>
-                </Popover>
-              }
-            >
-              <div>
-                <span className="rioglyph rioglyph-option-vertical cursor-pointer"></span>
-              </div>
-            </OverlayTrigger>
+            {(newStatus === "Aguardando concessionária" && !['MANAGER'].includes(props.persona ?? '')) && (
+              <OverlayTrigger
+                trigger="click"
+                key="left"
+                placement="left"
+                overlay={
+                  <Popover id={`popover-positioned-left`} className="w-[250px]">
+                    <div
+                      className="popover-item flex items-center cursor-pointer w-[250px]"
+                      onClick={async () => {
+                        if (props.occurrence && props.occurrenceDispatch.id) {
+                          const dispatchUpdated = await makeOccurrenceDispatchAvailable(props.occurrence.id, props.occurrenceDispatch.id);
+                          if (dispatchUpdated) {
+                            setNewStatus("Disponível");
+                          }
+                        } else {
+                          setErrorDialog("Ocorreu um erro ao confirmar acionamento");
+                        }
+                      }}
+                    >
+                      <span className="flex items-center justify-center text-color-darkest text-size-h4 rioglyph rioglyph-ok-sign"></span>
+                      <span className="text-color-darkest text-size-14 font-semibold">
+                        Confirmar acionamento
+                      </span>
+                    </div>
+
+                    <div
+                      className="popover-item flex items-center cursor-pointer w-[250px]"
+                      onClick={() => setShowCancelDialog(true)}
+                    >
+                      <span className="flex items-center justify-center text-color-darkest text-size-h4 rioglyph rioglyph-eye-option"></span>
+                      <span className="text-color-darkest text-size-14 font-semibold">
+                        Cancelar acionamento
+                      </span>
+                    </div>
+                  </Popover>
+                }
+              >
+                <div>
+                  <span className="rioglyph rioglyph-option-vertical cursor-pointer"></span>
+                </div>
+              </OverlayTrigger>
             )}
           </div>
         </div>
@@ -128,8 +151,8 @@ const DispatchCard = (props: DispatchCardProps) => {
           </div>
 
           <div className="flex items-center gap-6">
-            {props.exibirParecer && (
-              <div className="flex items-center gap-2 cursor-pointer">
+            {newStatus === "Indisponível para atendimento" && (
+              <div className="flex items-center gap-2 cursor-pointer" onClick={() => setShowCancelReasonDialog(true)}>
                 <span className="rioglyph rioglyph-clipboard text-[18px] text-[#A7AFBB]"></span>
                 <span className="text-[#2A3740] underline text-size-14">
                   Visualizar parecer
@@ -153,7 +176,39 @@ const DispatchCard = (props: DispatchCardProps) => {
         occurrence={props.occurrence}
         occurrenceDispatch={props.occurrenceDispatch}
         cancelDispatch={props.cancelDispatch}
-        updateStatus={setNewStatus}
+        updateStatus={(status, reason, description) => {
+          setNewStatus(status);
+          setNewRefusal({ reason, description });
+        }}
+      />
+
+      <Dialog
+        show={showCancelReasonDialog}
+        onClose={() => setShowCancelReasonDialog(false)}
+        showCloseButton
+        bsSize={Dialog.SIZE_SM}
+      >
+        <Dialog.Title title="Indisponibilidade" />
+        <Dialog.Body>
+          <div className="flex flex-col">
+            <div className="font-semibold mt-4">Motivo de indisponibilidade</div>
+            <div>{reasonsRefusalOptions.find(option => option.id === newRefusal?.reason)?.label ?? 'Outro'}</div>
+            <div className="font-semibold mt-4">Descrição</div>
+            <div>{newRefusal?.description}</div>
+          </div>
+        </Dialog.Body>
+        <Dialog.Footer>
+          <div className="flex items-center justify-center my-4">
+            <button className="btn btn-primary btn-link" onClick={() => setShowCancelReasonDialog(false)}>Voltar</button>
+          </div>
+        </Dialog.Footer>
+      </Dialog>
+
+      <ErrorDialog
+        show={!!errorDialog}
+        onClose={() => setErrorDialog(null)}
+        title="Ops! Ocorreu um erro"
+        body={errorDialog}
       />
     </>
   );

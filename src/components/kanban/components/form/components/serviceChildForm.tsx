@@ -985,19 +985,24 @@ const ServiceChildForm = (props: IChildForm) => {
                                 <span className="text-color-dark">Dados do acionamento</span>
 
                                 <DispatchCard
-                                    statusTexto={dispatch.status}
-                                    exibirParecer={false}
-
+                                    status={dispatch.status}
                                     occurrence={props.occurrence}
                                     occurrenceDispatch={dispatch}
                                     cancelDispatch={props.cancelDispatch}
+                                    persona={props.persona}
                                 />
                             </div>
                         </div>
                     ))}
 
-                    {props.disabledAllFields ? null :
-                        <DispatchForm occurrence={props.occurrence} addDispatch={props.addDispatch} updateDispatchList={(dispatch: OccurrenceDispatch) => setNewDispatches([...newDispatches, dispatch])} />}
+                    {props.disabledAllFields || !['TOWER'].includes(props.persona ?? '') ? null :
+                        <DispatchForm 
+                            occurrence={props.occurrence} 
+                            addDispatch={props.addDispatch} 
+                            updateDispatchList={(dispatch: OccurrenceDispatch) => setNewDispatches([...newDispatches, dispatch])} 
+                            dispatches={props.occurrence?.dispatches ?? []} 
+                            persona={props.persona} 
+                        />}
                 </>
             )}
         </div>

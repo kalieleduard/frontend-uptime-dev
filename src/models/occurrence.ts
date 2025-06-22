@@ -155,4 +155,6 @@ export interface OccurrenceDispatch {
   route?: string;
   createdAt?: Date;
   status?: string;
+  reasonRefusal?: string;
+  descriptionRefusal?: string;
 }

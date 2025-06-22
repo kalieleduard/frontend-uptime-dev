@@ -92,3 +92,16 @@ export const cancelOccurrenceDispatch = async (occurrenceId: string, dispatchId:
         return undefined;
     }
 }
+
+export const makeOccurrenceDispatchAvailable = async (occurrenceId: string, dispatchId: string): Promise<OccurrenceDispatch | undefined> => {
+    const apiService = new ApiService();
+    try {
+        const response = await apiService.put(`/occurrence/${occurrenceId}/dispatch/${dispatchId}/available`, {});
+        if (response.status === 200) {
+            return OccurrenceDispatchDto(response.data);
+        } else return undefined;
+    } catch (error) {
+        console.error(error);
+        return undefined;
+    }
+}

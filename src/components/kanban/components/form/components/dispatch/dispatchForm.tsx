@@ -9,6 +9,8 @@ interface DispatchFormProps {
   occurrence?: Occurrence | null;
   addDispatch?: (occurrence: Occurrence, dispatch: OccurrenceDispatch) => Promise<{wasCreated: boolean, error?: string, dispatch?: OccurrenceDispatch}>;
   updateDispatchList: (dispatch: OccurrenceDispatch) => void;
+  dispatches: OccurrenceDispatch[];
+  persona?: 'MANAGER' | 'TOWER' | 'CONSULTANT' | 'PARTNERSHIP';
 }
 
 const DispatchForm = (props: DispatchFormProps) => {

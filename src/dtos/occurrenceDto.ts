@@ -139,4 +139,6 @@ export const OccurrenceDispatchDto = (data: any): OccurrenceDispatch => ({
   createdAt: data.createdAt ? new Date(data.createdAt) : undefined,
   status: data.status,
   route: data.route,
+  reasonRefusal: data.reasonRefusal,
+  descriptionRefusal: data.descriptionRefusal,
 });

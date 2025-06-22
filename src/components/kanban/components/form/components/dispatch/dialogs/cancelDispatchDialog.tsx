@@ -5,6 +5,7 @@ import { OccurrenceDispatch } from "../../../../../../../models/occurrence";
 import { Occurrence } from "../../../../../../../models/occurrence";
 import SuccessDialog from "../../../../../../dialogs/SuccessDialog";
 import ErrorDialog from "../../../../../../dialogs/ErrorDialog";
+import { reasonsRefusalOptions } from "../../../../../../../hooks/useDispatch";
 
 interface CancelDispatchDialogProps {
   open: boolean;
@@ -12,15 +13,8 @@ interface CancelDispatchDialogProps {
   occurrence?: Occurrence | null;
   occurrenceDispatch: OccurrenceDispatch;
   cancelDispatch?: (occurrence: Occurrence, dispatch: OccurrenceDispatch, reason: string, description: string) => Promise<{ wasCanceled: boolean, error?: string, dispatch?: OccurrenceDispatch }>;
-  updateStatus: (status: string) => void;
+  updateStatus: (status: string, reason: string, description: string) => void;
 }
-
-const options1 = [
-  { id: "NO_RESOURCE", label: "Não possui recursos" },
-  { id: "NO_PARTS", label: "Não possui peças" },
-  { id: "NO_STAFF", label: "Não possui técnico" },
-  { id: "NA", label: "Outro" },
-];
 
 const CancelDispatchDialog = (props: CancelDispatchDialogProps) => {
   const [loading, setLoading] = useState(false);
@@ -56,7 +50,7 @@ const CancelDispatchDialog = (props: CancelDispatchDialogProps) => {
                 <Select
                   id="1"
                   placeholder="Selecione o tipo de ocorrência"
-                  options={options1}
+                  options={reasonsRefusalOptions}
                   onChange={(option: any) =>
                     setForm({ ...form, reason: option?.id ?? "" })
                   }
@@ -111,7 +105,7 @@ const CancelDispatchDialog = (props: CancelDispatchDialogProps) => {
                     const { wasCanceled, error, dispatch } = await props.cancelDispatch(props.occurrence, props.occurrenceDispatch, form.reason, form.description);
                     if (wasCanceled) {
                       props.onClose();
-                      props.updateStatus("Indisponível para atendimento");
+                      props.updateStatus("Indisponível para atendimento", form.reason, form.description);
                     } else {
                       setShowErrorDialog(true);
                       setErrorDialogBody(error ?? "Erro ao cancelar acionamento");

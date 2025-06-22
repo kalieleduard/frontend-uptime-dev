@@ -139,6 +139,7 @@ const CallForm = (props: IForm) => {
         partners={props.partners}
         addDispatch={props.addDispatch}
         cancelDispatch={props.cancelDispatch}
+        persona={props.persona}
       />
 
       <hr className="my-6" />

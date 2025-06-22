@@ -6,6 +6,14 @@ import { fetchDealershipsByStateAndCity } from "../api/fetchDealerships";
 import { debounce } from "lodash";
 import { getAddressByGeoLocation, getGeoLocationByAddress } from "../services/assetService";
 import { createRoute, getRoute, Route } from "../api/routing";
+import { fetchOccurrence } from "../api/fetchOccurence";
+
+export const reasonsRefusalOptions = [
+    { id: "NO_RESOURCE", label: "Não possui recursos" },
+    { id: "NO_PARTS", label: "Não possui peças" },
+    { id: "NO_STAFF", label: "Não possui técnico" },
+    { id: "NA", label: "Outro" },
+  ];
 
 /**
  * Dipacth card
@@ -14,12 +22,14 @@ interface DispatchProps {
     occurrence?: Occurrence | null;
     occurrenceDispatch: OccurrenceDispatch;
     cancelDispatch?: (occurrence: Occurrence, dispatch: OccurrenceDispatch, reason: string, description: string) => Promise<{ wasCanceled: boolean, error?: string, dispatch?: OccurrenceDispatch }>;
-    statusTexto?: string;
+    status?: string;
+    persona?: 'MANAGER' | 'TOWER' | 'CONSULTANT' | 'PARTNERSHIP';
 }
 export function useDispatch(props: DispatchProps) {
     const { getDealershipByDN } = useDealership();
     const [dealership, setDealership] = useState<Dealership | null>(null);
     const [route, setRoute] = useState<Route | null>(null);
+    const [showCancelReasonDialog, setShowCancelReasonDialog] = useState<boolean>(false);
 
     useEffect(() => {
         if (props.occurrence?.dealershipDn) {
@@ -56,11 +66,12 @@ export function useDispatch(props: DispatchProps) {
         }
     }
 
-    const [newStatus, setNewStatus] = useState<string>(props.statusTexto ?? "");
+    const [newStatus, setNewStatus] = useState<string>(props.status ?? "");
+    const [newRefusal, setNewRefusal] = useState<{ reason: string, description: string } | null>({ reason: props.occurrenceDispatch.reasonRefusal ?? "", description: props.occurrenceDispatch.descriptionRefusal ?? "" });
 
     useEffect(() => {
-        setNewStatus(props.statusTexto ?? "");
-    }, [props.statusTexto]);
+        setNewStatus(props.status ?? "");
+    }, [props.status]);
 
     return {
         dealership,
@@ -70,6 +81,10 @@ export function useDispatch(props: DispatchProps) {
         setNewStatus,
         showCancelDialog,
         setShowCancelDialog,
+        showCancelReasonDialog,
+        setShowCancelReasonDialog,
+        newRefusal,
+        setNewRefusal,
     }
 }
 
@@ -79,7 +94,9 @@ export function useDispatch(props: DispatchProps) {
 interface DispatchFormProps {
     occurrence?: Occurrence | null;
     addDispatch?: (occurrence: Occurrence, dispatch: OccurrenceDispatch) => Promise<{ wasCreated: boolean, error?: string, dispatch?: OccurrenceDispatch }>;
+    dispatches: OccurrenceDispatch[];
     updateDispatchList: (dispatch: OccurrenceDispatch) => void;
+    persona?: 'MANAGER' | 'TOWER' | 'CONSULTANT' | 'PARTNERSHIP';
 }
 export function useDispatchForm(props: DispatchFormProps) {
     const optionsOccurrenceType = [
@@ -122,7 +139,7 @@ export function useDispatchForm(props: DispatchFormProps) {
         }
 
         setLoading(true);
-        const { wasCreated, error, dispatch } = await props.addDispatch(props.occurrence, {
+        const { wasCreated, error } = await props.addDispatch(props.occurrence, {
             occurrenceType: dispatchForm.occurrenceType,
             payer: dispatchForm.payer,
             authorizePayment: dispatchForm.releasePayment === "true",
@@ -130,9 +147,16 @@ export function useDispatchForm(props: DispatchFormProps) {
             route,
         });
         if (wasCreated) {
+            const occurrenceUpdated = await fetchOccurrence(props.occurrence.id, props.persona ?? 'MANAGER');
+            let newDispatchId = undefined;
+
+            if (occurrenceUpdated) {
+                newDispatchId = occurrenceUpdated.dispatches?.find(d => !props.occurrence?.dispatches?.find(od => od.id === d.id))?.id;
+            }
+
             setShowSuccessDialog(true);
             props.updateDispatchList({
-                id: dispatch?.id,
+                id: newDispatchId,
                 occurrenceType: dispatchForm.occurrenceType,
                 payer: dispatchForm.payer,
                 authorizePayment: dispatchForm.releasePayment === "true",
