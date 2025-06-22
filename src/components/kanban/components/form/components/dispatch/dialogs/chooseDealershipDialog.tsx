@@ -35,6 +35,7 @@ const ChooseDealershipDialog = (props: ChooseDealershipDialogProps) => {
         createRoutingRoute,
         createRouteError,
         setCreateRouteError,    
+        showSearchDealership,
     } = useDispatchChooseDealership({ show: props.show, responsibleId: userProfile?.sub?.split(":")[1] ?? "" });
 
     return (
@@ -112,7 +113,7 @@ const ChooseDealershipDialog = (props: ChooseDealershipDialogProps) => {
                                 </div>
 
 
-                                <div className="new-concessionaria">
+                                {showSearchDealership && <div className="new-concessionaria">
                                     <div className="flex">
                                         <div className="form-group w-full">
                                             <label htmlFor="1">Selecionar concessionária</label>
@@ -228,9 +229,10 @@ const ChooseDealershipDialog = (props: ChooseDealershipDialogProps) => {
                                                         ))}
                                                 </div>
                                             )}
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
+                                }
                             </div>
 
                             <div className="flex justify-end">

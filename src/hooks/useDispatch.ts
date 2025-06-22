@@ -203,6 +203,7 @@ export function useDispatchChooseDealership(props: { show: boolean, responsibleI
     const [saveLoading, setSaveLoading] = useState<boolean>(false);
     const [addressForm, setAddressForm] = useState<AddressForm>({ address: "", neighborhood: "", city: "", state: "" });
     const [addressGeoLocation, setAddressGeoLocation] = useState<{ lat: number, lng: number }>({ lat: -23.550573750495325, lng: -46.64411772565403 });
+    const [showSearchDealership, setShowSearchDealership] = useState<boolean>(false);
     const [searchDealership, setSearchDealership] = useState<boolean>(false);
     const [searchDealershipTerm, setSearchDealershipTerm] = useState("");
     const [dealerships, setDealerships] = useState<Dealership[]>([]);
@@ -234,9 +235,11 @@ export function useDispatchChooseDealership(props: { show: boolean, responsibleI
                 const newAddressGeoLocation = await getGeoLocationByAddress(newAddress);
                 setAddressGeoLocation(newAddressGeoLocation);
                 setSearchDealership(false);
+                setShowSearchDealership(true);
             }
         }, 1000);
 
+        setShowSearchDealership(false);
         updateGeoLocation();
 
         return () => {
@@ -280,5 +283,6 @@ export function useDispatchChooseDealership(props: { show: boolean, responsibleI
         createRouteError,
         setCreateRouteError,
         createRoutingRoute,
+        showSearchDealership,
     }
 }
