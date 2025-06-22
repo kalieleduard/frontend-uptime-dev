@@ -166,6 +166,15 @@ const DispatchCard = (props: DispatchCardProps) => {
             >
               {newStatus}
             </span>
+
+            {newStatus === "Disponível" && !['MANAGER'].includes(props.persona ?? '') && <button
+              className={`btn btn-default btn-sm`}
+              onClick={() => {
+                window.open(`${import.meta.env.VITE_ROUTING_URL}/#/routing/trips/routes?id=${props.occurrenceDispatch?.route}&trip=true&custom=true`, '_blank');
+              }}
+            >
+              Atribuir {props.occurrenceDispatch.occurrenceType === 'ASSISTANCE' ? 'mecânico' : 'guincho'}
+            </button>}
           </div>
         </div>
       </div>
