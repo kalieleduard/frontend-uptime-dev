@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Occurrence, OccurrenceDispatch } from "../models/occurrence";
 import useDealership from "./useDealership";
 import { Dealership } from "../models/dealership";
-import { fetchDealershipsByStateAndCity } from "../api/fetchDealerships";
+import { fetchDealershipsByGeolocation, fetchDealershipsByStateAndCity } from "../api/fetchDealerships";
 import { debounce } from "lodash";
 import { getAddressByGeoLocation, getGeoLocationByAddress } from "../services/assetService";
 import { createRoute, getRoute, Route } from "../api/routing";
@@ -218,7 +218,9 @@ export function useDispatchChooseDealership(props: { show: boolean, responsibleI
     const searchDealerships = async () => {
         if (addressForm.state && addressForm.city) {
             setLoading(true);
-            const dealerships = await fetchDealershipsByStateAndCity(addressForm.state.split("_")[1], addressForm.city);
+            const dealerships = addressGeoLocation.lat && addressGeoLocation.lng ?
+                await fetchDealershipsByGeolocation(addressGeoLocation.lat, addressGeoLocation.lng) :
+                await fetchDealershipsByStateAndCity(addressForm.state.split("_")[1], addressForm.city);
             setLoading(false);
             setDealerships(dealerships);
             setSearchDealership(true);

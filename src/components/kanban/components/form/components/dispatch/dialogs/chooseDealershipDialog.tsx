@@ -66,7 +66,7 @@ const ChooseDealershipDialog = (props: ChooseDealershipDialogProps) => {
                                         { label: "Bairro", value: "neighborhood" as const },
                                     ].map((item, index) => (
                                         <div key={index} className="form-group">
-                                            <label htmlFor={item.value}>{item.label}:</label>
+                                            <label htmlFor={item.value}>{item.label}*:</label>
                                             <input
                                                 id={item.value}
                                                 placeholder={item.label}
@@ -78,7 +78,7 @@ const ChooseDealershipDialog = (props: ChooseDealershipDialogProps) => {
 
                                     <>
                                         <div className="form-group select-group">
-                                            <label htmlFor="state">Estado:</label>
+                                            <label htmlFor="state">Estado*:</label>
                                             <Select
                                                 id="state"
                                                 options={states.map((state) => ({
@@ -92,7 +92,7 @@ const ChooseDealershipDialog = (props: ChooseDealershipDialogProps) => {
                                         </div>
 
                                         <div className="form-group select-group">
-                                            <label htmlFor="city">Cidade:</label>
+                                            <label htmlFor="city">Cidade*:</label>
                                             <Select
                                                 id="city"
                                                 useFilter
