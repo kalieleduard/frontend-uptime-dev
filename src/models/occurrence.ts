@@ -157,4 +157,5 @@ export interface OccurrenceDispatch {
   status?: string;
   reasonRefusal?: string;
   descriptionRefusal?: string;
+  driverId?: string;
 }

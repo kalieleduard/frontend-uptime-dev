@@ -141,4 +141,5 @@ export const OccurrenceDispatchDto = (data: any): OccurrenceDispatch => ({
   route: data.route,
   reasonRefusal: data.reasonRefusal,
   descriptionRefusal: data.descriptionRefusal,
+  driverId: data.driver,
 });

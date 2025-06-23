@@ -82,7 +82,7 @@ export const createRoute = async (
         return {
             wasCreated: false,
             routeId: "",
-            error: error instanceof Error ? error.message : "Erro ao criar rota"
+            error: "Erro ao criar rota"
         };
     }
 }
@@ -138,7 +138,8 @@ export const createTrip = async (routeId: string, driverId: string, assetId: str
     const routingV2ApiService = new RoutingV2ApiService();
 
     try {
-        const response = await routingV2ApiService.post<{ status: string, data: { result: string } }>(`/routes/rio/send/trip/${routeId}`, {
+        const dummyUUID = crypto.randomUUID();
+        const response = await routingV2ApiService.post<{ status: string, data: { result: string } }>(`/routes/rio/send/trip/${dummyUUID}`, {
             "linkedVehicles": [
                 {
                     "driverId": driverId,
@@ -164,7 +165,7 @@ export const createTrip = async (routeId: string, driverId: string, assetId: str
         return {
             wasCreated: false,
             tripId: "",
-            error: error instanceof Error ? error.message : "Erro ao criar viagem"
+            error: "Erro ao criar viagem"
         };
     }
 }

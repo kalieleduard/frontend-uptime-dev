@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { Dialog, OverlayTrigger, Popover } from "@rio-cloud/rio-uikit";
+import { OverlayTrigger, Popover } from "@rio-cloud/rio-uikit";
 import CancelDispatchDialog from "./dialogs/cancelDispatchDialog";
 import { Occurrence, OccurrenceDispatch } from "../../../../../../models/occurrence";
-import { reasonsRefusalOptions, useDispatch } from "../../../../../../hooks/useDispatch";
+import { useDispatch } from "../../../../../../hooks/useDispatch";
 import { makeOccurrenceDispatchAvailable } from "../../../../../../api/occurrence";
 import ErrorDialog from "../../../../../dialogs/ErrorDialog";
+import RefusalReasonDialog from "./dialogs/refusalReasonDialog";
+import CreateTripDialog from "./dialogs/createTripDialog";
 
 interface DispatchCardProps {
   status?: string;
@@ -16,10 +18,16 @@ interface DispatchCardProps {
 
 const DispatchCard = (props: DispatchCardProps) => {
 
-  const { dealership, statusColor, newStatus, setNewStatus, showCancelDialog, setShowCancelDialog, route, showCancelReasonDialog, setShowCancelReasonDialog, setNewRefusal, newRefusal } = useDispatch(props);
+  const { 
+    dealership, statusColor, newStatus, setNewStatus, showCancelDialog, setShowCancelDialog, 
+    route, showCancelReasonDialog, setShowCancelReasonDialog, setNewRefusal, newRefusal, 
+    drivers, newDriverId, setNewDriverId,
+  } = useDispatch(props);
 
   const [errorDialog, setErrorDialog] = useState<string | null>(null);
-
+  
+  const [showCreateTripDialog, setShowCreateTripDialog] = useState<boolean>(false);
+  
   return (
     <>
       <div className="p-6 mt-[10px] border rounded">
@@ -146,7 +154,7 @@ const DispatchCard = (props: DispatchCardProps) => {
               <span className="text-size-14 font-semibold text-color-dark">
                 Mecânico
               </span>
-              <span className="text-size-14">-</span>
+              <span className="text-size-14">{drivers.find(driver => driver.id === newDriverId)?.name ?? '-'}</span>
             </div>
           </div>
 
@@ -167,14 +175,20 @@ const DispatchCard = (props: DispatchCardProps) => {
               {newStatus}
             </span>
 
-            {newStatus === "Disponível" && !['MANAGER'].includes(props.persona ?? '') && <button
+            {newStatus === "Disponível" && !newDriverId && !['MANAGER'].includes(props.persona ?? '') && <button
               className={`btn btn-default btn-sm`}
               onClick={() => {
-                window.open(`${import.meta.env.VITE_ROUTING_URL}/#/routing/trips/routes?id=${props.occurrenceDispatch?.route}&trip=true&custom=true`, '_blank');
+                setShowCreateTripDialog(true);
               }}
-            >
-              Atribuir {props.occurrenceDispatch.occurrenceType === 'ASSISTANCE' ? 'mecânico' : 'guincho'}
+              >
+              Atribuir  {props.occurrenceDispatch.occurrenceType === 'Socorro Mecânico' ? 'mecânico' : 'guincho'}
             </button>}
+
+            {newStatus === "Disponível" && newDriverId && <button
+              className={`btn btn-default btn-sm`}
+              onClick={() => window.open(import.meta.env.VITE_ROUTING_URL, '_blank')}
+            >
+              Acompanhar viagens</button>}
           </div>
         </div>
       </div>
@@ -191,33 +205,30 @@ const DispatchCard = (props: DispatchCardProps) => {
         }}
       />
 
-      <Dialog
+      <RefusalReasonDialog
         show={showCancelReasonDialog}
         onClose={() => setShowCancelReasonDialog(false)}
-        showCloseButton
-        bsSize={Dialog.SIZE_SM}
-      >
-        <Dialog.Title title="Indisponibilidade" />
-        <Dialog.Body>
-          <div className="flex flex-col">
-            <div className="font-semibold mt-4">Motivo de indisponibilidade</div>
-            <div>{reasonsRefusalOptions.find(option => option.id === newRefusal?.reason)?.label ?? 'Outro'}</div>
-            <div className="font-semibold mt-4">Descrição</div>
-            <div>{newRefusal?.description}</div>
-          </div>
-        </Dialog.Body>
-        <Dialog.Footer>
-          <div className="flex items-center justify-center my-4">
-            <button className="btn btn-primary btn-link" onClick={() => setShowCancelReasonDialog(false)}>Voltar</button>
-          </div>
-        </Dialog.Footer>
-      </Dialog>
+        newRefusal={newRefusal ?? { reason: '', description: '' }}
+      />
 
       <ErrorDialog
         show={!!errorDialog}
         onClose={() => setErrorDialog(null)}
         title="Ops! Ocorreu um erro"
         body={errorDialog}
+      />
+
+      <CreateTripDialog
+        show={showCreateTripDialog}
+        onClose={() => setShowCreateTripDialog(false)}
+        occurrence={props.occurrence}
+        occurrenceDispatch={props.occurrenceDispatch}
+        routeId={props.occurrenceDispatch.route ?? ''}
+        onTripCreated={(driverId: string) => {
+          setNewStatus("Disponível");
+          setNewDriverId(driverId);
+        }}
+        drivers={drivers}
       />
     </>
   );

@@ -7,6 +7,7 @@ import { debounce } from "lodash";
 import { getAddressByGeoLocation, getGeoLocationByAddress } from "../services/assetService";
 import { createRoute, getRoute, Route } from "../api/routing";
 import { fetchOccurrence } from "../api/fetchOccurence";
+import { useDrivers } from "./useDrivers";
 
 export const reasonsRefusalOptions = [
     { id: "NO_RESOURCE", label: "Não possui recursos" },
@@ -28,6 +29,9 @@ interface DispatchProps {
 export function useDispatch(props: DispatchProps) {
     const { getDealershipByDN } = useDealership();
     const [dealership, setDealership] = useState<Dealership | null>(null);
+    
+    const { drivers } = useDrivers();
+    
     const [route, setRoute] = useState<Route | null>(null);
     const [showCancelReasonDialog, setShowCancelReasonDialog] = useState<boolean>(false);
 
@@ -68,6 +72,7 @@ export function useDispatch(props: DispatchProps) {
 
     const [newStatus, setNewStatus] = useState<string>(props.status ?? "");
     const [newRefusal, setNewRefusal] = useState<{ reason: string, description: string } | null>({ reason: props.occurrenceDispatch.reasonRefusal ?? "", description: props.occurrenceDispatch.descriptionRefusal ?? "" });
+    const [newDriverId, setNewDriverId] = useState<string | null>(props.occurrenceDispatch.driverId ?? null);
 
     useEffect(() => {
         setNewStatus(props.status ?? "");
@@ -85,6 +90,9 @@ export function useDispatch(props: DispatchProps) {
         setShowCancelReasonDialog,
         newRefusal,
         setNewRefusal,
+        drivers,
+        newDriverId,
+        setNewDriverId,
     }
 }
 
