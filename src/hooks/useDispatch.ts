@@ -72,7 +72,7 @@ export function useDispatch(props: DispatchProps) {
 
     const [newStatus, setNewStatus] = useState<string>(props.status ?? "");
     const [newRefusal, setNewRefusal] = useState<{ reason: string, description: string } | null>({ reason: props.occurrenceDispatch.reasonRefusal ?? "", description: props.occurrenceDispatch.descriptionRefusal ?? "" });
-    const [newDriverId, setNewDriverId] = useState<string | null>(props.occurrenceDispatch.driverId ?? null);
+    const [newDriverName, setNewDriverName] = useState<string | null>(props.occurrenceDispatch.driver ?? null);
 
     useEffect(() => {
         setNewStatus(props.status ?? "");
@@ -91,8 +91,8 @@ export function useDispatch(props: DispatchProps) {
         newRefusal,
         setNewRefusal,
         drivers,
-        newDriverId,
-        setNewDriverId,
+        newDriverName,
+        setNewDriverName,
     }
 }
 

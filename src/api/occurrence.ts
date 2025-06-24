@@ -106,10 +106,10 @@ export const makeOccurrenceDispatchAvailable = async (occurrenceId: string, disp
     }
 }
 
-export const assignDriverToOccurrenceDispatch = async (occurrenceId: string, dispatchId: string, driverId: string): Promise<OccurrenceDispatch | undefined> => {
+export const assignDriverToOccurrenceDispatch = async (occurrenceId: string, dispatchId: string, driverName: string): Promise<OccurrenceDispatch | undefined> => {
     const apiService = new ApiService();
     try {
-        const response = await apiService.put(`/occurrence/${occurrenceId}/dispatch/${dispatchId}/driver`, { 'driver': driverId });
+        const response = await apiService.put(`/occurrence/${occurrenceId}/dispatch/${dispatchId}/driver`, { 'driver': driverName });
         if (response.status === 200) {
             return OccurrenceDispatchDto(response.data);
         } else return undefined;

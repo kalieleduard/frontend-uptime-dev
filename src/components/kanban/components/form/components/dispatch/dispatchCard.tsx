@@ -33,7 +33,7 @@ const DispatchCard = (props: DispatchCardProps) => {
   const { 
     dealership, statusColor, newStatus, setNewStatus, showCancelDialog, setShowCancelDialog, 
     route, showCancelReasonDialog, setShowCancelReasonDialog, setNewRefusal, newRefusal, 
-    drivers, newDriverId, setNewDriverId,
+    drivers, newDriverName, setNewDriverName,
   } = useDispatch(props);
 
   const [errorDialog, setErrorDialog] = useState<string | null>(null);
@@ -212,7 +212,7 @@ const DispatchCard = (props: DispatchCardProps) => {
               <span className="text-size-14 font-semibold text-color-dark">
                 Mecânico
               </span>
-              <span className="text-size-14">{drivers.find(driver => driver.id === newDriverId)?.name ?? '-'}</span>
+              <span className="text-size-14">{newDriverName ?? '-'}</span>
             </div>
           </div>
 
@@ -239,7 +239,7 @@ const DispatchCard = (props: DispatchCardProps) => {
               {newStatus}
             </span>
 
-            {newStatus === "Disponível" && !newDriverId && ![''].includes(props.persona ?? '') && <button
+            {newStatus === "Disponível" && !newDriverName && !['MANAGER'].includes(props.persona ?? '') && <button
               className={`btn btn-default btn-sm`}
               onClick={() => {
                 setShowCreateTripDialog(true);
@@ -248,7 +248,7 @@ const DispatchCard = (props: DispatchCardProps) => {
               Atribuir  {props.occurrenceDispatch.occurrenceType === 'Socorro Mecânico' ? 'mecânico' : 'guincho'}
             </button>}
 
-            {newStatus === "Disponível" && newDriverId && <button
+            {newStatus === "Disponível" && newDriverName && <button
               className={`btn btn-default btn-sm`}
               onClick={() => window.open(import.meta.env.VITE_ROUTING_URL, '_blank')}
             >
@@ -288,9 +288,9 @@ const DispatchCard = (props: DispatchCardProps) => {
         occurrence={props.occurrence}
         occurrenceDispatch={props.occurrenceDispatch}
         routeId={props.occurrenceDispatch.route ?? ''}
-        onTripCreated={(driverId: string) => {
+        onTripCreated={(driverName: string) => {
           setNewStatus("Disponível");
-          setNewDriverId(driverId);
+          setNewDriverName(driverName);
         }}
         drivers={drivers}
       />

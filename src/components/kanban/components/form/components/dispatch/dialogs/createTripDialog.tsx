@@ -17,7 +17,7 @@ interface CreateTripDialogProps {
     routeId: string;
     show: boolean;
     onClose: () => void;
-    onTripCreated: (driverId: string) => void;
+    onTripCreated: (driverName: string) => void;
     drivers: Driver[];
     occurrence: Occurrence | null;
     occurrenceDispatch: OccurrenceDispatch;
@@ -69,7 +69,7 @@ const CreateTripDialog = (props: CreateTripDialogProps) => {
             if (!wasCreated) {
                 setErrorDialog(error ?? 'Erro ao criar viagem');
             } else {
-                await assignDriverToOccurrenceDispatch(props.occurrence?.id ?? '', props.occurrenceDispatch.id ?? '', form.driverId);
+                await assignDriverToOccurrenceDispatch(props.occurrence?.id ?? '', props.occurrenceDispatch.id ?? '', form.driverName);
                 setSuccessDialog('Viagem criada com sucesso');
             }
         } catch (error) {
@@ -160,7 +160,7 @@ const CreateTripDialog = (props: CreateTripDialogProps) => {
                 show={!!successDialog}
                 onClose={() => {
                     setSuccessDialog(null);
-                    props.onTripCreated(form.driverId);
+                    props.onTripCreated(form.driverName);
                     props.onClose();
                 }}
                 title="Viagem criada com sucesso"
