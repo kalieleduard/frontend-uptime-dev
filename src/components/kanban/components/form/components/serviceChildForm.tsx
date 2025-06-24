@@ -995,7 +995,10 @@ const ServiceChildForm = (props: IChildForm) => {
                         </div>
                     ))}
 
-                    {props.disabledAllFields || !['TOWER'].includes(props.persona ?? '') ? null :
+                    {
+                        props.disabledAllFields || !['TOWER'].includes(props.persona ?? '') ||
+                        (props.occurrence?.dispatches ?? []).filter((dispatch: OccurrenceDispatch) => dispatch.status === 'Disponível' || dispatch.status === 'Aguardando concessionária').length >= 1
+                    ? null :
                         <DispatchForm 
                             occurrence={props.occurrence} 
                             addDispatch={props.addDispatch} 
