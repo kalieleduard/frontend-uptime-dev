@@ -239,7 +239,7 @@ const DispatchCard = (props: DispatchCardProps) => {
               {newStatus}
             </span>
 
-            {newStatus === "Disponível" && !newDriverId && !['MANAGER'].includes(props.persona ?? '') && <button
+            {newStatus === "Disponível" && !newDriverId && ![''].includes(props.persona ?? '') && <button
               className={`btn btn-default btn-sm`}
               onClick={() => {
                 setShowCreateTripDialog(true);
