@@ -154,6 +154,10 @@
   background-color: #ffffff;
   z-index: 60;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+
+  @media (max-width: 1440px) {
+    width: 90%;
+  }
 }
 
 .table-kanban {
@@ -162,5 +166,12 @@
     position: absolute;
     z-index: 5;
     box-shadow: 5px 0px 20px rgba(12, 12, 13, 0.4);
+  }
+}
+
+.route-destination {
+  max-width: 240px;
+  @media (max-width: 1440px) {
+    max-width: 200px;
   }
 }
