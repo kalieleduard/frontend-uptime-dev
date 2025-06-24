@@ -9,6 +9,9 @@ import SuccessDialog from "../../../../../../dialogs/SuccessDialog";
 import { Driver } from "../../../../../../../models/driver";
 import { assignDriverToOccurrenceDispatch } from "../../../../../../../api/occurrence";
 import { Occurrence, OccurrenceDispatch } from "../../../../../../../models/occurrence";
+import { fetchUserId } from "../../../../../../../api/fetchUser";
+import { useSelector } from "react-redux";
+import { getUserProfile } from "../../../../../../../configuration/login/loginSlice";
 
 interface CreateTripDialogProps {
     routeId: string;
@@ -22,7 +25,7 @@ interface CreateTripDialogProps {
 
 const CreateTripDialog = (props: CreateTripDialogProps) => {
     const { getFilteredAssets } = useAssets();
-
+    const userProfile = useSelector(getUserProfile);
     const [loading, setLoading] = useState<boolean>(false);
     const [form, setForm] = useState<{
         assetId: string;
@@ -50,12 +53,19 @@ const CreateTripDialog = (props: CreateTripDialogProps) => {
         }
     }, [props.show]);
 
+    
     const handleCreateTrip = async () => {
+        const userId = await fetchUserId(userProfile);
+        if (!userId) {
+            setErrorDialog('Erro ao buscar usuário');
+            return;
+        }
+
         setLoading(true);
         try {
             const date = new Date();
             const formattedDate = date.toISOString().replace(/\.\d{3}Z$/, '+00:00');
-            const { wasCreated, tripId, error } = await createTrip(props.routeId, form.driverId, form.assetId, '', form.assetName, form.driverName, formattedDate);
+            const { wasCreated, tripId, error } = await createTrip(props.routeId, userId, form.driverId, form.driverName, form.assetId, form.assetName, formattedDate);
             if (!wasCreated) {
                 setErrorDialog(error ?? 'Erro ao criar viagem');
             } else {
