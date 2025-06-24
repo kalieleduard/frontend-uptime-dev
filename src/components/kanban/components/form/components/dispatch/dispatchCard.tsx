@@ -31,6 +31,7 @@ interface DispatchCardProps {
 const DispatchCard = (props: DispatchCardProps) => {
 
   const { 
+    optionsOccurrenceType,
     dealership, statusColor, newStatus, setNewStatus, showCancelDialog, setShowCancelDialog, 
     route, showCancelReasonDialog, setShowCancelReasonDialog, setNewRefusal, newRefusal, 
     drivers, newDriverName, setNewDriverName,
@@ -64,8 +65,7 @@ const DispatchCard = (props: DispatchCardProps) => {
                 </div>
                 <div className="flex flex-col w-[200px]">
                   <span className="text-color-dark font-semibold text-size-14">
-                    {props.occurrenceDispatch.occurrenceType ??
-                      "Socorro mecânico"}
+                    {optionsOccurrenceType.find(option => option.id === props.occurrenceDispatch.occurrenceType)?.label ?? "Socorro mecânico"}
                   </span>
                   <span className="text-color-dark text-size-14">
                     {(
@@ -245,7 +245,7 @@ const DispatchCard = (props: DispatchCardProps) => {
                 setShowCreateTripDialog(true);
               }}
               >
-              Atribuir  {props.occurrenceDispatch.occurrenceType === 'Socorro Mecânico' ? 'mecânico' : 'guincho'}
+              Atribuir  {props.occurrenceDispatch.occurrenceType === 'ASSISTANCE' ? 'mecânico' : 'guincho'}
             </button>}
 
             {newStatus === "Disponível" && newDriverName && <button

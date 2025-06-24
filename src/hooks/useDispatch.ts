@@ -14,7 +14,12 @@ export const reasonsRefusalOptions = [
     { id: "NO_PARTS", label: "Não possui peças" },
     { id: "NO_STAFF", label: "Não possui técnico" },
     { id: "NA", label: "Outro" },
-  ];
+];
+
+export const optionsOccurrenceType = [
+    { id: "ASSISTANCE", label: "Socorro Mecânico" },
+    { id: "WINCH", label: "Guincho" },
+];
 
 /**
  * Dipacth card
@@ -29,9 +34,9 @@ interface DispatchProps {
 export function useDispatch(props: DispatchProps) {
     const { getDealershipByDN } = useDealership();
     const [dealership, setDealership] = useState<Dealership | null>(null);
-    
+
     const { drivers } = useDrivers();
-    
+
     const [route, setRoute] = useState<Route | null>(null);
     const [showCancelReasonDialog, setShowCancelReasonDialog] = useState<boolean>(false);
 
@@ -79,6 +84,7 @@ export function useDispatch(props: DispatchProps) {
     }, [props.status]);
 
     return {
+        optionsOccurrenceType,
         dealership,
         route,
         statusColor,
@@ -107,11 +113,6 @@ interface DispatchFormProps {
     persona?: 'MANAGER' | 'TOWER' | 'CONSULTANT' | 'PARTNERSHIP';
 }
 export function useDispatchForm(props: DispatchFormProps) {
-    const optionsOccurrenceType = [
-        { id: "ASSISTANCE", label: "Socorro Mecânico" },
-        { id: "WINCH", label: "Guincho" },
-    ];
-
     const optionsPayer = [
         { id: "VOKS", label: "Voks | Total" },
         { id: "OTHER", label: "Outro" },
@@ -170,7 +171,7 @@ export function useDispatchForm(props: DispatchFormProps) {
                 authorizePayment: dispatchForm.releasePayment === "true",
                 dn,
                 route,
-                status: "Aguardando concessionária" 
+                status: "Aguardando concessionária"
             });
         } else {
             setShowErrorDialog(true);
