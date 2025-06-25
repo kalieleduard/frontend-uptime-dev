@@ -6,8 +6,11 @@ import StatsWidgetSpacer from "@rio-cloud/rio-uikit/StatsWidgetSpacer";
 import { fetchVolksTotalAssets } from "../../api/fetchBigNumbers";
 import { IAssetSummary } from "../../api/fetchMaintenance";
 
+import { Asset } from "../../models/asset";
+
 const VolksTotalPlanBigNumbers = (
     { 
+        allAssets,
         assets, 
         assetIds, 
         setAssetIds, 
@@ -17,6 +20,7 @@ const VolksTotalPlanBigNumbers = (
         bigTableLoading 
     }: 
     { 
+        allAssets: Asset[],
         assets: IAssetSummary[], 
         assetIds: string[], 
         setAssetIds: (e: string[] | undefined) => void, 
@@ -51,7 +55,7 @@ const VolksTotalPlanBigNumbers = (
         }
 
         if (assetIds.length && !dataLoaded) fetchData();
-        else if (!assetIds.length) {
+        else if (!allAssets.length) {
             setDataLoaded(true);
             setWithVolksTotalPlanLoading(false);
             setWithoutVolksTotalPlanLoading(false);

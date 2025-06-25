@@ -6,8 +6,11 @@ import StatsWidgetSpacer from "@rio-cloud/rio-uikit/StatsWidgetSpacer";
 import { fetchAssetsByRioPlans, fetchRioAssets } from "../../api/fetchBigNumbers";
 import { IAssetSummary } from "../../api/fetchMaintenance";
 
+import { Asset } from "../../models/asset";
+
 const RioPlanBigNumbers = (
     { 
+        allAssets,
         assets,
         assetIds, 
         setAssetIds, 
@@ -23,6 +26,7 @@ const RioPlanBigNumbers = (
         bigTableLoading,
     }: 
     { 
+        allAssets: Asset[],
         assets: IAssetSummary[], 
         assetIds: string[], 
         setAssetIds: (e: string[] | undefined) => void, 
@@ -45,6 +49,7 @@ const RioPlanBigNumbers = (
     
     useEffect(() => {
         const fetchData = async () => {
+            console.log('fetching data');
             const fetchWithRioPlanPromise = fetchRioAssets(assets);
             const fetchByRioPlanPromise = fetchAssetsByRioPlans(assets);
 
@@ -65,7 +70,7 @@ const RioPlanBigNumbers = (
         }
 
         if(assetIds.length && !dataLoaded) fetchData();
-        else if (!assetIds.length) {
+        else if (!allAssets.length) {
             setDataLoaded(true);
             setWithRioPlanLoading(false);
             setWithoutRioPlanLoading(false);

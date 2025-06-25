@@ -6,8 +6,11 @@ import StatsWidgetSpacer from "@rio-cloud/rio-uikit/StatsWidgetSpacer";
 import { fetchInProgress, fetchDelayedMaintenance, fetchScheduled } from "../../api/fetchBigNumbers";
 import { IAssetSummary } from "../../api/fetchMaintenance";
 
+import { Asset } from "../../models/asset";
+
 const MaintenanceBigNumbers = (
     {
+        allAssets,
         assets,
         setAssetIds,
         assetIds,
@@ -23,6 +26,7 @@ const MaintenanceBigNumbers = (
         bigTableLoading,
     }:
         {
+            allAssets: Asset[],
             assets: IAssetSummary[],
             setAssetIds: (e: string[] | undefined) => void,
             assetIds: string[],
@@ -68,7 +72,7 @@ const MaintenanceBigNumbers = (
         }
 
         if (assetIds.length && !dataLoaded) fetchData();
-        else if (!assetIds.length) {
+        else if (!allAssets.length) {
             setDataLoaded(true);
             setDelayedMaintenanceLoading(false);
             setScheduledLoading(false);

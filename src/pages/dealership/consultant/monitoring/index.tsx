@@ -35,13 +35,14 @@ const MonitoringContent = (props: any) => {
     return (
         <>
             {loading ?
-                <BigNumbers assetIds={[]} setAssetIds={() => { }} assets={[]} bigTableLoading={loading} /> :
+                <BigNumbers assetIds={[]} setAssetIds={() => { }} assets={[]} bigTableLoading={loading} allAssets={allAssets} /> :
                 <BigNumbers
                     assetIds={assetIds}
                     setAssetIds={(assetIds: string[] | undefined) => loadAssetsPaged(assetIds, undefined, allAssets)}
                     assets={allSummaryAssets}
                     disabled={disableBigNumber}
                     bigTableLoading={loading}
+                    allAssets={allAssets}
                 />}
             <div style={{ marginTop: 30 }}>
                 {
