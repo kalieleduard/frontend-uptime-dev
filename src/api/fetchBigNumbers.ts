@@ -209,12 +209,11 @@ export const fetchRioAssets = async (assets: IAssetSummary[]): Promise<[number, 
             const chunkList = assets.slice(i, i + chunkSize);
             promises.push(apiService.post<any>(`/big-numbers/vehicle/rio`, { assetIds: chunkList.map(el => el.id), chassisList: chunkList.map(el => el.identification) }));
         }
-        
         const responses = await Promise.all(promises);
         responses.forEach((response: any) => {
             if (response.status === 200) {
                 total += response.data.total ?? 0;
-                rioAssetIds = [...rioAssetIds, ...getAssetIdsByChassisListFromAssetSummary(assets, response.data?.chassisList ?? [])];
+                rioAssetIds = [...rioAssetIds, ...(response.data?.chassisList ?? [])];
             }
         });
 
