@@ -114,7 +114,14 @@ interface DispatchFormProps {
 }
 export function useDispatchForm(props: DispatchFormProps) {
     const optionsPayer = [
-        { id: "VOKS", label: "Voks | Total" },
+        { id: "VOKS", label: "Voks|Total" },
+        { id: "CHAME_VOLKS", label: "ChameVolks/MAN Service" },
+        { id: "UNIFIED_REBOQUE", label: "Prestador Reboque Unificado" },
+        { id: "SG", label: "SG (Sistema de Garantia)" },
+        { id: "PENDING_ANALYSIS", label: "Pendente Análise Garantia" },
+        { id: "OUT_OF_WARRANTY", label: "Fora de Garantia" },
+        { id: "VOLKS_CONFIA", label: "VolksConfia" },
+        { id: "EXPORTATION", label: "Exportação" },
         { id: "OTHER", label: "Outro" },
     ];
 
