@@ -11,7 +11,7 @@ import CardView from "./components/cardView";
 import EmptyData from "./components/emptyData";
 import { OccurrenceDispatch, OccurrenceStep } from "../../models/occurrence";
 import { Occurrence } from "../../models/occurrence";
-import { OccurrenceStepLabelEnum } from "../../enums/occurrenceStep";
+import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../../enums/occurrenceStep";
 import TableKanbanView from "./components/tableView";
 
 import usePartner from "../../hooks/usePartner";
@@ -41,6 +41,8 @@ export interface IForm {
   finalized?: boolean;
   addDispatch?: (occurrence: Occurrence, dispatch: OccurrenceDispatch) => Promise<{wasCreated: boolean, error?: string, dispatch?: OccurrenceDispatch}>;
   cancelDispatch?: (occurrence: Occurrence, dispatch: OccurrenceDispatch, reason: string, description: string) => Promise<{wasCanceled: boolean, error?: string, dispatch?: OccurrenceDispatch}>;
+  hiddenSaveButton?: boolean;
+  changeStep?: (occurrence: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum) => Promise<Occurrence | null>;
 }
 
 export interface IChildForm {

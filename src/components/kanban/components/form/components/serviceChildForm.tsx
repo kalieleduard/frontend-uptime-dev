@@ -28,8 +28,8 @@ const ServiceChildForm = (props: IChildForm) => {
                                 style={{ height: 85 }}
                                 placeholder="Observações"
                                 rows={3}
-                                value={props.step?.observation}
-                                onChange={(e) => props.step && props.setOccurrenceStepValue(props.step.name as OccurrenceStepLabelEnum, 'observation', e.target.value)}
+                                value={props.occurrence?.observation}
+                                onChange={(e) => props.occurrence && props.setOccurrenceValue('observation', e.target.value)}
                                 disabled={props.disabledAllFields || props.disabledFields.includes('observation')}
                                 maxLength={500}
                             />
@@ -952,6 +952,26 @@ const ServiceChildForm = (props: IChildForm) => {
                                 }
                             }}
                             disabled={props.disabledAllFields || props.disabledFields.includes('vehicleCriticalPayload')}
+                        />
+                    </div>
+                )}
+
+                {props.hiddenFields.includes('status') ? null : (
+                    <div className={`form-group form-group-lg w-full ${props.hasError && props.requiredFields.includes('status') && !props.occurrence?.status ? 'has-error' : ''}`}>
+                        <label htmlFor="status" className="truncate">Status{props.requiredFields.includes('status') ? ' *' : ''}</label>
+                        <Select
+                            id="status"
+                            options={[
+                                { id: "undefined", label: "Selecione o status" },
+                                { id: "OPEN", label: "Aberto" },
+                                { id: "CANCELLED", label: "Cancelado" },
+                                { id: "FINISHED", label: "Finalizado" },
+                            ]}
+                            value={[props.occurrence?.status ?? "undefined"]}
+                            onChange={(e) => {
+                                props.occurrence && props.setOccurrenceValue('status', e?.id);
+                            }}
+                            disabled={props.disabledAllFields || props.disabledFields.includes('status')}
                         />
                     </div>
                 )}

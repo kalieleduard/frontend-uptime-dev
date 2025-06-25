@@ -9,6 +9,7 @@ import SuccessDialog from "../../../../components/dialogs/SuccessDialog";
 import CallFormBoxSchedule from "./components/callFormBoxSchedule";
 import { IForm } from "../..";
 import BoxScheduleModal from "../../../../pages/controlTower/boxControl/components/schedule/dialogs/BoxScheduleModal";
+import { OccurrenceStepEnum } from "../../../../enums/occurrenceStep";
 
 const CallForm = (props: IForm) => {
   const [showErrorDialog, setShowErrorDialog] = useState(false);
@@ -105,6 +106,8 @@ const CallForm = (props: IForm) => {
         onClose={handleCloseBoxModal}
         onSave={handleSaveBoxSchedule}
         initialData={boxSchedule}
+        occurrenceUuid={props.occurrence?.id ?? ''}
+        dn={props.occurrence?.dealershipDn ?? ''}
       />
 
       <ServiceChildForm
@@ -144,7 +147,7 @@ const CallForm = (props: IForm) => {
 
       <hr className="my-6" />
 
-      {props.persona !== "MANAGER" && !finalized && (
+      {props.persona !== "MANAGER" && !finalized && !props.hiddenSaveButton && (
         <div className="flex justify-end">
           <button
             className={`btn btn-primary ${loading ? "btn-loading disabled" : ""
@@ -162,6 +165,27 @@ const CallForm = (props: IForm) => {
             disabled={loading || disabledAllFields}
           >
             Salvar {props.finalized?.toString()}
+          </button>
+        </div>
+      )}
+
+      {props.persona !== 'MANAGER' && !props.finalized && props.hiddenSaveButton && props.occurrence?.steps?.length === 0 && (
+        <div className="flex justify-end">
+          <button
+            className={`btn btn-primary ${loading ? "btn-loading disabled" : ""}`}
+            type="button"
+            onClick={async () => {
+              if (!props.occurrence || !props.changeStep) return;
+              const success = await props.changeStep(props.occurrence, OccurrenceStepEnum.CALL, OccurrenceStepEnum.CALL);
+              if (success) {
+                setShowSuccessDialog(true);
+              } else {
+                setShowErrorDialog(true);
+              }
+            }}
+            disabled={loading || disabledAllFields}
+          >
+            Abrir chamado
           </button>
         </div>
       )}

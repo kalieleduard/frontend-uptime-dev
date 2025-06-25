@@ -52,6 +52,8 @@ export const OccurrenceDto = (data: any): Occurrence => {
     renter: data.renter,
     scheduleNumber: data.scheduleNumber,
     protocolNumber: data.protocolNumber,
+    observation: data.observation,
+    status: data.status,
 
     // Campos de pedido de peça
     partOrderDtOrder: data.partOrder?.dtOrder ? new Date(data.partOrder.dtOrder) : undefined,

@@ -3,6 +3,7 @@ import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 import { Occurrence } from "../../../models/occurrence";
 import SummaryDialog from "../dialogs/summaryDialog";
 import { convertTimeStringToMilliseconds, formatMilisecondsInDaysHoursMinutes } from "../../../utils/dateUtils";
+import { OccurrenceStepEnum } from "../../../enums/occurrenceStep";
 
 interface IVehicleCardProps {
   occurrence: Occurrence;
@@ -15,6 +16,7 @@ interface IVehicleCardProps {
   finalized?: boolean;
   occurrenceStepAvailable: string[];
   partners?: { id: string, name: string }[];
+  changeStep?: (occurrence: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum) => Promise<Occurrence | null>;
 }
 
 export const VehicleCard = (props: IVehicleCardProps) => {
@@ -130,6 +132,7 @@ export const VehicleCard = (props: IVehicleCardProps) => {
         finalized={props.finalized}
         occurrenceStepAvailable={props.occurrenceStepAvailable}
         partners={props.partners}
+        changeStep={props.changeStep}
       />
     </>
   );

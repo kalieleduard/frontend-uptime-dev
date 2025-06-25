@@ -85,7 +85,7 @@ const FourthDiagnosisForm = (props: IForm) => {
 
             <hr className="my-6" />
 
-            {(props.persona !== 'MANAGER' && !props.finalized) && <div className="flex justify-end">
+            {(props.persona !== 'MANAGER' && !props.finalized) && !props.hiddenSaveButton && <div className="flex justify-end">
                 <button
                     className={`btn btn-primary ${props.loading ? 'btn-loading disabled' : ''}`}
                     type="button"

@@ -5,7 +5,7 @@ import { Occurrence } from "../../../models/occurrence";
 import { capitalize } from "../../../utils/stringUtils";
 import { fetchOccurrence } from "../../../api/fetchOccurence";
 
-import { OccurrenceStepLabelEnum } from "../../../enums/occurrenceStep";
+import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../../../enums/occurrenceStep";
 
 import CallForm from "../components/form/callForm";
 import ScreeningForm from "../components/form/screeningForm";
@@ -37,6 +37,7 @@ interface ISummaryDialogProps {
     finalized?: boolean;
     occurrenceStepAvailable: string[];
     partners?: { id: string, name: string }[];
+    changeStep?: (occurrence: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum) => Promise<Occurrence | null>;
 }
 
 const SummaryDialog = (props: ISummaryDialogProps) => {
@@ -64,7 +65,9 @@ const SummaryDialog = (props: ISummaryDialogProps) => {
         persona: props.persona,
         finalized: props.finalized,
         occurrenceStepAvailable: props.occurrenceStepAvailable,
-        partners: props.partners
+        partners: props.partners,
+        hiddenSaveButton: true,
+        changeStep: props.changeStep
     }
 
     const form = () => {

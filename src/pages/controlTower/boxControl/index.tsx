@@ -139,6 +139,8 @@ const BoxControl = () => {
             isOpen={showScheduleModal}
             onClose={() => setShowScheduleModal(false)}
             onSave={handleSaveSchedule}
+            occurrenceUuid={''}
+            dn={''}
           />
         </>
       )}

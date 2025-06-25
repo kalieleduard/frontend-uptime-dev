@@ -98,7 +98,9 @@ export interface Occurrence {
   protocolNumber?: string; // Número do protocolo (AUTOMÁTICO, SE NÃO TIVER PREENCHER OBRIGATORIAMENTE)
   scheduleNumber?: string; // UUID do agendamento
   modules?: OccurrenceModule[];
-
+  observation?: string; // Observações (ABERTO, OPCIONAL)
+  status?: string; // Status (ABERTO, OPCIONAL)
+  
   // Steps
   steps?: OccurrenceStep[];
   
