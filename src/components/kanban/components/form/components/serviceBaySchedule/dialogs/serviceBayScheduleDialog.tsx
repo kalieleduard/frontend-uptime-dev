@@ -32,7 +32,7 @@ interface IServiceBayScheduleModalProps {
   setServiceBaySchedule: (data: IServiceBayScheduleForm) => void;
 }
 
-export const ServiceBayScheduleModal = ({
+export const ServiceBayScheduleDialog = ({
   scheduleServiceBays,
   serviceBays,
   isOpen,

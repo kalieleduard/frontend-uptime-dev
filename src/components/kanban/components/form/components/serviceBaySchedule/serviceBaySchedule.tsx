@@ -4,7 +4,7 @@ import useServiceBay from "../../../../../../hooks/useServiceBay";
 import { ServiceBaySchedule } from "../../../../../../models/serviceBay";
 import useDealership from "../../../../../../hooks/useDealership";
 import { deleteServiceBaySchedule } from "../../../../../../api/serviceBay";
-import { ServiceBayScheduleModal, IServiceBayScheduleForm } from "./dialogs/ServiceBayScheduleModal";
+import { ServiceBayScheduleDialog, IServiceBayScheduleForm } from "./dialogs/serviceBayScheduleDialog";
 
 interface IServiceBayScheduleCardProps {
     occurrence?: Occurrence;
@@ -77,7 +77,7 @@ const ServiceBayScheduleCard = (props: IServiceBayScheduleCardProps) => {
                 </div>
             </div>
 
-            <ServiceBayScheduleModal
+            <ServiceBayScheduleDialog
                 isOpen={isOpen}
                 onClose={() => setIsOpen(false)}
                 onDelete={async () => {
