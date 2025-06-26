@@ -1,15 +1,15 @@
+import { useEffect, useState } from "react";
+
 import Dialog from "@rio-cloud/rio-uikit/Dialog";
 import Button from "@rio-cloud/rio-uikit/Button";
 import Select from "@rio-cloud/rio-uikit/Select";
 import DatePicker from "@rio-cloud/rio-uikit/DatePicker";
 import TimePicker from "@rio-cloud/rio-uikit/TimePicker";
-import { useEffect, useState } from "react";
-import {
-  ServiceBay,
-  ServiceBaySchedule,
-} from "../../../../../../../models/serviceBay";
-import ErrorDialog from "../../../../../../dialogs/ErrorDialog";
+
 import { Occurrence } from "../../../../../../../models/occurrence";
+import { ServiceBay, ServiceBaySchedule } from "../../../../../../../models/serviceBay";
+
+import ErrorDialog from "../../../../../../dialogs/ErrorDialog";
 import ConfirmDialog from "../../../../../../dialogs/ConfirmDialog";
 
 export interface IServiceBayScheduleForm {
@@ -32,7 +32,7 @@ interface IServiceBayScheduleModalProps {
   setServiceBaySchedule: (data: IServiceBayScheduleForm) => void;
 }
 
-const ServiceBayScheduleModal = ({
+export const ServiceBayScheduleModal = ({
   scheduleServiceBays,
   serviceBays,
   isOpen,
@@ -350,5 +350,3 @@ const ServiceBayScheduleModal = ({
     </>
   );
 };
-
-export default ServiceBayScheduleModal;

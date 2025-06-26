@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { Occurrence } from "../../../../../../models/occurrence";
-import ServiceBayScheduleModal, { IServiceBayScheduleForm } from "./dialogs/ServiceBayScheduleModal";
 import useServiceBay from "../../../../../../hooks/useServiceBay";
 import { ServiceBaySchedule } from "../../../../../../models/serviceBay";
 import useDealership from "../../../../../../hooks/useDealership";
 import { deleteServiceBaySchedule } from "../../../../../../api/serviceBay";
+import { ServiceBayScheduleModal, IServiceBayScheduleForm } from "./dialogs/ServiceBayScheduleModal";
 
 interface IServiceBayScheduleCardProps {
     occurrence?: Occurrence;
