@@ -42,7 +42,7 @@ const ServiceChildForm = (props: IChildForm) => {
                                     value={props.occurrence?.observation}
                                     onChange={(e) => props.occurrence && props.setOccurrenceValue('observation', e.target.value)}
                                     disabled={props.disabledAllFields || props.disabledFields.includes('observation')}
-                                    maxLength={500}
+                                    maxLength={600}
                                 />
                             </div>
                         </>
@@ -458,7 +458,7 @@ const ServiceChildForm = (props: IChildForm) => {
                                 value={props.step?.report}
                                 onChange={(e) => props.step && props.setOccurrenceStepValue(props.step.name as OccurrenceStepLabelEnum, 'report', e.target.value)}
                                 disabled={props.disabledAllFields || props.disabledFields.includes('report')}
-                                maxLength={500}
+                                maxLength={600}
                             />
                         </div>
                     )}
@@ -966,26 +966,6 @@ const ServiceChildForm = (props: IChildForm) => {
                             />
                         </div>
                     )}
-
-                    {props.hiddenFields.includes('status') ? null : (
-                        <div className={`form-group form-group-lg w-full ${props.hasError && props.requiredFields.includes('status') && !props.occurrence?.status ? 'has-error' : ''}`}>
-                            <label htmlFor="status" className="truncate">Status{props.requiredFields.includes('status') ? ' *' : ''}</label>
-                            <Select
-                                id="status"
-                                options={[
-                                    { id: "undefined", label: "Selecione o status" },
-                                    { id: "OPEN", label: "Aberto" },
-                                    { id: "CANCELLED", label: "Cancelado" },
-                                    { id: "FINISHED", label: "Finalizado" },
-                                ]}
-                                value={[props.occurrence?.status ?? "undefined"]}
-                                onChange={(e) => {
-                                    props.occurrence && props.setOccurrenceValue('status', e?.id);
-                                }}
-                                disabled={props.disabledAllFields || props.disabledFields.includes('status')}
-                            />
-                        </div>
-                    )}
                 </div>
 
                 <div className={`flex justify-between w-full gap-6 ${isMobile() ? 'flex-wrap' : ''}`}>
@@ -999,7 +979,7 @@ const ServiceChildForm = (props: IChildForm) => {
                                 value={props.occurrence?.solutionProposed}
                                 onChange={(e) => props.occurrence && props.setOccurrenceValue('solutionProposed', e.target.value)}
                                 disabled={props.disabledAllFields || props.disabledFields.includes('solutionProposed')}
-                                maxLength={500}
+                                maxLength={600}
                             />
                         </div>
                     )}
