@@ -1,4 +1,5 @@
 import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../enums/occurrenceStep";
+import { ServiceBaySchedule } from "./serviceBay";
 
 export interface OccurrenceStep {
   id?: string;
@@ -43,9 +44,9 @@ export interface Occurrence {
   vehicleMaximumPayload?: string; // Peso da carga (ABERTO, OBRIGATÓRIO)
   vehicleCriticalPayload?: boolean; // Carga Critica (S/N - OBRIGATÓRIO)
   vehicleStopped?: boolean; // Unidade Parada (SIM/NÃO) - OBRIGATÓRIO
-          // Consultor mecânico do box (string)
-  boxDateStart?: Date | string;   // Data/hora início do agendamento do box
-  boxDateEnd?: Date | string;     // Data/hora fim do agendamento do box
+
+  // Box Schedule
+  boxSchedule?: ServiceBaySchedule;
 
   // Driver Information
   driverName?: string; // Nome do motorista (ABERTO, OBRIGATÓRIO)

@@ -22,6 +22,7 @@ import AwaitingRepairForm from "../components/form/awaitingRepairForm";
 import RepairForm from "../components/form/repairForm";
 import ReleaseForm from "../components/form/releaseForm";
 import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
+import { fetchServiceBayScheduleByOccurrence } from "../../../api/fetchServiceBay";
 
 import "../styles.scss";
 
@@ -47,7 +48,8 @@ const SummaryDialog = (props: ISummaryDialogProps) => {
     useEffect(() => {
         const fetchStep = async () => {
             const occurrence = await fetchOccurrence(props.occurrence?.id ?? '', props.persona, props.finalized);
-            setOccurrence(occurrence ? { ...occurrence } : {} as Occurrence);
+            const serviceBaySchedule = await fetchServiceBayScheduleByOccurrence(occurrence?.id ?? "");
+            setOccurrence(occurrence ? { ...occurrence, boxSchedule: serviceBaySchedule } : {} as Occurrence);
         }
         if (props.showDialog) fetchStep();
     }, [props.showDialog]);

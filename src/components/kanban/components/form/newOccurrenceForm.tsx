@@ -7,6 +7,7 @@ import ErrorDialog from "../../../../components/dialogs/ErrorDialog";
 import { IForm } from "../..";
 import SuccessDialog from "../../../../components/dialogs/SuccessDialog";
 import ServiceChildForm from "./components/serviceChildForm";
+import { createServiceBaySchedule } from "../../../../api/serviceBay";
 
 const NewOccurrenceForm = (props: IForm) => {
 
@@ -87,6 +88,7 @@ const NewOccurrenceForm = (props: IForm) => {
         setOccurrenceStepValue={props.setOccurrenceStepValue}
         partners={props.partners}
         hasError={hasError}
+        persona={props.persona}
       />
 
       {(props.persona !== 'MANAGER' && !props.finalized) && !props.hiddenSaveButton && <div className="flex justify-end">
@@ -103,6 +105,14 @@ const NewOccurrenceForm = (props: IForm) => {
               steps: [{...props.step, latest: 0 }]
             });
             if (wasCreated) {
+              if (props.occurrence.boxSchedule) {
+                // TODO: se der erro, desfazer o create da occurrence
+                await createServiceBaySchedule({
+                  ...props.occurrence.boxSchedule,
+                  occurrence: props.occurrence.boxSchedule.occurrence?.id,
+                  serviceBay: props.occurrence.boxSchedule.serviceBay?.id,
+                });
+              }
               setShowSuccessDialog(true);
             } else {
               setErrorMessage(error || 'Ocorreu um erro ao criar o chamado. Por favor, tente novamente ou entre em contato com o suporte.');

@@ -1,7 +1,6 @@
 import { Select, Spinner } from "@rio-cloud/rio-uikit";
 import { useNavigate } from "react-router-dom";
 
-import { formatPhoneNumber } from "../../../../../../utils/phoneUtils";
 import Checkbox from "@rio-cloud/rio-uikit/Checkbox";
 import { MechanicalAssistanceDtc } from "../../../../../../models/mechanicalAssistance";
 

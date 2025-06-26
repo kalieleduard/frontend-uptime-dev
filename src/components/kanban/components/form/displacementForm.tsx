@@ -87,8 +87,8 @@ const DisplacementForm = (props: IForm) => {
                     'source',
                     'vehiclePayloadType',
                     'vehicleMaximumPayload',
-                    'vehicleCriticalPayload'
-
+                    'vehicleCriticalPayload',
+                    'boxSchedule',
                 ]}
                 disabledAllFields={props.disabledAllFields}
                 requiredFields={requiredFieldsByStep.DISPLACEMENT}

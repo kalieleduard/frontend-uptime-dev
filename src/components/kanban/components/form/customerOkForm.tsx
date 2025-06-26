@@ -81,6 +81,7 @@ const CustomerOkForm = (props: IForm) => {
                     'literatureTroubleshooting',
                     'tasNumber',
                     'tasStatus',
+                    'boxSchedule',
                 ]}
                 disabledAllFields={props.disabledAllFields}
                 requiredFields={requiredFieldsByStep.CUSTOMER_OK}

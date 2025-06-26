@@ -79,6 +79,7 @@ const PartsInTransitForm = (props: IForm) => {
                     'partOrderDtOrder',
                     'partOrderDtEstimate',
                     'partOrderDtDeliveryEstimate',
+                    'boxSchedule',
                 ]}
                 disabledAllFields={props.disabledAllFields}
                 requiredFields={requiredFieldsByStep.PARTS_IN_TRANSIT}

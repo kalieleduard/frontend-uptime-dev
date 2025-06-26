@@ -87,33 +87,33 @@ export const occurrenceToJson = (occurrence: Occurrence): any => {
 export const createOccurrenceJson = (occurrence: Occurrence): any => {
   return {
     "vehicle": {
-        "chassis": occurrence.vehicleChassis,
-        "model": occurrence.vehicleModel,
-        "licencePlace": occurrence.vehicleLicensePlate,
-        "vehicleType": occurrence.vehicleType,
-        "vehicleName": occurrence.vehicleName,
-        "vehicleYear": occurrence.vehicleYear,
-        "orderDate": occurrence.osDtOpenAt?.toISOString(),
-        "odometer": occurrence.vehicleOdometer,
-        "hourMeter": occurrence.vehicleHourmeter,
-        "customer": occurrence.customer,
-        "renter": occurrence.renter,
-        "legislation": occurrence.emissionStandard
+      "chassis": occurrence.vehicleChassis,
+      "model": occurrence.vehicleModel,
+      "licencePlace": occurrence.vehicleLicensePlate,
+      "vehicleType": occurrence.vehicleType,
+      "vehicleName": occurrence.vehicleName,
+      "vehicleYear": occurrence.vehicleYear,
+      "orderDate": occurrence.osDtOpenAt?.toISOString(),
+      "odometer": occurrence.vehicleOdometer,
+      "hourMeter": occurrence.vehicleHourmeter,
+      "customer": occurrence.customer,
+      "renter": occurrence.renter,
+      "legislation": occurrence.emissionStandard
     },
     "driver": {
-        "name": occurrence.driverName,
-        "driverLicenseNumber": occurrence.driverLicenseNumber,
-        "phone": occurrence.driverPhone
+      "name": occurrence.driverName,
+      "driverLicenseNumber": occurrence.driverLicenseNumber,
+      "phone": occurrence.driverPhone
     },
     "dealership": {
-        "dn": occurrence.dealershipDn,
-        "name": occurrence.dealershipName,
-        "regional": occurrence.dealershipDemarcatedArea,
-        "cnpj": occurrence.dealershipUniqueId,
-        "local": occurrence.dealershipLocation,
-        "representative": occurrence.dealershipRepresentative,
-        "cellNumber": occurrence.dealershipPhone,
-        "area": occurrence.dealershipDemarcatedArea
+      "dn": occurrence.dealershipDn,
+      "name": occurrence.dealershipName,
+      "regional": occurrence.dealershipDemarcatedArea,
+      "cnpj": occurrence.dealershipUniqueId,
+      "local": occurrence.dealershipLocation,
+      "representative": occurrence.dealershipRepresentative,
+      "cellNumber": occurrence.dealershipPhone,
+      "area": occurrence.dealershipDemarcatedArea
     },
     "observation": occurrence.observation ?? 'OPEN',
     "status": occurrence.status ?? 'OPEN',
@@ -122,9 +122,9 @@ export const createOccurrenceJson = (occurrence: Occurrence): any => {
     "startDate": occurrence.steps?.find(step => step.step === OccurrenceStepEnum.CALL)?.dtStart?.toISOString(),
     "estimatedTime": occurrence.steps?.find(step => step.step === OccurrenceStepEnum.CALL)?.estimatedTime ?? '00:00',
     "dtcs": occurrence.modules?.map((module: OccurrenceModule) => ({
-        "module": module.name,
-        "spn": module.spn,
-        "fmi": module.fmi
+      "module": module.name,
+      "spn": module.spn,
+      "fmi": module.fmi
     })),
     "report": occurrence.steps?.find(step => step.step === OccurrenceStepEnum.CALL)?.report ?? '',
     "stopped": occurrence.vehicleStopped,
@@ -138,5 +138,11 @@ export const createOccurrenceJson = (occurrence: Occurrence): any => {
     "loadWeight": occurrence.vehicleMaximumPayload,
     "criticalLoad": occurrence.vehicleCriticalPayload,
     "partnerId": occurrence.partnerId,
+    "boxSchedule": occurrence.boxSchedule ? {
+      "startDate": occurrence.boxSchedule.startDate?.toISOString(),
+      "endDate": occurrence.boxSchedule.endDate?.toISOString(),
+      "serviceBayId": occurrence.boxSchedule.serviceBay?.id,
+      "dn": occurrence.dealershipDn
+    } : null,
   }
 };

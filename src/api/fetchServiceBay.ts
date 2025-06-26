@@ -44,3 +44,25 @@ export const fetchServiceBayScheduleList = async (startDate: Date, endDate: Date
         return undefined;
     }
 }
+
+export const fetchServiceBayScheduleByOccurrence = async (occurrenceId: string): Promise<ServiceBaySchedule | undefined> => {
+    const apiService = new ApiService();
+    
+    
+    try {
+        // const response = await apiService.get<any>(`/service-bay-schedule/occurrence/${occurrenceId}`);
+        // const serviceBaySchedule = response.data;
+        
+        const startDateString = new Date(new Date().getFullYear(), 0, 1).toISOString().split('.')[0];
+        const endDateString = new Date(new Date().getFullYear(), 11, 31).toISOString().split('.')[0];
+        const response = await apiService.get<any>(`/service-bay-schedule?startDate=${startDateString}&endDate=${endDateString}`);
+        const serviceBaySchedule = response.data.find((schedule: any) => schedule.occurrence.uuid === occurrenceId);
+        
+        if (response.status === 200) {
+            return ServiceBayScheduleDto(serviceBaySchedule);
+        } else return undefined;
+    } catch (error) {
+        console.error(error);
+        return undefined;
+    }
+}

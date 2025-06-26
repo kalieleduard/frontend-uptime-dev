@@ -78,6 +78,7 @@ const ReleaseForm = (props: IForm) => {
                     'partOrderDtOrder',
                     'partOrderDtEstimate',
                     'partOrderDtDeliveryEstimate',
+                    'boxSchedule',
                 ]}
                 disabledAllFields={props.disabledAllFields}
                 requiredFields={requiredFieldsByStep.RELEASE}
