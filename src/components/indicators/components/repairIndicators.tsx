@@ -13,9 +13,6 @@ interface IRepairIndicators {
 
 const RepairIndicators = (props: IRepairIndicators) => {
   const { barChartData, formatValue, onBarClick } = props;
-
-  console.log("RepairIndicators barChartData", barChartData);
-
   return (
     <div className="margin-bottom-0 min-w-[1500px] h-[170px]">
       <BarChart

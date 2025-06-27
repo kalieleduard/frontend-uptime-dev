@@ -26,6 +26,8 @@ interface IGroupTable {
       qtd: number;
       averageTime?: string;
     }[];
+    total: number;
+    averageTime: number;
   }[];
 }
 
@@ -99,16 +101,13 @@ const GroupTable = (props: IGroupTable) => {
               </td>
             </tr>
           ) : (
-            props.data.map((row, index) => (
+            props.data
+            .filter((row) => row.items.length > 0 && row.group !== 'Total')
+            .map((row, index) => (
               <>
                 <tr className="bg-[#F6F6F6] font-semibold">
                   <td>{row.group}</td>
-                  <td>
-                    {row.items
-                      .reduce((acc, curr) => acc + curr.qtd, 0)
-                      .toString()
-                      .padStart(2, "0")}
-                  </td>
+                  <td>{row.total}</td>
                 </tr>
                 {row.items.map((item, index) => {
                   return (
@@ -116,10 +115,8 @@ const GroupTable = (props: IGroupTable) => {
                       <td>{item.name}</td>
                       <td>
                         {props.metric === "average"
-                          ? formatMilisecondsInDaysHoursMinutes(
-                              (Number(item.averageTime) || 0) * 60000
-                            )
-                          : item.qtd.toString().padStart(2, "0")}
+                          ? item.averageTime
+                          : item.qtd}
                       </td>
                     </tr>
                   );
@@ -138,22 +135,8 @@ const GroupTable = (props: IGroupTable) => {
               <td>
                 <strong>
                   {props.metric === "average"
-                    ? formatMilisecondsInDaysHoursMinutes(
-                        props.data
-                          .map((e) => e.items)
-                          .flat()
-                          .reduce(
-                            (acc, curr) =>
-                              acc + (Number(curr.averageTime) || 0),
-                            0
-                          ) * 60000
-                      )
-                    : props.data
-                        .map((e) => e.items)
-                        .flat()
-                        .reduce((acc, curr) => acc + curr.qtd, 0)
-                        .toString()
-                        .padStart(2, "0")}
+                    ? props.data.find((row) => row.group === 'Total')?.averageTime
+                    : props.data.find((row) => row.group === 'Total')?.total}
                 </strong>
               </td>
             </tr>
