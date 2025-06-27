@@ -11,14 +11,14 @@ interface ISchedulingCardProps {
 
 const SchedulingCard = (props: ISchedulingCardProps) => {
   const scheduleHours = (): number => {
-    if(props.atPoint === 'allDay') return 11;
-    if(props.atPoint === 'end') return props.serviceBaySchedule.endDate!.getHours() - 8;
+    if(props.atPoint === 'allDay') return 24;
+    if(props.atPoint === 'end') return props.serviceBaySchedule.endDate!.getHours();
     
     const workdayEnd = new Date(props.serviceBaySchedule.startDate!);
     workdayEnd.setHours(19, 0, 0, 0);
     const hoursUntilEndOfDay = Math.ceil((workdayEnd.getTime() - props.serviceBaySchedule.startDate!.getTime()) / (1000 * 60 * 60));
     const scheduledHours = Math.ceil((props.serviceBaySchedule.endDate!.getTime() - props.serviceBaySchedule.startDate!.getTime()) / (1000 * 60 * 60));
-    return Math.min(hoursUntilEndOfDay, scheduledHours);
+    return Math.min(hoursUntilEndOfDay, scheduledHours) < 1 ? 1 : Math.min(hoursUntilEndOfDay, scheduledHours);
   }
 
   return (

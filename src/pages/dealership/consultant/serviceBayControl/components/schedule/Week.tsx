@@ -76,7 +76,7 @@ const Week = ({
     date: Date,
     hour: number
   ): ServiceBaySchedule | undefined => {
-    if (hour !== 8) return undefined;
+    if (hour !== 0) return undefined;
     return consultantMonthSchedule.find((schedule) => {
       if (
         !schedule.startDate ||
@@ -96,7 +96,7 @@ const Week = ({
     date: Date,
     hour: number
   ): ServiceBaySchedule | undefined => {
-    if (hour !== 8) return undefined;
+    if (hour !== 0) return undefined;
     return consultantMonthSchedule.find((schedule) => {
       if (
         !schedule.startDate ||
@@ -136,18 +136,11 @@ const Week = ({
           <tr key={hour}>
             <td className="display-flex justify-content-center align-items-center">{`${hour < 10 ? `0${hour}` : hour}:00`}</td>
             {Array.from({ length: 7 }).map((_, day) => {
-              const availableDateTime = !(
-                day === 6 ||
-                (day === 5 && hour > 12)
-              );
-
               return (
                 <td
                   style={{ height: 121, width: 100 }}
                   className={`border ${
-                    !availableDateTime
-                      ? ""
-                      : currentDate.getDate() === firstWeekDay.getDate() + day
+                    currentDate.getDate() === firstWeekDay.getDate() + day
                       ? "bg-highlight-decent"
                       : ""
                   }`}

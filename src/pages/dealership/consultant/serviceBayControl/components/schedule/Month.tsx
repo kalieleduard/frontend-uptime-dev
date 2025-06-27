@@ -68,7 +68,6 @@ const Month = ({
                       );
                     }
                   );
-                  console.log("Days in month:", consultantMonthSchedule);
                 }
                 return (
                   <td
