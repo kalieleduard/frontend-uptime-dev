@@ -115,18 +115,12 @@ const Day = ({
         </tr>
       </thead>
       <tbody>
-        {Array.from({ length: 11 }).map((_, hour) => {
-          const availableDateTime = !(
-            currentDate.getDay() === 0 ||
-            (currentDate.getDay() === 6 && hour + 8 > 12)
-          );
+        {Array.from({ length: 24 }).map((_, hour) => {
           return (
-            <tr key={hour + 8}>
-              <td className="display-flex justify-content-center align-items-center">{`${
-                hour + 8
-              }:00`}</td>
+            <tr key={hour}>
+              <td className="display-flex justify-content-center align-items-center">{`${hour < 10 ? `0${hour}` : hour}:00`}</td>
               <td style={{ height: 121, width: 100 }} className={`border`}>
-                {getCard(currentDate, hour + 8)}
+                {getCard(currentDate, hour)}
               </td>
             </tr>
           );

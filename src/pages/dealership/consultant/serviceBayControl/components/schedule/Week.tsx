@@ -132,15 +132,13 @@ const Week = ({
         </tr>
       </thead>
       <tbody>
-        {Array.from({ length: 11 }).map((_, hour) => (
-          <tr key={hour + 8}>
-            <td className="display-flex justify-content-center align-items-center">{`${
-              hour + 8
-            }:00`}</td>
+        {Array.from({ length: 24 }).map((_, hour) => (
+          <tr key={hour}>
+            <td className="display-flex justify-content-center align-items-center">{`${hour < 10 ? `0${hour}` : hour}:00`}</td>
             {Array.from({ length: 7 }).map((_, day) => {
               const availableDateTime = !(
                 day === 6 ||
-                (day === 5 && hour + 8 > 12)
+                (day === 5 && hour > 12)
               );
 
               return (
@@ -155,7 +153,7 @@ const Week = ({
                   }`}
                   key={day}
                 >
-                  {getCard(addDays(firstWeekDay, day), hour + 8)}
+                  {getCard(addDays(firstWeekDay, day), hour)}
                 </td>
               );
             })}
