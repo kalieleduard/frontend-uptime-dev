@@ -41,7 +41,7 @@ function useIndicators(persona: 'TOWER' | 'MANAGER' | 'CONSULTANT' | 'PARTNERSHI
     const [city, setCity] = useState<string | undefined>(undefined);
     const [cityIndicators, setCityIndicators] = useState<{ name: string, qtd: number, averageTime: number }[]>([]);
 
-    const [groupIndicators, setGroupIndicators] = useState<{ group: string, items: { name: string, qtd: number }[] }[]>([]);
+    const [groupIndicators, setGroupIndicators] = useState<{ group: string, items: { name: string, qtd: number }[], total: number, averageTime: number }[]>([]);
 
     useEffect(() => {
         const fetchData = async () => {
