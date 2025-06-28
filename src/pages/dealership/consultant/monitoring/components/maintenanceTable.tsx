@@ -48,6 +48,7 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
     handleCloseAlertSidebar,
     alertSidebar,
     alert,
+    assetAlerts,
   } = useAssetAlert(props.assets.map((asset) => asset.id));
   const {
     assetManuals,
@@ -489,7 +490,7 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
 
       {alertSidebar && (
         <VehicleAlerts
-          vehicleData={alert}
+          alerts={assetAlerts}
           closeSidebar={handleCloseAlertSidebar}
         />
       )}

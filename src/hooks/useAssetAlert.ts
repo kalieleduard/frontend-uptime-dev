@@ -5,6 +5,7 @@ function useAssetAlert(assetIds: string[]) {
     const [alerts, setAlerts] = useState<any[]>([]);
     const [alertSidebar, setAlertSidebar] = useState(false);
     const [alert, setAlert] = useState<any>(null);
+    const [assetAlerts, setAssetAlerts] = useState<any[]>([]);
 
     useEffect(() => {
         getAlerts(assetIds);
@@ -16,7 +17,7 @@ function useAssetAlert(assetIds: string[]) {
         const endAt = new Date(today.setHours(23, 59, 59, 999)).toISOString();
 
         const bodyData = {
-            pageSize: 50,
+            pageSize: 100,
             page: 0,
             assetIds,
             tagIds: [],
@@ -27,8 +28,8 @@ function useAssetAlert(assetIds: string[]) {
             zone: "UTC-3",
         };
 
-        const alerts = Array.isArray(await fetchAlerts(bodyData)) ? await fetchAlerts(bodyData) : [];
-        setAlerts(alerts);
+        const alertsResponse = await fetchAlerts(bodyData);
+        setAlerts(alertsResponse ?? []);
     }
 
     const hasAlert = (assetId: string): boolean => {
@@ -39,9 +40,11 @@ function useAssetAlert(assetIds: string[]) {
     const handleAlertSidebar = (assetId: string) => {
         if (!assetId) return;
         const alert = alerts?.find((alert) => alert?.vehicleId === assetId);
-        if (!alert) return;
+        const assetAlerts = alerts?.filter((alert) => alert?.vehicleId === assetId);
+        if (!alert || !assetAlerts.length) return;
         setAlertSidebar(!alertSidebar);
         setAlert(alert);
+        setAssetAlerts(assetAlerts);
     };
 
     const handleCloseAlertSidebar = () => {
@@ -49,7 +52,7 @@ function useAssetAlert(assetIds: string[]) {
         setAlert(null);
     };
 
-    return { hasAlert, handleAlertSidebar, handleCloseAlertSidebar, alertSidebar, alert };
+    return { hasAlert, handleAlertSidebar, handleCloseAlertSidebar, alertSidebar, alert, assetAlerts };
 }
 
 export default useAssetAlert;
