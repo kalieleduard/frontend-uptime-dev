@@ -8,30 +8,38 @@ export interface IAssetManuals {
 }
 
 function useAssetManuals() {
-    const [assetManualsSidebar, setAssetManualsSidebar] = useState(false);
     const [assetManuals, setAssetManuals] = useState<IAssetManuals | null>(null);
+    const [assetManualsLoading, setAssetManualsLoading] = useState(false);
+    const [assetManualsDialog, setAssetManualsDialog] = useState(false);
+
+    const [assetManualsChassis, setAssetManualsChassis] = useState<string>("");
 
     const getManuals = async (chassis: string) => {
         try {
             const manuals = await fetchManuals(chassis);
             setAssetManuals(manuals);
         } catch (error) {
-            console.error("Error fetching manuals for chassis:", error);
-            alert("Erro ao buscar manuais. Por favor, tente novamente.");
+            setAssetManuals(null);
         };
     }
 
     const handleAssetManualsSidebar = async (chassis: string) => {
+        setAssetManualsChassis(chassis);
+        setAssetManualsLoading(true);
+        setAssetManualsDialog(true);
+
         await getManuals(chassis);
-        if(assetManuals) setAssetManualsSidebar(!assetManualsSidebar);
+
+        setAssetManualsLoading(false);
     };
     
     const handleCloseAssetManualsSidebar = () => {
-        setAssetManualsSidebar(false);
+        setAssetManualsDialog(false);
         setAssetManuals(null);
+        setAssetManualsChassis("");
     };
 
-    return { assetManualsSidebar, assetManuals, handleAssetManualsSidebar, handleCloseAssetManualsSidebar }
+    return { assetManuals, handleAssetManualsSidebar, handleCloseAssetManualsSidebar, assetManualsDialog, assetManualsLoading, assetManualsChassis }
 }
 
 export default useAssetManuals;

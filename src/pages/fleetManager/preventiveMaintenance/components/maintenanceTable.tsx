@@ -48,14 +48,15 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
     handleAlertSidebar,
     handleCloseAlertSidebar,
     alertSidebar,
-    alert,
     assetAlerts,
   } = useAssetAlert(props.assets.map((asset) => asset.id));
   const {
-    assetManuals,
-    assetManualsSidebar,
     handleAssetManualsSidebar,
     handleCloseAssetManualsSidebar,
+    assetManuals,
+    assetManualsLoading,
+    assetManualsDialog,
+    assetManualsChassis,
   } = useAssetManuals();
   const {
     handlePeriodicReviewSidebar,
@@ -489,13 +490,15 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
           closeSidebar={handleCloseAlertSidebar}
         />
       )}
-      {assetManualsSidebar && (
-        <ManualDialog
-          show={assetManualsSidebar}
-          close={handleCloseAssetManualsSidebar}
-          manuals={assetManuals!}
-        />
-      )}
+
+      <ManualDialog
+        show={assetManualsDialog}
+        close={handleCloseAssetManualsSidebar}
+        manuals={assetManuals!}
+        loading={assetManualsLoading}
+        chassis={assetManualsChassis}
+      />
+
       {periodicReviewSidebar && (
         <PeriodicReviews
           asset={assetPeriodicReviews}

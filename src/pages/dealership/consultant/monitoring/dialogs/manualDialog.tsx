@@ -1,10 +1,12 @@
-import { ClearableInput, Dialog } from "@rio-cloud/rio-uikit";
+import { ClearableInput, Dialog, Spinner } from "@rio-cloud/rio-uikit";
 import { IAssetManuals } from "../../../../../hooks/useAssetManuals";
 
 interface IManualDialogProps {
     show: boolean;
     close: () => void;
-    manuals: IAssetManuals;
+    manuals?: IAssetManuals | null;
+    chassis: string;
+    loading: boolean;
 }
 
 export const ManualDialog = (props: IManualDialogProps) => {
@@ -26,7 +28,7 @@ export const ManualDialog = (props: IManualDialogProps) => {
                   <div className="input-group">
                     <ClearableInput
                       id="chassi-search"
-                      value={props.manuals.chassis || ""}
+                      value={props.chassis}
                       disabled
                     />
                   </div>
@@ -37,7 +39,7 @@ export const ManualDialog = (props: IManualDialogProps) => {
                     <input
                       id="ano"
                       type="number"
-                      value={props.manuals?.year}
+                      value={props.manuals?.year || ""}
                       className="form-control no-controls"
                       disabled
                     />
@@ -45,7 +47,7 @@ export const ManualDialog = (props: IManualDialogProps) => {
                 </div>
               </div>
 
-              {props.manuals?.manuals && props.manuals.manuals?.length > 0 ? (
+              {!props.loading && props.manuals?.manuals && props.manuals.manuals?.length > 0 && (
                 <table className="table table-bordered mt-4">
                   <thead>
                     <tr>
@@ -71,8 +73,18 @@ export const ManualDialog = (props: IManualDialogProps) => {
                     ))}
                   </tbody>
                 </table>
-              ) : (
-                <p className="text-center mt-4">Nenhum manual encontrado.</p>
+              )}
+
+              {!props.loading && !props.manuals?.manuals?.length && (
+                <div className="flex justify-center items-center h-full m-4">
+                  <p className="text-center">Nenhum manual encontrado.</p>
+                </div>
+              )}
+
+              {props.loading && (
+                <div className="flex justify-center items-center h-full m-4">
+                  <Spinner /> <div className="ml-4">Buscando manuais...</div>
+                </div>
               )}
             </div>
           }

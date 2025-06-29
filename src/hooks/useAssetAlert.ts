@@ -4,7 +4,6 @@ import { fetchAlerts } from "../api/fetchAlerts";
 function useAssetAlert(assetIds: string[]) {
     const [alerts, setAlerts] = useState<any[]>([]);
     const [alertSidebar, setAlertSidebar] = useState(false);
-    const [alert, setAlert] = useState<any>(null);
     const [assetAlerts, setAssetAlerts] = useState<any[]>([]);
 
     useEffect(() => {
@@ -43,16 +42,15 @@ function useAssetAlert(assetIds: string[]) {
         const assetAlerts = alerts?.filter((alert) => alert?.vehicleId === assetId);
         if (!alert || !assetAlerts.length) return;
         setAlertSidebar(!alertSidebar);
-        setAlert(alert);
         setAssetAlerts(assetAlerts);
     };
 
     const handleCloseAlertSidebar = () => {
         setAlertSidebar(false);
-        setAlert(null);
+        setAssetAlerts([]);
     };
 
-    return { hasAlert, handleAlertSidebar, handleCloseAlertSidebar, alertSidebar, alert, assetAlerts };
+    return { hasAlert, handleAlertSidebar, handleCloseAlertSidebar, alertSidebar, assetAlerts };
 }
 
 export default useAssetAlert;

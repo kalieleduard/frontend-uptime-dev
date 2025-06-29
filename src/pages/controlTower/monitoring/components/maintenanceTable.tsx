@@ -47,14 +47,15 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
     handleAlertSidebar,
     handleCloseAlertSidebar,
     alertSidebar,
-    alert,
     assetAlerts,
   } = useAssetAlert(props.assets.map((asset) => asset.id));
   const {
     assetManuals,
-    assetManualsSidebar,
     handleAssetManualsSidebar,
     handleCloseAssetManualsSidebar,
+    assetManualsDialog,
+    assetManualsLoading,
+    assetManualsChassis,
   } = useAssetManuals();
   const {
     hasCampaign,
@@ -506,13 +507,15 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
           closeSidebar={handleCloseAlertSidebar}
         />
       )}
-      {assetManualsSidebar && (
-        <ManualDialog
-          show={assetManualsSidebar}
-          close={handleCloseAssetManualsSidebar}
-          manuals={assetManuals!}
-        />
-      )}
+      
+      <ManualDialog
+        show={assetManualsDialog}
+        chassis={assetManualsChassis}
+        close={handleCloseAssetManualsSidebar}
+        manuals={assetManuals}
+        loading={assetManualsLoading}
+      />
+
       {campaignSidebar && (
         <Inspections
           inspectionsData={{ list: campaigns?.list }}
