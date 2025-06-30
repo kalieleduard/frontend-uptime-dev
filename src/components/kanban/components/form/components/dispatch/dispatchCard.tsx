@@ -32,6 +32,7 @@ const DispatchCard = (props: DispatchCardProps) => {
 
   const { 
     optionsOccurrenceType,
+    optionsPayer,
     dealership, statusColor, newStatus, setNewStatus, showCancelDialog, setShowCancelDialog, 
     route, showCancelReasonDialog, setShowCancelReasonDialog, setNewRefusal, newRefusal, 
     drivers, newDriverName, setNewDriverName,
@@ -89,7 +90,7 @@ const DispatchCard = (props: DispatchCardProps) => {
                   Fonte pagadora
                 </span>
                 <span className="text-color-dark text-size-14">
-                  {props.occurrenceDispatch.payer}
+                  {optionsPayer.find(option => option.id === props.occurrenceDispatch.payer)?.label ?? ''}
                 </span>
               </div>
             </div>

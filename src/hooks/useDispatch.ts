@@ -21,6 +21,18 @@ export const optionsOccurrenceType = [
     { id: "WINCH", label: "Guincho" },
 ];
 
+export const optionsPayer = [
+    { id: "VOKS", label: "Volks|Total" },
+    { id: "CHAME_VOLKS", label: "ChameVolks/MAN Service" },
+    { id: "UNIFIED_REBOQUE", label: "Prestador Reboque Unificado" },
+    { id: "SG", label: "SG (Sistema de Garantia)" },
+    { id: "PENDING_ANALYSIS", label: "Pendente Análise Garantia" },
+    { id: "OUT_OF_WARRANTY", label: "Fora de Garantia" },
+    { id: "VOLKS_CONFIA", label: "VolksConfia" },
+    { id: "EXPORTATION", label: "Exportação" },
+    { id: "OTHER", label: "Outro" },
+];
+
 /**
  * Dipacth card
  */
@@ -99,6 +111,7 @@ export function useDispatch(props: DispatchProps) {
         drivers,
         newDriverName,
         setNewDriverName,
+        optionsPayer,
     }
 }
 
@@ -113,18 +126,6 @@ interface DispatchFormProps {
     persona?: 'MANAGER' | 'TOWER' | 'CONSULTANT' | 'PARTNERSHIP';
 }
 export function useDispatchForm(props: DispatchFormProps) {
-    const optionsPayer = [
-        { id: "VOKS", label: "Volks|Total" },
-        { id: "CHAME_VOLKS", label: "ChameVolks/MAN Service" },
-        { id: "UNIFIED_REBOQUE", label: "Prestador Reboque Unificado" },
-        { id: "SG", label: "SG (Sistema de Garantia)" },
-        { id: "PENDING_ANALYSIS", label: "Pendente Análise Garantia" },
-        { id: "OUT_OF_WARRANTY", label: "Fora de Garantia" },
-        { id: "VOLKS_CONFIA", label: "VolksConfia" },
-        { id: "EXPORTATION", label: "Exportação" },
-        { id: "OTHER", label: "Outro" },
-    ];
-
     const optionsReleasePayment = [
         { id: "true", label: "Sim" },
         { id: "false", label: "Não" },
