@@ -18,17 +18,9 @@ interface ISubnavitationHeaderProps {
 const SubNavigationHeader = ({ children }: ISubnavitationHeaderProps) => {
   const navItems = [
     { key: "control-tower/monitoring", value: "Monitoramento" },
-    {
-      key: "control-tower/maintenance-monitoring",
-      value: "Acompanhamento da manutenção",
-    },
+    { key: "control-tower/maintenance-monitoring", value: "Acompanhamento da manutenção" },
     { key: "control-tower/history", value: "Histórico" },
-    // { key: "control-tower/box-control", value: "Controle de Box" },
     { key: "control-tower/appointments", value: "Agendamentos" },
-    {
-      key: "control-tower/requests/mechanical-assistance",
-      value: "Solicitações",
-    },
   ];
 
   return (
