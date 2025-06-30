@@ -245,7 +245,7 @@ const DispatchCard = (props: DispatchCardProps) => {
                 setShowCreateTripDialog(true);
               }}
               >
-              Atribuir  {props.occurrenceDispatch.occurrenceType === 'ASSISTANCE' ? 'mecânico' : 'guincho'}
+              Atribuir  {props.occurrenceDispatch.occurrenceType?.includes('Socorro') ? 'mecânico' : 'guincho'}
             </button>}
 
             {newStatus === "Disponível" && newDriverName && <button
