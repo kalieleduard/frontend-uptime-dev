@@ -295,8 +295,17 @@ export const createTrip = async (
     startDateTime: string,
     profileId: string,
 ): Promise<{ wasCreated: boolean, tripId: string, error?: string }> => {
+    const userProfileId = await fetchRoutingUserProfileId();
+    if (!userProfileId) {
+        return {
+            wasCreated: false,
+            tripId: "",
+            error: "Erro ao buscar perfil"
+        };
+    }
+
     const userData =
-        profileId === 'ec6e5df5-b523-4428-bacd-48d04b90a234' || !userId ?
+        userProfileId === 'ec6e5df5-b523-4428-bacd-48d04b90a234' || !userId ?
             { name: 'John Doe', firstName: 'John', lastName: 'Doe', email: 'john.doe@test.com' } : // Mock user
             await fetchUser(userId);
 

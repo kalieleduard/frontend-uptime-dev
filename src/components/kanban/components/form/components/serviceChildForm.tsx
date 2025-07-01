@@ -1007,8 +1007,8 @@ const ServiceChildForm = (props: IChildForm) => {
                         ))}
 
                         {
-                            props.disabledAllFields || !['TOWER'].includes(props.persona ?? '') ||
-                                (props.occurrence?.dispatches ?? []).filter((dispatch: OccurrenceDispatch) => dispatch.status === 'Disponível' || dispatch.status === 'Aguardando concessionária').length >= 1
+                            props.disabledAllFields || !['TOWER'].includes(props.persona ?? '') 
+                                // || (props.occurrence?.dispatches ?? []).filter((dispatch: OccurrenceDispatch) => dispatch.status === 'Disponível' || dispatch.status === 'Aguardando concessionária').length >= 1
                                 ? null :
                                 <DispatchForm
                                     occurrence={props.occurrence}
