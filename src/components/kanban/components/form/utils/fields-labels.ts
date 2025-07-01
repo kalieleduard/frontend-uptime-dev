@@ -10,7 +10,7 @@ export const fieldsLabels = {
     vehicleOdometer: 'Odômetro',
     vehicleHourmeter: 'Horômetro',
     vehiclePayloadType: 'Tipo de Carga',
-    vehicleMaximumPayload: 'Carga Máxima',
+    vehicleMaximumPayload: 'Peso da carga',
     vehicleCriticalPayload: 'Carga Crítica',
     vehicleStopped: 'Veículo Parado',
     
