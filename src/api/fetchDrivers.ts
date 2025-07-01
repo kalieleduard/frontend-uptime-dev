@@ -8,7 +8,9 @@ export const fetchDrivers = async (): Promise<Driver[]> => {
     try {
         const response = await apiService.get<any>(`/fleets/drivers/rio`);
         if (response.status === 200) {
-            return response.data.data?.result?.drivers?.map(driverDto);
+            return response.data.data?.result?.drivers
+                ?.filter((driver: any) => driver.uniqueProfileId)
+                .map(driverDto);
         } else return [];
     } catch (error) {
         console.error(error);
