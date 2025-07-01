@@ -1,14 +1,14 @@
 import { driverDto } from "../dtos/driverDto";
 import { Driver } from "../models/driver";
-import ApiService from "../services/api";
+import RoutingApiService from "../services/routingApi";
 
 export const fetchDrivers = async (): Promise<Driver[]> => {
-    const apiService = new ApiService();
+    const apiService = new RoutingApiService();
     
     try {
-        const response = await apiService.get<any>(`/drivers`);
+        const response = await apiService.get<any>(`/fleets/drivers/rio`);
         if (response.status === 200) {
-            return response.data.map(driverDto);
+            return response.data.data?.result?.drivers?.map(driverDto);
         } else return [];
     } catch (error) {
         console.error(error);

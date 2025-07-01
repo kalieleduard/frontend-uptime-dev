@@ -32,11 +32,13 @@ const CreateTripDialog = (props: CreateTripDialogProps) => {
         assetName: string;
         driverId: string;
         driverName: string;
+        profileId: string;
     }>({
         assetId: '',
         assetName: '',
         driverId: '',
         driverName: '',
+        profileId: '',
     });
 
     const [errorDialog, setErrorDialog] = useState<string | null>(null);
@@ -49,6 +51,7 @@ const CreateTripDialog = (props: CreateTripDialogProps) => {
                 assetName: '',
                 driverId: '',
                 driverName: '',
+                profileId: '',
             });
         }
     }, [props.show]);
@@ -65,7 +68,7 @@ const CreateTripDialog = (props: CreateTripDialogProps) => {
         try {
             const date = new Date();
             const formattedDate = date.toISOString().replace(/\.\d{3}Z$/, '+00:00');
-            const { wasCreated, tripId, error } = await createTrip(props.routeId, userId, form.driverId, form.driverName, form.assetId, form.assetName, formattedDate);
+            const { wasCreated, tripId, error } = await createTrip(props.routeId, userId, form.driverId, form.driverName, form.assetId, form.assetName, formattedDate, form.profileId);
             if (!wasCreated) {
                 setErrorDialog(error ?? 'Erro ao criar viagem');
             } else {
@@ -124,6 +127,7 @@ const CreateTripDialog = (props: CreateTripDialogProps) => {
                                 options={props.drivers.map(driver => ({
                                     id: driver.id ?? '',
                                     label: driver.name,
+                                    profileId: driver.profileId ?? '',
                                 }))}
                                 value={[form.driverId]}
                                 onChange={(e) => {
@@ -131,6 +135,7 @@ const CreateTripDialog = (props: CreateTripDialogProps) => {
                                         ...form,
                                         driverId: e?.id ?? '',
                                         driverName: e?.label ?? '',
+                                        profileId: e?.profileId ?? '',
                                     });
                                 }}
                             />

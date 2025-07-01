@@ -4,4 +4,5 @@ export interface Driver {
     license?: string;
     email?: string;
     phone?: string;
+    profileId?: string;
 }
