@@ -156,31 +156,16 @@ export function useDispatchForm(props: DispatchFormProps) {
         }
 
         setLoading(true);
-        const { wasCreated, error } = await props.addDispatch(props.occurrence, {
+        const { wasCreated, error, dispatch } = await props.addDispatch(props.occurrence, {
             occurrenceType: dispatchForm.occurrenceType,
             payer: dispatchForm.payer,
             authorizePayment: dispatchForm.releasePayment === "true",
             dn,
             route,
         });
-        if (wasCreated) {
-            const occurrenceUpdated = await fetchOccurrence(props.occurrence.id, props.persona ?? 'MANAGER');
-            let newDispatchId = undefined;
-
-            if (occurrenceUpdated) {
-                newDispatchId = occurrenceUpdated.dispatches?.find(d => !props.occurrence?.dispatches?.find(od => od.id === d.id))?.id;
-            }
-
+        if (dispatch) {
             setShowSuccessDialog(true);
-            props.updateDispatchList({
-                id: newDispatchId,
-                occurrenceType: dispatchForm.occurrenceType,
-                payer: dispatchForm.payer,
-                authorizePayment: dispatchForm.releasePayment === "true",
-                dn,
-                route,
-                status: "Aguardando concessionária"
-            });
+            props.updateDispatchList(dispatch);
         } else {
             setShowErrorDialog(true);
             setErrorDialogBody(error ?? "Erro ao atribuir acionamento");
