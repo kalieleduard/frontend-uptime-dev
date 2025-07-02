@@ -18,7 +18,8 @@ export function useDrivers() {
                     name: profile.name,
                     type: profile.type,
                     profileId: profile.id
-                })) ?? []).filter((driver) => driver.type === "DRIVER_RIO")
+                })) ?? [])
+                    // .filter((driver) => driver.type === "DRIVER_RIO")
             ]);
         }
         fetchData();
