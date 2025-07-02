@@ -38,6 +38,8 @@ const VolksTotalPlanBigNumbers = (
     const [withoutVolksTotalPlanLoading, setWithoutVolksTotalPlanLoading] = useState<boolean>(true);
     const [withoutVolksTotalPlanAssetIds, setWithoutVolksTotalPlanAssetIds] = useState<string[]>([]);
 
+    const [assetIdsWithoutFilter, setAssetIdsWithoutFilter] = useState<string[]>([]);
+
     useEffect(() => {
         const fetchData = async () => {
             const fetchWithVolksTotalPlanPromise = fetchVolksTotalAssets(assets);
@@ -63,8 +65,12 @@ const VolksTotalPlanBigNumbers = (
     }, [assetIds]);
 
     const getBigNumberValue = (bigNumberAssetIds: string[]): number => {
-        if (!disabled) return bigNumberAssetIds.length;
+        // if (!disabled) return bigNumberAssetIds.length;
         return bigNumberAssetIds.filter((id: string) => assetIds.includes(id)).length;
+    }
+
+    const getAssetIds = (bigNumberAssetIds: string[]) => {
+        return bigNumberAssetIds.filter((id: string) => assetIds.includes(id));
     }
 
     return (
@@ -84,8 +90,8 @@ const VolksTotalPlanBigNumbers = (
                     onClick={() => {
                         if(disabled) return;
                         if((filter !== 'withVolksTotalPlan' && filter !== '') || disabled) return;
-                        if(filter !== 'withVolksTotalPlan') [setFilter('withVolksTotalPlan'), setAssetIds(withVolksTotalPlanAssetIds)];
-                        else setAssetIds(undefined), setFilter('');
+                        if(filter !== 'withVolksTotalPlan') [setAssetIdsWithoutFilter(assets.map(asset => asset.id)), setFilter('withVolksTotalPlan'), setAssetIds(getAssetIds(withVolksTotalPlanAssetIds))];
+                        else setAssetIds(assetIdsWithoutFilter), setFilter('');
                     }}
                 />
                 <StatsWidgetSpacer />
@@ -102,8 +108,8 @@ const VolksTotalPlanBigNumbers = (
                     onClick={() => {
                         if(disabled) return;
                         if((filter !== 'withoutVolksTotalPlan' && filter !== '') || disabled) return;
-                        if(filter !== 'withoutVolksTotalPlan') [setFilter('withoutVolksTotalPlan'), setAssetIds(withoutVolksTotalPlanAssetIds)];
-                        else setAssetIds(undefined), setFilter('');
+                        if(filter !== 'withoutVolksTotalPlan') [setAssetIdsWithoutFilter(assets.map(asset => asset.id)), setFilter('withoutVolksTotalPlan'), setAssetIds(getAssetIds(withoutVolksTotalPlanAssetIds))];
+                        else setAssetIds(assetIdsWithoutFilter), setFilter('');
                     }}
                 />
             </StatsWidget.Body>

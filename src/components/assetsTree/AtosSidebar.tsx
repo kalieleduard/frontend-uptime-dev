@@ -53,6 +53,8 @@ const CustomSidebar = ({
 	const [vanCount, setVanCount] = useState(0);
 	const [trailerCount, setTrailerCount] = useState(0);
 	const [carCount, setCarCount] = useState(0);
+	const [tagsPage, setTagsPage] = useState(1);
+	const TAGS_LIMIT = 50;
 
 	const initialized = useRef(false);
 	const isInitialized = useRef(false);
@@ -168,6 +170,11 @@ const CustomSidebar = ({
 		}
 		setHasError(false);
 	}, [assets, tags]);
+
+	// Reset pagination when search query or view mode changes
+	useEffect(() => {
+		setTagsPage(1);
+	}, [searchQuery, viewMode]);
 
 	// filters assets by tag or asset name based on the search query and view mode.
 	const filteredAssetsByTag = useMemo(() => {
@@ -833,7 +840,13 @@ const CustomSidebar = ({
 				}}
 			>
 				<div style={{ height: "100%", overflowY: "auto" }}>
-					{rowData.map((tag) => <TagRow key={tag.tagId} {...tag} />)}
+					{rowData.slice(0, tagsPage * TAGS_LIMIT).map((tag) => <TagRow key={tag.tagId} {...tag} />)}
+					{rowData.slice(0, tagsPage * TAGS_LIMIT).length < rowData.length && 
+						<div 
+							className="LoadMore cursor-pointer text-center py-8 text-color-primary" 
+							onClick={() => setTagsPage(prev => prev + 1)}
+						>Carregar mais</div>
+					}
 					{/* <Virtuoso style={{ height: "100%" }} totalCount={rowData.length} itemContent={(index) => <TagRow {...rowData[index]} />} /> */}
 				</div>
 			</div>

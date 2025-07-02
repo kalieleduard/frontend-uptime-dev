@@ -47,6 +47,8 @@ const MaintenanceBigNumbers = (
     const [scheduledLoading, setScheduledLoading] = useState<boolean>(true);
     const [underMaintenanceLoading, setUnderMaintenanceLoading] = useState<boolean>(true);
 
+    const [assetIdsWithoutFilter, setAssetIdsWithoutFilter] = useState<string[]>([]);
+
     useEffect(() => {
         const fetchData = async () => {
             const fetchScheduledPromise = fetchScheduled();
@@ -81,8 +83,12 @@ const MaintenanceBigNumbers = (
     }, [assetIds]);
 
     const getBigNumberValue = (bigNumberAssetIds: string[]): number => {
-        if (!disabled) return bigNumberAssetIds.length;
+        // if (!disabled) return bigNumberAssetIds.length;
         return bigNumberAssetIds.filter((id: string) => assetIds.includes(id)).length;
+    }
+
+    const getAssetIds = (bigNumberAssetIds: string[]) => {
+        return bigNumberAssetIds.filter((id: string) => assetIds.includes(id));
     }
 
     const toScheduleAssetIds = assets
@@ -105,8 +111,8 @@ const MaintenanceBigNumbers = (
                     }
                     onClick={() => {
                         if ((filter !== 'toSchedule' && filter !== '') || disabled) return;
-                        if (filter !== 'toSchedule') [setFilter('toSchedule'), setAssetIds(toScheduleAssetIds)];
-                        else[setFilter(''), setAssetIds(undefined)];
+                        if (filter !== 'toSchedule') [setAssetIdsWithoutFilter(assets.map(asset => asset.id)), setFilter('toSchedule'), setAssetIds(getAssetIds(toScheduleAssetIds))];
+                        else[setFilter(''), setAssetIds(assetIdsWithoutFilter)];
                     }}
                 />
                 <StatsWidgetSpacer />
@@ -122,8 +128,8 @@ const MaintenanceBigNumbers = (
                     }
                     onClick={() => {
                         if ((filter !== 'delayedMaintenance' && filter !== '') || disabled) return;
-                        if (filter !== 'delayedMaintenance') [setFilter('delayedMaintenance'), setAssetIds(delayedMaintenanceAssetIds)]
-                        else[setFilter(''), setAssetIds(undefined)];
+                        if (filter !== 'delayedMaintenance') [setAssetIdsWithoutFilter(assets.map(asset => asset.id)), setFilter('delayedMaintenance'), setAssetIds(getAssetIds(delayedMaintenanceAssetIds))]
+                        else[setFilter(''), setAssetIds(assetIdsWithoutFilter)];
                     }}
                 />
             </StatsWidget.Body>
@@ -140,8 +146,8 @@ const MaintenanceBigNumbers = (
                     }
                     onClick={() => {
                         if ((filter !== 'scheduled' && filter !== '') || disabled) return;
-                        if (filter !== 'scheduled') [setFilter('scheduled'), setAssetIds(scheduledAssetIds)]
-                        else[setFilter(''), setAssetIds(undefined)];
+                        if (filter !== 'scheduled') [setAssetIdsWithoutFilter(assets.map(asset => asset.id)), setFilter('scheduled'), setAssetIds(getAssetIds(scheduledAssetIds))]
+                        else[setFilter(''), setAssetIds(assetIdsWithoutFilter)];
                     }}
                 />
                 <StatsWidgetSpacer />
@@ -157,8 +163,8 @@ const MaintenanceBigNumbers = (
                     }
                     onClick={() => {
                         if ((filter !== 'underMaintenance' && filter !== '') || disabled) return;
-                        if (filter !== 'underMaintenance') [setFilter('underMaintenance'), setAssetIds(underMaintenanceAssetIds)]
-                        else[setFilter(''), setAssetIds(undefined)];
+                        if (filter !== 'underMaintenance') [setAssetIdsWithoutFilter(assets.map(asset => asset.id)), setFilter('underMaintenance'), setAssetIds(getAssetIds(underMaintenanceAssetIds))]
+                        else[setFilter(''), setAssetIds(assetIdsWithoutFilter)];
                     }}
                 />
             </StatsWidget.Body>

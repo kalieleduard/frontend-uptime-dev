@@ -34,7 +34,7 @@ function useMaintenance(ids?: string[]) {
                 name: asset.name ?? "",
             }));
             
-        if(filteredByAssetTree) setDisableBigNumber(fetchedAssets.length !== assetsSummary.length);
+        // if(filteredByAssetTree) setDisableBigNumber(fetchedAssets.length !== assetsSummary.length);
 
         setAllSummaryAssets(assetsSummary);
         const chunkSize = 50;

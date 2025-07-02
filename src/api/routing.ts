@@ -2,6 +2,7 @@ import RoutingV2ApiService from "../services/routingV2Api";
 import { getLatLng } from "../services/hereMapsService";
 import { fetchRoutingUserProfileId, fetchUser } from "./fetchUser";
 import { formatMilisecondsInDaysHoursMinutes } from "../utils/dateUtils";
+import RoutingApiService from "../services/routingApi";
 
 export const createRoute = async (
     origin: string,
@@ -361,5 +362,23 @@ export const createTrip = async (
             tripId: "",
             error: "Erro ao criar viagem"
         };
+    }
+}
+
+export const getProfiles = async (userId: string): Promise<{ wasCreated: boolean, profiles: { id: string, name: string, type: string }[] | null, error?: string }> => {
+    const routingApiService = new RoutingApiService();
+    const response = await routingApiService.get<any>(`/social/followers/${userId}`);
+    return response.status < 300 ? {
+        wasCreated: true,
+        profiles: (response.data.data?.result?.users ?? [])
+            .map((user: any) => ({
+                id: user.metadata?.uniqueProfileId,
+                name: user.metadata?.name,
+                type: user.metadata?.profileType
+            }))
+    } : {
+        wasCreated: false,
+        profiles: null,
+        error: "Erro ao buscar perfis"
     }
 }

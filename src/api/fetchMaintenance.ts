@@ -14,6 +14,11 @@ export const fetchMaintenance = async (assetsSummary: IAssetSummary[]): Promise<
   if(cancelAbortController) cancelAbortController.abort();
   cancelAbortController = new AbortController();
 
+  if(!assetsSummary || assetsSummary?.length === 0) {
+    cancelAbortController = undefined;
+    return [[], undefined];
+  }
+
   const apiService = new ApiService();
 
   try {
