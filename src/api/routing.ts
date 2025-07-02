@@ -3,6 +3,7 @@ import { getLatLng } from "../services/hereMapsService";
 import { fetchRoutingUserProfileId, fetchUser } from "./fetchUser";
 import { formatMilisecondsInDaysHoursMinutes } from "../utils/dateUtils";
 import RoutingApiService from "../services/routingApi";
+import { getAmityToken } from "../services/amityService";
 
 export const createRoute = async (
     origin: string,
@@ -365,15 +366,24 @@ export const createTrip = async (
     }
 }
 
-export const getProfiles = async (userId: string): Promise<{ wasCreated: boolean, profiles: { id: string, name: string, type: string }[] | null, error?: string }> => {
+export const getFollowersProfiles = async (): Promise<{ wasCreated: boolean, profiles: { id: string, name: string, type: string }[] | null, error?: string }> => {
+    const profileId = await fetchRoutingUserProfileId();
     const routingApiService = new RoutingApiService();
-    const response = await routingApiService.get<any>(`/social/followers/${userId}`);
+    const amityToken = getAmityToken();
+    
+    const headers: Record<string, string> = {};
+    if (amityToken) {
+        headers['token_amity'] = amityToken;
+    }
+    
+    const response = await routingApiService.get<any>(`/social/followers/${profileId}`, { headers });
+    
     return response.status < 300 ? {
         wasCreated: true,
         profiles: (response.data.data?.result?.users ?? [])
             .map((user: any) => ({
                 id: user.metadata?.uniqueProfileId,
-                name: user.metadata?.name,
+                name: user.metadata?.displayName || `${user.metadata?.givenName} ${user.metadata?.familyName}`,
                 type: user.metadata?.profileType
             }))
     } : {

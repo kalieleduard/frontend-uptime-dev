@@ -15,7 +15,7 @@ function useChatMessages() {
   const [currentView, setCurrentView] = useState<ChatView>("list");
   const [userId, setUserId] = useState<string | undefined>();
   const userProfile = useSelector(getUserProfile);
-  
+
   const sessionHandler: Amity.SessionHandler = {
     sessionWillRenewAccessToken(renewal: Amity.AccessTokenRenewal) {
       renewal.renew();
@@ -48,10 +48,16 @@ function useChatMessages() {
       setUserId(profileId);
 
       try {
-        await Client.login(
+        const session = await Client.login(
           { userId: profileId, displayName: profileId },
           sessionHandler,
         );
+
+        const token = Client.getActiveClient().token?.accessToken;
+
+        if (token) {
+          sessionStorage.setItem('amity_access_token', token);
+        }
 
         // const userData =
         //   profileId === 'ec6e5df5-b523-4428-bacd-48d04b90a234' || !userId ?

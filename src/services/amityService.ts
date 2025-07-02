@@ -15,6 +15,20 @@ export interface IMember {
     profileImage?: string;
 }
 
+export const getAmityToken = (): string | null => {
+    try {
+        const storedToken = sessionStorage.getItem('amity_access_token');
+        if (storedToken) {
+            return storedToken;
+        }
+        
+        return null;
+    } catch (error) {
+        console.error('Error getting Amity token:', error);
+        return null;
+    }
+};
+
 export const createChannel = async (members: IMember[], ownerId: string): Promise<IChannel> => {
     const createdChannel = await ChannelRepository.createChannel(
         {
