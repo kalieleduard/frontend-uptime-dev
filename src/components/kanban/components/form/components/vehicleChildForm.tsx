@@ -7,6 +7,7 @@ import SearchAutocomplete from "../../../../../components/form/searchAutocomplet
 
 import useAssets from "../../../../../hooks/useAssets";
 import { Asset } from "../../../../../models/asset";
+import { fetchAssetMetrics } from "../../../../../api/fetchAssets";
 
 const VehicleChildForm = (props: IChildForm) => {
     const { getFilteredAssets } = useAssets();
@@ -25,7 +26,7 @@ const VehicleChildForm = (props: IChildForm) => {
                             return response;
                         }}
                         optionLabel={{ name: 'Nome', chassis: 'Chassi' }}
-                        onSelectedOption={(asset: Asset) => {
+                        onSelectedOption={async (asset: Asset) => {
                             const assetType = (type: string | undefined) => {
                                 if (asset.type === "truck") {
                                     return "Caminhão";
@@ -46,11 +47,21 @@ const VehicleChildForm = (props: IChildForm) => {
                                 vehicleModel: asset.model,
                                 vehicleName: asset.name,
                                 vehicleYear: asset.year,
-                                vehicleOdometer: asset.odometer,
-                                vehicleHourmeter: asset.hourmeter,
-                                vehicleId: asset.id,
-                                vehicleType: assetType(asset.type),
                             });
+
+                            const assetMetrics = await fetchAssetMetrics([asset.id]);
+                            if (assetMetrics.length > 0) {
+                                props.setOccurrence && props.setOccurrence({
+                                    vehicleChassis: asset.chassis,
+                                    vehicleModel: asset.model,
+                                    vehicleName: asset.name,
+                                    vehicleYear: asset.year,
+                                    vehicleOdometer: assetMetrics[0].odometer,
+                                    vehicleHourmeter: assetMetrics[0].hourmeter,
+                                    vehicleId: asset.id,
+                                    vehicleType: assetType(asset.type),
+                                });
+                            }
                         }}
                     />
                 </div>}
