@@ -240,20 +240,19 @@ const DispatchCard = (props: DispatchCardProps) => {
               {newStatus}
             </span>
 
-            {newStatus === "Disponível" && !newDriverName && ![''].includes(props.persona ?? '') && <button
+            {newStatus === "Disponível" && !['MANAGER'].includes(props.persona ?? '') /*&& !newDriverName */  && <button
               className={`btn btn-default btn-sm`}
-              onClick={() => {
-                setShowCreateTripDialog(true);
-              }}
-              >
+              // onClick={() => setShowCreateTripDialog(true)}
+              onClick={() => window.open(import.meta.env.VITE_ROUTING_URL, '_blank')}
+            >
               Atribuir  {props.occurrenceDispatch.occurrenceType?.includes('Socorro') || props.occurrenceDispatch.occurrenceType?.includes('ASSISTANCE') ? 'mecânico' : 'guincho'}
             </button>}
 
-            {newStatus === "Disponível" && newDriverName && <button
+            {/*newStatus === "Disponível" && newDriverName && <button
               className={`btn btn-default btn-sm`}
               onClick={() => window.open(import.meta.env.VITE_ROUTING_URL, '_blank')}
             >
-              Acompanhar viagens</button>}
+              Acompanhar viagens</button>*/}
           </div>
         </div>
       </div>
