@@ -7,6 +7,7 @@ const useAssets = create<{
   getAssets: () => Promise<void>;
   getAssetById: (id: string) => Asset | undefined;
   getFilteredAssets: (searchTerm: string, limit: number, offset: number) => Asset[];
+  getAssetIdByChassis: (chassis: string) => string | undefined;
 }>((set) => ({
   allAssets: [],
   getAssets: async () => {
@@ -27,6 +28,9 @@ const useAssets = create<{
         asset.chassis?.toLowerCase().includes(searchTermLower)
       );
     }).slice(offset, offset + limit);
+  },
+  getAssetIdByChassis: (chassis: string): string | undefined => {
+    return useAssets.getState().allAssets.find((asset: Asset) => asset.chassis === chassis)?.id;
   },
 }));
 
