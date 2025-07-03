@@ -243,7 +243,7 @@ const DispatchCard = (props: DispatchCardProps) => {
             {newStatus === "Disponível" && !['MANAGER'].includes(props.persona ?? '') /*&& !newDriverName */  && <button
               className={`btn btn-default btn-sm`}
               // onClick={() => setShowCreateTripDialog(true)}
-              onClick={() => window.open(import.meta.env.VITE_ROUTING_URL, '_blank')}
+              onClick={() => window.open(`${import.meta.env.VITE_ROUTING_URL}/#/routing/trips/custom?id=${props.occurrenceDispatch.route}&trip=true`, '_blank')}
             >
               Atribuir  {props.occurrenceDispatch.occurrenceType?.includes('Socorro') || props.occurrenceDispatch.occurrenceType?.includes('ASSISTANCE') ? 'mecânico' : 'guincho'}
             </button>}
