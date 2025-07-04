@@ -1,6 +1,5 @@
 import {Fragment} from 'react';
 import { Button, ClearableInput, Select } from "@rio-cloud/rio-uikit";
-import Page from "../../Page";
 import DatePicker from "@rio-cloud/rio-uikit/DatePicker";
 import moment from "../../../../utils/momentConfig";
 
@@ -26,7 +25,7 @@ const History = () => {
   } = useHistory('control-tower');
 
   return <div className="appointment-list">
-    <Page>
+    <>
       <>
         <div className="flex gap-6 margin-top-15 search-filter">
           <div className="form-group search-group">
@@ -127,7 +126,7 @@ const History = () => {
             </Button>
           </div> : null}
       </>
-    </Page>
+    </>
   </div>
 };
 

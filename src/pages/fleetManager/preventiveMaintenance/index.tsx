@@ -1,8 +1,6 @@
 import { useEffect } from "react";
 import { LoadMoreButton } from "@rio-cloud/rio-uikit";
 
-import AppLayout from "../../../layout/AppLayout";
-
 import MaintenanceTable from "./components/maintenanceTable";
 import EmptyTable from "./components/emptyTable";
 import SkeletonTable from "./components/skeletonTable";
@@ -69,11 +67,7 @@ const PreventiveMaintenanceContent = (props: any) => {
 };
 
 const PreventiveMaintenance = () => {
-  return (
-    <AppLayout>
-      <PreventiveMaintenanceContent />
-    </AppLayout>
-  );
+  return <PreventiveMaintenanceContent />;
 };
 
 export default PreventiveMaintenance;

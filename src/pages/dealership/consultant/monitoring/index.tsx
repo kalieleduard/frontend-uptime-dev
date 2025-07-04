@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { LoadMoreButton } from "@rio-cloud/rio-uikit";
-import Page from "../Page";
 
 import BigNumbers from "../../../../components/bigNumbers";
 import MaintenanceTable from "./components/maintenanceTable";
@@ -65,11 +64,7 @@ const MonitoringContent = (props: any) => {
 };
 
 const Monitoring = () => {
-    return (
-        <Page>
-            <MonitoringContent />
-        </Page>
-    );
+    return <MonitoringContent />;
 }
 
 export default Monitoring;

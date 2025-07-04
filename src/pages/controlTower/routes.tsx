@@ -4,7 +4,7 @@ import ControlTowerAppointmentsRoutes from "./appointments/routes";
 import ControlTowerRequestsRoutes from "./requests/routes";
 import History from "./history";
 import MaintenanceMonitoring from "./maintenanceMonitoring";
-import BoxControl from "./boxControl";
+// import BoxControl from "./boxControl";
 
 const ControlTowerRoutes = () => (
   <Routes>

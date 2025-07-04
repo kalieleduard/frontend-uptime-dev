@@ -1,4 +1,3 @@
-import Page from "../Page";
 import KanbanPage from "../../../components/kanban";
 
 const KanbanComponent = (props: any) => {
@@ -8,11 +7,7 @@ const KanbanComponent = (props: any) => {
 };
 
 const MaintenanceMonitoring = () => {
-    return (
-        <Page>
-            <KanbanComponent />
-        </Page>
-    );
+    return <KanbanComponent />;
 };
 
 export default MaintenanceMonitoring;

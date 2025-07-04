@@ -1,12 +1,7 @@
-import Page from "../Page";
 import KanbanPage from "../../../../components/kanban";
 
 const History = () => {
-    return (
-        <Page>
-            <KanbanPage persona="CONSULTANT" finalized={true} />
-        </Page>
-    );
+    return <KanbanPage persona="CONSULTANT" finalized={true} />;
 };
 
 export default History;

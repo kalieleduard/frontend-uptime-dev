@@ -1,5 +1,3 @@
-import Page from "../Page";
-
 import MonthCalendar from "./components/monthCalendar";
 import NextSchedulings from "./components/nextSchedulings";
 import Schedule from "./components/schedule";
@@ -27,7 +25,7 @@ const MaintenanceControl = () => {
   } = useDealershipConsultantSchedule();
 
   return (
-    <Page>
+    <>
       {loading ? (
         <Loading label="Carregando agenda..." />
       ) : (
@@ -79,7 +77,7 @@ const MaintenanceControl = () => {
           />
         </>
       )}
-    </Page>
+    </>
   );
 };
 

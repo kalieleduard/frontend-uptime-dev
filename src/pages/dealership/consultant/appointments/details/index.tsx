@@ -1,6 +1,5 @@
 import useScheduling from "../../../../../hooks/useScheduling";
 import { Loading } from "../../../../../utils/loading";
-import Page from "../../Page"
 import { useParams } from "react-router-dom";
 
 const Details = () => {
@@ -9,7 +8,7 @@ const Details = () => {
     const { loading, scheduling } = useScheduling(id);
 
     return (
-        <Page>
+        <>
             {loading ?
                 <Loading label="Carregando agendamento..." /> :
                 <div className="scheduling-page resume-section p-10">
@@ -246,7 +245,7 @@ const Details = () => {
                     </div>
                 </div>
             }
-        </Page>
+        </>
     );
 }
 

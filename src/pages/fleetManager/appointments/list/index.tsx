@@ -5,8 +5,6 @@ import Select from "@rio-cloud/rio-uikit/Select";
 import { Button } from "@rio-cloud/rio-uikit";
 import moment from "moment";
 
-import AppLayout from "../../../../layout/AppLayout";
-
 import AppointmentCard from "../../../../components/appointmentCard";
 import AppointmentCardSkeleton from "../../../../components/appointmentCard/appointmentCardSkeleton";
 
@@ -113,11 +111,7 @@ const AppointmentListContent = (props: any) => {
 };
 
 const AppointmentList = () => {
-  return (
-    <AppLayout>
-      <AppointmentListContent />
-    </AppLayout>
-  );
+  return <AppointmentListContent />;
 };
 
 export default AppointmentList;
