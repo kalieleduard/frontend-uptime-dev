@@ -41,14 +41,14 @@ const Card = ({ scheduling, isOilChange, index }: ICardProps) => {
         <span className="text-size-14 text-color-dark">{scheduling.checkup.hourmeter} H</span>
       </div> */}
 
-      <div className={`flex justify-between border-b border-color-light gap-6 p-4 ${isMobile() ? "flex-wrap" : ""}`}>
+      <div className={`flex justify-between border-b border-color-light gap-3 p-4 ${isMobile() ? "flex-wrap" : ""}`}>
         <div className="form-group w-full">
           <label>OS nº:</label>
             <input
               type="text"
               readOnly
               value={scheduling?.os}
-              className="form-control mt-1 p-2 border border-gray-300 rounded-md text-gray-700"
+              className="form-control mt-1 p-2 border border-gray-300 rounded-md text-gray-700 input-sm"
             />
         </div>
         <div
@@ -59,7 +59,7 @@ const Card = ({ scheduling, isOilChange, index }: ICardProps) => {
             type="text"
             readOnly
             value={scheduling.date?.toLocaleDateString("pt-BR")}
-            className="form-control mt-1 p-2 border border-gray-300 rounded-md text-gray-700"
+            className="form-control mt-1 p-2 border border-gray-300 rounded-md text-gray-700 input-sm"
           />
         </div>
       </div>
