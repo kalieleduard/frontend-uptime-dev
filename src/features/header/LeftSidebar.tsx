@@ -20,7 +20,7 @@ const LeftSidebar = (props: SidebarDemosProps) => {
   const [showCalendar, setShowCalendar] = useState(false);
   const [showSidebarLeft, setShowSidebarLeft] = useState(false);
 
-  const showAssetTreeFromRoutes = [ '/fleet-manager/preventive-maintenance'];
+  const showAssetTreeFromRoutes = [ '/fleet-manager/preventive-maintenance', '/fleet-manager/maintenance-monitoring', '/fleet-manager/history' ];
   const location = useLocation();
   const currentRoute = location.pathname;
   const showAssetTree = showAssetTreeFromRoutes.some(route => currentRoute.includes(route));
