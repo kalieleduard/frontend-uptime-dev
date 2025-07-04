@@ -19,7 +19,7 @@ const PeriodicReviews = ({ closeSidebar, asset }: IIPeriodicReviewsProps) => {
   return (
     <>
       <div className="bg-right-sidebar" onClick={() => closeSidebar()} />
-      <div className={`right-sidebar ${isMobile() ? "!w-[80%]" : "!w-[400px]"}`}>
+      <div className={`right-sidebar ${isMobile() ? "!w-[80%]" : "!w-[450px]"}`}>
         <h3 className="flex gap-6 margin-bottom-20">
           <span className="rioglyph rioglyph-book"></span>
           Revisões Periódicas
