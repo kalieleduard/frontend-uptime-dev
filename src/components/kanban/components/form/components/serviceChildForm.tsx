@@ -12,9 +12,20 @@ import DispatchForm from "./dispatch/dispatchForm";
 import DispatchCard from "./dispatch/dispatchCard";
 import ServiceBayScheduleCard from "./serviceBaySchedule/serviceBaySchedule";
 import { ServiceBaySchedule } from "../../../../../models/serviceBay";
+import { useEffect } from "react";
 
 const ServiceChildForm = (props: IChildForm) => {
     const [newDispatches, setNewDispatches] = useState<OccurrenceDispatch[]>([]);
+    useEffect(() => {
+        if (
+            !props.hiddenFields.includes('country') &&
+            (!props.occurrence?.country || props.occurrence.country === '')
+        ) {
+            props.setOccurrenceValue('country', 'Brasil');
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [props.hiddenFields, props.occurrence?.country, props.setOccurrenceValue]);
+
 
     return (
         <>
