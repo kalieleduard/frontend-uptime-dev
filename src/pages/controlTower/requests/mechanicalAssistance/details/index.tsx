@@ -3,7 +3,7 @@ import AssistanceActivationCard from "../assistance/components/assistanceActivat
 import Refund from "../assistance/components/refundTable";
 import useMechanicalAssistanceDetails from "../../../../../hooks/useMechanicalAssistanceDetails";
 
-const Details = () => {
+const Details = (props: any) => {
   const { loading, assistance } = useMechanicalAssistanceDetails();
 
   const getAssistanceTypeText = (type: string | undefined) => {

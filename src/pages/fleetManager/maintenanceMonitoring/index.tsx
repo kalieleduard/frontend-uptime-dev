@@ -1,7 +1,7 @@
 import KanbanPage from "../../../components/kanban";
 
-const MaintenanceMonitoring = () => {
-    return <KanbanPage persona="MANAGER" />;
+const MaintenanceMonitoring = (props: any) => {
+    return <KanbanPage persona="MANAGER" {...props} />;
 };
 
 export default MaintenanceMonitoring;

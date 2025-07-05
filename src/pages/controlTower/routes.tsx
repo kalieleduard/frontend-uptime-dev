@@ -6,22 +6,22 @@ import History from "./history";
 import MaintenanceMonitoring from "./maintenanceMonitoring";
 // import BoxControl from "./boxControl";
 
-const ControlTowerRoutes = () => (
+const ControlTowerRoutes = (props: any) => (
   <Routes>
     <Route path="/" element={<Navigate to="/control-tower/monitoring" />} />
-    <Route path="/monitoring" element={<Monitoring />} />
+    <Route path="/monitoring" element={<Monitoring {...props} />} />
     <Route
       path="/maintenance-monitoring"
       index
-      element={<MaintenanceMonitoring />}
+      element={<MaintenanceMonitoring {...props} />}
     />
     <Route
       path="/appointments/*"
       index
-      element={<ControlTowerAppointmentsRoutes />}
+      element={<ControlTowerAppointmentsRoutes {...props} />}
     />
-    <Route path="/requests/*" index element={<ControlTowerRequestsRoutes />} />
-    <Route path="/history" index element={<History />} />
+    <Route path="/requests/*" index element={<ControlTowerRequestsRoutes {...props} />} />
+    <Route path="/history" index element={<History {...props} />} />
     {/* <Route path="/box-control" index element={<BoxControl />} /> */}
   </Routes>
 );

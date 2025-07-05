@@ -4,7 +4,7 @@ import { Loading } from "../../../../../utils/loading";
 import { dealershipMockData } from "./mock-data";
 import { useConsultantSchedulingForm } from "../../../../../hooks/useConsultantSchedulingForm";
 
-const Appointment = () => {
+const Appointment = (props: any) => {
 
 	const {
 		step, setStep,

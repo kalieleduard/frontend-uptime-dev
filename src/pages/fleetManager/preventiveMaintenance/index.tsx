@@ -24,7 +24,7 @@ const PreventiveMaintenanceContent = (props: any) => {
   }, []);
   
   useEffect(() => {
-    if(props.assetIds.length) loadAssetsPaged(props.assetIds, true, allAssets);
+    if(props.assetIds?.length) loadAssetsPaged(props.assetIds, true, allAssets);
   }, [props.assetIds]);
 
   useEffect(() => {
@@ -66,8 +66,8 @@ const PreventiveMaintenanceContent = (props: any) => {
   );
 };
 
-const PreventiveMaintenance = () => {
-  return <PreventiveMaintenanceContent />;
+const PreventiveMaintenance = (props: any) => {
+  return <PreventiveMaintenanceContent {...props} />;
 };
 
 export default PreventiveMaintenance;

@@ -2,7 +2,7 @@ import useScheduling from "../../../../../hooks/useScheduling";
 import { Loading } from "../../../../../utils/loading";
 import { useParams } from "react-router-dom";
 
-const Details = () => {
+const Details = (props: any) => {
     const { id } = useParams();
 
     const { loading, scheduling } = useScheduling(id);

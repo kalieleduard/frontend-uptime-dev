@@ -9,7 +9,7 @@ import { Loading } from "../../../../utils/loading";
 
 import { useDealershipConsultantSchedule } from "../../../../hooks/useDealershipConsultantSchedule";
 
-const MaintenanceControl = () => {
+const MaintenanceControl = (props: any) => {
   const {
     loading,
     currentDate,

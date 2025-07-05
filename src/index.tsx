@@ -78,8 +78,19 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     const checkUserRole = async () => {
       try {
-        await checkRole(UserRoleEnum.TOWER);
-        setUserRole(UserRoleEnum.TOWER);
+        if (location.pathname.startsWith('/control-tower')) {
+          await checkRole(UserRoleEnum.TOWER);
+          setUserRole(UserRoleEnum.TOWER);
+        } else if (location.pathname.startsWith('/dealership')) {
+          await checkRole(UserRoleEnum.CONSULTANT);
+          setUserRole(UserRoleEnum.CONSULTANT);
+        } else if (location.pathname.startsWith('/fleet-manager')) {
+          await checkRole(UserRoleEnum.MANAGER);
+          setUserRole(UserRoleEnum.MANAGER);
+        } else if (location.pathname.startsWith('/partnership')) {
+          await checkRole(UserRoleEnum.PARTNERSHIP);
+          setUserRole(UserRoleEnum.PARTNERSHIP);
+        }
       } catch (error) {
         // Role check will redirect if needed
       }
@@ -221,18 +232,24 @@ const App = () => {
       <ErrorBoundary fallback={<ErrorFallback />}>
         <BrowserRouter>
           <AppLayout>
-            <Routes>
-              <Route path="/" index element={<Main />} />
-              <Route path="/fleet-manager/*" index element={<FleetManagerRoutes />} />
-              <Route path="/dealership/*" index element={<DealershipRoutes />} />
-              <Route path="/dealership/mechanic/*" index element={<DealershipMechanicRoutes />} />
-              <Route path="/control-tower/*" index element={<ControlTowerRoutes />} />
-              <Route path="/partnership/*" index element={<PartnershipRoutes />} />
-            </Routes>
+            <RoutesWithProps />
           </AppLayout>
         </BrowserRouter>
       </ErrorBoundary>
     </IntlProvider>
+  );
+};
+
+const RoutesWithProps = (props: any) => {
+  return (
+    <Routes>
+      <Route path="/" index element={<Main {...props} />} />
+      <Route path="/fleet-manager/*" index element={<FleetManagerRoutes {...props} />} />
+      <Route path="/dealership/*" index element={<DealershipRoutes {...props} />} />
+      <Route path="/dealership/mechanic/*" index element={<DealershipMechanicRoutes {...props} />} />
+      <Route path="/control-tower/*" index element={<ControlTowerRoutes {...props} />} />
+      <Route path="/partnership/*" index element={<PartnershipRoutes {...props} />} />
+    </Routes>
   );
 };
 

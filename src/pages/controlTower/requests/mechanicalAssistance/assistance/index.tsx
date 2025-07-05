@@ -8,7 +8,7 @@ import { useMechanicalAssistanceForm } from "../../../../../hooks/useMechanicalA
 
 import "./styles.scss";
 
-const MechanicalAssistanceForm = () => {
+const MechanicalAssistanceForm = (props: any) => {
   const {
     loading,
     step,

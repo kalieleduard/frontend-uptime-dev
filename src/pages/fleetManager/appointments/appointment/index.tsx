@@ -12,7 +12,7 @@ import { IAssetAndDriverForm, IDateAndConsultantForm, useSchedulingForm } from "
 
 import "./styles.scss";
 
-const Appointment = () => {
+const Appointment = (props: any) => {
   const {
     loading,
     step, setStep,

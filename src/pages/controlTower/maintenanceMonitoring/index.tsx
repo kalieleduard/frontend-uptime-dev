@@ -6,8 +6,8 @@ const KanbanComponent = (props: any) => {
     );
 };
 
-const MaintenanceMonitoring = () => {
-    return <KanbanComponent />;
+const MaintenanceMonitoring = (props: any) => {
+    return <KanbanComponent {...props} />;
 };
 
 export default MaintenanceMonitoring;

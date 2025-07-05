@@ -110,8 +110,8 @@ const AppointmentListContent = (props: any) => {
   );
 };
 
-const AppointmentList = () => {
-  return <AppointmentListContent />;
+const AppointmentList = (props: any) => {
+  return <AppointmentListContent {...props} />;
 };
 
 export default AppointmentList;

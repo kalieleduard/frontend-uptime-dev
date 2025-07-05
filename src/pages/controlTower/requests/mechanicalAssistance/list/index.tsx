@@ -12,7 +12,7 @@ import useMechanicalAssistanceList from "../../../../../hooks/useMechanicalAssis
 
 import "./styles.scss";
 
-const MechanicalAssistanceList = () => {
+const MechanicalAssistanceList = (props: any) => {
 
   const navigate = useNavigate();
 
@@ -31,7 +31,7 @@ const MechanicalAssistanceList = () => {
     <div className="assistance">
       <div className="min-h-screen w-full flex justify-center">
         <div className="flex flex-column w-full">
-          <BigNumbers />
+          <BigNumbers {...props} />
           <div className="flex flex-column w-full">
             <div className="w-full">
               <h3 className="text-size-h4 insert-title">

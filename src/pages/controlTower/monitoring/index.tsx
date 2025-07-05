@@ -63,8 +63,8 @@ const MonitoringContent = (props: any) => {
     );
 };
 
-const Monitoring = () => {
-    return <MonitoringContent />;
+const Monitoring = (props: any) => {
+    return <MonitoringContent {...props} />;
 }
 
 export default Monitoring;

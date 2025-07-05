@@ -1,7 +1,7 @@
 import KanbanPage from "../../../components/kanban";
 
-const History = () => {
-    return <KanbanPage persona="MANAGER" finalized={true} />;
+const History = (props: any) => {
+    return <KanbanPage persona="MANAGER" finalized={true} {...props} />;
 };
 
 export default History;

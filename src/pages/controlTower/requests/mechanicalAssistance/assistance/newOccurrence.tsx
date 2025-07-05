@@ -15,7 +15,7 @@ import { fetchMechanicalAssistance } from "../../../../../api/fetchMechanicalAss
 import "./styles.scss";
 import useAssets from "../../../../../hooks/useAssets";
 
-const NewAssistance = () => {
+const NewAssistance = (props: any ) => {
   const [loading, setLoading] = useState(true);
 
   const [step, setStep] = useState(1);

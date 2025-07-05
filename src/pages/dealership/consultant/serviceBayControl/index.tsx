@@ -14,7 +14,7 @@ import { ServiceBay, ServiceBaySchedule } from "../../../../models/serviceBay";
 
 export type ScheduleViewType = "month" | "week" | "day";
 
-const ServiceBayControl = () => {
+const ServiceBayControl = (props: any) => {
 
   const {
     loading,

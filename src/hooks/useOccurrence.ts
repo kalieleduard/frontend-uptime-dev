@@ -11,7 +11,7 @@ import useAssets from "./useAssets";
 
 function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSHIP', finalizedFilter?: boolean, assetIds?: string[]) {
     const { allAssets } = useAssets();
-    
+
     const limit = 20;
 
     const [viewType, setViewType] = useState<"card" | "list">("card");
@@ -36,26 +36,15 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
     const [occurrenceStepAvailable, setOccurrenceStepAvailable] = useState<string[]>([]);
 
     useEffect(() => {
-        const queryParams = new URLSearchParams(window.location.search);
-        const chassisParam = queryParams.get('chassi') ?? undefined;
+        // const queryParams = new URLSearchParams(window.location.search);
+        // const chassisParam = queryParams.get('chassi') ?? undefined;
 
-        setOccurrenceList([]);
-        setChartQuantityAnalytics({
-            monthly: {},
-            daily: {},
-        });
-
-        if (chassisParam) {
-            getOccurrenceList({ localChassisListFilter: [chassisParam] });
-            getChartAnalytics({localChassisFilter: chassisParam, localChassisListFilter: [chassisParam]});
-            getAverageTimeAnalytics({localChassisFilter: chassisParam, localChassisListFilter: [chassisParam]});
-            getBigNumberAnalytics({localChassisFilter: chassisParam, localChassisListFilter: [chassisParam]});
-        } else {
-            getOccurrenceList({});
-            getChartAnalytics({});
-            getAverageTimeAnalytics({});
-            getBigNumberAnalytics({});
-        }
+        // if (chassisParam) {
+        //     getOccurrenceList({ localChassisListFilter: [chassisParam] });
+        //     getChartAnalytics({localChassisFilter: chassisParam, localChassisListFilter: [chassisParam]});
+        //     getAverageTimeAnalytics({localChassisFilter: chassisParam, localChassisListFilter: [chassisParam]});
+        //     getBigNumberAnalytics({localChassisFilter: chassisParam, localChassisListFilter: [chassisParam]});
+        // } 
 
         const fetchPartsAndDtcModules = async () => {
             const parts = await fetchParts();
@@ -77,28 +66,42 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
     useEffect(() => {
         if (assetIds) {
             getOccurrenceList({ localPage: 0, localChassisListFilter: getChassisListFromAssetIds(allAssets, assetIds) });
-            getChartAnalytics({localChassisListFilter: getChassisListFromAssetIds(allAssets, assetIds)});
-            getAverageTimeAnalytics({localChassisListFilter: getChassisListFromAssetIds(allAssets, assetIds)});
-            getBigNumberAnalytics({localChassisListFilter: getChassisListFromAssetIds(allAssets, assetIds)});
+            getChartAnalytics({ localChassisListFilter: getChassisListFromAssetIds(allAssets, assetIds) });
+            getAverageTimeAnalytics({ localChassisListFilter: getChassisListFromAssetIds(allAssets, assetIds) });
+            getBigNumberAnalytics({ localChassisListFilter: getChassisListFromAssetIds(allAssets, assetIds) });
             setChassisListFilter(getChassisListFromAssetIds(allAssets, assetIds));
         }
     }, [assetIds]);
 
+    const getChassisListFilter = (chassisFilter: string) => {
+        return chassisFilter === '' && assetIds ?
+            getChassisListFromAssetIds(allAssets, assetIds) :
+            chassisFilter ?
+                [chassisFilter] :
+                undefined
+    }
+
     useEffect(() => {
         if (chassisFilter || chassisFilter === "") {
-            getOccurrenceList({ localPage: 0 });
-            getChartAnalytics({});
-            getAverageTimeAnalytics({});
-            getBigNumberAnalytics({});
+            getOccurrenceList({
+                localPage: 0,
+                localChassisListFilter: getChassisListFilter(chassisFilter)
+            });
+            getChartAnalytics({ localChassisListFilter: getChassisListFilter(chassisFilter) });
+            getAverageTimeAnalytics({ localChassisListFilter: getChassisListFilter(chassisFilter) });
+            getBigNumberAnalytics({ localChassisListFilter: getChassisListFilter(chassisFilter) });
         }
     }, [chassisFilter]);
 
     useEffect(() => {
         if (criticalityFilter) {
-            getOccurrenceList({ localPage: 0 });
-            getChartAnalytics({});
-            getAverageTimeAnalytics({});
-            getBigNumberAnalytics({});
+            getOccurrenceList({
+                localPage: 0,
+                localChassisListFilter: getChassisListFilter(chassisFilter)
+            });
+            getChartAnalytics({ localChassisListFilter: getChassisListFilter(chassisFilter) });
+            getAverageTimeAnalytics({ localChassisListFilter: getChassisListFilter(chassisFilter) });
+            getBigNumberAnalytics({ localChassisListFilter: getChassisListFilter(chassisFilter) });
         }
     }, [criticalityFilter]);
 
@@ -108,9 +111,12 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
                 startDateFilter?.start && startDateFilter?.end ||
                 !startDateFilter?.start && !startDateFilter?.end)
         ) {
-            getOccurrenceList({ localPage: 0 });
-            getChartAnalytics({});
-            getAverageTimeAnalytics({});
+            getOccurrenceList({
+                localPage: 0,
+                localChassisListFilter: getChassisListFilter(chassisFilter)
+            });
+            getChartAnalytics({ localChassisListFilter: getChassisListFilter(chassisFilter) });
+            getAverageTimeAnalytics({ localChassisListFilter: getChassisListFilter(chassisFilter) });
             getBigNumberAnalytics({});
         }
     }, [startDateFilter]);
@@ -121,10 +127,13 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
                 updateDateFilter?.start && updateDateFilter?.end ||
                 !updateDateFilter?.start && !updateDateFilter?.end)
         ) {
-            getOccurrenceList({ localPage: 0 });
-            getChartAnalytics({});
-            getAverageTimeAnalytics({});
-            getBigNumberAnalytics({});
+            getOccurrenceList({
+                localPage: 0,
+                localChassisListFilter: getChassisListFilter(chassisFilter)
+            });
+            getChartAnalytics({ localChassisListFilter: getChassisListFilter(chassisFilter) });
+            getAverageTimeAnalytics({ localChassisListFilter: getChassisListFilter(chassisFilter) });
+            getBigNumberAnalytics({ localChassisListFilter: getChassisListFilter(chassisFilter) });
         }
     }, [updateDateFilter]);
 
@@ -136,7 +145,11 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
 
         const data = await fetchOccurenceList({
             criticalityFilter: criticalityFilter === "undefined" ? undefined : criticalityFilter,
-            chassisListFilter: chassisFilter ? [chassisFilter] : localChassisListFilter ?? chassisListFilter,
+            chassisListFilter: chassisFilter === '' && assetIds ?
+                getChassisListFromAssetIds(allAssets, assetIds) :
+                chassisFilter ?
+                    [chassisFilter] :
+                    undefined,
             startDateFilter: startDateFilter?.start,
             endDateFilter: startDateFilter?.end,
             updateDateFilter: updateDateFilter?.start,
@@ -156,7 +169,11 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
             const data = await fetchOccurenceList({
                 criticalityFilter: criticalityFilter === "undefined" ? undefined : criticalityFilter,
                 chassisFilter,
-                chassisListFilter: chassisListFilter,
+                chassisListFilter: chassisFilter === '' && assetIds ?
+                    getChassisListFromAssetIds(allAssets, assetIds) :
+                    chassisFilter ?
+                        [chassisFilter] :
+                        undefined,
                 startDateFilter: startDateFilter?.start,
                 endDateFilter: startDateFilter?.end,
                 updateDateFilter: updateDateFilter?.start,
@@ -254,41 +271,41 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
         });
     }
 
-    const addDispatch = async (occurrence: Occurrence, dispatch: OccurrenceDispatch): Promise<{wasCreated: boolean, error?: string, dispatch?: OccurrenceDispatch}> => {
+    const addDispatch = async (occurrence: Occurrence, dispatch: OccurrenceDispatch): Promise<{ wasCreated: boolean, error?: string, dispatch?: OccurrenceDispatch }> => {
         setLoading(true);
         try {
             const dispatchCreated = await createOccurrenceDispatch(occurrence.id, dispatch);
-            if(dispatchCreated) {
-                return {wasCreated: true, dispatch: dispatchCreated};
+            if (dispatchCreated) {
+                return { wasCreated: true, dispatch: dispatchCreated };
             } else {
                 setLoading(false);
-                return {wasCreated: false, error: "Erro ao criar acionamento"};
+                return { wasCreated: false, error: "Erro ao criar acionamento" };
             }
         } catch (error: any) {
             console.error("Erro ao criar acionamento:", error);
             setLoading(false);
-            return {wasCreated: false, error: error};
+            return { wasCreated: false, error: error };
         }
     }
 
-    const cancelDispatch = async (occurrence: Occurrence, dispatch: OccurrenceDispatch, reason: string, description: string): Promise<{wasCanceled: boolean, error?: string, dispatch?: OccurrenceDispatch}> => {
+    const cancelDispatch = async (occurrence: Occurrence, dispatch: OccurrenceDispatch, reason: string, description: string): Promise<{ wasCanceled: boolean, error?: string, dispatch?: OccurrenceDispatch }> => {
         setLoading(true);
         try {
-            const dispatchCanceled = await cancelOccurrenceDispatch(occurrence.id, dispatch.id!, {reason, description});
-            if(dispatchCanceled) {
-                return {wasCanceled: true, dispatch: dispatchCanceled};
+            const dispatchCanceled = await cancelOccurrenceDispatch(occurrence.id, dispatch.id!, { reason, description });
+            if (dispatchCanceled) {
+                return { wasCanceled: true, dispatch: dispatchCanceled };
             } else {
                 setLoading(false);
-                return {wasCanceled: false, error: "Erro ao cancelar acionamento"};
+                return { wasCanceled: false, error: "Erro ao cancelar acionamento" };
             }
         } catch (error: any) {
             console.error("Erro ao cancelar acionamento:", error);
             setLoading(false);
-            return {wasCanceled: false, error: error};
+            return { wasCanceled: false, error: error };
         }
     }
 
-    const create = async (occurrence: Occurrence): Promise<{wasCreated: boolean, error?: string}> => {
+    const create = async (occurrence: Occurrence): Promise<{ wasCreated: boolean, error?: string }> => {
         setLoading(true);
         try {
             occurrence.steps = occurrence.steps?.map(step => {
@@ -301,14 +318,14 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
                 return step;
             });
             const { data, error } = await createOccurrence(occurrence);
-            if(error) throw error;
+            if (error) throw error;
             await reloadOccurrenceList(undefined, occurrence.id);
             setLoading(false);
-            return {wasCreated: !!data};
+            return { wasCreated: !!data };
         } catch (error: any) {
             console.error("Erro ao criar:", error);
             setLoading(false);
-            return {wasCreated: false, error: error};
+            return { wasCreated: false, error: error };
         }
     }
 

@@ -23,7 +23,7 @@ const MonitoringContent = (props: any) => {
       }, []);
       
       useEffect(() => {
-        if(props.assetIds.length) loadAssetsPaged(props.assetIds, true, allAssets);
+        if(props.assetIds?.length) loadAssetsPaged(props.assetIds, true, allAssets);
       }, [props.assetIds]);
     
     useEffect(() => {
@@ -63,8 +63,8 @@ const MonitoringContent = (props: any) => {
     );
 };
 
-const Monitoring = () => {
-    return <MonitoringContent />;
+const Monitoring = (props: any) => {
+    return <MonitoringContent {...props} />;
 }
 
 export default Monitoring;
