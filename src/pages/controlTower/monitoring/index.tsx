@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 import { LoadMoreButton } from "@rio-cloud/rio-uikit";
-import Page from "../Page";
 
 import MaintenanceTable from "./components/maintenanceTable";
 import SkeletonTable from "./components/skeletonTable";
@@ -24,7 +23,7 @@ const MonitoringContent = (props: any) => {
     }, []);
 
     useEffect(() => {
-        if (props.assetIds.length) loadAssetsPaged(props.assetIds, true, allAssets);
+        if (props.assetIds?.length) loadAssetsPaged(props.assetIds, true, allAssets);
     }, [props.assetIds]);
 
     useEffect(() => {
@@ -64,12 +63,8 @@ const MonitoringContent = (props: any) => {
     );
 };
 
-const Monitoring = () => {
-    return (
-        <Page>
-            <MonitoringContent />
-        </Page>
-    );
+const Monitoring = (props: any) => {
+    return <MonitoringContent {...props} />;
 }
 
 export default Monitoring;

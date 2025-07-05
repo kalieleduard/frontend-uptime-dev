@@ -1,9 +1,9 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import isEmpty from "lodash/fp/isEmpty";
 import TreeCategory from "@rio-cloud/rio-uikit/TreeCategory";
 import { AssetGroup, Asset } from "../../models/asset";
 import { fetchAssetGroups } from "../../api/fetchAssetGroups";
-import AtosSidebar, { AtosAsset } from "./AtosSidebar";
+import UptimeSidebar from "./UptimeSidebar";
 import { Loading } from "../../utils/loading";
 import InfoDialog from "../dialogs/InfoDialog";
 
@@ -52,22 +52,6 @@ const AssetTreeSidebar = (props: IAssetsTreeProps) => {
     if (!dataLoaded) fetchData();
   }, []);
 
-  const handleSelectAsset = useCallback(
-    (selection: { groups: string[]; items: string[] }) => {
-      props.setGroupIds(selection.groups);
-      props.setAssetIds(selection.items);
-      if (props.selectionLimit) {
-        if (selection.items.length > 0 && selection.items.length >= props.selectionLimit) {
-          setShowLimitDialog(true);
-          return;
-        }
-        setShowLimitDialog(false);
-      }
-
-    },
-    [props.selectionLimit],
-  );
-
   if (loading) {
     return <Loading label="Carregando..." />;
   }
@@ -93,20 +77,10 @@ const AssetTreeSidebar = (props: IAssetsTreeProps) => {
           icon="rioglyph-truck"
           hasSelection={!isEmpty(props.assetIds) || !isEmpty(props.groupIds)}
         >
-          <AtosSidebar
-            tags={
-              assetGroups.map(group => ({
-                id: group.id,
-                name: group.name,
-                count: assets.filter(asset => asset.groupIds?.includes(group.id)).length,
-              }))
-            }
-            assets={assets as AtosAsset[]}
-            selectedTags={props.groupIds}
-            selectedAssets={props.assetIds}
-            onSelectionChange={handleSelectAsset}
-            considerAnyTagSelected={false}
-            selectionLimit={props.selectionLimit}
+          <UptimeSidebar
+            allTags={assetGroups}
+            allAssets={assets}
+            setAssetIds={props.setAssetIds}
           />
         </TreeCategory>
       </div>

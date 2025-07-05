@@ -1,5 +1,3 @@
-import Page from "../../../Page";
-
 import { Loading } from "../../../../../utils/loading";
 
 import DealershipForm from "./components/dealershipForm";
@@ -10,7 +8,7 @@ import { useMechanicalAssistanceForm } from "../../../../../hooks/useMechanicalA
 
 import "./styles.scss";
 
-const MechanicalAssistanceForm = () => {
+const MechanicalAssistanceForm = (props: any) => {
   const {
     loading,
     step,
@@ -23,43 +21,41 @@ const MechanicalAssistanceForm = () => {
 
   return (
     <div className="assistance">
-      <Page>
-        <div className="w-full flex justify-center">
-          {loading ? (
-            <Loading label="Carregando dados..." />
-          ) : (
-            <div className="w-full h-full bg-white">
-              <div className="stepsSchedule">
-                {step === 1 && (
-                  <AssetsAndDriversForm
-                    setStep={setStep}
-                    assets={assets}
-                    assistanceId={assistanceId}
-                    assistance={assistance}
-                    setAssistance={setAssistance}
-                  />
-                )}
+      <div className="w-full flex justify-center">
+        {loading ? (
+          <Loading label="Carregando dados..." />
+        ) : (
+          <div className="w-full h-full bg-white">
+            <div className="stepsSchedule">
+              {step === 1 && (
+                <AssetsAndDriversForm
+                  setStep={setStep}
+                  assets={assets}
+                  assistanceId={assistanceId}
+                  assistance={assistance}
+                  setAssistance={setAssistance}
+                />
+              )}
 
-                {step === 2 && (
-                  <DealershipForm
-                    assistance={assistance}
-                    setAssistance={setAssistance}
-                    setStep={setStep}
-                  />
-                )}
+              {step === 2 && (
+                <DealershipForm
+                  assistance={assistance}
+                  setAssistance={setAssistance}
+                  setStep={setStep}
+                />
+              )}
 
-                {step === 3 && (
-                  <AssistanceSummary
-                    assistance={assistance}
-                    setStep={setStep}
-                    assistanceId={assistance?.id}
-                  />
-                )}
-              </div>
+              {step === 3 && (
+                <AssistanceSummary
+                  assistance={assistance}
+                  setStep={setStep}
+                  assistanceId={assistance?.id}
+                />
+              )}
             </div>
-          )}
-        </div>
-      </Page>
+          </div>
+        )}
+      </div>
     </div>
   );
 };

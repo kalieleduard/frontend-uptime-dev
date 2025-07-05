@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import AppLayout from "../../../../../layout/AppLayout";
 import Submenu from "./components/submenu";
 import { Divider } from "@rio-cloud/rio-uikit";
 import { fetchScheduling } from "../../../../../api/fetchScheduling";
@@ -99,34 +98,32 @@ const Assessment = () => {
   }, [step, timeline]);
 
   return (
-    <AppLayout>
-      <>
-        {currentStatusStep === undefined && (
-          <Loading label="Carregando dados..." />
-        )}
+    <>
+      {currentStatusStep === undefined && (
+        <Loading label="Carregando dados..." />
+      )}
 
-        {ticket && (
-          <>
-            <Submenu />
-            <div className="container bg-white padding-20 width-100pct margin-top-20">
-              <h3>Progresso da avaliação</h3>
-              <Rate
-                step={step}
-                setStep={setStep}
-                doneTime={doneTime}
-                progressTime={progressTime}
-                totalTime={totalTime}
-                overTime={overTime}
-                timeline={timeline}
-                ticketId={ticket?.id}
-              />
+      {ticket && (
+        <>
+          <Submenu />
+          <div className="container bg-white padding-20 width-100pct margin-top-20">
+            <h3>Progresso da avaliação</h3>
+            <Rate
+              step={step}
+              setStep={setStep}
+              doneTime={doneTime}
+              progressTime={progressTime}
+              totalTime={totalTime}
+              overTime={overTime}
+              timeline={timeline}
+              ticketId={ticket?.id}
+            />
 
-              <Divider className="margin-top-20" />
-            </div>
-          </>
-        )}
-      </>
-    </AppLayout>
+            <Divider className="margin-top-20" />
+          </div>
+        </>
+      )}
+    </>
   );
 };
 

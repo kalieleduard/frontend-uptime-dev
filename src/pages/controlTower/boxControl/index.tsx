@@ -1,5 +1,4 @@
 import { useState } from "react";
-import Page from "../Page";
 
 import MonthCalendar from "./components/monthCalendar";
 import NextSchedulings from "./components/nextSchedulings";
@@ -80,7 +79,7 @@ const BoxControl = () => {
   };
 
   return (
-    <Page>
+    <>
       {loading ? (
         <Loading label="Carregando agenda..." />
       ) : (
@@ -144,7 +143,7 @@ const BoxControl = () => {
           />
         </>
       )}
-    </Page>
+    </>
   );
 };
 

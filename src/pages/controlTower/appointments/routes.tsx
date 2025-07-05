@@ -4,11 +4,11 @@ import AppointmentList from "./list";
 import Appointment from "./appointment";
 import Details from "./details";
 
-const ControlTowerAppointmentsRoutes = () => (
+const ControlTowerAppointmentsRoutes = (props: any) => (
 	<Routes>
-		<Route path="/" element={<AppointmentList />} />
-		<Route path="/:id" element={<Details />} />
-		<Route path="/appointment" element={<Appointment />} />
+		<Route path="/" element={<AppointmentList {...props} />} />
+		<Route path="/:id" element={<Details {...props} />} />
+		<Route path="/appointment" element={<Appointment {...props} />} />
 	</Routes>
 );
 

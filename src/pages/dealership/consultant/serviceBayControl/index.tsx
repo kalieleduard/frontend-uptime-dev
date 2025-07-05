@@ -1,5 +1,4 @@
 import { useState } from "react";
-import Page from "../Page";
 
 import MonthCalendar from "./components/monthCalendar";
 import NextSchedulings from "./components/nextSchedulings";
@@ -15,7 +14,7 @@ import { ServiceBay, ServiceBaySchedule } from "../../../../models/serviceBay";
 
 export type ScheduleViewType = "month" | "week" | "day";
 
-const ServiceBayControl = () => {
+const ServiceBayControl = (props: any) => {
 
   const {
     loading,
@@ -44,7 +43,7 @@ const ServiceBayControl = () => {
   const [schedule, setSchedule] = useState<ServiceBaySchedule | null>(null);
   
   return (
-    <Page>
+    <>
       {loading ? (
         <Loading label="Carregando agenda..." />
       ) : (
@@ -122,7 +121,7 @@ const ServiceBayControl = () => {
           />
         </>
       )}
-    </Page>
+    </>
   );
 };
 
