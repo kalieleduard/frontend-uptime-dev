@@ -66,7 +66,9 @@ const VolksTotalPlanBigNumbers = (
 
     const getBigNumberValue = (bigNumberAssetIds: string[]): number => {
         // if (!disabled) return bigNumberAssetIds.length;
-        return bigNumberAssetIds.filter((id: string) => assetIds.includes(id)).length;
+        const assetIdsSet = new Set(assetIds);
+        const bigNumberAssetIdsSet = new Set(bigNumberAssetIds);
+        return assetIdsSet.intersection(bigNumberAssetIdsSet).size;
     }
 
     const getAssetIds = (bigNumberAssetIds: string[]) => {

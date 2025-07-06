@@ -4,11 +4,22 @@ import { Asset, AssetGroup } from "../models/asset";
 function useUptimeSidebar(allTags: AssetGroup[], allAssets: Asset[]) {
     const [searchQuery, setSearchQuery] = useState("");
 
-    const [tags, setTags] = useState<AssetGroup[]>(allTags);
-    const [selectedTags, setSelectedTags] = useState<string[]>(allTags.map((tag) => tag.id));
-    const [assets, setAssets] = useState<Asset[]>(allAssets);
-    const [selectedAssets, setSelectedAssets] = useState<string[]>(allAssets.map((asset) => asset.id));
-    
+    const [selectedTags, setSelectedTags] = useState<Set<string>>(new Set<string>());
+
+    const [tagWithAssets, setTagWithAssets] = useState<{ [tagId: string]: { assets: Asset[], assetsIds: string[], selectedAssetIds: Set<string> } }>();
+
+    useEffect(() => {
+        const tagWithAssets: { [tagId: string]: { assets: Asset[], assetsIds: string[], selectedAssetIds: Set<string> } } = {};
+        allTags.forEach((tag) => {
+            tagWithAssets[tag.id] = {
+                assets: allAssets.filter((asset) => asset.groupIds?.includes(tag.id)),
+                assetsIds: allAssets.filter((asset) => asset.groupIds?.includes(tag.id)).map((asset) => asset.id),
+                selectedAssetIds: new Set<string>()
+            };
+        });
+        setTagWithAssets(tagWithAssets);
+    }, [allTags, allAssets]);
+
     const [viewMode, setViewMode] = useState("assets");
     const getSearchLabel = (viewMode: string) => {
         switch (viewMode) {
@@ -20,48 +31,62 @@ function useUptimeSidebar(allTags: AssetGroup[], allAssets: Asset[]) {
     }
 
     const [tagsPage, setTagsPage] = useState(1);
-	useEffect(() => {
-		setTagsPage(1);
-	}, [searchQuery, viewMode]);
-    
+    useEffect(() => {
+        setTagsPage(1);
+    }, [searchQuery, viewMode]);
+
     const handleFilter = (term: string) => {
         setSearchQuery(term);
-        if(viewMode === "assets") {
-            setTags(allTags);
-            setAssets(allAssets.filter((asset) => asset.chassis?.toLowerCase().includes(term.toLowerCase())));
-        } else {
-            setAssets(allAssets);
-            setTags(allTags.filter((tag) => tag.name?.toLowerCase().includes(term.toLowerCase())));
-        }
     }
-
-    const hasDataToShow = (): boolean => {
-        if(viewMode === "assets") return assets.length > 0;
-        if(viewMode === "tags") return tags.length > 0;
-        return false;
-    };
 
     const getVehicleTypeCount = (vehicleType: string): number => {
-        return assets.filter((asset) => asset.type === vehicleType).length;
+        return allAssets
+        .filter((asset) => {
+            if(!searchQuery) return true;
+            if(viewMode === "assets") return asset.chassis?.toLowerCase().includes(searchQuery.toLowerCase());
+            return true;
+        })
+        .filter((asset) => asset.type === vehicleType).length;
     }
 
+    const addTag = (tagId: string) => {
+        selectedTags.add(tagId);
+        setTagWithAssets(prev => ({ ...prev, [tagId]: { ...prev![tagId], selectedAssetIds: new Set([...prev![tagId].assetsIds]) } }));
+    };
+    const removeTag = (tagId: string) => {
+        selectedTags.delete(tagId);
+        setTagWithAssets(prev => ({ ...prev, [tagId]: { ...prev![tagId], selectedAssetIds: new Set() } }));
+    };
+
+    const addAllTags = () => {
+        setSelectedTags(new Set(allTags.filter(el => el.id).map((tag: AssetGroup) => tag.id)));
+        allTags.forEach((tag: AssetGroup) => {
+            setTagWithAssets(prev => ({ ...prev, [tag.id]: { ...prev![tag.id], selectedAssetIds: new Set([...prev![tag.id].assetsIds]) } }));
+        });
+    };
+    const removeAllTags = () => {
+        setSelectedTags(new Set());
+        allTags.forEach((tag: AssetGroup) => {
+            setTagWithAssets(prev => ({ ...prev, [tag.id]: { ...prev![tag.id], selectedAssetIds: new Set() } }));
+        });
+    };
+
     return {
+        tagWithAssets,
         viewMode,
         setViewMode,
         getSearchLabel,
         handleFilter,
-        tags,
-        assets,
-        hasDataToShow,
         selectedTags,
-        setSelectedTags,
-        selectedAssets,
-        setSelectedAssets,
         getVehicleTypeCount,
         searchQuery,
         setSearchQuery,
         tagsPage,
         setTagsPage,
+        addTag,
+        removeTag,
+        addAllTags,
+        removeAllTags,
     }
 }
 
