@@ -67,20 +67,27 @@ export const getAddressByGeoLocation = async (
   }
 };
 
-export const getUptimeAsset = (asset: Asset, uptimeAssest: Asset[]): Asset | undefined => {
+export const getUptimeAsset = (
+  asset: Asset,
+  uptimeAssest: Asset[]
+): Asset | undefined => {
   const found = uptimeAssest.find((u) => u.chassis === asset.chassis);
   return found;
-}
+};
 
-export const assetHasMetrics = (asset: Asset, uptimeAssests: Asset[]): boolean => {
+export const assetHasMetrics = (
+  asset: Asset,
+  uptimeAssests: Asset[]
+): boolean => {
   if (asset.odometer && asset.hourmeter) return true;
 
   const foundAsset = getUptimeAsset(asset, uptimeAssests);
-  if(
+  if (
     (foundAsset?.odometer && foundAsset?.hourmeter) ||
     (foundAsset?.odometer && asset.hourmeter) ||
     (asset.odometer && foundAsset?.hourmeter)
-  ) return true;
-  
+  )
+    return true;
+
   return false;
-}
+};
