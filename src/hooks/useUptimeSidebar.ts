@@ -30,11 +30,6 @@ function useUptimeSidebar(allTags: AssetGroup[], allAssets: Asset[]) {
         }
     }
 
-    const [tagsPage, setTagsPage] = useState(1);
-    useEffect(() => {
-        setTagsPage(1);
-    }, [searchQuery, viewMode]);
-
     const handleFilter = (term: string) => {
         setSearchQuery(term);
     }
@@ -81,8 +76,6 @@ function useUptimeSidebar(allTags: AssetGroup[], allAssets: Asset[]) {
         getVehicleTypeCount,
         searchQuery,
         setSearchQuery,
-        tagsPage,
-        setTagsPage,
         addTag,
         removeTag,
         addAllTags,

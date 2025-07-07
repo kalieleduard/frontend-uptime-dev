@@ -29,8 +29,6 @@ const UptimeSidebar = ({
 		selectedTags,
 		getVehicleTypeCount,
 		searchQuery,
-		tagsPage,
-		setTagsPage,
 		addTag,
 		removeTag,
 		addAllTags,
@@ -44,9 +42,6 @@ const UptimeSidebar = ({
 			setAssetIds(Object.values(tagWithAssets).map((tag) => Array.from<string>(tag?.selectedAssetIds ?? new Set())).flat());
 		}
 	}, [tagWithAssets, updateSnapshot]);
-
-	const TAGS_LIMIT = 50;
-
 
 	if (!allAssets?.length || !allTags?.length) {
 		return (
@@ -163,7 +158,7 @@ const UptimeSidebar = ({
 							if (searchQuery && viewMode === "tags" && !tag.name?.toLowerCase().includes(searchQuery.toLowerCase())) return false;
 							return true;
 						})
-						.slice(0, tagsPage * TAGS_LIMIT).map((tag) => {
+						.map((tag) => {
 							const tagAssets = tagWithAssets?.[tag.id] ?? { assets: [], selectedAssetIds: new Set() };
 							if (tagAssets?.assets?.length === 0) return null;
 
@@ -194,13 +189,6 @@ const UptimeSidebar = ({
 								viewMode={viewMode}
 							/>
 						})}
-
-					{allTags.slice(0, tagsPage * TAGS_LIMIT).length < allTags.length &&
-						<div
-							className="LoadMore cursor-pointer text-center py-8 text-color-primary"
-							onClick={() => setTagsPage(prev => prev + 1)}
-						>Carregar mais</div>
-					}
 				</div>
 			</div>
 		</div>
