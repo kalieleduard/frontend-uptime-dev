@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import Page from "../../../Page";
 
 import { Loading } from "../../../../../utils/loading";
 
@@ -16,12 +15,12 @@ import { fetchMechanicalAssistance } from "../../../../../api/fetchMechanicalAss
 import "./styles.scss";
 import useAssets from "../../../../../hooks/useAssets";
 
-const NewAssistance = () => {
+const NewAssistance = (props: any ) => {
   const [loading, setLoading] = useState(true);
 
   const [step, setStep] = useState(1);
   const [assistance, setAssistance] = useState<MechanicalAssistance | null>();
-  const {allAssets} = useAssets();
+  const { allAssets } = useAssets();
   const [assets, setAssets] = useState<Asset[]>([]);
 
   const [searchParams] = useSearchParams();
@@ -49,42 +48,40 @@ const NewAssistance = () => {
 
   return (
     <div className="assistance">
-      <Page>
-        <div className="min-h-screen w-full flex justify-center">
-          {loading ? (
-            <Loading label="Carregando dados..." />
-          ) : (
-            <div className="w-full h-full bg-white">
-              <div className="stepsSchedule">
-                {step === 1 && (
-                  <AssetsAndDriversForm
-                    setStep={setStep}
-                    assets={assets}
-                    assistance={assistance}
-                    setAssistance={setAssistance}
-                  />
-                )}
+      <div className="min-h-screen w-full flex justify-center">
+        {loading ? (
+          <Loading label="Carregando dados..." />
+        ) : (
+          <div className="w-full h-full bg-white">
+            <div className="stepsSchedule">
+              {step === 1 && (
+                <AssetsAndDriversForm
+                  setStep={setStep}
+                  assets={assets}
+                  assistance={assistance}
+                  setAssistance={setAssistance}
+                />
+              )}
 
-                {step === 2 && (
-                  <DealershipForm
-                    assistance={assistance}
-                    setAssistance={setAssistance}
-                    setStep={setStep}
-                  />
-                )}
+              {step === 2 && (
+                <DealershipForm
+                  assistance={assistance}
+                  setAssistance={setAssistance}
+                  setStep={setStep}
+                />
+              )}
 
-                {step === 3 && (
-                  <AssistanceSummary
-                    assistance={assistance}
-                    setStep={setStep}
-                    assistanceId={assistance?.id}
-                  />
-                )}
-              </div>
+              {step === 3 && (
+                <AssistanceSummary
+                  assistance={assistance}
+                  setStep={setStep}
+                  assistanceId={assistance?.id}
+                />
+              )}
             </div>
-          )}
-        </div>
-      </Page>
+          </div>
+        )}
+      </div>
     </div>
   );
 };

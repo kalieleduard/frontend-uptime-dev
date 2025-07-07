@@ -1,9 +1,9 @@
 import { Route, Routes } from "react-router-dom";
 import ControlTowerMechanicalAssistanceRoutes from "./mechanicalAssistance/routes";
 
-const ControlTowerRequestsRoutes = () => (
+const ControlTowerRequestsRoutes = (props: any) => (
 	<Routes>
-		<Route path="/mechanical-assistance/*" element={<ControlTowerMechanicalAssistanceRoutes />} />
+		<Route path="/mechanical-assistance/*" element={<ControlTowerMechanicalAssistanceRoutes {...props} />} />
 	</Routes>
 );
 

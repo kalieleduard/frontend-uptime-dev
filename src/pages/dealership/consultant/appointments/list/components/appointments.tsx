@@ -10,7 +10,7 @@ import useSchedulingList from "../../../../../../hooks/useSchedulingList";
 
 import "../styles.scss";
 
-const Appointments = () => {
+const Appointments = (props: any) => {
   const {
     schedulings,
     getSchedulings,

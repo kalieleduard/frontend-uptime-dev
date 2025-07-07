@@ -1,11 +1,9 @@
-import Page from "../../../Page";
 import { Loading } from "../../../../../utils/loading";
 import AssistanceActivationCard from "../assistance/components/assistanceActivationCard";
 import Refund from "../assistance/components/refundTable";
 import useMechanicalAssistanceDetails from "../../../../../hooks/useMechanicalAssistanceDetails";
-import { useEffect } from "react";
 
-const Details = () => {
+const Details = (props: any) => {
   const { loading, assistance } = useMechanicalAssistanceDetails();
 
   const getAssistanceTypeText = (type: string | undefined) => {
@@ -20,7 +18,7 @@ const Details = () => {
   };
 
   return (
-    <Page>
+    <>
       {loading ? (
         <Loading label="Carregando detalhes da solicitação..." />
       ) : (
@@ -240,7 +238,7 @@ const Details = () => {
           </div>
         </div>
       )}
-    </Page>
+    </>
   );
 };
 

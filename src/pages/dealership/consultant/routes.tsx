@@ -7,22 +7,22 @@ import MaintenanceMonitoring from "./maintenanceMonitoring";
 import History from "./history";
 import ServiceBayControl from "./serviceBayControl";
 
-const DealershipRoutes = () => (
+const DealershipRoutes = (props: any) => (
   <Routes>
     <Route
       path="/"
       element={<Navigate to="/dealership/maintenance-control" />}
     />
-    <Route path="/monitoring" element={<Monitoring />} />
-    <Route path="/maintenance-control" element={<MaintenanceControl />} />
-    <Route path="/maintenance-monitoring" index element={<MaintenanceMonitoring />} />
-    <Route path="/history" index element={<History />} />
+    <Route path="/monitoring" element={<Monitoring {...props} />} />
+    <Route path="/maintenance-control" element={<MaintenanceControl {...props} />} />
+    <Route path="/maintenance-monitoring" index element={<MaintenanceMonitoring {...props} />} />
+    <Route path="/history" index element={<History {...props} />} />
     <Route
       path="/appointments/*"
       index
-      element={<DealershipAppointmentsRoutes />}
+      element={<DealershipAppointmentsRoutes {...props} />}
     />
-    <Route path="/service-bay-control" index element={<ServiceBayControl />} />
+    <Route path="/service-bay-control" index element={<ServiceBayControl {...props} />} />
   </Routes>
 );
 

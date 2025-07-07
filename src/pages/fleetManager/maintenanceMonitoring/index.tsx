@@ -1,12 +1,7 @@
-import AppLayout from "../../../layout/AppLayout";
 import KanbanPage from "../../../components/kanban";
 
-const MaintenanceMonitoring = () => {
-    return (
-        <AppLayout>
-            <KanbanPage persona="MANAGER" />
-        </AppLayout>
-    );
+const MaintenanceMonitoring = (props: any) => {
+    return <KanbanPage persona="MANAGER" {...props} />;
 };
 
 export default MaintenanceMonitoring;

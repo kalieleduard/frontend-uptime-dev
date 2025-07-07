@@ -19,7 +19,7 @@ const PeriodicReviews = ({ closeSidebar, asset }: IIPeriodicReviewsProps) => {
   return (
     <>
       <div className="bg-right-sidebar" onClick={() => closeSidebar()} />
-      <div className={`right-sidebar ${isMobile() ? "!w-[80%]" : ""}`}>
+      <div className={`right-sidebar ${isMobile() ? "!w-[80%]" : "!w-[450px]"}`}>
         <h3 className="flex gap-6 margin-bottom-20">
           <span className="rioglyph rioglyph-book"></span>
           Revisões Periódicas
@@ -33,7 +33,7 @@ const PeriodicReviews = ({ closeSidebar, asset }: IIPeriodicReviewsProps) => {
 
         <div className="w-full">
           <div className="p-0">
-            <div className="flex space-x-8 mb-6">
+            {/* <div className="flex space-x-8 mb-6">
               <button
                 onClick={() => setActiveTab("revisoes")}
                 className={`text-size-16 font-semibold ${
@@ -55,7 +55,7 @@ const PeriodicReviews = ({ closeSidebar, asset }: IIPeriodicReviewsProps) => {
               >
                 Troca de óleo
               </button>
-            </div>
+            </div> */}
 
             {activeTab === "revisoes" && <Checkups asset={asset} />}
 

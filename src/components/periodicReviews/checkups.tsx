@@ -19,7 +19,7 @@ const Checkups = ({ asset }: ICheckupsProps) => {
 
   return (
     <div className="revision-content">
-      <div className="flex justify-between items-center actions-row">
+      {/* <div className="flex justify-between items-center actions-row">
         <button type="button" className="btn btn-default btn-icon-only">
           <span className="rioglyph rioglyph-tachograph-download"></span>
         </button>
@@ -40,7 +40,7 @@ const Checkups = ({ asset }: ICheckupsProps) => {
             </div>
           </div>
         </div>
-      </div>
+      </div> */}
 
       <div className="flex justify-center margin-top-20 margin-bottom-20 alert-tabs">
         <button

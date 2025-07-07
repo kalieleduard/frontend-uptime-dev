@@ -1,6 +1,5 @@
 import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 import moment from "moment";
-import AppLayout from "../../../../../layout/AppLayout";
 import { Button, ClearableInput, DatePicker, Select } from "@rio-cloud/rio-uikit";
 
 import MaintenanceMonitoringCard from "../../../../../components/maintenanceMonitoringCard";
@@ -102,11 +101,7 @@ export const MonitoringListContent = (props: any) => {
 };
 
 const MonitoringList = () => {
-  return (
-    <AppLayout>
-      <MonitoringListContent />
-    </AppLayout>
-  );
+  return <MonitoringListContent />;
 };
 
 export default MonitoringList;

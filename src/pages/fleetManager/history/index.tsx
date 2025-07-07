@@ -1,12 +1,7 @@
 import KanbanPage from "../../../components/kanban";
-import AppLayout from "../../../layout/AppLayout";
 
-const History = () => {
-    return (
-        <AppLayout>
-            <KanbanPage persona="MANAGER" finalized={true} />
-        </AppLayout>
-    );
+const History = (props: any) => {
+    return <KanbanPage persona="MANAGER" finalized={true} {...props} />;
 };
 
 export default History;

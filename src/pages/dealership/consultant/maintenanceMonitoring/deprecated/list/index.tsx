@@ -1,6 +1,6 @@
 import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 import moment from "moment";
-import Page from "../../../Page";
+
 import {
   Button,
   ClearableInput,
@@ -181,11 +181,7 @@ const MonitoringListContent = () => {
 };
 
 const MonitoringList = () => {
-  return (
-    <Page>
-      <MonitoringListContent />
-    </Page>
-  );
+  return <MonitoringListContent />;
 };
 
 export default MonitoringList;

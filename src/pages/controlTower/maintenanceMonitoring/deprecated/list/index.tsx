@@ -5,7 +5,6 @@ import {
   DatePicker,
   Select,
 } from "@rio-cloud/rio-uikit";
-import Page from "../../../Page";
 
 import MaintenanceMonitoringCard from "../../../../../components/maintenanceMonitoringCard";
 import MaintenanceMonitoringCardSkeleton from "../../../../../components/maintenanceMonitoringCard/maintenanceMonitoringCardSkeleton";
@@ -119,11 +118,7 @@ export const MonitoringListContent = (props: any) => {
 };
 
 const MonitoringList = () => {
-  return (
-    <Page>
-      <MonitoringListContent />
-    </Page>
-  );
+  return <MonitoringListContent />;
 };
 
 export default MonitoringList;

@@ -5,12 +5,12 @@ import MechanicalAssistanceForm from "./assistance";
 import Details from "./details";
 import NewAssistance from "./assistance/newOccurrence";
 
-const ControlTowerMechanicalAssistanceRoutes = () => (
+const ControlTowerMechanicalAssistanceRoutes = (props: any) => (
   <Routes>
-    <Route path="/" element={<MechanicalAssistanceList />} />
-    <Route path="/assistance" element={<MechanicalAssistanceForm />} />
-    <Route path="/assistance/:id" element={<Details />} />
-    <Route path="/assistance/new" element={<NewAssistance />} />
+    <Route path="/" element={<MechanicalAssistanceList {...props} />} />
+    <Route path="/assistance" element={<MechanicalAssistanceForm {...props} />} />
+    <Route path="/assistance/:id" element={<Details {...props} />} />
+    <Route path="/assistance/new" element={<NewAssistance {...props} />} />
   </Routes>
 );
 

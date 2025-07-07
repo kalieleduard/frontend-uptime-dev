@@ -1,16 +1,13 @@
-import Page from "../../Page";
 import Appointmens from "./components/appointments";
 
 import './styles.scss';
 
-const AppointmentList = () => {
+const AppointmentList = (props: any) => {
 	return (
 		<div className="appointment-list">
-			<Page>
-				<div className="min-h-screen w-full flex flex-column">
-					<Appointmens />
-				</div>
-			</Page>
+			<div className="min-h-screen w-full flex flex-column">
+				<Appointmens {...props} />
+			</div>
 		</div>
 	)
 }

@@ -1,15 +1,14 @@
 import useScheduling from "../../../../hooks/useScheduling";
-import AppLayout from "../../../../layout/AppLayout";
 import { Loading } from "../../../../utils/loading";
 import { useParams } from "react-router-dom";
 
-const Details = () => {
+const Details = (props: any) => {
     const { id } = useParams();
 
     const { loading, scheduling } = useScheduling(id);
 
     return (
-        <AppLayout>
+        <>
             {loading ?
                 <Loading label="Carregando agendamento..." /> :
                 <div className="scheduling-page resume-section p-10">
@@ -246,7 +245,7 @@ const Details = () => {
                     </div>
                 </div>
             }
-        </AppLayout>
+        </>
     );
 }
 
