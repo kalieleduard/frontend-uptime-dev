@@ -49,14 +49,8 @@ const DispatchForm = (props: DispatchFormProps) => {
   const [assetId, setAssetId] = useState<string | undefined>(undefined);
 
   useEffect(() => {
-    // Carrega os assets e só então busca o id do asset
     getAssets().then(() => {
-      console.log(
-        "allAssets loaded: ",
-        useAssets.getState().allAssets.map((a) => a.chassis)
-      );
       const id = getAssetIdByChassis(props.clickedChassis ?? "");
-      console.log("Asset ID after assets loaded:", id);
       setAssetId(id);
     });
   }, [getAssets, getAssetIdByChassis, props.clickedChassis]);

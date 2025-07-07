@@ -26,8 +26,6 @@ const ServiceChildForm = (props: IChildForm) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.hiddenFields, props.occurrence?.country, props.setOccurrenceValue]);
 
-  console.log("occurrence.vehicleChassis:", props.occurrence?.vehicleChassis);
-
   return (
     <>
       {props.hiddenFields.includes("boxSchedule") ||

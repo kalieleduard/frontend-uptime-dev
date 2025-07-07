@@ -74,10 +74,6 @@ const BoxControl = () => {
     });
   };
 
-  const handleSaveSchedule = (data: any) => {
-    console.log("Novo agendamento:", data);
-  };
-
   return (
     <>
       {loading ? (
@@ -138,8 +134,8 @@ const BoxControl = () => {
             isOpen={showScheduleModal}
             onClose={() => setShowScheduleModal(false)}
             onSave={handleSaveSchedule}
-            occurrenceUuid={''}
-            dn={''}
+            occurrenceUuid={""}
+            dn={""}
           />
         </>
       )}
