@@ -14,6 +14,8 @@ export const useDealershipConsultantSchedule = () => {
   const [scheduleViewType, setScheduleViewType] = useState("week");
   const [unviewedScheduleModal, setUnviwedScheduleModal] = useState(false);
   const [unviwedSchedulings, setUnviwedSchedulings] = useState<Scheduling[]>([]);
+  const [occurrenceUuid, setOccurrenceUuid] = useState<string>("");
+  const [dn, setDn] = useState<string>("");
 
   useEffect(() => {
     const fetchNewsSchedules = async () => {
@@ -54,6 +56,11 @@ export const useDealershipConsultantSchedule = () => {
     setUnviwedScheduleModal(false);
   };
 
+  const handleSaveSchedule = (data: any) => {
+    setOccurrenceUuid(data.occurrenceUuid);
+    setDn(data.dn);
+  };
+
   return {
     loading,
     currentDate,
@@ -66,6 +73,9 @@ export const useDealershipConsultantSchedule = () => {
     setCurrentDate,
     setScheduleSidebar,
     setScheduleViewType,
+    occurrenceUuid,
+    dn,
+    handleSaveSchedule,
   }
 }
 

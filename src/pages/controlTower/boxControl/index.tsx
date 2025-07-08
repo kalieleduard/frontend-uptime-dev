@@ -25,6 +25,9 @@ const BoxControl = () => {
     setScheduleSidebar,
     setScheduleViewType,
     closeUnviewdSchedulingsDialog,
+    occurrenceUuid,
+    dn,
+    handleSaveSchedule,
   } = useDealershipConsultantSchedule();
 
   const [boxes, setBoxes] = useState<string[]>(["Box 01", "Box 02", "Box 03"]);
@@ -134,8 +137,8 @@ const BoxControl = () => {
             isOpen={showScheduleModal}
             onClose={() => setShowScheduleModal(false)}
             onSave={handleSaveSchedule}
-            occurrenceUuid={""}
-            dn={""}
+            occurrenceUuid={occurrenceUuid}
+            dn={dn}
           />
         </>
       )}
