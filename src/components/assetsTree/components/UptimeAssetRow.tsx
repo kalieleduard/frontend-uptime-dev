@@ -23,7 +23,7 @@ const UptimeAssetRow = ({ asset, isTagSelected, isChecked, tagName, onAssetSelec
 				<Checkbox className="TreeCheckbox" checked={isChecked} onChange={() => onAssetSelect(asset.id)} />
 			) : null}
 			<span className="TreeLabel">
-				<span className="TreeLabelName">
+				<span className="TreeLabelName !pr-0">
 					<span className="rioglyph rioglyph-truck"></span>
 					<span className="TreeLabelNameText">
 						<span className="TreeLabelNameTextHeadline">{asset.name}</span>
