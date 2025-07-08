@@ -2,23 +2,21 @@ import { useState, useEffect } from "react";
 import {
   Dialog,
   RadioButton,
-  Select,
   OverlayTrigger,
   Tooltip,
 } from "@rio-cloud/rio-uikit";
 import Map from "@rio-cloud/rio-uikit/Map";
 import Marker from "@rio-cloud/rio-uikit/Marker";
 import SingleMapMarker from "@rio-cloud/rio-uikit/SingleMapMarker";
-import { states, cities } from "../../../../../../../utils/locationUtils";
 import { Dealership } from "../../../../../../../models/dealership";
 import { useDispatchChooseDealership } from "../../../../../../../hooks/useDispatch";
 import ErrorDialog from "../../../../../../dialogs/ErrorDialog";
 import { useSelector } from "react-redux";
 import { getUserProfile } from "../../../../../../../configuration/login/loginSlice";
 import Checkbox from "@rio-cloud/rio-uikit/Checkbox";
-import useAssets from "../../../../../../../hooks/useAssets";
 import { fetchAssetGeoLocation } from "../../../../../../../api/fetchAssets";
 import { getAddressByGeoLocation } from "../../../../../../../services/assetService";
+import AddressSearch from "../../../../../../form/AddressSearch";
 
 interface ChooseDealershipDialogProps {
   show: boolean;
@@ -29,11 +27,6 @@ interface ChooseDealershipDialogProps {
 
 const ChooseDealershipDialog = (props: ChooseDealershipDialogProps) => {
   const userProfile = useSelector(getUserProfile);
-  const [enableLocation, setEnableLocation] = useState(false);
-  const [assetGeoLocation, setAssetGeoLocation] = useState<{
-    lat: number;
-    lng: number;
-  } | null>(null);
 
   const {
     loading,
@@ -53,44 +46,14 @@ const ChooseDealershipDialog = (props: ChooseDealershipDialogProps) => {
     createRouteError,
     setCreateRouteError,
     showSearchDealership,
+    enableLocation,
+    setEnableLocation,
+    assetGeoLocation,
+    setAssetGeoLocation,
   } = useDispatchChooseDealership({
     show: props.show,
     responsibleId: userProfile?.sub?.split(":")[1] ?? "",
   });
-
-  useEffect(() => {
-    if (!props.show) return;
-
-    fetchAssetGeoLocation(props.assetId).then(async (location) => {
-      if (location?.lat && location?.lng) {
-        const geo = { lat: location.lat, lng: location.lng };
-        setAssetGeoLocation(geo);
-
-        const addressData = await getAddressByGeoLocation(geo.lat, geo.lng);
-
-        if (addressData) {
-          setAddressForm((prev) => ({
-            ...prev,
-            address: addressData.address || "",
-            neighborhood: addressData.neighborhood?.trim() || "-", // <-- fix aqui
-            city: addressData.city || "",
-            state:
-              `${states.find((s) => s.state === addressData.state)?.id}_${
-                addressData.state
-              }` || "",
-          }));
-        }
-      } else {
-        setAssetGeoLocation(null);
-        setAddressForm({
-          address: "",
-          neighborhood: "-",
-          city: "",
-          state: "",
-        });
-      }
-    });
-  }, [props.show, props.assetId]);
 
   return (
     <>
@@ -140,12 +103,7 @@ const ChooseDealershipDialog = (props: ChooseDealershipDialogProps) => {
                               neighborhood:
                                 addressData.neighborhood?.trim() || "-",
                               city: addressData.city || "",
-                              state:
-                                `${
-                                  states.find(
-                                    (s) => s.state === addressData.state
-                                  )?.id
-                                }_${addressData.state}` || "",
+                              state: addressData.state || "",
                             }));
                           }
                         }
@@ -186,64 +144,53 @@ const ChooseDealershipDialog = (props: ChooseDealershipDialogProps) => {
                 <div className="pt-8">
                   <div>Endereço</div>
 
-                  {[
-                    { label: "Local", value: "address" as const },
-                    { label: "Bairro", value: "neighborhood" as const },
-                  ].map((item) => (
-                    <div key={item.value} className="form-group">
-                      <label htmlFor={item.value}>{item.label}*:</label>
-                      <input
-                        id={item.value}
-                        placeholder={item.label}
-                        value={addressForm[item.value] || ""}
-                        onChange={(e) =>
-                          setAddressForm({
-                            ...addressForm,
-                            [item.value]: e.target.value,
-                          })
-                        }
-                        className="form-control"
-                        disabled={!enableLocation}
-                      />
-                    </div>
-                  ))}
+                  <div className="form-group">
+                    <label htmlFor="address">Local*:</label>
+                    <AddressSearch
+                      value={addressForm.address}
+                      getAddress={(address) => {
+                        setAddressForm({
+                          ...addressForm,
+                          address: address.street,
+                          neighborhood: address.district,
+                          city: address.city,
+                          state: address.state,
+                        });
+                      }}
+                      disabled={!enableLocation}
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label htmlFor="neighborhood">Bairro*:</label>
+                    <input
+                      id="neighborhood"
+                      placeholder="Bairro"
+                      value={addressForm.neighborhood || ""}
+                      className="form-control"
+                      disabled
+                    />
+                  </div>
 
                   <div className="form-group select-group">
                     <label htmlFor="state">Estado*:</label>
-                    <Select
+                    <input
                       id="state"
-                      options={states.map((state) => ({
-                        id: `${state.id}_${state.state}`,
-                        label: state.state,
-                        selected:
-                          `${state.id}_${state.state}` === addressForm.state,
-                      }))}
-                      onChange={(selected) =>
-                        setAddressForm({ ...addressForm, state: selected?.id! })
-                      }
-                      disabled={!enableLocation}
+                      placeholder="Estado"
+                      value={addressForm.state || ""}
+                      className="form-control"
+                      disabled
                     />
                   </div>
 
                   <div className="form-group select-group">
                     <label htmlFor="city">Cidade*:</label>
-                    <Select
+                    <input
                       id="city"
-                      useFilter
-                      options={cities
-                        .filter(
-                          (city) =>
-                            city.state === addressForm.state.split("_")[0]
-                        )
-                        .map((city) => ({
-                          id: city.name,
-                          label: city.name,
-                          selected: city.name === addressForm.city,
-                        }))}
-                      onChange={(selected) =>
-                        setAddressForm({ ...addressForm, city: selected?.id! })
-                      }
-                      disabled={!enableLocation}
+                      placeholder="Cidade"
+                      value={addressForm.city || ""}
+                      className="form-control"
+                      disabled
                     />
                   </div>
                 </div>
@@ -314,12 +261,11 @@ const ChooseDealershipDialog = (props: ChooseDealershipDialogProps) => {
                               )
                               .map((foundDealership: Dealership) => (
                                 <div
-                                  className={`flex concessionaria-options w-full ${
-                                    dealershipSelected?.dn ===
+                                  className={`flex concessionaria-options w-full ${dealershipSelected?.dn ===
                                     foundDealership.id
-                                      ? "selected"
-                                      : ""
-                                  }`}
+                                    ? "selected"
+                                    : ""
+                                    }`}
                                 >
                                   <RadioButton
                                     name="radios"
@@ -401,9 +347,8 @@ const ChooseDealershipDialog = (props: ChooseDealershipDialogProps) => {
                     }
                     setSaveLoading(false);
                   }}
-                  className={`px-4 py-2 btn btn-primary ${
-                    saveLoading ? "btn-loading" : ""
-                  }`}
+                  className={`px-4 py-2 btn btn-primary ${saveLoading ? "btn-loading" : ""
+                    }`}
                   disabled={
                     !addressForm.address ||
                     !addressForm.neighborhood ||
@@ -443,6 +388,31 @@ const ChooseDealershipDialog = (props: ChooseDealershipDialogProps) => {
                     />
                   }
                 />
+
+                {dealerships
+                  .filter(
+                    (dealership: Dealership) =>
+                      dealership.geoLocation?.lat &&
+                      dealership.geoLocation?.lng &&
+                      dealership.name.toLowerCase().includes(searchDealershipTerm.toLowerCase())
+                  )
+                  .map((dealership: Dealership) => (
+                    <Marker
+                      key={dealership.id}
+                      position={{
+                        lat: dealership.geoLocation?.lat ?? 0,
+                        lng: dealership.geoLocation?.lng ?? 0,
+                      }}
+                      icon={
+                        <SingleMapMarker
+                          iconNames={["factory"]}
+                          markerColor="bg-map-marker-poi"
+                          active
+                          name={dealership.name}
+                        />
+                      }
+                    />
+                  ))}
               </Map>
             </div>
           </div>
