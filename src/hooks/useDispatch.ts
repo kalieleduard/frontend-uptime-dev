@@ -214,6 +214,9 @@ export function useDispatchChooseDealership(props: { show: boolean, responsibleI
 
     const [createRouteError, setCreateRouteError] = useState<string | null>(null);
 
+    const [enableLocation, setEnableLocation] = useState(false);
+    const [assetGeoLocation, setAssetGeoLocation] = useState<{ lat: number; lng: number } | null>(null);
+
     useEffect(() => {
         setAddressForm({ address: "", neighborhood: "", city: "", state: "" });
     }, [props.show]);
@@ -286,5 +289,9 @@ export function useDispatchChooseDealership(props: { show: boolean, responsibleI
         setCreateRouteError,
         createRoutingRoute,
         showSearchDealership,
+        enableLocation,
+        setEnableLocation,
+        assetGeoLocation,
+        setAssetGeoLocation,
     }
 }

@@ -7,14 +7,27 @@ interface AddressSearchProps {
   value?: string;
   disabled?: boolean;
   onAddressSelect?: (address: any) => void;
+  getAddress?: (address: Address) => void;
   placeholder?: string;
+}
+
+interface Address {
+  street: string;
+  houseNumber: string;
+  district: string;
+  postalCode: string;
+  city: string;
+  state: string;
+  country: string;
+  countryCode: string;
 }
 
 const AddressSearch: React.FC<AddressSearchProps> = ({
   value,
   onAddressSelect,
   placeholder = "Digite um endereço...",
-  disabled
+  disabled,
+  getAddress,
 }) => {
   const [query, setQuery] = useState('');
   const [suggestions, setSuggestions] = useState<any[]>([]);
@@ -57,9 +70,11 @@ const AddressSearch: React.FC<AddressSearchProps> = ({
   }, [value]);
 
   const handleAddressSelect = (address: any) => {
+    console.log('address', address);
     setQuery(address.address.label);
     setSuggestions([]);
     onAddressSelect?.(address.address.label || address.address.postalCode);
+    getAddress?.(address.address);
   };
 
   return <div className="relative w-full">
