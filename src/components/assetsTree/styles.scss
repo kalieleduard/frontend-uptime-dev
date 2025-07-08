@@ -21,7 +21,7 @@
   display: flex;
   justify-content: space-between;
   width: 90%;
-  padding-right: 0;
+  padding-right: 0 !important;
 }
 
 .TreeRoot .TreeNodeContainer.open .TreeNode .TreeLabelExpander {
