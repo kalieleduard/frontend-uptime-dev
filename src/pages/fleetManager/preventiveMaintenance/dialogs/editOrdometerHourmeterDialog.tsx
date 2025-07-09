@@ -80,9 +80,16 @@ export const EditOrdometerHourmeterDialog = (props: IEditOrdometerHourmeterDialo
                             <input
                                 id="value"
                                 className="form-control"
-                                type="number"
+                                type="text"
                                 placeholder="Valor"
-                                onChange={(e) => setValue(parseFloat(e.target.value))}
+                                onChange={(e) => {
+                                    const value = e.target.value.replace(/\D/g, '');
+                                    const formattedValue = new Intl.NumberFormat('pt-BR').format(
+                                        parseInt(value || '0')
+                                    );
+                                    e.target.value = formattedValue;
+                                    setValue(parseInt(value || '0'));
+                                }}
                             />
                         </div>
                     </div>
