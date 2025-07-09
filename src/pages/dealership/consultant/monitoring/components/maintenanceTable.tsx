@@ -15,6 +15,7 @@ import { EditOrdometerHourmeterDialog } from "../dialogs/editOrdometerHourmeterD
 
 import {
   assetHasMetrics,
+  assetHasOneMetric,
   getUptimeAsset,
 } from "../../../../../services/assetService";
 
@@ -77,7 +78,7 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
     return columnValue === "agendamento" && (
       <ToSchedule
         asset={asset}
-        hasMetrics={assetHasMetrics(asset, props.uptimeAssets)}
+        hasMetrics={assetHasOneMetric(asset, props.uptimeAssets)}
       />
     );
   };

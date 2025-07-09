@@ -91,3 +91,13 @@ export const assetHasMetrics = (
 
   return false;
 };
+
+export const assetHasOneMetric = (
+  asset: Asset,
+  uptimeAssests: Asset[]
+): boolean => {
+  if (asset.odometer && asset.hourmeter) return true;
+
+  const foundAsset = getUptimeAsset(asset, uptimeAssests);
+  return !!(foundAsset?.odometer || asset.odometer);
+};
