@@ -99,5 +99,5 @@ export const assetHasOneMetric = (
   if (asset.odometer && asset.hourmeter) return true;
 
   const foundAsset = getUptimeAsset(asset, uptimeAssests);
-  return !!(foundAsset?.odometer || asset.odometer);
+  return !!(foundAsset?.odometer || foundAsset?.hourmeter);
 };
