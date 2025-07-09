@@ -76,7 +76,8 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                           await chooseAsset(
                             asset.id,
                             asset.chassis,
-                            asset.name || asset.model
+                            asset.name || asset.model,
+                            asset.licensePlate
                           );
                           setAssetId(asset.id);
                         }}
