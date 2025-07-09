@@ -18,14 +18,12 @@ const DealershipChildForm = (props: IChildForm) => {
     return (
         <div className="w-full my-6 p-6 pb-0 border rounded">
             <div className={`flex justify-between w-full gap-6 ${isMobile() ? 'flex-wrap' : ''}`}>
-                {!props.hiddenFields.includes("dealershipId") && <div className={`form-group form-group-lg w-full ${props.hasError && props.requiredFields.includes('dealershipId') ? 'has-error' : ''}`}>
+                {!props.hiddenFields.includes("dealershipId") && <div className={`form-group form-group-lg w-full ${props.hasError && !props.occurrence?.dealershipDn ? 'has-error' : ''}`}>
                     <label htmlFor="dealershipId" className="truncate">Buscar concessionária</label>
                     <SearchAutocomplete
                         id="dealershipId"
                         placeholder="Buscar concessionária pelo nome..."
-                        fetchOptions={async (searchTerm: string) => {
-                            return await getDealershipsByName(searchTerm);
-                        }}
+                        fetchOptions={async (searchTerm: string) => await getDealershipsByName(searchTerm)}
                         optionLabel={{ name: 'Nome', address: 'Endereço', neighborhood: 'Bairro', city: 'Cidade', state: 'Estado' }}
                         onSelectedOption={(dealership: Dealership) => {
                             props.setOccurrenceValue('dealershipDn', dealership.id);
