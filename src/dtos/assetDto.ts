@@ -16,7 +16,7 @@ export const AssetDto = (data: any): Asset => {
     hourmeter: data.vehicle.hourMeter,
     lastHourmeterUpdate: data.vehicle.metricDates?.hourMeter ? new Date(data.vehicle.metricDates?.hourMeter) : undefined,
     year: data.vehicle.vehicleYear,
-    licensePlate: data.vehicle.plate,
+    licensePlate: data.vehicle.plate !== '-' ? data.vehicle.plate : null,
     plans: (data.plans || data.vehiclePlan)?.map(AssetPlanDto),
     volksTotalPlan: data.volksTotal,
     score: data.vehicleScore ?? "-",
@@ -66,7 +66,7 @@ export const AssetSummaryDto = (data: any): Asset => {
     hourmeter: 0,
     model: '',
     year: 0,
-    licensePlate: '',
+    licensePlate: data.license_plate,
   };
 };
 

@@ -1,11 +1,24 @@
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import useAssets from "../../../../../hooks/useAssets";
 import useScheduling from "../../../../../hooks/useScheduling";
 import { Loading } from "../../../../../utils/loading";
-import { useParams } from "react-router-dom";
+import { Asset } from "../../../../../models/asset";
+
 
 const Details = (props: any) => {
     const { id } = useParams();
 
     const { loading, scheduling } = useScheduling(id);
+    const { allAssets } = useAssets();
+    const [asset, setAsset] = useState<Asset | undefined>(undefined);
+
+    useEffect(() => {
+        if(scheduling) {
+            const asset = allAssets.find(asset => asset.id === scheduling.asset?.id);
+            if(asset) setAsset(asset);
+        }
+    }, [scheduling]);
 
     return (
         <>
@@ -73,11 +86,11 @@ const Details = (props: any) => {
 
                                 <div className="flex-1 padding-left-10">
                                     <p className="text-color-black text-size-16 font-medium m-0">
-                                        {scheduling?.asset?.name} | Placa:{" "}
-                                        {scheduling?.asset?.licensePlate}
+                                        {asset?.name ?? scheduling?.asset?.name} | Placa:{" "}
+                                        {asset?.licensePlate ?? scheduling?.asset?.licensePlate}
                                     </p>
                                     <p className="text-color-status-resting text-size-14 m-0">
-                                        Chassi - {scheduling?.asset?.chassis}
+                                        Chassi - {asset?.chassis ?? scheduling?.asset?.chassis}
                                         <br />
                                         Odômetro: {scheduling?.asset?.odometer} km | Horímetro:{" "}
                                         {scheduling?.asset?.hourmeter}

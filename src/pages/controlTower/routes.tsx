@@ -4,7 +4,6 @@ import ControlTowerAppointmentsRoutes from "./appointments/routes";
 import ControlTowerRequestsRoutes from "./requests/routes";
 import History from "./history";
 import MaintenanceMonitoring from "./maintenanceMonitoring";
-// import BoxControl from "./boxControl";
 
 const ControlTowerRoutes = (props: any) => (
   <Routes>
@@ -22,7 +21,6 @@ const ControlTowerRoutes = (props: any) => (
     />
     <Route path="/requests/*" index element={<ControlTowerRequestsRoutes {...props} />} />
     <Route path="/history" index element={<History {...props} />} />
-    {/* <Route path="/box-control" index element={<BoxControl />} /> */}
   </Routes>
 );
 

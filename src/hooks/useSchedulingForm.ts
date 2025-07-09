@@ -99,10 +99,11 @@ export function useSchedulingFormAsset(setForm: (form: IAssetAndDriverForm) => v
     const [searchAssetTerm, setSearchAssetTerm] = useState("");
     const [disableAssetGroup, setDisableAssetGroup] = useState(false);
     const [assetId, setAssetId] = useState("");
-    const [identification, setIdentification] = useState("");
     const [showComments, setShowComments] = useState(false);
 
     const { getAssetGeoLocation } = useAssetGeoLocation()
+
+    const { allAssets } = useAssets();
 
     const filteredAssets = (assets: Asset[]): Asset[] => assets
         .filter((asset) => {
@@ -118,26 +119,36 @@ export function useSchedulingFormAsset(setForm: (form: IAssetAndDriverForm) => v
             setLoading(true);
             const queryParams = new URLSearchParams(window.location.search);
             const assetId = queryParams.get("asset");
-            const identification = queryParams.get("chassis");
-            const name = queryParams.get("name");
+            
+            const summaryAsset = allAssets.find(asset => asset.id === assetId);
+            
+            const licensePlate = summaryAsset?.licensePlate ?? '';
+            const identification = queryParams.get("chassis") ?? summaryAsset?.chassis ?? '';
+            const name = queryParams.get("name") ?? summaryAsset?.name ?? '';
+            
             if (assetId && identification) {
-                await chooseAsset(assetId, identification, name ?? '');
+                await chooseAsset(assetId, identification, name, licensePlate);
                 setAssetId(assetId);
-                setIdentification(identification);
             }
             setLoading(false);
         };
-
+        
         if (!form?.asset) fetchData();
     }, [form]);
 
-    const chooseAsset = async (assetId: string, identification: string, name: string) => {
+    const chooseAsset = async (assetId: string, identification: string, name: string, licensePlate: string) => {
         setLoading(true);
         const [assetsFetched] = await fetchMaintenance([{id: assetId, identification, name}]);
         if (!assetsFetched.length) return;
 
         const asset = assetsFetched[0];
-        if (form) form.asset = asset;
+        console.log(asset);
+        if (form) {
+            form.asset = asset;
+            form.asset.chassis = identification;
+            form.asset.name = name;
+            form.asset.licensePlate = licensePlate;
+        }
 
         const geoLocation = await getAssetGeoLocation(assetId);
         asset.geoLocation = geoLocation;
