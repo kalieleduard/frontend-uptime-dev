@@ -1,5 +1,4 @@
-import ApplicationLayout from "@rio-cloud/rio-uikit/ApplicationLayout";
-import { useState } from "react";
+import { ReactNode, useState } from "react";
 import ChatMessages from "../../../components/chatMessages";
 import Calendar from "../../../components/calendar";
 import { Sidebar } from "@rio-cloud/rio-uikit";
@@ -9,74 +8,42 @@ import { useLocation } from "react-router-dom";
 export type SidebarDemoKey = "showSidebarLeft";
 
 export type SidebarProps = Partial<Record<SidebarDemoKey, boolean>> & {
-  toggleSidebar?: (id: SidebarDemoKey) => void;
   assetIds: string[];
   groupIds: string[];
   setAssetIds: (assetIds: string[]) => void;
   setGroupIds: (groupIds: string[]) => void;
+  children: ReactNode;
 };
 
 const LeftSidebar = (props: SidebarProps) => {
-  const [showCalendar, setShowCalendar] = useState(false);
-  const [showSidebarLeft, setShowSidebarLeft] = useState(false);
+  const [showAssetTree, setShowAssetTree] = useState(false);
 
   const showAssetTreeFromRoutes = [ '/dealership/monitoring' ];
   const location = useLocation();
   const currentRoute = location.pathname;
-  const showAssetTree = showAssetTreeFromRoutes.some(route => currentRoute.includes(route));
-
-  const handleCalendar = () => {
-    setShowCalendar(!showCalendar);
-  };
-
-  const toggleSidebarLeft = () => setShowSidebarLeft(!showSidebarLeft);
+  const enableAssetTree = showAssetTreeFromRoutes.some(route => currentRoute.includes(route));
 
   return (
-    <ApplicationLayout.Sidebar>
-      <div className="icons-col">
-        {
-          showAssetTree ?
-          <span
-            className="rioglyph rioglyph-truck"
-            onClick={toggleSidebarLeft}
-          ></span> :
-          <span />
-        }
+    <div className="flex h-[100vh]">
+      <div className="icons-col" style={{ width: showAssetTree ? "58.5px" : "51px" }}>
+
+        {enableAssetTree && <span className="rioglyph rioglyph-truck" onClick={() => setShowAssetTree(!showAssetTree)} />}
 
         <div className="display-flex flex-column align-items-center icons-col__bottom">
+          
           <ChatMessages />
-          <span
-            onClick={handleCalendar}
-            className="rioglyph rioglyph-calendar"
-          ></span>
-          {
-            showAssetTree &&
-            <span
-              className={
-                showSidebarLeft
-                  ? "rioglyph rioglyph-chevron-left"
-                  : "rioglyph rioglyph-chevron-right"
-              }
-              onClick={toggleSidebarLeft}
-            ></span>
-          }
+          <Calendar />
+          
+          {enableAssetTree && <span className={`rioglyph rioglyph-chevron-${showAssetTree ? "left" : "right"}`} onClick={() => setShowAssetTree(!showAssetTree)} />}
         </div>
       </div>
 
-      {showCalendar && (
-        <div className="calendar">
-          <Calendar closeSidebar={() => handleCalendar()} />
-        </div>
-      )}
-
+      {/* Asset Tree */}
       <Sidebar
-        closed={!showSidebarLeft}
+        closed={!showAssetTree}
         minWidth={300}
-        fly
-        className="sidebar-left"
-        hasBackdrop={true}
-        makeBackdropVisible={true}
-        onBackdropClick={toggleSidebarLeft}
+        resizable
+        disableClose
       >
         <div className="w-full">
           <AssetTreeSidebar
@@ -87,7 +54,9 @@ const LeftSidebar = (props: SidebarProps) => {
           />
         </div>
       </Sidebar>
-    </ApplicationLayout.Sidebar>
+
+      <div className="w-full">{props.children}</div>
+    </div>
   );
 };
 

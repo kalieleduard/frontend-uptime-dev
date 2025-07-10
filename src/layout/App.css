@@ -16,7 +16,11 @@
   margin: 0 auto;
 }
 
-.ApplicationLayoutSidebar .icons-col {
+.SidebarHeader {
+  display: none;
+}
+
+.icons-col {
   background-color: #000000;
   width: 50px;
   display: flex;
@@ -24,19 +28,20 @@
   justify-content: space-between;
   align-items: center;
   height: 100%;
+  padding-bottom: 50px;
 }
 
-.ApplicationLayoutSidebar .icons-col span {
+.icons-col span {
   color: #ffffff;
   font-size: 27px;
   cursor: pointer;
 }
 
-.ApplicationLayoutSidebar .icons-col span.rioglyph-truck {
+.icons-col span.rioglyph-truck {
   padding-top: 5px;
 }
 
-.ApplicationLayoutSidebar .icons-col__bottom {
+.icons-col__bottom {
   gap: 30px;
   padding-bottom: 25px;
 }

@@ -3,9 +3,9 @@ import Chat from "./components/Chat";
 import NewChat from "./components/NewChat";
 import Appointments from "./components/Appointments";
 import useChatMessages from "../../hooks/useChatMessages";
+import ChameVolks from "./components/chameVolks";
 
 import "./styles.scss";
-import ChameVolks from "./components/chameVolks";
 
 const ChatMessages = () => {
   const {
