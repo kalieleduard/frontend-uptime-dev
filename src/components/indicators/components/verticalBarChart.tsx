@@ -37,7 +37,10 @@ const VerticalBarChart = ({
   return (
     <div className="panel panel-default panel-body margin-bottom-0 min-h-[360px] h-full overflow-y-auto">
       <p className="border-b pb-[12px] mb-[12px]">{title}</p>
-      <div style={{ height: chartHeight }}>
+      <div
+        style={{ height: chartHeight }}
+        className="vertical-bar-chart-container"
+      >
         <BarChart
           data={sanitizedData}
           tooltip={false}

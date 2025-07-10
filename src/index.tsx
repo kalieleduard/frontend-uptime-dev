@@ -140,7 +140,7 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
   };
 
   // Get the appropriate sidebar component
-  const getSidebarComponent = () => {
+  const getSidebarComponent = (children: ReactNode) => {
     if (location.pathname.startsWith('/control-tower')) {
       return (
         <ControlTowerLeftSidebar
@@ -148,7 +148,9 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
           setAssetIds={setAssetIds}
           groupIds={groupIds}
           setGroupIds={setGroupIds}
-        />
+        >
+          {children}
+        </ControlTowerLeftSidebar>
       );
     } else if (location.pathname.startsWith('/dealership') && !location.pathname.includes('/mechanic')) {
       return (
@@ -157,7 +159,9 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
           setAssetIds={setAssetIds}
           groupIds={groupIds}
           setGroupIds={setGroupIds}
-        />
+        >
+          {children}
+        </DealershipLeftSidebar>
       );
     } else if (location.pathname.startsWith('/dealership/mechanic')) {
       return (
@@ -166,7 +170,9 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
           setAssetIds={setAssetIds}
           groupIds={groupIds}
           setGroupIds={setGroupIds}
-        />
+        >
+          {children}
+        </DealershipMechanicLeftSidebar>
       );
     } else if (location.pathname.startsWith('/fleet-manager')) {
       return (
@@ -175,7 +181,9 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
           setAssetIds={setAssetIds}
           groupIds={groupIds}
           setGroupIds={setGroupIds}
-        />
+        >
+          {children}
+        </FleetManagerLeftSidebar>
       );
     } else if (location.pathname.startsWith('/partnership')) {
       return (
@@ -184,7 +192,9 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
           setAssetIds={setAssetIds}
           groupIds={groupIds}
           setGroupIds={setGroupIds}
-        />
+        >
+          {children}
+        </PartnershipLeftSidebar>
       );
     }
     return null;
@@ -200,15 +210,16 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
         <ApplicationLayout.Header>
           <AppHeader />
         </ApplicationLayout.Header>
-        {getSidebarComponent()}
-        <ApplicationLayout.Sidebar className="right" ref={sidebarRef} />
-        <SubNavigationHeader navItems={getNavItems()}>
-          {cloneElement(children as React.ReactElement, {
-            assetIds,
-            setAssetIds,
-            groupIds,
-          })}
-        </SubNavigationHeader>
+        {getSidebarComponent(
+          <SubNavigationHeader navItems={getNavItems()}>
+            {cloneElement(children as React.ReactElement, {
+              assetIds,
+              setAssetIds,
+              groupIds,
+            })}
+          </SubNavigationHeader>
+        )}
+        {/* <ApplicationLayout.Sidebar className="right" ref={sidebarRef} /> */}
       </ApplicationLayout>
     </AppContext.Provider>
   );
