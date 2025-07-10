@@ -72,7 +72,7 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
         {selectedMetric === "average" && (
           <div className="overflow-y-scroll h-[100%] pb-[10%]">
             <div className="flex pt-[15px] gap-6">
-              <div className="w-[100%] overflow-x-scroll panel panel-default panel-body py-[0] h-[190px]">
+              <div className="w-[100%] overflow-x-scroll panel panel-default panel-body py-[0] min-h-[190px]">
                 <RepairIndicators
                   barChartData={inProgressIndicators.map((el) => ({
                     name: el.name,
@@ -91,8 +91,8 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
                 />
               </div>
               <div className="flex flex-column justify-between gap-6 w-[15%]">
-                <div className="border rounded flex flex-column items-center justify-center h-[80px]">
-                  <p className="text-color-info text-[25px] m-[0]">
+                <div className="border rounded flex flex-column items-center justify-center min-h-[85px]">
+                  <p className="text-color-info text-[25px] m-[0] p-[5px]">
                     {loading
                       ? "-"
                       : formatMilisecondsInDaysHoursMinutes(
@@ -105,8 +105,8 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
                     Total em reparo
                   </p>
                 </div>
-                <div className="border rounded flex flex-column items-center justify-center h-[80px]">
-                  <p className="text-color-info text-[25px] m-[0]">
+                <div className="border rounded flex flex-column items-center justify-center min-h-[85px]">
+                  <p className="text-color-info text-[25px] m-[0] p-[5px]">
                     {loading
                       ? "-"
                       : formatMilisecondsInDaysHoursMinutes(
@@ -125,7 +125,7 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
             <div className="flex pt-[25px] gap-6 vertical-charts">
               <div className="min-h-[360px] overflow-auto">
                 <div className="flex pt-[25px] gap-6 vertical-charts">
-                  <div className="w-[50%] min-h-[360px] overflow-auto">
+                  <div className="w-[50%] h-[360px] overflow-auto">
                     <VerticalBarChart
                       title="Chamados por cliente"
                       data={customerIndicators.map((item) => ({
@@ -143,7 +143,7 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
                         formatMilisecondsInDaysHoursMinutes(value * 60 * 1000)
                       }
                       yAxisWidth={120}
-                      marginRight={0}
+                      marginRight={100}
                     />
                   </div>
                   <div className="w-[50%] min-h-[360px] overflow-auto">
@@ -157,8 +157,8 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
                             ? "brand-secondary-decent"
                             : "brand-secondary",
                       }))}
-                      yAxisWidth={150}
-                      marginRight={0}
+                      yAxisWidth={120}
+                      marginRight={100}
                       onBarClick={(element) =>
                         filterCharts("model", element.label)
                       }
@@ -184,8 +184,8 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
                             ? "brand-primary-decent"
                             : "brand-primary",
                       }))}
-                      yAxisWidth={80}
-                      marginRight={0}
+                      yAxisWidth={120}
+                      marginRight={100}
                       onBarClick={(element) =>
                         filterCharts("emissionStandard", element.label)
                       }
@@ -208,8 +208,8 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
                             ? "brand-warning-decent"
                             : "color-map-marker-geofence",
                       }))}
-                      yAxisWidth={100}
-                      marginRight={0}
+                      yAxisWidth={120}
+                      marginRight={100}
                       onBarClick={(element) =>
                         filterCharts("city", element.label)
                       }
@@ -229,8 +229,8 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
                             ? "brand-danger-decent"
                             : "color-warmup-salmon",
                       }))}
-                      yAxisWidth={50}
-                      marginRight={0}
+                      yAxisWidth={80}
+                      marginRight={100}
                       onBarClick={(element) =>
                         filterCharts("state", element.label)
                       }
@@ -298,6 +298,7 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
                   onBarClick={(element) =>
                     filterCharts("customer", element.label)
                   }
+                  marginRight={100}
                 />
               </div>
               <div className="w-[50%] min-h-[360px] overflow-auto">
@@ -312,7 +313,7 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
                         : "brand-secondary",
                   }))}
                   yAxisWidth={120}
-                  marginRight={0}
+                  marginRight={100}
                   onBarClick={(element) => filterCharts("model", element.label)}
                 />
               </div>
@@ -333,8 +334,8 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
                         ? "brand-primary-decent"
                         : "brand-primary",
                   }))}
-                  yAxisWidth={85}
-                  marginRight={0}
+                  yAxisWidth={120}
+                  marginRight={100}
                   onBarClick={(element) =>
                     filterCharts("emissionStandard", element.label)
                   }
@@ -354,8 +355,8 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
                         ? "brand-warning-decent"
                         : "color-map-marker-geofence",
                   }))}
-                  yAxisWidth={100}
-                  marginRight={0}
+                  yAxisWidth={120}
+                  marginRight={100}
                   onBarClick={(element) => filterCharts("city", element.label)}
                 />
               </div>
@@ -370,8 +371,8 @@ const Indicators = ({ closeSidebar, persona }: IIIndicatorProps) => {
                         ? "brand-danger-decent"
                         : "color-warmup-salmon",
                   }))}
-                  yAxisWidth={50}
-                  marginRight={0}
+                  yAxisWidth={80}
+                  marginRight={100}
                   onBarClick={(element) => filterCharts("state", element.label)}
                 />
               </div>

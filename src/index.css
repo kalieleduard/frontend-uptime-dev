@@ -158,12 +158,16 @@ code {
   top: 13px;
 }
 
-.input-group:not(.ClearableInput)>.form-control-feedback-wrapper:first-child:not(:last-child) .form-control.timePicker {
+.input-group:not(.ClearableInput)
+  > .form-control-feedback-wrapper:first-child:not(:last-child)
+  .form-control.timePicker {
   border-top-right-radius: 8px !important;
   border-bottom-right-radius: 8px !important;
 }
 
-.input-group-addon+.form-control-feedback-wrapper:not(:last-child) .form-control.timePicker {
+.input-group-addon
+  + .form-control-feedback-wrapper:not(:last-child)
+  .form-control.timePicker {
   border-top-right-radius: 8px !important;
   border-bottom-right-radius: 8px !important;
 }
@@ -184,4 +188,20 @@ code {
   .w-responsive {
     width: 85% !important;
   }
+}
+
+.vertical-bar-chart-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+}
+
+.x-axis-label {
+  text-align: left !important;
+  color: #666666 !important;
+}
+
+.recharts-cartesian-axis-tick {
+  fill: #666666 !important;
 }
