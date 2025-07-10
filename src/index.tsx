@@ -90,6 +90,8 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
         } else if (location.pathname.startsWith('/partnership')) {
           await checkRole(UserRoleEnum.PARTNERSHIP);
           setUserRole(UserRoleEnum.PARTNERSHIP);
+        } else {
+          await checkRole();
         }
       } catch (error) {
         // Role check will redirect if needed

@@ -1,7 +1,7 @@
 import { fetchUserRole } from "../api/fetchUser";
 import { UserRoleEnum } from "../enums/role";
 
-export const checkRole = async (roleToCheck: UserRoleEnum) => {
+export const checkRole = async (roleToCheck?: UserRoleEnum) => {
     const role = await fetchUserRole();
     if (role === roleToCheck) return;
 
