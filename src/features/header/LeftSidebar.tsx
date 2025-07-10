@@ -65,7 +65,7 @@ const LeftSidebar = (props: SidebarDemosProps) => {
 
       {showCalendar && (
         <div className="calendar">
-          <Calendar closeSidebar={() => handleCalendar()} />
+          <Calendar />
         </div>
       )}
 
