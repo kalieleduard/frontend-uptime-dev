@@ -24,7 +24,8 @@ interface IGroupTable {
     items: {
       name: string;
       qtd: number;
-      averageTime?: string;
+      averageTime?: number;
+      chassisList: string[];
     }[];
     total: number;
     averageTime: number;

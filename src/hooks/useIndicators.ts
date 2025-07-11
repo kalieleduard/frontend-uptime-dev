@@ -11,39 +11,40 @@ import {
     IInProgressIndicators
 } from "../api/fetchIndicators";
 import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../enums/occurrenceStep";
+import useAssets from "./useAssets";
+import { getAssetIdsByChassisList } from "../utils/assetUtils";
 
-function useIndicators(persona: 'TOWER' | 'MANAGER' | 'CONSULTANT' | 'PARTNERSHIP') {
+function useIndicators(persona: 'TOWER' | 'MANAGER' | 'CONSULTANT' | 'PARTNERSHIP', setChassisList: (chassisList: string[]) => void) {
     const [showIndicators, setShowIndicators] = useState(false);
-
     const [loading, setLoading] = useState(true);
 
     const [selectedMetric, setSelectedMetric] = useState<"average" | "quantity">("average");
 
+    const [allChassisList, setAllChassisList] = useState<string[]>([]);
+    const [filteredChassisList, setFilteredChassisList] = useState<string[]>([]);
+
     const [inProgress, setInProgress] = useState<string | undefined>(undefined);
-    const [inProgressIndicators, setInProgressIndicators] = useState<{ name: string, qtd: number, averageTime: number }[]>([]);
-    const [inProgressTotals, setInProgressTotals] = useState<IInProgressIndicators>({
-        finishedQtd: 0,
-        finishedAverageTime: 0,
-        inProgressQtd: 0,
-        inProgressAverageTime: 0,
-    });
+    const [inProgressIndicators, setInProgressIndicators] = useState<{ name: string, qtd: number, averageTime: number, chassisList: [] }[]>([]);
+    const [inProgressTotals, setInProgressTotals] = useState<IInProgressIndicators>({finishedQtd: 0, finishedAverageTime: 0, inProgressQtd: 0, inProgressAverageTime: 0, chassisList: []});
 
     const [customer, setCustomer] = useState<string | undefined>(undefined);
-    const [customerIndicators, setCustomerIndicators] = useState<{ name: string, qtd: number, averageTime: number }[]>([]);
+    const [customerIndicators, setCustomerIndicators] = useState<{ name: string, qtd: number, averageTime: number, chassisList: [] }[]>([]);
 
     const [model, setModel] = useState<string | undefined>(undefined);
-    const [modelIndicators, setModelIndicators] = useState<{ name: string, qtd: number, averageTime: number }[]>([]);
+    const [modelIndicators, setModelIndicators] = useState<{ name: string, qtd: number, averageTime: number, chassisList: [] }[]>([]);
 
     const [emissionStandard, setEmissionStandard] = useState<string | undefined>(undefined);
-    const [emissionStandardIndicators, setEmissionStandardIndicators] = useState<{ name: string, qtd: number, averageTime: number }[]>([]);
+    const [emissionStandardIndicators, setEmissionStandardIndicators] = useState<{ name: string, qtd: number, averageTime: number, chassisList: [] }[]>([]);
 
     const [state, setState] = useState<string | undefined>(undefined);
-    const [stateIndicators, setStateIndicators] = useState<{ name: string, qtd: number, averageTime: number }[]>([]);
+    const [stateIndicators, setStateIndicators] = useState<{ name: string, qtd: number, averageTime: number, chassisList: [] }[]>([]);
 
     const [city, setCity] = useState<string | undefined>(undefined);
-    const [cityIndicators, setCityIndicators] = useState<{ name: string, qtd: number, averageTime: number }[]>([]);
+    const [cityIndicators, setCityIndicators] = useState<{ name: string, qtd: number, averageTime: number, chassisList: [] }[]>([]);
 
-    const [groupIndicators, setGroupIndicators] = useState<{ group: string, items: { name: string, qtd: number }[], total: number, averageTime: number }[]>([]);
+    const [groupIndicators, setGroupIndicators] = useState<{ group: string, items: { name: string, qtd: number, averageTime: number, chassisList: [] }[], total: number, averageTime: number }[]>([]);
+
+    const { allAssets } = useAssets();
 
     useEffect(() => {
         const fetchData = async () => {
@@ -74,16 +75,21 @@ function useIndicators(persona: 'TOWER' | 'MANAGER' | 'CONSULTANT' | 'PARTNERSHI
             setStateIndicators(stateIndicators);
             setCityIndicators(cityIndicators);
             setGroupIndicators(groupIndicators);
+
+            setAllChassisList(inProgressTotals.chassisList);
+            setFilteredChassisList(inProgressTotals.chassisList);
             
             setLoading(false);
         }
 
         fetchData();
-    }, [inProgress, selectedMetric, customer, model, emissionStandard, state, city]);
+    }, [/*inProgress, selectedMetric, customer, model, emissionStandard, state, city*/]);
 
     const filterCharts = (chart: "inProgress" | "customer" | "model" | "emissionStandard" | "state" | "city", value: string) => {
+        let localFilteredChassisList: string[] = [];
         if (chart === "inProgress") {
             setInProgress(value === inProgress ? undefined : value);
+            localFilteredChassisList = value === inProgress ? allChassisList : ((inProgressIndicators.find(el => el.name === value)?.chassisList) || []);
             setCustomer(undefined);
             setModel(undefined);
             setEmissionStandard(undefined);
@@ -93,6 +99,7 @@ function useIndicators(persona: 'TOWER' | 'MANAGER' | 'CONSULTANT' | 'PARTNERSHI
         if (chart === "customer") {
             setInProgress(undefined);
             setCustomer(value === customer ? undefined : value);
+            localFilteredChassisList = value === customer ? allChassisList : (customerIndicators.find(el => el.name === value)?.chassisList || []);
             setModel(undefined);
             setEmissionStandard(undefined);
             setState(undefined);
@@ -101,6 +108,7 @@ function useIndicators(persona: 'TOWER' | 'MANAGER' | 'CONSULTANT' | 'PARTNERSHI
         if (chart === "model") {
             setInProgress(undefined);
             setModel(value === model ? undefined : value);
+            localFilteredChassisList = value === model ? allChassisList : (modelIndicators.find(el => el.name === value)?.chassisList || []);
             setCustomer(undefined);
             setEmissionStandard(undefined);
             setState(undefined);
@@ -109,6 +117,7 @@ function useIndicators(persona: 'TOWER' | 'MANAGER' | 'CONSULTANT' | 'PARTNERSHI
         if (chart === "emissionStandard") {
             setInProgress(undefined);
             setEmissionStandard(value === emissionStandard ? undefined : value);
+            localFilteredChassisList = value === emissionStandard ? allChassisList : (emissionStandardIndicators.find(el => el.name === value)?.chassisList || []);
             setCustomer(undefined);
             setModel(undefined);
             setState(undefined);
@@ -117,6 +126,7 @@ function useIndicators(persona: 'TOWER' | 'MANAGER' | 'CONSULTANT' | 'PARTNERSHI
         if (chart === "state") {
             setInProgress(undefined);
             setState(value === state ? undefined : value);
+            localFilteredChassisList = value === state ? allChassisList : (stateIndicators.find(el => el.name === value)?.chassisList || []);
             setCustomer(undefined);
             setModel(undefined);
             setEmissionStandard(undefined);
@@ -125,11 +135,15 @@ function useIndicators(persona: 'TOWER' | 'MANAGER' | 'CONSULTANT' | 'PARTNERSHI
         if (chart === "city") {
             setInProgress(undefined);
             setCity(value === city ? undefined : value);
+            localFilteredChassisList = value === city ? allChassisList : (cityIndicators.find(el => el.name === value)?.chassisList || []);
             setCustomer(undefined);
             setModel(undefined);
             setEmissionStandard(undefined);
             setState(undefined);
         }
+
+        setFilteredChassisList(localFilteredChassisList);
+        setChassisList(localFilteredChassisList);
     }
 
     return {
@@ -158,6 +172,7 @@ function useIndicators(persona: 'TOWER' | 'MANAGER' | 'CONSULTANT' | 'PARTNERSHI
         groupIndicators,
 
         filterCharts,
+        filteredChassisList,
     }
 }
 

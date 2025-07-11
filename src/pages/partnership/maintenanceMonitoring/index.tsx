@@ -2,7 +2,7 @@ import KanbanPage from "../../../components/kanban";
 
 const KanbanComponent = (props: any) => {
     return (
-        <KanbanPage persona="PARTNERSHIP" assetIds={props.assetIds} />
+        <KanbanPage persona="PARTNERSHIP" {...props} />
     );
 };
 

@@ -73,6 +73,7 @@ export interface IKanbanPageProps {
   persona: 'MANAGER' | 'TOWER' | 'CONSULTANT' | 'PARTNERSHIP';
   finalized?: boolean;
   assetIds?: string[];
+  chassisList?: string[];
 }
 
 const KanbanPage = (props: IKanbanPageProps) => {
@@ -106,7 +107,7 @@ const KanbanPage = (props: IKanbanPageProps) => {
     occurrenceStepAvailable,
     addDispatch,
     cancelDispatch,
-  } = useOccurrence(props.persona, props.finalized, props.assetIds);
+  } = useOccurrence(props.persona, props.finalized, props.assetIds, props.chassisList);
 
   const { partners } = usePartner();
 
