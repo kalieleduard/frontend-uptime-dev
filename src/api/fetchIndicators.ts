@@ -164,19 +164,6 @@ export const fetchOccurrencesByGroupIndicators = async (persona: string, filter:
     const apiService = new ApiService();
     try {
         const response = await apiService.get<any[]>(`/occurrence/analytics/${persona}/stats-by-dealership`, { params: { legislation: filter.emissionStandard, ...filter } });
-        console.log((response.data ?? []).map((el: any) => {
-            const key = Object.keys(el)[0] as string;
-            return {
-                group: key,
-                items: el[key].dealerships.map((item: any) => ({
-                    name: item.name,
-                    qtd: item.total,
-                    averageTime: item.average
-                })),
-                total: el[key].total,
-                averageTime: el[key].average
-            }
-        }))
         return (response.data ?? []).map((el: any) => {
             const key = Object.keys(el)[0] as string;
             return {
