@@ -39,7 +39,7 @@ const AppLayout = ({ children }: IHeaderProps) => {
     <AppContext.Provider value={{ sidebarRef }}>
       <ApplicationLayout data-testid="app-layout">
         <ApplicationLayout.Header>
-          <AppHeader />
+          <AppHeader navItems={[]} />
         </ApplicationLayout.Header>
         <LeftSidebar
           assetIds={assetIds}

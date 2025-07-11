@@ -28,7 +28,7 @@ code {
 }
 
 .SidebarHeader {
-  display: none;
+  display: none !important;
 }
 
 .icons-col {
@@ -39,7 +39,6 @@ code {
   justify-content: space-between;
   align-items: center;
   height: 100%;
-  padding-bottom: 50px;
 }
 
 .icons-col span {
@@ -84,7 +83,7 @@ code {
 }
 
 .sidebar-left .SidebarHeader {
-  display: none;
+  display: none !important;
 }
 
 .rate-bar {

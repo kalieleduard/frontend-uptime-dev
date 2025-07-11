@@ -49,16 +49,16 @@ const SubNavigationHeader = ({ children, navItems }: ISubNavigationHeaderProps) 
   return (
     <ApplicationLayout.Body
       className="uikitDemo"
-      navigation={
-        <ApplicationLayoutBodyNavigation>
-          <SubNavigation
-            navItems={navItems.map((item) => ({
-              key: item.key,
-              route: <NavLink to={`/${item.key}`}>{item.value}</NavLink>,
-            }))}
-          />
-        </ApplicationLayoutBodyNavigation>
-      }
+      // navigation={
+      //   <ApplicationLayoutBodyNavigation>
+      //     <SubNavigation
+      //       navItems={navItems.map((item) => ({
+      //         key: item.key,
+      //         route: <NavLink to={`/${item.key}`}>{item.value}</NavLink>,
+      //       }))}
+      //     />
+      //   </ApplicationLayoutBodyNavigation>
+      // }
     >
       {children}
     </ApplicationLayout.Body>
@@ -210,7 +210,7 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
     <AppContext.Provider value={{ sidebarRef }}>
       <ApplicationLayout className="MyServiceLayout bg-lighter height-500">
         <ApplicationLayout.Header>
-          <AppHeader />
+          <AppHeader navItems={getNavItems()} />
         </ApplicationLayout.Header>
         {getSidebarComponent(
           <SubNavigationHeader navItems={getNavItems()}>
