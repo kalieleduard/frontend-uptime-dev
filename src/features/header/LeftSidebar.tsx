@@ -14,6 +14,8 @@ export type SidebarDemosProps = Partial<Record<SidebarDemoKey, boolean>> & {
   groupIds: string[];
   setAssetIds: (assetIds: string[]) => void;
   setGroupIds: (groupIds: string[]) => void;
+  chassisList: string[];
+  setChassisList: (chassisList: string[]) => void;
 };
 
 const LeftSidebar = (props: SidebarDemosProps) => {

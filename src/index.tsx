@@ -47,19 +47,7 @@ interface ISubNavigationHeaderProps {
 
 const SubNavigationHeader = ({ children, navItems }: ISubNavigationHeaderProps) => {
   return (
-    <ApplicationLayout.Body
-      className="uikitDemo"
-      // navigation={
-      //   <ApplicationLayoutBodyNavigation>
-      //     <SubNavigation
-      //       navItems={navItems.map((item) => ({
-      //         key: item.key,
-      //         route: <NavLink to={`/${item.key}`}>{item.value}</NavLink>,
-      //       }))}
-      //     />
-      //   </ApplicationLayoutBodyNavigation>
-      // }
-    >
+    <ApplicationLayout.Body className="uikitDemo">
       {children}
     </ApplicationLayout.Body>
   );
@@ -74,6 +62,7 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
 
   const [assetIds, setAssetIds] = useState<string[]>([]);
   const [groupIds, setGroupIds] = useState<string[]>([]);
+  const [chassisList, setChassisList] = useState<string[]>([]);
 
   useEffect(() => {
     const checkUserRole = async () => {
@@ -150,6 +139,7 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
           setAssetIds={setAssetIds}
           groupIds={groupIds}
           setGroupIds={setGroupIds}
+          setChassisList={setChassisList}
         >
           {children}
         </ControlTowerLeftSidebar>
@@ -161,6 +151,7 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
           setAssetIds={setAssetIds}
           groupIds={groupIds}
           setGroupIds={setGroupIds}
+          setChassisList={setChassisList}
         >
           {children}
         </DealershipLeftSidebar>
@@ -172,6 +163,7 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
           setAssetIds={setAssetIds}
           groupIds={groupIds}
           setGroupIds={setGroupIds}
+          setChassisList={setChassisList}
         >
           {children}
         </DealershipMechanicLeftSidebar>
@@ -183,6 +175,7 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
           setAssetIds={setAssetIds}
           groupIds={groupIds}
           setGroupIds={setGroupIds}
+          setChassisList={setChassisList}
         >
           {children}
         </FleetManagerLeftSidebar>
@@ -194,6 +187,7 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
           setAssetIds={setAssetIds}
           groupIds={groupIds}
           setGroupIds={setGroupIds}
+          setChassisList={setChassisList}
         >
           {children}
         </PartnershipLeftSidebar>
@@ -218,6 +212,8 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
               assetIds,
               setAssetIds,
               groupIds,
+              chassisList,
+              setChassisList,
             })}
           </SubNavigationHeader>
         )}

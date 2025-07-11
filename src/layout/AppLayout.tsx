@@ -33,6 +33,7 @@ const AppLayout = ({ children }: IHeaderProps) => {
   const sidebarRef = useRef<HTMLDivElement>(null);
   const [assetIds, setAssetIds] = useState<string[]>([]);
   const [groupIds, setGroupIds] = useState<string[]>([]);
+  const [chassisList, setChassisList] = useState<string[]>([]);
 
   return loadingAssets ?
     <Spinner show text='Carregando...' isFullScreen /> :
@@ -46,6 +47,8 @@ const AppLayout = ({ children }: IHeaderProps) => {
           setAssetIds={setAssetIds}
           groupIds={groupIds}
           setGroupIds={setGroupIds}
+          chassisList={chassisList}
+          setChassisList={setChassisList}
         />
         <ApplicationLayout.Sidebar className="right" ref={sidebarRef} />
         <SubnavigationHeader>{React.cloneElement(

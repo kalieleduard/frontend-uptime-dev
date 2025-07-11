@@ -9,7 +9,7 @@ import { fetchDtcModules } from "../api/fetchDtcModules";
 import { getChassisListFromAssetIds } from "../utils/assetUtils";
 import useAssets from "./useAssets";
 
-function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSHIP', finalizedFilter?: boolean, assetIds?: string[]) {
+function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSHIP', finalizedFilter?: boolean, assetIds?: string[], chassisList?: string[]) {
     const { allAssets } = useAssets();
 
     const limit = 20;
@@ -65,8 +65,18 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
         fetchStepsAvailable();
     }, []);
 
+    useEffect(() => {
+        if (chassisList?.length) {
+            getOccurrenceList({ localPage: 0, localChassisListFilter: chassisList });
+            getChartAnalytics({ localChassisListFilter: chassisList });
+            getAverageTimeAnalytics({ localChassisListFilter: chassisList });
+            getBigNumberAnalytics({ localChassisListFilter: chassisList });
+            setChassisListFilter(chassisList);
+        }
+    }, [chassisList]);
+
     const getChassisList = (assetIds: string[]) => {
-        if(assetIds.length === allAssets.length) return [];
+        if (assetIds.length === allAssets.length) return [];
         return getChassisListFromAssetIds(allAssets, assetIds);
     }
 
@@ -155,11 +165,12 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
 
         const data = await fetchOccurenceList({
             criticalityFilter: criticalityFilter === "undefined" ? undefined : criticalityFilter,
-            chassisListFilter: chassisFilter === '' && uniqueAssetIds ?
-                getChassisList(uniqueAssetIds) :
-                chassisFilter ?
-                    [chassisFilter] :
-                    undefined,
+            chassisListFilter: localChassisListFilter ??
+                (chassisFilter === '' && uniqueAssetIds ?
+                    getChassisList(uniqueAssetIds) :
+                    chassisFilter ?
+                        [chassisFilter] :
+                        undefined),
             startDateFilter: startDateFilter?.start,
             endDateFilter: startDateFilter?.end,
             updateDateFilter: updateDateFilter?.start,
