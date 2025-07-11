@@ -179,8 +179,8 @@ const Indicators = ({ persona }: IIIndicatorProps) => {
                                 ? "brand-secondary-decent"
                                 : "brand-secondary",
                           }))}
-                          yAxisWidth={150}
-                          marginRight={0}
+                          yAxisWidth={120}
+                          marginRight={100}
                           onBarClick={(element) =>
                             filterCharts("model", element.label)
                           }
