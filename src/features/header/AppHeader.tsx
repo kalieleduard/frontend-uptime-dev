@@ -7,19 +7,11 @@ import IframeResizer from "iframe-resizer-react";
 import { config } from "../../config";
 import ServiceInfo from "./ServiceInfo";
 
-const currentLocation = window?.location.hash.replace("#", "/");
-const navItems = [
-  {
-    key: "1",
-    route: (
-      <NavLink to={currentLocation} onClick={(event) => event.preventDefault()}>
-        MANUTENÇÃO
-      </NavLink>
-    ),
-  },
-];
+interface IAppHeaderProps {
+  navItems: { key: string; value: string }[];
+}
 
-const AppHeader = () => {
+const AppHeader = ({ navItems }: IAppHeaderProps) => {
   const environment = import.meta.env.PROD ? "production" : "local";
 
   const serviceInfoItem = <ServiceInfo />;
@@ -35,8 +27,11 @@ const AppHeader = () => {
           src={config.backend.MENU_SERVICE}
         />
       }
+      navItems={navItems.map((item) => ({
+        key: item.key,
+        route: <NavLink to={`/${item.key}`}>{item.value}</NavLink>,
+      }))}
       homeRoute={<Link to={config.homeRoute || ""} />}
-      navItems={navItems}
       actionBarItems={[serviceInfoItem, notifications, userMenuItem]}
     />
   );

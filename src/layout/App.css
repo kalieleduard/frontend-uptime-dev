@@ -17,7 +17,7 @@
 }
 
 .SidebarHeader {
-  display: none;
+  display: none !important;
 }
 
 .icons-col {

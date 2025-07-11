@@ -28,7 +28,7 @@ code {
 }
 
 .SidebarHeader {
-  display: none;
+  display: none !important;
 }
 
 .icons-col {
@@ -84,7 +84,7 @@ code {
 }
 
 .sidebar-left .SidebarHeader {
-  display: none;
+  display: none !important;
 }
 
 .rate-bar {

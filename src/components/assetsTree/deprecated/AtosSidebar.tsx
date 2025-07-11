@@ -2,7 +2,7 @@ import { Checkbox, ClearableInput, Select, SimpleTooltip, Spinner } from "@rio-c
 import { debounce } from "lodash";
 import { ChangeEvent, memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 // import { Virtuoso } from "react-virtuoso";
-import TagRow from "./components/TagRow";
+import TagRow from "./TagRow";
 
 import "./styles.scss";
 

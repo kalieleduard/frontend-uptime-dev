@@ -210,7 +210,7 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
     <AppContext.Provider value={{ sidebarRef }}>
       <ApplicationLayout className="MyServiceLayout bg-lighter height-500">
         <ApplicationLayout.Header>
-          <AppHeader />
+          <AppHeader navItems={[]} />
         </ApplicationLayout.Header>
         {getSidebarComponent(
           <SubNavigationHeader navItems={getNavItems()}>

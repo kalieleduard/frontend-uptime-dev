@@ -145,11 +145,7 @@ const UptimeSidebar = ({
 			</div>
 			<div
 				className="TreeRoot user-select-none overflow-hidden"
-				style={{
-					// height: `calc(100% - ${viewMode === "assets" && searchQuery ? "85px" : "100px"})`,
-					// transform: viewMode !== "tags" && searchQuery ? "translateY(-41px)" : undefined,
-					height: `calc(100% - 100px)`,
-				}}
+				style={{height: `calc(100% - 100px)`}}
 			>
 				<div style={{ height: "100%", overflowY: "auto" }}>
 
