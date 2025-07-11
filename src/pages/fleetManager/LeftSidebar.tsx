@@ -28,7 +28,7 @@ const LeftSidebar = (props: SidebarProps) => {
     <div className="flex h-[100vh]">
       <div className="icons-col" style={{ width: showAssetTree ? "58.5px" : "51px" }}>
 
-        {enableAssetTree && <span className="rioglyph rioglyph-truck" onClick={() => setShowAssetTree(!showAssetTree)} />}
+        {enableAssetTree ? <span className="rioglyph rioglyph-truck" onClick={() => setShowAssetTree(!showAssetTree)} /> : <span />}
 
         <div className="display-flex flex-column align-items-center icons-col__bottom">
           
@@ -36,7 +36,7 @@ const LeftSidebar = (props: SidebarProps) => {
           <ChatMessages />
           <Calendar />
           
-          {enableAssetTree && <span className={`rioglyph rioglyph-chevron-${showAssetTree ? "left" : "right"}`} onClick={() => setShowAssetTree(!showAssetTree)} />}
+          {enableAssetTree ? <span className={`rioglyph rioglyph-chevron-${showAssetTree ? "left" : "right"}`} onClick={() => setShowAssetTree(!showAssetTree)} /> : <span />}
         </div>
       </div>
 
