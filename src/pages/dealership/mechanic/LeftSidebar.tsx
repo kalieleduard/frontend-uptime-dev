@@ -24,7 +24,7 @@ const LeftSidebar = (props: SidebarProps) => {
   const enableAssetTree = showAssetTreeFromRoutes.some(route => currentRoute.includes(route));
 
   return (
-    <div className="flex h-[100vh]">
+    <div className="flex overflow-hidden" style={{ height: "calc(100vh - 50px)" }}>
       <div className="icons-col" style={{ width: showAssetTree ? "58.5px" : "51px" }}>
 
         {enableAssetTree ? <span className="rioglyph rioglyph-truck" onClick={() => setShowAssetTree(!showAssetTree)} /> : <span />}

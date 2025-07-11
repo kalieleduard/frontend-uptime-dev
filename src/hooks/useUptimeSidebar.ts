@@ -18,7 +18,6 @@ function useUptimeSidebar(allTags: AssetGroup[], allAssets: Asset[]) {
             };
         });
         setTagWithAssets(tagWithAssets);
-        addAllTags();
     }, [allTags, allAssets]);
 
     const [viewMode, setViewMode] = useState("assets");

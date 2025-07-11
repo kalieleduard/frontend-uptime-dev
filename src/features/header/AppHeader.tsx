@@ -11,7 +11,7 @@ interface IAppHeaderProps {
   navItems: { key: string; value: string }[];
 }
 
-const AppHeader = (/*{ navItems }: IAppHeaderProps*/) => {
+const AppHeader = ({ navItems }: IAppHeaderProps) => {
   const environment = import.meta.env.PROD ? "production" : "local";
 
   const serviceInfoItem = <ServiceInfo />;
@@ -27,10 +27,10 @@ const AppHeader = (/*{ navItems }: IAppHeaderProps*/) => {
           src={config.backend.MENU_SERVICE}
         />
       }
-      // navItems={navItems.map((item) => ({
-      //   key: item.key,
-      //   route: <NavLink to={`/${item.key}`}>{item.value}</NavLink>,
-      // }))}
+      navItems={navItems.map((item) => ({
+        key: item.key,
+        route: <NavLink to={`/${item.key}`}>{item.value}</NavLink>,
+      }))}
       homeRoute={<Link to={config.homeRoute || ""} />}
       actionBarItems={[serviceInfoItem, notifications, userMenuItem]}
     />
