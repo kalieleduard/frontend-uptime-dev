@@ -65,16 +65,6 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
         fetchStepsAvailable();
     }, []);
 
-    useEffect(() => {
-        if (chassisList?.length) {
-            getOccurrenceList({ localPage: 0, localChassisListFilter: chassisList });
-            getChartAnalytics({ localChassisListFilter: chassisList });
-            getAverageTimeAnalytics({ localChassisListFilter: chassisList });
-            getBigNumberAnalytics({ localChassisListFilter: chassisList });
-            setChassisListFilter(chassisList);
-        }
-    }, [chassisList]);
-
     const getChassisList = (assetIds: string[]) => {
         if (assetIds.length === allAssets.length) return [];
         return getChassisListFromAssetIds(allAssets, assetIds);
@@ -84,14 +74,21 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
         if (assetIds) {
             const uniqueAssetIds = Array.from(new Set(assetIds));
             setUniqueAssetIds(uniqueAssetIds);
-
-            getOccurrenceList({ localPage: 0, localChassisListFilter: getChassisList(uniqueAssetIds) });
-            getChartAnalytics({ localChassisListFilter: getChassisList(uniqueAssetIds) });
-            getAverageTimeAnalytics({ localChassisListFilter: getChassisList(uniqueAssetIds) });
-            getBigNumberAnalytics({ localChassisListFilter: getChassisList(uniqueAssetIds) });
-            setChassisListFilter(getChassisList(uniqueAssetIds));
+            if (chassisList?.length) {
+                getOccurrenceList({ localPage: 0, localChassisListFilter: chassisList });
+                getChartAnalytics({ localChassisListFilter: chassisList });
+                getAverageTimeAnalytics({ localChassisListFilter: chassisList });
+                getBigNumberAnalytics({ localChassisListFilter: chassisList });
+                // setChassisListFilter(chassisList);
+            } else {
+                getOccurrenceList({ localPage: 0, localChassisListFilter: getChassisList(uniqueAssetIds) });
+                getChartAnalytics({ localChassisListFilter: getChassisList(uniqueAssetIds) });
+                getAverageTimeAnalytics({ localChassisListFilter: getChassisList(uniqueAssetIds) });
+                getBigNumberAnalytics({ localChassisListFilter: getChassisList(uniqueAssetIds) });
+                setChassisListFilter(getChassisList(uniqueAssetIds));
+            }
         }
-    }, [assetIds]);
+    }, [assetIds, chassisList]);
 
     const getChassisListFilter = (chassisFilter: string) => {
         return chassisFilter === '' && uniqueAssetIds ?
