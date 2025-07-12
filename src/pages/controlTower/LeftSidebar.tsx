@@ -20,34 +20,52 @@ export type SidebarProps = Partial<Record<SidebarDemoKey, boolean>> & {
 const LeftSidebar = (props: SidebarProps) => {
   const [showAssetTree, setShowAssetTree] = useState(false);
 
-  const showAssetTreeFromRoutes = ["/control-tower/monitoring", "/control-tower/maintenance-monitoring", "/control-tower/history"];
+  const showAssetTreeFromRoutes = [
+    "/control-tower/monitoring",
+    "/control-tower/maintenance-monitoring",
+    "/control-tower/history",
+  ];
   const location = useLocation();
   const currentRoute = location.pathname;
-  const enableAssetTree = showAssetTreeFromRoutes.some((route) => currentRoute.includes(route));
+  const enableAssetTree = showAssetTreeFromRoutes.some((route) =>
+    currentRoute.includes(route)
+  );
 
   return (
-    <div className="flex overflow-hidden" style={{ height: "calc(100vh - 50px)" }}>
-      <div className="icons-col" style={{ width: showAssetTree ? "58.5px" : "51px" }}>
-
-        {enableAssetTree ? <span className="rioglyph rioglyph-truck" onClick={() => setShowAssetTree(!showAssetTree)} /> : <span />}
+    <div
+      className="flex overflow-hidden"
+      style={{ height: "calc(100vh - 50px)" }}
+    >
+      <div className="icons-col" style={{ minWidth: "50px" }}>
+        {enableAssetTree ? (
+          <span
+            className="rioglyph rioglyph-truck"
+            onClick={() => setShowAssetTree(!showAssetTree)}
+          />
+        ) : (
+          <span />
+        )}
 
         <div className="display-flex flex-column align-items-center icons-col__bottom">
-          
-          <Indicators persona={'TOWER'} />
+          <Indicators persona={"TOWER"} />
           <ChatMessages />
           <Calendar />
-          
-          {enableAssetTree ? <span className={`rioglyph rioglyph-chevron-${showAssetTree ? "left" : "right"}`} onClick={() => setShowAssetTree(!showAssetTree)} /> : <span />}
+
+          {enableAssetTree ? (
+            <span
+              className={`rioglyph rioglyph-chevron-${
+                showAssetTree ? "left" : "right"
+              }`}
+              onClick={() => setShowAssetTree(!showAssetTree)}
+            />
+          ) : (
+            <span />
+          )}
         </div>
       </div>
 
       {/* Asset Tree */}
-      <Sidebar
-        closed={!showAssetTree}
-        minWidth={300}
-        resizable
-        disableClose
-      >
+      <Sidebar closed={!showAssetTree} minWidth={300} resizable disableClose>
         <div className="w-full">
           <AssetTreeSidebar
             assetIds={props.assetIds}
@@ -55,7 +73,10 @@ const LeftSidebar = (props: SidebarProps) => {
             groupIds={props.groupIds}
             setGroupIds={props.setGroupIds}
             selectionLimit={
-              currentRoute.includes("/control-tower/maintenance-monitoring") || currentRoute.includes("/control-tower/history") ? 10000 : undefined
+              currentRoute.includes("/control-tower/maintenance-monitoring") ||
+              currentRoute.includes("/control-tower/history")
+                ? 10000
+                : undefined
             }
           />
         </div>
