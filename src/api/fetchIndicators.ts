@@ -16,9 +16,10 @@ export interface IInProgressIndicators {
     finishedAverageTime: number;
     inProgressQtd: number;
     inProgressAverageTime: number;
+    chassisList: string[]
 }
 
-export const fetchOccurrencesInProgressIndicators = async (persona: string, filter: IFilterIndicators): Promise<{ name: string, qtd: number, averageTime: number }[]> => {
+export const fetchOccurrencesInProgressIndicators = async (persona: string, filter: IFilterIndicators): Promise<{ name: string, qtd: number, averageTime: number, chassisList: [] }[]> => {
     const apiService = new ApiService();
     try {
         const createdStartAt = new Date(new Date().getFullYear(), 0, 1).toISOString().split('T')[0];
@@ -33,6 +34,7 @@ export const fetchOccurrencesInProgressIndicators = async (persona: string, filt
                     name: OccurrenceStepLabelEnum[key as keyof typeof OccurrenceStepLabelEnum],
                     qtd: 0,
                     averageTime: null,
+                    chassisList: []
                 }
             }
             const stepKey = Object.keys(OccurrenceStepLabelEnum).find(key => OccurrenceStepEnum[key as keyof typeof OccurrenceStepLabelEnum] === stepFound.id_step);
@@ -40,6 +42,7 @@ export const fetchOccurrencesInProgressIndicators = async (persona: string, filt
                 name: OccurrenceStepLabelEnum[stepKey as keyof typeof OccurrenceStepLabelEnum],
                 qtd: stepFound.count,
                 averageTime: (response.data?.average ?? []).find((item: any) => item.id_step === stepFound.id_step)?.avg_minutes ?? 0,
+                chassisList: stepFound.chassis_list
             }
         });
     } catch (error) {
@@ -61,6 +64,7 @@ export const fetchOccurrencesInProgressTotaisIndicators = async (persona: string
             finishedAverageTime: response.data?.total_finished_avg_minutes ?? 0,
             inProgressQtd: response.data?.total_in_progress_count ?? 0,
             inProgressAverageTime: response.data?.total_in_progress_avg_minutes ?? 0,
+            chassisList: response.data?.chassis_list ?? []
         };
     } catch (error) {
         console.error(error);
@@ -69,11 +73,12 @@ export const fetchOccurrencesInProgressTotaisIndicators = async (persona: string
             finishedAverageTime: 0,
             inProgressQtd: 0,
             inProgressAverageTime: 0,
+            chassisList: []
         };
     }
 }
 
-export const fetchOccurrencesByCustomerIndicators = async (persona: string, filter: IFilterIndicators): Promise<{ name: string, qtd: number, averageTime: number }[]> => {
+export const fetchOccurrencesByCustomerIndicators = async (persona: string, filter: IFilterIndicators): Promise<{ name: string, qtd: number, averageTime: number, chassisList: [] }[]> => {
     const apiService = new ApiService();
     try {
         const response = await apiService.get<any[]>(`/occurrence/analytics/${persona}/stats-by-customer`, { params: { ...filter, vehicle: filter.model } });
@@ -82,7 +87,8 @@ export const fetchOccurrencesByCustomerIndicators = async (persona: string, filt
             return {
                 name,
                 qtd: el[name].total,
-                averageTime: convertTimeStringToMinutes(el[name].average)
+                averageTime: convertTimeStringToMinutes(el[name].average),
+                chassisList: el[name].chassisList
             }
         });
     } catch (error) {
@@ -91,7 +97,7 @@ export const fetchOccurrencesByCustomerIndicators = async (persona: string, filt
     }
 }
 
-export const fetchOccurrencesByModelIndicators = async (persona: string, filter: IFilterIndicators): Promise<{ name: string, qtd: number, averageTime: number }[]> => {
+export const fetchOccurrencesByModelIndicators = async (persona: string, filter: IFilterIndicators): Promise<{ name: string, qtd: number, averageTime: number, chassisList: [] }[]> => {
     const apiService = new ApiService();
     try {
         const createdStartAt = new Date(new Date().getFullYear(), 0, 1).toISOString().split('T')[0];
@@ -101,6 +107,7 @@ export const fetchOccurrencesByModelIndicators = async (persona: string, filter:
             name: el.model,
             qtd: el.count,
             averageTime: (response.data?.amount ?? []).find((item: any) => item.model === el.model)?.avg_minutes ?? 0,
+            chassisList: el.chassis_list
         }));
     } catch (error) {
         console.error(error);
@@ -108,7 +115,7 @@ export const fetchOccurrencesByModelIndicators = async (persona: string, filter:
     }
 }
 
-export const fetchOccurrencesByEmissionStandardIndicators = async (persona: string, filter: IFilterIndicators): Promise<{ name: string, qtd: number, averageTime: number }[]> => {
+export const fetchOccurrencesByEmissionStandardIndicators = async (persona: string, filter: IFilterIndicators): Promise<{ name: string, qtd: number, averageTime: number, chassisList: [] }[]> => {
     const apiService = new ApiService();
     try {
         const firstDayOfTheYear = new Date(new Date().getFullYear(), 0, 1).toISOString().split('T')[0];
@@ -118,6 +125,7 @@ export const fetchOccurrencesByEmissionStandardIndicators = async (persona: stri
             name: el.emission_standard,
             qtd: el.count,
             averageTime: (response.data?.average ?? []).find((item: any) => item.emission_standard === el.emission_standard)?.avg_minutes ?? 0,
+            chassisList: el.chassis_list
         }));
     } catch (error) {
         console.error(error);
@@ -125,7 +133,7 @@ export const fetchOccurrencesByEmissionStandardIndicators = async (persona: stri
     }
 }
 
-export const fetchOccurrencesByStateIndicators = async (persona: string, filter: IFilterIndicators): Promise<{ name: string, qtd: number, averageTime: number }[]> => {
+export const fetchOccurrencesByStateIndicators = async (persona: string, filter: IFilterIndicators): Promise<{ name: string, qtd: number, averageTime: number, chassisList: [] }[]> => {
     const apiService = new ApiService();
     try {
         const createdStartAt = new Date(new Date().getFullYear(), 0, 1).toISOString().split('T')[0];
@@ -136,6 +144,7 @@ export const fetchOccurrencesByStateIndicators = async (persona: string, filter:
             name: el.state,
             qtd: el.count,
             averageTime: (response.data?.average ?? []).find((item: any) => item.state === el.state)?.avg_minutes ?? 0,
+            chassisList: el.chassis_list
         }));
     } catch (error) {
         console.error(error);
@@ -143,7 +152,7 @@ export const fetchOccurrencesByStateIndicators = async (persona: string, filter:
     }
 }
 
-export const fetchOccurrencesByCityIndicators = async (persona: string, filter: IFilterIndicators): Promise<{ name: string, qtd: number, averageTime: number }[]> => {
+export const fetchOccurrencesByCityIndicators = async (persona: string, filter: IFilterIndicators): Promise<{ name: string, qtd: number, averageTime: number, chassisList: [] }[]> => {
     const apiService = new ApiService();
     try {
         const createdStartAt = new Date(new Date().getFullYear(), 0, 1).toISOString().split('T')[0];
@@ -153,6 +162,7 @@ export const fetchOccurrencesByCityIndicators = async (persona: string, filter: 
             name: el.city,
             qtd: el.count,
             averageTime: (response.data?.average ?? []).find((item: any) => item.city === el.city)?.avg_minutes ?? 0,
+            chassisList: el.chassis_list
         }));
     } catch (error) {
         console.error(error);
@@ -160,23 +170,10 @@ export const fetchOccurrencesByCityIndicators = async (persona: string, filter: 
     }
 }
 
-export const fetchOccurrencesByGroupIndicators = async (persona: string, filter: IFilterIndicators): Promise<{ group: string, items: { name: string, qtd: number, averageTime: number }[], total: number, averageTime: number }[]> => {
+export const fetchOccurrencesByGroupIndicators = async (persona: string, filter: IFilterIndicators): Promise<{ group: string, items: { name: string, qtd: number, averageTime: number, chassisList: [] }[], total: number, averageTime: number }[]> => {
     const apiService = new ApiService();
     try {
         const response = await apiService.get<any[]>(`/occurrence/analytics/${persona}/stats-by-dealership`, { params: { legislation: filter.emissionStandard, ...filter } });
-        console.log((response.data ?? []).map((el: any) => {
-            const key = Object.keys(el)[0] as string;
-            return {
-                group: key,
-                items: el[key].dealerships.map((item: any) => ({
-                    name: item.name,
-                    qtd: item.total,
-                    averageTime: item.average
-                })),
-                total: el[key].total,
-                averageTime: el[key].average
-            }
-        }))
         return (response.data ?? []).map((el: any) => {
             const key = Object.keys(el)[0] as string;
             return {
@@ -184,7 +181,8 @@ export const fetchOccurrencesByGroupIndicators = async (persona: string, filter:
                 items: el[key].dealerships.map((item: any) => ({
                     name: item.name,
                     qtd: item.total,
-                    averageTime: item.average
+                    averageTime: item.average,
+                    chassisList: item.chassis_list
                 })),
                 total: el[key].total,
                 averageTime: el[key].average

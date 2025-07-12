@@ -107,15 +107,6 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
         {asset.odometer ? (
           <div className="truncate">
             {asset.odometer.toLocaleString("pt-BR") + " km"}
-            {asset.chassis && <span className="margin-left-10">
-              <EditOrdometerHourmeterDialog
-                type="odometer"
-                asset={asset}
-                onClose={() =>
-                  setStateUpdatedAt(new Date().getTime())
-                }
-              />
-            </span>}
             <div className="text-size-11 margin-top-5 text-color-highlight truncate">
               {asset?.lastOdometerUpdate ? `Atualizado em ${asset?.lastOdometerUpdate?.toLocaleDateString("pt-BR")}` : ""}
             </div>
@@ -162,15 +153,6 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
         {asset.hourmeter ? (
           <div className="truncate">
             {asset.hourmeter.toLocaleString("pt-BR") + " h"}
-            {asset.chassis && <span className="margin-left-10">
-              <EditOrdometerHourmeterDialog
-                type="hourmeter"
-                asset={asset}
-                onClose={() =>
-                  setStateUpdatedAt(new Date().getTime())
-                }
-              />
-            </span>}
             <div className="text-size-11 margin-top-5 text-color-highlight truncate">
               {asset?.lastHourmeterUpdate ? `Atualizado em ${asset?.lastHourmeterUpdate?.toLocaleDateString("pt-BR")}` : ""}
             </div>

@@ -14,6 +14,8 @@ interface UptimeSidebarProps {
 	setAssetIds: (assetIds: string[]) => void;
 }
 
+const LIMIT = 50;
+
 const UptimeSidebar = ({
 	allTags = [],
 	allAssets = [],
@@ -36,12 +38,18 @@ const UptimeSidebar = ({
 	} = useUptimeSidebar(allTags, allAssets);
 
 	const [updateSnapshot, setUpdateSnapshot] = useState(0);
+	const [page, setPage] = useState(1);
 	
 	useEffect(() => {
 		if(tagWithAssets) {
 			setAssetIds(Object.values(tagWithAssets).map((tag) => Array.from<string>(tag?.selectedAssetIds ?? new Set())).flat());
 		}
 	}, [tagWithAssets, updateSnapshot]);
+
+	// Reset page when search query changes
+	useEffect(() => {
+		setPage(1);
+	}, [searchQuery]);
 
 	if (!allAssets?.length || !allTags?.length) {
 		return (
@@ -50,6 +58,15 @@ const UptimeSidebar = ({
 			</div>
 		);
 	}
+
+	// Filter tags based on search query
+	const filteredTags = allTags.filter((tag: AssetGroup) => {
+		if (searchQuery && viewMode === "tags" && !tag.name?.toLowerCase().includes(searchQuery.toLowerCase())) return false;
+		return true;
+	});
+
+	// Apply pagination only if no search query is active
+	const paginatedTags = searchQuery ? filteredTags : filteredTags.slice(0, page * LIMIT);
 
 	return (
 		<div className="Tree" style={{ height: "100%" }}>
@@ -149,11 +166,7 @@ const UptimeSidebar = ({
 			>
 				<div style={{ height: "100%", overflowY: "auto" }}>
 
-					{allTags
-						.filter((tag: AssetGroup) => {
-							if (searchQuery && viewMode === "tags" && !tag.name?.toLowerCase().includes(searchQuery.toLowerCase())) return false;
-							return true;
-						})
+					{paginatedTags
 						.map((tag) => {
 							const tagAssets = tagWithAssets?.[tag.id] ?? { assets: [], selectedAssetIds: new Set() };
 							if (tagAssets?.assets?.length === 0) return null;
@@ -185,6 +198,16 @@ const UptimeSidebar = ({
 								viewMode={viewMode}
 							/>
 						})}
+
+					{/* Show "Carregar mais" button only when no search query is active and there are more tags to load */}
+					{!searchQuery && paginatedTags.length < filteredTags.length && (
+						<div
+							className="LoadMore cursor-pointer text-center py-8 text-color-primary"
+							onClick={() => setPage(prev => prev + 1)}
+						>
+							Carregar mais
+						</div>
+					)}
 				</div>
 			</div>
 		</div>

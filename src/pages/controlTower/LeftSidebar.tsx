@@ -14,6 +14,7 @@ export type SidebarProps = Partial<Record<SidebarDemoKey, boolean>> & {
   groupIds: string[];
   setAssetIds: (assetIds: string[]) => void;
   setGroupIds: (groupIds: string[]) => void;
+  setChassisList: (chassisList: string[]) => void;
   children: ReactNode;
 };
 
@@ -47,7 +48,7 @@ const LeftSidebar = (props: SidebarProps) => {
         )}
 
         <div className="display-flex flex-column align-items-center icons-col__bottom">
-          <Indicators persona={"TOWER"} />
+          <Indicators persona={"TOWER"} setChassisList={props.setChassisList} />
           <ChatMessages />
           <Calendar />
 

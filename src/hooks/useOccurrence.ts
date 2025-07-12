@@ -9,7 +9,7 @@ import { fetchDtcModules } from "../api/fetchDtcModules";
 import { getChassisListFromAssetIds } from "../utils/assetUtils";
 import useAssets from "./useAssets";
 
-function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSHIP', finalizedFilter?: boolean, assetIds?: string[]) {
+function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSHIP', finalizedFilter?: boolean, assetIds?: string[], chassisList?: string[]) {
     const { allAssets } = useAssets();
 
     const limit = 20;
@@ -34,6 +34,8 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
     const [dtcModules, setDtcModules] = useState<{ module: string }[]>([]);
 
     const [occurrenceStepAvailable, setOccurrenceStepAvailable] = useState<string[]>([]);
+
+    const [uniqueAssetIds, setUniqueAssetIds] = useState<string[]>([]);
 
     useEffect(() => {
         // const queryParams = new URLSearchParams(window.location.search);
@@ -63,19 +65,34 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
         fetchStepsAvailable();
     }, []);
 
+    const getChassisList = (assetIds: string[]) => {
+        if (assetIds.length === allAssets.length) return [];
+        return getChassisListFromAssetIds(allAssets, assetIds);
+    }
+
     useEffect(() => {
         if (assetIds) {
-            getOccurrenceList({ localPage: 0, localChassisListFilter: getChassisListFromAssetIds(allAssets, assetIds) });
-            getChartAnalytics({ localChassisListFilter: getChassisListFromAssetIds(allAssets, assetIds) });
-            getAverageTimeAnalytics({ localChassisListFilter: getChassisListFromAssetIds(allAssets, assetIds) });
-            getBigNumberAnalytics({ localChassisListFilter: getChassisListFromAssetIds(allAssets, assetIds) });
-            setChassisListFilter(getChassisListFromAssetIds(allAssets, assetIds));
+            const uniqueAssetIds = Array.from(new Set(assetIds));
+            setUniqueAssetIds(uniqueAssetIds);
+            if (chassisList?.length) {
+                getOccurrenceList({ localPage: 0, localChassisListFilter: chassisList });
+                getChartAnalytics({ localChassisListFilter: chassisList });
+                getAverageTimeAnalytics({ localChassisListFilter: chassisList });
+                getBigNumberAnalytics({ localChassisListFilter: chassisList });
+                // setChassisListFilter(chassisList);
+            } else {
+                getOccurrenceList({ localPage: 0, localChassisListFilter: getChassisList(uniqueAssetIds) });
+                getChartAnalytics({ localChassisListFilter: getChassisList(uniqueAssetIds) });
+                getAverageTimeAnalytics({ localChassisListFilter: getChassisList(uniqueAssetIds) });
+                getBigNumberAnalytics({ localChassisListFilter: getChassisList(uniqueAssetIds) });
+                setChassisListFilter(getChassisList(uniqueAssetIds));
+            }
         }
-    }, [assetIds]);
+    }, [assetIds, chassisList]);
 
     const getChassisListFilter = (chassisFilter: string) => {
-        return chassisFilter === '' && assetIds ?
-            getChassisListFromAssetIds(allAssets, assetIds) :
+        return chassisFilter === '' && uniqueAssetIds ?
+            getChassisList(uniqueAssetIds) :
             chassisFilter ?
                 [chassisFilter] :
                 undefined
@@ -145,11 +162,12 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
 
         const data = await fetchOccurenceList({
             criticalityFilter: criticalityFilter === "undefined" ? undefined : criticalityFilter,
-            chassisListFilter: chassisFilter === '' && assetIds ?
-                getChassisListFromAssetIds(allAssets, assetIds) :
-                chassisFilter ?
-                    [chassisFilter] :
-                    undefined,
+            chassisListFilter: localChassisListFilter ??
+                (chassisFilter === '' && uniqueAssetIds ?
+                    getChassisList(uniqueAssetIds) :
+                    chassisFilter ?
+                        [chassisFilter] :
+                        undefined),
             startDateFilter: startDateFilter?.start,
             endDateFilter: startDateFilter?.end,
             updateDateFilter: updateDateFilter?.start,
@@ -169,8 +187,8 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
             const data = await fetchOccurenceList({
                 criticalityFilter: criticalityFilter === "undefined" ? undefined : criticalityFilter,
                 chassisFilter,
-                chassisListFilter: chassisFilter === '' && assetIds ?
-                    getChassisListFromAssetIds(allAssets, assetIds) :
+                chassisListFilter: chassisFilter === '' && uniqueAssetIds ?
+                    getChassisList(uniqueAssetIds) :
                     chassisFilter ?
                         [chassisFilter] :
                         undefined,

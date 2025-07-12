@@ -12,6 +12,7 @@ export type SidebarProps = Partial<Record<SidebarDemoKey, boolean>> & {
   groupIds: string[];
   setAssetIds: (assetIds: string[]) => void;
   setGroupIds: (groupIds: string[]) => void;
+  setChassisList: (chassisList: string[]) => void;
   children: ReactNode;
 };
 
