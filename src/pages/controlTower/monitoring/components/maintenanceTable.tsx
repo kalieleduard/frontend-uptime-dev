@@ -508,8 +508,14 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
       )}
       {periodicReviewSidebar && (
         <PeriodicReviews
+          dialog={periodicReviewSidebar}
           asset={assetPeriodicReviews}
           closeSidebar={handleClosePeriodicReviewSidebar}
+          scheduleIds={[
+            ...(assetPeriodicReviews?.schedulings?.allNext?.map((review) => review.id) ?? []),
+            ...(assetPeriodicReviews?.schedulings?.made?.map((review) => review.id) ?? []),
+          ]}
+          userRole="TOWER"
         />
       )}
     </div>

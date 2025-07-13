@@ -1,16 +1,17 @@
 import SimpleTooltip from "@rio-cloud/rio-uikit/SimpleTooltip";
-import { CheckupService } from "../../models/checkup";
-import { isOverdueCheckup } from "../../services/periodicReviewsService";
-import { Scheduling } from "../../models/schedule";
+import { CheckupService } from "../../../models/checkup";
+import { isOverdueCheckup } from "../../../services/periodicReviewsService";
+import { Scheduling } from "../../../models/schedule";
 import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 
 interface ICardProps {
   scheduling: Scheduling;
   isOilChange?: boolean;
   index?: number;
+  isSigned?: boolean;
 }
 
-const Card = ({ scheduling, isOilChange, index }: ICardProps) => {
+const Card = ({ scheduling, isOilChange, index, isSigned }: ICardProps) => {
   return (
     <div className="border rounded-lg revision-card">
       <div className="flex justify-between items-center mb-2 px-4 border-b border-color-light">
@@ -87,23 +88,15 @@ const Card = ({ scheduling, isOilChange, index }: ICardProps) => {
       {scheduling.isSigned && (
         <div className="flex justify-between items-center font-semibold text-color-primary text-teal-600 footer-card">
           <span
-            className={`w-3/4 text-size-12 ${
-              !(scheduling.maintenanceStatus && scheduling.maintenanceStatus === 'FINISHED') ? "text-color-gray" : ""
-            }`}
+            className={`w-3/4 text-size-12 ${!isSigned ? "text-color-gray" : ""}`}
           >
             Carimbo Digital{" "}
-            <span
-              style={{
-                display: scheduling.maintenanceStatus && scheduling.maintenanceStatus === 'FINISHED' ? "block" : "none",
-              }}
-            >
+            <span style={{ display: isSigned ? "block" : "none" }}>
               Marcado
             </span>
           </span>
           <span
-            className={`w-1/4 text-size-20 rioglyph rioglyph-ok-circle ${
-              !(scheduling.maintenanceStatus && scheduling.maintenanceStatus === 'FINISHED') ? "text-color-gray" : ""
-            }`}
+            className={`w-1/4 text-size-20 rioglyph rioglyph-ok-circle ${!isSigned ? "text-color-gray" : ""}`}
           />
         </div>
       )}

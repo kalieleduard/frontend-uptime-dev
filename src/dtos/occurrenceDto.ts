@@ -129,6 +129,7 @@ export const SummaryOccurrenceDto = (data: any): Occurrence => ({
   vehicleOdometer: data.odometer,
   vehicleHourmeter: data.hourMeter,
   criticality: data.criticality,
+  scheduleId: data.scheduleUuid,
   steps: Object.values(data.steps ?? {}).map(SummaryOccurrenceStepDto),
 });
 

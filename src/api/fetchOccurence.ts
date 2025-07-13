@@ -36,6 +36,14 @@ export const fetchOccurenceList = async (
     }
 }
 
+export const fetchOccurrenceListByScheduleIds = async (userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSHIP', scheduleIds: string[]): Promise<Occurrence[]> => {
+    const apiService = new ApiService();
+    const response = await apiService.post<any>(`/occurrence/list/${userRole}/by-schedule-ids`, { scheduleIds });
+    if (response.status === 200) {
+        return response.data.map(SummaryOccurrenceDto);
+    } else return [];
+}
+
 export const fetchOccurrence = async (
     occurrenceId: string,
     userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSHIP',

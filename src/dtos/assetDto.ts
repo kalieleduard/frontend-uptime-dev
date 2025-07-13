@@ -39,7 +39,7 @@ export const AssetDto = (data: any): Asset => {
 
 export const AssetSchedulingDto = (data: any): Scheduling => {
   return {
-      id: data.id,
+      id: data.id ?? data.schedule?.id,
       scheduleNumber: data.scheduleNumber,
       checkup: CheckupDto({ ...data.checkup, odometer: data.schedule?.odometer, type: SchedulingType.PREVENTIVA, hourMeter: data.schedule?.hourMeter }),
       hourmeter: data.schedule?.hourMeter,
@@ -51,7 +51,7 @@ export const AssetSchedulingDto = (data: any): Scheduling => {
           data.schedule?.scheduledDate && new Date(data.schedule.scheduledDate),
       os: data.maintenance?.serviceOrder,
       isSigned: true,
-      maintenanceStatus: data.maintenance?.statusId,
+      maintenanceStatus: data.maintenance?.statusId
   };
 }
 
