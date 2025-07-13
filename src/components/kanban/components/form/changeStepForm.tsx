@@ -160,7 +160,7 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
                 >Concluir ocorrência</button>
             )}
             
-            {isLastStep && (
+            {isLastStep && props.step.step !== OccurrenceStepEnum.RELEASE && (
                 <button
                     className={`btn btn-info w-[150px] ${concludeLoading ? "btn-loading disabled" : ""}`}
                     type="button"

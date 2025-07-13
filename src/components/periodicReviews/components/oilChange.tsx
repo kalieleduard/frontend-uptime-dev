@@ -6,10 +6,11 @@ import { SignedRevision } from "../../../models/signedRevision";
 
 interface IOilChangeProps {
   asset: Asset | null;
-  signedRevisions: SignedRevision[];
+  scheduleWasSigned: (scheduleId: string) => boolean;
+  loading: boolean;
 }
 
-const OilChange = ({ asset, signedRevisions }: IOilChangeProps) => {
+const OilChange = ({ asset, scheduleWasSigned, loading }: IOilChangeProps) => {
   const [order, setOrder] = useState<string>("down");
   const handleOrderChange = () => setOrder(order === "down" ? "up" : "down");
   const [activeTab, setActiveTab] = useState("tab1");
@@ -70,39 +71,39 @@ const OilChange = ({ asset, signedRevisions }: IOilChangeProps) => {
         </button> */}
       </div>
 
-      {activeTab === "tab1" && (
+      {!loading && activeTab === "tab1" && (
         <>
           <h3 className="text-normal text-size-16 margin-bottom-10">
             Próximas trocas
           </h3>
           <div className="grid grid-cols-2 gap-6 scrollable">
             {[].map((scheduleCheckup: Scheduling) => (
-                <Card scheduling={scheduleCheckup} isOilChange={true} isSigned={signedRevisions.some((signedRevision: SignedRevision) => signedRevision.id === scheduleCheckup.occurrenceId)} />
+                <Card scheduling={scheduleCheckup} isOilChange={true} isSigned={scheduleWasSigned(scheduleCheckup.id)} />
               ))}
           </div>
         </>
       )}
 
-      {activeTab === "tab2" && (
+      {!loading && activeTab === "tab2" && (
         <>
           <h3 className="text-normal text-size-16 margin-bottom-10">
             Trocas realizadas
           </h3>
           <div className="grid grid-cols-2 gap-6 scrollable">
             {[].map((scheduleCheckup: Scheduling) => (
-                <Card scheduling={scheduleCheckup} isOilChange={true} isSigned={signedRevisions.some((signedRevision: SignedRevision) => signedRevision.id === scheduleCheckup.occurrenceId)} />
+                <Card scheduling={scheduleCheckup} isOilChange={true} isSigned={scheduleWasSigned(scheduleCheckup.id)} />
               ))}
           </div>
         </>
       )}
 
-      {activeTab === "tab3" && (
+      {/* {!loading && activeTab === "tab3" && (
         <>
           <h3 className="text-normal text-size-16 margin-bottom-10">
             Trocas vencidas
           </h3>
         </>
-      )}
+      )} */}
     </div>
   );
 };

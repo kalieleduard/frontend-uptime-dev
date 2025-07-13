@@ -6,10 +6,11 @@ import { SignedRevision } from "../../../models/signedRevision";
 
 interface ICheckupsProps {
   asset: Asset | null;
-  signedRevisions: SignedRevision[];
+  scheduleWasSigned: (scheduleId: string) => boolean;
+  loading: boolean;
 }
 
-const Checkups = ({ asset, signedRevisions }: ICheckupsProps) => {
+const Checkups = ({ asset, scheduleWasSigned, loading }: ICheckupsProps) => {
   const [order, setOrder] = useState<string>("down");
   const [activeTab, setActiveTab] = useState("tab1");
 
@@ -71,27 +72,30 @@ const Checkups = ({ asset, signedRevisions }: ICheckupsProps) => {
         </button> */}
       </div>
 
-      {activeTab === "tab1" && (
+      {!loading && activeTab === "tab1" && (
         <>
           <div className="grid grid-cols-2 gap-6 scrollable">
             {asset?.schedulings?.allNext
-              ?.filter((scheduling: Scheduling) => scheduling.checkup !== null)
+              ?.filter((scheduling: Scheduling) => scheduling.checkup !== null && !scheduleWasSigned(scheduling.id))
               ?.sort((a, b) =>
                 order === "up"
                   ? b.checkup!.odometer - a.checkup!.odometer
                   : a.checkup!.odometer - b.checkup!.odometer
               )
               .map((scheduleCheckup: Scheduling) => (
-                <Card scheduling={scheduleCheckup} isOilChange={false} isSigned={signedRevisions.some((signedRevision: SignedRevision) => signedRevision.id === scheduleCheckup.occurrenceId)} />
+                <Card scheduling={scheduleCheckup} isOilChange={false} isSigned={scheduleWasSigned(scheduleCheckup.id)} />
               ))}
           </div>
         </>
       )}
 
-      {activeTab === "tab2" && (
+      {!loading && activeTab === "tab2" && (
         <>
           <div className="grid grid-cols-2 gap-6 scrollable">
-            {asset?.schedulings?.previous
+            {[
+              ...(asset?.schedulings?.previous ?? []), 
+              ...(asset?.schedulings?.allNext ?? []).filter(scheduling => scheduling.id && scheduleWasSigned(scheduling.id))
+            ]
               ?.filter((scheduling: Scheduling) => scheduling.checkup !== null)
               ?.sort((a, b) =>
                 order === "up"
@@ -103,14 +107,14 @@ const Checkups = ({ asset, signedRevisions }: ICheckupsProps) => {
                   scheduling={{ ...scheduleCheckup, maintenanceStatus: 'FINISHED' }}
                   isOilChange={false}
                   index={index + 1}
-                  isSigned={signedRevisions.some((signedRevision: SignedRevision) => signedRevision.id === scheduleCheckup.occurrenceId)}
+                  isSigned={scheduleWasSigned(scheduleCheckup.id)}
                 />
               ))}
           </div>
         </>
       )}
 
-      {activeTab === "tab3" && (
+      {/* {!loading && activeTab === "tab3" && (
         <>
           <div className="grid grid-cols-2 gap-6 scrollable">
           {asset?.schedulings?.previous
@@ -121,11 +125,11 @@ const Checkups = ({ asset, signedRevisions }: ICheckupsProps) => {
                   : a.checkup!.odometer - b.checkup!.odometer
               )
               .map((scheduleCheckup: Scheduling) => (
-                <Card scheduling={scheduleCheckup} isOilChange={false} isSigned={signedRevisions.some((signedRevision: SignedRevision) => signedRevision.id === scheduleCheckup.occurrenceId)} />
+                <Card scheduling={scheduleCheckup} isOilChange={false} isSigned={scheduleWasSigned(scheduleCheckup.id)} />
               ))}
           </div>
         </>
-      )}
+      )} */}
     </div>
   );
 };

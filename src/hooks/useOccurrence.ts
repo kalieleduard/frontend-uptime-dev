@@ -9,6 +9,8 @@ import { fetchDtcModules } from "../api/fetchDtcModules";
 import { getChassisListFromAssetIds } from "../utils/assetUtils";
 import useAssets from "./useAssets";
 import { signRevision } from "../api/signedRevision";
+import { useSelector } from "react-redux";
+import { getUserProfile } from "../configuration/login/loginSlice";
 
 function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSHIP', finalizedFilter?: boolean, assetIds?: string[], chassisList?: string[]) {
     const { allAssets } = useAssets();
@@ -37,6 +39,8 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
     const [occurrenceStepAvailable, setOccurrenceStepAvailable] = useState<string[]>([]);
 
     const [uniqueAssetIds, setUniqueAssetIds] = useState<string[]>([]);
+
+    const userProfile = useSelector(getUserProfile);
 
     useEffect(() => {
         // const queryParams = new URLSearchParams(window.location.search);
@@ -367,11 +371,12 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
             await signRevision({
                 id: occurrence.id,
                 reviewDate: new Date(),
-                reviewName: '-',
+                reviewName: occurrence.scheduleNumber ?? '',
                 chassis: occurrence.vehicleChassis ?? '',
                 dealerId: occurrence.dealershipDn ?? '',
                 dealerName: occurrence.dealershipName ?? '',
                 odometer: occurrence.vehicleOdometer ?? 0,
+                accountId: userProfile?.account ?? ''
             });
             
             await reloadOccurrenceList(occurrence.id);

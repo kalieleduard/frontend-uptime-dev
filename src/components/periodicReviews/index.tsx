@@ -8,12 +8,15 @@ import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 import usePeriodicReviews from "../../hooks/usePeriodcReviews";
 
 interface IIPeriodicReviewsProps {
+  dialog: boolean;
   closeSidebar: () => void;
   asset: Asset | null;
+  scheduleIds: string[];
+  userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSHIP';
 }
 
-const PeriodicReviews = ({ closeSidebar, asset }: IIPeriodicReviewsProps) => {
-  const { activeTab, setActiveTab, signedRevisions } = usePeriodicReviews({ chassis: asset?.chassis ?? "" });
+const PeriodicReviews = ({ dialog, closeSidebar, asset, scheduleIds, userRole }: IIPeriodicReviewsProps) => {
+  const { activeTab, setActiveTab, scheduleWasSigned, loading } = usePeriodicReviews({ chassis: asset?.chassis ?? "", scheduleIds, userRole, dialog });
 
   return (
     <>
@@ -56,9 +59,9 @@ const PeriodicReviews = ({ closeSidebar, asset }: IIPeriodicReviewsProps) => {
               </button>
             </div> */}
 
-            {activeTab === "revisoes" && <Checkups asset={asset} signedRevisions={signedRevisions} />}
+            {activeTab === "revisoes" && <Checkups asset={asset} scheduleWasSigned={scheduleWasSigned} loading={loading} />}
 
-            {activeTab === "trocaDeOleo" && <OilChange asset={asset} signedRevisions={signedRevisions} />}
+            {activeTab === "trocaDeOleo" && <OilChange asset={asset} scheduleWasSigned={scheduleWasSigned} loading={loading} />}
           </div>
         </div>
       </div>
