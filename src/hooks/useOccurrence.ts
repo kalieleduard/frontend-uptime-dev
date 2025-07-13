@@ -8,6 +8,7 @@ import { fetchParts } from "../api/fetchParts";
 import { fetchDtcModules } from "../api/fetchDtcModules";
 import { getChassisListFromAssetIds } from "../utils/assetUtils";
 import useAssets from "./useAssets";
+import { signRevision } from "../api/signedRevision";
 
 function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSHIP', finalizedFilter?: boolean, assetIds?: string[], chassisList?: string[]) {
     const { allAssets } = useAssets();
@@ -361,6 +362,18 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
     const finish = async (occurrence: Occurrence): Promise<boolean> => {
         try {
             await finishOccurrence(occurrence);
+
+            // Blockchain - Sign occurrence
+            await signRevision({
+                id: occurrence.id,
+                reviewDate: new Date(),
+                reviewName: '-',
+                chassis: occurrence.vehicleChassis ?? '',
+                dealerId: occurrence.dealershipDn ?? '',
+                dealerName: occurrence.dealershipName ?? '',
+                odometer: occurrence.vehicleOdometer ?? 0,
+            });
+            
             await reloadOccurrenceList(occurrence.id);
             return true;
         } catch (error: any) {

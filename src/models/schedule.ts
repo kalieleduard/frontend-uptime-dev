@@ -24,6 +24,7 @@ export interface Scheduling {
   os?: string;
   isSigned?: boolean;
   criticality?: number;
+  occurrenceId?: string;
 }
 
 export interface DaySchedule {

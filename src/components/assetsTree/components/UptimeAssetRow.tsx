@@ -1,5 +1,5 @@
 import Checkbox from "@rio-cloud/rio-uikit/components/checkbox/Checkbox";
-import { memo, useMemo, useState } from "react";
+import { useMemo } from "react";
 
 import '../styles.scss';
 

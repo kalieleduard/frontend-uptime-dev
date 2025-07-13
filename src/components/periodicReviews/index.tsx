@@ -2,9 +2,10 @@ import "./styles.scss";
 
 import { useState } from "react";
 import { Asset } from "../../models/asset";
-import Checkups from "./checkups";
-import OilChange from "./oilChange";
+import Checkups from "./components/checkups";
+import OilChange from "./components/oilChange";
 import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
+import usePeriodicReviews from "../../hooks/usePeriodcReviews";
 
 interface IIPeriodicReviewsProps {
   closeSidebar: () => void;
@@ -12,9 +13,7 @@ interface IIPeriodicReviewsProps {
 }
 
 const PeriodicReviews = ({ closeSidebar, asset }: IIPeriodicReviewsProps) => {
-  const [activeTab, setActiveTab] = useState<"revisoes" | "trocaDeOleo">(
-    "revisoes"
-  );
+  const { activeTab, setActiveTab, signedRevisions } = usePeriodicReviews({ chassis: asset?.chassis ?? "" });
 
   return (
     <>
@@ -57,9 +56,9 @@ const PeriodicReviews = ({ closeSidebar, asset }: IIPeriodicReviewsProps) => {
               </button>
             </div> */}
 
-            {activeTab === "revisoes" && <Checkups asset={asset} />}
+            {activeTab === "revisoes" && <Checkups asset={asset} signedRevisions={signedRevisions} />}
 
-            {activeTab === "trocaDeOleo" && <OilChange asset={asset} />}
+            {activeTab === "trocaDeOleo" && <OilChange asset={asset} signedRevisions={signedRevisions} />}
           </div>
         </div>
       </div>

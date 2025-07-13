@@ -1,13 +1,15 @@
 import { useState, SetStateAction } from "react";
-import { Asset } from "../../models/asset";
+import { Asset } from "../../../models/asset";
 import Card from "./card";
-import { Scheduling } from "../../models/schedule";
+import { Scheduling } from "../../../models/schedule";
+import { SignedRevision } from "../../../models/signedRevision";
 
 interface IOilChangeProps {
   asset: Asset | null;
+  signedRevisions: SignedRevision[];
 }
 
-const OilChange = ({ asset }: IOilChangeProps) => {
+const OilChange = ({ asset, signedRevisions }: IOilChangeProps) => {
   const [order, setOrder] = useState<string>("down");
   const handleOrderChange = () => setOrder(order === "down" ? "up" : "down");
   const [activeTab, setActiveTab] = useState("tab1");
@@ -75,7 +77,7 @@ const OilChange = ({ asset }: IOilChangeProps) => {
           </h3>
           <div className="grid grid-cols-2 gap-6 scrollable">
             {[].map((scheduleCheckup: Scheduling) => (
-                <Card scheduling={scheduleCheckup} isOilChange={true} />
+                <Card scheduling={scheduleCheckup} isOilChange={true} isSigned={signedRevisions.some((signedRevision: SignedRevision) => signedRevision.id === scheduleCheckup.occurrenceId)} />
               ))}
           </div>
         </>
@@ -88,7 +90,7 @@ const OilChange = ({ asset }: IOilChangeProps) => {
           </h3>
           <div className="grid grid-cols-2 gap-6 scrollable">
             {[].map((scheduleCheckup: Scheduling) => (
-                <Card scheduling={scheduleCheckup} isOilChange={true} />
+                <Card scheduling={scheduleCheckup} isOilChange={true} isSigned={signedRevisions.some((signedRevision: SignedRevision) => signedRevision.id === scheduleCheckup.occurrenceId)} />
               ))}
           </div>
         </>

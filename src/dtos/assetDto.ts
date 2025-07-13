@@ -52,6 +52,7 @@ export const AssetSchedulingDto = (data: any): Scheduling => {
       os: data.maintenance?.serviceOrder,
       isSigned: true,
       maintenanceStatus: data.maintenance?.statusId,
+      occurrenceId: data.occurrenceId,
   };
 }
 

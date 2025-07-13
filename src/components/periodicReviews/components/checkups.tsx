@@ -1,13 +1,15 @@
 import { useState, SetStateAction } from "react";
 import Card from "./card";
-import { Asset } from "../../models/asset";
-import { Scheduling } from "../../models/schedule";
+import { Asset } from "../../../models/asset";
+import { Scheduling } from "../../../models/schedule";
+import { SignedRevision } from "../../../models/signedRevision";
 
 interface ICheckupsProps {
   asset: Asset | null;
+  signedRevisions: SignedRevision[];
 }
 
-const Checkups = ({ asset }: ICheckupsProps) => {
+const Checkups = ({ asset, signedRevisions }: ICheckupsProps) => {
   const [order, setOrder] = useState<string>("down");
   const [activeTab, setActiveTab] = useState("tab1");
 
@@ -80,7 +82,7 @@ const Checkups = ({ asset }: ICheckupsProps) => {
                   : a.checkup!.odometer - b.checkup!.odometer
               )
               .map((scheduleCheckup: Scheduling) => (
-                <Card scheduling={scheduleCheckup} isOilChange={false} />
+                <Card scheduling={scheduleCheckup} isOilChange={false} isSigned={signedRevisions.some((signedRevision: SignedRevision) => signedRevision.id === scheduleCheckup.occurrenceId)} />
               ))}
           </div>
         </>
@@ -101,6 +103,7 @@ const Checkups = ({ asset }: ICheckupsProps) => {
                   scheduling={{ ...scheduleCheckup, maintenanceStatus: 'FINISHED' }}
                   isOilChange={false}
                   index={index + 1}
+                  isSigned={signedRevisions.some((signedRevision: SignedRevision) => signedRevision.id === scheduleCheckup.occurrenceId)}
                 />
               ))}
           </div>
@@ -118,7 +121,7 @@ const Checkups = ({ asset }: ICheckupsProps) => {
                   : a.checkup!.odometer - b.checkup!.odometer
               )
               .map((scheduleCheckup: Scheduling) => (
-                <Card scheduling={scheduleCheckup} isOilChange={false} />
+                <Card scheduling={scheduleCheckup} isOilChange={false} isSigned={signedRevisions.some((signedRevision: SignedRevision) => signedRevision.id === scheduleCheckup.occurrenceId)} />
               ))}
           </div>
         </>
