@@ -423,7 +423,7 @@ export const SkeletonGenericCard = (props: { index: number }) => {
         className={`width-300 border ${styles.border} rounded-lg p-4 ${styles.cardBg} text-size-14 text-gray-800 space-y-3`}
         style={{ height: "165px" }}
       >
-        <div className="space-y-2">
+        <div>
           <div className="flex justify-between">
             <div className="h-[14px] w-[100px] animate-pulse rounded bg-gray-200 mb-2"></div>
             <div className="h-[14px] w-[100px] animate-pulse rounded bg-gray-200 mb-2"></div>
