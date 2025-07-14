@@ -96,7 +96,7 @@ const Appointments = (props: any) => {
         : null}
 
       {hasMoreData && !loading ? (
-        <div className="flex justify-center padding-top-20">
+        <div className="flex justify-center padding-top-20 mb-[150px]">
           <Button
             bsStyle={Button.PRIMARY}
             variant={Button.VARIANT_LINK}

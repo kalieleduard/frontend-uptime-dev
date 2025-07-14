@@ -370,9 +370,7 @@ export interface IDealershipProps {
 export const useMechanicalAssistanceFormDealership = (
   props: IDealershipProps
 ) => {
-  const [activeTab, setActiveTab] = useState<"favorites" | "newDealership">(
-    "favorites"
-  );
+  const [activeTab, setActiveTab] = useState<"favoritesTab" | "dealershipTab">("dealershipTab");
   const [showSearchConcessionaria, setShowSearchConcessionaria] =
     useState<boolean>(false);
   const [enableLocation, setEnableLocation] = useState<boolean>(false);

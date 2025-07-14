@@ -70,7 +70,6 @@ const AddressSearch: React.FC<AddressSearchProps> = ({
   }, [value]);
 
   const handleAddressSelect = (address: any) => {
-    console.log('address', address);
     setQuery(address.address.label);
     setSuggestions([]);
     onAddressSelect?.(address.address.label || address.address.postalCode);

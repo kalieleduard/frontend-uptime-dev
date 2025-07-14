@@ -142,7 +142,7 @@ export const GenericCard = (props: IGenericCardProps) => {
             props.getReview(props.occurrence.id);
           }}
         >
-          <div className="space-y-2">
+          <div>
             <div className="flex justify-between">
               <span>Início:</span>
               <span>
@@ -448,7 +448,7 @@ export const SkeletonGenericCard = (props: { index: number }) => {
           </div>
         </div>
 
-        <div className="mt-8 w-full h-[28px] animate-pulse rounded-full bg-gray-200 mb-2"></div>
+        <div className="!mt-8 w-full h-[28px] animate-pulse rounded-full bg-gray-200 mb-2"></div>
       </div>
     </div>
   );

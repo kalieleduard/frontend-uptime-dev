@@ -7,7 +7,7 @@ import { getUserProfile } from "../configuration/login/loginSlice";
 import { fetchMaintenance } from "../api/fetchMaintenance";
 import { fetchUptimeAssets } from "../api/fetchAssets";
 import { fetchCheckupByMetricAndModel } from "../api/fetchCheckup";
-import { fetchDealershipsByGeolocation, fetchDealershipsByStateAndCity, fetchFavoritesDealerships } from "../api/fetchDealerships";
+import { fetchDealershipsByGeolocation, fetchDealershipsByName, fetchDealershipsByStateAndCity, fetchFavoritesDealerships } from "../api/fetchDealerships";
 import { fetchConsultants } from "../api/fetchConsultants";
 import { fetchScheduling, fetchSchedulings } from "../api/fetchScheduling";
 import { fetchDrivers } from "../api/fetchDrivers";
@@ -24,6 +24,7 @@ import useAssets from "./useAssets";
 import { getAddressByGeoLocation, getGeoLocationByAddress } from "../services/assetService";
 import { addDays, getFirstDayOfWeek, getLastDayOfWeek, getStringWeekDaysStartingFromDate } from "../utils/dateUtils";
 import { createAppointmentFormFromScheduling } from "../services/schedulingService";
+import { states } from "../utils/locationUtils";
 
 export interface IAppointmentForm {
     assetsAndDrivers?: IAssetAndDriverForm;
@@ -289,7 +290,7 @@ export function useSchedulingFormAsset(setForm: (form: IAssetAndDriverForm) => v
 }
 
 export function useSchedulingFormDealership(dealership?: Dealership, asset?: Asset, setAsset?: (asset: Asset) => void) {
-    const [activeTab, setActiveTab] = useState<"favorites" | "newDealership">("favorites");
+    const [activeTab, setActiveTab] = useState<"favoritesTab" | "dealershipTab">("dealershipTab");
     const [showSearchConcessionaria, setShowSearchConcessionaria] = useState<boolean>(false);
     const [enableLocation, setEnableLocation] = useState<boolean>(false);
 
@@ -338,13 +339,14 @@ export function useSchedulingFormDealership(dealership?: Dealership, asset?: Ass
         setDealerships(dealerships);
     }
 
-    const getDealershipsByStateAndCity = async () => {
-        const dealerships = await fetchDealershipsByStateAndCity(addressForm.state.split('_')[1], addressForm.city);
+    const getDealershipsByStateAndCity = async (city?: string, state?: string) => {
+        const stateToUser = state ? states.find(s => s.name === state)?.state : (addressForm.state.includes('_') ? addressForm.state.split('_')[1] : addressForm.state);
+        const dealerships = await fetchDealershipsByStateAndCity(stateToUser ?? '', city ?? addressForm.city);
         setDealerships(dealerships);
     }
 
     const updateGeoLocation = async (city: string) => {
-        const geoLocation = await getGeoLocationByAddress(`${addressForm.address}, ${addressForm.neighborhood}, ${city}, ${addressForm.state.split('_')[1]}`);
+        const geoLocation = await getGeoLocationByAddress(`${addressForm.address}, ${addressForm.neighborhood}, ${city}, ${addressForm.state.includes('_') ? addressForm.state.split('_')[1] : addressForm.state}`);
         if (asset?.id && setAsset) {
             setAsset({
                 ...asset,
@@ -396,6 +398,15 @@ export function useSchedulingFormDealership(dealership?: Dealership, asset?: Ass
         }
         setShowSearchConcessionaria(false);
     };
+
+    useEffect(() => {
+        const fetchData = async () => {
+            const dealerships = await fetchDealershipsByName(searchDealershipTerm);
+            setDealerships(dealerships);
+        }
+
+        if(searchDealershipTerm?.length > 2) fetchData();
+    }, [searchDealershipTerm]);
 
     return {
         assetGeoLocation,
