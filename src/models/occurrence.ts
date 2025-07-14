@@ -119,6 +119,7 @@ export interface Occurrence {
   partnerId?: string; // ID do parceiro (ABERTO, OPCIONAL)
 
   accountName?: string; // Nome da conta
+  isFinished?: boolean; // Se a ocorrência foi finalizada
 }
 
 export interface QuantityOccurrenceAnalytics {
