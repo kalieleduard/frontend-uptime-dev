@@ -1,10 +1,10 @@
 import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 
-const fixedColumnsValues = ["agendamento", "veiculo", "chassi", "odometro", "horimetro"];
+const fixedColumnsValues = ["agendamento", "veiculo", "chassi", "odometro", "horimetro", "licensePlate"];
 const fixedColumnsMobileValues = ["veiculo"];
 
-const scrollableColumnsValues = ["acoes", "revisoes", "score", "grupoManutencao", "statusGarantia", "status", "volksTotal", "ultimaRevisao", "proximaRevisao"];
-const scrollableColumnsMobileValues = ["agendamento", "chassi", "odometro", "horimetro", "acoes", "revisoes", "score", "grupoManutencao", "statusGarantia", "status", "volksTotal", "ultimaRevisao", "proximaRevisao"];
+const scrollableColumnsValues = ["acoes", "revisoes", "score", "grupoManutencao", "statusGarantia", "rio", "status", "volksTotal", "ultimaRevisao", "proximaRevisao"];
+const scrollableColumnsMobileValues = ["agendamento", "chassi", "odometro", "horimetro", "acoes", "revisoes", "score", "grupoManutencao", "statusGarantia", "rio", "status", "volksTotal", "ultimaRevisao", "proximaRevisao"];
 
 const allColumns = [
     {
@@ -32,7 +32,11 @@ const allColumns = [
         label: 'Horímetro',
         details: { width: 0, defaultWidth: 0, maxWidth: 350 },
     },
-
+    {
+        value: "licensePlate",
+        label: 'Placa',
+        details: { width: 0, defaultWidth: 0, maxWidth: 350 },
+    },
     {
         value: "revisoes",
         label: 'Revisões Periódicas',

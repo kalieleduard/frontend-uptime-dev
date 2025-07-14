@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Asset } from "../models/asset";
 import { fetchMaintenance, IAssetSummary } from "../api/fetchMaintenance";
+import { fetchComplementaryAssetsDetails } from "../api/fetchAssets";
 
 function useMaintenance(ids?: string[]) {
     const [assetIds, setAssetIds] = useState<string[]>([]);
@@ -55,6 +56,8 @@ function useMaintenance(ids?: string[]) {
         const [data,] = await fetchMaintenance(pagedIds[localPage ?? page]);
         setAssets(data);
         setLoading(false);
+
+        addLicensePlateAndAccountName(data);
     }
 
     const getMoreAssets = async () => {
@@ -63,6 +66,20 @@ function useMaintenance(ids?: string[]) {
         const [data,] = await fetchMaintenance(assetIdsPaged[page + 1]);
         setAssets([...assets, ...data]);
         setLoadMoreLoading(false);
+
+        addLicensePlateAndAccountName([...assets, ...data]);
+    }
+
+    const addLicensePlateAndAccountName = async (data: Asset[]) => {
+        const assetIds = data.map(asset => asset.id);
+        const complementaryAssetsDetails = await fetchComplementaryAssetsDetails(assetIds);
+        const assetWithDetails = data.map((asset, index) => ({
+            ...asset,
+            accountName: complementaryAssetsDetails.find(el => el.id === asset.id)?.accountName || '-',
+            licensePlate: asset.licensePlate ?? complementaryAssetsDetails.find(el => el.id === asset.id)?.licensePlate ?? '-',
+            accountAssetId: complementaryAssetsDetails.find(el => el.id === asset.id)?.accountAssetId ?? asset.id
+        }));
+        setAssets(assetWithDetails);
     }
 
     return { allSummaryAssets, assetIds, loading, loadMoreLoading, loadAssetsPaged, assets, getMoreAssets, page, assetIdsPaged, disableBigNumber }

@@ -6,6 +6,8 @@ const fixedColumnsValues = [
   "chassi",
   "odometro",
   "horimetro",
+  "licensePlate",
+  "accountName",
 ];
 const fixedColumnsMobileValues = ["veiculo"];
 
@@ -15,6 +17,7 @@ const scrollableColumnsValues = [
   "score",
   "grupoManutencao",
   "statusGarantia",
+  "rio",
   "status",
   "volksTotal",
   "ultimaRevisao",
@@ -63,6 +66,16 @@ const allColumns = [
     details: { width: 0, defaultWidth: 0, maxWidth: 350 },
   },
   {
+    value: "licensePlate",
+    label: "Placa",
+    details: { width: 0, defaultWidth: 0, maxWidth: 350 },
+  },
+  {
+    value: "accountName",
+    label: "Conta",
+    details: { width: 0, defaultWidth: 0, maxWidth: 350 },
+  },
+  {
     value: "acoes",
     label: "Campanhas de Campo",
     details: { width: 150, defaultWidth: 150, maxWidth: 150 },
@@ -85,6 +98,11 @@ const allColumns = [
   {
     value: "statusGarantia",
     label: "Status Garantia",
+    details: { width: 100, defaultWidth: 100, maxWidth: 100 },
+  },
+  {
+    value: "rio",
+    label: "Rio",
     details: { width: 100, defaultWidth: 100, maxWidth: 100 },
   },
   {

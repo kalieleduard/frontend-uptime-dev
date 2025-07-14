@@ -35,7 +35,13 @@ const UptimeTagRow = ({
 	const [page, setPage] = useState(1);
 	
 	const filteredAssets = assets.filter((asset) => {
-		if (searchQuery && viewMode === "assets" && asset.chassis?.toLowerCase().includes(searchQuery.toLowerCase())) return true;
+		if (
+			searchQuery && 
+			viewMode === "assets" && 
+			(asset.chassis?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+				asset.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+				asset.licensePlate?.toLowerCase().includes(searchQuery.toLowerCase()))
+		) return true;
 		else if (!searchQuery || viewMode === "tags") return true;
 		else return false;
 	});

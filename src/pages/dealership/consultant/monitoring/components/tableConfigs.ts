@@ -1,10 +1,10 @@
 import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 
-const fixedColumnsValues = ["agendamento", "veiculo", "chassi", "odometro", "horimetro"];
+const fixedColumnsValues = ["agendamento", "veiculo", "chassi", "odometro", "horimetro", "licensePlate", "accountName"];
 const fixedColumnsMobileValues = ["veiculo"];
 
-const scrollableColumnsValues = ["acoes", "revisoes", "score", "grupoManutencao", "statusGarantia", "status", "volksTotal", "ultimaRevisao", "proximaRevisao"];
-const scrollableColumnsMobileValues = ["agendamento", "chassi", "odometro", "horimetro", "acoes", "revisoes", "score", "grupoManutencao", "statusGarantia", "status", "volksTotal", "ultimaRevisao", "proximaRevisao"];
+const scrollableColumnsValues = ["acoes", "revisoes", "score", "grupoManutencao", "statusGarantia", "rio", "status", "volksTotal", "ultimaRevisao", "proximaRevisao"];
+const scrollableColumnsMobileValues = ["agendamento", "chassi", "odometro", "horimetro", "acoes", "revisoes", "score", "grupoManutencao", "statusGarantia", "rio", "status", "volksTotal", "ultimaRevisao", "proximaRevisao"];
 
 const allColumns = [
     {
@@ -76,6 +76,21 @@ const allColumns = [
         value: "proximaRevisao",
         label: 'Próxima Revisão',
         details: { width: 180, defaultWidth: 180, maxWidth: 200 },
+    },
+    {
+        value: "licensePlate",
+        label: 'Placa',
+        details: { width: 0, defaultWidth: 0, maxWidth: 350 },
+    },
+    {
+        value: "accountName",
+        label: 'Conta',
+        details: { width: 0, defaultWidth: 0, maxWidth: 350 },
+    },
+    {
+        value: "rio",
+        label: 'Rio',
+        details: { width: 100, defaultWidth: 100, maxWidth: 100 },
     },
 ];
 

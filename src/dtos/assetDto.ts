@@ -27,6 +27,7 @@ export const AssetDto = (data: any): Asset => {
     status: data.status,
     geoLocation: data.geoLocation,
     campaigns: data.campaigns,
+    accountName: data.accountName,
     schedulings: {
       made: data.madeCheckups?.map(AssetSchedulingDto) ?? [],
       previous: data.previousCheckups?.map(AssetSchedulingDto) ?? [],
