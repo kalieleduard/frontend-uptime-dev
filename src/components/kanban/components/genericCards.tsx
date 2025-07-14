@@ -135,7 +135,7 @@ export const GenericCard = (props: IGenericCardProps) => {
             props.summaryStep ? "cursor-pointer" : ""
           } ${styles.border} rounded-lg p-4 ${
             styles.cardBg
-          } text-size-14 text-gray-800 space-y-3`}
+          } text-size-14 text-gray-800`}
           style={{ height: "165px", borderWidth: "1.7px" }}
           onClick={() => {
             props.summaryStep && setView("form");
@@ -420,7 +420,7 @@ export const SkeletonGenericCard = (props: { index: number }) => {
     >
       <div
         key={props.index}
-        className={`width-300 border ${styles.border} rounded-lg p-4 ${styles.cardBg} text-size-14 text-gray-800 space-y-3`}
+        className={`width-300 border ${styles.border} rounded-lg p-4 ${styles.cardBg} text-size-14 text-gray-800`}
         style={{ height: "165px" }}
       >
         <div>

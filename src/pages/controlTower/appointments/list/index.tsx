@@ -86,7 +86,7 @@ const AppointmentList = (props: any) => {
       {loading ? Array.from({ length: 10 }).map((_, index) => <AppointmentCardSkeleton id={index.toString()} />) : null}
 
       {hasMoreData && !loading ?
-        <div className="flex justify-center padding-top-20 mb-[150px]">
+        <div className="flex justify-center padding-top-20">
           <Button
             bsStyle={Button.PRIMARY}
             variant={Button.VARIANT_LINK}
