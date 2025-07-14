@@ -33,6 +33,7 @@ import { fixedColumns, scrollableColumns } from "./tableConfigs";
 import VehicleAlerts from "../../../../components/vehicleAlerts";
 
 import "../styles.scss";
+import { SimpleTooltip } from "@rio-cloud/rio-uikit";
 
 interface IMaintenanceTableProps {
   assets: Asset[];
@@ -100,9 +101,11 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
         {asset.odometer ? (
           <div className="truncate">
             {asset.odometer.toLocaleString("pt-BR") + " km"}
-            <div className="text-size-11 margin-top-5 text-color-highlight truncate ">
-              {asset?.lastOdometerUpdate ? `Atualizado em ${asset?.lastOdometerUpdate?.toLocaleDateString("pt-BR")}` : ""}
-            </div>
+            <SimpleTooltip content={`Atualizado em ${asset?.lastOdometerUpdate?.toLocaleDateString("pt-BR")}`}>
+              <div className="text-size-11 margin-top-5 text-color-highlight truncate">
+                {asset?.lastOdometerUpdate ? `Atualizado em ${asset?.lastOdometerUpdate?.toLocaleDateString("pt-BR")}` : ""}
+              </div>
+            </SimpleTooltip>
           </div>
         ) : getUptimeAsset(asset, props.uptimeAssets)
           ?.odometer ? (
@@ -122,9 +125,11 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
             </span>}
             {getUptimeAsset(asset, props.uptimeAssets)
               ?.lastOdometerUpdate ? (
-              <div className="text-size-11 margin-top-5 text-color-highlight truncate">
-                Atualizado em {getUptimeAsset(asset, props.uptimeAssets)?.lastOdometerUpdate?.toLocaleDateString("pt-BR")}
-              </div>
+              <SimpleTooltip content={`Atualizado em ${getUptimeAsset(asset, props.uptimeAssets)?.lastOdometerUpdate?.toLocaleDateString("pt-BR")}`}>
+                <div className="text-size-11 margin-top-5 text-color-highlight truncate">
+                  Atualizado em {getUptimeAsset(asset, props.uptimeAssets)?.lastOdometerUpdate?.toLocaleDateString("pt-BR")}
+                </div>
+              </SimpleTooltip>
             ) : null}
           </div>
         ) : (
@@ -146,9 +151,11 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
         {asset.hourmeter ? (
           <div className="truncate">
             {asset.hourmeter.toLocaleString("pt-BR") + " h"}
-            <div className="text-size-11 margin-top-5 text-color-highlight">
-              {asset?.lastHourmeterUpdate ? `Atualizado em ${asset?.lastHourmeterUpdate?.toLocaleDateString("pt-BR")}` : ""}
-            </div>
+            <SimpleTooltip content={`Atualizado em ${asset?.lastHourmeterUpdate?.toLocaleDateString("pt-BR")}`}>
+              <div className="text-size-11 margin-top-5 text-color-highlight">
+                {asset?.lastHourmeterUpdate ? `Atualizado em ${asset?.lastHourmeterUpdate?.toLocaleDateString("pt-BR")}` : ""}
+              </div>
+            </SimpleTooltip>
           </div>
         ) : getUptimeAsset(asset, props.uptimeAssets)
           ?.hourmeter ? (
@@ -168,9 +175,11 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
             </span>}
             {getUptimeAsset(asset, props.uptimeAssets)
               ?.lastHourmeterUpdate ? (
-              <div className="text-size-11 margin-top-5 text-color-highlight truncate">
-                Atualizado em {getUptimeAsset(asset, props.uptimeAssets)?.lastHourmeterUpdate?.toLocaleDateString("pt-BR")}
-              </div>
+              <SimpleTooltip content={`Atualizado em ${getUptimeAsset(asset, props.uptimeAssets)?.lastHourmeterUpdate?.toLocaleDateString("pt-BR")}`}>
+                <div className="text-size-11 margin-top-5 text-color-highlight truncate">
+                  Atualizado em {getUptimeAsset(asset, props.uptimeAssets)?.lastHourmeterUpdate?.toLocaleDateString("pt-BR")}
+                </div>
+              </SimpleTooltip>
             ) : null}
           </div>
         ) : (
@@ -246,6 +255,12 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                       {renderChassisData(column.value, asset)}
                       {renderOdometerData(column.value, asset)}
                       {renderHourmeterData(column.value, asset)}
+
+                      {(column.value === "licensePlate") && (
+                        <SimpleTooltip content={asset.licensePlate}>
+                          <div className="truncate">{asset.licensePlate ?? 'Carregando...'}</div>
+                        </SimpleTooltip>
+                      )}
                     </td>
                   ))}
                 </tr>

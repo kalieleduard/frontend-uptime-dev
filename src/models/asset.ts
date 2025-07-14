@@ -33,6 +33,8 @@ export interface Asset {
   tags?: string[];
   schedulings?: AssetSchedulings;
   type?: string;
+  accountName?: string;
+  accountAssetId?: string;
 }
 
 export interface VehicleCampaigns {

@@ -123,3 +123,25 @@ export const fetchAssetMetrics = async (assetIds: string[]): Promise<AssetMetric
         return [];
     }
 }
+
+export const fetchComplementaryAssetsDetails = async (assetIds: string[]): Promise<{id: string, accountName: string, licensePlate: string, accountAssetId: string}[]> => {
+    const apiService = new ApiService();
+    
+    try {
+        const response = await apiService.post<any>(
+            `/assets/summary`,
+            { assetIds }
+        );
+        if (response.status === 200) {
+            return response.data.map((el: any) => ({
+                id: el.id,
+                accountName: el.accountName,
+                licensePlate: el.licensePlate,
+                accountAssetId: el.accountAssetId
+            }));
+        } else return [];
+    } catch (error) {
+        console.error(error);
+        return [];
+    }
+}

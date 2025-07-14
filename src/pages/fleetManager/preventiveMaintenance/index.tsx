@@ -55,7 +55,7 @@ const PreventiveMaintenanceContent = (props: any) => {
               {
                 (assets.length > 0) && (loadMoreLoading ?
                   <SkeletonTable onlyRows /> :
-                  <LoadMoreButton loaded={assets.length} total={assetIds.length} onLoadMore={getMoreAssets} loadMoreMessage='Carregar mais' noMoreMessage='Tudo carregado' />)
+                  <LoadMoreButton loaded={assets.length} total={allSummaryAssets.length} onLoadMore={getMoreAssets} loadMoreMessage='Carregar mais' noMoreMessage='Tudo carregado' />)
               }
 
               {assets.length === 0 && <EmptyTable />}

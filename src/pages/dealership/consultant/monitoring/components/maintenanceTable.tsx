@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { TableToolbar } from "@rio-cloud/rio-uikit";
+import { SimpleTooltip, TableToolbar } from "@rio-cloud/rio-uikit";
 
 import VehicleAlerts from "../../../../../components/vehicleAlerts";
 import PeriodicReviews from "../../../../../components/periodicReviews";
@@ -8,7 +8,7 @@ import Inspections from "../../../../../components/inspections";
 import ToSchedule from "./toSchedule";
 import NextScheduling from "./nextScheduling";
 
-import { Asset, AssetConnectStatus } from "../../../../../models/asset";
+import { Asset, AssetConnectStatus, AssetPlanList } from "../../../../../models/asset";
 
 import { ManualDialog } from "../dialogs/manualDialog";
 import { EditOrdometerHourmeterDialog } from "../dialogs/editOrdometerHourmeterDialog";
@@ -36,6 +36,7 @@ import "../styles.scss";
 interface IMaintenanceTableProps {
   assets: Asset[];
   uptimeAssets: Asset[];
+  assetsPlans: AssetPlanList[];
   assetsConnectionStatus: AssetConnectStatus[];
 }
 
@@ -99,9 +100,11 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
         {asset.odometer ? (
           <div className="truncate">
             {asset.odometer.toLocaleString("pt-BR") + " km"}
-            <div className="text-size-11 margin-top-5 text-color-highlight truncate">
-              {asset?.lastOdometerUpdate ? `Atualizado em ${asset?.lastOdometerUpdate?.toLocaleDateString("pt-BR")}` : ""}
-            </div>
+            <SimpleTooltip content={`Atualizado em ${asset?.lastOdometerUpdate?.toLocaleDateString("pt-BR")}`}>
+              <div className="text-size-11 margin-top-5 text-color-highlight truncate">
+                {asset?.lastOdometerUpdate ? `Atualizado em ${asset?.lastOdometerUpdate?.toLocaleDateString("pt-BR")}` : ""}
+              </div>
+            </SimpleTooltip>
           </div>
         ) : getUptimeAsset(asset, props.uptimeAssets)
           ?.odometer ? (
@@ -121,9 +124,11 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
             </span>}
             {getUptimeAsset(asset, props.uptimeAssets)
               ?.lastOdometerUpdate ? (
-              <div className="text-size-11 margin-top-5 text-color-highlight">
-                Atualizado em {getUptimeAsset(asset, props.uptimeAssets)?.lastOdometerUpdate?.toLocaleDateString("pt-BR")}
-              </div>
+              <SimpleTooltip content={`Atualizado em ${getUptimeAsset(asset, props.uptimeAssets)?.lastOdometerUpdate?.toLocaleDateString("pt-BR")}`}>
+                <div className="text-size-11 margin-top-5 text-color-highlight">
+                  Atualizado em {getUptimeAsset(asset, props.uptimeAssets)?.lastOdometerUpdate?.toLocaleDateString("pt-BR")}
+                </div>
+              </SimpleTooltip>
             ) : null}
           </div>
         ) : (
@@ -145,9 +150,11 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
         {asset.hourmeter ? (
           <div className="truncate">
             {asset.hourmeter.toLocaleString("pt-BR") + " h"}
-            <div className="text-size-11 margin-top-5 text-color-highlight truncate">
-              {asset?.lastHourmeterUpdate ? `Atualizado em ${asset?.lastHourmeterUpdate?.toLocaleDateString("pt-BR")}` : ""}
-            </div>
+            <SimpleTooltip content={`Atualizado em ${asset?.lastHourmeterUpdate?.toLocaleDateString("pt-BR")}`}>
+              <div className="text-size-11 margin-top-5 text-color-highlight truncate">
+                {asset?.lastHourmeterUpdate ? `Atualizado em ${asset?.lastHourmeterUpdate?.toLocaleDateString("pt-BR")}` : ""}
+              </div>
+            </SimpleTooltip>
           </div>
         ) : getUptimeAsset(asset, props.uptimeAssets)
           ?.hourmeter ? (
@@ -167,9 +174,11 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
             </span>}
             {getUptimeAsset(asset, props.uptimeAssets)
               ?.lastHourmeterUpdate ? (
-              <div className="text-size-11 margin-top-5 text-color-highlight truncate">
-                Atualizado em {getUptimeAsset(asset, props.uptimeAssets)?.lastHourmeterUpdate?.toLocaleDateString("pt-BR")}
-              </div>
+              <SimpleTooltip content={`Atualizado em ${getUptimeAsset(asset, props.uptimeAssets)?.lastHourmeterUpdate?.toLocaleDateString("pt-BR")}`}>
+                <div className="text-size-11 margin-top-5 text-color-highlight truncate">
+                  Atualizado em {getUptimeAsset(asset, props.uptimeAssets)?.lastHourmeterUpdate?.toLocaleDateString("pt-BR")}
+                </div>
+              </SimpleTooltip>
             ) : null}
           </div>
         ) : (
@@ -267,6 +276,12 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                       {renderChassisData(column.value, asset)}
                       {renderOdometerData(column.value, asset)}
                       {renderHourmeterData(column.value, asset)}
+
+                      {(column.value === "licensePlate" || column.value === "accountName") && (
+                        <SimpleTooltip content={column.value === "licensePlate" ? asset.licensePlate : asset.accountName}>
+                          <div className="truncate">{column.value === "licensePlate" ? asset.licensePlate ?? 'Carregando...' : asset.accountName ?? 'Carregando...'}</div>
+                        </SimpleTooltip>
+                      )}
                     </td>
                   ))}
                 </tr>
@@ -379,6 +394,41 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                           )
                             ? "Conectado"
                             : "Não conectado"}
+                        </div>
+                      )}
+
+                      {column.value === "rio" && (
+                        <div
+                          className="rio text-center"
+                          style={{ whiteSpace: "nowrap" }}
+                        >
+                          {(
+                            props.assetsPlans.find(
+                              (el) => el.assetId === asset.id
+                            )?.plan ?? []
+                          ).length > 0 ? (
+                            <span className="text-color-gray">
+                              {(
+                                props.assetsPlans.find(
+                                  (el) => el.assetId === asset.id
+                                )?.plan ?? []
+                              )
+                                .map((plan) => plan.name)
+                                .join(", ")}
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              className="btn btn-primary"
+                              disabled
+                            // onClick={() => navigate("https://latam-marketplace.rio.cloud/customerCenter/services")}
+                            >
+                              <span
+                                className="rioglyph rioglyph-shopping-cart"
+                                aria-hidden="true"
+                              ></span>
+                            </button>
+                          )}
                         </div>
                       )}
 
