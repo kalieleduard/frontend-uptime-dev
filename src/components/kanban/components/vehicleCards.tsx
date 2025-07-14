@@ -4,6 +4,7 @@ import { Occurrence } from "../../../models/occurrence";
 import SummaryDialog from "../dialogs/summaryDialog";
 import { convertTimeStringToMilliseconds, formatMilisecondsInDaysHoursMinutes } from "../../../utils/dateUtils";
 import { OccurrenceStepEnum } from "../../../enums/occurrenceStep";
+import { SimpleTooltip } from "@rio-cloud/rio-uikit";
 
 interface IVehicleCardProps {
   occurrence: Occurrence;
@@ -51,7 +52,7 @@ export const VehicleCard = (props: IVehicleCardProps) => {
         >
           <div
             key={props.index}
-            className={`border border-black rounded-lg p-4 bg-white h-[149px] ${isMobile() ? "w-[300px]" : ""}`}
+            className={`border border-black rounded-lg p-4 bg-white h-[165px] ${isMobile() ? "w-[300px]" : ""}`}
             style={{ borderWidth: "1.7px", borderColor: "black" }}
           >
             <div className="flex items-center justify-between pb-2">
@@ -115,6 +116,18 @@ export const VehicleCard = (props: IVehicleCardProps) => {
                     .reduce((acc, curr) => acc + curr, 0))}</span>
                 </div>
               </div>
+              <div className="flex justify-between items-center">
+                <div className="truncate max-w-[120px]">
+                  <SimpleTooltip content={props.occurrence.accountName} placement="top">
+                    <span>{props.occurrence.accountName}</span>
+                  </SimpleTooltip>
+                </div>
+                <div className="truncate max-w-[120px] pl-4">
+                  <SimpleTooltip content={props.occurrence.boxSchedule?.serviceBay?.name} placement="top">
+                    <span>{props.occurrence.boxSchedule?.serviceBay?.name}</span>
+                  </SimpleTooltip>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -147,7 +160,7 @@ export const SkeletonVehicleCard = (props: { index: number }) => {
       >
         <div
           key={props.index}
-          className={`border border-black rounded-lg p-4 bg-white h-[149px] ${isMobile() ? "w-[300px]" : ""}`}
+          className={`border border-black rounded-lg p-4 bg-white h-[165px] ${isMobile() ? "w-[300px]" : ""}`}
         >
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center space-x-2 mb-2">
@@ -175,6 +188,13 @@ export const SkeletonVehicleCard = (props: { index: number }) => {
             <div className="flex justify-between items-center mb-2">
               <div className="h-[14px] w-[100px] animate-pulse rounded bg-gray-200 mb-2"></div>
               <div className="flex items-center space-x-1">
+                <div className="h-[14px] w-[14px] animate-pulse rounded bg-gray-200 mb-2"></div>
+                <div className="h-[14px] w-[100px] animate-pulse rounded bg-gray-200 mb-2"></div>
+              </div>
+            </div>
+            <div className="flex justify-between items-center mb-2">
+              <div className="h-[14px] w-[100px] animate-pulse rounded bg-gray-200 mb-2"></div>
+              <div className="flex items-center space-x-1 font-bold">
                 <div className="h-[14px] w-[14px] animate-pulse rounded bg-gray-200 mb-2"></div>
                 <div className="h-[14px] w-[100px] animate-pulse rounded bg-gray-200 mb-2"></div>
               </div>

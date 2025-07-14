@@ -117,6 +117,8 @@ export interface Occurrence {
   visualInspection?: string; // Inspeção visual (Anexo, OPCIONAL)
 
   partnerId?: string; // ID do parceiro (ABERTO, OPCIONAL)
+
+  accountName?: string; // Nome da conta
 }
 
 export interface QuantityOccurrenceAnalytics {

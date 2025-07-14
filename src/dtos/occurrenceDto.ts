@@ -123,6 +123,7 @@ export const OccurrenceDto = (data: any): Occurrence => {
 export const SummaryOccurrenceDto = (data: any): Occurrence => ({
   id: data.uuid,
   vehicleChassis: data.chassis,
+  vehicleId: data.assetId,
   vehicleModel: data.model,
   vehicleName: data.name,
   vehicleLicensePlate: data.licensePlate,

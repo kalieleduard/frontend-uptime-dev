@@ -126,11 +126,8 @@ export const GenericCard = (props: IGenericCardProps) => {
   return (
     <>
       <div
-        className="p-[10px]"
-        style={{
-          backgroundColor: "#C7D1D9",
-          height: "169px",
-        }}
+        className="p-[10px] !h-[185px]"
+        style={{ backgroundColor: "#C7D1D9" }}
       >
         <div
           key={props.occurrence.id}
@@ -139,7 +136,7 @@ export const GenericCard = (props: IGenericCardProps) => {
           } ${styles.border} rounded-lg p-4 ${
             styles.cardBg
           } text-size-14 text-gray-800 space-y-3`}
-          style={{ height: "149px", borderWidth: "1.7px" }}
+          style={{ height: "165px", borderWidth: "1.7px" }}
           onClick={() => {
             props.summaryStep && setView("form");
             props.getReview(props.occurrence.id);
@@ -194,7 +191,7 @@ export const GenericCard = (props: IGenericCardProps) => {
 
           <button
             className={`
-              mt-3 w-full text-center py-1.5 rounded-full font-medium 
+              !mt-8 w-full text-center py-1.5 rounded-full font-medium 
               ${styles.bg} ${styles.text} ${styles.ring} 
               ${
                 props.persona === "MANAGER" || props.finalized
@@ -418,13 +415,13 @@ export const SkeletonGenericCard = (props: { index: number }) => {
 
   return (
     <div
-      className="p-[10px]"
-      style={{ backgroundColor: "#C7D1D9", height: "169px" }}
+      className="p-[10px] !h-[185px]"
+      style={{ backgroundColor: "#C7D1D9" }}
     >
       <div
         key={props.index}
         className={`width-300 border ${styles.border} rounded-lg p-4 ${styles.cardBg} text-size-14 text-gray-800 space-y-3`}
-        style={{ height: "149px" }}
+        style={{ height: "165px" }}
       >
         <div className="space-y-2">
           <div className="flex justify-between">
