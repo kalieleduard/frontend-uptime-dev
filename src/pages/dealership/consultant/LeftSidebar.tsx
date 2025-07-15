@@ -19,7 +19,7 @@ export type SidebarProps = Partial<Record<SidebarDemoKey, boolean>> & {
 const LeftSidebar = (props: SidebarProps) => {
   const [showAssetTree, setShowAssetTree] = useState(false);
 
-  const showAssetTreeFromRoutes = ["/dealership/monitoring"];
+  const showAssetTreeFromRoutes = ["/dealership/monitoring", "/dealership/maintenance-monitoring", "/dealership/history"];
   const location = useLocation();
   const currentRoute = location.pathname;
   const enableAssetTree = showAssetTreeFromRoutes.some((route) =>

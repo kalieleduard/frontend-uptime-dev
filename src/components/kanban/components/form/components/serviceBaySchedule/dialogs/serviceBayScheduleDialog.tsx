@@ -12,6 +12,7 @@ import { ServiceBay, ServiceBaySchedule } from "../../../../../../../models/serv
 import ErrorDialog from "../../../../../../dialogs/ErrorDialog";
 import ConfirmDialog from "../../../../../../dialogs/ConfirmDialog";
 import useScheduling from "../../../../../../../hooks/useScheduling";
+import moment from "moment";
 
 export interface IServiceBayScheduleForm {
   serviceBay?: string;
@@ -52,6 +53,7 @@ export const ServiceBayScheduleDialog = ({
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState<IServiceBayScheduleForm>({});
 
+  const [initialStartDate, setInitialStartDate] = useState<Date | null>(null);
   const { scheduling } = useScheduling(occurrence?.scheduleId);
 
   useEffect(() => {
@@ -59,7 +61,7 @@ export const ServiceBayScheduleDialog = ({
     if (occurrence?.boxSchedule) {
       setForm({
         serviceBay: occurrence?.boxSchedule?.serviceBay?.id,
-        startDate: occurrence?.boxSchedule?.startDate?.toISOString(),
+        startDate: occurrence?.boxSchedule?.startDate ? (typeof occurrence?.boxSchedule?.startDate === "string" ? occurrence?.boxSchedule?.startDate : moment(occurrence?.boxSchedule?.startDate).format("YYYY-MM-DD")) : undefined,
         startTime: occurrence?.boxSchedule?.startDate?.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
         endDate: occurrence?.boxSchedule?.endDate?.toISOString(),
         endTime: occurrence?.boxSchedule?.endDate?.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
@@ -75,6 +77,12 @@ export const ServiceBayScheduleDialog = ({
         occurrence: occurrence?.id,
       });
     }
+
+    // set initial start date to now + 1 hour
+    const now = new Date();
+    now.setMinutes(0);
+    now.setHours(now.getHours() + 1);
+    setInitialStartDate(now);
   }, [isOpen]);
 
   const handleChange = (key: string, value: string) => {
@@ -86,7 +94,7 @@ export const ServiceBayScheduleDialog = ({
     e.preventDefault();
     setIsLoading(true);
 
-    const hasStartDate = (form.startDate && form.startTime) || scheduling?.date;
+    const hasStartDate = (form.startDate && form.startTime) || scheduling?.date || initialStartDate;
 
     if (!form.serviceBay || !hasStartDate || !form.endDate || !form.endTime) {
       setError("Preencha todos os campos obrigatórios");
@@ -98,8 +106,8 @@ export const ServiceBayScheduleDialog = ({
       setServiceBaySchedule({
         serviceBay: form.serviceBay,
         occurrence: form.occurrence,
-        startDate: form.startDate ?? scheduling?.date?.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }),
-        startTime: form.startTime ?? scheduling?.date?.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
+        startDate: form.startDate || moment(scheduling?.date || initialStartDate).format("YYYY-MM-DD"),
+        startTime: form.startTime || (scheduling?.date || initialStartDate)?.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
         endDate: form.endDate,
         endTime: form.endTime,
       });
@@ -196,23 +204,14 @@ export const ServiceBayScheduleDialog = ({
                       className="form-group-lg icon-right"
                       value={
                         form.startDate ||
-                        scheduling?.date?.toISOString() ||
-                        (() => {
-                          const now = new Date();
-                          now.setMinutes(0);
-                          now.setHours(now.getHours() + 1);
-                          return now.toLocaleDateString("pt-BR", {
-                            day: "2-digit",
-                            month: "2-digit",
-                            year: "numeric",
-                          });
-                        })()
+                        scheduling?.date?.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }) ||
+                        initialStartDate?.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }) || ""
                       }
                       onChange={(val) =>
                         handleChange("startDate", val as string)
                       }
                       inputProps={{ placeholder: "Escolha a data" }}
-                      dateFormat="DD-MM-YYYY"
+                      dateFormat="DD/MM/YYYY"
                       timeFormat={false}
                       locale="pt-br"
                     />
@@ -236,12 +235,7 @@ export const ServiceBayScheduleDialog = ({
                       value={
                         form.startTime ||
                         scheduling?.date?.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) ||
-                        (() => {
-                          const now = new Date();
-                          now.setMinutes(0);
-                          now.setHours(now.getHours() + 1);
-                          return now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-                        })()
+                        initialStartDate?.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) || ""
                       }
                       onChange={(val) =>
                         handleChange("startTime", val as string)
@@ -273,7 +267,7 @@ export const ServiceBayScheduleDialog = ({
                         handleChange("endDate", val as string)
                       }
                       inputProps={{ placeholder: "Escolha a data" }}
-                      dateFormat="DD-MM-YYYY"
+                      dateFormat="DD/MM/YYYY"
                       timeFormat={false}
                       locale="pt-br"
                     />
