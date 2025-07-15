@@ -9,12 +9,11 @@ function useMaintenance(ids?: string[]) {
     const [loadMoreLoading, setLoadMoreLoading] = useState<boolean>(false);
     const [page, setPage] = useState<number>(0);
 
-    // const [allAssets, setAllAssets] = useState<Asset[]>([]);
     const [allSummaryAssets, setAllSummaryAssets] = useState<IAssetSummary[]>([]);
     const [assets, setAssets] = useState<Asset[]>([]);
     const [assetIdsPaged, setAssetIdsPaged] = useState<IAssetSummary[][]>([]);
 
-    const [disableBigNumber, setDisableBigNumber] = useState<boolean>(false)
+    const [disableBigNumber, setDisableBigNumber] = useState<boolean>(false);
 
     const loadAssetsPaged = async (filteredAssetIds?: string[], filteredByAssetTree?: boolean, allAssets?: Asset[]) => {
         if(!allAssets?.length) {
@@ -73,13 +72,12 @@ function useMaintenance(ids?: string[]) {
     const addLicensePlateAndAccountName = async (data: Asset[]) => {
         const assetIds = data.map(asset => asset.id);
         const complementaryAssetsDetails = await fetchComplementaryAssetsDetails(assetIds);
-        const assetWithDetails = data.map((asset, index) => ({
+        setAssets(prev => prev.map((asset, index) => ({
             ...asset,
             accountName: complementaryAssetsDetails.find(el => el.id === asset.id)?.accountName || '-',
             licensePlate: asset.licensePlate ?? complementaryAssetsDetails.find(el => el.id === asset.id)?.licensePlate ?? '-',
             accountAssetId: complementaryAssetsDetails.find(el => el.id === asset.id)?.accountAssetId ?? asset.id
-        }));
-        setAssets(assetWithDetails);
+        })));
     }
 
     return { allSummaryAssets, assetIds, loading, loadMoreLoading, loadAssetsPaged, assets, getMoreAssets, page, assetIdsPaged, disableBigNumber }

@@ -353,7 +353,7 @@ const StepFormDialog = (props: IFormDialogProps) => {
                 />
               </div>}
             </div>
-            <div className="w-full py-6 px-6 overflow-y-auto h-[calc(100vh-50px)]">
+            <div className="w-full py-6 px-6 overflow-y-auto h-[calc(100vh-50px)] !pb-[50px]">
               {occurrence ? (
                 props.view === "form" ? (
                   form()

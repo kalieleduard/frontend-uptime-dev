@@ -38,6 +38,7 @@ interface IMaintenanceTableProps {
   uptimeAssets: Asset[];
   assetsPlans: AssetPlanList[];
   assetsConnectionStatus: AssetConnectStatus[];
+  availableToScheduleAssetIds: string[];
 }
 
 const MaintenanceTable = (props: IMaintenanceTableProps) => {
@@ -82,7 +83,7 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
         hasMetrics={assetHasOneMetric(
           asset,
           props.uptimeAssets
-        )}
+        ) && props.availableToScheduleAssetIds.includes(asset.id)}
       />
     )
   }

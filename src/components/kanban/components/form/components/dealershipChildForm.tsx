@@ -18,7 +18,7 @@ const DealershipChildForm = (props: IChildForm) => {
     return (
         <div className="w-full my-6 p-6 pb-0 border rounded">
             <div className={`flex justify-between w-full gap-6 ${isMobile() ? 'flex-wrap' : ''}`}>
-                {!props.hiddenFields.includes("dealershipId") && <div className={`form-group form-group-lg w-full ${props.hasError && !props.occurrence?.dealershipDn ? 'has-error' : ''}`}>
+                {!props.hiddenFields.includes("dealershipId") && !props.occurrence?.scheduleNumber && <div className={`form-group form-group-lg w-full ${props.hasError && !props.occurrence?.dealershipDn ? 'has-error' : ''}`}>
                     <label htmlFor="dealershipId" className="truncate">Buscar concessionária</label>
                     <SearchAutocomplete
                         id="dealershipId"

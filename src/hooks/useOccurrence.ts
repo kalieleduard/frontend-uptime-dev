@@ -255,7 +255,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
             serviceBays?.map(serviceBay => serviceBay.id ?? "") ?? []
         );
 
-        const occurrenceWithAccountName = data.map(occurrence => {
+        setOccurrenceList(prev => prev.map(occurrence => {
             const accountName = complementaryAssetsDetails.find(el => el.id === getAssetIdByChassis(allAssets, occurrence.vehicleChassis))?.accountName || '-';
             const serviceBay = serviceBaySchedules?.find(el => el.occurrence?.id === occurrence.id)?.serviceBay ?? undefined;
             return {
@@ -263,8 +263,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
                 accountName,
                 boxSchedule: serviceBay ? { serviceBay } : undefined,
             };
-        });
-        setOccurrenceList(occurrenceWithAccountName);
+        }));
     }
 
     const changeStep = async (occurrence: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum): Promise<Occurrence | null> => {
