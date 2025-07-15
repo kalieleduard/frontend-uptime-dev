@@ -86,7 +86,9 @@ export const ServiceBayScheduleDialog = ({
     e.preventDefault();
     setIsLoading(true);
 
-    if (!form.serviceBay || !form.startDate || !form.startTime || !form.endDate || !form.endTime) {
+    const hasStartDate = (form.startDate && form.startTime) || scheduling?.date;
+
+    if (!form.serviceBay || !hasStartDate || !form.endDate || !form.endTime) {
       setError("Preencha todos os campos obrigatórios");
       setIsLoading(false);
       return;
@@ -96,8 +98,8 @@ export const ServiceBayScheduleDialog = ({
       setServiceBaySchedule({
         serviceBay: form.serviceBay,
         occurrence: form.occurrence,
-        startDate: form.startDate,
-        startTime: form.startTime,
+        startDate: form.startDate ?? scheduling?.date?.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }),
+        startTime: form.startTime ?? scheduling?.date?.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
         endDate: form.endDate,
         endTime: form.endTime,
       });
