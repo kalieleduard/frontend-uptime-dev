@@ -30,7 +30,7 @@ export const AssetDto = (data: any): Asset => {
     accountName: data.accountName,
     schedulings: {
       made: data.madeCheckups?.map(AssetSchedulingDto) ?? [],
-      previous: data.previousCheckups?.map(AssetSchedulingDto) ?? [],
+      previous: data.previousCheckups?.map((checkup: any) => AssetSchedulingDto({ ...checkup, isSigned: true })) ?? [],
       last: data.lastVehicleCheckup ? AssetSchedulingDto(data.lastVehicleCheckup) : undefined,
       allNext: data.nextCheckups?.map(AssetSchedulingDto) ?? [],
       next: data.nextVehicleCheckup ? AssetSchedulingDto({...data.nextVehicleCheckup, schedule: data.nextVehicleCheckup.schedule }) : undefined,
@@ -51,7 +51,7 @@ export const AssetSchedulingDto = (data: any): Scheduling => {
           data.maintenance?.checkoutDate && new Date(data.maintenance?.checkoutDate) :
           data.schedule?.scheduledDate && new Date(data.schedule.scheduledDate),
       os: data.maintenance?.serviceOrder,
-      isSigned: true,
+      isSigned: data.isSigned ?? false,
       maintenanceStatus: data.maintenance?.statusId
   };
 }
