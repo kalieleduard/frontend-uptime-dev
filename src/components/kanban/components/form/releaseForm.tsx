@@ -6,6 +6,8 @@ import DealershipChildForm from "./components/dealershipChildForm";
 import ServiceChildForm from "./components/serviceChildForm";
 import ErrorDialog from "../../../../components/dialogs/ErrorDialog";
 import SuccessDialog from "../../../../components/dialogs/SuccessDialog";
+import { fieldsLabels } from "./utils/fields-labels";
+import { Occurrence } from "../../../../models/occurrence";
 
 const ReleaseForm = (props: IForm) => {
 
@@ -122,7 +124,19 @@ const ReleaseForm = (props: IForm) => {
                 show={showSuccessDialog}
                 onClose={() => setShowSuccessDialog(false)}
                 title="Liberação salva com sucesso"
-                body="A liberação foi salva com sucesso."
+                body={<div className="space-y-4">
+                    <div>A liberação foi salva com sucesso.</div>
+                    {hasError && (
+                        <>
+                            <div>É necessário preencher todos os campos obrigatórios para concluir a ocorrência.</div>
+                            <div>Campos obrigatórios não preenchidos:</div>
+                            <ul className="list-disc list-inside">
+                                {props.getNotFilledRequiredFields(requiredFieldsByStep.RELEASE, props.occurrence ?? {} as Occurrence)
+                                    .map((field: string) => <li key={field}>{fieldsLabels[field as keyof typeof fieldsLabels]}</li>)}
+                            </ul>
+                        </>
+                    )}
+                </div>}
             />
         </div>
     );

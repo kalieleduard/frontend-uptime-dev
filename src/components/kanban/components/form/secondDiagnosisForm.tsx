@@ -7,6 +7,9 @@ import DealershipChildForm from "./components/dealershipChildForm";
 import ServiceChildForm from "./components/serviceChildForm";
 import ErrorDialog from "../../../../components/dialogs/ErrorDialog";
 import SuccessDialog from "../../../../components/dialogs/SuccessDialog";
+import { OccurrenceStepEnum } from "../../../../enums/occurrenceStep";
+import { fieldsLabels } from "./utils/fields-labels";
+import { Occurrence } from "../../../../models/occurrence";
 
 const SecondDiagnosisForm = (props: IForm) => {
 
@@ -128,7 +131,26 @@ const SecondDiagnosisForm = (props: IForm) => {
                 show={showSuccessDialog}
                 onClose={() => setShowSuccessDialog(false)}
                 title="Segundo diagnóstico salvo com sucesso"
-                body="O segundo diagnóstico foi salvo com sucesso."
+                body={<div className="space-y-4">
+                    <div>O segundo diagnóstico foi salvo com sucesso.</div>
+                    {hasError && (
+                        <>
+                            <div>É necessário preencher todos os campos obrigatórios para avançar/retroceder de etapa.</div>
+                            <div>Campos obrigatórios não preenchidos:</div>
+                            <ul className="list-disc list-inside">
+                                {props.getNotFilledRequiredFields(requiredFieldsByStep.SECOND_DIAGNOSIS, props.occurrence ?? {} as Occurrence)
+                                    .map((field: string) => <li key={field}>{fieldsLabels[field as keyof typeof fieldsLabels]}</li>)}
+                            </ul>
+                        </>
+                    )}
+                </div>}
+                footer={
+                    <button className="btn btn-primary" disabled={hasError || !props.changeStep || !props.occurrence} onClick={() => {
+                        props.changeStep!(props.occurrence!, OccurrenceStepEnum.SECOND_DIAGNOSIS, OccurrenceStepEnum.REMOVAL);
+                        setShowSuccessDialog(false);
+                        props.onClose();
+                    }}>Avançar etapa</button>
+                }
             />
         </div>
     );

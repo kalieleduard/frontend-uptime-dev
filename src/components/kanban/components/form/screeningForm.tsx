@@ -7,6 +7,9 @@ import DealershipChildForm from "./components/dealershipChildForm";
 import ServiceChildForm from "./components/serviceChildForm";
 import ErrorDialog from "../../../../components/dialogs/ErrorDialog";
 import SuccessDialog from "../../../../components/dialogs/SuccessDialog";
+import { fieldsLabels } from "./utils/fields-labels";
+import { Occurrence } from "../../../../models/occurrence";
+import { OccurrenceStepEnum } from "../../../../enums/occurrenceStep";
 
 const ScreeningForm = (props: IForm) => {
   const [showErrorDialog, setShowErrorDialog] = useState(false);
@@ -137,7 +140,26 @@ const ScreeningForm = (props: IForm) => {
         show={showSuccessDialog}
         onClose={() => setShowSuccessDialog(false)}
         title="Triagem salva com sucesso"
-        body="A triagem foi salva com sucesso."
+        body={<div className="space-y-4">
+          <div>A triagem foi salva com sucesso.</div>
+          {hasError && (
+            <>
+              <div>É necessário preencher todos os campos obrigatórios para avançar/retroceder de etapa.</div>
+              <div>Campos obrigatórios não preenchidos:</div>
+              <ul className="list-disc list-inside">
+                {props.getNotFilledRequiredFields(requiredFieldsByStep.SCREENING, props.occurrence ?? {} as Occurrence)
+                  .map((field: string) => <li key={field}>{fieldsLabels[field as keyof typeof fieldsLabels]}</li>)}
+              </ul>
+            </>
+          )}
+        </div>}
+        footer={
+          <button className="btn btn-primary" disabled={hasError || !props.changeStep || !props.occurrence} onClick={() => {
+            props.changeStep!(props.occurrence!, OccurrenceStepEnum.SCREENING, OccurrenceStepEnum.DISPLACEMENT);
+            setShowSuccessDialog(false);
+            props.onClose();
+          }}>Avançar etapa</button>
+        }
       />
     </div>
   );

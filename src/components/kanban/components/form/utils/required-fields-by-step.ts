@@ -2,8 +2,8 @@ export const requiredFieldsByStep = {
     VEHICLE: [
         'vehicleLicensePlate', 
         'vehicleType',
-        'customer',
         'vehicleId',
+        // 'customer',
         // 'vehicleOdometer',
         // 'vehicleHourmeter',
     ],
@@ -26,7 +26,6 @@ export const requiredFieldsByStep = {
     CALL: [
         'vehicleLicensePlate', 
         'vehicleType',
-        'customer',
         'driverName',
         'dealershipDn',
         'criticality',
@@ -39,6 +38,7 @@ export const requiredFieldsByStep = {
         'vehiclePayloadType',
         'vehicleMaximumPayload',
         'vehicleCriticalPayload',
+        // 'customer',
         // 'vehicleOdometer',
         // 'vehicleHourmeter',
     ],

@@ -18,6 +18,7 @@ interface IVehicleCardProps {
   occurrenceStepAvailable: string[];
   partners?: { id: string, name: string }[];
   changeStep?: (occurrence: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum) => Promise<Occurrence | null>;
+  getNotFilledRequiredFields: (requiredFields: string[], occurrence: Occurrence) => string[];
 }
 
 export const VehicleCard = (props: IVehicleCardProps) => {
@@ -146,6 +147,7 @@ export const VehicleCard = (props: IVehicleCardProps) => {
         occurrenceStepAvailable={props.occurrenceStepAvailable}
         partners={props.partners}
         changeStep={props.changeStep}
+        getNotFilledRequiredFields={props.getNotFilledRequiredFields}
       />
     </>
   );

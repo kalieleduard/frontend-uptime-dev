@@ -56,7 +56,10 @@ const NewOccurrenceFormDialog = (props: IFormDialogProps) => {
             return { wasCreated: false, error: response.error };
         },
         onClose: props.onClose,
-        disabledAllFields: false
+        disabledAllFields: false,
+        getNotFilledRequiredFields: (requiredFields: string[], occurrence: Occurrence) => {
+            return requiredFields.filter(field => !occurrence[field as keyof Occurrence]);
+        }
     }
     return (
         props.showDialog && <>

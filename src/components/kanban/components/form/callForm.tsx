@@ -7,10 +7,12 @@ import ErrorDialog from "../../../../components/dialogs/ErrorDialog";
 import ServiceChildForm from "./components/serviceChildForm";
 import SuccessDialog from "../../../../components/dialogs/SuccessDialog";
 import { OccurrenceStepEnum } from "../../../../enums/occurrenceStep";
+import { Occurrence } from "../../../../models/occurrence";
 
 import { createServiceBaySchedule } from "../../../../api/serviceBay";
 
 import { IForm } from "../..";
+import { fieldsLabels } from "./utils/fields-labels";
 
 const CallForm = (props: IForm) => {
   const [showErrorDialog, setShowErrorDialog] = useState(false);
@@ -165,7 +167,35 @@ const CallForm = (props: IForm) => {
         show={showSuccessDialog}
         onClose={() => setShowSuccessDialog(false)}
         title="Chamado salvo com sucesso"
-        body="O chamado foi salvo com sucesso."
+        footer={
+          <>
+            <button 
+              className="btn btn-primary"
+              disabled={hasError || !props.changeStep || !props.occurrence}
+              onClick={() => {
+                props.changeStep!(props.occurrence!, OccurrenceStepEnum.CALL, OccurrenceStepEnum.SCREENING);
+                setShowSuccessDialog(false);
+                props.onClose();
+              }}
+            >Avançar etapa</button>
+          </>
+        }
+        body={<div className="space-y-4">
+          <div>O chamado foi salvo com sucesso.</div>
+          {hasError && (
+            <>
+              <div>É necessário preencher todos os campos obrigatórios para avançar/retroceder de etapa.</div>
+              <div>Campos obrigatórios não preenchidos:</div>
+              <ul className="list-disc list-inside">
+                {props.getNotFilledRequiredFields(requiredFieldsByStep.CALL, props.occurrence ?? {} as Occurrence)
+                  .map((field: string) =>
+                    <li key={field}>{fieldsLabels[field as keyof typeof fieldsLabels]}</li>
+                  )
+                }
+              </ul>
+            </>
+          )}
+        </div>}
       />
     </div>
   );

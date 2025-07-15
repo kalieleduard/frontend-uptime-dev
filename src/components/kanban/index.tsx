@@ -43,6 +43,7 @@ export interface IForm {
   cancelDispatch?: (occurrence: Occurrence, dispatch: OccurrenceDispatch, reason: string, description: string) => Promise<{wasCanceled: boolean, error?: string, dispatch?: OccurrenceDispatch}>;
   hiddenSaveButton?: boolean;
   changeStep?: (occurrence: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum) => Promise<Occurrence | null>;
+  getNotFilledRequiredFields: (requiredFields: string[], occurrence: Occurrence) => string[];
 }
 
 export interface IChildForm {

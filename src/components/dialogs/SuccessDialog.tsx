@@ -3,11 +3,12 @@ import { Button, Dialog, Divider } from "@rio-cloud/rio-uikit";
 interface ISuccessDialogProps {
     show: boolean;
     title: string;
-    body: string;
+    body: string | React.ReactNode;
+    footer?: React.ReactNode;
     onClose: () => void;
 }
 
-const SuccessDialog = ({ show, title, body, onClose }: ISuccessDialogProps) => {
+const SuccessDialog = ({ show, title, body, footer, onClose }: ISuccessDialogProps) => {
     return (
         <Dialog
             show={show}
@@ -18,16 +19,17 @@ const SuccessDialog = ({ show, title, body, onClose }: ISuccessDialogProps) => {
                 </div>
             )}
             footer={
-                <>
-                    <div className='display-flex justify-content-end'>
+                <div className='display-flex justify-content-end space-x-4'>
+                    {footer}
+                    <div>
                         <Button bsStyle='default' onClick={onClose} className="margin-right-10">
                             Fechar
                         </Button>
                     </div>
-                </>
+                </div>
             }
             body={body}
-            bsSize={Dialog.SIZE_XS}
+            bsSize={Dialog.SIZE_SM}
             onClose={onClose}
         />
     );

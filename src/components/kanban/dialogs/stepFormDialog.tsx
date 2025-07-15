@@ -76,8 +76,8 @@ const StepFormDialog = (props: IFormDialogProps) => {
         props.finalized
       );
       const serviceBaySchedule = await fetchServiceBayScheduleByOccurrence(occurrence?.id ?? "");
-      setOccurrence(occurrence ? { ...occurrence, boxSchedule: serviceBaySchedule } : ({} as Occurrence));
-      setOccurrenceInit(occurrence ? { ...occurrence, boxSchedule: serviceBaySchedule } : ({} as Occurrence));
+      setOccurrence(occurrence ? { ...occurrence, boxSchedule: serviceBaySchedule, accountName: props.occurrence?.accountName } : ({} as Occurrence));
+      setOccurrenceInit(occurrence ? { ...occurrence, boxSchedule: serviceBaySchedule, accountName: props.occurrence?.accountName } : ({} as Occurrence));
     };
     if (props.showDialog) fetchStep();
   }, [props.step, props.showDialog]);
@@ -138,6 +138,8 @@ const StepFormDialog = (props: IFormDialogProps) => {
     finalized: props.finalized,
     addDispatch: props.addDispatch,
     cancelDispatch: props.cancelDispatch,
+    getNotFilledRequiredFields: props.getNotFilledRequiredFields,
+    changeStep: props.changeStep,
   };
 
   const form = () => {

@@ -39,6 +39,7 @@ interface ISummaryDialogProps {
     occurrenceStepAvailable: string[];
     partners?: { id: string, name: string }[];
     changeStep?: (occurrence: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum) => Promise<Occurrence | null>;
+    getNotFilledRequiredFields: (requiredFields: string[], occurrence: Occurrence) => string[];
 }
 
 const SummaryDialog = (props: ISummaryDialogProps) => {
@@ -69,7 +70,8 @@ const SummaryDialog = (props: ISummaryDialogProps) => {
         occurrenceStepAvailable: props.occurrenceStepAvailable,
         partners: props.partners,
         hiddenSaveButton: true,
-        changeStep: props.changeStep
+        changeStep: props.changeStep,
+        getNotFilledRequiredFields: props.getNotFilledRequiredFields
     }
 
     const form = () => {

@@ -7,6 +7,9 @@ import ServiceChildForm from "./components/serviceChildForm";
 import ErrorDialog from "../../../../components/dialogs/ErrorDialog";
 import SuccessDialog from "../../../../components/dialogs/SuccessDialog";
 import { IForm } from "../../";
+import { Occurrence } from "../../../../models/occurrence";
+import { fieldsLabels } from "./utils/fields-labels";
+import { OccurrenceStepEnum } from "../../../../enums/occurrenceStep";
 
 const DisplacementForm = (props: IForm) => {
 
@@ -133,7 +136,26 @@ const DisplacementForm = (props: IForm) => {
                 show={showSuccessDialog}
                 onClose={() => setShowSuccessDialog(false)}
                 title="Deslocamento salvo com sucesso"
-                body="O deslocamento foi salvo com sucesso."
+                body={<div className="space-y-4">
+                    <div>O deslocamento foi salvo com sucesso.</div>
+                    {hasError && (
+                        <>
+                            <div>É necessário preencher todos os campos obrigatórios para avançar/retroceder de etapa.</div>
+                            <div>Campos obrigatórios não preenchidos:</div>
+                            <ul className="list-disc list-inside">
+                                {props.getNotFilledRequiredFields(requiredFieldsByStep.DISPLACEMENT, props.occurrence ?? {} as Occurrence)
+                                    .map((field: string) => <li key={field}>{fieldsLabels[field as keyof typeof fieldsLabels]}</li>)}
+                            </ul>
+                        </>
+                    )}
+                </div>}
+                footer={
+                    <button className="btn btn-primary" disabled={hasError || !props.changeStep || !props.occurrence} onClick={() => {
+                        props.changeStep!(props.occurrence!, OccurrenceStepEnum.DISPLACEMENT, OccurrenceStepEnum.SECOND_DIAGNOSIS);
+                        setShowSuccessDialog(false);
+                        props.onClose();
+                    }}>Avançar etapa</button>
+                }
             />
         </div>
     );

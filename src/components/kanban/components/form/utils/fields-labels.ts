@@ -9,7 +9,7 @@ export const fieldsLabels = {
     vehicleSaleDate: 'Data de Venda do Veículo',
     vehicleOdometer: 'Odômetro',
     vehicleHourmeter: 'Horômetro',
-    vehiclePayloadType: 'Tipo de Carga',
+    vehiclePayloadType: 'Carga',
     vehicleMaximumPayload: 'Peso da carga',
     vehicleCriticalPayload: 'Carga Crítica',
     vehicleStopped: 'Veículo Parado',

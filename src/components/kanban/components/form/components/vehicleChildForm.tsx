@@ -237,8 +237,8 @@ const VehicleChildForm = (props: IChildForm) => {
                         type="text"
                         className="form-control"
                         placeholder="Nome do cliente"
-                        disabled={props.disabledAllFields || props.disabledFields.includes("customer")}
-                        value={props.occurrence?.customer}
+                        disabled={props.disabledAllFields || props.disabledFields.includes("customer") || !!props.occurrence?.accountName}
+                        value={props.occurrence?.customer || props.occurrence?.accountName}
                         onChange={(e) => props.occurrence && props.setOccurrenceValue('customer', e.target.value)}
                         maxLength={100}
                     />
