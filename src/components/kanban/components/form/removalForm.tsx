@@ -12,6 +12,7 @@ const RemovalForm = (props: IForm) => {
 
     const [showErrorDialog, setShowErrorDialog] = useState(false);
     const [showSuccessDialog, setShowSuccessDialog] = useState(false);
+    const [hasError, setHasError] = useState(false);
 
     return (
         <div>
@@ -26,6 +27,7 @@ const RemovalForm = (props: IForm) => {
                 disabledAllFields={true}
                 requiredFields={[]}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
+                hasError={hasError}
             />
 
             <DriverChildForm
@@ -36,6 +38,7 @@ const RemovalForm = (props: IForm) => {
                 disabledAllFields={true}
                 requiredFields={[]}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
+                hasError={hasError}
             />
 
             <DealershipChildForm
@@ -54,6 +57,7 @@ const RemovalForm = (props: IForm) => {
                 disabledAllFields={true}
                 requiredFields={requiredFieldsByStep.DEALERSHIP}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
+                hasError={hasError}
             />
 
             <ServiceChildForm
@@ -93,6 +97,7 @@ const RemovalForm = (props: IForm) => {
                 step={props.step}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
                 partners={props.partners}
+                hasError={hasError}
             />
 
             <hr className="my-6" />
@@ -103,6 +108,7 @@ const RemovalForm = (props: IForm) => {
                     type="button"
                     onClick={async () => {
                         if (!props.occurrence) return;
+                        setHasError(!props.isValidStep(requiredFieldsByStep.REMOVAL));
                         const success = await props.save(props.occurrence);
                         if (success) {
                             setShowSuccessDialog(true);

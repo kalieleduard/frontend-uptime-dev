@@ -19,6 +19,7 @@ const CallForm = (props: IForm) => {
   const finalized = props.finalized ?? false;
   const loading = props.loading ?? false;
   const disabledAllFields = props.disabledAllFields ?? false;
+  const [hasError, setHasError] = useState(false);
 
   const [serviceBoxScheduleWasUpdated, setServiceBoxScheduleWasUpdated] = useState(false);
 
@@ -94,6 +95,7 @@ const CallForm = (props: IForm) => {
         cancelDispatch={props.cancelDispatch}
         persona={props.persona}
         setServiceBoxScheduleWasUpdated={setServiceBoxScheduleWasUpdated}
+        hasError={hasError}
       />
 
       <hr className="my-6" />
@@ -105,6 +107,7 @@ const CallForm = (props: IForm) => {
             type="button"
             onClick={async () => {
               if (!props.occurrence) return;
+              setHasError(!props.isValidStep(requiredFieldsByStep.CALL));
               const success = await props.save(props.occurrence);
               if (success) {
                 if (serviceBoxScheduleWasUpdated && props.occurrence.boxSchedule) {

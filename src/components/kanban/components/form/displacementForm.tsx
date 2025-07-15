@@ -12,6 +12,7 @@ const DisplacementForm = (props: IForm) => {
 
     const [showErrorDialog, setShowErrorDialog] = useState(false);
     const [showSuccessDialog, setShowSuccessDialog] = useState(false);
+    const [hasError, setHasError] = useState(false);
 
     return (
         <div>
@@ -95,6 +96,7 @@ const DisplacementForm = (props: IForm) => {
                 step={props.step}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
                 partners={props.partners}
+                hasError={hasError}
             />
 
             <hr className="my-6" />
@@ -105,6 +107,7 @@ const DisplacementForm = (props: IForm) => {
                     type="button"
                     onClick={async () => {
                         if (!props.occurrence) return;
+                        setHasError(!props.isValidStep(requiredFieldsByStep.DISPLACEMENT));
                         const success = await props.save(props.occurrence);
                         if (success) {
                             setShowSuccessDialog(true);
