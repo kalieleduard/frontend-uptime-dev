@@ -5,6 +5,7 @@ import GroupTable from "./components/table";
 import { formatMilisecondsInDaysHoursMinutes } from "../../utils/dateUtils";
 
 import "./styles.scss";
+import { SimpleTooltip } from "@rio-cloud/rio-uikit";
 
 interface IIIndicatorProps {
   setChassisList: (chassisList: string[]) => void;
@@ -68,21 +69,19 @@ const Indicators = ({ persona, setChassisList }: IIIndicatorProps) => {
               <div className="flex">
                 <div>
                   <button
-                    className={`btn rounded-tr-none rounded-br-none w-[125px] ${
-                      selectedMetric === "average"
-                        ? "btn-primary"
-                        : "btn-default"
-                    }`}
+                    className={`btn rounded-tr-none rounded-br-none w-[125px] ${selectedMetric === "average"
+                      ? "btn-primary"
+                      : "btn-default"
+                      }`}
                     onClick={() => setSelectedMetric("average")}
                   >
                     Média de tempo
                   </button>
                   <button
-                    className={`btn rounded-tl-none rounded-bl-none w-[125px] ${
-                      selectedMetric === "quantity"
-                        ? "btn-primary"
-                        : "btn-default"
-                    }`}
+                    className={`btn rounded-tl-none rounded-bl-none w-[125px] ${selectedMetric === "quantity"
+                      ? "btn-primary"
+                      : "btn-default"
+                      }`}
                     onClick={() => setSelectedMetric("quantity")}
                   >
                     Quantidade
@@ -110,21 +109,21 @@ const Indicators = ({ persona, setChassisList }: IIIndicatorProps) => {
                               return (filteredCount || inProgress) &&
                                 el.averageTime > 0
                                 ? {
-                                    name: el.name,
-                                    value:
-                                      el.averageTime / (filteredCount || 1),
-                                    color:
-                                      inProgress && inProgress !== el.name
-                                        ? "brand-primary-decent"
-                                        : "brand-info",
-                                  }
+                                  name: el.name,
+                                  value:
+                                    el.averageTime / (filteredCount || 1),
+                                  color:
+                                    inProgress && inProgress !== el.name
+                                      ? "brand-primary-decent"
+                                      : "brand-info",
+                                }
                                 : undefined;
                             })
                             .filter(Boolean) as {
-                            name: string;
-                            value: number;
-                            color: string;
-                          }[]
+                              name: string;
+                              value: number;
+                              color: string;
+                            }[]
                         }
                         formatValue={(value: number) =>
                           formatMilisecondsInDaysHoursMinutes(value * 60 * 1000)
@@ -137,32 +136,46 @@ const Indicators = ({ persona, setChassisList }: IIIndicatorProps) => {
                   </div>
                   <div className="flex flex-column justify-between gap-6 w-[15%]">
                     <div className="border rounded flex flex-column items-center justify-center min-h-[85px]">
-                      <p className="text-color-info text-[25px] m-[0] p-[5px]">
-                        {loading
-                          ? "-"
-                          : formatMilisecondsInDaysHoursMinutes(
-                              (inProgressTotals?.inProgressAverageTime ?? 0) *
-                                60 *
-                                1000
-                            )}
-                      </p>
-                      <p className="text-[15px] text-color-darker m-[0]">
-                        Total em reparo
-                      </p>
+                      <div className="w-full flex justify-center">
+                        <div className="text-color-info text-[25px] m-[0] p-[5px] whitespace-nowrap overflow-hidden" style={{ fontSize: 'clamp(12px, 2.5vw, 25px)' }}>
+                          {loading
+                            ? "-"
+                            : <SimpleTooltip placement="top" content={formatMilisecondsInDaysHoursMinutes((inProgressTotals?.inProgressAverageTime ?? 0) * 60 * 1000)}>
+                              <div className="text-color-info text-[25px] m-[0] p-[5px] whitespace-nowrap overflow-hidden" style={{ fontSize: 'clamp(12px, 2.5vw, 25px)' }}>
+                                {loading
+                                  ? "-"
+                                  : formatMilisecondsInDaysHoursMinutes((inProgressTotals?.inProgressAverageTime ?? 0) * 60 * 1000)}
+                              </div>
+                            </SimpleTooltip>
+                          }
+                        </div>
+                      </div>
+                      <div className="w-full flex justify-center">
+                        <div className="text-[15px] text-color-darker m-[0]" style={{ fontSize: 'clamp(12px, 1.5vw, 15px)' }}>
+                          Total em reparo
+                        </div>
+                      </div>
                     </div>
                     <div className="border rounded flex flex-column items-center justify-center min-h-[85px]">
-                      <p className="text-color-info text-[25px] m-[0] p-[5px]">
-                        {loading
-                          ? "-"
-                          : formatMilisecondsInDaysHoursMinutes(
-                              (inProgressTotals?.finishedAverageTime ?? 0) *
-                                60 *
-                                1000
-                            )}
-                      </p>
-                      <p className="text-[15px] text-color-darker m-[0]">
-                        Total concluído
-                      </p>
+                      <div className="w-full flex justify-center">
+                        <div className="text-color-info text-[25px] m-[0] p-[5px] whitespace-nowrap overflow-hidden" style={{ fontSize: 'clamp(12px, 2.5vw, 25px)' }}>
+                          {loading
+                            ? "-"
+                            : <SimpleTooltip placement="top" content={formatMilisecondsInDaysHoursMinutes((inProgressTotals?.finishedAverageTime ?? 0) * 60 * 1000)}>
+                              <div className="text-color-info text-[25px] m-[0] p-[5px] whitespace-nowrap overflow-hidden" style={{ fontSize: 'clamp(12px, 2.5vw, 25px)' }}>
+                                {loading
+                                  ? "-"
+                                  : formatMilisecondsInDaysHoursMinutes((inProgressTotals?.finishedAverageTime ?? 0) * 60 * 1000)}
+                              </div>
+                            </SimpleTooltip>
+                          }
+                        </div>
+                      </div>
+                      <div className="w-full flex justify-center">
+                        <div className="text-[15px] text-color-darker m-[0]" style={{ fontSize: 'clamp(12px, 1.5vw, 15px)' }}>
+                          Total concluído
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -182,21 +195,21 @@ const Indicators = ({ persona, setChassisList }: IIIndicatorProps) => {
                                 )?.length;
                                 return filteredCount || customer
                                   ? {
-                                      label: item.name,
-                                      value:
-                                        item.averageTime / (filteredCount || 1),
-                                      color:
-                                        customer && customer !== item.name
-                                          ? "brand-primary-decent"
-                                          : "brand-info",
-                                    }
+                                    label: item.name,
+                                    value:
+                                      item.averageTime / (filteredCount || 1),
+                                    color:
+                                      customer && customer !== item.name
+                                        ? "brand-primary-decent"
+                                        : "brand-info",
+                                  }
                                   : undefined;
                               })
                               .filter(Boolean) as {
-                              label: string;
-                              value: number;
-                              color: string;
-                            }[]
+                                label: string;
+                                value: number;
+                                color: string;
+                              }[]
                           }
                           onBarClick={(element) =>
                             filterCharts("customer", element.label)
@@ -222,21 +235,21 @@ const Indicators = ({ persona, setChassisList }: IIIndicatorProps) => {
                                 )?.length;
                                 return filteredCount || model
                                   ? {
-                                      label: item.name,
-                                      value:
-                                        item.averageTime / (filteredCount || 1),
-                                      color:
-                                        model && model !== item.name
-                                          ? "brand-secondary-decent"
-                                          : "brand-secondary",
-                                    }
+                                    label: item.name,
+                                    value:
+                                      item.averageTime / (filteredCount || 1),
+                                    color:
+                                      model && model !== item.name
+                                        ? "brand-secondary-decent"
+                                        : "brand-secondary",
+                                  }
                                   : undefined;
                               })
                               .filter(Boolean) as {
-                              label: string;
-                              value: number;
-                              color: string;
-                            }[]
+                                label: string;
+                                value: number;
+                                color: string;
+                              }[]
                           }
                           yAxisWidth={120}
                           marginRight={100}
@@ -268,22 +281,22 @@ const Indicators = ({ persona, setChassisList }: IIIndicatorProps) => {
                                 )?.length;
                                 return filteredCount || emissionStandard
                                   ? {
-                                      label: item.name,
-                                      value:
-                                        item.averageTime / (filteredCount || 1),
-                                      color:
-                                        emissionStandard &&
+                                    label: item.name,
+                                    value:
+                                      item.averageTime / (filteredCount || 1),
+                                    color:
+                                      emissionStandard &&
                                         emissionStandard !== item.name
-                                          ? "brand-primary-decent"
-                                          : "brand-primary",
-                                    }
+                                        ? "brand-primary-decent"
+                                        : "brand-primary",
+                                  }
                                   : undefined;
                               })
                               .filter(Boolean) as {
-                              label: string;
-                              value: number;
-                              color: string;
-                            }[]
+                                label: string;
+                                value: number;
+                                color: string;
+                              }[]
                           }
                           yAxisWidth={120}
                           marginRight={100}
@@ -312,21 +325,21 @@ const Indicators = ({ persona, setChassisList }: IIIndicatorProps) => {
                                 )?.length;
                                 return filteredCount || city
                                   ? {
-                                      label: item.name,
-                                      value:
-                                        item.averageTime / (filteredCount || 1),
-                                      color:
-                                        city && city !== item.name
-                                          ? "brand-warning-decent"
-                                          : "color-map-marker-geofence",
-                                    }
+                                    label: item.name,
+                                    value:
+                                      item.averageTime / (filteredCount || 1),
+                                    color:
+                                      city && city !== item.name
+                                        ? "brand-warning-decent"
+                                        : "color-map-marker-geofence",
+                                  }
                                   : undefined;
                               })
                               .filter(Boolean) as {
-                              label: string;
-                              value: number;
-                              color: string;
-                            }[]
+                                label: string;
+                                value: number;
+                                color: string;
+                              }[]
                           }
                           yAxisWidth={120}
                           marginRight={100}
@@ -352,21 +365,21 @@ const Indicators = ({ persona, setChassisList }: IIIndicatorProps) => {
                                 )?.length;
                                 return filteredCount || state
                                   ? {
-                                      label: item.name,
-                                      value:
-                                        item.averageTime / (filteredCount || 1),
-                                      color:
-                                        state && state !== item.name
-                                          ? "brand-danger-decent"
-                                          : "color-warmup-salmon",
-                                    }
+                                    label: item.name,
+                                    value:
+                                      item.averageTime / (filteredCount || 1),
+                                    color:
+                                      state && state !== item.name
+                                        ? "brand-danger-decent"
+                                        : "color-warmup-salmon",
+                                  }
                                   : undefined;
                               })
                               .filter(Boolean) as {
-                              label: string;
-                              value: number;
-                              color: string;
-                            }[]
+                                label: string;
+                                value: number;
+                                color: string;
+                              }[]
                           }
                           yAxisWidth={80}
                           marginRight={100}
@@ -400,20 +413,20 @@ const Indicators = ({ persona, setChassisList }: IIIndicatorProps) => {
                             )?.length;
                             return (filteredCount || inProgress) && el.qtd > 0
                               ? {
-                                  name: el.name,
-                                  value: filteredCount || el.qtd,
-                                  color:
-                                    inProgress && inProgress !== el.name
-                                      ? "brand-primary-decent"
-                                      : "brand-info",
-                                }
+                                name: el.name,
+                                value: filteredCount || el.qtd,
+                                color:
+                                  inProgress && inProgress !== el.name
+                                    ? "brand-primary-decent"
+                                    : "brand-info",
+                              }
                               : undefined;
                           })
                           .filter(Boolean) as {
-                          name: string;
-                          value: number;
-                          color: string;
-                        }[]
+                            name: string;
+                            value: number;
+                            color: string;
+                          }[]
                       }
                       onBarClick={(element) =>
                         filterCharts("inProgress", element.name)
@@ -422,7 +435,7 @@ const Indicators = ({ persona, setChassisList }: IIIndicatorProps) => {
                   </div>
                   <div className="flex flex-column justify-between gap-6 w-[15%]">
                     <div className="border rounded flex flex-column items-center justify-center min-h-[85px]">
-                      <p className="text-color-info text-[30px] m-[0] p-[5px]">
+                      <p className="text-color-info text-[30px] m-[0] p-[5px] whitespace-nowrap overflow-hidden" style={{ fontSize: 'clamp(12px, 3vw, 30px)' }}>
                         {loading ? "-" : inProgressTotals?.inProgressQtd}
                       </p>
                       <p className="text-[15px] text-color-darker m-[0]">
@@ -430,7 +443,7 @@ const Indicators = ({ persona, setChassisList }: IIIndicatorProps) => {
                       </p>
                     </div>
                     <div className="border rounded flex flex-column items-center justify-center min-h-[85px]">
-                      <p className="text-color-info text-[30px] m-[0] p-[5px]">
+                      <p className="text-color-info text-[30px] m-[0] p-[5px] whitespace-nowrap overflow-hidden" style={{ fontSize: 'clamp(12px, 3vw, 30px)' }}>
                         {loading ? "-" : inProgressTotals?.finishedQtd}
                       </p>
                       <p className="text-[15px] text-color-darker m-[0]">
@@ -453,20 +466,20 @@ const Indicators = ({ persona, setChassisList }: IIIndicatorProps) => {
                             )?.length;
                             return filteredCount || customer
                               ? {
-                                  label: item.name,
-                                  value: filteredCount || item.qtd,
-                                  color:
-                                    customer && customer !== item.name
-                                      ? "brand-primary-decent"
-                                      : "brand-info",
-                                }
+                                label: item.name,
+                                value: filteredCount || item.qtd,
+                                color:
+                                  customer && customer !== item.name
+                                    ? "brand-primary-decent"
+                                    : "brand-info",
+                              }
                               : undefined;
                           })
                           .filter(Boolean) as {
-                          label: string;
-                          value: number;
-                          color: string;
-                        }[]
+                            label: string;
+                            value: number;
+                            color: string;
+                          }[]
                       }
                       onBarClick={(element) =>
                         filterCharts("customer", element.label)
@@ -487,20 +500,20 @@ const Indicators = ({ persona, setChassisList }: IIIndicatorProps) => {
                             )?.length;
                             return filteredCount || model
                               ? {
-                                  label: item.name,
-                                  value: filteredCount || item.qtd,
-                                  color:
-                                    model && model !== item.name
-                                      ? "brand-secondary-decent"
-                                      : "brand-secondary",
-                                }
+                                label: item.name,
+                                value: filteredCount || item.qtd,
+                                color:
+                                  model && model !== item.name
+                                    ? "brand-secondary-decent"
+                                    : "brand-secondary",
+                              }
                               : undefined;
                           })
                           .filter(Boolean) as {
-                          label: string;
-                          value: number;
-                          color: string;
-                        }[]
+                            label: string;
+                            value: number;
+                            color: string;
+                          }[]
                       }
                       yAxisWidth={120}
                       marginRight={100}
@@ -527,21 +540,21 @@ const Indicators = ({ persona, setChassisList }: IIIndicatorProps) => {
                             )?.length;
                             return filteredCount || emissionStandard
                               ? {
-                                  label: item.name,
-                                  value: filteredCount || item.qtd,
-                                  color:
-                                    emissionStandard &&
+                                label: item.name,
+                                value: filteredCount || item.qtd,
+                                color:
+                                  emissionStandard &&
                                     emissionStandard !== item.name
-                                      ? "brand-primary-decent"
-                                      : "brand-primary",
-                                }
+                                    ? "brand-primary-decent"
+                                    : "brand-primary",
+                              }
                               : undefined;
                           })
                           .filter(Boolean) as {
-                          label: string;
-                          value: number;
-                          color: string;
-                        }[]
+                            label: string;
+                            value: number;
+                            color: string;
+                          }[]
                       }
                       yAxisWidth={120}
                       marginRight={100}
@@ -565,20 +578,20 @@ const Indicators = ({ persona, setChassisList }: IIIndicatorProps) => {
                             )?.length;
                             return filteredCount || city
                               ? {
-                                  label: item.name,
-                                  value: filteredCount || item.qtd,
-                                  color:
-                                    city && city !== item.name
-                                      ? "brand-warning-decent"
-                                      : "color-map-marker-geofence",
-                                }
+                                label: item.name,
+                                value: filteredCount || item.qtd,
+                                color:
+                                  city && city !== item.name
+                                    ? "brand-warning-decent"
+                                    : "color-map-marker-geofence",
+                              }
                               : undefined;
                           })
                           .filter(Boolean) as {
-                          label: string;
-                          value: number;
-                          color: string;
-                        }[]
+                            label: string;
+                            value: number;
+                            color: string;
+                          }[]
                       }
                       yAxisWidth={120}
                       marginRight={100}
@@ -599,20 +612,20 @@ const Indicators = ({ persona, setChassisList }: IIIndicatorProps) => {
                             )?.length;
                             return filteredCount || state
                               ? {
-                                  label: item.name,
-                                  value: filteredCount || item.qtd,
-                                  color:
-                                    state && state !== item.name
-                                      ? "brand-danger-decent"
-                                      : "color-warmup-salmon",
-                                }
+                                label: item.name,
+                                value: filteredCount || item.qtd,
+                                color:
+                                  state && state !== item.name
+                                    ? "brand-danger-decent"
+                                    : "color-warmup-salmon",
+                              }
                               : undefined;
                           })
                           .filter(Boolean) as {
-                          label: string;
-                          value: number;
-                          color: string;
-                        }[]
+                            label: string;
+                            value: number;
+                            color: string;
+                          }[]
                       }
                       yAxisWidth={80}
                       marginRight={100}
