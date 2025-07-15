@@ -27,6 +27,7 @@ const DisplacementForm = (props: IForm) => {
                 disabledAllFields={true}
                 requiredFields={[]}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
+                hasError={hasError}
             />
 
             <DriverChildForm
@@ -37,6 +38,7 @@ const DisplacementForm = (props: IForm) => {
                 disabledAllFields={true}
                 requiredFields={requiredFieldsByStep.DRIVER}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
+                hasError={hasError}
             />
 
             <DealershipChildForm
@@ -55,6 +57,7 @@ const DisplacementForm = (props: IForm) => {
                 disabledAllFields={true}
                 requiredFields={[]}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
+                hasError={hasError}
             />
 
             <ServiceChildForm

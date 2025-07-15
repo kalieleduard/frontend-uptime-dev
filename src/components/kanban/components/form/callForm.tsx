@@ -38,6 +38,7 @@ const CallForm = (props: IForm) => {
         requiredFields={requiredFieldsByStep.VEHICLE}
         disabledAllFields={disabledAllFields}
         setOccurrenceStepValue={props.setOccurrenceStepValue}
+        hasError={hasError}
       />
 
       <DriverChildForm
@@ -48,6 +49,7 @@ const CallForm = (props: IForm) => {
         requiredFields={requiredFieldsByStep.DRIVER}
         disabledAllFields={disabledAllFields}
         setOccurrenceStepValue={props.setOccurrenceStepValue}
+        hasError={hasError}
       />
 
       <DealershipChildForm
@@ -59,6 +61,7 @@ const CallForm = (props: IForm) => {
         requiredFields={requiredFieldsByStep.DEALERSHIP}
         disabledAllFields={disabledAllFields}
         setOccurrenceStepValue={props.setOccurrenceStepValue}
+        hasError={hasError}
       />
 
       <ServiceChildForm

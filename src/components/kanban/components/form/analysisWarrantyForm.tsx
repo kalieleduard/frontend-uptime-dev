@@ -26,6 +26,7 @@ const AnalysisWarrantyForm = (props: IForm) => {
                 disabledAllFields={true}
                 requiredFields={[]}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
+                hasError={hasError}
             />
 
             <DealershipChildForm

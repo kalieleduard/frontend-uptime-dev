@@ -26,6 +26,7 @@ const PartsInTransitForm = (props: IForm) => {
                 disabledAllFields={true}
                 requiredFields={[]}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
+                hasError={hasError}
             />
 
             <DealershipChildForm
@@ -44,6 +45,7 @@ const PartsInTransitForm = (props: IForm) => {
                 disabledAllFields={true}
                 requiredFields={[]}
                 setOccurrenceStepValue={props.setOccurrenceStepValue}
+                hasError={hasError}
             />
 
             <ServiceChildForm
