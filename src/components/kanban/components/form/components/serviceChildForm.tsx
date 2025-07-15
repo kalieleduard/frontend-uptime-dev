@@ -955,7 +955,7 @@ const ServiceChildForm = (props: IChildForm) => {
             isMobile() ? "flex-wrap" : ""
           }`}
         >
-          {props.hiddenFields.includes("partOrderStatus") ? null : (
+          {props.occurrence?.scheduleNumber || props.hiddenFields.includes("partOrderStatus") ? null : (
             <div
               className={`form-group form-group-lg w-full ${
                 props.hasError &&

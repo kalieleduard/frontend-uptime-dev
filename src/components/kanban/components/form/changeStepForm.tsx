@@ -62,7 +62,7 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
 
         <div className="flex justify-between w-full gap-6 mt-8">
             <div className="form-group form-group-lg w-full">
-                <label htmlFor="nextStep">Próxima etapa</label>
+                <label htmlFor="nextStep">Selecionar etapa</label>
                 <Select
                     id="nextStep"
                     options={props.occurrenceStepAvailable
@@ -75,7 +75,7 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
                             id: s,
                         }))}
                     onChange={(e) => setNextStep(e?.value ?? null)}
-                    placeholder="Selecione a próxima etapa"
+                    placeholder="Selecione a etapa"
                     className="w-full"
                 />
             </div>

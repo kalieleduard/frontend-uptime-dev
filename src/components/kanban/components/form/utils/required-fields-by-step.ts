@@ -26,8 +26,6 @@ export const requiredFieldsByStep = {
     CALL: [
         'vehicleLicensePlate', 
         'vehicleType',
-        // 'vehicleOdometer',
-        // 'vehicleHourmeter',
         'customer',
         'driverName',
         'dealershipDn',
@@ -41,11 +39,13 @@ export const requiredFieldsByStep = {
         'vehiclePayloadType',
         'vehicleMaximumPayload',
         'vehicleCriticalPayload',
+        // 'vehicleOdometer',
+        // 'vehicleHourmeter',
     ],
 
     SCREENING: [
         'vehicleStopped',
-        'partOrderStatus',
+        // 'partOrderStatus',
         // 'criticality',
         // 'occurrenceType',
         // 'hasLink',
@@ -75,10 +75,10 @@ export const requiredFieldsByStep = {
         'vehicleStopped',
         'hasLink',
         'mainOccurrence',
-        'partOrderStatus',
         'driverCheckInDriver',
         'mechanicLocation',
         'towTruckLocation',
+        // 'partOrderStatus',
         // 'criticality',
         // 'occurrenceType',
         // 'source',
@@ -105,7 +105,7 @@ export const requiredFieldsByStep = {
 
     THIRD_DIAGNOSIS: [
         'vehicleStopped',
-        'partOrderStatus',
+        // 'partOrderStatus',
         // 'criticality',
         // 'occurrenceType',
         // 'hasLink',
@@ -115,9 +115,9 @@ export const requiredFieldsByStep = {
 
     FOURTH_DIAGNOSIS: [
         'vehicleStopped',
-        'partOrderStatus',
         'tasNumber',
         'tasStatus',
+        // 'partOrderStatus',
         // 'criticality',
         // 'occurrenceType',
         // 'hasLink',
@@ -127,7 +127,7 @@ export const requiredFieldsByStep = {
 
     ANALYSIS_WARRANTY: [
         'vehicleStopped',
-        'partOrderStatus',
+        // 'partOrderStatus',
         // 'criticality',
         // 'occurrenceType',
         // 'hasLink',
@@ -139,7 +139,7 @@ export const requiredFieldsByStep = {
 
     CUSTOMER_OK: [
         'vehicleStopped',
-        'partOrderStatus',
+        // 'partOrderStatus',
         // 'criticality',
         // 'occurrenceType',
         // 'hasLink',
@@ -151,11 +151,11 @@ export const requiredFieldsByStep = {
 
     PARTS: [
         'vehicleStopped',
-        'partOrderStatus',
         'partOrderNumber',
         'partOrderDtOrder',
         'partOrderDtEstimate',
         'partOrderDtDeliveryEstimate',
+        // 'partOrderStatus',
         // 'criticality',
         // 'occurrenceType',
         // 'hasLink',
@@ -167,7 +167,7 @@ export const requiredFieldsByStep = {
 
     PARTS_IN_TRANSIT: [
         'vehicleStopped',
-        'partOrderStatus',
+        // 'partOrderStatus',
         // 'criticality',
         // 'occurrenceType',
         // 'hasLink',
@@ -183,7 +183,7 @@ export const requiredFieldsByStep = {
 
     AWAITING_REPAIR: [
         'vehicleStopped',
-        'partOrderStatus',
+        // 'partOrderStatus',
         // 'criticality',
         // 'occurrenceType',
         // 'hasLink',
@@ -199,7 +199,7 @@ export const requiredFieldsByStep = {
 
     REPAIR: [
         'vehicleStopped',
-        'partOrderStatus',
+        // 'partOrderStatus',
         // 'criticality',
         // 'occurrenceType',
         // 'hasLink',
