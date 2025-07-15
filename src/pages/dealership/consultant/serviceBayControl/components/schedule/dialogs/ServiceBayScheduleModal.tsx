@@ -279,7 +279,7 @@ const ServiceBayScheduleModal = ({
                       onChange={(val) =>
                         handleChange("startDate", val as string)
                       }
-                      inputProps={{ placeholder: "Escolha a data", className: "timePicker" }}
+                      inputProps={{ placeholder: "Escolha a data" }}
                       dateFormat="DD-MM-YYYY"
                       timeFormat={false}
                       locale="pt-br"
@@ -329,7 +329,7 @@ const ServiceBayScheduleModal = ({
                       className="form-group-lg icon-right"
                       value={form.endDate || ""}
                       onChange={(val) => handleChange("endDate", val as string)}
-                      inputProps={{ placeholder: "Escolha a data", className: "timePicker" }}
+                      inputProps={{ placeholder: "Escolha a data" }}
                       dateFormat="DD-MM-YYYY"
                       timeFormat={false}
                       locale="pt-br"

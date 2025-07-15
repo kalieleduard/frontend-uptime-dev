@@ -4,9 +4,6 @@ import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { IntlProvider } from "react-intl";
 import { cloneElement, ReactNode, useEffect, useRef, useState } from "react";
 import ApplicationLayout from "@rio-cloud/rio-uikit/ApplicationLayout";
-import ApplicationLayoutBodyNavigation from "@rio-cloud/rio-uikit/ApplicationLayoutBodyNavigation";
-import SubNavigation from "@rio-cloud/rio-uikit/SubNavigation";
-import { NavLink } from "react-router-dom";
 
 import { config } from "./config";
 import { main } from "./configuration";
@@ -253,11 +250,11 @@ const RoutesWithProps = (props: any) => {
   return (
     <Routes>
       <Route path="/" index element={<Main {...props} />} />
-      <Route path="/fleet-manager/*" index element={<FleetManagerRoutes {...props} />} />
-      <Route path="/dealership/*" index element={<DealershipRoutes {...props} />} />
-      <Route path="/dealership/mechanic/*" index element={<DealershipMechanicRoutes {...props} />} />
-      <Route path="/control-tower/*" index element={<ControlTowerRoutes {...props} />} />
-      <Route path="/partnership/*" index element={<PartnershipRoutes {...props} />} />
+      <Route path="/fleet-manager/*" index element={<FleetManagerRoutes {...props} persona="MANAGER" />} />
+      <Route path="/dealership/*" index element={<DealershipRoutes {...props} persona="CONSULTANT" />} />
+      <Route path="/dealership/mechanic/*" index element={<DealershipMechanicRoutes {...props} persona="CONSULTANT" />} />
+      <Route path="/control-tower/*" index element={<ControlTowerRoutes {...props} persona="TOWER" />} />
+      <Route path="/partnership/*" index element={<PartnershipRoutes {...props} persona="PARTNERSHIP" />} />
     </Routes>
   );
 };

@@ -16,9 +16,11 @@ interface IBigNumbersProps {
   assets: IAssetSummary[];
   disabled?: boolean;
   bigTableLoading?: boolean;
+  persona: 'MANAGER' | 'TOWER' | 'CONSULTANT' | 'PARTNERSHIP';
+  setAvailableToScheduleAssetIds?: (e: string[]) => void;
 }
 
-const BigNumbers = ({ allAssets, assetIds, setAssetIds, assets, disabled, bigTableLoading }: IBigNumbersProps) => {
+const BigNumbers = ({ allAssets, assetIds, setAssetIds, assets, disabled, bigTableLoading, persona, setAvailableToScheduleAssetIds }: IBigNumbersProps) => {
   const [filter, setFilter] = useState<string>("");
 
   // Rio big numbers 
@@ -27,6 +29,7 @@ const BigNumbers = ({ allAssets, assetIds, setAssetIds, assets, disabled, bigTab
   const [byRioPlan, setByRioPlan] = useState<{ [key: string]: string[] }>({});
 
   // Maintenance big numbers
+  const [toScheduleAssetIds, setToScheduleAssetIds] = useState<string[]>([]);
   const [delayedMaintenanceAssetIds, setDelayedMaintenanceAssetIds] = useState<string[]>([]);
   const [scheduledAssetIds, setScheduledAssetIds] = useState<string[]>([]);
   const [underMaintenanceAssetIds, setUnderMaintenanceAssetIds] = useState<string[]>([]);
@@ -41,6 +44,11 @@ const BigNumbers = ({ allAssets, assetIds, setAssetIds, assets, disabled, bigTab
           assetIds={assetIds}
           filter={filter}
           setFilter={setFilter}
+          toScheduleAssetIds={toScheduleAssetIds}
+          setToScheduleAssetIds={(e: string[]) => {
+            setToScheduleAssetIds(e);
+            setAvailableToScheduleAssetIds?.(e);
+          }}
           delayedMaintenanceAssetIds={delayedMaintenanceAssetIds}
           setDelayedMaintenanceAssetIds={setDelayedMaintenanceAssetIds}
           scheduledAssetIds={scheduledAssetIds}
@@ -50,6 +58,7 @@ const BigNumbers = ({ allAssets, assetIds, setAssetIds, assets, disabled, bigTab
           disabled={disabled}
           bigTableLoading={bigTableLoading}
           allAssets={allAssets}
+          persona={persona}
         />
 
         <RioPlanBigNumbers

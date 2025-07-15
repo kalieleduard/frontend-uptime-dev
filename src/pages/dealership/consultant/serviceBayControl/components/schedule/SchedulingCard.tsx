@@ -24,7 +24,7 @@ const SchedulingCard = (props: ISchedulingCardProps) => {
   return (
     <div className="padding-x-3 height-100pct">
       <div
-        className={`container width-100pct position-relative rounded border-2 display-flex align-items-center cursor-pointer border-color-highlight bg-highlight-lightest`}
+        className={`container width-100pct position-relative rounded border-2 display-flex align-items-center cursor-pointer ${props.serviceBaySchedule.occurrence?.isFinished ? 'bg-green-50 border-color-success' : 'bg-highlight-lightest border-color-highlight'}`}
         style={{
           height: `${scheduleHours() * 102}%`
         }}

@@ -11,6 +11,7 @@ import { ServiceBay, ServiceBaySchedule } from "../../../../../../../models/serv
 
 import ErrorDialog from "../../../../../../dialogs/ErrorDialog";
 import ConfirmDialog from "../../../../../../dialogs/ConfirmDialog";
+import useScheduling from "../../../../../../../hooks/useScheduling";
 
 export interface IServiceBayScheduleForm {
   serviceBay?: string;
@@ -51,6 +52,8 @@ export const ServiceBayScheduleDialog = ({
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState<IServiceBayScheduleForm>({});
 
+  const { scheduling } = useScheduling(occurrence?.scheduleId);
+
   useEffect(() => {
     setIsView(!!occurrence?.boxSchedule);
     if (occurrence?.boxSchedule) {
@@ -83,7 +86,7 @@ export const ServiceBayScheduleDialog = ({
     e.preventDefault();
     setIsLoading(true);
 
-    if(!form.serviceBay || !form.startDate || !form.startTime || !form.endDate || !form.endTime) {
+    if (!form.serviceBay || !form.startDate || !form.startTime || !form.endDate || !form.endTime) {
       setError("Preencha todos os campos obrigatórios");
       setIsLoading(false);
       return;
@@ -189,7 +192,20 @@ export const ServiceBayScheduleDialog = ({
                   ) : (
                     <DatePicker
                       className="form-group-lg icon-right"
-                      value={form.startDate || ""}
+                      value={
+                        form.startDate ||
+                        scheduling?.date?.toISOString() ||
+                        (() => {
+                          const now = new Date();
+                          now.setMinutes(0);
+                          now.setHours(now.getHours() + 1);
+                          return now.toLocaleDateString("pt-BR", {
+                            day: "2-digit",
+                            month: "2-digit",
+                            year: "numeric",
+                          });
+                        })()
+                      }
                       onChange={(val) =>
                         handleChange("startDate", val as string)
                       }
@@ -215,7 +231,16 @@ export const ServiceBayScheduleDialog = ({
                     <TimePicker
                       inputProps={{ className: "timePicker" }}
                       className="form-group-lg icon-right"
-                      value={form.startTime || ""}
+                      value={
+                        form.startTime ||
+                        scheduling?.date?.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) ||
+                        (() => {
+                          const now = new Date();
+                          now.setMinutes(0);
+                          now.setHours(now.getHours() + 1);
+                          return now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+                        })()
+                      }
                       onChange={(val) =>
                         handleChange("startTime", val as string)
                       }

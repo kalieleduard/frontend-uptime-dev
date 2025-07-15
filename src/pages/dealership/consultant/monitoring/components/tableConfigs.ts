@@ -63,6 +63,11 @@ const allColumns = [
         details: { width: 80, defaultWidth: 80, maxWidth: 100 },
     },
     {
+        value: "rio",
+        label: 'Rio',
+        details: { width: 100, defaultWidth: 100, maxWidth: 100 },
+    },
+    {
         value: "volksTotal",
         label: 'Volks Total',
         details: { width: 100, defaultWidth: 100, maxWidth: 120 },
@@ -86,11 +91,6 @@ const allColumns = [
         value: "accountName",
         label: 'Conta',
         details: { width: 0, defaultWidth: 0, maxWidth: 350 },
-    },
-    {
-        value: "rio",
-        label: 'Rio',
-        details: { width: 100, defaultWidth: 100, maxWidth: 100 },
     },
 ];
 

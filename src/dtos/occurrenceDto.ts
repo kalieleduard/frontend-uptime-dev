@@ -54,7 +54,8 @@ export const OccurrenceDto = (data: any): Occurrence => {
     protocolNumber: data.protocolNumber,
     observation: data.observation,
     status: data.status,
-
+    isFinished: data.isFinished,
+    
     // Campos de pedido de peça
     partOrderDtOrder: data.partOrder?.dtOrder ? new Date(data.partOrder.dtOrder) : undefined,
     partOrderDtEstimate: data.partOrder?.dtEstimate ? new Date(data.partOrder.dtEstimate) : undefined,
@@ -123,6 +124,7 @@ export const OccurrenceDto = (data: any): Occurrence => {
 export const SummaryOccurrenceDto = (data: any): Occurrence => ({
   id: data.uuid,
   vehicleChassis: data.chassis,
+  vehicleId: data.assetId,
   vehicleModel: data.model,
   vehicleName: data.name,
   vehicleLicensePlate: data.licensePlate,

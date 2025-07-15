@@ -6,11 +6,13 @@ import { getOccurrenceStepKeyOfValue, OccurrenceStepEnum, OccurrenceStepLabelEnu
 import { cancelOccurrenceDispatch, changeOccurrenceStep, createOccurrence, createOccurrenceDispatch, finishOccurrence, getOccurrenceReview, reviewOccurrenceStep, updateOccurrence } from "../api/occurrence";
 import { fetchParts } from "../api/fetchParts";
 import { fetchDtcModules } from "../api/fetchDtcModules";
-import { getChassisListFromAssetIds } from "../utils/assetUtils";
+import { getAssetIdByChassis, getChassisListFromAssetIds } from "../utils/assetUtils";
 import useAssets from "./useAssets";
 import { signRevision } from "../api/signedRevision";
 import { useSelector } from "react-redux";
 import { getUserProfile } from "../configuration/login/loginSlice";
+import { fetchComplementaryAssetsDetails } from "../api/fetchAssets";
+import { fetchServiceBayList, fetchServiceBayScheduleList } from "../api/fetchServiceBay";
 
 function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSHIP', finalizedFilter?: boolean, assetIds?: string[], chassisList?: string[]) {
     const { allAssets } = useAssets();
@@ -184,6 +186,8 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
         setPage(localPage ? localPage + 1 : page + 1);
         setLoading(false);
         setLoadingMoreData(false);
+
+        addAccountNameAndServiceBaySchedule([...(localPage === 0 || page === 0 ? [] : occurrenceList), ...data]);
     }
 
     const reloadOccurrenceList = async (occurrenceIdToRemove?: string, occurrenceIdToAdd?: string) => {
@@ -230,6 +234,36 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
         getBigNumberAnalytics({});
 
         setLoading(false);
+
+        addAccountNameAndServiceBaySchedule([
+            ...newOccurrenceList
+                .filter(occurrenceEl => occurrenceEl.id !== occurrenceIdToRemove)
+                .map(occurrenceEl => updatedOccurrenceList.find(updatedOccurrenceEl => updatedOccurrenceEl.id === occurrenceEl.id) ?? occurrenceEl),
+        ]);
+    }
+
+    const addAccountNameAndServiceBaySchedule = async (data: Occurrence[]) => {
+        const assetIds = data.map(occurrence => getAssetIdByChassis(allAssets, occurrence.vehicleChassis)).filter(el => el !== undefined && el !== null);
+        const [complementaryAssetsDetails, serviceBays] = await Promise.all([
+            fetchComplementaryAssetsDetails(assetIds),
+            fetchServiceBayList()
+        ]);
+
+        const serviceBaySchedules = await fetchServiceBayScheduleList(
+            new Date(new Date().getFullYear(), 0, 1),
+            new Date(new Date().getFullYear(), 11, 31),
+            serviceBays?.map(serviceBay => serviceBay.id ?? "") ?? []
+        );
+
+        setOccurrenceList(prev => prev.map(occurrence => {
+            const accountName = complementaryAssetsDetails.find(el => el.id === getAssetIdByChassis(allAssets, occurrence.vehicleChassis))?.accountName || '-';
+            const serviceBay = serviceBaySchedules?.find(el => el.occurrence?.id === occurrence.id)?.serviceBay ?? undefined;
+            return {
+                ...occurrence,
+                accountName,
+                boxSchedule: serviceBay ? { serviceBay } : undefined,
+            };
+        }));
     }
 
     const changeStep = async (occurrence: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum): Promise<Occurrence | null> => {

@@ -1,6 +1,11 @@
 import { IAssetSummary } from "../api/fetchMaintenance";
 import { Asset } from "../models/asset";
 
+export const getAssetIdByChassis = (assets: any[], chassis: string): string | undefined => {
+  return assets
+    .find((asset) => asset.chassis === chassis)?.id;
+}
+
 export const getAssetIdsByChassisList = (assets: any[], chassisList: string[]): string[] => {
   return assets
     .filter((asset) => chassisList.includes(asset.chassis))

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { LoadMoreButton } from "@rio-cloud/rio-uikit";
 
 import BigNumbers from "../../../../components/bigNumbers";
@@ -22,6 +22,8 @@ const MonitoringContent = (props: any) => {
     const { assetsPlans, getAssetsPlans } = useAssetsPlans();
     const { assetsConnectionStatus, getAssetsConnectionStatus } = useAssetsConnectionStatus();
 
+    const [availableToScheduleAssetIds, setAvailableToScheduleAssetIds] = useState<string[]>([]);
+
     useEffect(() => {
         loadAssetsPaged(undefined, undefined, allAssets);
       }, []);
@@ -42,7 +44,7 @@ const MonitoringContent = (props: any) => {
     return (
         <>
             {loading ?
-                <BigNumbers assetIds={[]} setAssetIds={() => { }} assets={[]} bigTableLoading={loading} allAssets={allAssets} /> :
+                <BigNumbers assetIds={[]} setAssetIds={() => { }} assets={[]} bigTableLoading={loading} allAssets={allAssets} persona={props.persona} /> :
                 <BigNumbers
                     assetIds={assetIds}
                     setAssetIds={(assetIds: string[] | undefined) => loadAssetsPaged(assetIds, undefined, allAssets)}
@@ -50,13 +52,15 @@ const MonitoringContent = (props: any) => {
                     disabled={disableBigNumber}
                     bigTableLoading={loading}
                     allAssets={allAssets}
+                    persona={props.persona}
+                    setAvailableToScheduleAssetIds={setAvailableToScheduleAssetIds}
                 />}
             <div style={{ marginTop: 30 }}>
                 {
                     loading ?
                         <SkeletonTable /> :
                         <>
-                            <MaintenanceTable assets={assets} uptimeAssets={uptimeAssets} assetsConnectionStatus={assetsConnectionStatus} assetsPlans={assetsPlans} />
+                            <MaintenanceTable assets={assets} uptimeAssets={uptimeAssets} assetsConnectionStatus={assetsConnectionStatus} assetsPlans={assetsPlans} availableToScheduleAssetIds={availableToScheduleAssetIds} />
                             {
                                 (assets.length > 0) && (loadMoreLoading ?
                                     <SkeletonTable onlyRows /> :

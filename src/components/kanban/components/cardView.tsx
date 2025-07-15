@@ -149,7 +149,7 @@ const CardView = (props: ICardViewProps) => {
                   >
                     {isMobile() ? (
                       <div
-                        className="kanban-cards__vehicles relative pt-0 pr-[20px] !h-[169px] !pb-[30px]"
+                        className="kanban-cards__vehicles relative pt-0 pr-[20px] !h-[185px] !pb-[30px]"
                         style={{ backgroundColor: "#C7D1D9" }}
                       >
                         <VehicleCard

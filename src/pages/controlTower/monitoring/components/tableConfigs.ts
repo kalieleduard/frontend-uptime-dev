@@ -101,14 +101,14 @@ const allColumns = [
     details: { width: 100, defaultWidth: 100, maxWidth: 100 },
   },
   {
-    value: "rio",
-    label: "Rio",
-    details: { width: 100, defaultWidth: 100, maxWidth: 100 },
-  },
-  {
     value: "status",
     label: "Status",
     details: { width: 80, defaultWidth: 80, maxWidth: 100 },
+  },
+  {
+    value: "rio",
+    label: "Rio",
+    details: { width: 100, defaultWidth: 100, maxWidth: 100 },
   },
   {
     value: "volksTotal",

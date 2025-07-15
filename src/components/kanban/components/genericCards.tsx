@@ -126,11 +126,8 @@ export const GenericCard = (props: IGenericCardProps) => {
   return (
     <>
       <div
-        className="p-[10px]"
-        style={{
-          backgroundColor: "#C7D1D9",
-          height: "169px",
-        }}
+        className="p-[10px] !h-[185px]"
+        style={{ backgroundColor: "#C7D1D9" }}
       >
         <div
           key={props.occurrence.id}
@@ -138,14 +135,14 @@ export const GenericCard = (props: IGenericCardProps) => {
             props.summaryStep ? "cursor-pointer" : ""
           } ${styles.border} rounded-lg p-4 ${
             styles.cardBg
-          } text-size-14 text-gray-800 space-y-3`}
-          style={{ height: "149px", borderWidth: "1.7px" }}
+          } text-size-14 text-gray-800`}
+          style={{ height: "165px", borderWidth: "1.7px" }}
           onClick={() => {
             props.summaryStep && setView("form");
             props.getReview(props.occurrence.id);
           }}
         >
-          <div className="space-y-2">
+          <div>
             <div className="flex justify-between">
               <span>Início:</span>
               <span>
@@ -194,7 +191,7 @@ export const GenericCard = (props: IGenericCardProps) => {
 
           <button
             className={`
-              mt-3 w-full text-center py-1.5 rounded-full font-medium 
+              !mt-8 w-full text-center py-1.5 rounded-full font-medium 
               ${styles.bg} ${styles.text} ${styles.ring} 
               ${
                 props.persona === "MANAGER" || props.finalized
@@ -418,15 +415,15 @@ export const SkeletonGenericCard = (props: { index: number }) => {
 
   return (
     <div
-      className="p-[10px]"
-      style={{ backgroundColor: "#C7D1D9", height: "169px" }}
+      className="p-[10px] !h-[185px]"
+      style={{ backgroundColor: "#C7D1D9" }}
     >
       <div
         key={props.index}
-        className={`width-300 border ${styles.border} rounded-lg p-4 ${styles.cardBg} text-size-14 text-gray-800 space-y-3`}
-        style={{ height: "149px" }}
+        className={`width-300 border ${styles.border} rounded-lg p-4 ${styles.cardBg} text-size-14 text-gray-800`}
+        style={{ height: "165px" }}
       >
-        <div className="space-y-2">
+        <div>
           <div className="flex justify-between">
             <div className="h-[14px] w-[100px] animate-pulse rounded bg-gray-200 mb-2"></div>
             <div className="h-[14px] w-[100px] animate-pulse rounded bg-gray-200 mb-2"></div>
@@ -451,7 +448,7 @@ export const SkeletonGenericCard = (props: { index: number }) => {
           </div>
         </div>
 
-        <div className="mt-8 w-full h-[28px] animate-pulse rounded-full bg-gray-200 mb-2"></div>
+        <div className="!mt-8 w-full h-[28px] animate-pulse rounded-full bg-gray-200 mb-2"></div>
       </div>
     </div>
   );
