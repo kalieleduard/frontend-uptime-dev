@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 import DatePicker from "@rio-cloud/rio-uikit/components/datepicker/DatePicker";
 import Select from "@rio-cloud/rio-uikit/components/selects/Select";
@@ -9,9 +10,17 @@ import SearchAutocomplete from "../../../../../components/form/searchAutocomplet
 import useAssets from "../../../../../hooks/useAssets";
 import { Asset } from "../../../../../models/asset";
 import { fetchAssetMetrics } from "../../../../../api/fetchAssets";
+import { checkChassisAvailability } from "../../../../../api/occurrence";
+import ErrorDialog from "../../../../dialogs/ErrorDialog";
+import LoadingDialog from "../../../../dialogs/LoadingDialog";
 
 const VehicleChildForm = (props: IChildForm) => {
     const { getFilteredAssets } = useAssets();
+
+    const [showLoadingDialog, setShowLoadingDialog] = useState(false);
+    const [loadingMessage, setLoadingMessage] = useState<{title: string, body: string} | null>(null);
+    const [showErrorDialog, setShowErrorDialog] = useState(false);
+    const [errorMessage, setErrorMessage] = useState<{title: string, body: string} | null>(null);
 
     return (
         <div className="w-full my-6 p-6 pb-0 border rounded">
@@ -27,6 +36,25 @@ const VehicleChildForm = (props: IChildForm) => {
                             return response;
                         }}
                         optionLabel={{ name: 'Nome', chassis: 'Chassi' }}
+                        validateOption={async (asset: Asset) => {
+                            setShowLoadingDialog(true);
+                            setLoadingMessage({
+                                title: "Verificando disponibilidade",
+                                body: "Aguarde um momento enquanto verificamos se o chassi informado está disponível para uso.",
+                            });
+                            const isChassisAvailable = await checkChassisAvailability(asset.chassis);
+                            if (!isChassisAvailable) {
+                                setShowErrorDialog(true);
+                                setErrorMessage({
+                                    title: 'Chassi invalido',
+                                    body: 'O chassi informado não está disponível para uso.',
+                                });
+                                setShowLoadingDialog(false);
+                                return false;
+                            }
+                            setShowLoadingDialog(false);
+                            return isChassisAvailable;
+                        }}
                         onSelectedOption={async (asset: Asset) => {
                             const assetType = (type: string | undefined) => {
                                 if (asset.type === "truck") {
@@ -276,6 +304,19 @@ const VehicleChildForm = (props: IChildForm) => {
                     />
                 </div>}
             </div>
+
+            <ErrorDialog
+                show={showErrorDialog}
+                title={errorMessage?.title ?? "Erro"}
+                body={errorMessage?.body ?? ""}
+                onClose={() => setShowErrorDialog(false)}
+            />
+
+            <LoadingDialog
+                show={showLoadingDialog}
+                title={loadingMessage?.title ?? "Carregando"}
+                body={loadingMessage?.body ?? ""}
+            />
         </div>
     );
 };

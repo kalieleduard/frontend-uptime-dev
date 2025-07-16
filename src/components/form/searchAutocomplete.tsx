@@ -6,6 +6,7 @@ interface ISearchAutocompleteProps {
     fetchOptions: (searchTerm: string) => Promise<any[]>;
     optionLabel: { [key: string]: string };
     onSelectedOption: (e: any) => void;
+    validateOption?: (option: any) => Promise<boolean>;
 }
 
 const SearchAutocomplete = (props: ISearchAutocompleteProps) => {
@@ -74,7 +75,12 @@ const SearchAutocomplete = (props: ISearchAutocompleteProps) => {
                                 <div
                                     key={index}
                                     className="p-2 mb-2 cursor-pointer"
-                                    onClick={() => {
+                                    onClick={async () => {
+                                        if (props.validateOption) {
+                                            const isValid = await props.validateOption(optionEl);
+                                            if (!isValid) return;
+                                        }
+
                                         setOptionSelected(optionEl);
                                         setSearchTerm('');
                                         props.onSelectedOption(optionEl);

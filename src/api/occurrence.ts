@@ -118,3 +118,16 @@ export const assignDriverToOccurrenceDispatch = async (occurrenceId: string, dis
         return undefined;
     }
 }
+
+export const checkChassisAvailability = async (chassis: string): Promise<boolean> => {
+    const apiService = new ApiService();
+    try {
+        const response = await apiService.get<{exists: boolean, message?: string}>(`/occurrence/validate-chassis/${chassis}`);
+        if (response.status === 200) {
+            return response.data.exists;
+        } else return false;
+    } catch (error) {
+        console.error(error);
+        return false;
+    }
+}
