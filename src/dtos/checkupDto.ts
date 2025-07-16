@@ -13,12 +13,12 @@ export const CheckupDto = (data: any): Checkup => {
     };
   }
 
-  const formattedStart = data?.range?.start.toLocaleString("pt-BR");
+  const formattedStart = data?.range?.start ? `de ${data?.range?.start.toLocaleString("pt-BR")} km` : '';
 
   return {
     id: data.id ?? '',
-    name: data?.range ? `Revisão de ${formattedStart} km` : `Revisão realizada com ${data.odometer.toLocaleString("pt-BR")} km`,
-    description: data?.range ? `Revisão de ${formattedStart} km` : `Revisão realizada com ${data.odometer.toLocaleString("pt-BR")} km`,
+    name: data?.range ? `Revisão ${formattedStart}` : `Revisão realizada com ${data.odometer.toLocaleString("pt-BR")} km`,
+    description: data?.range ? `Revisão ${formattedStart}` : `Revisão realizada com ${data.odometer.toLocaleString("pt-BR")} km`,
     odometer: data.range?.start,
     hourmeter: null,
     services: data.checkupType?.services ?? [],

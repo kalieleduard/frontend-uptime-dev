@@ -1,6 +1,8 @@
 import { CheckupDto } from "../dtos/checkupDto";
 import { Checkup } from "../models/checkup";
 import ApiService from "../services/api";
+import { Scheduling } from "../models/schedule";
+import { AssetSchedulingDto } from "../dtos/assetDto";
 
 export const fetchCheckup = async (checkupId: string): Promise<Checkup | undefined> => {
     const apiService = new ApiService();
@@ -33,5 +35,23 @@ export const fetchCheckupByMetricAndModel = async (odometer: number, hourmeter: 
     } catch (error) {
         console.error(error);
         return undefined;
+    }
+}
+
+export const fetchCheckupsByChassisList = async (chassisList: string[]): Promise<{ chassis: string, previous: Scheduling[], next: Scheduling[] }[]> => {
+    const apiService = new ApiService();
+
+    try {
+        const response = await apiService.post<any>(`/vehicle-checkup/batch`, {chassisList: chassisList.filter(Boolean)});
+        if (response.status === 200) {
+            return response.data.map((data: any) => ({
+                chassis: data.chassis,
+                previous: data.previousCheckups?.map((checkup: any) => AssetSchedulingDto({ ...checkup, isSigned: true })) ?? [],
+                next: data.nextCheckups?.map(AssetSchedulingDto) ?? [],
+            }));
+        } else return [];
+    } catch (error) {
+        console.error(error);
+        return [];
     }
 }

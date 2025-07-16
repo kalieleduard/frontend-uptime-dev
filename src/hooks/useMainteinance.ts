@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Asset } from "../models/asset";
 import { fetchMaintenance, IAssetSummary } from "../api/fetchMaintenance";
 import { fetchComplementaryAssetsDetails } from "../api/fetchAssets";
+import { fetchCheckupsByChassisList } from "../api/fetchCheckup";
 
 function useMaintenance(ids?: string[]) {
     const [assetIds, setAssetIds] = useState<string[]>([]);
@@ -57,6 +58,7 @@ function useMaintenance(ids?: string[]) {
         setLoading(false);
 
         addLicensePlateAndAccountName(data);
+        addCheckups(data);
     }
 
     const getMoreAssets = async () => {
@@ -67,6 +69,7 @@ function useMaintenance(ids?: string[]) {
         setLoadMoreLoading(false);
 
         addLicensePlateAndAccountName([...assets, ...data]);
+        addCheckups([...assets, ...data]);
     }
 
     const addLicensePlateAndAccountName = async (data: Asset[]) => {
@@ -77,6 +80,17 @@ function useMaintenance(ids?: string[]) {
             accountName: complementaryAssetsDetails.find(el => el.id === asset.id)?.accountName || '-',
             licensePlate: asset.licensePlate ?? complementaryAssetsDetails.find(el => el.id === asset.id)?.licensePlate ?? '-',
             accountAssetId: complementaryAssetsDetails.find(el => el.id === asset.id)?.accountAssetId ?? asset.id
+        })));
+    }
+
+    const addCheckups = async (data: Asset[]) => {
+        const checkups = await fetchCheckupsByChassisList(data.map(asset => asset.chassis));
+        setAssets(prev => prev.map((asset, index) => ({
+            ...asset,
+            schedulings: {
+                previous: checkups.find(el => el.chassis === asset.chassis)?.previous ?? [],
+                next: checkups.find(el => el.chassis === asset.chassis)?.next ?? [],
+            }
         })));
     }
 

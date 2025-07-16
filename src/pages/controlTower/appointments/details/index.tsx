@@ -130,7 +130,7 @@ const Details = (props: any) => {
                                             <div className="text-color-black">Total em serviços</div>
                                             <div className="text-color-black">
                                                 {(
-                                                    scheduling?.asset?.schedulings?.next?.checkup
+                                                    scheduling?.asset?.schedulings?.next?.[0]?.checkup
                                                         ?.aditionalServices ?? []
                                                 )
                                                     .reduce((acc, service) => acc + service.price, 0)
@@ -177,13 +177,13 @@ const Details = (props: any) => {
                             <div className="p-4 bg-white border">
                                 <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
                                     {(
-                                        scheduling?.asset?.schedulings?.next?.checkup?.aditionalServices ?? []
+                                        scheduling?.asset?.schedulings?.next?.[0]?.checkup?.aditionalServices ?? []
                                     ).map((item, index) => (
                                         <div key={index}>
                                             <p>{item.name}</p>
                                         </div>
                                     ))}
-                                    {(scheduling?.asset?.schedulings?.next?.checkup?.aditionalServices ?? []).length === 0 && <p>-</p>}
+                                    {(scheduling?.asset?.schedulings?.next?.[0]?.checkup?.aditionalServices ?? []).length === 0 && <p>-</p>}
                                 </ul>
                             </div>
                         </div>

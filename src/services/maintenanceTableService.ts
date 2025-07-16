@@ -18,7 +18,7 @@ export interface IMaintenanceFilter {
 export const maintenanceFilter = (asset: Asset, filter: IMaintenanceFilter): boolean => {
     let filterResult = true;
 
-    const checkupScheduleInfo = asset.schedulings?.allNext?.[0];
+    const checkupScheduleInfo = asset.schedulings?.next?.[0];
 
     if (filter.toSchedule) 
         filterResult = filterResult && (checkupScheduleInfo?.date == null);

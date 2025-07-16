@@ -480,16 +480,16 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
 
                       {column.value === "ultimaRevisao" && (
                         <div className="ultima-revisao">
-                          {asset.schedulings?.last && (
+                          {asset.schedulings?.previous?.[0] && (
                             <div
                               className="display-flex flex-column"
                               key={assetIndex}
                             >
                               <span className="flex items-center justify-between">
-                                {asset.schedulings?.last?.checkup?.name}
+                                {asset.schedulings?.previous?.[0]?.checkup?.name}
                                 <span
                                   className={
-                                    asset.schedulings?.last?.date
+                                    asset.schedulings?.previous?.[0]?.date
                                       ? "rioglyph-ok-circle text-color-status-available"
                                       : ""
                                   }
@@ -497,15 +497,15 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                               </span>
                               <span
                                 className={
-                                  `truncate ${asset.schedulings?.last?.date
+                                  `truncate ${asset.schedulings?.previous?.[0]?.date
                                     ? "text-color-info"
                                     : "text-color-secondary"
                                   }`
                                 }
                               >
-                                {!asset.schedulings?.last?.date
+                                {!asset.schedulings?.previous?.[0]?.date
                                   ? ""
-                                  : `Realizada em ${asset.schedulings?.last?.date.toLocaleDateString(
+                                  : `Realizada em ${asset.schedulings?.previous?.[0]?.date.toLocaleDateString(
                                     "pt-BR"
                                   )}`}
                               </span>
@@ -563,8 +563,8 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
           asset={assetPeriodicReviews}
           closeSidebar={handleClosePeriodicReviewSidebar}
           scheduleIds={[
-            ...(assetPeriodicReviews?.schedulings?.allNext?.map((review) => review.id) ?? []),
-            ...(assetPeriodicReviews?.schedulings?.made?.map((review) => review.id) ?? []),
+            ...(assetPeriodicReviews?.schedulings?.next?.map((review) => review.id) ?? []),
+            ...(assetPeriodicReviews?.schedulings?.previous?.map((review) => review.id) ?? []),
           ]}
           userRole="TOWER"
         />

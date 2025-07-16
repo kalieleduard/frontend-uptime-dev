@@ -29,11 +29,11 @@ export const AssetDto = (data: any): Asset => {
     campaigns: data.campaigns,
     accountName: data.accountName,
     schedulings: {
-      made: data.madeCheckups?.map(AssetSchedulingDto) ?? [],
       previous: data.previousCheckups?.map((checkup: any) => AssetSchedulingDto({ ...checkup, isSigned: true })) ?? [],
-      last: data.lastVehicleCheckup ? AssetSchedulingDto(data.lastVehicleCheckup) : undefined,
-      allNext: data.nextCheckups?.map(AssetSchedulingDto) ?? [],
-      next: data.nextVehicleCheckup ? AssetSchedulingDto({...data.nextVehicleCheckup, schedule: data.nextVehicleCheckup.schedule }) : undefined,
+      next: data.nextCheckups?.map(AssetSchedulingDto) ?? [],
+      // made: data.madeCheckups?.map(AssetSchedulingDto) ?? [],
+      // last: data.lastVehicleCheckup ? AssetSchedulingDto(data.lastVehicleCheckup) : undefined,
+      // next: data.nextVehicleCheckup ? AssetSchedulingDto({...data.nextVehicleCheckup, schedule: data.nextVehicleCheckup.schedule }) : undefined,
     }
   };
 };

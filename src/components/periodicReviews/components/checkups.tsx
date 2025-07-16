@@ -29,7 +29,7 @@ const Checkups = ({ asset, scheduleWasSigned, loading }: ICheckupsProps) => {
         <>
           <div className="grid grid-cols-2 gap-6 scrollable">
             {[
-              ...(asset?.schedulings?.allNext ?? []),
+              ...(asset?.schedulings?.next ?? []),
               ...(asset?.schedulings?.previous ?? []), 
             ]
               ?.sort((a, b) =>

@@ -85,21 +85,19 @@ const Card = ({ scheduling, isOilChange, index, isSigned }: ICardProps) => {
           </label>
         </div>
 
-        {scheduling.isSigned && (
-          <div className="flex justify-between items-center font-semibold text-color-primary text-teal-600 footer-card">
-            <span
-              className={`w-3/4 text-size-12 ${!isSigned ? "text-color-gray" : ""}`}
-            >
-              Carimbo Digital{" "}
-              <span style={{ display: isSigned ? "block" : "none" }}>
-                Marcado
-              </span>
+        <div className="flex justify-between items-center font-semibold text-color-primary text-teal-600 footer-card">
+          <span
+            className={`w-3/4 text-size-12 ${!isSigned ? "text-color-gray" : ""}`}
+          >
+            Carimbo Digital{" "}
+            <span style={{ display: isSigned ? "block" : "none" }}>
+              Marcado
             </span>
-            <span
-              className={`w-1/4 text-size-20 rioglyph rioglyph-ok-circle ${!isSigned ? "text-color-gray" : ""}`}
-            />
-          </div>
-        )}
+          </span>
+          <span
+            className={`w-1/4 text-size-20 rioglyph rioglyph-ok-circle ${!isSigned ? "text-color-gray" : ""}`}
+          />
+        </div>
       </>}
     </div>
   );

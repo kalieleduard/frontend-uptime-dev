@@ -15,7 +15,7 @@ const ToSchedule = ({asset, hasMetrics}: IToScheduleProps) => {
         <>
             <button 
                 type="button" 
-                disabled={!!asset.schedulings?.next?.date || !hasMetrics}
+                disabled={!!asset.schedulings?.next?.[0]?.date || !hasMetrics}
                 onClick={() => navigate(`/fleet-manager/appointments/appointment?asset=${asset.id}&chassis=${asset.chassis}&name=${asset.name || asset.model}`)}
                 // Hide the button if the asset has no volksTotalPlan (back after the volkstotal info is available)
                 // onClick={() => {
@@ -23,7 +23,7 @@ const ToSchedule = ({asset, hasMetrics}: IToScheduleProps) => {
                 //     else setShowScheduleModal(true)
                 // }}
             >
-                <span className={`rioglyph rioglyph-calendar ${!asset.schedulings?.next?.date && hasMetrics ? 'active' : ''}`} />
+                <span className={`rioglyph rioglyph-calendar ${!asset.schedulings?.next?.[0]?.date && hasMetrics ? 'active' : ''}`} />
             </button>
 
             <ToScheduleDialog

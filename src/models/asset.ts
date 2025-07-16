@@ -73,11 +73,11 @@ export interface AssetGeoLocation {
 }
 
 export interface AssetSchedulings {
-  made?: Scheduling[];
   previous?: Scheduling[];
-  last?: Scheduling;
-  allNext?: Scheduling[];
-  next?: Scheduling;
+  next?: Scheduling[];
+  // made?: Scheduling[];
+  // last?: Scheduling;
+  // allNext?: Scheduling[];
 }
 
 export interface AssetConnectStatus {

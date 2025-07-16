@@ -11,18 +11,18 @@ interface IToScheduleProps {
 const NextScheduling = ({ asset, hasMetrics }: IToScheduleProps) => {
     const navigate = useNavigate();
 
-    const availableToSchedule = !asset.schedulings?.next?.date && asset?.schedulings?.next?.checkup?.name && !asset.schedulings?.next.maintenanceStatus;
-    const scheduled = asset.schedulings?.next?.date && !asset.schedulings?.next.maintenanceStatus;
-    const inMaintenance = asset.schedulings?.next?.maintenanceStatus && asset.schedulings?.next?.maintenanceStatus !== 'FINISHED';
+    const availableToSchedule = !asset.schedulings?.next?.[0]?.date && asset?.schedulings?.next?.[0]?.checkup?.name && !asset.schedulings?.next?.[0]?.maintenanceStatus;
+    const scheduled = asset.schedulings?.next?.[0]?.date && !asset.schedulings?.next?.[0]?.maintenanceStatus;
+    const inMaintenance = asset.schedulings?.next?.[0]?.maintenanceStatus && asset.schedulings?.next?.[0]?.maintenanceStatus !== 'FINISHED';
 
     return (
         <>
             {scheduled || inMaintenance || (hasMetrics && availableToSchedule) ?
                 <div className="flex items-center justify-between padding-bottom-10">
                     <span className="truncate">
-                        {asset?.schedulings?.next?.checkup?.name || ''}
+                        {asset?.schedulings?.next?.[0]?.checkup?.name || ''}
                     </span>
-                    {asset?.schedulings?.next ? <CheckupInfo scheduling={asset?.schedulings?.next} /> : null}
+                    {asset?.schedulings?.next?.[0] ? <CheckupInfo scheduling={asset?.schedulings?.next?.[0]} /> : null}
                 </div> : null
             }
             
@@ -37,7 +37,7 @@ const NextScheduling = ({ asset, hasMetrics }: IToScheduleProps) => {
             
             {scheduled ?
                 <span>
-                    Agendada para {asset.schedulings?.next?.date?.toLocaleDateString("pt-BR")}
+                    Agendada para {asset.schedulings?.next?.[0]?.date?.toLocaleDateString("pt-BR")}
                 </span> : null
             }
             

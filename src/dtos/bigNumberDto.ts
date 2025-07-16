@@ -10,7 +10,7 @@ export const rioPlans = [
 export const BigNumberDto = (data: any, assets: Asset[]): BigNumber => {
     // TODO: integrate with the backend
     
-    const checkupScheduleInfo = (asset: Asset) => asset.schedulings?.allNext?.[0];
+    // const checkupScheduleInfo = (asset: Asset) => asset.schedulings?.next?.[0];
 
     const rioPlansAmount = rioPlans
         .map((item: AssetPlan) => {
