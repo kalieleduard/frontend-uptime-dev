@@ -31,7 +31,7 @@ const ServiceBayScheduleCard = (props: IServiceBayScheduleCardProps) => {
     return (
         <>
             <div className="flex flex-col w-full gap-6 my-6 p-6 border rounded">
-                <span className="text-color-dark">Box de reparo</span>
+                <span className="text-color-dark">Box de reparo<b>{props.occurrence?.boxSchedule ? ': ' + props.occurrence?.boxSchedule?.serviceBay?.name : ''}</b></span>
                 <div className="flex items-center justify-between gap-[25px] w-full">
                     <div className="flex justify-between w-full gap-8 items-center">
                         <div className="flex items-center justify-center p-2 border rounded w-[100px] h-[40px]">
