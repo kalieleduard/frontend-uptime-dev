@@ -1,5 +1,6 @@
 import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 import DatePicker from "@rio-cloud/rio-uikit/components/datepicker/DatePicker";
+import Select from "@rio-cloud/rio-uikit/components/selects/Select";
 import { IChildForm } from "../../../";
 import { Moment } from "moment";
 
@@ -114,15 +115,18 @@ const VehicleChildForm = (props: IChildForm) => {
 
                 {!props.hiddenFields.includes("vehicleType") && <div className={`form-group form-group-lg w-full ${props.hasError && props.requiredFields.includes('vehicleType') && !props.occurrence?.vehicleType ? 'has-error' : ''}`}>
                     <label htmlFor="vehicleType" className="truncate">Tipo de veículo{props.requiredFields.includes("vehicleType") ? ' *' : ''}</label>
-                    <input
+                    <Select
                         id="vehicleType"
-                        type="text"
-                        className="form-control"
+                        options={[
+                            { label: 'Caminhão', id: 'truck' },
+                            { label: 'Ônibus', id: 'bus' },
+                            { label: 'Van', id: 'van' },
+                            { label: 'Carreta', id: 'trailer' },
+                            { label: 'Carro', id: 'car' },
+                        ]}
                         placeholder="Tipo de veículo"
-                        disabled={props.disabledAllFields || props.disabledFields.includes("vehicleType")}
-                        value={props.occurrence?.vehicleType}
-                        onChange={(e) => props.occurrence && props.setOccurrenceValue('vehicleType', e.target.value)}
-                        maxLength={100}
+                        className="w-full"
+                        onChange={(e) => props.occurrence && props.setOccurrenceValue('vehicleType', e?.id ?? null)}
                     />
                 </div>}
 
