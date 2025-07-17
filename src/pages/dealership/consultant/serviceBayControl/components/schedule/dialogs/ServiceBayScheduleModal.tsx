@@ -11,6 +11,7 @@ import {
 import ErrorDialog from "../../../../../../../components/dialogs/ErrorDialog";
 import { Occurrence } from "../../../../../../../models/occurrence";
 import ConfirmDialog from "../../../../../../../components/dialogs/ConfirmDialog";
+import { fetchSchedulingByChassisList } from "../../../../../../../api/fetchScheduling";
 
 interface IServiceBayScheduleForm {
   serviceBay?: string | null;
@@ -62,6 +63,7 @@ const ServiceBayScheduleModal = ({
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState<IServiceBayScheduleForm>({});
+  const [scheduleNumber, setScheduleNumber] = useState<string | null>(null);
 
   useEffect(() => {
     setOccurrenceOptions(false);
@@ -74,6 +76,7 @@ const ServiceBayScheduleModal = ({
       endTime: initialData?.endTime,
       occurrence: initialData?.occurrence?.id,
     });
+    setScheduleNumber(initialData?.occurrence?.scheduleNumber);
   }, [isOpen]);
 
   const handleChange = (key: string, value: string) => {
@@ -125,15 +128,38 @@ const ServiceBayScheduleModal = ({
         ((startDateInMilliseconds >= schedule.startDate?.getTime() && startDateInMilliseconds <= schedule.endDate?.getTime()) ||
         (endDateInMilliseconds >= schedule.startDate?.getTime() && endDateInMilliseconds <= schedule.endDate?.getTime()))
     });
-    console.log(foundSchedule);
     setIsServiceBayAvailable(!foundSchedule);
+  }
+
+  const updateStartDate = async (chassis: string) => {
+    const schedulings = await fetchSchedulingByChassisList([chassis]);
+    const scheduling = schedulings.find((scheduling) => scheduling?.date?.getTime() > new Date().getTime());
+    if (scheduling) {
+      setForm((prev) => ({
+        ...prev,
+        startDate: scheduling?.date?.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }),
+        startTime: scheduling?.date?.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
+      }));
+      setScheduleNumber(scheduling?.scheduleNumber || null);
+    }
+    else {
+      const now = new Date();
+      now.setMinutes(0);
+      now.setHours(now.getHours() + 1);
+      setForm((prev) => ({ 
+        ...prev,
+        startDate: now.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }),
+        startTime: now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
+      }));
+      setScheduleNumber(null);
+    }
   }
 
   return (
     <>
       <Dialog show={isOpen} onClose={onClose} bsSize="md">
         <form onSubmit={handleSubmit}>
-          <Dialog.Title title="Criar agenda de Box" />
+          <Dialog.Title title={isView ? "Agenda de Box" : "Criar agenda de Box"} />
 
           <Dialog.Body>
             <div>
@@ -168,7 +194,7 @@ const ServiceBayScheduleModal = ({
                               {occurrences.find(
                                 (occurrence) =>
                                   occurrence.id === form.occurrence
-                              )?.scheduleNumber ?? "-"}
+                              )?.scheduleNumber || scheduleNumber || "-"}
                             </strong>
                           </span>
                           <span
@@ -210,6 +236,7 @@ const ServiceBayScheduleModal = ({
                         className="p-2 mb-2 cursor-pointer"
                         onClick={() => {
                           handleChange("occurrence", optionEl.id);
+                          updateStartDate(optionEl.vehicleChassis);
                           setOccurrenceOptions(false);
                         }}
                       >
@@ -276,11 +303,13 @@ const ServiceBayScheduleModal = ({
                     <DatePicker
                       className="form-group-lg icon-right"
                       value={form.startDate || ""}
-                      onChange={(val) =>
+                      onChange={(val) =>{
+                        console.log(form.startDate)
                         handleChange("startDate", val as string)
                       }
+                      }
                       inputProps={{ placeholder: "Escolha a data" }}
-                      dateFormat="DD-MM-YYYY"
+                      dateFormat="DD/MM/YYYY"
                       timeFormat={false}
                       locale="pt-br"
                     />
@@ -330,7 +359,7 @@ const ServiceBayScheduleModal = ({
                       value={form.endDate || ""}
                       onChange={(val) => handleChange("endDate", val as string)}
                       inputProps={{ placeholder: "Escolha a data" }}
-                      dateFormat="DD-MM-YYYY"
+                      dateFormat="DD/MM/YYYY"
                       timeFormat={false}
                       locale="pt-br"
                     />
@@ -349,7 +378,7 @@ const ServiceBayScheduleModal = ({
                     </div>
                   ) : (
                     <TimePicker
-                      inputProps={{ className: "timePicker" }}
+                      inputProps={{ className: "timePicker border-1" }}
                       className="form-group-lg icon-right"
                       value={form.endTime || ""}
                       onChange={(val) => handleChange("endTime", val as string)}

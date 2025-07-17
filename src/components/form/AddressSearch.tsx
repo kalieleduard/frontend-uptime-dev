@@ -31,7 +31,6 @@ const AddressSearch: React.FC<AddressSearchProps> = ({
 }) => {
   const [query, setQuery] = useState('');
   const [suggestions, setSuggestions] = useState<any[]>([]);
-  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const debouncedSearch = debounce(async (searchQuery: string) => {
@@ -40,7 +39,6 @@ const AddressSearch: React.FC<AddressSearchProps> = ({
       return;
     }
 
-    setLoading(true);
     setError(null);
 
     try {
@@ -49,18 +47,14 @@ const AddressSearch: React.FC<AddressSearchProps> = ({
     } catch (err) {
       setError('Erro ao buscar endereços. Tente novamente.');
       setSuggestions([]);
-    } finally {
-      setLoading(false);
     }
   }, 500);
 
   useEffect(() => {
-    if(loading) {
-      debouncedSearch(query);
-      return () => {
-        debouncedSearch.cancel();
-      };
-    }
+    debouncedSearch(query);
+    return () => {
+      debouncedSearch.cancel();
+    };
   }, [query]);
 
   useEffect(() => {
@@ -80,10 +74,7 @@ const AddressSearch: React.FC<AddressSearchProps> = ({
     <ClearableInput
       type="text"
       value={query}
-      onChange={(e) => {
-        setLoading(true);
-        setQuery(e);
-      }}
+      onChange={(e) => setQuery(e)}
       placeholder={placeholder}
       disabled={disabled}
       onClear={() => {
@@ -91,12 +82,6 @@ const AddressSearch: React.FC<AddressSearchProps> = ({
         setQuery('');
       }}
     />
-
-    {loading && (
-      <div className="absolute right-3 top-2">
-        <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-500"></div>
-      </div>
-    )}
 
     {error && (
       <div className="text-red-500 text-sm mt-1">{error}</div>

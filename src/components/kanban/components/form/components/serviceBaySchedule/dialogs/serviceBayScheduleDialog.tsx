@@ -6,12 +6,13 @@ import Select from "@rio-cloud/rio-uikit/Select";
 import DatePicker from "@rio-cloud/rio-uikit/DatePicker";
 import TimePicker from "@rio-cloud/rio-uikit/TimePicker";
 
+import { fetchSchedulingByChassisList } from "../../../../../../../api/fetchScheduling";
+
 import { Occurrence } from "../../../../../../../models/occurrence";
 import { ServiceBay, ServiceBaySchedule } from "../../../../../../../models/serviceBay";
 
 import ErrorDialog from "../../../../../../dialogs/ErrorDialog";
 import ConfirmDialog from "../../../../../../dialogs/ConfirmDialog";
-import useScheduling from "../../../../../../../hooks/useScheduling";
 import moment from "moment";
 
 export interface IServiceBayScheduleForm {
@@ -54,7 +55,6 @@ export const ServiceBayScheduleDialog = ({
   const [form, setForm] = useState<IServiceBayScheduleForm>({});
 
   const [initialStartDate, setInitialStartDate] = useState<Date | null>(null);
-  const { scheduling } = useScheduling(occurrence?.scheduleId);
 
   useEffect(() => {
     setIsView(!!occurrence?.boxSchedule);
@@ -79,10 +79,18 @@ export const ServiceBayScheduleDialog = ({
     }
 
     // set initial start date to now + 1 hour
-    const now = new Date();
-    now.setMinutes(0);
-    now.setHours(now.getHours() + 1);
-    setInitialStartDate(now);
+    const fetchSchedulingDateInfo = async () => {
+      const schedulings = await fetchSchedulingByChassisList([occurrence?.vehicleChassis!]);
+      const scheduling = schedulings.find((scheduling) => scheduling?.scheduleNumber === occurrence?.scheduleNumber);
+      if (scheduling) setInitialStartDate(scheduling?.date);
+      else {
+        const now = new Date();
+        now.setMinutes(0);
+        now.setHours(now.getHours() + 1);
+        setInitialStartDate(now);
+      }
+    }
+    if (occurrence?.vehicleChassis && occurrence?.scheduleNumber) fetchSchedulingDateInfo();
   }, [isOpen]);
 
   const handleChange = (key: string, value: string) => {
@@ -94,7 +102,7 @@ export const ServiceBayScheduleDialog = ({
     e.preventDefault();
     setIsLoading(true);
 
-    const hasStartDate = (form.startDate && form.startTime) || scheduling?.date || initialStartDate;
+    const hasStartDate = (form.startDate && form.startTime) || initialStartDate;
 
     if (!form.serviceBay || !hasStartDate || !form.endDate || !form.endTime) {
       setError("Preencha todos os campos obrigatórios");
@@ -106,8 +114,8 @@ export const ServiceBayScheduleDialog = ({
       setServiceBaySchedule({
         serviceBay: form.serviceBay,
         occurrence: form.occurrence,
-        startDate: form.startDate || moment(scheduling?.date || initialStartDate).format("YYYY-MM-DD"),
-        startTime: form.startTime || (scheduling?.date || initialStartDate)?.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
+        startDate: form.startDate || moment(initialStartDate).format("YYYY-MM-DD"),
+        startTime: form.startTime || initialStartDate?.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
         endDate: form.endDate,
         endTime: form.endTime,
       });
@@ -135,7 +143,7 @@ export const ServiceBayScheduleDialog = ({
     <>
       <Dialog show={isOpen} onClose={onClose} bsSize="md">
         <form onSubmit={handleSubmit}>
-          <Dialog.Title title="Criar agenda de Box" />
+          <Dialog.Title title={isView ? "Agenda de Box" : "Criar agenda de Box"} />
 
           <Dialog.Body>
             <div>
@@ -152,14 +160,12 @@ export const ServiceBayScheduleDialog = ({
                     </span>
                     <span className="flex justify-between w-full text-size-14">
                       <span>
-                        Chassi:{" "}
-                        {occurrence?.vehicleChassis ?? "-"}
+                        Chassi: {occurrence?.vehicleChassis ?? "-"}
                       </span>
                       <div className="flex gap-8">
                         <span className="mt-[-8px]">
                           <strong>
-                            Ocorrência:{" "}
-                            {occurrence?.scheduleNumber ?? "-"}
+                            Ocorrência: {occurrence?.scheduleNumber ?? "-"}
                           </strong>
                         </span>
                       </div>
@@ -204,7 +210,6 @@ export const ServiceBayScheduleDialog = ({
                       className="form-group-lg icon-right"
                       value={
                         form.startDate ||
-                        scheduling?.date?.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }) ||
                         initialStartDate?.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }) || ""
                       }
                       onChange={(val) =>
@@ -234,7 +239,6 @@ export const ServiceBayScheduleDialog = ({
                       className="form-group-lg icon-right"
                       value={
                         form.startTime ||
-                        scheduling?.date?.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) ||
                         initialStartDate?.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) || ""
                       }
                       onChange={(val) =>

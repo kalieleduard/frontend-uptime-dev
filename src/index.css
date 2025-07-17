@@ -180,6 +180,10 @@ code {
   border-bottom-right-radius: 8px !important;
 }
 
+.input-group:is(:focus-within) .input-group-addon:last-child:not(.input-group-addon-label) {
+  box-shadow: none !important;
+}
+
 .TimePickerIncreaseButton {
   background: transparent !important;
 }
