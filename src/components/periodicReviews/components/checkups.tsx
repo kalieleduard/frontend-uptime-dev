@@ -27,10 +27,31 @@ const Checkups = ({ asset, scheduleWasSigned, loading }: ICheckupsProps) => {
       </div>}
       {!loading && activeTab === "tab1" && (
         <>
+          <div className="flex justify-between items-center actions-row">
+            <div />
+            <div className="form-group">
+              <div className="display-flex gap-10 align-items-end">
+                <div className="form-group">
+                  <button
+                    type="button"
+                    className="btn btn-default"
+                    onClick={handleOrderChange}
+                  >
+                    Por ordem
+                    <span
+                      className={`rioglyph rioglyph-chevron-${order} padding-left-10`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div className="grid grid-cols-2 gap-6 scrollable">
             {[
               ...(asset?.schedulings?.next ?? []),
-              ...(asset?.schedulings?.previous ?? []), 
+              ...(asset?.schedulings?.previous ?? []),
             ]
               ?.sort((a, b) =>
                 order === "up"

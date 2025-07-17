@@ -69,7 +69,7 @@ function useMaintenance(ids?: string[]) {
         setLoadMoreLoading(false);
 
         addLicensePlateAndAccountName([...assets, ...data]);
-        addCheckups([...assets, ...data]);
+        addCheckups(data);
     }
 
     const addLicensePlateAndAccountName = async (data: Asset[]) => {
@@ -84,13 +84,13 @@ function useMaintenance(ids?: string[]) {
     }
 
     const addCheckups = async (data: Asset[]) => {
-        const checkups = await fetchCheckupsByChassisList(data.map(asset => asset.chassis));
+        const checkups = await fetchCheckupsByChassisList(data.map(asset => asset.chassis), data);
         setAssets(prev => prev.map((asset, index) => ({
             ...asset,
-            schedulings: {
+            schedulings: checkups.find(el => el.chassis === asset.chassis) ? {
                 previous: checkups.find(el => el.chassis === asset.chassis)?.previous ?? [],
                 next: checkups.find(el => el.chassis === asset.chassis)?.next ?? [],
-            }
+            } : asset.schedulings
         })));
     }
 

@@ -3,6 +3,8 @@ import { Checkup } from "../models/checkup";
 import ApiService from "../services/api";
 import { Scheduling } from "../models/schedule";
 import { AssetSchedulingDto } from "../dtos/assetDto";
+import { getAssetIdByChassis } from "../utils/assetUtils";
+import { Asset } from "../models/asset";
 
 export const fetchCheckup = async (checkupId: string): Promise<Checkup | undefined> => {
     const apiService = new ApiService();
@@ -38,11 +40,15 @@ export const fetchCheckupByMetricAndModel = async (odometer: number, hourmeter: 
     }
 }
 
-export const fetchCheckupsByChassisList = async (chassisList: string[]): Promise<{ chassis: string, previous: Scheduling[], next: Scheduling[] }[]> => {
+export const fetchCheckupsByChassisList = async (chassisList: string[], assets: Asset[]): Promise<{ chassis: string, previous: Scheduling[], next: Scheduling[] }[]> => {
     const apiService = new ApiService();
 
     try {
-        const response = await apiService.post<any>(`/vehicle-checkup/batch`, {chassisList: chassisList.filter(Boolean)});
+        const response = await apiService.post<any>(`/vehicle-checkup/batch`, {
+            assets: chassisList
+            .filter(Boolean)
+            .map(identification => ({identification, id: getAssetIdByChassis(assets, identification)}))
+        });
         if (response.status === 200) {
             return response.data.map((data: any) => ({
                 chassis: data.chassis,

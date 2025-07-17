@@ -1,6 +1,5 @@
 import "./styles.scss";
 
-import { useState } from "react";
 import { Asset } from "../../models/asset";
 import Checkups from "./components/checkups";
 import OilChange from "./components/oilChange";
