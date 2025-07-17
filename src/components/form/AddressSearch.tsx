@@ -32,6 +32,7 @@ const AddressSearch: React.FC<AddressSearchProps> = ({
   const [query, setQuery] = useState('');
   const [suggestions, setSuggestions] = useState<any[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [isSelected, setIsSelected] = useState(true);
 
   const debouncedSearch = debounce(async (searchQuery: string) => {
     if (!searchQuery.trim()) {
@@ -51,6 +52,7 @@ const AddressSearch: React.FC<AddressSearchProps> = ({
   }, 500);
 
   useEffect(() => {
+    if (isSelected) return;
     debouncedSearch(query);
     return () => {
       debouncedSearch.cancel();
@@ -58,12 +60,13 @@ const AddressSearch: React.FC<AddressSearchProps> = ({
   }, [query]);
 
   useEffect(() => {
-    if (value) {
-      setQuery(value);
+    if (value || value === '') {
+      setQuery(value || '');
     }
   }, [value]);
 
   const handleAddressSelect = (address: any) => {
+    setIsSelected(true);
     setQuery(address.address.label);
     setSuggestions([]);
     onAddressSelect?.(address.address.label || address.address.postalCode);
@@ -74,11 +77,15 @@ const AddressSearch: React.FC<AddressSearchProps> = ({
     <ClearableInput
       type="text"
       value={query}
-      onChange={(e) => setQuery(e)}
+      onChange={(e) => {
+        setIsSelected(false);
+        setQuery(e);
+      }}
       placeholder={placeholder}
       disabled={disabled}
       onClear={() => {
         onAddressSelect?.(null);
+        setIsSelected(false);
         setQuery('');
       }}
     />

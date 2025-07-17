@@ -56,21 +56,6 @@ const VehicleChildForm = (props: IChildForm) => {
                             return isChassisAvailable;
                         }}
                         onSelectedOption={async (asset: Asset) => {
-                            const assetType = (type: string | undefined) => {
-                                if (asset.type === "truck") {
-                                    return "Caminhão";
-                                } else if (asset.type === "bus") {
-                                    return "Ônibus";
-                                } else if (asset.type === "van") {
-                                    return "Van";
-                                } else if (asset.type === "trailer") {
-                                    return "Carreta";
-                                } else if (asset.type === "car") {
-                                    return "Carro";
-                                }
-                                return "";
-                            }
-
                             props.setOccurrence && props.setOccurrence({
                                 vehicleChassis: asset.chassis,
                                 vehicleModel: asset.model,
@@ -88,7 +73,7 @@ const VehicleChildForm = (props: IChildForm) => {
                                     vehicleOdometer: assetMetrics[0].odometer,
                                     vehicleHourmeter: assetMetrics[0].hourmeter,
                                     vehicleId: asset.id,
-                                    vehicleType: assetType(asset.type),
+                                    vehicleType: asset.type,
                                 });
                             }
                         }}
@@ -152,8 +137,10 @@ const VehicleChildForm = (props: IChildForm) => {
                             { label: 'Carreta', id: 'trailer' },
                             { label: 'Carro', id: 'car' },
                         ]}
+                        disabled={props.disabledAllFields || props.disabledFields.includes("vehicleType")}
                         placeholder="Tipo de veículo"
                         className="w-full"
+                        value={props.occurrence?.vehicleType ? [props.occurrence?.vehicleType] : undefined}
                         onChange={(e) => props.occurrence && props.setOccurrenceValue('vehicleType', e?.id ?? null)}
                     />
                 </div>}

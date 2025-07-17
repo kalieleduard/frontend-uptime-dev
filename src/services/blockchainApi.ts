@@ -7,8 +7,8 @@ class BlockchainApiService {
 
   constructor() {
     const baseURL =
-      import.meta.env.VITE_API_URL ||
-      "https://api.latam-uptime-gateway.rio.cloud";
+      // import.meta.env.VITE_API_URL ||
+      "https://api.dev.latam-uptime-gateway.rio.cloud";
     const token = accessToken.getAccessToken() as AccessToken;
 
     this.axiosInstance = axios.create({

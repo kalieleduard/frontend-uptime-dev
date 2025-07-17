@@ -1,6 +1,4 @@
-import ApiService from "../services/api";
 import { SignedRevision } from "../models/signedRevision";
-import { fetchUser } from "./fetchUser";
 import BlockchainApiService from "../services/blockchainApi";
 
 export const signRevision = async (signedRevision: Partial<SignedRevision>): Promise<boolean> => {

@@ -143,7 +143,6 @@ export function useSchedulingFormAsset(setForm: (form: IAssetAndDriverForm) => v
         if (!assetsFetched.length) return;
 
         const asset = assetsFetched[0];
-        console.log(asset);
         if (form) {
             form.asset = asset;
             form.asset.chassis = identification;
