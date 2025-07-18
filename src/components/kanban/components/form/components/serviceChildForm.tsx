@@ -1048,7 +1048,9 @@ Adicionar Peça
                               updateDispatchList={(dispatch: OccurrenceDispatch) => setNewDispatches([...newDispatches, dispatch])}
                               dispatches={props.occurrence?.dispatches ?? []}
                               persona={props.persona}
+                              clickedChassis={props.occurrence?.vehicleChassis}
                           />
+
                       )
                 }
               </>
