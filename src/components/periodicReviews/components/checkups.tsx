@@ -3,7 +3,7 @@ import Card from "./card";
 import { Asset } from "../../../models/asset";
 import { Scheduling } from "../../../models/schedule";
 import { Loading } from "../../../utils/loading";
-import { EmptySchedules } from "./emptySchedules";
+import { EmptyNextSchedules } from "./emptySchedules";
 
 interface ICheckupsProps {
   asset: Asset | null;
@@ -21,7 +21,7 @@ const Checkups = ({ asset, scheduleWasSigned, loading }: ICheckupsProps) => {
   };
 
   return (
-    <div className="revision-content">
+    <div className="revision-content mr-10">
       {loading && <div className="flex justify-center items-center h-full">
         <Loading label="Carregando revisões..." />
       </div>}
@@ -66,7 +66,14 @@ const Checkups = ({ asset, scheduleWasSigned, loading }: ICheckupsProps) => {
               .map((scheduleCheckup: Scheduling) => <Card scheduling={scheduleCheckup} isOilChange={false} isSigned={scheduleWasSigned(scheduleCheckup.id)} finished={scheduleCheckup.isFinished} />)}
           </div>
 
-          <EmptySchedules schedules={[...(asset?.schedulings?.previous ?? []), ...(asset?.schedulings?.next ?? [])]} />
+          {
+            asset?.schedulings?.previous?.length === 0 && asset?.schedulings?.next?.length === 0 && (
+              <div className="border rounded-lg p-4 w-full">
+                <span className="text-size-14 text-color-dark">Não há revisões realizadas</span>
+              </div>)
+          }
+
+          {asset?.schedulings?.next?.length === 0 && <EmptyNextSchedules />}
         </>
       )}
     </div>
