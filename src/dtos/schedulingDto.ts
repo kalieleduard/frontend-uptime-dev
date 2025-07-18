@@ -3,6 +3,7 @@ import { Scheduling } from "../models/schedule";
 import { AssetDto } from "./assetDto";
 import { dealershipDto } from "./dealershipDto";
 import { driverDto } from "./driverDto";
+import { AssetSchedulingDto } from "./assetDto";
 
 export const SchedulingDto = (data: any): Scheduling => {
   return {
@@ -44,3 +45,39 @@ export const SchedulingDto = (data: any): Scheduling => {
     maintenanceStatus: data.vehicleSchedule.maintenance?.statusId,
   };
 };
+
+export const getAssetSchedulings = (nextCheckups: any[], previousCheckups: any[]) => {
+  if(nextCheckups.length === 0 || previousCheckups.length === 0) return {
+    previous: [],
+    next: [],
+  };
+
+  const interval = nextCheckups[1]?.odometer - nextCheckups[0]?.checkup?.range?.start;
+
+  return {
+    previous: previousCheckups
+      ?.map((data) => AssetSchedulingDto({ 
+        ...data, 
+        isFinished: true,
+        checkup: {
+          ...data.checkup,
+          range: {
+            start: data.checkup.range?.start || (data.schedule?.odometer ? Math.floor(data.schedule?.odometer / interval) * interval : null),
+            end: data.checkup.range?.start + interval,
+          },
+        }
+      })),
+    next: nextCheckups
+      ?.map((data) => AssetSchedulingDto({ 
+        ...data, 
+        isFinished: false,
+        checkup: {
+          ...data.checkup,
+          range: {
+            start: data.checkup.range?.start,
+            end: data.checkup.range?.start + interval,
+          },
+        }
+      })),
+  }
+}
