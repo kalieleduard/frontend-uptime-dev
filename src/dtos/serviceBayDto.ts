@@ -11,7 +11,7 @@ export const ServiceBayDto = (data: any): ServiceBay => {
 export const ServiceBayScheduleDto = (data: any): ServiceBaySchedule => {
   return {
     id: data.id,
-    occurrence: OccurrenceDto(data.occurrence),
+    // occurrence: OccurrenceDto(data.occurrence),
     serviceBay: ServiceBayDto(data.serviceBay),
     startDate: data.startDate ? new Date(data.startDate) : undefined,
     startHour: data.startDate ? new Date(data.startDate) : undefined,

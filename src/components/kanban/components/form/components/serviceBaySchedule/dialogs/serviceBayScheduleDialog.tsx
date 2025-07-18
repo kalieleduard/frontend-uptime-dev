@@ -57,14 +57,14 @@ export const ServiceBayScheduleDialog = ({
   const [initialStartDate, setInitialStartDate] = useState<Date | null>(null);
 
   useEffect(() => {
-    setIsView(!!occurrence?.boxSchedule);
-    if (occurrence?.boxSchedule) {
+    setIsView(!!occurrence?.serviceBaySchedule);
+    if (occurrence?.serviceBaySchedule) {
       setForm({
-        serviceBay: occurrence?.boxSchedule?.serviceBay?.id,
-        startDate: occurrence?.boxSchedule?.startDate ? (typeof occurrence?.boxSchedule?.startDate === "string" ? occurrence?.boxSchedule?.startDate : moment(occurrence?.boxSchedule?.startDate).format("YYYY-MM-DD")) : undefined,
-        startTime: occurrence?.boxSchedule?.startDate?.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
-        endDate: occurrence?.boxSchedule?.endDate?.toISOString(),
-        endTime: occurrence?.boxSchedule?.endDate?.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
+        serviceBay: occurrence?.serviceBaySchedule?.serviceBay?.id,
+        startDate: occurrence?.serviceBaySchedule?.startDate ? (typeof occurrence?.serviceBaySchedule?.startDate === "string" ? occurrence?.serviceBaySchedule?.startDate : moment(occurrence?.serviceBaySchedule?.startDate).format("YYYY-MM-DD")) : undefined,
+        startTime: occurrence?.serviceBaySchedule?.startDate?.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
+        endDate: occurrence?.serviceBaySchedule?.endDate?.toISOString(),
+        endTime: occurrence?.serviceBaySchedule?.endDate?.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
         occurrence: occurrence?.id,
       });
     } else {
@@ -199,7 +199,7 @@ export const ServiceBayScheduleDialog = ({
                   </label>
                   {isView ? (
                     <div className="text-[14px] text-[#98A2B3] mt-2">
-                      {occurrence?.boxSchedule?.startDate?.toLocaleDateString("pt-BR", {
+                      {occurrence?.serviceBaySchedule?.startDate?.toLocaleDateString("pt-BR", {
                         day: "2-digit",
                         month: "2-digit",
                         year: "numeric",
@@ -228,7 +228,7 @@ export const ServiceBayScheduleDialog = ({
                   </label>
                   {isView ? (
                     <div className="text-[14px] text-[#98A2B3] mt-2">
-                      {occurrence?.boxSchedule?.startDate?.toLocaleTimeString("pt-BR", {
+                      {occurrence?.serviceBaySchedule?.startDate?.toLocaleTimeString("pt-BR", {
                         hour: "2-digit",
                         minute: "2-digit",
                       })}
@@ -257,7 +257,7 @@ export const ServiceBayScheduleDialog = ({
                   </label>
                   {isView ? (
                     <div className="text-[14px] text-[#98A2B3] mt-2">
-                      {occurrence?.boxSchedule?.endDate?.toLocaleDateString("pt-BR", {
+                      {occurrence?.serviceBaySchedule?.endDate?.toLocaleDateString("pt-BR", {
                         day: "2-digit",
                         month: "2-digit",
                         year: "numeric",
@@ -283,7 +283,7 @@ export const ServiceBayScheduleDialog = ({
                   </label>
                   {isView ? (
                     <div className="text-[14px] text-[#98A2B3] mt-2">
-                      {occurrence?.boxSchedule?.endDate?.toLocaleTimeString("pt-BR", {
+                      {occurrence?.serviceBaySchedule?.endDate?.toLocaleTimeString("pt-BR", {
                         hour: "2-digit",
                         minute: "2-digit",
                       })}

@@ -115,12 +115,12 @@ const CallForm = (props: IForm) => {
               setHasError(!props.isValidStep(requiredFieldsByStep.CALL));
               const success = await props.save(props.occurrence);
               if (success) {
-                if (serviceBoxScheduleWasUpdated && props.occurrence.boxSchedule) {
+                if (serviceBoxScheduleWasUpdated && props.occurrence.serviceBaySchedule) {
                   // TODO: se der erro, desfazer o update da occurrence
                   await createServiceBaySchedule({
-                    ...props.occurrence.boxSchedule,
-                    occurrence: props.occurrence.boxSchedule.occurrence?.id,
-                    serviceBay: props.occurrence.boxSchedule.serviceBay?.id,
+                    ...props.occurrence.serviceBaySchedule,
+                    occurrence: props.occurrence.serviceBaySchedule.occurrence?.id,
+                    serviceBay: props.occurrence.serviceBaySchedule.serviceBay?.id,
                   });
                 }
                 setShowSuccessDialog(true);

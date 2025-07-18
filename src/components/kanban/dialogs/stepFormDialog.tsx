@@ -24,7 +24,6 @@ import ChangeStepForm from "../components/form/changeStepForm";
 import ConfirmDialog from "../../../components/dialogs/ConfirmDialog";
 import AssessmentForm from "../components/form/assessmentForm";
 
-import { fetchServiceBayScheduleByOccurrence } from "../../../api/fetchServiceBay";
 import { fetchOccurrence } from "../../../api/fetchOccurence";
 
 import "../styles.scss";
@@ -75,9 +74,9 @@ const StepFormDialog = (props: IFormDialogProps) => {
         props.persona,
         props.finalized
       );
-      const serviceBaySchedule = await fetchServiceBayScheduleByOccurrence(occurrence?.id ?? "");
-      setOccurrence(occurrence ? { ...occurrence, boxSchedule: serviceBaySchedule, accountName: props.occurrence?.accountName } : ({} as Occurrence));
-      setOccurrenceInit(occurrence ? { ...occurrence, boxSchedule: serviceBaySchedule, accountName: props.occurrence?.accountName } : ({} as Occurrence));
+      
+      setOccurrence(occurrence ? { ...occurrence, accountName: props.occurrence?.accountName } : ({} as Occurrence));
+      setOccurrenceInit(occurrence ? { ...occurrence, accountName: props.occurrence?.accountName } : ({} as Occurrence));
     };
     if (props.showDialog) fetchStep();
   }, [props.step, props.showDialog]);

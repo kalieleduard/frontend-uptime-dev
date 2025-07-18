@@ -42,13 +42,15 @@ const ServiceChildForm = (props: IChildForm) => {
 
   return (
       <>
-        {props.hiddenFields.includes('boxSchedule') || !['CONSULTANT'].includes(props.persona ?? '') ? null : <ServiceBayScheduleCard
+        {props.hiddenFields.includes('boxSchedule') || (
+          !['CONSULTANT'].includes(props.persona ?? '') && !props.occurrence?.serviceBaySchedule
+        ) ? null : <ServiceBayScheduleCard
             setServiceBaySchedule={(data?: ServiceBaySchedule | null) => {
               props.occurrence && props.setOccurrenceValue('boxSchedule', data ?? null);
               props.setServiceBoxScheduleWasUpdated?.(true);
             }}
             occurrence={props.occurrence ?? undefined}
-            disabled={props.disabledAllFields || props.disabledFields.includes('boxSchedule')}
+            disabled={props.disabledAllFields || props.disabledFields.includes('boxSchedule') || !['CONSULTANT'].includes(props.persona ?? '')}
         />}
 
         <div className="w-full my-6 p-6 pb-0 border rounded">

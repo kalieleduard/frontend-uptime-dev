@@ -124,8 +124,8 @@ export const VehicleCard = (props: IVehicleCardProps) => {
                   </SimpleTooltip>
                 </div>
                 <div className="truncate max-w-[120px] pl-4">
-                  <SimpleTooltip content={props.occurrence.boxSchedule?.serviceBay?.name} placement="top">
-                    <span>{props.occurrence.boxSchedule?.serviceBay?.name}</span>
+                  <SimpleTooltip content={props.occurrence.serviceBaySchedule?.serviceBay?.name} placement="top">
+                    <span>{props.occurrence.serviceBaySchedule?.serviceBay?.name}</span>
                   </SimpleTooltip>
                 </div>
               </div>
