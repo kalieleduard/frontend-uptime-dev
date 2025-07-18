@@ -29,10 +29,10 @@ export const AssetDto = (data: any): Asset => {
     campaigns: data.campaigns,
     accountName: data.accountName,
     schedulings: {
-      previous: [data.lastVehicleCheckup, ...data.previousCheckups]
+      previous: [data.lastVehicleCheckup, ...(data.previousCheckups ?? [])]
         ?.filter(Boolean)
         ?.map((checkup: any) => AssetSchedulingDto({ ...checkup, isFinished: true })) ?? [],
-      next: [...data.nextCheckups, data.nextVehicleCheckup]
+      next: [...(data.nextCheckups ?? []), data.nextVehicleCheckup]
         ?.filter(Boolean)
         ?.map((checkup) => AssetSchedulingDto({ ...checkup, isFinished: false })) ?? [],
       // made: data.madeCheckups?.map(AssetSchedulingDto) ?? [],

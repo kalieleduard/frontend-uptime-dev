@@ -66,7 +66,7 @@ const LeftSidebar = (props: SidebarProps) => {
       </div>
 
       {/* Asset Tree */}
-      <Sidebar closed={!showAssetTree} minWidth={300} resizable disableClose>
+      {enableAssetTree && <Sidebar closed={!showAssetTree} minWidth={300} resizable disableClose>
         <div className="w-full">
           <AssetTreeSidebar
             assetIds={props.assetIds}
@@ -81,7 +81,7 @@ const LeftSidebar = (props: SidebarProps) => {
             }
           />
         </div>
-      </Sidebar>
+      </Sidebar>}
 
       <div className="w-full">{props.children}</div>
     </div>

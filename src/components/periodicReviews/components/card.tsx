@@ -19,25 +19,20 @@ const Card = ({ scheduling, isOilChange, index, isSigned, finished }: ICardProps
 
   return (
     <div className={`border rounded-lg revision-card`}>
-      <div className={`flex justify-between items-center mb-2 px-4 border-color-light`}>
+      <div className={`flex justify-between items-center mb-2 px-4 border-color-light border-b`}>
         <SimpleTooltip
           placement="top"
           textAlignment="left"
-          content={scheduling.checkup?.odometer === 0 ?
-            'Revisão de entrega' :
-            !scheduling.checkup?.odometer ? '-' :
-              scheduling.checkup?.odometer?.toLocaleString('pt-Br') + ' Km'
-          }
+          content={scheduling.checkup?.name}
         >
           <p className="p-0 m-0 revision-card__title truncate">
-            {scheduling.checkup?.odometer === 0 ?
-              'Revisão de entrega' :
-              !scheduling.checkup?.odometer ? '-' :
-                scheduling.checkup?.odometer.toLocaleString('pt-Br') + ' Km'
-            }
+            {scheduling.checkup?.name}
           </p>
         </SimpleTooltip>
-        <span className="rioglyph rioglyph-eye-option cursor-pointer" onClick={() => setIsInfoDialogOpen(true)}></span>
+        <span 
+          className={`rioglyph rioglyph-eye-option ${scheduling.checkup?.services?.length ? 'cursor-pointer' : 'cursor-not-allowed'}`}
+          onClick={() => scheduling.checkup?.services?.length ? setIsInfoDialogOpen(true) : null} 
+        />
       </div>
 
       {/* <div className="flex justify-between mb-2 text-lg p-4 border-b border-color-light">
