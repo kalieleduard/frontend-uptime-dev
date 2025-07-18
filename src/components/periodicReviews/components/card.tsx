@@ -4,15 +4,17 @@ import { isOverdueCheckup } from "../../../services/periodicReviewsService";
 import { Scheduling } from "../../../models/schedule";
 import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 import { useState } from "react";
+import Checkbox from "@rio-cloud/rio-uikit/Checkbox";
 
 interface ICardProps {
   scheduling: Scheduling;
   isOilChange?: boolean;
   index?: number;
   isSigned?: boolean;
+  finished?: boolean;
 }
 
-const Card = ({ scheduling, isOilChange, index, isSigned }: ICardProps) => {
+const Card = ({ scheduling, isOilChange, index, isSigned, finished }: ICardProps) => {
   const [isOpen, setIsOpen] = useState(true);
 
   return (
@@ -21,14 +23,18 @@ const Card = ({ scheduling, isOilChange, index, isSigned }: ICardProps) => {
         <SimpleTooltip
           placement="top"
           textAlignment="left"
-          content={scheduling.checkup?.description
-            ? scheduling.checkup.description
-            : `Revisão ${String(index).padStart(2, "0")}`}
+          content={scheduling.checkup?.odometer === 0 ?
+            'Revisão de entrega' :
+            !scheduling.checkup?.odometer ? '-' :
+              scheduling.checkup?.odometer?.toLocaleString('pt-Br') + ' Km'
+          }
         >
           <p className="p-0 m-0 revision-card__title truncate">
-            {scheduling.checkup?.description
-              ? scheduling.checkup.description
-              : `Revisão ${String(index).padStart(2, "0")}`}
+            {scheduling.checkup?.odometer === 0 ?
+              'Revisão de entrega' :
+              !scheduling.checkup?.odometer ? '-' :
+                scheduling.checkup?.odometer.toLocaleString('pt-Br') + ' Km'
+            }
           </p>
         </SimpleTooltip>
         <span className="rioglyph rioglyph-eye-option cursor-pointer" onClick={() => setIsOpen(!isOpen)}></span>
@@ -42,13 +48,13 @@ const Card = ({ scheduling, isOilChange, index, isSigned }: ICardProps) => {
       </div> */}
 
       {isOpen && <>
-        <div className={`flex justify-between gap-3 p-4 ${isMobile() ? "flex-wrap" : ""}`}>
+        <div className={`flex justify-between gap-3 p-4 border-color-light border-b ${isMobile() ? "flex-wrap" : ""}`}>
           <div className="form-group w-full">
             <label>OS nº:</label>
             <input
               type="text"
               readOnly
-              value={scheduling?.os}
+              value={scheduling.isFinished ? scheduling?.os : ''}
               className="form-control mt-1 p-2 border border-gray-300 rounded-md text-gray-700 input-sm"
             />
           </div>
@@ -59,18 +65,18 @@ const Card = ({ scheduling, isOilChange, index, isSigned }: ICardProps) => {
             <input
               type="text"
               readOnly
-              value={scheduling.date?.toLocaleDateString("pt-BR")}
+              value={scheduling.isFinished ? scheduling.date?.toLocaleDateString("pt-BR") : ''}
               className="form-control mt-1 p-2 border border-gray-300 rounded-md text-gray-700 input-sm"
             />
           </div>
         </div>
-        <div className="form-group flex flex-wrap justify-between p-4 field-section">
+        <div className="form-group flex flex-wrap justify-between p-4 field-section border-color-light border-b">
           <label className="block w-full text-size-12 text-color-dark">
             Horímetro:
             <input
               type="text"
               readOnly
-              value={scheduling.hourmeter?.toLocaleString("pt-Br")}
+              value={scheduling.isFinished ? scheduling.hourmeter?.toLocaleString("pt-Br") : ''}
               className="form-control mt-1 p-2 border border-gray-300 rounded-md text-gray-700"
             />
           </label>
@@ -79,25 +85,78 @@ const Card = ({ scheduling, isOilChange, index, isSigned }: ICardProps) => {
             <input
               type="text"
               readOnly
-              value={scheduling.odometer?.toLocaleString("pt-Br")}
+              value={scheduling.isFinished ? scheduling.odometer?.toLocaleString("pt-Br") : ''}
               className="form-control mt-1 p-2 border border-gray-300 rounded-md text-gray-700"
             />
           </label>
         </div>
 
-        <div className="flex justify-between items-center font-semibold text-color-primary text-teal-600 footer-card">
-          <span
-            className={`w-3/4 text-size-12 ${!isSigned ? "text-color-gray" : ""}`}
-          >
-            Carimbo Digital{" "}
-            <span style={{ display: isSigned ? "block" : "none" }}>
-              Marcado
-            </span>
-          </span>
-          <span
-            className={`w-1/4 text-size-20 rioglyph rioglyph-ok-circle ${!isSigned ? "text-color-gray" : ""}`}
-          />
+        <div className="form-group flex flex-wrap justify-between p-4 field-section border-color-light border-b">
+          <label className="block w-full text-size-12 text-color-dark">
+            Concessionária:
+            <input
+              type="text"
+              readOnly
+              value={scheduling.isFinished ? scheduling.dealership?.name : ''}
+              className="form-control mt-1 p-2 border border-gray-300 rounded-md text-gray-700"
+            />
+          </label>
+          <label className="block w-full text-size-12 text-color-dark">
+            Consultor:
+            <input
+              type="text"
+              readOnly
+              value={scheduling.isFinished ? scheduling.consultant : ''}
+              className="form-control mt-1 p-2 border border-gray-300 rounded-md text-gray-700"
+            />
+          </label>
         </div>
+
+        <div className="form-group flex flex-wrap p-4 field-section border-color-light border-b">
+          {[
+            {
+              label: 'Assentamento',
+              value: 'assentamento'
+            },
+            {
+              label: 'L',
+              value: 'l'
+            },
+            {
+              label: 'MP1',
+              value: 'mp1'
+            },
+            {
+              label: 'MP2',
+              value: 'mp2'
+            },
+          ].map((item) => <Checkbox key={item.value} className="text-left mr-8 mb-2" checked={false}>
+            <span className="text-size-14 text-color-dark">{item.label}</span>
+          </Checkbox>)}
+        </div>
+
+        <div className="flex items-center font-semibold text-color-primary text-teal-600 footer-card">
+          {
+            finished && !isSigned ?
+              <div className={`text-size-14 flex items-center gap-8 justify-center w-full`}>
+                <span>Realizado</span>
+                <img src="/assets/images/check-icon.svg" alt="Check icon" />
+              </div>
+            :
+            isSigned ?
+              <div className={`text-size-14 flex items-center gap-8 justify-center w-full`}>
+                <span>Autenticado <br /> via Blockchain</span>
+                <img src="/assets/images/blockchain-enabled.svg" alt="Enabled Blockchain icon" />
+              </div>
+            :
+              <div className={`text-size-14 flex items-center gap-8 justify-center w-full text-color-gray`}>
+                <span>Aguardando <br /> autenticação</span>
+                <img src="/assets/images/blockchain-disabled.svg" alt="Disabled Blockchain icon" />
+              </div>
+          }
+        </div>
+
+
       </>}
     </div>
   );

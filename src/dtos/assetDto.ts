@@ -29,8 +29,12 @@ export const AssetDto = (data: any): Asset => {
     campaigns: data.campaigns,
     accountName: data.accountName,
     schedulings: {
-      previous: data.previousCheckups?.map((checkup: any) => AssetSchedulingDto({ ...checkup, isSigned: true })) ?? [],
-      next: data.nextCheckups?.map(AssetSchedulingDto) ?? [],
+      previous: [data.lastVehicleCheckup, ...data.previousCheckups]
+        ?.filter(Boolean)
+        ?.map((checkup: any) => AssetSchedulingDto({ ...checkup, isFinished: true })) ?? [],
+      next: [...data.nextCheckups, data.nextVehicleCheckup]
+        ?.filter(Boolean)
+        ?.map((checkup) => AssetSchedulingDto({ ...checkup, isFinished: false })) ?? [],
       // made: data.madeCheckups?.map(AssetSchedulingDto) ?? [],
       // last: data.lastVehicleCheckup ? AssetSchedulingDto(data.lastVehicleCheckup) : undefined,
       // next: data.nextVehicleCheckup ? AssetSchedulingDto({...data.nextVehicleCheckup, schedule: data.nextVehicleCheckup.schedule }) : undefined,
@@ -40,19 +44,26 @@ export const AssetDto = (data: any): Asset => {
 
 export const AssetSchedulingDto = (data: any): Scheduling => {
   return {
-      id: data.id ?? data.schedule?.id,
-      scheduleNumber: data.scheduleNumber,
-      checkup: CheckupDto({ ...data.checkup, odometer: data.schedule?.odometer, type: SchedulingType.PREVENTIVA, hourMeter: data.schedule?.hourMeter }),
-      hourmeter: data.schedule?.hourMeter,
-      odometer: data.schedule?.odometer,
-      asset: undefined,
-      driver: undefined,
-      date: data.maintenance?.statusId === 'FINISHED' ?
-          data.maintenance?.checkoutDate && new Date(data.maintenance?.checkoutDate) :
-          data.schedule?.scheduledDate && new Date(data.schedule.scheduledDate),
-      os: data.maintenance?.serviceOrder,
-      isSigned: data.isSigned ?? false,
-      maintenanceStatus: data.maintenance?.statusId
+    id: data.id ?? data.schedule?.id,
+    scheduleNumber: data.scheduleNumber,
+    checkup: CheckupDto({
+      odometer: data.checkup?.range?.start ?? data.schedule?.odometer ?? null,
+      hourMeter: data.schedule?.hourMeter,
+      type: SchedulingType.PREVENTIVA,
+      range: data?.checkup?.range ?? { 
+        start: data.schedule?.odometer, end: null 
+      }
+    }),
+    hourmeter: data.schedule?.hourMeter,
+    odometer: data.schedule?.odometer || data.checkup?.range?.start,
+    asset: undefined,
+    driver: undefined,
+    date: data.maintenance?.statusId === 'FINISHED' ?
+      data.maintenance?.checkoutDate && new Date(data.maintenance?.checkoutDate) :
+      data.schedule?.scheduledDate && new Date(data.schedule.scheduledDate),
+    os: data.maintenance?.serviceOrder,
+    isFinished: data.isFinished ?? false,
+    maintenanceStatus: data.maintenance?.statusId
   };
 }
 

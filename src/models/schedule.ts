@@ -22,7 +22,7 @@ export interface Scheduling {
   odometer?: number;
   hourmeter?: number;
   os?: string;
-  isSigned?: boolean;
+  isFinished?: boolean;
   criticality?: number;
 }
 
