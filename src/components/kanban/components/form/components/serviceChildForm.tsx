@@ -17,6 +17,10 @@ import { useEffect } from "react";
 
 const ServiceChildForm = (props: IChildForm) => {
   const [newDispatches, setNewDispatches] = useState<OccurrenceDispatch[]>([]);
+  const [manualLocation, setManualLocation] = useState(
+      !!props.occurrence?.manualDriverLocation
+  );
+
   useEffect(() => {
     if (
         !props.hiddenFields.includes('country') &&
@@ -24,8 +28,16 @@ const ServiceChildForm = (props: IChildForm) => {
     ) {
       props.setOccurrenceValue('country', 'Brasil');
     }
-// eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [props.hiddenFields, props.occurrence?.country, props.setOccurrenceValue]);
+    if (!props.occurrence?.occurrenceType) {
+      props.setOccurrenceValue('occurrenceType', 'undefined');
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.occurrence]);
+
+  useEffect(() => {
+    setManualLocation(!!props.occurrence?.manualDriverLocation);
+  }, [props.occurrence?.manualDriverLocation]);
+
 
 
   return (
@@ -61,18 +73,75 @@ const ServiceChildForm = (props: IChildForm) => {
             )}
           </div>
 
-          <div className={`flex justify-between w-full gap-6 ${isMobile() ? 'flex-wrap' : ''}`}>
-            {props.hiddenFields.includes('driverCheckInDriver') ? null : (
-                <div className={`form-group form-group-lg w-full ${props.hasError && props.requiredFields.includes('driverCheckInDriver') && !props.occurrence?.driverCheckInDriver ? 'has-error' : ''}`}>
-                  <label htmlFor="driverCheckInDriver" className="truncate">Localização do motorista{props.requiredFields.includes('driverCheckInDriver') ? ' *' : ''}</label>
-                  <AddressSearch
-                      value={props.occurrence?.driverCheckInDriver}
-                      onAddressSelect={(address) => props.occurrence && props.setOccurrenceValue('driverCheckInDriver', address ?? null)}
-                      disabled={props.disabledAllFields || props.disabledFields.includes('driverCheckInDriver')}
-                  />
-                </div>
-            )}
-          </div>
+          {/* Checkbox para localização manual */}
+          {!props.hiddenFields.includes('manualLocationCheckbox') && (
+              <div className="form-group form-group-lg w-full mb-4">
+                <input
+                    type="checkbox"
+                    id="manualLocation"
+                    checked={manualLocation}
+                    onChange={(e) => {
+                      setManualLocation(e.target.checked);
+                      if (e.target.checked) {
+                        props.setOccurrenceValue('driverCheckInDriver', null);
+                      } else {
+                        props.setOccurrenceValue('manualDriverLocation', '');
+                      }
+                    }}
+                    // Remova o disabled para teste, ou use uma condição para garantir que ele só desabilita quando realmente precisa
+                    disabled={props.disabledAllFields === true}
+                />
+                <label htmlFor="manualLocation" className="ml-2 cursor-pointer">
+                  Inserir local manualmente
+                </label>
+              </div>
+          )}
+
+
+          {/* Campo de endereço do motorista (address search ou manual) */}
+          {!props.hiddenFields.includes('driverCheckInDriver') && (
+              <div className={`form-group form-group-lg w-full ${
+                  props.hasError &&
+                  props.requiredFields.includes('driverCheckInDriver') &&
+                  !props.occurrence?.driverCheckInDriver &&
+                  !props.occurrence?.manualDriverLocation
+                      ? 'has-error'
+                      : ''
+              }`}>
+                <label htmlFor="driverCheckInDriver" className="truncate">
+                  Localização do motorista
+                  {props.requiredFields.includes('driverCheckInDriver') ? ' *' : ''}
+                </label>
+                {!!props.occurrence?.manualDriverLocation ? (
+                    <input
+                        type="text"
+                        id="manualDriverLocation"
+                        className="form-control"
+                        placeholder="Digite o endereço manualmente"
+                        value={props.occurrence?.manualDriverLocation ?? ''}
+                        onChange={(e) =>
+                            props.setOccurrenceValue('manualDriverLocation', e.target.value)
+                        }
+                        disabled={props.disabledAllFields}
+                        maxLength={200}
+                    />
+                ) : (
+                    <AddressSearch
+                        value={props.occurrence?.driverCheckInDriver}
+                        onAddressSelect={(address) =>
+                            props.setOccurrenceValue('driverCheckInDriver', address ?? null)
+                        }
+                        disabled={
+                            props.disabledAllFields ||
+                            props.disabledFields.includes('driverCheckInDriver')
+                        }
+                    />
+                )}
+              </div>
+          )}
+
+
+
 
           <div className="flex justify-between w-full gap-6 flex-wrap">
             {props.hiddenFields.includes('mechanicLocation') ? null : (
@@ -149,14 +218,15 @@ const ServiceChildForm = (props: IChildForm) => {
                       ].map((group: any) => ({ id: group.id, label: group.label }))}
                       value={[props.occurrence?.criticality?.toString() ?? "undefined"]}
                       onChange={(e) => {
-                        if (e?.id !== "undefined") {
-                          props.occurrence && props.setOccurrenceValue('criticality', Number(e?.id));
+                        if (e && e.id !== "undefined") {
+                          props.occurrence && props.setOccurrenceValue('criticality', Number(e.id));
                         } else {
                           props.occurrence && props.setOccurrenceValue('criticality', undefined);
                         }
                       }}
                       disabled={props.disabledAllFields || props.disabledFields.includes('criticality')}
                   />
+
                 </div>
             )}
 
@@ -731,66 +801,71 @@ Adicionar Peça
             )}
 
             {props.hiddenFields.includes('occurrenceType') ? null : (
-                <div className={`flex justify-between w-full gap-6 ${isMobile() ? 'flex-wrap' : ''}`}>
-                  <div className={`form-group form-group-lg w-full ${props.hasError && props.requiredFields.includes('occurrenceType') && !props.occurrence?.occurrenceType ? 'has-error' : ''}`}>
-                    <label htmlFor="occurrenceType" className="block mb-1 text-sm font-medium text-gray-700 truncate">
-                      Tipo de ocorrência{props.requiredFields.includes('occurrenceType') ? ' *' : ''}
-                    </label>
-                    <Select
-                        id="occurrenceType"
-                        className="w-full"
-                        options={[
-                          { id: "undefined", label: "Selecione o tipo de ocorrência" },
-                          { id: "P", label: "Preventiva" },
-                          { id: "A", label: "Socorro" },
-                          { id: "W", label: "Guincho" },
-                          { id: "V", label: "Veículo na Concessionária" } // Opção adicionada
-                        ].filter((option) => {
-                          if (!props.occurrence?.scheduleNumber) return option.id !== 'P';
-                          else return option.id === 'P';
-                        })}
-                        value={[
-                          props.occurrence?.scheduleNumber ? 'P' : (props.occurrence?.occurrenceType ?? "undefined")
-                        ]}
-                        onChange={(e) => {
-                          if (e && e.id !== "undefined") {
-                            props.occurrence && props.setOccurrenceValue('criticality', Number(e.id));
-                          } else {
-                            props.occurrence && props.setOccurrenceValue('criticality', undefined);
-                          }
-                        }}
-
-                        disabled={
-                            !!props.occurrence?.scheduleNumber ||
-                            props.disabledAllFields ||
-                            props.disabledFields.includes('occurrenceType')
+                <div className={`form-group form-group-lg w-full ${props.hasError && props.requiredFields.includes('occurrenceType') && !props.occurrence?.occurrenceType ? 'has-error' : ''}`}>
+                  <label htmlFor="occurrenceType" className="truncate">
+                    Tipo de ocorrência{props.requiredFields.includes('occurrenceType') ? ' *' : ''}
+                  </label>
+                  <Select
+                      id="occurrenceType"
+                      className="w-full"
+                      options={[
+                        { id: "undefined", label: "Selecione o tipo de ocorrência" },
+                        { id: "P", label: "Preventiva" },
+                        { id: "A", label: "Socorro" },
+                        { id: "W", label: "Guincho" },
+                        { id: "V", label: "Veículo na Concessionária" }
+                      ]
+                          // Filtra opções conforme sua regra de negócio
+                          .filter((option) => {
+                            // Se não tem agendamento, esconde Preventiva
+                            if (!props.occurrence?.scheduleNumber) return option.id !== 'P';
+                            // Se tem agendamento, só mostra Preventiva
+                            else return option.id === 'P';
+                          })}
+                      value={[
+                        // Se tem agendamento, sempre 'P'
+                        props.occurrence?.scheduleNumber ? 'P' : (props.occurrence?.occurrenceType ?? "undefined")
+                      ]}
+                      onChange={(e) => {
+                        if (e && e.id !== "undefined") {
+                          props.occurrence && props.setOccurrenceValue('occurrenceType', e.id);
+                        } else {
+                          props.occurrence && props.setOccurrenceValue('occurrenceType', undefined);
                         }
-                    />
-                  </div>
+                      }}
+                      disabled={
+                          !!props.occurrence?.scheduleNumber ||
+                          props.disabledAllFields ||
+                          props.disabledFields.includes('occurrenceType')
+                      }
+                  />
+                </div>
+            )}
 
-                  {props.occurrence?.occurrenceType === 'W' && (
-                      <div className={`form-group form-group-lg w-full ${props.hasError && props.requiredFields.includes('partner') && !props.occurrence?.partnerId ? 'has-error' : ''}`}>
-                        <label htmlFor="partner" className="block mb-1 text-sm font-medium text-gray-700 truncate">
-                          Guincho{props.requiredFields.includes('partner') ? ' *' : ''}
-                        </label>
-                        <Select
-                            id="partner"
-                            className="w-full"
-                            options={[
-                              { id: "undefined", label: "Selecione o guincho" },
-                              ...(props.partners?.map((partner: any) => ({ id: partner.id, label: partner.name })) ?? []),
-                            ]}
-                            value={[props.occurrence?.partnerId ?? "undefined"]}
-                            onChange={(e) => {
-                              props.occurrence && props.setOccurrenceValue('partnerId', e?.id);
-                            }}
-                            disabled={
-                                props.disabledAllFields ||
-                                props.disabledFields.includes('partner')
-                            }
-                        />
-                      </div>
-                  )}
+            {props.occurrence?.occurrenceType === 'W' && (
+                <div className={`form-group form-group-lg w-full ${props.hasError && props.requiredFields.includes('partner') && !props.occurrence?.partnerId ? 'has-error' : ''}`}>
+                  <label htmlFor="partner" className="truncate">
+                    Guincho{props.requiredFields.includes('partner') ? ' *' : ''}
+                  </label>
+                  <Select
+                      id="partner"
+                      className="w-full"
+                      options={[
+                        { id: "undefined", label: "Selecione o guincho" },
+                        ...(props.partners?.map((partner) => ({
+                          id: partner.id,
+                          label: partner.name
+                        })) ?? [])
+                      ]}
+                      value={[props.occurrence?.partnerId ?? "undefined"]}
+                      onChange={(e) => {
+                        props.occurrence && props.setOccurrenceValue('partnerId', e?.id);
+                      }}
+                      disabled={
+                          props.disabledAllFields ||
+                          props.disabledFields.includes('partner')
+                      }
+                  />
                 </div>
             )}
 
@@ -1062,3 +1137,4 @@ Adicionar Peça
 }
 
 export default ServiceChildForm;
+

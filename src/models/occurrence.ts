@@ -28,7 +28,7 @@ export interface OccurrencePartOrderPart {
 
 export interface Occurrence {
   id: string; // Service unique identifier
-  
+
   // Vehicle Information
   vehicleId?: string; // ID do veículo (Aberto - OBRIGATÓRIO)
   vehicleChassis: string; // Chassi (Aberto - OBRIGATÓRIO)
@@ -53,6 +53,7 @@ export interface Occurrence {
   driverLicenseNumber?: string; // CNH do motorista (ABERTO, OPCIONAL)
   driverPhone?: string; // Telefone (ABERTO, OPCIONAL)
   driverCheckInDriver?: string; // Localização Motorista (ABERTO, OBRIGATÓRIO)
+  manualDriverLocation?: string; // Novo campo: Localização do motorista inserido manualmente (ABERTO, OPCIONAL)
 
   // Dealership Information
   dealershipName?: string; // Nome da Concessionária (AUTOMÁTICO)
@@ -102,10 +103,10 @@ export interface Occurrence {
   modules?: OccurrenceModule[];
   observation?: string; // Observações (ABERTO, OPCIONAL)
   status?: string; // Status (ABERTO, OPCIONAL)
-  
+
   // Steps
   steps?: OccurrenceStep[];
-  
+
   // Mechanical Assistance
   dispatches?: OccurrenceDispatch[];
   boxMechanic?: string;  // Consultor mecânico para o box
@@ -113,7 +114,7 @@ export interface Occurrence {
   repairBox?: string;
   createdAt?: Date;
   updatedAt?: Date;
-  
+
   visualInspection?: string; // Inspeção visual (Anexo, OPCIONAL)
 
   partnerId?: string; // ID do parceiro (ABERTO, OPCIONAL)
@@ -166,3 +167,4 @@ export interface OccurrenceDispatch {
   descriptionRefusal?: string;
   driver?: string;
 }
+
