@@ -21,7 +21,7 @@ const Checkups = ({ asset, scheduleWasSigned, loading }: ICheckupsProps) => {
   };
 
   return (
-    <div className="revision-content mr-10">
+    <div className="revision-content pr-10">
       {loading && <div className="flex justify-center items-center h-full">
         <Loading label="Carregando revisões..." />
       </div>}
