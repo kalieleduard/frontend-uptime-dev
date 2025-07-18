@@ -111,21 +111,21 @@ const Card = ({ scheduling, isOilChange, index, isSigned, finished }: ICardProps
           {[
             {
               label: 'Assentamento',
-              value: 'assentamento'
+              value: 'Assentamento'
             },
             {
               label: 'L',
-              value: 'l'
+              value: 'L'
             },
             {
               label: 'MP1',
-              value: 'mp1'
+              value: 'MP1'
             },
             {
               label: 'MP2',
-              value: 'mp2'
+              value: 'MP2'
             },
-          ].map((item) => <Checkbox key={item.value} className="text-left mr-8 mb-2" checked={false}>
+          ].map((item) => <Checkbox key={item.value} className="text-left mr-8 mb-2" checked={scheduling.checkup?.name === item.value}>
             <span className="text-size-14 text-color-dark">{item.label}</span>
           </Checkbox>)}
         </div>

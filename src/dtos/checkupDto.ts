@@ -1,8 +1,8 @@
 import { Checkup } from "../models/checkup";
 
 export const CheckupDto = (data: any): Checkup => {
+  console.log(data);
   if (!data) {
-    console.warn("CheckupDto recebeu dados inválidos:", data);
     return {
       id: "",
       name: "",
@@ -20,7 +20,8 @@ export const CheckupDto = (data: any): Checkup => {
 
   return {
     id: data.id ?? '',
-    name: checkupIdentification,
+    type: data.type,
+    name: data.checkupType || checkupIdentification,
     description: checkupIdentification,
     odometer: data.range?.start,
     hourmeter: null,

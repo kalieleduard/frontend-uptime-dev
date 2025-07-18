@@ -1,5 +1,6 @@
 import { SchedulingType } from "../enums/taskType";
 import { Asset } from "../models/asset";
+import { Dealership } from "../models/dealership";
 import { Scheduling } from "../models/schedule";
 import { getGroupIdByName } from "../services/groupService";
 import { AssetPlanDto } from "./assetPlanDto";
@@ -29,12 +30,12 @@ export const AssetDto = (data: any): Asset => {
     campaigns: data.campaigns,
     accountName: data.accountName,
     schedulings: {
-      previous: [data.lastVehicleCheckup, ...(data.previousCheckups ?? [])]
+      previous: data.previousCheckups
         ?.filter(Boolean)
         ?.map((checkup: any) => AssetSchedulingDto({ ...checkup, isFinished: true })) ?? [],
-      next: [...(data.nextCheckups ?? []), data.nextVehicleCheckup]
+      next: data.nextCheckups
         ?.filter(Boolean)
-        ?.map((checkup) => AssetSchedulingDto({ ...checkup, isFinished: false })) ?? [],
+        ?.map((checkup: any) => AssetSchedulingDto({ ...checkup, isFinished: false })) ?? [],
       // made: data.madeCheckups?.map(AssetSchedulingDto) ?? [],
       // last: data.lastVehicleCheckup ? AssetSchedulingDto(data.lastVehicleCheckup) : undefined,
       // next: data.nextVehicleCheckup ? AssetSchedulingDto({...data.nextVehicleCheckup, schedule: data.nextVehicleCheckup.schedule }) : undefined,
@@ -47,12 +48,14 @@ export const AssetSchedulingDto = (data: any): Scheduling => {
     id: data.id ?? data.schedule?.id,
     scheduleNumber: data.scheduleNumber,
     checkup: CheckupDto({
+      // checkupType: data.checkup?.checkupType,
       odometer: data.checkup?.range?.start ?? data.schedule?.odometer ?? null,
       hourMeter: data.schedule?.hourMeter,
       type: SchedulingType.PREVENTIVA,
       range: data?.checkup?.range ?? { 
         start: data.schedule?.odometer, end: null 
-      }
+      },
+      checkupType: data.maintenance?.checkupType,
     }),
     hourmeter: data.schedule?.hourMeter,
     odometer: data.schedule?.odometer || data.checkup?.range?.start,
@@ -63,7 +66,12 @@ export const AssetSchedulingDto = (data: any): Scheduling => {
       data.schedule?.scheduledDate && new Date(data.schedule.scheduledDate),
     os: data.maintenance?.serviceOrder,
     isFinished: data.isFinished ?? false,
-    maintenanceStatus: data.maintenance?.statusId
+    maintenanceStatus: data.maintenance?.statusId,
+    dealership: {
+      id: data.maintenance?.dealershipId ?? '',
+      name: data.maintenance?.dealershipName ?? '',
+      address: data.maintenance?.dealershipAddress ?? '',
+    }
   };
 }
 
