@@ -3,6 +3,7 @@ import Card from "./card";
 import { Asset } from "../../../models/asset";
 import { Scheduling } from "../../../models/schedule";
 import { Loading } from "../../../utils/loading";
+import { EmptySchedules } from "./emptySchedules";
 
 interface ICheckupsProps {
   asset: Asset | null;
@@ -64,6 +65,8 @@ const Checkups = ({ asset, scheduleWasSigned, loading }: ICheckupsProps) => {
               )
               .map((scheduleCheckup: Scheduling) => <Card scheduling={scheduleCheckup} isOilChange={false} isSigned={scheduleWasSigned(scheduleCheckup.id)} finished={scheduleCheckup.isFinished} />)}
           </div>
+
+          <EmptySchedules schedules={[...(asset?.schedulings?.previous ?? []), ...(asset?.schedulings?.next ?? [])]} />
         </>
       )}
     </div>
