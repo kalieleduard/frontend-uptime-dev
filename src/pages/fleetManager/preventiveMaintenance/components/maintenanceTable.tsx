@@ -427,16 +427,16 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
 
                       {column.value === "ultimaRevisao" && (
                         <div className="ultima-revisao">
-                          {asset.schedulings?.previous?.[0] && (
+                          {asset.schedulings?.previous?.[asset.schedulings?.previous?.length - 1] && (
                             <div
                               className="display-flex flex-column"
                               key={assetIndex}
                             >
                               <span className="flex items-center justify-between">
-                                {asset.schedulings?.previous?.[0]?.checkup?.name}
+                                {asset.schedulings?.previous?.[asset.schedulings?.previous?.length - 1]?.checkup?.name}
                                 <span
                                   className={
-                                    asset.schedulings?.previous?.[0]?.date
+                                    asset.schedulings?.previous?.[asset.schedulings?.previous?.length - 1]?.date
                                       ? "rioglyph-ok-circle text-color-status-available"
                                       : ""
                                   }
@@ -444,14 +444,14 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                               </span>
                               <span
                                 className={
-                                  asset.schedulings?.previous?.[0]?.date
+                                  asset.schedulings?.previous?.[asset.schedulings?.previous?.length - 1]?.date
                                     ? "text-color-info"
                                     : "text-color-secondary"
                                 }
                               >
-                                {!asset.schedulings?.previous?.[0]?.date
+                                {!asset.schedulings?.previous?.[asset.schedulings?.previous?.length - 1]?.date
                                   ? ""
-                                  : `Realizada em ${asset.schedulings?.previous?.[0]?.date.toLocaleDateString(
+                                  : `Realizada em ${asset.schedulings?.previous?.[asset.schedulings?.previous?.length - 1]?.date.toLocaleDateString(
                                     "pt-BR"
                                   )}`}
                               </span>
