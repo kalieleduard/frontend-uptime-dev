@@ -6,11 +6,11 @@ import { SignedRevision } from "../../../models/signedRevision";
 
 interface IOilChangeProps {
   asset: Asset | null;
-  scheduleWasSigned: (scheduleId: string) => boolean;
+  blockchainData: (scheduleId: string) => SignedRevision | undefined;
   loading: boolean;
 }
 
-const OilChange = ({ asset, scheduleWasSigned, loading }: IOilChangeProps) => {
+const OilChange = ({ asset, blockchainData, loading }: IOilChangeProps) => {
   const [order, setOrder] = useState<string>("down");
   const handleOrderChange = () => setOrder(order === "down" ? "up" : "down");
   const [activeTab, setActiveTab] = useState("tab1");
@@ -78,7 +78,7 @@ const OilChange = ({ asset, scheduleWasSigned, loading }: IOilChangeProps) => {
           </h3>
           <div className="grid grid-cols-2 gap-6 scrollable">
             {[].map((scheduleCheckup: Scheduling) => (
-                <Card scheduling={scheduleCheckup} isOilChange={true} isSigned={scheduleWasSigned(scheduleCheckup.id)} />
+                <Card scheduling={scheduleCheckup} isOilChange={true} isSigned={!!blockchainData(scheduleCheckup.id)?.id} />
               ))}
           </div>
         </>
@@ -91,7 +91,7 @@ const OilChange = ({ asset, scheduleWasSigned, loading }: IOilChangeProps) => {
           </h3>
           <div className="grid grid-cols-2 gap-6 scrollable">
             {[].map((scheduleCheckup: Scheduling) => (
-                <Card scheduling={scheduleCheckup} isOilChange={true} isSigned={scheduleWasSigned(scheduleCheckup.id)} />
+                <Card scheduling={scheduleCheckup} isOilChange={true} isSigned={!!blockchainData(scheduleCheckup.id)?.id} />
               ))}
           </div>
         </>

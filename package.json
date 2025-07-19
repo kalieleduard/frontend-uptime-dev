@@ -41,6 +41,7 @@
     "env-cmd": "^10.1.0",
     "events": "3.3.0",
     "iframe-resizer-react": "1.1.0",
+    "js-html2pdf": "^1.1.4",
     "lodash": "4.17.21",
     "oidc-client-ts": "3.1.0",
     "qs": "6.13.1",

@@ -7,28 +7,74 @@ import { EmptyNextSchedules } from "./emptySchedules";
 import { useRef } from 'react';
 import { useReactToPrint } from "react-to-print";
 import PeriodicReviewsPdf from "./periodicReviewsPdf";
-// import Html2Pdf from "js-html2pdf";
+import Html2Pdf from "js-html2pdf";
+import { SignedRevision } from "../../../models/signedRevision";
 
 interface ICheckupsProps {
   asset: Asset | null;
-  scheduleWasSigned: (scheduleId: string) => boolean;
+  blockchainData: (scheduleId: string) => SignedRevision | undefined;
   loading: boolean;
 }
 
-const Checkups = ({ asset, scheduleWasSigned, loading }: ICheckupsProps) => {
+const Checkups = ({ asset, blockchainData, loading }: ICheckupsProps) => {
   const contentRef = useRef<HTMLDivElement>(null);
-  const reactToPrintFn = useReactToPrint({
+  const [downloading, setDownloading] = useState(false);
+
+  /**
+     * Divide uma array de Scheduling em subarrays de até 4 elementos cada.
+     * @param schedulings Array de Scheduling
+     * @returns Array de arrays, cada um com até 4 Scheduling
+     */
+  function paginateSchedulings(schedulings: Scheduling[]): Scheduling[][] {
+    const result: Scheduling[][] = [];
+    for (let i = 0; i < schedulings.length; i += 4) {
+      result.push(schedulings.slice(i, i + 4));
+    }
+    return result;
+  }
+
+  const downloadPeriodicReviews = useReactToPrint({
     contentRef,
     documentTitle: "Manutenções e Revisões",
-    // print: async (printIframe) => {
-    //   const document = printIframe.contentDocument;
-    //   if (document) {
-    //     const html = document.getElementById("contentRef");
-    //     console.log(html);
-    //     // const exporter = new Html2Pdf(html, { filename: "Manutenções e Revisões.pdf" });
-    //     // exporter.getPdf(true);
-    //   }
-    // },
+    print: async (printIframe) => {
+      setDownloading(true);
+      const document = printIframe.contentDocument;
+      if (document) {
+        try {
+          const html = document.getElementById("contentRef");
+          const exporter = new Html2Pdf(
+            html,
+            {
+              filename: `Manutenções e Revisões - ${asset?.name}.pdf`,
+              image: { type: 'jpeg', quality: 0.98 },
+              html2canvas: { scale: 2, logging: true, dpi: 192, letterRendering: true },
+              jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+              pagebreak: { mode: 'css', before: '.page-break' }
+            }
+          );
+          // Generate PDF
+          const pdf = await exporter.getPdf(false);
+
+          // Remove last page (blank page) if it exists
+          pdf.deletePage(paginateSchedulings([
+            ...(asset?.schedulings?.previous ?? []),
+            ...(asset?.schedulings?.next ?? []),
+          ]).length + 1);
+
+          // Open pdf in new tab
+          const blob = pdf.output('blob');
+          const url = URL.createObjectURL(blob);
+          window.open(url, '_blank');
+
+          // Download pdf
+          pdf.save(`Manutenções e Revisões - ${asset?.name}.pdf`);
+
+        } catch (error) {
+          console.info(error);
+        }
+        setDownloading(false);
+      }
+    },
   });
 
   const [order, setOrder] = useState<string>("down");
@@ -36,7 +82,7 @@ const Checkups = ({ asset, scheduleWasSigned, loading }: ICheckupsProps) => {
   const handleOrderChange = () => setOrder(order === "down" ? "up" : "down");
 
   return (
-    <div className="revision-content pr-10">
+    <div className="revision-content pr-5">
       {loading && <div className="flex justify-center items-center h-full">
         <Loading label="Carregando revisões..." />
       </div>}
@@ -45,18 +91,20 @@ const Checkups = ({ asset, scheduleWasSigned, loading }: ICheckupsProps) => {
           <button
             type="button"
             className="btn btn-default mt-8"
-            onClick={reactToPrintFn}
+            onClick={() => {
+              setDownloading(true);
+              downloadPeriodicReviews();
+            }}
+            disabled={downloading}
           >
-            Baixar
-            <span
-              className={`rioglyph rioglyph-download padding-left-10`}
-              aria-hidden="true"
-            />
+            {downloading ? "Baixando..." : "Baixar"}
+            {!downloading && (
+              <span
+                className={`rioglyph rioglyph-download padding-left-10`}
+                aria-hidden="true"
+              />
+            )}
           </button>
-
-          <div ref={contentRef} id="contentRef" className="printContent">
-            <PeriodicReviewsPdf asset={asset} scheduleWasSigned={scheduleWasSigned} order={order} />
-          </div>
 
           <div className="flex justify-between items-center actions-row mt-10">
             <div>Revisões realizadas</div>
@@ -82,7 +130,7 @@ const Checkups = ({ asset, scheduleWasSigned, loading }: ICheckupsProps) => {
                   ? (b.odometer ?? 0) - (a.odometer ?? 0)
                   : (a.odometer ?? 0) - (b.odometer ?? 0)
               )
-              .map((scheduleCheckup: Scheduling) => <Card scheduling={scheduleCheckup} isOilChange={false} isSigned={scheduleWasSigned(scheduleCheckup.id)} finished={scheduleCheckup.isFinished} />)}
+              .map((scheduleCheckup: Scheduling) => <Card scheduling={scheduleCheckup} isOilChange={false} isSigned={!!blockchainData(scheduleCheckup.id)?.id} finished={scheduleCheckup.isFinished} />)}
           </div>
 
           {
@@ -93,6 +141,17 @@ const Checkups = ({ asset, scheduleWasSigned, loading }: ICheckupsProps) => {
           }
 
           {asset?.schedulings?.next?.length === 0 && <EmptyNextSchedules />}
+
+          <div className={`mt-[200px] ${!downloading ? "hidden" : ""}`}>
+            <div ref={contentRef} id="contentRef">
+              <PeriodicReviewsPdf
+                asset={asset}
+                blockchainData={blockchainData}
+                order={order}
+                paginateSchedulings={paginateSchedulings}
+              />
+            </div>
+          </div>
         </div>
       )}
     </div>
