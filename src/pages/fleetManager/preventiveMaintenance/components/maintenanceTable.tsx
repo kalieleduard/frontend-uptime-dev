@@ -254,10 +254,16 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                       {renderOdometerData(column.value, asset)}
                       {renderHourmeterData(column.value, asset)}
 
-                      {(column.value === "licensePlate") && (
-                        <SimpleTooltip content={asset.licensePlate}>
-                          <div className="truncate">{asset.licensePlate ?? 'Carregando...'}</div>
-                        </SimpleTooltip>
+                      {column.value === "licensePlate" && (
+                        asset.licensePlate ? (
+                          <SimpleTooltip content={asset.licensePlate} placement="top">
+                            <div className="truncate">{asset.licensePlate}</div>
+                          </SimpleTooltip>
+                        ) : (
+                          <div className="animate-pulse">
+                            <div className="w-3/4 h-4 bg-gray-300 rounded" />
+                          </div>
+                        )
                       )}
                     </td>
                   ))}
@@ -304,18 +310,24 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                       {renderHourmeterData(column.value, asset)}
 
                       {column.value === "revisoes" && (
-                        <div className="revisoes-periodicas">
-                          <button
-                            type="button"
-                            className="btn btn-primary btn-action text-size-22"
-                            onClick={() => handlePeriodicReviewSidebar(asset)}
-                          >
-                            <span
-                              className="rioglyph rioglyph-book"
-                              aria-hidden="true"
-                            ></span>
-                          </button>
-                        </div>
+                        asset.schedulings?.previous ? (
+                          <div className="revisoes-periodicas">
+                            <button
+                              type="button"
+                              className="btn btn-primary btn-action text-size-22"
+                              onClick={() => handlePeriodicReviewSidebar(asset)}
+                            >
+                              <span
+                                className="rioglyph rioglyph-book"
+                                aria-hidden="true"
+                              ></span>
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="animate-pulse">
+                            <div className="w-3/4 h-4 bg-gray-300 rounded" />
+                          </div>
+                        )
                       )}
 
                       {column.value === "score" && (

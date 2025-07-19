@@ -35,12 +35,13 @@ function usePeriodicReviews({ chassis, scheduleIds, userRole, dialog }: IUsePeri
         if(dialog) fetchData();
     }, [scheduleIds, chassis, dialog]);
 
-    const scheduleWasSigned = (scheduleId: string) => {
+    const blockchainData = (scheduleId: string): SignedRevision | undefined => {
         const occurrence = occurrenceList.find((occurrence: Occurrence) => occurrence.scheduleId === scheduleId);
-        return signedRevisions.some((signedRevision: SignedRevision) => signedRevision.id === occurrence?.id);
+        const signedRevision = signedRevisions.find((signedRevision: SignedRevision) => signedRevision.id === occurrence?.id);
+        return signedRevision;
     }
 
-    return { activeTab, setActiveTab, scheduleWasSigned, loading };
+    return { activeTab, setActiveTab, blockchainData, loading };
 }
 
 export default usePeriodicReviews;

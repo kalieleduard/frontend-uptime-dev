@@ -17,7 +17,7 @@ function useMaintenance(ids?: string[]) {
     const [disableBigNumber, setDisableBigNumber] = useState<boolean>(false);
 
     const loadAssetsPaged = async (filteredAssetIds?: string[], filteredByAssetTree?: boolean, allAssets?: Asset[]) => {
-        if(!allAssets?.length) {
+        if (!allAssets?.length) {
             setLoading(false);
             return
         };
@@ -25,7 +25,7 @@ function useMaintenance(ids?: string[]) {
 
         const assetIds = filteredAssetIds !== undefined && filteredAssetIds !== null ? filteredAssetIds : fetchedAssets.map(asset => asset.id);
         setAssetIds(assetIds);
-        
+
         const assetIdSet = new Set(assetIds);
         const assetsSummary = fetchedAssets
             .filter(asset => assetIdSet.has(asset.id))
@@ -34,7 +34,7 @@ function useMaintenance(ids?: string[]) {
                 identification: asset.chassis,
                 name: asset.name ?? "",
             }));
-            
+
         // if(filteredByAssetTree) setDisableBigNumber(fetchedAssets.length !== assetsSummary.length);
 
         setAllSummaryAssets(assetsSummary);
@@ -43,7 +43,7 @@ function useMaintenance(ids?: string[]) {
         for (let i = 0; i < assetIds.length; i += chunkSize) {
             pagedIds.push(assetsSummary.slice(i, i + chunkSize));
         }
-        
+
         setAssetIdsPaged(pagedIds);
         setPage(0);
         getAssets(pagedIds, 0);
@@ -90,7 +90,10 @@ function useMaintenance(ids?: string[]) {
             schedulings: checkups.find(el => el.chassis === asset.chassis) ? {
                 previous: checkups.find(el => el.chassis === asset.chassis)?.previous ?? [],
                 next: checkups.find(el => el.chassis === asset.chassis)?.next ?? [],
-            } : asset.schedulings
+            } : {
+                previous: asset.schedulings?.previous ?? [],
+                next: asset.schedulings?.next ?? []
+            }
         })));
     }
 

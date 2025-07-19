@@ -32,13 +32,10 @@ export const AssetDto = (data: any): Asset => {
     schedulings: {
       previous: data.previousCheckups
         ?.filter(Boolean)
-        ?.map((checkup: any) => AssetSchedulingDto({ ...checkup, isFinished: true })) ?? [],
+        ?.map((checkup: any) => AssetSchedulingDto({ ...checkup, isFinished: true })),
       next: data.nextCheckups
         ?.filter(Boolean)
-        ?.map((checkup: any) => AssetSchedulingDto({ ...checkup, isFinished: false })) ?? [],
-      // made: data.madeCheckups?.map(AssetSchedulingDto) ?? [],
-      // last: data.lastVehicleCheckup ? AssetSchedulingDto(data.lastVehicleCheckup) : undefined,
-      // next: data.nextVehicleCheckup ? AssetSchedulingDto({...data.nextVehicleCheckup, schedule: data.nextVehicleCheckup.schedule }) : undefined,
+        ?.map((checkup: any) => AssetSchedulingDto({ ...checkup, isFinished: false })),
     }
   };
 };

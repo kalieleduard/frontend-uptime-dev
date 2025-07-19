@@ -26,7 +26,12 @@ export const fetchMaintenance = async (assetsSummary: IAssetSummary[]): Promise<
     if (response.status === 200) {
       const assets = response.data.list.map((el: any) => {
         const asset = assetsSummary.find((asset: IAssetSummary) => asset.id === el.vehicle.assetId);
-        return AssetDto({...el, vehicle: { ...el.vehicle, chassis: asset?.identification, name: asset?.name }});
+        return AssetDto({
+          ...el, 
+          vehicle: { ...el.vehicle, chassis: asset?.identification, name: asset?.name },
+          previousCheckups: null,
+          nextCheckups: null,
+        });
       });
       cancelAbortController = undefined;
       return [

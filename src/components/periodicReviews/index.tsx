@@ -15,7 +15,7 @@ interface IIPeriodicReviewsProps {
 }
 
 const PeriodicReviews = ({ dialog, closeSidebar, asset, scheduleIds, userRole }: IIPeriodicReviewsProps) => {
-  const { activeTab, setActiveTab, scheduleWasSigned, loading } = usePeriodicReviews({ chassis: asset?.chassis ?? "", scheduleIds, userRole, dialog });
+  const { activeTab, setActiveTab, blockchainData, loading } = usePeriodicReviews({ chassis: asset?.chassis ?? "", scheduleIds, userRole, dialog });
 
   return (
     <>
@@ -58,9 +58,9 @@ const PeriodicReviews = ({ dialog, closeSidebar, asset, scheduleIds, userRole }:
               </button>
             </div> */}
 
-            {activeTab === "revisoes" && <Checkups asset={asset} scheduleWasSigned={scheduleWasSigned} loading={loading} />}
+            {activeTab === "revisoes" && <Checkups asset={asset} blockchainData={blockchainData} loading={loading} />}
 
-            {activeTab === "trocaDeOleo" && <OilChange asset={asset} scheduleWasSigned={scheduleWasSigned} loading={loading} />}
+            {activeTab === "trocaDeOleo" && <OilChange asset={asset} blockchainData={blockchainData} loading={loading} />}
           </div>
         </div>
       </div>

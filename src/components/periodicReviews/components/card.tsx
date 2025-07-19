@@ -30,7 +30,7 @@ const Card = ({ scheduling, isOilChange, index, isSigned, finished }: ICardProps
           </p>
         </SimpleTooltip>
         <span 
-          className={`rioglyph rioglyph-eye-option ${scheduling.checkup?.services?.length ? 'cursor-pointer' : 'cursor-not-allowed'}`}
+          className={`rioglyph rioglyph-eye-option ${scheduling.checkup?.services?.length ? 'cursor-pointer text-color-primary' : 'cursor-not-allowed'}`}
           onClick={() => scheduling.checkup?.services?.length ? setIsInfoDialogOpen(true) : null} 
         />
       </div>
