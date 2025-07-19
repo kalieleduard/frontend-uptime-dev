@@ -4,6 +4,10 @@ import { Asset } from "../../../models/asset";
 import { Scheduling } from "../../../models/schedule";
 import { Loading } from "../../../utils/loading";
 import { EmptyNextSchedules } from "./emptySchedules";
+import { useRef } from 'react';
+import { useReactToPrint } from "react-to-print";
+import PeriodicReviewsPdf from "./periodicReviewsPdf";
+// import Html2Pdf from "js-html2pdf";
 
 interface ICheckupsProps {
   asset: Asset | null;
@@ -12,13 +16,24 @@ interface ICheckupsProps {
 }
 
 const Checkups = ({ asset, scheduleWasSigned, loading }: ICheckupsProps) => {
+  const contentRef = useRef<HTMLDivElement>(null);
+  const reactToPrintFn = useReactToPrint({
+    contentRef,
+    documentTitle: "Manutenções e Revisões",
+    // print: async (printIframe) => {
+    //   const document = printIframe.contentDocument;
+    //   if (document) {
+    //     const html = document.getElementById("contentRef");
+    //     console.log(html);
+    //     // const exporter = new Html2Pdf(html, { filename: "Manutenções e Revisões.pdf" });
+    //     // exporter.getPdf(true);
+    //   }
+    // },
+  });
+
   const [order, setOrder] = useState<string>("down");
 
   const handleOrderChange = () => setOrder(order === "down" ? "up" : "down");
-
-  const handleDownload = () => {
-    console.log("download");
-  };
 
   return (
     <div className="revision-content pr-10">
@@ -26,11 +41,11 @@ const Checkups = ({ asset, scheduleWasSigned, loading }: ICheckupsProps) => {
         <Loading label="Carregando revisões..." />
       </div>}
       {!loading && (
-        <>
+        <div>
           <button
             type="button"
             className="btn btn-default mt-8"
-            onClick={handleDownload}
+            onClick={reactToPrintFn}
           >
             Baixar
             <span
@@ -38,6 +53,10 @@ const Checkups = ({ asset, scheduleWasSigned, loading }: ICheckupsProps) => {
               aria-hidden="true"
             />
           </button>
+
+          <div ref={contentRef} id="contentRef" className="printContent">
+            <PeriodicReviewsPdf asset={asset} scheduleWasSigned={scheduleWasSigned} order={order} />
+          </div>
 
           <div className="flex justify-between items-center actions-row mt-10">
             <div>Revisões realizadas</div>
@@ -74,7 +93,7 @@ const Checkups = ({ asset, scheduleWasSigned, loading }: ICheckupsProps) => {
           }
 
           {asset?.schedulings?.next?.length === 0 && <EmptyNextSchedules />}
-        </>
+        </div>
       )}
     </div>
   );
