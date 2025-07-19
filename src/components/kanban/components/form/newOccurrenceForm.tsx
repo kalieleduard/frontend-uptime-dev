@@ -105,12 +105,12 @@ const NewOccurrenceForm = (props: IForm) => {
               steps: [{...props.step, latest: 0 }]
             });
             if (wasCreated) {
-              if (props.occurrence.boxSchedule) {
+              if (props.occurrence.serviceBaySchedule) {
                 // TODO: se der erro, desfazer o create da occurrence
                 await createServiceBaySchedule({
-                  ...props.occurrence.boxSchedule,
-                  occurrence: props.occurrence.boxSchedule.occurrence?.id,
-                  serviceBay: props.occurrence.boxSchedule.serviceBay?.id,
+                  ...props.occurrence.serviceBaySchedule,
+                  occurrence: props.occurrence.serviceBaySchedule.occurrence?.id,
+                  serviceBay: props.occurrence.serviceBaySchedule.serviceBay?.id,
                 });
               }
               setShowSuccessDialog(true);

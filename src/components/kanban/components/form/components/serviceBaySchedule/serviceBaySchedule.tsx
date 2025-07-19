@@ -31,7 +31,7 @@ const ServiceBayScheduleCard = (props: IServiceBayScheduleCardProps) => {
     return (
         <>
             <div className="flex flex-col w-full gap-6 my-6 p-6 border rounded">
-                <span className="text-color-dark">Box de reparo<b>{props.occurrence?.boxSchedule ? ': ' + props.occurrence?.boxSchedule?.serviceBay?.name : ''}</b></span>
+                <span className="text-color-dark">Box de reparo<b>{props.occurrence?.serviceBaySchedule ? ': ' + props.occurrence?.serviceBaySchedule?.serviceBay?.name : ''}</b></span>
                 <div className="flex items-center justify-between gap-[25px] w-full">
                     <div className="flex justify-between w-full gap-8 items-center">
                         <div className="flex items-center justify-center p-2 border rounded w-[100px] h-[40px]">
@@ -46,7 +46,7 @@ const ServiceBayScheduleCard = (props: IServiceBayScheduleCardProps) => {
                                 Data de atualização
                             </span>
                             <span className="text-color-dark text-size-14">
-                                {props.occurrence?.boxSchedule ? props.occurrence?.updatedAt?.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }) : '-'}
+                                {props.occurrence?.serviceBaySchedule ? props.occurrence?.updatedAt?.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }) : '-'}
                             </span>
                         </div>
                         <div className="flex w-full items-center justify-start px-[10px] gap-2 h-[48px] bg-[#F9FDFD] border-2 border-[#CEF0F3] rounded">
@@ -54,15 +54,15 @@ const ServiceBayScheduleCard = (props: IServiceBayScheduleCardProps) => {
                             <span className="font-semibold ml-4">
                                 {
                                     [
-                                        props.occurrence?.boxSchedule?.startDate?.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }),
-                                        props.occurrence?.boxSchedule?.endDate?.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })
+                                        props.occurrence?.serviceBaySchedule?.startDate?.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }),
+                                        props.occurrence?.serviceBaySchedule?.endDate?.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })
                                     ].join(' - ') ?? '-'
                                 }
                             </span>
                         </div>
                         <div className="flex w-full items-center justify-start px-[10px] gap-2 h-[48px] bg-[#F9FDFD] border-2 border-[#CEF0F3] rounded">
                             <span className="rioglyph rioglyph-workshop bg-[#FFFFFF] p-2 border rounded" />
-                            <span className="font-semibold ml-4">{props.occurrence?.boxSchedule ? dealership?.name : "-"}</span>
+                            <span className="font-semibold ml-4">{props.occurrence?.serviceBaySchedule ? dealership?.name : "-"}</span>
                         </div>
                         
                         {props.disabled ? null : <button
@@ -71,7 +71,7 @@ const ServiceBayScheduleCard = (props: IServiceBayScheduleCardProps) => {
                             onClick={() => setIsOpen(true)}
                             aria-label="Box de reparo"
                         >
-                            {props.occurrence?.boxSchedule ? 'Ver agendamento' : 'Agendar Box'}
+                            {props.occurrence?.serviceBaySchedule ? 'Ver agendamento' : 'Agendar Box'}
                         </button>}
                     </div>
                 </div>
@@ -81,8 +81,8 @@ const ServiceBayScheduleCard = (props: IServiceBayScheduleCardProps) => {
                 isOpen={isOpen}
                 onClose={() => setIsOpen(false)}
                 onDelete={async () => {
-                    if(props.occurrence?.boxSchedule?.id) {
-                        await deleteServiceBaySchedule(props.occurrence.boxSchedule.id);
+                    if(props.occurrence?.serviceBaySchedule?.id) {
+                        await deleteServiceBaySchedule(props.occurrence.serviceBaySchedule.id);
                     }
                     props.setServiceBaySchedule(undefined);
                 }}

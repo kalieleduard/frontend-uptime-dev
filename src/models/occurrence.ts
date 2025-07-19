@@ -46,7 +46,7 @@ export interface Occurrence {
   vehicleStopped?: boolean; // Unidade Parada (SIM/NÃO) - OBRIGATÓRIO
 
   // Box Schedule
-  boxSchedule?: ServiceBaySchedule;
+  serviceBaySchedule?: ServiceBaySchedule;
 
   // Driver Information
   driverName?: string; // Nome do motorista (ABERTO, OBRIGATÓRIO)

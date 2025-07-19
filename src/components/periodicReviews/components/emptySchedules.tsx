@@ -1,16 +1,6 @@
-import { Scheduling } from "../../../models/schedule";
-
-interface IEmptySchedulesProps {
-  schedules: Scheduling[];
-}
-
-export const EmptySchedules = ({ schedules }: IEmptySchedulesProps) => {
-  return schedules.length === 0 ? (
+export const EmptyNextSchedules = () => {
+  return (
     <div>
-      <div className="border rounded-lg p-4 w-full">
-        <span className="text-size-14 text-color-dark">Não há revisões realizadas</span>
-      </div>
-
       <div className="my-8 mx-2">
         Próximas revisões
       </div>
@@ -35,5 +25,5 @@ export const EmptySchedules = ({ schedules }: IEmptySchedulesProps) => {
         </div>
       </div>
     </div>
-  ) : null;
+  );
 };

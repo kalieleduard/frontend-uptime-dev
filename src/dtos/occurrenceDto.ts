@@ -1,5 +1,6 @@
 import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../enums/occurrenceStep";
 import { Occurrence, OccurrenceDispatch, OccurrenceStep } from "../models/occurrence";
+import { ServiceBayScheduleDto } from "./serviceBayDto";
 
 export const OccurrenceStepDto = (data: any): OccurrenceStep => ({
   id: data.uuid,
@@ -118,6 +119,8 @@ export const OccurrenceDto = (data: any): Occurrence => {
     updatedAt: data.updatedAt ? new Date(data.updatedAt) : undefined,
 
     dispatches: (data.dispatches ?? []).map(OccurrenceDispatchDto),
+
+    serviceBaySchedule: data.serviceBaySchedule ? ServiceBayScheduleDto(data.serviceBaySchedule) : undefined,
   };
 };
 
@@ -133,6 +136,7 @@ export const SummaryOccurrenceDto = (data: any): Occurrence => ({
   criticality: data.criticality,
   scheduleId: data.scheduleUuid,
   steps: Object.values(data.steps ?? {}).map(SummaryOccurrenceStepDto),
+  serviceBaySchedule: data.serviceBaySchedule ? ServiceBayScheduleDto(data.serviceBaySchedule) : undefined,
 });
 
 export const OccurrenceDispatchDto = (data: any): OccurrenceDispatch => ({

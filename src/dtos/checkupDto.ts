@@ -1,7 +1,6 @@
 import { Checkup } from "../models/checkup";
 
 export const CheckupDto = (data: any): Checkup => {
-  console.log(data);
   if (!data) {
     return {
       id: "",
