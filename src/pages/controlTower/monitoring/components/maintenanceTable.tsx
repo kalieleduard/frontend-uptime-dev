@@ -110,7 +110,7 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
           <div className="truncate">
             {asset.odometer.toLocaleString("pt-BR") + " km"}
             <SimpleTooltip content={`Atualizado em ${asset?.lastOdometerUpdate?.toLocaleDateString("pt-BR")}`}>
-              <div className="text-size-11 margin-top-5 text-color-highlight truncate">
+              <div className="text-size-11 margin-top-5 text-color-highlight !whitespace-normal">
                 {asset?.lastOdometerUpdate ? `Atualizado em ${asset?.lastOdometerUpdate?.toLocaleDateString("pt-BR")}` : ""}
               </div>
             </SimpleTooltip>
@@ -134,7 +134,7 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
             {getUptimeAsset(asset, props.uptimeAssets)
               ?.lastOdometerUpdate ? (
               <SimpleTooltip content={`Atualizado em ${getUptimeAsset(asset, props.uptimeAssets)?.lastOdometerUpdate?.toLocaleDateString("pt-BR")}`}>
-                <div className="text-size-11 margin-top-5 text-color-highlight truncate">
+                <div className="text-size-11 margin-top-5 text-color-highlight !whitespace-normal">
                   Atualizado em {getUptimeAsset(asset, props.uptimeAssets)?.lastOdometerUpdate?.toLocaleDateString("pt-BR")}
                 </div>
               </SimpleTooltip>
@@ -160,7 +160,7 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
           <div className="truncate">
             {asset.hourmeter.toLocaleString("pt-BR") + " h"}
             <SimpleTooltip content={`Atualizado em ${asset?.lastHourmeterUpdate?.toLocaleDateString("pt-BR")}`}>
-              <div className="text-size-11 margin-top-5 text-color-highlight truncate">
+              <div className="text-size-11 margin-top-5 text-color-highlight !whitespace-normal">
                 {asset?.lastHourmeterUpdate ? `Atualizado em ${asset?.lastHourmeterUpdate?.toLocaleDateString("pt-BR")}` : ""}
               </div>
             </SimpleTooltip>
@@ -184,7 +184,7 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
             {getUptimeAsset(asset, props.uptimeAssets)
               ?.lastHourmeterUpdate ? (
               <SimpleTooltip content={`Atualizado em ${getUptimeAsset(asset, props.uptimeAssets)?.lastHourmeterUpdate?.toLocaleDateString("pt-BR")}`}>
-                <div className="text-size-11 margin-top-5 text-color-highlight truncate">
+                <div className="text-size-11 margin-top-5 text-color-highlight !whitespace-normal">
                   Atualizado em {getUptimeAsset(asset, props.uptimeAssets)?.lastHourmeterUpdate?.toLocaleDateString("pt-BR")}
                 </div>
               </SimpleTooltip>
@@ -256,11 +256,6 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                     <td
                       key={`${column.value}-${assetIndex}-${colIndex}`}
                       data-field={column.label}
-                      style={
-                        column.value !== "veiculo"
-                          ? { whiteSpace: "nowrap" }
-                          : {}
-                      }
                     >
                       {renderSchedulingData(column.value, asset)}
 
@@ -303,7 +298,7 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                       {column.value === "accountName" && (
                         asset.accountName ? (
                           <SimpleTooltip content={asset.accountName} placement="top">
-                            <div className="truncate">{asset.accountName}</div>
+                            <div className="line-clamp-3">{asset.accountName}</div>
                           </SimpleTooltip>
                         ) : (
                           <div className="animate-pulse">
