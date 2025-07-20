@@ -1,6 +1,8 @@
 import Select from "@rio-cloud/rio-uikit/Select";
 import "./styles.css";
 import { ScheduleViewType } from "../..";
+import SearchAutocomplete from "../../../../../../components/form/searchAutocomplete";
+import { ServiceBaySchedule } from "../../../../../../models/serviceBay";
 
 interface ICalendarTitleProps {
   currentDate: Date;
@@ -9,7 +11,10 @@ interface ICalendarTitleProps {
   handleScheduleSidebar: () => void;
   scheduleViewType: ScheduleViewType;
   setScheduleViewType: (scheduleViewType: ScheduleViewType) => void;
-  onCreateSchedule: () => void; // ✅ NOVA PROP
+  onCreateSchedule: () => void;
+  consultantMonthSchedule: ServiceBaySchedule[];
+  goToDate: (date: Date) => void;
+  openScheduleModal: (schedule: ServiceBaySchedule) => void;
 }
 
 const Title = ({
@@ -19,7 +24,10 @@ const Title = ({
   scheduleViewType,
   handleScheduleSidebar,
   setScheduleViewType,
-  onCreateSchedule, // ✅ DESTRUCTURE AQUI
+  onCreateSchedule,
+  consultantMonthSchedule,
+  goToDate,
+  openScheduleModal
 }: ICalendarTitleProps) => {
 
   const getFormatedFirstWeekDay = () => {
@@ -94,13 +102,44 @@ const Title = ({
           btnClassName="btn btn-primary btn-outline"
           value={[scheduleViewType]}
         />
+
+        <div className="w-[300px] ml-4">
+          <SearchAutocomplete
+            id="5"
+            placeholder="Busque por chassi"
+            fetchOptions={async (searchTerm: string) => {
+              return consultantMonthSchedule
+                .filter((schedule) => schedule.occurrence?.vehicleChassis?.includes(searchTerm))
+                .map((schedule) => ({
+                  vehicleChassis: schedule.occurrence?.vehicleChassis,
+                  box: schedule.serviceBay?.name,
+                  schedule: schedule
+                }));
+            }}
+            optionLabel={{
+              vehicleChassis: 'Chassi',
+              box: 'Box',
+            }}
+            onSelectedOption={(e) => {
+              if (e.schedule?.startDate) {
+                goToDate(e.schedule?.startDate);
+              }
+              
+              if (e.schedule) {
+                openScheduleModal(e.schedule);
+              }
+            }}
+            overlay
+            overlayClassName="!w-[300px]"
+          />
+        </div>
       </div>
 
       <div className="display-flex align-items-center padding-20">
         <button
           type="button"
           className="btn bg-highlight-darker padding-7"
-          onClick={onCreateSchedule} // ✅ chama o modal
+          onClick={onCreateSchedule}
         >
           <span className="text-capitalize padding-right-5">
             Criar agendamento

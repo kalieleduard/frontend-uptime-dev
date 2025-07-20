@@ -7,6 +7,8 @@ interface ISearchAutocompleteProps {
     optionLabel: { [key: string]: string };
     onSelectedOption: (e: any) => void;
     validateOption?: (option: any) => Promise<boolean>;
+    overlay?: boolean;
+    overlayClassName?: string;
 }
 
 const SearchAutocomplete = (props: ISearchAutocompleteProps) => {
@@ -69,7 +71,7 @@ const SearchAutocomplete = (props: ISearchAutocompleteProps) => {
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
                     {searchTerm && (
-                        <div className="bg-white rounded shadow p-2 mt-2 z-10 w-full max-h-80 overflow-y-auto">
+                        <div className={`bg-white rounded shadow p-2 mt-2 z-10 w-full max-h-80 overflow-y-auto ${props.overlay ? `absolute top-100 ${props.overlayClassName}` : ''}`}>
                             {loading && loadingElement()}
                             {!loading && options.map((optionEl, index) => (
                                 <div

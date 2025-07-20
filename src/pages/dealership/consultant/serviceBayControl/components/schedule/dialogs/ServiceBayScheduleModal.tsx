@@ -178,7 +178,9 @@ const ServiceBayScheduleModal = ({
                       <span className="font-semibold text-size-14">
                         {occurrences.find(
                           (occurrence) => occurrence.id === form.occurrence
-                        )?.vehicleModel ?? "Sem nome"}
+                        )?.vehicleModel || occurrences.find(
+                          (occurrence) => occurrence.id === form.occurrence
+                        )?.vehicleName || "Sem nome"}
                       </span>
                       <span className="flex justify-between w-full text-size-14">
                         <span>

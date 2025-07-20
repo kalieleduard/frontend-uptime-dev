@@ -12,7 +12,7 @@ export const fieldsLabels = {
     vehiclePayloadType: 'Carga',
     vehicleMaximumPayload: 'Peso da carga',
     vehicleCriticalPayload: 'Carga Crítica',
-    vehicleStopped: 'Veículo Parado',
+    vehicleStopped: 'Unidade Parada',
     
     driverName: 'Nome do Motorista',
     driverLicenseNumber: 'CNH do Motorista',
