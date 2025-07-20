@@ -127,7 +127,7 @@ export const createOccurrenceJson = (occurrence: Occurrence): any => {
       "fmi": module.fmi
     })),
     "report": occurrence.steps?.find(step => step.step === OccurrenceStepEnum.CALL)?.report ?? '',
-    "stopped": occurrence.vehicleStopped,
+    "stopped": occurrence.vehicleStopped ?? false,
     "occurrenceType": occurrence.occurrenceType ?? 'P',
     "timeOpenProtocol": occurrence.timeOpenProtocol,
     "requestingCountry": occurrence.country,
@@ -136,7 +136,7 @@ export const createOccurrenceJson = (occurrence: Occurrence): any => {
     "origin": occurrence.source,
     "payloadType": occurrence.vehiclePayloadType,
     "loadWeight": occurrence.vehicleMaximumPayload,
-    "criticalLoad": occurrence.vehicleCriticalPayload,
+    "criticalLoad": occurrence.vehicleCriticalPayload ?? false,
     "partnerId": occurrence.partnerId,
     "boxSchedule": occurrence.serviceBaySchedule ? {
       "startDate": occurrence.serviceBaySchedule.startDate?.toISOString(),
