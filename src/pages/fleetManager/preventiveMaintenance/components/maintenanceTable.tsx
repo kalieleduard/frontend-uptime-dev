@@ -1,3 +1,5 @@
+import { SimpleTooltip } from "@rio-cloud/rio-uikit";
+import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 
 import {
@@ -33,7 +35,6 @@ import { fixedColumns, scrollableColumns } from "./tableConfigs";
 import VehicleAlerts from "../../../../components/vehicleAlerts";
 
 import "../styles.scss";
-import { SimpleTooltip } from "@rio-cloud/rio-uikit";
 
 interface IMaintenanceTableProps {
   assets: Asset[];
@@ -45,7 +46,7 @@ interface IMaintenanceTableProps {
 
 const MaintenanceTable = (props: IMaintenanceTableProps) => {
   const [, setStateUpdatedAt] = useState(new Date().getTime());
-
+  const navigate = useNavigate();
   const {
     hasAlert,
     handleAlertSidebar,
@@ -385,8 +386,7 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                             <button
                               type="button"
                               className="btn btn-primary"
-                              disabled
-                            // onClick={() => navigate("https://latam-marketplace.rio.cloud/customerCenter/services")}
+                              onClick={() => window.open("https://latam-marketplace.rio.cloud/customerCenter/services", "_blank")}
                             >
                               <span
                                 className="rioglyph rioglyph-shopping-cart"
@@ -421,7 +421,7 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                             <button
                               type="button"
                               className="btn btn-primary"
-                              disabled
+                              onClick={() => window.open("https://americas.rio.cloud/marketplace/overview", "_blank")}
                             >
                               <span
                                 className="rioglyph rioglyph-shopping-cart"

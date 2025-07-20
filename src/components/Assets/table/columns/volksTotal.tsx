@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import { Asset } from "../../../../models/asset"
 
 interface IVolksTotalProps {
@@ -15,7 +16,7 @@ export const VolksTotal = ({ asset }: IVolksTotalProps) => {
                 <button
                     type="button"
                     className="btn btn-primary"
-                    disabled
+                    onClick={() => window.open("https://americas.rio.cloud/marketplace/overview", "_blank")}
                 >
                     <span
                         className="rioglyph rioglyph-shopping-cart"

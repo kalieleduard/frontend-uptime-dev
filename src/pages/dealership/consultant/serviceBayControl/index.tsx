@@ -97,6 +97,7 @@ const ServiceBayControl = (props: any) => {
                   setScheduleViewType={setScheduleViewType}
                   onCreateSchedule={() => setShowScheduleModal(true)}
                   setSchedule={setSchedule}
+                  goToDate={setCurrentDate}
                 />
               </div>
             </div>

@@ -23,6 +23,7 @@ interface IServiceBayScheduleProps {
   setScheduleViewType: (type: ScheduleViewType) => void;
   onCreateSchedule: () => void;
   setSchedule: (schedule: ServiceBaySchedule) => void;
+  goToDate: (date: Date) => void;
 }
 
 const Schedule = (props: IServiceBayScheduleProps) => {
@@ -35,7 +36,14 @@ const Schedule = (props: IServiceBayScheduleProps) => {
 
   return (
     <div>
-      <Title {...props} onCreateSchedule={props.onCreateSchedule} />
+      <Title
+        {...props}
+        onCreateSchedule={props.onCreateSchedule}
+        openScheduleModal={(schedule: ServiceBaySchedule) => {
+          props.setSchedule(schedule);
+          props.onCreateSchedule();
+        }}
+      />
 
       <div className="flex gap-2 flex-nowrap overflow-x-auto w-full">
         {props.serviceBays.map((serviceBay, index) => (

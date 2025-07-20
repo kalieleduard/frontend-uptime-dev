@@ -156,7 +156,7 @@ export const ServiceBayScheduleDialog = ({
                   />
                   <div className="flex flex-col w-full">
                     <span className="font-semibold text-size-14">
-                      {occurrence?.vehicleModel ?? "Sem nome"}
+                      {occurrence?.vehicleModel || occurrence?.vehicleName || "Sem nome"}
                     </span>
                     <span className="flex justify-between w-full text-size-14">
                       <span>
