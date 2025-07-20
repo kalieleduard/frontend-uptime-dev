@@ -5,6 +5,8 @@ import { getMaintenanceWeekSchedule } from "../services/consultantScheduleServic
 import SchedulingCard from "../pages/dealership/consultant/maintenanceControl/components/schedule/SchedulingCard";
 import { useNavigate } from "react-router-dom";
 import { checkSchedulingAsViewed } from "../api/appointments";
+import { fetchOccurenceList } from "../api/fetchOccurence";
+import { ServiceBayScheduleDto } from "../dtos/serviceBayDto";
 
 export const useDealershipConsultantSchedule = () => {
   const [loading, setLoading] = useState(true);
@@ -37,7 +39,28 @@ export const useDealershipConsultantSchedule = () => {
           currentDate.getMonth() + 1,
           currentDate.getFullYear()
         );
-        setConsultantMonthSchedule(consultantMonthSchedule);
+
+        // Get occurrences to check if the scheduling is in maintenance
+        const chassisListFilter = consultantMonthSchedule.map((scheduling) => scheduling.asset?.chassis).filter(Boolean) as string[];
+        const finishedOccurrences = await fetchOccurenceList({ chassisListFilter }, 'CONSULTANT', 0, 100, true);
+        const inProgressOccurrences = await fetchOccurenceList({ chassisListFilter }, 'CONSULTANT', 0, 100, false);
+
+        setConsultantMonthSchedule(consultantMonthSchedule.map((scheduling) => {
+          const finishedOccurrence = finishedOccurrences.find((occurrence) => occurrence.vehicleChassis === scheduling.asset?.chassis);
+          const inProgressOccurrence = inProgressOccurrences.find((occurrence) => occurrence.vehicleChassis === scheduling.asset?.chassis);
+          const maintenanceStatus = (finishedOccurrence ? 'FINISHED' : (inProgressOccurrence ? 'IN_PROGRESS' : 'PENDING'));
+
+          // If the maintenance is not pending, get the service bay schedule
+          const serviceBaySchedule = maintenanceStatus !== 'PENDING' && (inProgressOccurrence?.serviceBaySchedule || finishedOccurrence?.serviceBaySchedule) ? 
+            ServiceBayScheduleDto(inProgressOccurrence?.serviceBaySchedule ?? finishedOccurrence?.serviceBaySchedule) : undefined;
+
+          return { 
+            ...scheduling, 
+            maintenanceStatus, 
+            serviceBaySchedule,
+            occurrenceId: inProgressOccurrence?.id ?? finishedOccurrence?.id
+          };
+        }));
       } catch (error) {
         console.error("Erro ao buscar agendamentos:", error);
       }

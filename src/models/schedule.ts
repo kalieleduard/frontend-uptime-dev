@@ -2,6 +2,7 @@ import { Asset } from "./asset";
 import { Checkup } from "./checkup";
 import { Dealership } from "./dealership";
 import { Driver } from "./driver";
+import { ServiceBaySchedule } from "./serviceBay";
 
 export interface Scheduling {
   id: string;
@@ -18,6 +19,8 @@ export interface Scheduling {
   campaigns?: any[];
   scheduledBy?: string;
   maintenanceStatus?: string;
+  occurrenceId?: string;
+  serviceBaySchedule?: ServiceBaySchedule;
   checkup?: Checkup;
   odometer?: number;
   hourmeter?: number;
