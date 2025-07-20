@@ -34,7 +34,7 @@ const Month = ({
           (_, weekIndex) => (
             <tr key={weekIndex}>
               {Array.from({ length: 7 }).map((_, dayIndex) => {
-                let schedulings: string | any[] = [];
+                let schedulings: ServiceBaySchedule[] = [];
                 const day = days[weekIndex * 7 + dayIndex];
 
                 let isCurrentDay = false;
@@ -69,6 +69,7 @@ const Month = ({
                     }
                   );
                 }
+
                 return (
                   <td
                     style={{ height: 121, width: 100 }}
@@ -114,9 +115,7 @@ const Month = ({
                           {schedulings.length === 0
                             ? ""
                             : schedulings.length === 1
-                            ? schedulings[0].occurrence.vehicleName === "-"
-                              ? "-"
-                              : schedulings[0].occurrence.vehicleName
+                            ? schedulings[0].occurrence?.vehicleName ?? schedulings[0].occurrence?.vehicleChassis
                             : `+${schedulings.length} veículos`}
                         </span>
                       </div>

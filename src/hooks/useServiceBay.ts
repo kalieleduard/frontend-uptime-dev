@@ -84,7 +84,10 @@ function useServiceBay() {
     const data = await fetchServiceBayScheduleList(
       firstDayOfMonth,
       lastDayOfMonth,
-      localServiceBayIds
+      localServiceBayIds,
+      {
+        includeOccurrence: true
+      }
     );
     if (data) {
       setScheduleServiceBays(data);

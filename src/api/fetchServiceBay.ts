@@ -28,7 +28,7 @@ export const fetchServiceBayList = async (): Promise<ServiceBay[] | undefined> =
     }
 }
 
-export const fetchServiceBayScheduleList = async (startDate: Date, endDate: Date, serviceBayIds: string[]): Promise<ServiceBaySchedule[] | undefined> => {
+export const fetchServiceBayScheduleList = async (startDate: Date, endDate: Date, serviceBayIds: string[], options: { includeOccurrence: boolean } = { includeOccurrence: false }): Promise<ServiceBaySchedule[] | undefined> => {
     const apiService = new ApiService();
     try {
         const startDateString = startDate.toISOString().split('.')[0];
@@ -37,7 +37,7 @@ export const fetchServiceBayScheduleList = async (startDate: Date, endDate: Date
         
         const response = await apiService.get<any>(`/service-bay-schedule?startDate=${startDateString}&endDate=${endDateString}&serviceBayIds=${serviceBayIdsString}`);
         if (response.status === 200) {
-            return response.data.map(ServiceBayScheduleDto);
+            return response.data.map((el: any) => ServiceBayScheduleDto(el, options.includeOccurrence ? el.occurrence : undefined));
         } else return undefined;
     } catch (error) {
         console.error(error);

@@ -70,7 +70,7 @@ const Day = ({
     date: Date,
     hour: number
   ): ServiceBaySchedule | undefined => {
-    if (hour !== 8) return undefined;
+    if (hour !== 0) return undefined;
     return consultantMonthSchedule.find((schedule) => {
       if (
         !schedule.startDate ||
@@ -90,7 +90,7 @@ const Day = ({
     date: Date,
     hour: number
   ): ServiceBaySchedule | undefined => {
-    if (hour !== 8) return undefined;
+    if (hour !== 0) return undefined;
     return consultantMonthSchedule.find((schedule) => {
       if (
         !schedule.startDate ||
