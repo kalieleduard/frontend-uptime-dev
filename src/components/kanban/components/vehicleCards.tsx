@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 import { Occurrence } from "../../../models/occurrence";
 import SummaryDialog from "../dialogs/summaryDialog";
@@ -23,6 +23,15 @@ interface IVehicleCardProps {
 
 export const VehicleCard = (props: IVehicleCardProps) => {
   const [showSummaryDialog, setShowSummaryDialog] = useState(false);
+
+  // Open summary dialog if the chassi is in the URL
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const chassiParam = params.get('chassi');
+    if (chassiParam && chassiParam === props.occurrence.vehicleChassis && !showSummaryDialog) {
+      setShowSummaryDialog(true);
+    }
+  }, []);
 
   const criticalityColorMap = {
     5: "bg-red-500",
