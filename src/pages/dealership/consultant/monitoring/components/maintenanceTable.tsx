@@ -440,8 +440,7 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                             <button
                               type="button"
                               className="btn btn-primary"
-                              disabled
-                            // onClick={() => navigate("https://latam-marketplace.rio.cloud/customerCenter/services")}
+                              onClick={() => window.open("https://latam-marketplace.rio.cloud/customerCenter/services", "_blank")}
                             >
                               <span
                                 className="rioglyph rioglyph-shopping-cart"
@@ -476,7 +475,7 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                             <button
                               type="button"
                               className="btn btn-primary"
-                              disabled
+                              onClick={() => window.open("https://americas.rio.cloud/marketplace/overview", "_blank")}
                             >
                               <span
                                 className="rioglyph rioglyph-shopping-cart"

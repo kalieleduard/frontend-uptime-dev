@@ -9,7 +9,7 @@ import useAssets from "../../../hooks/useAssets";
 import useAssetsPlans from "../../../hooks/useAssetsPlans";
 
 import { Asset } from "../../../models/asset";
-import { Assets } from "../../../components/Assets";
+import { Assets } from "../../../components/assets";
 
 const MonitoringContent = (props: any) => {
 
