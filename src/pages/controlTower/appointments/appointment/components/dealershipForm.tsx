@@ -115,9 +115,9 @@ const DealershipForm = (props: IDealershipProps) => {
           <div>Localização do veículo</div>
 
           <div className="form-group">
-            <label htmlFor="address">Local*:</label>
+            <label htmlFor="address">Endereço*:</label>
             <AddressSearch
-              value={addressForm.address}
+              value={`${[addressForm.address, addressForm.neighborhood, addressForm.city, addressForm.state].filter(Boolean).join(", ")}`}
               getAddress={async (address) => {
                 setAddressForm({
                   ...addressForm,
@@ -138,39 +138,6 @@ const DealershipForm = (props: IDealershipProps) => {
                 setLoading(false);
               }}
               disabled={!enableLocation}
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="neighborhood">Bairro*:</label>
-            <input
-              id="neighborhood"
-              placeholder="Bairro"
-              value={addressForm.neighborhood || ""}
-              className="form-control"
-              disabled
-            />
-          </div>
-
-          <div className="form-group select-group">
-            <label htmlFor="state">Estado*:</label>
-            <input
-              id="state"
-              placeholder="Estado"
-              value={addressForm.state || ""}
-              className="form-control"
-              disabled
-            />
-          </div>
-
-          <div className="form-group select-group">
-            <label htmlFor="city">Cidade*:</label>
-            <input
-              id="city"
-              placeholder="Cidade"
-              value={addressForm.city || ""}
-              className="form-control"
-              disabled
             />
           </div>
         </div>
