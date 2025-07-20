@@ -137,6 +137,7 @@ export const SummaryOccurrenceDto = (data: any): Occurrence => ({
   scheduleId: data.scheduleUuid,
   steps: Object.values(data.steps ?? {}).map(SummaryOccurrenceStepDto),
   serviceBaySchedule: data.serviceBaySchedule ? ServiceBayScheduleDto(data.serviceBaySchedule) : undefined,
+  isFinished: data.endDate ? true : false,
 });
 
 export const OccurrenceDispatchDto = (data: any): OccurrenceDispatch => ({

@@ -1,8 +1,16 @@
+import { useEffect, useState } from "react";
 import SimpleDialog from "@rio-cloud/rio-uikit/SimpleDialog";
 import { Scheduling } from "../../../../../../../models/schedule";
 import { useNavigate } from "react-router-dom";
+import { ServiceBayScheduleDialog } from "../../../../../../../components/kanban/components/form/components/serviceBaySchedule/dialogs/serviceBayScheduleDialog";
+import { ServiceBay, ServiceBaySchedule } from "../../../../../../../models/serviceBay";
+import { fetchServiceBayList, fetchServiceBayScheduleList } from "../../../../../../../api/fetchServiceBay";
+import { IServiceBayScheduleForm } from "../../../../../../../components/kanban/components/form/components/serviceBaySchedule/dialogs/serviceBayScheduleDialog";
+import { createServiceBaySchedule } from "../../../../../../../api/serviceBay";
 
 import "../styles.css";
+import ErrorDialog from "../../../../../../../components/dialogs/ErrorDialog";
+import SuccessDialog from "../../../../../../../components/dialogs/SuccessDialog";
 
 interface ISchedulingDetailDialogProps {
   show: boolean;
@@ -16,6 +24,41 @@ const SchedulingDetailDialog = ({
   scheduling,
 }: ISchedulingDetailDialogProps) => {
   const navigate = useNavigate();
+
+  const [scheduleServiceBays, setScheduleServiceBays] = useState<ServiceBaySchedule[]>([]);
+  const [serviceBays, setServiceBays] = useState<ServiceBay[]>([]);
+  const [serviceBayScheduleDialogOpen, setServiceBayScheduleDialogOpen] = useState(false);
+  const [errorDialogOpen, setErrorDialogOpen] = useState(false);
+  const [successDialogOpen, setSuccessDialogOpen] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<{ title: string, body: string } | null>(null);
+  const [successMessage, setSuccessMessage] = useState<{ title: string, body: string } | null>(null);
+
+  const [newBox, setNewBox] = useState<ServiceBaySchedule | undefined>(undefined);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      const serviceBays = await fetchServiceBayList();
+      setServiceBays(serviceBays ?? []);
+
+      // Get first and last day of the month
+      const localCurrentDate = new Date();
+      const firstDayOfMonth = new Date(
+        localCurrentDate.getFullYear(),
+        localCurrentDate.getMonth(),
+        1
+      );
+      const lastDayOfMonth = new Date(
+        localCurrentDate.getFullYear(),
+        localCurrentDate.getMonth() + 1,
+        0
+      );
+
+      const scheduleServiceBays = await fetchServiceBayScheduleList(firstDayOfMonth, lastDayOfMonth, serviceBays?.map((serviceBay) => serviceBay.id ?? "") ?? []);
+      setScheduleServiceBays(scheduleServiceBays ?? []);
+    };
+
+    fetchData();
+  }, []);
 
   const dialogContent = (
     <div className="padding-25">
@@ -191,7 +234,7 @@ const SchedulingDetailDialog = ({
       </div>
 
       <div className="revision-itens flex justify-between gap-6">
-        <div className="w-1/3">
+        <div className={scheduling?.serviceBaySchedule ? 'w-1/4' : 'w-1/3'}>
           <h5 className="text-size-20 text-bold margin-bottom-10">
             Concessionária
           </h5>
@@ -201,7 +244,7 @@ const SchedulingDetailDialog = ({
           </div>
         </div>
 
-        <div className="w-1/3">
+        <div className={scheduling?.serviceBaySchedule ? 'w-1/4' : 'w-1/3'}>
           <h5 className="text-size-20 text-bold margin-bottom-10">
             Data e horário:
           </h5>
@@ -222,7 +265,7 @@ const SchedulingDetailDialog = ({
           </div>
         </div>
 
-        <div className="w-1/3">
+        <div className={scheduling?.serviceBaySchedule ? 'w-1/4' : 'w-1/3'}>
           <h5 className="text-size-20 text-bold margin-bottom-10">
             Consultor:
           </h5>
@@ -232,6 +275,19 @@ const SchedulingDetailDialog = ({
             </p>
           </div>
         </div>
+
+        {(scheduling?.serviceBaySchedule || newBox) && (
+          <div className="w-1/4">
+            <h5 className="text-size-20 text-bold margin-bottom-10">
+              Box:
+            </h5>
+            <div className="p-4 bg-white border card">
+              <p className="m-0 text-size-h5 text-capitalize">
+                {scheduling?.serviceBaySchedule?.serviceBay?.name ?? newBox?.serviceBay?.name}
+              </p>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* <div className="warning-row">
@@ -265,26 +321,112 @@ const SchedulingDetailDialog = ({
         className="btn btn-secondary width-250"
         onClick={() =>
           navigate(
-            `/dealership/maintenance-monitoring?chassi=${scheduling?.asset?.chassis}`
+            `/dealership/${scheduling?.maintenanceStatus === 'FINISHED' ? 'history' : 'maintenance-monitoring'}?chassi=${scheduling?.asset?.chassis}`
           )
         }
       >
         Acompanhar manutenção
       </button>
+
+      {!scheduling?.serviceBaySchedule && scheduling?.maintenanceStatus !== 'FINISHED' && !newBox && (
+        <button
+          type="button"
+          className="btn btn-default width-250"
+          onClick={() => setServiceBayScheduleDialogOpen(true)}
+        >
+          Agendar box
+        </button>
+      )}
     </div>
   );
 
   return (
-    <SimpleDialog
-      show={show}
-      title="Detalhes do agendamento"
-      subtitle="Confira abaixo as informações do agendamento"
-      content={dialogContent}
-      footer={dialogFooter}
-      bsSize="lg"
-      onClose={onClose}
-      useOverflow
-    />
+    <>
+      <SimpleDialog
+        show={show}
+        title="Detalhes do agendamento"
+        subtitle="Confira abaixo as informações do agendamento"
+        content={dialogContent}
+        footer={dialogFooter}
+        bsSize="lg"
+        onClose={onClose}
+        useOverflow
+      />
+
+      <ServiceBayScheduleDialog
+        isOpen={serviceBayScheduleDialogOpen}
+        onClose={() => setServiceBayScheduleDialogOpen(false)}
+        onDelete={async () => { }}
+        scheduleServiceBays={scheduleServiceBays}
+        serviceBays={serviceBays}
+        occurrence={{
+          id: scheduling?.occurrenceId ?? "",
+          vehicleChassis: scheduling?.asset?.chassis ?? "",
+          vehicleLicensePlate: scheduling?.asset?.licensePlate ?? "",
+          criticality: scheduling?.criticality ?? 0,
+          scheduleNumber: scheduling?.scheduleNumber ?? "",
+          serviceBaySchedule: scheduling?.serviceBaySchedule ?? undefined,
+        }}
+        setServiceBaySchedule={async (data?: IServiceBayScheduleForm) => {
+          if (data) {
+            const newBox = {
+              startDate: data.startDate ? new Date(new Date(data.startDate).setHours(data.startTime ? parseInt(data.startTime.split(":")[0]) : 0, data.startTime ? parseInt(data.startTime.split(":")[1]) : 0, 0, 0)) : undefined,
+              endDate: data.endDate ? new Date(new Date(data.endDate).setHours(data.endTime ? parseInt(data.endTime.split(":")[0]) : 0, data.endTime ? parseInt(data.endTime.split(":")[1]) : 0, 0, 0)) : undefined,
+              serviceBay: data.serviceBay ? serviceBays.find(serviceBay => serviceBay.id === data.serviceBay) : undefined,
+              occurrence: scheduling?.occurrenceId ?? undefined,
+            }
+
+            const result = await createServiceBaySchedule({
+              startDate: newBox.startDate?.toISOString(),
+              endDate: newBox.endDate?.toISOString(),
+              serviceBay: newBox.serviceBay?.id,
+              occurrence: newBox.occurrence,
+            });
+
+            if (result.error) {
+              setErrorDialogOpen(true);
+              setErrorMessage({
+                title: "Erro ao agendar box",
+                body: result.error
+              });
+            } else {
+              setSuccessDialogOpen(true);
+              setSuccessMessage({
+                title: "Box agendado com sucesso",
+                body: "O box foi agendado com sucesso."
+              });
+              setNewBox({
+                startDate: newBox.startDate,
+                endDate: newBox.endDate,
+                serviceBay: newBox.serviceBay,
+                occurrence: scheduling?.occurrenceId ? {
+                  id: scheduling?.occurrenceId,
+                  vehicleChassis: scheduling?.asset?.chassis ?? "",
+                  vehicleLicensePlate: scheduling?.asset?.licensePlate ?? "",
+                  criticality: scheduling?.criticality ?? 0,
+                  scheduleNumber: scheduling?.scheduleNumber ?? "",
+                } : undefined,
+              });
+              setServiceBayScheduleDialogOpen(false);
+            }
+          }
+        }}
+      />
+
+      <ErrorDialog
+        show={errorDialogOpen}
+        onClose={() => setErrorDialogOpen(false)}
+        body={errorMessage?.body}
+        title={errorMessage?.title ?? "Erro"}
+      />
+
+      <SuccessDialog
+        show={successDialogOpen}
+        onClose={() => setSuccessDialogOpen(false)}
+        body={successMessage?.body}
+        title={successMessage?.title ?? "Sucesso"}
+      />
+    </>
   );
 };
 
