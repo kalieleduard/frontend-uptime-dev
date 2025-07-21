@@ -51,7 +51,7 @@ const SchedulingCard = ({
       >
         <div className="text-size-10 width-100pct">
           <div className="flex items-center justify-end">
-            <span className="rounded-full text-center border payment-info">
+            <span className="rounded-full text-center border payment-info truncate">
               {task.maintenanceStatus
                 ? `Status: ${translateStatus(task.maintenanceStatus)}`
                 : "Não iniciado"}

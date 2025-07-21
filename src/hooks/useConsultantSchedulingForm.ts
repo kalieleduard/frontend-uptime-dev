@@ -86,7 +86,7 @@ export function useConsultantSchedulingForm(dealershipMockData: any[]) {
 export function useConsultantSchedulingFormAssetDriverAndDate(assets: Asset[], form: IAppointmentForm, setForm: (form: IAppointmentForm) => void) {
   const [searchParams] = useSearchParams();
   const [assetId, setAssetId] = useState<string>('');
-  const [identification, setIdentification] = useState<string>('');
+  const [, setIdentification] = useState<string>('');
   const [firstWeekDay, setFirstWeekDay] = useState<Date>(
     getFirstDayOfWeek(new Date())
   );
@@ -99,13 +99,15 @@ export function useConsultantSchedulingFormAssetDriverAndDate(assets: Asset[], f
   const [loading, setLoading] = useState(false);
   const [disableAssetGroup, setDisableAssetGroup] = useState(false);
 
+  const { allAssets } = useAssets();
+
   const { getAssetGeoLocation } = useAssetGeoLocation();
 
   useEffect(() => {
     const fetchData = async () => {
       const assetId = searchParams.get("asset");
-      const identification = searchParams.get("chassis");
-      const name = searchParams.get("name");
+      const identification = searchParams.get("chassis") ?? allAssets.find(asset => asset.id === assetId)?.chassis;
+      const name = searchParams.get("name") ?? allAssets.find(asset => asset.id === assetId)?.name;
       if (assetId && identification) {
         setLoading(true);
         setAssetId(assetId);
