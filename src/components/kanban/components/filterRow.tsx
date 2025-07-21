@@ -8,6 +8,7 @@ interface IFilterRowProps {
     setCriticalityFilter: (criticality: string) => void;
     setStartDateFilter: ({ startDate, endDate }: { startDate?: string | undefined, endDate?: string | undefined }) => void;
     setUpdateDateFilter: ({ startDate, endDate }: { startDate?: string | undefined, endDate?: string | undefined }) => void;
+    setTypeFilter: (type: string) => void;
 }
 
 const FilterRow = (props: IFilterRowProps) => {
@@ -57,6 +58,24 @@ const FilterRow = (props: IFilterRowProps) => {
                         value={["undefined"]}
                         onChange={(e) => {
                             props.setCriticalityFilter(e?.id ?? "undefined");
+                        }}
+                        />
+                </div>
+
+                <div className="form-group w-full">
+                    <label htmlFor="type" className="truncate">Tipo</label>
+                    <Select
+                        id="type"
+                        options={[
+                            { id: "undefined", label: "Todas" },
+                            { id: "PREVENTIVE", label: "Preventiva" },
+                            { id: "ASSISTANCE", label: "Socorro mecânico" },
+                            { id: "WINCH", label: "Guincho" },
+                            { id: "IN_DEALERSHIP", label: "Na concessionária" },
+                        ]}
+                        value={["undefined"]}
+                        onChange={(e) => {
+                            props.setTypeFilter(e?.id ?? "undefined");
                         }}
                     />
                 </div>

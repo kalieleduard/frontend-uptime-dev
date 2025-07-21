@@ -825,7 +825,7 @@ const ServiceChildForm = (props: IChildForm) => {
                   { id: "P", label: "Preventiva" },
                   { id: "A", label: "Socorro" },
                   { id: "W", label: "Guincho" },
-                  // { id: "V", label: "Veículo na Concessionária" }
+                  { id: "D", label: "Veículo na Concessionária" }
                 ]
                   // Filtra opções conforme sua regra de negócio
                   .filter((option) => {
