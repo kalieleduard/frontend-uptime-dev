@@ -99,34 +99,31 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
     return columnValue === "odometro" && (
       <div className="text-center">
         {asset.odometer ? (
-          <div className="truncate">
-            {asset.odometer.toLocaleString("pt-BR") + " km"}
+          <div>
+            <div className="truncate">{asset.odometer.toLocaleString("pt-BR") + " km"}</div>
             <SimpleTooltip content={`Atualizado em ${asset?.lastOdometerUpdate?.toLocaleDateString("pt-BR")}`}>
-              <div className="text-size-11 margin-top-5 text-color-highlight !whitespace-normal">
+              <div className="text-size-11 margin-top-5 text-color-highlight line-clamp-2">
                 {asset?.lastOdometerUpdate ? `Atualizado em ${asset?.lastOdometerUpdate?.toLocaleDateString("pt-BR")}` : ""}
               </div>
             </SimpleTooltip>
           </div>
-        ) : getUptimeAsset(asset, props.uptimeAssets)
-          ?.odometer ? (
-          <div className="truncate">
-            {getUptimeAsset(
-              asset,
-              props.uptimeAssets
-            )?.odometer?.toLocaleString("pt-BR") + " km"}
-            {asset.chassis && <span className="margin-left-10">
-              <EditOrdometerHourmeterDialog
-                type="odometer"
-                asset={asset}
-                onClose={() =>
-                  setStateUpdatedAt(new Date().getTime())
-                }
-              />
-            </span>}
-            {getUptimeAsset(asset, props.uptimeAssets)
-              ?.lastOdometerUpdate ? (
+        ) : getUptimeAsset(asset, props.uptimeAssets)?.odometer ? (
+          <div>
+            <div className="truncate">
+              {getUptimeAsset(asset, props.uptimeAssets)?.odometer?.toLocaleString("pt-BR") + " km"}
+              {asset.chassis && <span className="margin-left-10">
+                <EditOrdometerHourmeterDialog
+                  type="odometer"
+                  asset={asset}
+                  onClose={() =>
+                    setStateUpdatedAt(new Date().getTime())
+                  }
+                />
+              </span>}
+            </div>
+            {getUptimeAsset(asset, props.uptimeAssets)?.lastOdometerUpdate ? (
               <SimpleTooltip content={`Atualizado em ${getUptimeAsset(asset, props.uptimeAssets)?.lastOdometerUpdate?.toLocaleDateString("pt-BR")}`}>
-                <div className="text-size-11 margin-top-5 text-color-highlight !whitespace-normal">
+                <div className="text-size-11 margin-top-5 text-color-highlight line-clamp-2">
                   Atualizado em {getUptimeAsset(asset, props.uptimeAssets)?.lastOdometerUpdate?.toLocaleDateString("pt-BR")}
                 </div>
               </SimpleTooltip>
@@ -149,34 +146,31 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
     return columnValue === "horimetro" && (
       <div className="text-center">
         {asset.hourmeter ? (
-          <div className="truncate">
-            {asset.hourmeter.toLocaleString("pt-BR") + " h"}
+          <div>
+            <div className="truncate">{asset.hourmeter.toLocaleString("pt-BR") + " h"}</div>
             <SimpleTooltip content={`Atualizado em ${asset?.lastHourmeterUpdate?.toLocaleDateString("pt-BR")}`}>
-              <div className="text-size-11 margin-top-5 text-color-highlight !whitespace-normal">
+              <div className="text-size-11 margin-top-5 text-color-highlight line-clamp-2">
                 {asset?.lastHourmeterUpdate ? `Atualizado em ${asset?.lastHourmeterUpdate?.toLocaleDateString("pt-BR")}` : ""}
               </div>
             </SimpleTooltip>
           </div>
-        ) : getUptimeAsset(asset, props.uptimeAssets)
-          ?.hourmeter ? (
-          <div className="truncate">
-            {getUptimeAsset(
-              asset,
-              props.uptimeAssets
-            )?.hourmeter?.toLocaleString("pt-BR") + " h"}
-            {asset.chassis && <span className="margin-left-10">
-              <EditOrdometerHourmeterDialog
-                type="hourmeter"
-                asset={asset}
-                onClose={() =>
-                  setStateUpdatedAt(new Date().getTime())
-                }
-              />
-            </span>}
-            {getUptimeAsset(asset, props.uptimeAssets)
-              ?.lastHourmeterUpdate ? (
+        ) : getUptimeAsset(asset, props.uptimeAssets)?.hourmeter ? (
+          <div>
+            <div className="truncate">
+              {getUptimeAsset(asset, props.uptimeAssets)?.hourmeter?.toLocaleString("pt-BR") + " h"}
+              {asset.chassis && <span className="margin-left-10">
+                <EditOrdometerHourmeterDialog
+                  type="hourmeter"
+                  asset={asset}
+                  onClose={() =>
+                    setStateUpdatedAt(new Date().getTime())
+                  }
+                />
+              </span>}
+            </div>
+            {getUptimeAsset(asset, props.uptimeAssets)?.lastHourmeterUpdate ? (
               <SimpleTooltip content={`Atualizado em ${getUptimeAsset(asset, props.uptimeAssets)?.lastHourmeterUpdate?.toLocaleDateString("pt-BR")}`}>
-                <div className="text-size-11 margin-top-5 text-color-highlight !whitespace-normal">
+                <div className="text-size-11 margin-top-5 text-color-highlight line-clamp-2">
                   Atualizado em {getUptimeAsset(asset, props.uptimeAssets)?.lastHourmeterUpdate?.toLocaleDateString("pt-BR")}
                 </div>
               </SimpleTooltip>

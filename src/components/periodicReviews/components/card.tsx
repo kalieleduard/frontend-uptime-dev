@@ -54,7 +54,7 @@ const Card = ({ scheduling, isOilChange, index, isSigned, finished }: ICardProps
             />
           </div>
           <div
-            className={`form-group w-full ${isOverdueCheckup(scheduling) ? "has-error" : ""}`}
+            className={`form-group w-full`}
           >
             <label>Data:</label>
             <input
