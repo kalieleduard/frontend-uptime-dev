@@ -176,18 +176,18 @@ const ServiceBayScheduleModal = ({
                     />
                     <div className="flex flex-col w-full">
                       <span className="font-semibold text-size-14">
-                        {occurrences.find(
-                          (occurrence) => occurrence.id === form.occurrence
-                        )?.vehicleModel || occurrences.find(
-                          (occurrence) => occurrence.id === form.occurrence
-                        )?.vehicleName || "Sem nome"}
+                        {
+                          initialData?.occurrence?.vehicleModel || 
+                          initialData?.occurrence?.vehicleName || 
+                          occurrences.find((occurrence) => occurrence.id === form.occurrence)?.vehicleModel || 
+                          occurrences.find((occurrence) => occurrence.id === form.occurrence)?.vehicleName || 
+                          "Sem nome"
+                        }
                       </span>
                       <span className="flex justify-between w-full text-size-14">
                         <span>
                           Chassi:{" "}
-                          {occurrences.find(
-                            (occurrence) => occurrence.id === form.occurrence
-                          )?.vehicleChassis ?? "-"}
+                          {initialData?.occurrence?.vehicleChassis ?? occurrences.find((occurrence) => occurrence.id === form.occurrence)?.vehicleChassis ?? "-"}
                         </span>
                         <div className="flex gap-8">
                           <span className="mt-[-8px]">
