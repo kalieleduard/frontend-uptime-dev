@@ -555,7 +555,7 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
           inspectionsData={{ list: campaigns?.list }}
           closeSidebar={handleCloseCampaignSidebar}
           assetId={campaignsAssetId!}
-          userRole="dealership"
+          userRole="CONSULTANT"
         />
       )}
       {periodicReviewSidebar && (

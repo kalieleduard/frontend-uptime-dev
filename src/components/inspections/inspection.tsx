@@ -5,7 +5,7 @@ interface IInspectionProps {
   inspection: IInspection;
   setInspection: () => void;
   assetId: string;
-  userRole: string;
+  userRole: 'CONSULTANT' | 'TOWER' | 'FLEET_MANAGER' | 'PARTNER';
 }
 
 const Inspection = ({
@@ -16,7 +16,19 @@ const Inspection = ({
 }: IInspectionProps) => {
   const navigate = useNavigate();
 
-  const handleScheduleImmediately = () => navigate(`/${userRole}/appointments/appointment?asset=${assetId}`);
+  const getBasePath = () => {
+    switch (userRole) {
+      case 'CONSULTANT':
+        return '/dealership';
+      case 'TOWER':
+        return '/control-tower';
+      case 'FLEET_MANAGER':
+        return '/fleet-manager';
+      case 'PARTNER':
+        return '/partnership';
+    }
+  }
+  const handleScheduleImmediately = () => navigate(`${getBasePath()}/appointments/appointment?asset=${assetId}`);
 
   return (
     <div className="border rounded">
