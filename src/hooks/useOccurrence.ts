@@ -21,6 +21,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
     const [viewType, setViewType] = useState<"card" | "list">("card");
 
     const [criticalityFilter, setCriticalityFilter] = useState<string>("");
+    const [typeFilter, setTypeFilter] = useState<string>("");
     const [chassisFilter, setChassisFilter] = useState<string>("");
     const [chassisListFilter, setChassisListFilter] = useState<string[]>([]);
     const [startDateFilter, setStartDateFilter] = useState<{ start?: string, end?: string } | null>(null);
@@ -129,6 +130,18 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
     }, [criticalityFilter]);
 
     useEffect(() => {
+        if (typeFilter) {
+            getOccurrenceList({
+                localPage: 0,
+                localChassisListFilter: getChassisListFilter(chassisFilter)
+            });
+            getChartAnalytics({ localChassisListFilter: getChassisListFilter(chassisFilter) });
+            getAverageTimeAnalytics({ localChassisListFilter: getChassisListFilter(chassisFilter) });
+            getBigNumberAnalytics({ localChassisListFilter: getChassisListFilter(chassisFilter) });
+        }
+    }, [typeFilter]);
+
+    useEffect(() => {
         if (
             startDateFilter && (
                 startDateFilter?.start && startDateFilter?.end ||
@@ -168,6 +181,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
 
         const data = await fetchOccurenceList({
             criticalityFilter: criticalityFilter === "undefined" ? undefined : criticalityFilter,
+            typeFilter: typeFilter === "undefined" ? undefined : typeFilter,
             chassisListFilter: localChassisListFilter ??
                 (chassisFilter === '' && uniqueAssetIds ?
                     getChassisList(uniqueAssetIds) :
@@ -480,6 +494,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
         setViewType,
         searchByChassis,
         setCriticalityFilter,
+        setTypeFilter,
         setStartDateFilter,
         setUpdateDateFilter,
         occurrenceList,

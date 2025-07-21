@@ -86,6 +86,7 @@ const KanbanPage = (props: IKanbanPageProps) => {
     setCriticalityFilter,
     setStartDateFilter,
     setUpdateDateFilter,
+    setTypeFilter,
     occurrenceList,
     parts,
     dtcModules,
@@ -145,6 +146,7 @@ const KanbanPage = (props: IKanbanPageProps) => {
           setUpdateDateFilter={({ startDate, endDate }) =>
             setUpdateDateFilter({ start: startDate, end: endDate })
           }
+          setTypeFilter={setTypeFilter}
         />
 
         <TypeButtonGroup viewType={viewType} setViewType={setViewType} />

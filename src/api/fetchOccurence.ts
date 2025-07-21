@@ -6,6 +6,7 @@ import { OccurrenceStepEnum } from "../enums/occurrenceStep";
 export const fetchOccurenceList = async (
     filters: {
         criticalityFilter?: string | null,
+        typeFilter?: string | null,
         chassisFilter?: string | null,
         chassisListFilter?: string[] | null,
         startDateFilter?: string | null,
@@ -24,7 +25,7 @@ export const fetchOccurenceList = async (
         const updatedAtFilter = filters.updateDateFilter && filters.updateDateFilterEnd ? `&updatedStartAt=${filters.updateDateFilter}&updatedEndAt=${filters.updateDateFilterEnd}` : '';
 
         const response = await apiService.post<any>(
-            `/occurrence/list/${userRole}${finalizedFilter ? '/finished' : ''}?page=${page}&size=${limit}${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}`,
+            `/occurrence/list/${userRole}${finalizedFilter ? '/finished' : ''}?page=${page}&size=${limit}${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${filters.typeFilter ? `&occurrenceType=${filters.typeFilter}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}`,
             { chassisList: filters.chassisListFilter }
         );
         if (response.status === 200) {
