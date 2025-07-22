@@ -180,7 +180,7 @@ const Indicators = ({ persona, setChassisList }: IIIndicatorProps) => {
                   </div>
                 </div>
 
-                <div className="flex pt-[25px] gap-6 vertical-charts">
+                <div className="flex gap-6 vertical-charts">
                   <div className="min-h-[360px] overflow-auto">
                     <div className="flex pt-[25px] gap-6 vertical-charts">
                       <div className="w-[50%] h-[360px] overflow-auto">
@@ -400,9 +400,13 @@ const Indicators = ({ persona, setChassisList }: IIIndicatorProps) => {
             )}
 
             {selectedMetric === "quantity" && (
-              <div className="overflow-y-scroll h-[100%] pb-[10%]">
+              <div className="overflow-y-scroll h-[100%] pb-[10%] pr-[1%]">
                 <div className="flex pt-[15px] gap-6">
-                  <div className="w-[100%] overflow-x-scroll panel panel-default panel-body py-[0] min-h-[190px]">
+                  <div
+                    style={{ transform: "rotateX(180deg)" }}
+                    className="w-[100%] overflow-x-scroll panel panel-default panel-body py-[5px] min-h-[190px]"
+                  >
+                    <div className="" style={{ transform: "rotateX(180deg)" }}>
                     <RepairIndicators
                       barChartData={
                         inProgressIndicators
@@ -432,6 +436,7 @@ const Indicators = ({ persona, setChassisList }: IIIndicatorProps) => {
                         filterCharts("inProgress", element.name)
                       }
                     />
+                    </div>
                   </div>
                   <div className="flex flex-column justify-between gap-6 w-[15%]">
                     <div className="border rounded flex flex-column items-center justify-center min-h-[85px]">
