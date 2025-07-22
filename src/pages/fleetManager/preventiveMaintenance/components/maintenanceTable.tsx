@@ -71,7 +71,7 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
   const { scrolledClass, scrollableTableRef } = useTableScroll();
 
   const renderSchedulingData = (columnValue: string, asset: Asset) => {
-    return columnValue === "agendamento" && (
+    return columnValue === "agendamento" && asset.schedulings?.previous && (
       <ToSchedule
         asset={asset}
         hasMetrics={assetHasOneMetric(asset, props.uptimeAssets) && props.availableToScheduleAssetIds.includes(asset.id)}

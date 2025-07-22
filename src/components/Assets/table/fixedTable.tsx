@@ -49,7 +49,7 @@ export const FixedTable = (props: IFixedTableProps) => {
                     {props.assets.map((asset: Asset, assetIndex: number) => (
                         <tr key={assetIndex}>
                             {/* Scheduling */}
-                            {props.columns.includes('toSchedule') && (
+                            {props.columns.includes('toSchedule') && asset.schedulings?.previous && (
                                 <td>
                                     <ToSchedule
                                         asset={asset}
