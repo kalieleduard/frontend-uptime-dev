@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+/*import { useEffect, useState } from "react";
 
 import BigNumbers from "../../../components/bigNumbers";
 
@@ -76,4 +76,4 @@ const Monitoring = (props: any) => {
     return <MonitoringContent {...props} />;
 }
 
-export default Monitoring;
+export default Monitoring;*/

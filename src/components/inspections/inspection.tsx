@@ -5,7 +5,7 @@ interface IInspectionProps {
   inspection: IInspection;
   setInspection: () => void;
   assetId: string;
-  userRole: 'CONSULTANT' | 'TOWER' | 'FLEET_MANAGER' | 'PARTNER';
+  userRole: 'CONSULTANT' | 'TOWER' | 'MANAGER' | 'PARTNERSHIP';
 }
 
 const Inspection = ({
@@ -22,9 +22,9 @@ const Inspection = ({
         return '/dealership';
       case 'TOWER':
         return '/control-tower';
-      case 'FLEET_MANAGER':
+      case 'MANAGER':
         return '/fleet-manager';
-      case 'PARTNER':
+      case 'PARTNERSHIP':
         return '/partnership';
     }
   }

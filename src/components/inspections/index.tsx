@@ -13,7 +13,7 @@ interface IInspectionProps {
   closeSidebar: () => void;
   inspectionsData: any;
   assetId: string;
-  userRole: 'CONSULTANT' | 'TOWER' | 'FLEET_MANAGER' | 'PARTNER';
+  userRole: 'CONSULTANT' | 'TOWER' | 'MANAGER' | 'PARTNERSHIP';
 }
 
 export default ({
