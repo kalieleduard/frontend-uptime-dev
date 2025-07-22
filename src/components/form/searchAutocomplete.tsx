@@ -9,6 +9,7 @@ interface ISearchAutocompleteProps {
     validateOption?: (option: any) => Promise<boolean>;
     overlay?: boolean;
     overlayClassName?: string;
+    disabled?: boolean;
 }
 
 const SearchAutocomplete = (props: ISearchAutocompleteProps) => {
