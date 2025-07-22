@@ -26,7 +26,7 @@ export const SummaryOccurrenceStepDto = (data: any): OccurrenceStep => ({
 
 export const OccurrenceDto = (data: any): Occurrence => {
 
-  const toBoolean = (value: string) => value === "true" ? true : value === "false" ? false : undefined;
+  const toBoolean = (value: string) => value === "true" || value === "-" ? true : value === "false" ? false : undefined;
 
   return {
     id: data.uuid,
