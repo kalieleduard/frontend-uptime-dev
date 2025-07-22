@@ -180,7 +180,8 @@ code {
   border-bottom-right-radius: 8px !important;
 }
 
-.input-group:is(:focus-within) .input-group-addon:last-child:not(.input-group-addon-label) {
+.input-group:is(:focus-within)
+  .input-group-addon:last-child:not(.input-group-addon-label) {
   box-shadow: none !important;
 }
 
@@ -216,4 +217,8 @@ code {
 
 .recharts-cartesian-axis-tick {
   fill: #666666 !important;
+}
+
+.popover-content.popover-body {
+  width: 100% !important;
 }
