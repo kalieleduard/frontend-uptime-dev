@@ -47,10 +47,10 @@ const LeftSidebar = (props: SidebarProps) => {
         )}
 
         <div className="display-flex flex-column align-items-center icons-col__bottom">
-          <Indicators
+          {/* <Indicators
             persona={"MANAGER"}
             setChassisList={props.setChassisList}
-          />
+          /> */}
           <ChatMessages />
           <Calendar />
 
@@ -68,22 +68,25 @@ const LeftSidebar = (props: SidebarProps) => {
       </div>
 
       {/* Asset Tree */}
-      {enableAssetTree && <Sidebar closed={!showAssetTree} minWidth={300} resizable disableClose>
-        <div className="w-full">
-          <AssetTreeSidebar
-            assetIds={props.assetIds}
-            setAssetIds={props.setAssetIds}
-            groupIds={props.groupIds}
-            setGroupIds={props.setGroupIds}
-            selectionLimit={
-              currentRoute.includes("/fleet-manager/maintenance-monitoring") ||
-              currentRoute.includes("/fleet-manager/history")
-                ? 10000
-                : undefined
-            }
-          />
-        </div>
-      </Sidebar>}
+      {enableAssetTree && (
+        <Sidebar closed={!showAssetTree} minWidth={300} resizable disableClose>
+          <div className="w-full">
+            <AssetTreeSidebar
+              assetIds={props.assetIds}
+              setAssetIds={props.setAssetIds}
+              groupIds={props.groupIds}
+              setGroupIds={props.setGroupIds}
+              selectionLimit={
+                currentRoute.includes(
+                  "/fleet-manager/maintenance-monitoring"
+                ) || currentRoute.includes("/fleet-manager/history")
+                  ? 10000
+                  : undefined
+              }
+            />
+          </div>
+        </Sidebar>
+      )}
 
       <div className="w-full">{props.children}</div>
     </div>

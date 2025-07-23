@@ -4,6 +4,7 @@ import Calendar from "../../../components/calendar";
 import { Sidebar } from "@rio-cloud/rio-uikit";
 import AssetTreeSidebar from "../../../components/assetsTree";
 import { useLocation } from "react-router-dom";
+import Indicators from "../../../components/indicators";
 
 export type SidebarDemoKey = "showSidebarLeft";
 
@@ -19,7 +20,11 @@ export type SidebarProps = Partial<Record<SidebarDemoKey, boolean>> & {
 const LeftSidebar = (props: SidebarProps) => {
   const [showAssetTree, setShowAssetTree] = useState(false);
 
-  const showAssetTreeFromRoutes = ["/dealership/monitoring", "/dealership/maintenance-monitoring", "/dealership/history"];
+  const showAssetTreeFromRoutes = [
+    "/dealership/monitoring",
+    "/dealership/maintenance-monitoring",
+    "/dealership/history",
+  ];
   const location = useLocation();
   const currentRoute = location.pathname;
   const enableAssetTree = showAssetTreeFromRoutes.some((route) =>
@@ -42,6 +47,10 @@ const LeftSidebar = (props: SidebarProps) => {
         )}
 
         <div className="display-flex flex-column align-items-center icons-col__bottom">
+          <Indicators
+            persona={"CONSULTANT"}
+            setChassisList={props.setChassisList}
+          />
           <ChatMessages />
           <Calendar />
 
@@ -59,16 +68,18 @@ const LeftSidebar = (props: SidebarProps) => {
       </div>
 
       {/* Asset Tree */}
-      {enableAssetTree && <Sidebar closed={!showAssetTree} minWidth={300} resizable disableClose>
-        <div className="w-full">
-          <AssetTreeSidebar
-            assetIds={props.assetIds}
-            setAssetIds={props.setAssetIds}
-            groupIds={props.groupIds}
-            setGroupIds={props.setGroupIds}
-          />
-        </div>
-      </Sidebar>}
+      {enableAssetTree && (
+        <Sidebar closed={!showAssetTree} minWidth={300} resizable disableClose>
+          <div className="w-full">
+            <AssetTreeSidebar
+              assetIds={props.assetIds}
+              setAssetIds={props.setAssetIds}
+              groupIds={props.groupIds}
+              setGroupIds={props.setGroupIds}
+            />
+          </div>
+        </Sidebar>
+      )}
 
       <div className="w-full">{props.children}</div>
     </div>
