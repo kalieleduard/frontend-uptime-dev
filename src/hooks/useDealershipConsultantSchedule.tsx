@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { DaySchedule, Scheduling, WeekSchedule } from "../models/schedule";
-import { fetchConsultantSchedulingsByMonthAndYear, fetchUnviewedSchedulings } from "../api/fetchScheduling";
+import {
+  fetchConsultantSchedulingsByMonthAndYear,
+  fetchUnviewedSchedulings,
+} from "../api/fetchScheduling";
 import { getMaintenanceWeekSchedule } from "../services/consultantScheduleService";
 import SchedulingCard from "../pages/dealership/consultant/maintenanceControl/components/schedule/SchedulingCard";
 import { useNavigate } from "react-router-dom";
@@ -12,10 +15,14 @@ export const useDealershipConsultantSchedule = () => {
   const [loading, setLoading] = useState(true);
   const [currentDate, setCurrentDate] = useState(new Date());
   const [scheduleSidebar, setScheduleSidebar] = useState(true);
-  const [consultantMonthSchedule, setConsultantMonthSchedule] = useState<Scheduling[]>([]);
+  const [consultantMonthSchedule, setConsultantMonthSchedule] = useState<
+    Scheduling[]
+  >([]);
   const [scheduleViewType, setScheduleViewType] = useState("week");
   const [unviewedScheduleModal, setUnviwedScheduleModal] = useState(false);
-  const [unviwedSchedulings, setUnviwedSchedulings] = useState<Scheduling[]>([]);
+  const [unviwedSchedulings, setUnviwedSchedulings] = useState<Scheduling[]>(
+    []
+  );
   const [occurrenceUuid, setOccurrenceUuid] = useState<string>("");
   const [dn, setDn] = useState<string>("");
 
@@ -35,32 +42,66 @@ export const useDealershipConsultantSchedule = () => {
 
     const fetchSchedule = async () => {
       try {
-        const consultantMonthSchedule = await fetchConsultantSchedulingsByMonthAndYear(
-          currentDate.getMonth() + 1,
-          currentDate.getFullYear()
-        );
+        const consultantMonthSchedule =
+          await fetchConsultantSchedulingsByMonthAndYear(
+            currentDate.getMonth() + 1,
+            currentDate.getFullYear()
+          );
 
         // Get occurrences to check if the scheduling is in maintenance
-        const chassisListFilter = consultantMonthSchedule.map((scheduling) => scheduling.asset?.chassis).filter(Boolean) as string[];
-        const finishedOccurrences = await fetchOccurenceList({ chassisListFilter }, 'CONSULTANT', 0, 100, true);
-        const inProgressOccurrences = await fetchOccurenceList({ chassisListFilter }, 'CONSULTANT', 0, 100, false);
+        const chassisListFilter = consultantMonthSchedule
+          .map((scheduling) => scheduling.asset?.chassis)
+          .filter(Boolean) as string[];
+        const finishedOccurrences = await fetchOccurenceList(
+          { chassisListFilter },
+          "CONSULTANT",
+          0,
+          100,
+          true
+        );
+        const inProgressOccurrences = await fetchOccurenceList(
+          { chassisListFilter },
+          "CONSULTANT",
+          0,
+          100,
+          false
+        );
 
-        setConsultantMonthSchedule(consultantMonthSchedule.map((scheduling) => {
-          const finishedOccurrence = finishedOccurrences.find((occurrence) => occurrence.vehicleChassis === scheduling.asset?.chassis);
-          const inProgressOccurrence = inProgressOccurrences.find((occurrence) => occurrence.vehicleChassis === scheduling.asset?.chassis);
-          const maintenanceStatus = (finishedOccurrence ? 'FINISHED' : (inProgressOccurrence ? 'IN_PROGRESS' : 'PENDING'));
+        setConsultantMonthSchedule(
+          consultantMonthSchedule.map((scheduling) => {
+            const finishedOccurrence = finishedOccurrences.find(
+              (occurrence) =>
+                occurrence.vehicleChassis === scheduling.asset?.chassis
+            );
+            const inProgressOccurrence = inProgressOccurrences.find(
+              (occurrence) =>
+                occurrence.vehicleChassis === scheduling.asset?.chassis
+            );
+            const maintenanceStatus = finishedOccurrence
+              ? "FINISHED"
+              : inProgressOccurrence
+              ? "IN_PROGRESS"
+              : "PENDING";
 
-          // If the maintenance is not pending, get the service bay schedule
-          const serviceBaySchedule = maintenanceStatus !== 'PENDING' && (inProgressOccurrence?.serviceBaySchedule || finishedOccurrence?.serviceBaySchedule) ? 
-            ServiceBayScheduleDto(inProgressOccurrence?.serviceBaySchedule ?? finishedOccurrence?.serviceBaySchedule) : undefined;
+            // If the maintenance is not pending, get the service bay schedule
+            const serviceBaySchedule =
+              maintenanceStatus !== "PENDING" &&
+              (inProgressOccurrence?.serviceBaySchedule ||
+                finishedOccurrence?.serviceBaySchedule)
+                ? ServiceBayScheduleDto(
+                    inProgressOccurrence?.serviceBaySchedule ??
+                      finishedOccurrence?.serviceBaySchedule
+                  )
+                : undefined;
 
-          return { 
-            ...scheduling, 
-            maintenanceStatus, 
-            serviceBaySchedule,
-            occurrenceId: inProgressOccurrence?.id ?? finishedOccurrence?.id
-          };
-        }));
+            return {
+              ...scheduling,
+              maintenanceStatus,
+              serviceBaySchedule,
+              occurrenceId: inProgressOccurrence?.id ?? finishedOccurrence?.id,
+            };
+          })
+        );
       } catch (error) {
         console.error("Erro ao buscar agendamentos:", error);
       }
@@ -99,12 +140,18 @@ export const useDealershipConsultantSchedule = () => {
     occurrenceUuid,
     dn,
     handleSaveSchedule,
-  }
-}
+  };
+};
 
-export const useDealershipConsultantDaySchedule = (firstWeekDay: Date, consultantMonthSchedule: Scheduling[], handleScheduling: (scheduling: Scheduling) => void) => {
+export const useDealershipConsultantDaySchedule = (
+  firstWeekDay: Date,
+  consultantMonthSchedule: Scheduling[],
+  handleScheduling: (scheduling: Scheduling) => void
+) => {
   const navigate = useNavigate();
-  const [weekSchedule, setWeekSchedule] = useState<WeekSchedule | undefined>(undefined);
+  const [weekSchedule, setWeekSchedule] = useState<WeekSchedule | undefined>(
+    undefined
+  );
 
   useEffect(() => {
     const fetchWeekSchedule = async () => {
@@ -129,35 +176,46 @@ export const useDealershipConsultantDaySchedule = (firstWeekDay: Date, consultan
 
   const getScheduleTask = (
     date: Date,
-    hour: number
+    hour: number,
+    minutes: number = 0
   ): JSX.Element | undefined => {
     const daySchedule = getDaySchedule(date);
     if (!daySchedule) return undefined;
 
     const task = daySchedule.schedulings.find((task) => {
       const taskDate = new Date(task.date);
-      return taskDate.getHours() === hour;
+      return taskDate.getHours() === hour && taskDate.getMinutes() === minutes;
     });
+
+    const isoDate = new Date(
+      date.setHours(hour - 3, minutes, 0, 0)
+    ).toISOString();
+
     return task ? (
-      <SchedulingCard
-        task={task}
-        handleScheduling={handleScheduling}
-      />
+      <SchedulingCard task={task} handleScheduling={handleScheduling} />
     ) : (
       <div
         className="width-100pct height-100pct cursor-pointer"
-        onClick={() => navigate(`/dealership/appointments/appointment?date=${new Date(date.setHours(hour - 3, 0, 0, 0)).toISOString()}`)}
+        onClick={() =>
+          navigate(`/dealership/appointments/appointment?date=${isoDate}`)
+        }
       />
     );
   };
 
-  return { getScheduleTask }
-}
+  return { getScheduleTask };
+};
 
-export const useDealershipConsultantWeekSchedule = (firstWeekDay: Date, consultantMonthSchedule: Scheduling[], handleScheduling: (scheduling: Scheduling) => void) => {
+export const useDealershipConsultantWeekSchedule = (
+  firstWeekDay: Date,
+  consultantMonthSchedule: Scheduling[],
+  handleScheduling: (scheduling: Scheduling) => void
+) => {
   const navigate = useNavigate();
 
-  const [weekSchedule, setWeekSchedule] = useState<WeekSchedule | undefined>(undefined);
+  const [weekSchedule, setWeekSchedule] = useState<WeekSchedule | undefined>(
+    undefined
+  );
 
   useEffect(() => {
     const fetchWeekSchedule = async () => {
@@ -182,7 +240,8 @@ export const useDealershipConsultantWeekSchedule = (firstWeekDay: Date, consulta
 
   const getScheduleTask = (
     date: Date,
-    hour: number
+    hour: number,
+    minutes: number = 0
   ): JSX.Element | undefined => {
     const daySchedule = getDaySchedule(date);
     if (!daySchedule) return undefined;
@@ -192,17 +251,20 @@ export const useDealershipConsultantWeekSchedule = (firstWeekDay: Date, consulta
       return taskDate.getHours() === hour;
     });
     return task ? (
-      <SchedulingCard
-        task={task}
-        handleScheduling={handleScheduling}
-      />
+      <SchedulingCard task={task} handleScheduling={handleScheduling} />
     ) : (
       <div
         className="width-100pct height-100pct cursor-pointer"
-        onClick={() => navigate(`/dealership/appointments/appointment?date=${new Date(date.setHours(hour - 3, 0, 0, 0)).toISOString()}`)}
+        onClick={() =>
+          navigate(
+            `/dealership/appointments/appointment?date=${new Date(
+              date.setHours(hour - 3, 0, 0, 0)
+            ).toISOString()}`
+          )
+        }
       />
     );
   };
 
-  return { getScheduleTask }
-}
+  return { getScheduleTask };
+};

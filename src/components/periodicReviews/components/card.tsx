@@ -14,12 +14,20 @@ interface ICardProps {
   finished?: boolean;
 }
 
-const Card = ({ scheduling, isOilChange, index, isSigned, finished }: ICardProps) => {
+const Card = ({
+  scheduling,
+  isOilChange,
+  index,
+  isSigned,
+  finished,
+}: ICardProps) => {
   const [isInfoDialogOpen, setIsInfoDialogOpen] = useState(false);
 
   return (
-    <div className={`border rounded-lg revision-card`}>
-      <div className={`flex justify-between items-center mb-2 px-4 border-color-light border-b`}>
+    <div className={`border border-width-2 rounded-lg revision-card`}>
+      <div
+        className={`flex justify-between items-center mb-2 px-4 border-color-light border-b`}
+      >
         <SimpleTooltip
           placement="top"
           textAlignment="left"
@@ -29,9 +37,17 @@ const Card = ({ scheduling, isOilChange, index, isSigned, finished }: ICardProps
             {scheduling.checkup?.name}
           </p>
         </SimpleTooltip>
-        <span 
-          className={`rioglyph rioglyph-eye-option ${scheduling.checkup?.services?.length ? 'cursor-pointer text-color-primary' : 'cursor-not-allowed'}`}
-          onClick={() => scheduling.checkup?.services?.length ? setIsInfoDialogOpen(true) : null} 
+        <span
+          className={`rioglyph rioglyph-eye-option ${
+            scheduling.checkup?.services?.length
+              ? "cursor-pointer text-color-primary"
+              : "cursor-not-allowed"
+          }`}
+          onClick={() =>
+            scheduling.checkup?.services?.length
+              ? setIsInfoDialogOpen(true)
+              : null
+          }
         />
       </div>
 
@@ -43,24 +59,30 @@ const Card = ({ scheduling, isOilChange, index, isSigned, finished }: ICardProps
       </div> */}
 
       <>
-        <div className={`flex justify-between gap-3 p-4 border-color-light border-b ${isMobile() ? "flex-wrap" : ""}`}>
+        <div
+          className={`flex justify-between gap-3 p-4 border-color-light border-b ${
+            isMobile() ? "flex-wrap" : ""
+          }`}
+        >
           <div className="form-group w-full">
             <label>OS nº:</label>
             <input
               type="text"
               readOnly
-              value={scheduling.isFinished ? scheduling?.os : ''}
+              value={scheduling.isFinished ? scheduling?.os : ""}
               className="form-control mt-1 p-2 border border-gray-300 rounded-md text-gray-700 input-sm"
             />
           </div>
-          <div
-            className={`form-group w-full`}
-          >
+          <div className={`form-group w-full`}>
             <label>Data:</label>
             <input
               type="text"
               readOnly
-              value={scheduling.isFinished ? scheduling.date?.toLocaleDateString("pt-BR") : ''}
+              value={
+                scheduling.isFinished
+                  ? scheduling.date?.toLocaleDateString("pt-BR")
+                  : ""
+              }
               className="form-control mt-1 p-2 border border-gray-300 rounded-md text-gray-700 input-sm"
             />
           </div>
@@ -71,7 +93,11 @@ const Card = ({ scheduling, isOilChange, index, isSigned, finished }: ICardProps
             <input
               type="text"
               readOnly
-              value={scheduling.isFinished ? scheduling.hourmeter?.toLocaleString("pt-Br") : ''}
+              value={
+                scheduling.isFinished
+                  ? scheduling.hourmeter?.toLocaleString("pt-Br")
+                  : ""
+              }
               className="form-control mt-1 p-2 border border-gray-300 rounded-md text-gray-700"
             />
           </label>
@@ -80,7 +106,11 @@ const Card = ({ scheduling, isOilChange, index, isSigned, finished }: ICardProps
             <input
               type="text"
               readOnly
-              value={scheduling.isFinished ? scheduling.odometer?.toLocaleString("pt-Br") : ''}
+              value={
+                scheduling.isFinished
+                  ? scheduling.odometer?.toLocaleString("pt-Br")
+                  : ""
+              }
               className="form-control mt-1 p-2 border border-gray-300 rounded-md text-gray-700"
             />
           </label>
@@ -92,7 +122,7 @@ const Card = ({ scheduling, isOilChange, index, isSigned, finished }: ICardProps
             <input
               type="text"
               readOnly
-              value={scheduling.isFinished ? scheduling.dealership?.name : ''}
+              value={scheduling.isFinished ? scheduling.dealership?.name : ""}
               className="form-control mt-1 p-2 border border-gray-300 rounded-md text-gray-700"
             />
           </label>
@@ -101,7 +131,7 @@ const Card = ({ scheduling, isOilChange, index, isSigned, finished }: ICardProps
             <input
               type="text"
               readOnly
-              value={scheduling.isFinished ? scheduling.consultant : ''}
+              value={scheduling.isFinished ? scheduling.consultant : ""}
               className="form-control mt-1 p-2 border border-gray-300 rounded-md text-gray-700"
             />
           </label>
@@ -110,75 +140,104 @@ const Card = ({ scheduling, isOilChange, index, isSigned, finished }: ICardProps
         <div className="form-group flex flex-wrap p-4 field-section border-color-light border-b">
           {[
             {
-              label: 'Assentamento',
-              value: 'Assentamento'
+              label: "Assentamento",
+              value: "Assentamento",
             },
             {
-              label: 'L',
-              value: 'L'
+              label: "L",
+              value: "L",
             },
             {
-              label: 'MP1',
-              value: 'MP1'
+              label: "MP1",
+              value: "MP1",
             },
             {
-              label: 'MP2',
-              value: 'MP2'
+              label: "MP2",
+              value: "MP2",
             },
-          ].map((item) => <Checkbox key={item.value} className="text-left mr-8 mb-2" checked={scheduling.checkup?.name === item.value}>
-            <span className="text-size-14 text-color-dark">{item.label}</span>
-          </Checkbox>)}
+          ].map((item) => (
+            <Checkbox
+              key={item.value}
+              className="text-left mr-8 mb-2"
+              checked={scheduling.checkup?.name === item.value}
+            >
+              <span className="text-size-14 text-color-dark">{item.label}</span>
+            </Checkbox>
+          ))}
         </div>
 
         <div className="flex items-center font-semibold text-color-primary text-teal-600 footer-card">
-          {
-            finished && !isSigned ?
-              <div className={`text-size-14 flex items-center gap-8 justify-center w-full`}>
-                <span>Realizado</span>
-                <img src="/assets/images/check-icon.svg" alt="Check icon" />
-              </div>
-              :
-              isSigned ?
-                <div className={`text-size-14 flex items-center gap-8 justify-center w-full`}>
-                  <span>Autenticado <br /> via Blockchain</span>
-                  <img src="/assets/images/blockchain-enabled.svg" alt="Enabled Blockchain icon" />
-                </div>
-                :
-                <div className={`text-size-14 flex items-center gap-8 justify-center w-full text-color-gray`}>
-                  <span>Aguardando <br /> autenticação</span>
-                  <img src="/assets/images/blockchain-disabled.svg" alt="Disabled Blockchain icon" />
-                </div>
-          }
+          {finished && !isSigned ? (
+            <div
+              className={`text-size-14 flex items-center gap-8 justify-center w-full`}
+            >
+              <span>Realizado</span>
+              <img src="/assets/images/check-icon.svg" alt="Check icon" />
+            </div>
+          ) : isSigned ? (
+            <div
+              className={`text-size-14 flex items-center gap-8 justify-center w-full`}
+            >
+              <span>
+                Autenticado <br /> via Blockchain
+              </span>
+              <img
+                src="/assets/images/blockchain-enabled.svg"
+                alt="Enabled Blockchain icon"
+              />
+            </div>
+          ) : (
+            <div
+              className={`text-size-14 flex items-center gap-8 justify-center w-full text-color-gray`}
+            >
+              <span>
+                Aguardando <br /> autenticação
+              </span>
+              <img
+                src="/assets/images/blockchain-disabled.svg"
+                alt="Disabled Blockchain icon"
+              />
+            </div>
+          )}
         </div>
       </>
 
       <Dialog
         bsSize={Dialog.SIZE_SM}
         show={isInfoDialogOpen}
-        title={scheduling.checkup?.name || ''}
+        title={scheduling.checkup?.name || ""}
         body={
           <>
             <div className="text-size-16 mb-10">
-              {scheduling.checkup?.odometer ? scheduling.checkup?.odometer?.toLocaleString('pt-Br') + ' Km' : ''}
+              {scheduling.checkup?.odometer
+                ? scheduling.checkup?.odometer?.toLocaleString("pt-Br") + " Km"
+                : ""}
             </div>
 
-            {
-              scheduling.checkup?.services
-                ?.map((service) => service.items)
-                ?.flat()
-                ?.map((service) => (
-                  <div className="flex gap-4">
-                    <img src="/assets/images/check-select-icon.svg" alt="Check icon" />
-                    <span className="text-size-14 text-color-dark">{service}</span>
-                  </div>
-                ))
-            }
+            {scheduling.checkup?.services
+              ?.map((service) => service.items)
+              ?.flat()
+              ?.map((service) => (
+                <div className="flex gap-4">
+                  <img
+                    src="/assets/images/check-select-icon.svg"
+                    alt="Check icon"
+                  />
+                  <span className="text-size-14 text-color-dark">
+                    {service}
+                  </span>
+                </div>
+              ))}
           </>
         }
         footer={
           <>
-            <div className='display-flex justify-content-end'>
-              <Button classID="btn btn-default" onClick={() => setIsInfoDialogOpen(false)} className="margin-right-10">
+            <div className="display-flex justify-content-end">
+              <Button
+                classID="btn btn-default"
+                onClick={() => setIsInfoDialogOpen(false)}
+                className="margin-right-10"
+              >
                 Fechar
               </Button>
             </div>
