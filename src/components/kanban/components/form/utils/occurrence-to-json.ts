@@ -138,7 +138,7 @@ export const createOccurrenceJson = (occurrence: Occurrence): any => {
     "loadWeight": occurrence.vehicleMaximumPayload,
     "criticalLoad": occurrence.vehicleCriticalPayload ?? false,
     "partnerId": occurrence.partnerId,
-    "boxSchedule": occurrence.serviceBaySchedule ? {
+    "serviceBaySchedule": occurrence.serviceBaySchedule ? {
       "startDate": occurrence.serviceBaySchedule.startDate?.toISOString(),
       "endDate": occurrence.serviceBaySchedule.endDate?.toISOString(),
       "serviceBayId": occurrence.serviceBaySchedule.serviceBay?.id,

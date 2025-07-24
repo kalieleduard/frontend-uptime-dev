@@ -7,10 +7,12 @@ import { ServiceBay, ServiceBaySchedule } from "../../../../../../../models/serv
 import { fetchServiceBayList, fetchServiceBayScheduleList } from "../../../../../../../api/fetchServiceBay";
 import { IServiceBayScheduleForm } from "../../../../../../../components/kanban/components/form/components/serviceBaySchedule/dialogs/serviceBayScheduleDialog";
 import { createServiceBaySchedule } from "../../../../../../../api/serviceBay";
+import moment from "moment";
 
-import "../styles.css";
 import ErrorDialog from "../../../../../../../components/dialogs/ErrorDialog";
 import SuccessDialog from "../../../../../../../components/dialogs/SuccessDialog";
+
+import "../styles.css";
 
 interface ISchedulingDetailDialogProps {
   show: boolean;
@@ -369,8 +371,19 @@ const SchedulingDetailDialog = ({
         }}
         setServiceBaySchedule={async (data?: IServiceBayScheduleForm) => {
           if (data) {
+            const hasDash = typeof data.startDate === "string" && data.startDate?.includes("/");
+            let startDate: Date | null = null;
+            const startDateSplited = data.startDate && data.startTime && typeof data.startDate === "string" ? data.startDate.split(hasDash ? "/" : "-") : null;
+            
+            if (startDateSplited) {
+              startDate = new Date(`${startDateSplited[2]}-${startDateSplited[1]}-${startDateSplited[0] + 1}`);
+            } else if (data.startDate && (moment.isMoment(data.startDate) || (data.startDate as any)?._isAMomentObject)) {
+              // Se for moment, transforma em Date
+              startDate = moment(data.startDate).toDate();
+            }
+
             const newBox = {
-              startDate: data.startDate ? new Date(new Date(data.startDate).setHours(data.startTime ? parseInt(data.startTime.split(":")[0]) : 0, data.startTime ? parseInt(data.startTime.split(":")[1]) : 0, 0, 0)) : undefined,
+              startDate: startDate ? new Date(startDate?.setHours(data.startTime ? parseInt(data.startTime.split(":")[0]) : 0, data.startTime ? parseInt(data.startTime.split(":")[1]) : 0, 0, 0)) : undefined,
               endDate: data.endDate ? new Date(new Date(data.endDate).setHours(data.endTime ? parseInt(data.endTime.split(":")[0]) : 0, data.endTime ? parseInt(data.endTime.split(":")[1]) : 0, 0, 0)) : undefined,
               serviceBay: data.serviceBay ? serviceBays.find(serviceBay => serviceBay.id === data.serviceBay) : undefined,
               occurrence: scheduling?.occurrenceId ?? undefined,
