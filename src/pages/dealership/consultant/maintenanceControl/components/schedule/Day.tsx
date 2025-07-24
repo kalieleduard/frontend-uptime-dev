@@ -20,6 +20,12 @@ const Day = ({
     handleScheduling
   );
 
+  const timeSlots = Array.from({ length: 21 }).map((_, index) => {
+    const hour = Math.floor(index / 2) + 8;
+    const minute = index % 2 === 0 ? 0 : 30;
+    return { hour, minute };
+  });
+
   return (
     <table className="width-100pct table-fixed">
       <thead>
@@ -29,19 +35,21 @@ const Day = ({
         </tr>
       </thead>
       <tbody>
-        {Array.from({ length: 11 }).map((_, hour) => {
+        {timeSlots.map(({ hour, minute }) => {
           const availableDateTime = !(
-            currentDate.getDay() === 0 ||
-            (currentDate.getDay() === 6 && hour + 8 > 12)
+            currentDate.getDay() === 0 || // Domingo
+            (currentDate.getDay() === 6 && hour > 12)
           );
           return (
-            <tr key={hour + 8}>
-              <td className="display-flex justify-content-center align-items-center">{`${
-                hour + 8
-              }:00`}</td>
-              <td style={{ height: 121, width: 100 }} className={`border`}>
+            <tr key={`${hour}-${minute}`}>
+              <td className="display-flex justify-content-center align-items-center">
+                {`${hour.toString().padStart(2, "0")}:${minute
+                  .toString()
+                  .padStart(2, "0")}`}
+              </td>
+              <td style={{ height: 60, width: 100 }} className="border">
                 {availableDateTime
-                  ? getScheduleTask(currentDate, hour + 8)
+                  ? getScheduleTask(currentDate, hour, minute)
                   : null}
               </td>
             </tr>

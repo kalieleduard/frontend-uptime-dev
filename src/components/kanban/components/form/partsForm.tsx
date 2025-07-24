@@ -11,138 +11,171 @@ import { Occurrence } from "../../../../models/occurrence";
 import { OccurrenceStepEnum } from "../../../../enums/occurrenceStep";
 
 const PartsForm = (props: IForm) => {
+  const [showErrorDialog, setShowErrorDialog] = useState(false);
+  const [showSuccessDialog, setShowSuccessDialog] = useState(false);
+  const [hasError, setHasError] = useState(false);
 
-    const [showErrorDialog, setShowErrorDialog] = useState(false);
-    const [showSuccessDialog, setShowSuccessDialog] = useState(false);
-    const [hasError, setHasError] = useState(false);
-    
-    return (
-        <div>
-            <div className="text-size-h4 font-bold">Peças</div>
-            <div className="text-color-status-resting text-size-14">Atribua os dados para relacionar a etapa de peças</div>
+  return (
+    <div>
+      <div className="text-size-h4 font-bold">Peças</div>
+      <div className="text-color-status-resting text-size-14">
+        Atribua os dados para relacionar a etapa de peças
+      </div>
 
-            <VehicleChildForm
-                occurrence={props.occurrence}
-                setOccurrenceValue={props.setOccurrenceValue}
-                hiddenFields={['assetId']}
-                disabledFields={[]}
-                disabledAllFields={true}
-                requiredFields={[]}
-                setOccurrenceStepValue={props.setOccurrenceStepValue}
-                hasError={hasError}
-            />
+      <VehicleChildForm
+        occurrence={props.occurrence}
+        setOccurrenceValue={props.setOccurrenceValue}
+        hiddenFields={["assetId"]}
+        disabledFields={[]}
+        disabledAllFields={true}
+        requiredFields={[]}
+        setOccurrenceStepValue={props.setOccurrenceStepValue}
+        hasError={hasError}
+      />
 
-            <DealershipChildForm
-                occurrence={props.occurrence}
-                setOccurrenceValue={props.setOccurrenceValue}
-                hiddenFields={[
-                    'dealershipId',
-                    'dealershipUniqueId',
-                    'dealershipLocation',
-                    'dealershipRepresentative',
-                    'dealershipRegional',
-                    'dealershipPhone',
-                    'dealershipDemarcatedArea'
-                ]}
-                disabledFields={[]}
-                disabledAllFields={true}
-                requiredFields={[]}
-                setOccurrenceStepValue={props.setOccurrenceStepValue}
-                hasError={hasError}
-            />
+      <DealershipChildForm
+        occurrence={props.occurrence}
+        setOccurrenceValue={props.setOccurrenceValue}
+        hiddenFields={[
+          "dealershipId",
+          "dealershipUniqueId",
+          "dealershipLocation",
+          "dealershipRepresentative",
+          "dealershipRegional",
+          "dealershipPhone",
+          "dealershipDemarcatedArea",
+        ]}
+        disabledFields={[]}
+        disabledAllFields={true}
+        requiredFields={[]}
+        setOccurrenceStepValue={props.setOccurrenceStepValue}
+        hasError={hasError}
+      />
 
-            <ServiceChildForm
-                occurrence={props.occurrence}
-                setOccurrenceValue={props.setOccurrenceValue}
-                hiddenFields={[
-                    'timeOpenProtocol',
-                    'country',
-                    'driverCheckInDriver',
-                    'mechanicLocation',
-                    'towTruckLocation',
-                    'literatureDiagnosis',
-                    'literatureTroubleshooting',
-                    'vehiclePayloadType',
-                    'vehicleMaximumPayload',
-                    'vehicleCriticalPayload',
-                    'modules',
-                    'checklist',
-                    'solutionProposed',
-                ]}
-                disabledFields={[
-                    'estimateTimeRepair',
-                    'criticality',
-                    'createdBy',
-                    'occurrenceType',
-                    'source',
-                    'hasLink',
-                    'mainOccurrence',
-                    'tasNumber',
-                    'tasStatus',
-                    'serviceBaySchedule',
-                ]}
-                disabledAllFields={props.disabledAllFields}
-                requiredFields={requiredFieldsByStep.PARTS}
-                step={props.step}
-                setOccurrenceStepValue={props.setOccurrenceStepValue}
-                partners={props.partners}
-                hasError={hasError}
-            />
+      <ServiceChildForm
+        occurrence={props.occurrence}
+        setOccurrenceValue={props.setOccurrenceValue}
+        hiddenFields={[
+          "timeOpenProtocol",
+          "country",
+          "driverCheckInDriver",
+          "mechanicLocation",
+          "towTruckLocation",
+          "literatureDiagnosis",
+          "literatureTroubleshooting",
+          "vehiclePayloadType",
+          "vehicleMaximumPayload",
+          "vehicleCriticalPayload",
+          "modules",
+          "checklist",
+          "solutionProposed",
+        ]}
+        disabledFields={[
+          "estimateTimeRepair",
+          "criticality",
+          "createdBy",
+          "occurrenceType",
+          "source",
+          "hasLink",
+          "mainOccurrence",
+          "tasNumber",
+          "tasStatus",
+          "boxSchedule",
+        ]}
+        disabledAllFields={props.disabledAllFields}
+        requiredFields={requiredFieldsByStep.PARTS}
+        step={props.step}
+        setOccurrenceStepValue={props.setOccurrenceStepValue}
+        partners={props.partners}
+        hasError={hasError}
+        persona={props.persona}
+      />
 
-            <hr className="my-6" />
+      <hr className="my-6" />
 
-            {(props.persona !== 'MANAGER' && !props.finalized) && !props.hiddenSaveButton && <div className="flex justify-end">
-                <button
-                    className={`btn btn-primary ${props.loading ? 'btn-loading disabled' : ''}`}
-                    type="button"
-                    onClick={async () => {
-                        if (!props.occurrence) return;
-                        setHasError(!props.isValidStep(requiredFieldsByStep.PARTS));
-                        const success = await props.save(props.occurrence);
-                        if (success) {
-                            setShowSuccessDialog(true);
-                        } else {
-                            setShowErrorDialog(true);
-                        }
-                    }}
-                    disabled={props.loading || props.disabledAllFields}
-                >Salvar</button>
-            </div>}
-
-            <ErrorDialog
-                show={showErrorDialog}
-                onClose={() => setShowErrorDialog(false)}
-                title="Erro ao salvar"
-                body="Ocorreu um erro ao salvar a etapa de peças. Por favor, tente novamente ou entre em contato com o suporte."
-            />
-
-            <SuccessDialog
-                show={showSuccessDialog}
-                onClose={() => setShowSuccessDialog(false)}
-                title="Peças salvas com sucesso"
-                body={<div className="space-y-4">
-                    <div>As peças foram salvas com sucesso.</div>
-                    {hasError && (
-                        <>
-                            <div>É necessário preencher todos os campos obrigatórios para avançar/retroceder de etapa.</div>
-                            <div>Campos obrigatórios não preenchidos:</div>
-                            <ul className="list-disc list-inside">
-                                {props.getNotFilledRequiredFields(requiredFieldsByStep.PARTS, props.occurrence ?? {} as Occurrence)
-                                    .map((field: string) => <li key={field}>{fieldsLabels[field as keyof typeof fieldsLabels]}</li>)}
-                            </ul>
-                        </>
-                    )}
-                </div>} 
-                footer={
-                    <button className="btn btn-primary" disabled={hasError || !props.changeStep || !props.occurrence} onClick={() => {
-                        props.changeStep!(props.occurrence!, OccurrenceStepEnum.PARTS, OccurrenceStepEnum.PARTS_IN_TRANSIT);
-                        setShowSuccessDialog(false);
-                        props.onClose();
-                    }}>Avançar etapa</button>
+      {props.persona !== "MANAGER" &&
+        !props.finalized &&
+        !props.hiddenSaveButton && (
+          <div className="flex justify-end">
+            <button
+              className={`btn btn-primary ${
+                props.loading ? "btn-loading disabled" : ""
+              }`}
+              type="button"
+              onClick={async () => {
+                if (!props.occurrence) return;
+                setHasError(!props.isValidStep(requiredFieldsByStep.PARTS));
+                const success = await props.save(props.occurrence);
+                if (success) {
+                  setShowSuccessDialog(true);
+                } else {
+                  setShowErrorDialog(true);
                 }
-            />
-        </div>
-    );
-}
+              }}
+              disabled={props.loading || props.disabledAllFields}
+            >
+              Salvar
+            </button>
+          </div>
+        )}
+
+      <ErrorDialog
+        show={showErrorDialog}
+        onClose={() => setShowErrorDialog(false)}
+        title="Erro ao salvar"
+        body="Ocorreu um erro ao salvar a etapa de peças. Por favor, tente novamente ou entre em contato com o suporte."
+      />
+
+      <SuccessDialog
+        show={showSuccessDialog}
+        onClose={() => setShowSuccessDialog(false)}
+        title="Peças salvas com sucesso"
+        body={
+          <div className="space-y-4">
+            <div>As peças foram salvas com sucesso.</div>
+            {hasError && (
+              <>
+                <div>
+                  É necessário preencher todos os campos obrigatórios para
+                  avançar/retroceder de etapa.
+                </div>
+                <div>Campos obrigatórios não preenchidos:</div>
+                <ul className="list-disc list-inside">
+                  {props
+                    .getNotFilledRequiredFields(
+                      requiredFieldsByStep.PARTS,
+                      props.occurrence ?? ({} as Occurrence)
+                    )
+                    .map((field: string) => (
+                      <li key={field}>
+                        {fieldsLabels[field as keyof typeof fieldsLabels]}
+                      </li>
+                    ))}
+                </ul>
+              </>
+            )}
+          </div>
+        }
+        footer={
+          <button
+            className="btn btn-primary"
+            disabled={hasError || !props.changeStep || !props.occurrence}
+            onClick={() => {
+              props.changeStep!(
+                props.occurrence!,
+                OccurrenceStepEnum.PARTS,
+                OccurrenceStepEnum.PARTS_IN_TRANSIT
+              );
+              setShowSuccessDialog(false);
+              props.onClose();
+            }}
+          >
+            Avançar etapa
+          </button>
+        }
+      />
+    </div>
+  );
+};
 
 export default PartsForm;

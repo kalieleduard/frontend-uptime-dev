@@ -19,8 +19,17 @@ const Week = ({
   consultantMonthSchedule,
   handleScheduling,
 }: IWeekProps) => {
-  
-  const { getScheduleTask } = useDealershipConsultantWeekSchedule(firstWeekDay, consultantMonthSchedule, handleScheduling);
+  const { getScheduleTask } = useDealershipConsultantWeekSchedule(
+    firstWeekDay,
+    consultantMonthSchedule,
+    handleScheduling
+  );
+
+  const timeSlots = Array.from({ length: 10.5 * 2 }).map((_, index) => {
+    const hour = Math.floor(index / 2) + 8;
+    const minute = index % 2 === 0 ? 0 : 30;
+    return { hour, minute };
+  });
 
   return (
     <table className="width-100pct table-fixed">
@@ -29,7 +38,11 @@ const Week = ({
           <th className="width-60 height-20"></th>
           {getStringWeekDaysStartingFromDate(firstWeekDay).map((day, index) => (
             <th
-              className={`height-20 text-size-12 text-medium ${currentDate.getDate() === firstWeekDay.getDate() + index ? "bg-highlight-lighter border" : ""}`}
+              className={`height-20 text-medium ${
+                currentDate.getDate() === firstWeekDay.getDate() + index
+                  ? "bg-highlight-lighter border"
+                  : ""
+              }`}
               key={index}
             >
               {day}
@@ -38,22 +51,35 @@ const Week = ({
         </tr>
       </thead>
       <tbody>
-        {Array.from({ length: 11 }).map((_, hour) => (
-          <tr key={hour + 8}>
-            <td className="display-flex justify-content-center align-items-center">{`${hour + 8}:00`}</td>
+        {timeSlots.map(({ hour, minute }, rowIndex) => (
+          <tr key={rowIndex}>
+            <td className="display-flex justify-content-center align-items-center">
+              {`${hour.toString().padStart(2, "0")}:${minute
+                .toString()
+                .padStart(2, "0")}`}
+            </td>
             {Array.from({ length: 7 }).map((_, day) => {
-              const availableDateTime = !(day === 6 || (day === 5 && (hour + 8) > 12));
-              return <td
-                style={{ height: 121, width: 100 }}
-                className={`border ${!availableDateTime ? 'bg-lighter' :
-                    currentDate.getDate() === firstWeekDay.getDate() + day
+              const availableDateTime = !(
+                day === 6 ||
+                (day === 5 && hour > 12)
+              );
+              return (
+                <td
+                  style={{ height: 60, width: 100 }}
+                  className={`border ${
+                    !availableDateTime
+                      ? "bg-lighter"
+                      : currentDate.getDate() === firstWeekDay.getDate() + day
                       ? "bg-highlight-decent"
                       : ""
                   }`}
-                key={day}
-              >
-                {availableDateTime ? getScheduleTask(addDays(firstWeekDay, day), hour + 8) : null}
-              </td>
+                  key={day}
+                >
+                  {availableDateTime
+                    ? getScheduleTask(addDays(firstWeekDay, day), hour, minute)
+                    : null}
+                </td>
+              );
             })}
           </tr>
         ))}

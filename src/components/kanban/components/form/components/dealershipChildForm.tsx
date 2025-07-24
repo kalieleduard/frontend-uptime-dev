@@ -262,7 +262,7 @@ const DealershipChildForm = (props: IChildForm) => {
           </div>
         )}
 
-        {!props.hiddenFields.includes("dealershipDemarcatedArea") && (
+        {/* {!props.hiddenFields.includes("dealershipDemarcatedArea") && (
           <div
             className={`form-group form-group-lg w-full ${
               props.hasError &&
@@ -298,7 +298,7 @@ const DealershipChildForm = (props: IChildForm) => {
               maxLength={100}
             />
           </div>
-        )}
+        )} */}
       </div>
     </div>
   );
