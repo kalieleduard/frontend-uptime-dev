@@ -87,7 +87,7 @@ const AwaitingRepairForm = (props: IForm) => {
           "partOrderDtOrder",
           "partOrderDtEstimate",
           "partOrderDtDeliveryEstimate",
-          "boxSchedule",
+          "serviceBaySchedule",
         ]}
         disabledAllFields={props.disabledAllFields}
         requiredFields={requiredFieldsByStep.AWAITING_REPAIR}

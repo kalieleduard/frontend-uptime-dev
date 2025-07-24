@@ -87,7 +87,7 @@ const RepairForm = (props: IForm) => {
           "partOrderDtOrder",
           "partOrderDtEstimate",
           "partOrderDtDeliveryEstimate",
-          "boxSchedule",
+          "serviceBaySchedule",
         ]}
         disabledAllFields={props.disabledAllFields}
         requiredFields={requiredFieldsByStep.REPAIR}

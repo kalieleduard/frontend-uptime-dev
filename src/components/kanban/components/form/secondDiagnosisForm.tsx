@@ -91,7 +91,7 @@ const SecondDiagnosisForm = (props: IForm) => {
           "vehicleMaximumPayload",
           "vehicleCriticalPayload",
           "modules",
-          "boxSchedule",
+          "serviceBaySchedule",
         ]}
         disabledAllFields={props.disabledAllFields}
         requiredFields={requiredFieldsByStep.SECOND_DIAGNOSIS}
