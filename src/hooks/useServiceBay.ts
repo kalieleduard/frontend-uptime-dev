@@ -76,14 +76,14 @@ function useServiceBay() {
       localCurrentDate.getMonth(),
       1
     );
-    const lastDayOfMonth = new Date(
+    const lastDayOfYear = new Date(
       localCurrentDate.getFullYear(),
-      localCurrentDate.getMonth() + 1,
+      11,
       0
     );
     const data = await fetchServiceBayScheduleList(
       firstDayOfMonth,
-      lastDayOfMonth,
+      lastDayOfYear,
       localServiceBayIds,
       {
         includeOccurrence: true
