@@ -181,6 +181,10 @@ const Card = ({ scheduling, isSigned, finished, blockchain }: ICardProps) => {
               label: "MP2",
               value: "MP2",
             },
+            {
+              label: "Intermediária",
+              value: "Intermediária"
+            },
           ].map((item) => (
             <div
               key={item.value}

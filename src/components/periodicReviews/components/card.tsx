@@ -155,6 +155,10 @@ const Card = ({
               label: "MP2",
               value: "MP2",
             },
+            {
+              label: "Intermediária",
+              value: "Intermediária"
+            },
           ].map((item) => (
             <Checkbox
               key={item.value}
