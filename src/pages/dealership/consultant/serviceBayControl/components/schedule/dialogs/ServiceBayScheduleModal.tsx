@@ -72,10 +72,10 @@ const ServiceBayScheduleModal = ({
     setIsView(initialData?.serviceBay?.id && initialData?.occurrence?.id);
     setForm({
       serviceBay: initialData?.serviceBay?.id,
-      startDate: initialData?.occurrence?.serviceBaySchedule?.startDate ?
-        (typeof initialData?.occurrence?.serviceBaySchedule?.startDate === "string" ? initialData?.occurrence?.serviceBaySchedule?.startDate : moment(initialData?.occurrence?.serviceBaySchedule?.startDate).format("YYYY-MM-DD"))
+      startDate: initialData?.startDate ?
+        (typeof initialData?.startDate === "string" ? initialData?.startDate : moment(initialData?.serviceBaySchedule?.startDate).format("DD/MM/YYYY"))
         : undefined,
-      startTime: initialData?.occurrence?.serviceBaySchedule?.startDate?.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) || undefined,
+      startTime: initialData?.startDate?.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) || undefined,
       endDate: initialData?.endDate,
       endTime: initialData?.endTime,
       occurrence: initialData?.occurrence?.id,
