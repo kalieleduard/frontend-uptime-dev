@@ -70,47 +70,49 @@ const ServiceChildForm = (props: IChildForm) => {
       )}
 
       <div className="w-full my-6 p-6 pb-0 border rounded">
-        <div
-          className={`flex justify-between w-full gap-6 ${
-            isMobile() ? "flex-wrap" : ""
-          }`}
-        >
-          {props.hiddenFields.includes("observation") ? null : (
-            <>
-              <div
-                className={`form-group form-group-lg w-full ${
-                  props.hasError &&
-                  props.requiredFields.includes("observation") &&
-                  !props.step?.observation
-                    ? "has-error"
-                    : ""
-                }`}
-              >
-                <label htmlFor="observation" className="truncate">
-                  Observações
-                  {props.requiredFields.includes("observation") ? " *" : ""}
-                </label>
-                <textarea
-                  id="observation"
-                  className="form-control"
-                  style={{ height: 85 }}
-                  placeholder="Observações"
-                  rows={3}
-                  value={props.occurrence?.observation}
-                  onChange={(e) =>
-                    props.occurrence &&
-                    props.setOccurrenceValue("observation", e.target.value)
-                  }
-                  disabled={
-                    props.disabledAllFields ||
-                    props.disabledFields.includes("observation")
-                  }
-                  maxLength={600}
-                />
-              </div>
-            </>
-          )}
-        </div>
+        {props.persona == "CONSULTANT" || props.persona == "TOWER" ? (
+          <div
+            className={`flex justify-between w-full gap-6 ${
+              isMobile() ? "flex-wrap" : ""
+            }`}
+          >
+            {props.hiddenFields.includes("observation") ? null : (
+              <>
+                <div
+                  className={`form-group form-group-lg w-full ${
+                    props.hasError &&
+                    props.requiredFields.includes("observation") &&
+                    !props.step?.observation
+                      ? "has-error"
+                      : ""
+                  }`}
+                >
+                  <label htmlFor="observation" className="truncate">
+                    Observações
+                    {props.requiredFields.includes("observation") ? " *" : ""}
+                  </label>
+                  <textarea
+                    id="observation"
+                    className="form-control"
+                    style={{ height: 85 }}
+                    placeholder="Observações"
+                    rows={3}
+                    value={props.occurrence?.observation}
+                    onChange={(e) =>
+                      props.occurrence &&
+                      props.setOccurrenceValue("observation", e.target.value)
+                    }
+                    disabled={
+                      props.disabledAllFields ||
+                      props.disabledFields.includes("observation")
+                    }
+                    maxLength={600}
+                  />
+                </div>
+              </>
+            )}
+          </div>
+        ) : null}
 
         {/* TODO: Verificar se é necessário */}
         {/* Checkbox para localização manual */}

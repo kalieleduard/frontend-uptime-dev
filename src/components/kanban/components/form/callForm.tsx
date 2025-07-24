@@ -23,7 +23,8 @@ const CallForm = (props: IForm) => {
   const disabledAllFields = props.disabledAllFields ?? false;
   const [hasError, setHasError] = useState(false);
 
-  const [serviceBoxScheduleWasUpdated, setServiceBoxScheduleWasUpdated] = useState(false);
+  const [serviceBoxScheduleWasUpdated, setServiceBoxScheduleWasUpdated] =
+    useState(false);
 
   return (
     <div>
@@ -108,19 +109,26 @@ const CallForm = (props: IForm) => {
       {props.persona !== "MANAGER" && !finalized && !props.hiddenSaveButton && (
         <div className="flex justify-end">
           <button
-            className={`btn btn-primary ${loading ? "btn-loading disabled" : ""}`}
+            className={`btn btn-primary ${
+              loading ? "btn-loading disabled" : ""
+            }`}
             type="button"
             onClick={async () => {
               if (!props.occurrence) return;
               setHasError(!props.isValidStep(requiredFieldsByStep.CALL));
               const success = await props.save(props.occurrence);
               if (success) {
-                if (serviceBoxScheduleWasUpdated && props.occurrence.serviceBaySchedule) {
+                if (
+                  serviceBoxScheduleWasUpdated &&
+                  props.occurrence.serviceBaySchedule
+                ) {
                   // TODO: se der erro, desfazer o update da occurrence
                   await createServiceBaySchedule({
                     ...props.occurrence.serviceBaySchedule,
-                    occurrence: props.occurrence.serviceBaySchedule.occurrence?.id,
-                    serviceBay: props.occurrence.serviceBaySchedule.serviceBay?.id,
+                    occurrence:
+                      props.occurrence.serviceBaySchedule.occurrence?.id,
+                    serviceBay:
+                      props.occurrence.serviceBaySchedule.serviceBay?.id,
                   });
                 }
                 setShowSuccessDialog(true);
@@ -135,26 +143,35 @@ const CallForm = (props: IForm) => {
         </div>
       )}
 
-      {props.persona !== 'MANAGER' && !props.finalized && props.hiddenSaveButton && props.occurrence?.steps?.length === 0 && (
-        <div className="flex justify-end">
-          <button
-            className={`btn btn-primary ${loading ? "btn-loading disabled" : ""}`}
-            type="button"
-            onClick={async () => {
-              if (!props.occurrence || !props.changeStep) return;
-              const success = await props.changeStep(props.occurrence, OccurrenceStepEnum.CALL, OccurrenceStepEnum.CALL);
-              if (success) {
-                setShowSuccessDialog(true);
-              } else {
-                setShowErrorDialog(true);
-              }
-            }}
-            disabled={loading || disabledAllFields}
-          >
-            Abrir chamado
-          </button>
-        </div>
-      )}
+      {props.persona !== "MANAGER" &&
+        !props.finalized &&
+        props.hiddenSaveButton &&
+        props.occurrence?.steps?.length === 0 && (
+          <div className="flex justify-end">
+            <button
+              className={`btn btn-primary ${
+                loading ? "btn-loading disabled" : ""
+              }`}
+              type="button"
+              onClick={async () => {
+                if (!props.occurrence || !props.changeStep) return;
+                const success = await props.changeStep(
+                  props.occurrence,
+                  OccurrenceStepEnum.CALL,
+                  OccurrenceStepEnum.CALL
+                );
+                if (success) {
+                  setShowSuccessDialog(true);
+                } else {
+                  setShowErrorDialog(true);
+                }
+              }}
+              disabled={loading || disabledAllFields}
+            >
+              Abrir chamado
+            </button>
+          </div>
+        )}
 
       <ErrorDialog
         show={showErrorDialog}
@@ -169,33 +186,49 @@ const CallForm = (props: IForm) => {
         title="Chamado salvo com sucesso"
         footer={
           <>
-            <button 
+            <button
               className="btn btn-primary"
               disabled={hasError || !props.changeStep || !props.occurrence}
               onClick={() => {
-                props.changeStep!(props.occurrence!, OccurrenceStepEnum.CALL, OccurrenceStepEnum.SCREENING);
+                props.changeStep!(
+                  props.occurrence!,
+                  OccurrenceStepEnum.CALL,
+                  OccurrenceStepEnum.SCREENING
+                );
                 setShowSuccessDialog(false);
                 props.onClose();
               }}
-            >Avançar etapa</button>
+            >
+              Avançar etapa
+            </button>
           </>
         }
-        body={<div className="space-y-4">
-          <div>O chamado foi salvo com sucesso.</div>
-          {hasError && (
-            <>
-              <div>É necessário preencher todos os campos obrigatórios para avançar/retroceder de etapa.</div>
-              <div>Campos obrigatórios não preenchidos:</div>
-              <ul className="list-disc list-inside">
-                {props.getNotFilledRequiredFields(requiredFieldsByStep.CALL, props.occurrence ?? {} as Occurrence)
-                  .map((field: string) =>
-                    <li key={field}>{fieldsLabels[field as keyof typeof fieldsLabels]}</li>
-                  )
-                }
-              </ul>
-            </>
-          )}
-        </div>}
+        body={
+          <div className="space-y-4">
+            <div>O chamado foi salvo com sucesso.</div>
+            {hasError && (
+              <>
+                <div>
+                  É necessário preencher todos os campos obrigatórios para
+                  avançar/retroceder de etapa.
+                </div>
+                <div>Campos obrigatórios não preenchidos:</div>
+                <ul className="list-disc list-inside">
+                  {props
+                    .getNotFilledRequiredFields(
+                      requiredFieldsByStep.CALL,
+                      props.occurrence ?? ({} as Occurrence)
+                    )
+                    .map((field: string) => (
+                      <li key={field}>
+                        {fieldsLabels[field as keyof typeof fieldsLabels]}
+                      </li>
+                    ))}
+                </ul>
+              </>
+            )}
+          </div>
+        }
       />
     </div>
   );
