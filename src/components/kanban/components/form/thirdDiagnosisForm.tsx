@@ -83,7 +83,7 @@ const ThirdDiagnosisForm = (props: IForm) => {
                     'modules',
                     'hasLink',
                     'mainOccurrence',
-                    'boxSchedule',
+                    'serviceBaySchedule',
                 ]}
                 disabledAllFields={props.disabledAllFields}
                 requiredFields={requiredFieldsByStep.THIRD_DIAGNOSIS}

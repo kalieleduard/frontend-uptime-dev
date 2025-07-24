@@ -23,7 +23,7 @@ const CallForm = (props: IForm) => {
   const disabledAllFields = props.disabledAllFields ?? false;
   const [hasError, setHasError] = useState(false);
 
-  const [serviceBoxScheduleWasUpdated, setServiceBoxScheduleWasUpdated] = useState(false);
+  const [serviceBayScheduleWasUpdated, setServiceBayScheduleWasUpdated] = useState(false);
 
   return (
     <div>
@@ -99,7 +99,7 @@ const CallForm = (props: IForm) => {
         addDispatch={props.addDispatch}
         cancelDispatch={props.cancelDispatch}
         persona={props.persona}
-        setServiceBoxScheduleWasUpdated={setServiceBoxScheduleWasUpdated}
+        setServiceBayScheduleWasUpdated={setServiceBayScheduleWasUpdated}
         hasError={hasError}
       />
 
@@ -115,7 +115,7 @@ const CallForm = (props: IForm) => {
               setHasError(!props.isValidStep(requiredFieldsByStep.CALL));
               const success = await props.save(props.occurrence);
               if (success) {
-                if (serviceBoxScheduleWasUpdated && props.occurrence.serviceBaySchedule) {
+                if (serviceBayScheduleWasUpdated && props.occurrence.serviceBaySchedule) {
                   // TODO: se der erro, desfazer o update da occurrence
                   await createServiceBaySchedule({
                     ...props.occurrence.serviceBaySchedule,

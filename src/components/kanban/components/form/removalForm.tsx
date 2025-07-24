@@ -93,7 +93,7 @@ const RemovalForm = (props: IForm) => {
                     'vehicleMaximumPayload',
                     'vehicleCriticalPayload',
                     'modules',
-                    'boxSchedule',
+                    'serviceBaySchedule',
                 ]}
                 disabledAllFields={props.disabledAllFields}
                 requiredFields={requiredFieldsByStep.REMOVAL}

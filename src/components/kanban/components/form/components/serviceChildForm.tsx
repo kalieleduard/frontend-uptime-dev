@@ -51,19 +51,19 @@ const ServiceChildForm = (props: IChildForm) => {
 
   return (
     <>
-      {props.hiddenFields.includes("boxSchedule") ||
+      {props.hiddenFields.includes("serviceBaySchedule") ||
       (!["CONSULTANT"].includes(props.persona ?? "") &&
         !props.occurrence?.serviceBaySchedule) ? null : (
         <ServiceBayScheduleCard
           setServiceBaySchedule={(data?: ServiceBaySchedule | null) => {
             props.occurrence &&
-              props.setOccurrenceValue("boxSchedule", data ?? null);
-            props.setServiceBoxScheduleWasUpdated?.(true);
+              props.setOccurrenceValue("serviceBaySchedule", data ?? null);
+            props.setServiceBayScheduleWasUpdated?.(true);
           }}
           occurrence={props.occurrence ?? undefined}
           disabled={
             props.disabledAllFields ||
-            props.disabledFields.includes("boxSchedule") ||
+            props.disabledFields.includes("serviceBaySchedule") ||
             !["CONSULTANT"].includes(props.persona ?? "")
           }
         />

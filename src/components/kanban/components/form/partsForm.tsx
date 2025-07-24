@@ -79,7 +79,7 @@ const PartsForm = (props: IForm) => {
                     'mainOccurrence',
                     'tasNumber',
                     'tasStatus',
-                    'boxSchedule',
+                    'serviceBaySchedule',
                 ]}
                 disabledAllFields={props.disabledAllFields}
                 requiredFields={requiredFieldsByStep.PARTS}
