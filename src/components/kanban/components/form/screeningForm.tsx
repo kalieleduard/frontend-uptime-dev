@@ -91,7 +91,7 @@ const ScreeningForm = (props: IForm) => {
           "vehicleMaximumPayload",
           "vehicleCriticalPayload",
           "modules",
-          "boxSchedule",
+          "serviceBaySchedule",
         ]}
         requiredFields={requiredFieldsByStep.SCREENING}
         disabledAllFields={props.disabledAllFields}

@@ -12,6 +12,7 @@ import ErrorDialog from "../../../../../../../components/dialogs/ErrorDialog";
 import { Occurrence } from "../../../../../../../models/occurrence";
 import ConfirmDialog from "../../../../../../../components/dialogs/ConfirmDialog";
 import { fetchSchedulingByChassisList } from "../../../../../../../api/fetchScheduling";
+import moment from "moment";
 
 interface IServiceBayScheduleForm {
   serviceBay?: string | null;
@@ -64,19 +65,44 @@ const ServiceBayScheduleModal = ({
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState<IServiceBayScheduleForm>({});
   const [scheduleNumber, setScheduleNumber] = useState<string | null>(null);
+  const [initialStartDate, setInitialStartDate] = useState<Date | null>(null);
 
   useEffect(() => {
     setOccurrenceOptions(false);
     setIsView(initialData?.serviceBay?.id && initialData?.occurrence?.id);
     setForm({
       serviceBay: initialData?.serviceBay?.id,
-      startDate: initialData?.startDate,
-      startTime: initialData?.startTime,
+      startDate: initialData?.startDate ?
+        (typeof initialData?.startDate === "string" ? initialData?.startDate : moment(initialData?.serviceBaySchedule?.startDate).format("DD/MM/YYYY"))
+        : undefined,
+      startTime: initialData?.startDate?.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) || undefined,
       endDate: initialData?.endDate,
       endTime: initialData?.endTime,
       occurrence: initialData?.occurrence?.id,
     });
     setScheduleNumber(initialData?.occurrence?.scheduleNumber);
+
+    // set initial start date to now + 1 hour
+    const fetchSchedulingDateInfo = async () => {
+      const schedulings = await fetchSchedulingByChassisList([initialData?.occurrence?.vehicleChassis!]);
+      const scheduling = schedulings.find((scheduling) => scheduling?.scheduleNumber === initialData?.occurrence?.scheduleNumber);
+      if (scheduling) setInitialStartDate(scheduling?.date);
+      else {
+        const now = new Date();
+        now.setMinutes(0);
+        now.setHours(now.getHours() + 1);
+        setInitialStartDate(now);
+      }
+    }
+
+    if (initialData?.occurrence?.vehicleChassis && initialData?.occurrence?.scheduleNumber) fetchSchedulingDateInfo();
+    else {
+      const now = new Date();
+      now.setMinutes(0);
+      now.setHours(now.getHours() + 1);
+      setInitialStartDate(now);
+    }
+
   }, [isOpen]);
 
   const handleChange = (key: string, value: string) => {
@@ -89,18 +115,27 @@ const ServiceBayScheduleModal = ({
     setIsLoading(true);
 
     try {
+      let startDate: Date | null = null;
+      const startDateSplited = form.startDate && form.startTime && typeof form.startDate === "string" ? form.startDate.split("/") : null;
+      if (startDateSplited) {
+        startDate = new Date(`${startDateSplited[2]}-${startDateSplited[1]}-${parseInt(startDateSplited[0]) + 1}`);
+      } else if (form.startDate && (moment.isMoment(form.startDate) || (form.startDate as any)?._isAMomentObject)) {
+        // Se for moment, transforma em Date
+        startDate = moment(form.startDate).toDate();
+      }
+      
       await onSave({
         serviceBay: form.serviceBay,
         occurrence: form.occurrence,
         startDate:
-          form.startDate && form.startTime
-            ? new Date(form.startDate).setHours(
+          startDate ?
+            new Date(startDate).setHours(
               (form.startTime as any)?.split(":")[0],
               (form.startTime as any)?.split(":")[1],
               0,
               0
             )
-            : null,
+            : initialStartDate?.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }),
         endDate:
           form.endDate && form.endTime
             ? new Date(form.endDate).setHours(
@@ -109,7 +144,7 @@ const ServiceBayScheduleModal = ({
               0,
               0
             )
-            : null,
+            : initialData?.endDate?.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }),
       });
       onClose();
     } catch (error: any) {
@@ -126,7 +161,7 @@ const ServiceBayScheduleModal = ({
       if (!startDateInMilliseconds || !endDateInMilliseconds || !schedule.startDate || !schedule.endDate) return false;
       return schedule.serviceBay?.id === formToCheck.serviceBay &&
         ((startDateInMilliseconds >= schedule.startDate?.getTime() && startDateInMilliseconds <= schedule.endDate?.getTime()) ||
-        (endDateInMilliseconds >= schedule.startDate?.getTime() && endDateInMilliseconds <= schedule.endDate?.getTime()))
+          (endDateInMilliseconds >= schedule.startDate?.getTime() && endDateInMilliseconds <= schedule.endDate?.getTime()))
     });
     setIsServiceBayAvailable(!foundSchedule);
   }
@@ -146,7 +181,7 @@ const ServiceBayScheduleModal = ({
       const now = new Date();
       now.setMinutes(0);
       now.setHours(now.getHours() + 1);
-      setForm((prev) => ({ 
+      setForm((prev) => ({
         ...prev,
         startDate: now.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }),
         startTime: now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
@@ -177,10 +212,10 @@ const ServiceBayScheduleModal = ({
                     <div className="flex flex-col w-full">
                       <span className="font-semibold text-size-14">
                         {
-                          initialData?.occurrence?.vehicleModel || 
-                          initialData?.occurrence?.vehicleName || 
-                          occurrences.find((occurrence) => occurrence.id === form.occurrence)?.vehicleModel || 
-                          occurrences.find((occurrence) => occurrence.id === form.occurrence)?.vehicleName || 
+                          initialData?.occurrence?.vehicleModel ||
+                          initialData?.occurrence?.vehicleName ||
+                          occurrences.find((occurrence) => occurrence.id === form.occurrence)?.vehicleModel ||
+                          occurrences.find((occurrence) => occurrence.id === form.occurrence)?.vehicleName ||
                           "Sem nome"
                         }
                       </span>
@@ -295,21 +330,14 @@ const ServiceBayScheduleModal = ({
                   </label>
                   {isView ? (
                     <div className="text-[14px] text-[#98A2B3] mt-2">
-                      {initialData?.startDate?.toLocaleDateString("pt-BR", {
-                        day: "2-digit",
-                        month: "2-digit",
-                        year: "numeric",
-                      })}
+                      {form.startDate ||
+                        initialData?.occurrence?.serviceBaySchedule?.startDate?.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }) || ""}
                     </div>
                   ) : (
                     <DatePicker
                       className="form-group-lg icon-right"
-                      value={form.startDate || ""}
-                      onChange={(val) =>{
-                        console.log(form.startDate)
-                        handleChange("startDate", val as string)
-                      }
-                      }
+                      value={form.startDate || initialStartDate?.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }) || ""}
+                      onChange={(val) => handleChange("startDate", val as string)}
                       inputProps={{ placeholder: "Escolha a data" }}
                       dateFormat="DD/MM/YYYY"
                       timeFormat={false}
@@ -323,19 +351,15 @@ const ServiceBayScheduleModal = ({
                   </label>
                   {isView ? (
                     <div className="text-[14px] text-[#98A2B3] mt-2">
-                      {initialData?.startDate?.toLocaleTimeString("pt-BR", {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      })}
+                      {form.startTime ||
+                        initialData?.occurrence?.serviceBaySchedule?.startDate?.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) || ""}
                     </div>
                   ) : (
                     <TimePicker
                       inputProps={{ className: "timePicker" }}
                       className="form-group-lg icon-right"
-                      value={form.startTime || ""}
-                      onChange={(val) =>
-                        handleChange("startTime", val as string)
-                      }
+                      value={form.startTime || initialStartDate?.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) || ""}
+                      onChange={(val) => handleChange("startTime", val as string)}
                       showIcon
                     />
                   )}

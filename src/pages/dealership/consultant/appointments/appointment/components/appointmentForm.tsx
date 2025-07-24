@@ -505,7 +505,14 @@ const AppointmentForm = ({
                         setChoosedDate(weekDay.date),
                         getConsultantAvailability(weekDay.date),
                       ]}
-                      disabled={weekDay.date.setHours(0, 0, 0, 0) < new Date()}
+                      disabled={
+                        (() => {
+                          const prevDay = new Date(weekDay.date);
+                          prevDay.setDate(prevDay.getDate() + 1);
+                          prevDay.setHours(0, 0, 0, 0);
+                          return prevDay < new Date();
+                        })()
+                      }
                     >
                       <span className="text-size-12 text-gray-600 text-lowercase">
                         {weekDay.weekDay}
@@ -514,12 +521,12 @@ const AppointmentForm = ({
                         className={`
                                                     font-medium flex items-center justify-center text-size-14 day-card
                                                     ${
-                                                      weekDay.date.setHours(
-                                                        0,
-                                                        0,
-                                                        0,
-                                                        0
-                                                      ) < new Date()
+                                                      (() => {
+                                                        const prevDay = new Date(weekDay.date);
+                                                        prevDay.setDate(prevDay.getDate() + 1);
+                                                        prevDay.setHours(0, 0, 0, 0);
+                                                        return prevDay < new Date();
+                                                      })()
                                                         ? "bg-lighter"
                                                         : "bg-white"
                                                     }
@@ -542,9 +549,16 @@ const AppointmentForm = ({
                       const dayOfWeek = choosedDate.getDay(); // 0 = Domingo, 1 = Segunda, ..., 6 = Sábado
                       let timeSlots: { hour: number; minute: number }[] = [];
 
-                      const startHour = 8;
-                      const endHour =
-                        dayOfWeek >= 1 && dayOfWeek <= 5 ? 18 : 12;
+                      let startHour = 8;
+                      if (
+                        dayOfWeek === new Date().getDay() &&
+                        choosedDate.toDateString() === new Date().toDateString()
+                      ) {
+                        const currentHour = new Date().getHours();
+                        // Se já passou das 8h, começa na próxima hora cheia
+                        startHour = Math.max(8, currentHour + 1);
+                      }
+                      const endHour = dayOfWeek >= 1 && dayOfWeek <= 5 ? 18 : 12;
 
                       for (let hour = startHour; hour <= endHour; hour++) {
                         timeSlots.push({ hour, minute: 0 });

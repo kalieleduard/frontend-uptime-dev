@@ -87,7 +87,7 @@ const AnalysisWarrantyForm = (props: IForm) => {
           "literatureTroubleshooting",
           "tasNumber",
           "tasStatus",
-          "boxSchedule",
+          "serviceBaySchedule",
         ]}
         disabledAllFields={props.disabledAllFields}
         requiredFields={requiredFieldsByStep.ANALYSIS_WARRANTY}
