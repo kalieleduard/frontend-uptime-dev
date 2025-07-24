@@ -118,12 +118,12 @@ const ServiceBayScheduleModal = ({
       let startDate: Date | null = null;
       const startDateSplited = form.startDate && form.startTime && typeof form.startDate === "string" ? form.startDate.split("/") : null;
       if (startDateSplited) {
-        startDate = new Date(`${startDateSplited[2]}-${startDateSplited[1]}-${startDateSplited[0] + 1}`);
+        startDate = new Date(`${startDateSplited[2]}-${startDateSplited[1]}-${parseInt(startDateSplited[0]) + 1}`);
       } else if (form.startDate && (moment.isMoment(form.startDate) || (form.startDate as any)?._isAMomentObject)) {
         // Se for moment, transforma em Date
         startDate = moment(form.startDate).toDate();
       }
-
+      
       await onSave({
         serviceBay: form.serviceBay,
         occurrence: form.occurrence,
