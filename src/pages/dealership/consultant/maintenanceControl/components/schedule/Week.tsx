@@ -65,7 +65,7 @@ const Week = ({
               );
               return (
                 <td
-                  style={{ height: 60, width: 100 }}
+                  style={{ height: 96, width: 100 }}
                   className={`border ${
                     !availableDateTime
                       ? "bg-lighter"
