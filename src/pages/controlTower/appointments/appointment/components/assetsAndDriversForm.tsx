@@ -410,6 +410,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
             <div className="display-flex gap-10">
               {[
                 { id: "preventive", label: "Preventiva" },
+                { id: "corrective", label: "Corretiva" },
                 { id: "workshopActions", label: "Campanhas de Campo" },
               ].map((option) => {
                 if (option.id === "preventive" && !props.form?.checkup)
@@ -423,17 +424,22 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                   <div className="avalilable-revisions border rounded">
                     <Checkbox
                       onChange={() => {
+                        let schedulingTypes = props.form?.schedulingTypes;
+                        // Remove preventive if corrective is selected
+                        if (option.id === 'corrective') {
+                          schedulingTypes = schedulingTypes?.filter(type => type !== 'preventive');
+                        }
+
+                        // Remove corrective if preventive is selected
+                        if (option.id === 'preventive') {
+                          schedulingTypes = schedulingTypes?.filter(type => type !== 'corrective');
+                        }
+
+                        schedulingTypes = schedulingTypes?.includes(option.id) ? schedulingTypes?.filter(type => type !== option.id) : [...(schedulingTypes ?? []), option.id];
+
                         props.setForm({
                           ...props.form,
-                          schedulingTypes:
-                            props.form?.schedulingTypes?.includes(option.id)
-                              ? props.form?.schedulingTypes.filter(
-                                  (type) => type !== option.id
-                                )
-                              : [
-                                  ...(props.form?.schedulingTypes ?? []),
-                                  option.id,
-                                ],
+                          schedulingTypes,
                         });
                       }}
                       checked={props.form?.schedulingTypes?.includes(option.id)}
