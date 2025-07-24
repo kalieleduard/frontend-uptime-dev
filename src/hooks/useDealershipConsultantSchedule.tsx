@@ -187,17 +187,17 @@ export const useDealershipConsultantDaySchedule = (
       return taskDate.getHours() === hour && taskDate.getMinutes() === minutes;
     });
 
-    const isoDate = new Date(
-      date.setHours(hour - 3, minutes, 0, 0)
-    ).toISOString();
-
     return task ? (
       <SchedulingCard task={task} handleScheduling={handleScheduling} />
     ) : (
       <div
         className="width-100pct height-100pct cursor-pointer"
         onClick={() =>
-          navigate(`/dealership/appointments/appointment?date=${isoDate}`)
+          navigate(
+            `/dealership/appointments/appointment?date=${new Date(
+              date.setHours(hour - 3, minutes, 0, 0)
+            ).toISOString()}`
+          )
         }
       />
     );
@@ -248,8 +248,9 @@ export const useDealershipConsultantWeekSchedule = (
 
     const task = daySchedule.schedulings.find((task) => {
       const taskDate = new Date(task.date);
-      return taskDate.getHours() === hour;
+      return taskDate.getHours() === hour && taskDate.getMinutes() === minutes;
     });
+
     return task ? (
       <SchedulingCard task={task} handleScheduling={handleScheduling} />
     ) : (
@@ -258,7 +259,7 @@ export const useDealershipConsultantWeekSchedule = (
         onClick={() =>
           navigate(
             `/dealership/appointments/appointment?date=${new Date(
-              date.setHours(hour - 3, 0, 0, 0)
+              date.setHours(hour - 3, minutes, 0, 0)
             ).toISOString()}`
           )
         }
