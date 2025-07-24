@@ -49,7 +49,6 @@ const ServiceChildForm = (props: IChildForm) => {
   //   setManualLocation(!!props.occurrence?.manualDriverLocation);
   // }, [props.occurrence?.manualDriverLocation]);
 
-  console.log("ServiceChildForm props:", props);
   return (
     <>
       {props.hiddenFields.includes("boxSchedule") ||
