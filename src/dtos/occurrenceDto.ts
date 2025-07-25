@@ -136,7 +136,7 @@ export const SummaryOccurrenceDto = (data: any): Occurrence => ({
   criticality: data.criticality,
   scheduleId: data.scheduleUuid,
   steps: Object.values(data.steps ?? {}).map(SummaryOccurrenceStepDto),
-  serviceBaySchedule: data.serviceBaySchedule ? ServiceBayScheduleDto(data.serviceBaySchedule) : undefined,
+  serviceBaySchedule: data.serviceBaySchedule?.active ? ServiceBayScheduleDto(data.serviceBaySchedule) : undefined,
   isFinished: data.endDate ? true : false,
 });
 
