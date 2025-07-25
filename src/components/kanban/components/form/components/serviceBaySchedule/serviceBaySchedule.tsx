@@ -5,6 +5,7 @@ import { ServiceBaySchedule } from "../../../../../../models/serviceBay";
 import useDealership from "../../../../../../hooks/useDealership";
 import { deleteServiceBaySchedule } from "../../../../../../api/serviceBay";
 import { ServiceBayScheduleDialog, IServiceBayScheduleForm } from "./dialogs/serviceBayScheduleDialog";
+import moment from "moment";
 
 interface IServiceBayScheduleCardProps {
     occurrence?: Occurrence;
@@ -64,7 +65,7 @@ const ServiceBayScheduleCard = (props: IServiceBayScheduleCardProps) => {
                             <span className="rioglyph rioglyph-workshop bg-[#FFFFFF] p-2 border rounded" />
                             <span className="font-semibold ml-4">{props.occurrence?.serviceBaySchedule ? dealership?.name : "-"}</span>
                         </div>
-                        
+
                         {props.disabled ? null : <button
                             type="button"
                             className="btn btn-lg btn-primary h-[48px] w-[500px] text-size-16"
@@ -81,7 +82,7 @@ const ServiceBayScheduleCard = (props: IServiceBayScheduleCardProps) => {
                 isOpen={isOpen}
                 onClose={() => setIsOpen(false)}
                 onDelete={async () => {
-                    if(props.occurrence?.serviceBaySchedule?.id) {
+                    if (props.occurrence?.serviceBaySchedule?.id) {
                         await deleteServiceBaySchedule(props.occurrence.serviceBaySchedule.id);
                     }
                     props.setServiceBaySchedule(undefined);
@@ -89,12 +90,29 @@ const ServiceBayScheduleCard = (props: IServiceBayScheduleCardProps) => {
                 scheduleServiceBays={scheduleServiceBays}
                 serviceBays={serviceBays}
                 occurrence={props.occurrence ?? undefined}
-                setServiceBaySchedule={(data?: IServiceBayScheduleForm) => props.setServiceBaySchedule(data ? {
-                    startDate: data.startDate ? new Date(new Date(data.startDate).setHours(data.startTime ? parseInt(data.startTime.split(":")[0]) : 0, data.startTime ? parseInt(data.startTime.split(":")[1]) : 0, 0, 0)) : undefined,
-                    endDate: data.endDate ? new Date(new Date(data.endDate).setHours(data.endTime ? parseInt(data.endTime.split(":")[0]) : 0, data.endTime ? parseInt(data.endTime.split(":")[1]) : 0, 0, 0)) : undefined,
-                    serviceBay: data.serviceBay ? serviceBays.find(serviceBay => serviceBay.id === data.serviceBay) : undefined,
-                    occurrence: data.occurrence ? props.occurrence : undefined,
-                } : undefined)}
+                setServiceBaySchedule={(data?: IServiceBayScheduleForm) => {
+                    console.log(data);
+                    const hasDash = typeof data?.startDate === "string" && data?.startDate?.includes("/");
+                    let startDate: Date | null = null;
+                    const startDateSplited = data?.startDate && data?.startTime && typeof data?.startDate === "string" ? data?.startDate.split(hasDash ? "/" : "-") : null;
+                    if (startDateSplited) {
+                        startDate = new Date(
+                            parseInt(startDateSplited[0]),
+                            parseInt(startDateSplited[2]) - 1,
+                            parseInt(startDateSplited[1])
+                        );
+                    } else if (data?.startDate && (moment.isMoment(data?.startDate) || (data?.startDate as any)?._isAMomentObject)) {
+                        // Se for moment, transforma em Date
+                        startDate = moment(data?.startDate).toDate();
+                    }
+                    
+                    props.setServiceBaySchedule(data ? {
+                        startDate: startDate ? new Date(startDate?.setHours(data?.startTime ? parseInt(data?.startTime.split(":")[0]) : 0, data?.startTime ? parseInt(data?.startTime.split(":")[1]) : 0, 0, 0)) : undefined,
+                        endDate: data.endDate ? new Date(new Date(data.endDate).setHours(data.endTime ? parseInt(data.endTime.split(":")[0]) : 0, data.endTime ? parseInt(data.endTime.split(":")[1]) : 0, 0, 0)) : undefined,
+                        serviceBay: data.serviceBay ? serviceBays.find(serviceBay => serviceBay.id === data.serviceBay) : undefined,
+                        occurrence: data.occurrence ? props.occurrence : undefined,
+                    } : undefined);
+                }}
             />
         </>
     );

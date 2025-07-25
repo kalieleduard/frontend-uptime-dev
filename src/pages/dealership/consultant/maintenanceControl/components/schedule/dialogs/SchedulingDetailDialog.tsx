@@ -49,13 +49,13 @@ const SchedulingDetailDialog = ({
         localCurrentDate.getMonth(),
         1
       );
-      const lastDayOfMonth = new Date(
+      const lastDayOfYear = new Date(
         localCurrentDate.getFullYear(),
-        localCurrentDate.getMonth() + 1,
+        11,
         0
       );
 
-      const scheduleServiceBays = await fetchServiceBayScheduleList(firstDayOfMonth, lastDayOfMonth, serviceBays?.map((serviceBay) => serviceBay.id ?? "") ?? []);
+      const scheduleServiceBays = await fetchServiceBayScheduleList(firstDayOfMonth, lastDayOfYear, serviceBays?.map((serviceBay) => serviceBay.id ?? "") ?? []);
       setScheduleServiceBays(scheduleServiceBays ?? []);
     };
 
@@ -330,7 +330,7 @@ const SchedulingDetailDialog = ({
         Acompanhar manutenção
       </button>
 
-      {!scheduling?.serviceBaySchedule && scheduling?.maintenanceStatus !== 'FINISHED' && !newBox && (
+      {!scheduling?.serviceBaySchedule && scheduling?.maintenanceStatus !== 'FINISHED' && !newBox && scheduling?.occurrenceId && (
         <button
           type="button"
           className="btn btn-default width-250"
@@ -374,9 +374,12 @@ const SchedulingDetailDialog = ({
             const hasDash = typeof data.startDate === "string" && data.startDate?.includes("/");
             let startDate: Date | null = null;
             const startDateSplited = data.startDate && data.startTime && typeof data.startDate === "string" ? data.startDate.split(hasDash ? "/" : "-") : null;
-            
             if (startDateSplited) {
-              startDate = new Date(`${startDateSplited[2]}-${startDateSplited[1]}-${startDateSplited[0] + 1}`);
+              startDate = new Date(
+                parseInt(startDateSplited[0]),
+                parseInt(startDateSplited[2]) - 1,
+                parseInt(startDateSplited[1])
+              );
             } else if (data.startDate && (moment.isMoment(data.startDate) || (data.startDate as any)?._isAMomentObject)) {
               // Se for moment, transforma em Date
               startDate = moment(data.startDate).toDate();

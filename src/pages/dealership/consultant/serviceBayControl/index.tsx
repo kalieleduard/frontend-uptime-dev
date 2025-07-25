@@ -3,7 +3,7 @@ import { useState } from "react";
 import MonthCalendar from "./components/monthCalendar";
 import NextSchedulings from "./components/nextSchedulings";
 import Schedule from "./components/schedule";
-import ServiceBayScheduleModal from "./components/schedule/dialogs/ServiceBayScheduleModal";
+import ServiceBayScheduleDialog from "./components/schedule/dialogs/ServiceBayScheduleDialog";
 
 import { getFirstDayOfWeek, getLastDayOfWeek } from "../../../../utils/dateUtils";
 import { Loading } from "../../../../utils/loading";
@@ -103,7 +103,7 @@ const ServiceBayControl = (props: any) => {
             </div>
           </div>
 
-          <ServiceBayScheduleModal
+          <ServiceBayScheduleDialog
             scheduleServiceBays={scheduleServiceBays}
             initialData={schedule}
             serviceBays={serviceBays}
