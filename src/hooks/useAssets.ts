@@ -37,7 +37,8 @@ const useAssets = create<{
         const searchTermLower = (searchTerm?.toString() ?? "").toLowerCase();
         return (
           asset.name?.toLowerCase().includes(searchTermLower) ||
-          asset.chassis?.toLowerCase().includes(searchTermLower)
+          asset.chassis?.toLowerCase().includes(searchTermLower) ||
+          asset.licensePlate?.toLowerCase().includes(searchTermLower)
         );
       })
       .slice(offset, offset + limit);

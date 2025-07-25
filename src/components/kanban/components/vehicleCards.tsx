@@ -2,7 +2,10 @@ import { useState, useEffect } from "react";
 import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 import { Occurrence } from "../../../models/occurrence";
 import SummaryDialog from "../dialogs/summaryDialog";
-import { convertTimeStringToMilliseconds, formatMilisecondsInDaysHoursMinutes } from "../../../utils/dateUtils";
+import {
+  convertTimeStringToMilliseconds,
+  formatMilisecondsInDaysHoursMinutes,
+} from "../../../utils/dateUtils";
 import { OccurrenceStepEnum } from "../../../enums/occurrenceStep";
 import { SimpleTooltip } from "@rio-cloud/rio-uikit";
 
@@ -13,12 +16,19 @@ interface IVehicleCardProps {
   loading: boolean;
   save: () => Promise<boolean>;
   disabledAllFields?: boolean;
-  persona: 'MANAGER' | 'TOWER' | 'CONSULTANT' | 'PARTNERSHIP';
+  persona: "MANAGER" | "TOWER" | "CONSULTANT" | "PARTNERSHIP";
   finalized?: boolean;
   occurrenceStepAvailable: string[];
-  partners?: { id: string, name: string }[];
-  changeStep?: (occurrence: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum) => Promise<Occurrence | null>;
-  getNotFilledRequiredFields: (requiredFields: string[], occurrence: Occurrence) => string[];
+  partners?: { id: string; name: string }[];
+  changeStep?: (
+    occurrence: Occurrence,
+    from: OccurrenceStepEnum,
+    to: OccurrenceStepEnum
+  ) => Promise<Occurrence | null>;
+  getNotFilledRequiredFields: (
+    requiredFields: string[],
+    occurrence: Occurrence
+  ) => string[];
 }
 
 export const VehicleCard = (props: IVehicleCardProps) => {
@@ -27,8 +37,12 @@ export const VehicleCard = (props: IVehicleCardProps) => {
   // Open summary dialog if the chassi is in the URL
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const chassiParam = params.get('chassi');
-    if (chassiParam && chassiParam === props.occurrence.vehicleChassis && !showSummaryDialog) {
+    const chassiParam = params.get("chassi");
+    if (
+      chassiParam &&
+      chassiParam === props.occurrence.vehicleChassis &&
+      !showSummaryDialog
+    ) {
       setShowSummaryDialog(true);
     }
   }, []);
@@ -62,29 +76,33 @@ export const VehicleCard = (props: IVehicleCardProps) => {
         >
           <div
             key={props.index}
-            className={`border border-black rounded-lg p-4 bg-white h-[165px] ${isMobile() ? "w-[300px]" : ""}`}
+            className={`border border-black rounded-lg p-4 bg-white h-[165px] ${
+              isMobile() ? "w-[300px]" : ""
+            }`}
             style={{ borderWidth: "1.7px", borderColor: "black" }}
           >
             <div className="flex items-center justify-between pb-2">
               <div className="flex items-center space-x-2">
                 <span className="rioglyph rioglyph-truck-baseline text-[20px]" />
                 <span className="font-semibold text-[14px] truncate max-w-[100px]">
-                  {props.occurrence.vehicleName ?? props.occurrence.vehicleModel}
+                  {props.occurrence.vehicleName ??
+                    props.occurrence.vehicleModel}
                 </span>
               </div>
               <div className="flex items-center space-x-1">
                 <span
-                  className={`w-3 h-3 rounded-full ${criticalityColorMap[
-                    props.occurrence
-                      .criticality as unknown as keyof typeof criticalityColorMap
-                  ]
-                    }`}
+                  className={`w-3 h-3 rounded-full ${
+                    criticalityColorMap[
+                      props.occurrence
+                        .criticality as unknown as keyof typeof criticalityColorMap
+                    ]
+                  }`}
                 ></span>
                 <span className="text-gray-500 text-[14px] pl-1">
                   {
                     criticalityLabelMap[
-                    props.occurrence
-                      .criticality as unknown as keyof typeof criticalityLabelMap
+                      props.occurrence
+                        .criticality as unknown as keyof typeof criticalityLabelMap
                     ]
                   }
                 </span>
@@ -108,33 +126,59 @@ export const VehicleCard = (props: IVehicleCardProps) => {
                 <span>Tempo estimado:</span>
                 <div className="flex items-center space-x-1">
                   <span className="rioglyph rioglyph-time-alt" />
-                  <span>{formatMilisecondsInDaysHoursMinutes((props.occurrence.steps ?? [])
-                    .map(step => convertTimeStringToMilliseconds(step.estimatedTime ?? '00:00'))
-                    .reduce((acc, curr) => acc + curr, 0))
-                  }</span>
+                  <span>
+                    {formatMilisecondsInDaysHoursMinutes(
+                      (props.occurrence.steps ?? [])
+                        .map((step) =>
+                          convertTimeStringToMilliseconds(
+                            step.estimatedTime ?? "00:00"
+                          )
+                        )
+                        .reduce((acc, curr) => acc + curr, 0)
+                    )}
+                  </span>
                 </div>
               </div>
               <div className="flex justify-between items-center">
                 <span>Tempo total:</span>
                 <div className="flex items-center space-x-1 font-bold">
                   <span className="rioglyph rioglyph-time-alt" />
-                  <span>{formatMilisecondsInDaysHoursMinutes((props.occurrence.steps ?? [])
-                    .map(step =>
-                      step.dtStart && step.dtEnd ? new Date(step.dtEnd).getTime() - new Date(step.dtStart).getTime() :
-                        step.dtStart ? new Date().getTime() - new Date(step.dtStart).getTime() :
-                          0)
-                    .reduce((acc, curr) => acc + curr, 0))}</span>
+                  <span>
+                    {formatMilisecondsInDaysHoursMinutes(
+                      (props.occurrence.steps ?? [])
+                        .map((step) =>
+                          step.dtStart && step.dtEnd
+                            ? new Date(step.dtEnd).getTime() -
+                              new Date(step.dtStart).getTime()
+                            : step.dtStart
+                            ? new Date().getTime() -
+                              new Date(step.dtStart).getTime()
+                            : 0
+                        )
+                        .reduce((acc, curr) => acc + curr, 0)
+                    )}
+                  </span>
                 </div>
               </div>
               <div className="flex justify-between items-center">
                 <div className="truncate max-w-[120px]">
-                  <SimpleTooltip content={props.occurrence.accountName} placement="top">
+                  <SimpleTooltip
+                    content={props.occurrence.accountName}
+                    placement="top"
+                  >
                     <span>{props.occurrence.accountName}</span>
                   </SimpleTooltip>
                 </div>
                 <div className="truncate max-w-[120px] pl-4">
-                  <SimpleTooltip content={props.occurrence.serviceBaySchedule?.serviceBay?.name} placement="top">
-                    <span>{props.occurrence.serviceBaySchedule?.serviceBay?.name}</span>
+                  <SimpleTooltip
+                    content={
+                      props.occurrence.serviceBaySchedule?.serviceBay?.name
+                    }
+                    placement="top"
+                  >
+                    <span>
+                      {props.occurrence.serviceBaySchedule?.serviceBay?.name}
+                    </span>
                   </SimpleTooltip>
                 </div>
               </div>
@@ -167,11 +211,16 @@ export const SkeletonVehicleCard = (props: { index: number }) => {
     <div className="w-[300px]">
       <div
         className="p-[10px] cursor-pointer"
-        style={{ backgroundColor: "#C7D1D9", borderBottom: "16px solid #FFFFFF" }}
+        style={{
+          backgroundColor: "#C7D1D9",
+          borderBottom: "16px solid #FFFFFF",
+        }}
       >
         <div
           key={props.index}
-          className={`border border-black rounded-lg p-4 bg-white h-[165px] ${isMobile() ? "w-[300px]" : ""}`}
+          className={`border border-black rounded-lg p-4 bg-white h-[165px] ${
+            isMobile() ? "w-[300px]" : ""
+          }`}
         >
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center space-x-2 mb-2">
@@ -221,5 +270,5 @@ export const SkeletonVehicleCard = (props: { index: number }) => {
         </div>
       </div>
     </div>
-  )
-}
+  );
+};

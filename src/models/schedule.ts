@@ -27,6 +27,7 @@ export interface Scheduling {
   os?: string;
   isFinished?: boolean;
   criticality?: number;
+  accountName?: string;
 }
 
 export interface DaySchedule {

@@ -10,6 +10,7 @@ interface ISearchAutocompleteProps {
   overlay?: boolean;
   overlayClassName?: string;
   disabled?: boolean;
+  optionRenderer?: (option: any) => React.ReactNode;
 }
 
 const SearchAutocomplete = (props: ISearchAutocompleteProps) => {
@@ -106,14 +107,19 @@ const SearchAutocomplete = (props: ISearchAutocompleteProps) => {
                       props.onSelectedOption(optionEl);
                     }}
                   >
-                    {Object.entries(props.optionLabel)
-                      .map(
-                        ([key, value]) =>
-                          `${value}: ${optionEl[key as keyof typeof optionEl]}`
-                      )
-                      .join(" - ")}
+                    {props.optionRenderer
+                      ? props.optionRenderer(optionEl)
+                      : Object.entries(props.optionLabel)
+                          .map(
+                            ([key, value]) =>
+                              `${value}: ${
+                                optionEl[key as keyof typeof optionEl]
+                              }`
+                          )
+                          .join(" - ")}
                   </div>
                 ))}
+
               {!loading && options.length === 0 && (
                 <div className="p-2 mb-2 cursor-block">
                   Nenhum resultado encontrado

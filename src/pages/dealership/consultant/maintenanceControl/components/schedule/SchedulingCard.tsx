@@ -12,19 +12,19 @@ interface ISchedulingCardProps {
   handleScheduling: (scheduling: Scheduling) => void;
 }
 
-const SchedulingCard = ({
-  task,
-  handleScheduling,
-}: ISchedulingCardProps) => {
+const SchedulingCard = ({ task, handleScheduling }: ISchedulingCardProps) => {
   const primaryColor = (): string => {
-    if (task.checkup?.type === SchedulingType.PREVENTIVA) return "highlight-dark";
+    if (task.checkup?.type === SchedulingType.PREVENTIVA)
+      return "highlight-dark";
     if (task.checkup?.type === SchedulingType.CORRETIVA) return "rating-2";
     return "";
   };
 
   const getSecondaryColor = (): string => {
-    if (task.checkup?.type === SchedulingType.PREVENTIVA) return "highlight-lighter";
-    if (task.checkup?.type === SchedulingType.CORRETIVA) return "card-secondary";
+    if (task.checkup?.type === SchedulingType.PREVENTIVA)
+      return "highlight-lighter";
+    if (task.checkup?.type === SchedulingType.CORRETIVA)
+      return "card-secondary";
     return "";
   };
 
@@ -39,6 +39,8 @@ const SchedulingCard = ({
       "Desconhecido"
     );
   };
+
+  console.log("SchedulingCard task:", task);
 
   return (
     <div className="padding-x-3 height-100pct">
@@ -75,9 +77,14 @@ const SchedulingCard = ({
               })}
             </div>
           </div>
+          <div className="display-grid grid-cols-2-1fr-max-content truncate">
+            <div className="text-bold truncate">
+              {task.asset?.accountName || "-"}
+            </div>
+          </div>
           <div className="display-grid grid-cols-2-1fr-max-content">
             <div className={`text-color-gray`}>{task.asset?.group}</div>
-            <div>-</div>
+            <div>&nbsp;</div>
           </div>
         </div>
       </div>
