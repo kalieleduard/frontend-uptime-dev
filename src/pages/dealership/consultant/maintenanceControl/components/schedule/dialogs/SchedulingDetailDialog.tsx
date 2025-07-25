@@ -6,7 +6,7 @@ import { ServiceBayScheduleDialog } from "../../../../../../../components/kanban
 import { ServiceBay, ServiceBaySchedule } from "../../../../../../../models/serviceBay";
 import { fetchServiceBayList, fetchServiceBayScheduleList } from "../../../../../../../api/fetchServiceBay";
 import { IServiceBayScheduleForm } from "../../../../../../../components/kanban/components/form/components/serviceBaySchedule/dialogs/serviceBayScheduleDialog";
-import { createServiceBaySchedule } from "../../../../../../../api/serviceBay";
+import { createServiceBaySchedule, deleteServiceBaySchedule } from "../../../../../../../api/serviceBay";
 import moment from "moment";
 
 import ErrorDialog from "../../../../../../../components/dialogs/ErrorDialog";
@@ -358,7 +358,11 @@ const SchedulingDetailDialog = ({
       <ServiceBayScheduleDialog
         isOpen={serviceBayScheduleDialogOpen}
         onClose={() => setServiceBayScheduleDialogOpen(false)}
-        onDelete={async () => { }}
+        onDelete={async () => {
+          if (scheduling?.serviceBaySchedule?.id) {
+            await deleteServiceBaySchedule(scheduling.serviceBaySchedule.id);
+          }
+        }}
         scheduleServiceBays={scheduleServiceBays}
         serviceBays={serviceBays}
         occurrence={{
