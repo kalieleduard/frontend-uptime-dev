@@ -120,7 +120,7 @@ export const OccurrenceDto = (data: any): Occurrence => {
 
     dispatches: (data.dispatches ?? []).map(OccurrenceDispatchDto),
 
-    serviceBaySchedule: data.serviceBaySchedule ? ServiceBayScheduleDto(data.serviceBaySchedule) : undefined,
+    serviceBaySchedule: data.serviceBaySchedule?.active ? ServiceBayScheduleDto(data.serviceBaySchedule) : undefined,
   };
 };
 
