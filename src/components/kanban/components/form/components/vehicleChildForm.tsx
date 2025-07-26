@@ -30,23 +30,21 @@ const VehicleChildForm = (props: IChildForm) => {
     title: string;
     body: string;
   } | null>(null);
-  
+
   const { assetModels } = useAssetModels();
 
   return (
     <div className="w-full my-6 p-6 pb-0 border rounded">
       <div
-        className={`flex justify-between w-full gap-6 ${
-          isMobile() ? "flex-wrap" : ""
-        }`}
+        className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          }`}
       >
         {!props.hiddenFields.includes("assetId") && (
           <div
-            className={`form-group form-group-lg w-full ${
-              props.hasError && props.requiredFields.includes("assetId")
+            className={`form-group form-group-lg w-full ${props.hasError && props.requiredFields.includes("assetId")
                 ? "has-error"
                 : ""
-            }`}
+              }`}
           >
             <label htmlFor="assetId" className="truncate">
               Buscar veículo
@@ -122,19 +120,17 @@ const VehicleChildForm = (props: IChildForm) => {
       </div>
 
       <div
-        className={`flex justify-between w-full gap-6 ${
-          isMobile() ? "flex-wrap" : ""
-        }`}
+        className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          }`}
       >
         {!props.hiddenFields.includes("vehicleChassis") && (
           <div
-            className={`form-group form-group-lg w-full ${
-              props.hasError &&
-              props.requiredFields.includes("vehicleChassis") &&
-              !props.occurrence?.vehicleChassis
+            className={`form-group form-group-lg w-full ${props.hasError &&
+                props.requiredFields.includes("vehicleChassis") &&
+                !props.occurrence?.vehicleChassis
                 ? "has-error"
                 : ""
-            }`}
+              }`}
           >
             <label htmlFor="vehicleChassis" className="truncate">
               Chassis
@@ -158,13 +154,12 @@ const VehicleChildForm = (props: IChildForm) => {
 
         {!props.hiddenFields.includes("vehicleModel") && (
           <div
-            className={`form-group form-group-lg w-full ${
-              props.hasError &&
-              props.requiredFields.includes("vehicleModel") &&
-              !props.occurrence?.vehicleModel
+            className={`form-group form-group-lg w-full ${props.hasError &&
+                props.requiredFields.includes("vehicleModel") &&
+                !props.occurrence?.vehicleModel
                 ? "has-error"
                 : ""
-            }`}
+              }`}
           >
             <label htmlFor="vehicleModel" className="truncate">
               Modelo do veículo
@@ -182,35 +177,49 @@ const VehicleChildForm = (props: IChildForm) => {
               }}
               optionRenderer={(model: AssetModel) => (
                 <div>
-                  <strong>Código:</strong> {model.modelCode} - <strong>Modelo:</strong> {model.description}
+                  <strong>Código:</strong> {model.modelCode} - <strong>Modelo:</strong> {model.description ?? "-"}
                 </div>
               )}
               onSelectedOption={(model: AssetModel) => {
                 props.occurrence &&
-                props.setOccurrenceValue("vehicleModel", model.modelId);
+                  props.setOccurrenceValue("vehicleModel", model.modelId);
               }}
               overlay
               overlayClassName="!w-[44%]"
-              defaultValue={assetModels.find((model) => model.modelId === props.occurrence?.vehicleModel)}
+              defaultValue={props.occurrence?.vehicleModel && assetModels.find((model) => model.modelId === props.occurrence?.vehicleModel)}
+              disabled={props.disabledAllFields || props.disabledFields.includes("vehicleModel")}
+            />
+          </div>
+        )}
+
+        {!props.hiddenFields.includes("vehicleCheckup") && props.scheduling && (
+          <div className={`form-group form-group-lg w-full`} >
+            <label htmlFor="vehicleCheckup" className="truncate">
+              Revisão
+            </label>
+            <input
+              id="vehicleCheckup"
+              type="text"
+              className="form-control"
+              disabled={true}
+              value={props.scheduling.checkup?.name}
             />
           </div>
         )}
       </div>
 
       <div
-        className={`flex justify-between w-full gap-6 ${
-          isMobile() ? "flex-wrap" : ""
-        }`}
+        className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          }`}
       >
         {!props.hiddenFields.includes("vehicleLicensePlate") && (
           <div
-            className={`form-group form-group-lg w-full ${
-              props.hasError &&
-              props.requiredFields.includes("vehicleLicensePlate") &&
-              !props.occurrence?.vehicleLicensePlate
+            className={`form-group form-group-lg w-full ${props.hasError &&
+                props.requiredFields.includes("vehicleLicensePlate") &&
+                !props.occurrence?.vehicleLicensePlate
                 ? "has-error"
                 : ""
-            }`}
+              }`}
           >
             <label htmlFor="vehicleLicensePlate" className="truncate">
               Placa do veículo
@@ -237,13 +246,12 @@ const VehicleChildForm = (props: IChildForm) => {
 
         {!props.hiddenFields.includes("vehicleType") && (
           <div
-            className={`form-group form-group-lg w-full ${
-              props.hasError &&
-              props.requiredFields.includes("vehicleType") &&
-              !props.occurrence?.vehicleType
+            className={`form-group form-group-lg w-full ${props.hasError &&
+                props.requiredFields.includes("vehicleType") &&
+                !props.occurrence?.vehicleType
                 ? "has-error"
                 : ""
-            }`}
+              }`}
           >
             <label htmlFor="vehicleType" className="truncate">
               Tipo de veículo
@@ -279,13 +287,12 @@ const VehicleChildForm = (props: IChildForm) => {
 
         {!props.hiddenFields.includes("vehicleName") && (
           <div
-            className={`form-group form-group-lg w-full ${
-              props.hasError &&
-              props.requiredFields.includes("vehicleName") &&
-              !props.occurrence?.vehicleName
+            className={`form-group form-group-lg w-full ${props.hasError &&
+                props.requiredFields.includes("vehicleName") &&
+                !props.occurrence?.vehicleName
                 ? "has-error"
                 : ""
-            }`}
+              }`}
           >
             <label htmlFor="vehicleName" className="truncate">
               Nome do veículo
@@ -309,19 +316,17 @@ const VehicleChildForm = (props: IChildForm) => {
       </div>
 
       <div
-        className={`flex justify-between w-full gap-6 ${
-          isMobile() ? "flex-wrap" : ""
-        }`}
+        className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          }`}
       >
         {!props.hiddenFields.includes("vehicleYear") && (
           <div
-            className={`form-group form-group-lg w-full ${
-              props.hasError &&
-              props.requiredFields.includes("vehicleYear") &&
-              !props.occurrence?.vehicleYear
+            className={`form-group form-group-lg w-full ${props.hasError &&
+                props.requiredFields.includes("vehicleYear") &&
+                !props.occurrence?.vehicleYear
                 ? "has-error"
                 : ""
-            }`}
+              }`}
           >
             <label htmlFor="vehicleYear" className="truncate">
               Ano{props.requiredFields.includes("vehicleYear") ? " *" : ""}
@@ -350,20 +355,19 @@ const VehicleChildForm = (props: IChildForm) => {
 
         {!props.hiddenFields.includes("vehicleSaleDate") && (
           <div
-            className={`form-group form-group-lg w-full ${
-              props.hasError &&
-              props.requiredFields.includes("vehicleSaleDate") &&
-              !props.occurrence?.vehicleSaleDate
+            className={`form-group form-group-lg w-full ${props.hasError &&
+                props.requiredFields.includes("vehicleSaleDate") &&
+                !props.occurrence?.vehicleSaleDate
                 ? "has-error"
                 : ""
-            }`}
+              }`}
           >
             <label htmlFor="vehicleSaleDate" className="truncate">
               Data de venda
               {props.requiredFields.includes("vehicleSaleDate") ? " *" : ""}
             </label>
             {props.disabledAllFields ||
-            props.disabledFields.includes("vehicleSaleDate") ? (
+              props.disabledFields.includes("vehicleSaleDate") ? (
               <input
                 id="vehicleSaleDate"
                 type="text"
@@ -373,8 +377,8 @@ const VehicleChildForm = (props: IChildForm) => {
                 value={
                   props.occurrence?.vehicleSaleDate
                     ? new Date(
-                        props.occurrence?.vehicleSaleDate
-                      ).toLocaleDateString("pt-BR")
+                      props.occurrence?.vehicleSaleDate
+                    ).toLocaleDateString("pt-BR")
                     : ""
                 }
               />
@@ -400,19 +404,17 @@ const VehicleChildForm = (props: IChildForm) => {
       </div>
 
       <div
-        className={`flex justify-between w-full gap-6 ${
-          isMobile() ? "flex-wrap" : ""
-        }`}
+        className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          }`}
       >
         {!props.hiddenFields.includes("vehicleOdometer") && (
           <div
-            className={`form-group form-group-lg w-full ${
-              props.hasError &&
-              props.requiredFields.includes("vehicleOdometer") &&
-              !props.occurrence?.vehicleOdometer
+            className={`form-group form-group-lg w-full ${props.hasError &&
+                props.requiredFields.includes("vehicleOdometer") &&
+                !props.occurrence?.vehicleOdometer
                 ? "has-error"
                 : ""
-            }`}
+              }`}
           >
             <label htmlFor="vehicleOdometer" className="truncate">
               Odômetro
@@ -446,13 +448,12 @@ const VehicleChildForm = (props: IChildForm) => {
 
         {!props.hiddenFields.includes("vehicleHourmeter") && (
           <div
-            className={`form-group form-group-lg w-full ${
-              props.hasError &&
-              props.requiredFields.includes("vehicleHourmeter") &&
-              !props.occurrence?.vehicleHourmeter
+            className={`form-group form-group-lg w-full ${props.hasError &&
+                props.requiredFields.includes("vehicleHourmeter") &&
+                !props.occurrence?.vehicleHourmeter
                 ? "has-error"
                 : ""
-            }`}
+              }`}
           >
             <label htmlFor="vehicleHourmeter" className="truncate">
               Horímetro
@@ -485,19 +486,17 @@ const VehicleChildForm = (props: IChildForm) => {
       </div>
 
       <div
-        className={`flex justify-between w-full gap-6 ${
-          isMobile() ? "flex-wrap" : ""
-        }`}
+        className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          }`}
       >
         {!props.hiddenFields.includes("customer") && (
           <div
-            className={`form-group form-group-lg w-full ${
-              props.hasError &&
-              props.requiredFields.includes("customer") &&
-              !props.occurrence?.customer
+            className={`form-group form-group-lg w-full ${props.hasError &&
+                props.requiredFields.includes("customer") &&
+                !props.occurrence?.customer
                 ? "has-error"
                 : ""
-            }`}
+              }`}
           >
             <label htmlFor="customer" className="truncate">
               Nome do cliente
@@ -527,13 +526,12 @@ const VehicleChildForm = (props: IChildForm) => {
 
         {!props.hiddenFields.includes("renter") && (
           <div
-            className={`form-group form-group-lg w-full ${
-              props.hasError &&
-              props.requiredFields.includes("renter") &&
-              !props.occurrence?.renter
+            className={`form-group form-group-lg w-full ${props.hasError &&
+                props.requiredFields.includes("renter") &&
+                !props.occurrence?.renter
                 ? "has-error"
                 : ""
-            }`}
+              }`}
           >
             <label htmlFor="renter" className="truncate">
               Locatário{props.requiredFields.includes("renter") ? " *" : ""}
@@ -559,13 +557,12 @@ const VehicleChildForm = (props: IChildForm) => {
 
         {!props.hiddenFields.includes("emissionStandard") && (
           <div
-            className={`form-group form-group-lg w-full ${
-              props.hasError &&
-              props.requiredFields.includes("emissionStandard") &&
-              !props.occurrence?.emissionStandard
+            className={`form-group form-group-lg w-full ${props.hasError &&
+                props.requiredFields.includes("emissionStandard") &&
+                !props.occurrence?.emissionStandard
                 ? "has-error"
                 : ""
-            }`}
+              }`}
           >
             <label htmlFor="emissionStandard" className="truncate">
               Legislação
