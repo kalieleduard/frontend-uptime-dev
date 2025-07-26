@@ -1,6 +1,5 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import MaintenanceMonitoring from "./maintenanceMonitoring";
-import History from "./history";
 
 const PartnershipRoutes = (props: any) => (
   <Routes>
@@ -10,7 +9,6 @@ const PartnershipRoutes = (props: any) => (
       index
       element={<MaintenanceMonitoring {...props} />}
     />
-    <Route path="/history" index element={<History {...props} />} />
   </Routes>
 );
 

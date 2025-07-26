@@ -4,7 +4,6 @@ import Calendar from "../../components/calendar";
 import { Sidebar } from "@rio-cloud/rio-uikit";
 import AssetTreeSidebar from "../../components/assetsTree";
 import { useLocation } from "react-router-dom";
-import Indicators from "../../components/indicators";
 
 export type SidebarDemoKey = "showSidebarLeft";
 
@@ -23,7 +22,6 @@ const LeftSidebar = (props: SidebarProps) => {
   const showAssetTreeFromRoutes = [
     "/fleet-manager/preventive-maintenance",
     "/fleet-manager/maintenance-monitoring",
-    "/fleet-manager/history",
   ];
   const location = useLocation();
   const currentRoute = location.pathname;
@@ -77,9 +75,7 @@ const LeftSidebar = (props: SidebarProps) => {
               groupIds={props.groupIds}
               setGroupIds={props.setGroupIds}
               selectionLimit={
-                currentRoute.includes(
-                  "/fleet-manager/maintenance-monitoring"
-                ) || currentRoute.includes("/fleet-manager/history")
+                currentRoute.includes("/fleet-manager/maintenance-monitoring")
                   ? 10000
                   : undefined
               }

@@ -1,8 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import Monitoring from "./monitoring";
 import ControlTowerAppointmentsRoutes from "./appointments/routes";
-import ControlTowerRequestsRoutes from "./requests/routes";
-import History from "./history";
 import MaintenanceMonitoring from "./maintenanceMonitoring";
 
 const ControlTowerRoutes = (props: any) => (
@@ -19,8 +17,6 @@ const ControlTowerRoutes = (props: any) => (
       index
       element={<ControlTowerAppointmentsRoutes {...props} />}
     />
-    <Route path="/requests/*" index element={<ControlTowerRequestsRoutes {...props} />} />
-    <Route path="/history" index element={<History {...props} />} />
   </Routes>
 );
 

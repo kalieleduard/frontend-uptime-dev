@@ -12,7 +12,7 @@ export const fetchOccurenceList = async (
         startDateFilter?: string | null,
         endDateFilter?: string | null,
         updateDateFilter?: string | null,
-        updateDateFilterEnd?: string | null,
+        updateDateFilterEnd?: string | null
     },
     userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSHIP',
     page: number,

@@ -24,14 +24,12 @@ import { Main } from "./pages";
 
 import ControlTowerRoutes from "./pages/controlTower/routes";
 import DealershipRoutes from "./pages/dealership/consultant/routes";
-import DealershipMechanicRoutes from "./pages/dealership/mechanic/routes";
 import FleetManagerRoutes from "./pages/fleetManager/routes";
 import PartnershipRoutes from "./pages/partnership/routes";
 
 // Import sidebars
 import ControlTowerLeftSidebar from "./pages/controlTower/LeftSidebar";
 import DealershipLeftSidebar from "./pages/dealership/consultant/LeftSidebar";
-import DealershipMechanicLeftSidebar from "./pages/dealership/mechanic/LeftSidebar";
 import FleetManagerLeftSidebar from "./pages/fleetManager/LeftSidebar";
 import PartnershipLeftSidebar from "./pages/partnership/LeftSidebar";
 
@@ -95,7 +93,6 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
       return [
         { key: "control-tower/monitoring", value: "Monitoramento" },
         { key: "control-tower/maintenance-monitoring", value: "Acompanhamento da manutenção" },
-        { key: "control-tower/history", value: "Histórico" },
         { key: "control-tower/appointments", value: "Agendamentos" },
       ];
     } else if (location.pathname.startsWith('/dealership') && !location.pathname.includes('/mechanic')) {
@@ -103,7 +100,6 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
         { key: "dealership/monitoring", value: "Monitoramento" },
         { key: "dealership/maintenance-control", value: "Controle de manutenções" },
         { key: "dealership/maintenance-monitoring", value: "Acompanhamento da manutenção" },
-        { key: "dealership/history", value: "Histórico" },
         { key: "dealership/service-bay-control", value: "Controle de Box" },
         { key: "dealership/appointments", value: "Agendamentos" },
       ];
@@ -116,12 +112,10 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
         { key: "fleet-manager/preventive-maintenance", value: "Manutenção preventiva" },
         { key: "fleet-manager/maintenance-monitoring", value: "Acompanhamento da manutenção" },
         { key: "fleet-manager/appointments", value: "Agendamentos" },
-        { key: "fleet-manager/history", value: "Histórico" },
       ];
     } else if (location.pathname.startsWith('/partnership')) {
       return [
         { key: "partnership/maintenance-monitoring", value: "Acompanhamento da manutenção" },
-        { key: "partnership/history", value: "Histórico" },
       ];
     }
     return [];
@@ -152,18 +146,6 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
         >
           {children}
         </DealershipLeftSidebar>
-      );
-    } else if (location.pathname.startsWith('/dealership/mechanic')) {
-      return (
-        <DealershipMechanicLeftSidebar
-          assetIds={assetIds}
-          setAssetIds={setAssetIds}
-          groupIds={groupIds}
-          setGroupIds={setGroupIds}
-          setChassisList={setChassisList}
-        >
-          {children}
-        </DealershipMechanicLeftSidebar>
       );
     } else if (location.pathname.startsWith('/fleet-manager')) {
       return (
@@ -252,7 +234,6 @@ const RoutesWithProps = (props: any) => {
       <Route path="/" index element={<Main {...props} />} />
       <Route path="/fleet-manager/*" index element={<FleetManagerRoutes {...props} persona="MANAGER" />} />
       <Route path="/dealership/*" index element={<DealershipRoutes {...props} persona="CONSULTANT" />} />
-      <Route path="/dealership/mechanic/*" index element={<DealershipMechanicRoutes {...props} persona="CONSULTANT" />} />
       <Route path="/control-tower/*" index element={<ControlTowerRoutes {...props} persona="TOWER" />} />
       <Route path="/partnership/*" index element={<PartnershipRoutes {...props} persona="PARTNERSHIP" />} />
     </Routes>
