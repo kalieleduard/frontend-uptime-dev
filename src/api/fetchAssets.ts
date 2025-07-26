@@ -1,5 +1,5 @@
 import { AssetSummaryDto, UptimeAssetDto } from "../dtos/assetDto";
-import { Asset, AssetConnectStatus, AssetGeoLocation, AssetMetrics, AssetPlanList, SummaryAsset } from "../models/asset";
+import { Asset, AssetConnectStatus, AssetGeoLocation, AssetMetrics, AssetModel, AssetPlanList, SummaryAsset } from "../models/asset";
 import ApiService from "../services/api";
 
 export const fetchSummaryAssets = async (): Promise<SummaryAsset[]> => {
@@ -139,6 +139,20 @@ export const fetchComplementaryAssetsDetails = async (assetIds: string[]): Promi
                 licensePlate: el.licensePlate,
                 accountAssetId: el.accountAssetId
             }));
+        } else return [];
+    } catch (error) {
+        console.error(error);
+        return [];
+    }
+}
+
+export const fetchAssetModels = async (): Promise<AssetModel[]> => {
+    const apiService = new ApiService();
+
+    try {
+        const response = await apiService.get<AssetModel[]>(`/assets/models`);
+        if (response.status === 200) {
+            return response.data;
         } else return [];
     } catch (error) {
         console.error(error);

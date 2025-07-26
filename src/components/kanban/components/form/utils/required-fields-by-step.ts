@@ -2,6 +2,7 @@ export const requiredFieldsByStep = {
     VEHICLE: [
         'vehicleLicensePlate', 
         'vehicleId',
+        'vehicleModel',
         // 'vehicleType',
         // 'customer',
         // 'vehicleOdometer',

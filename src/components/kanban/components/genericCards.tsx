@@ -11,7 +11,6 @@ import { fieldsLabels } from "./form/utils/fields-labels";
 
 interface IGenericCardProps {
   occurrence: Occurrence;
-  parts: { partNumber: string }[];
   dtcModules: { module: string }[];
   partners?: { id: string, name: string }[];
   summaryStep?: OccurrenceStep | null;
@@ -366,7 +365,6 @@ export const GenericCard = (props: IGenericCardProps) => {
           showDialog={!!view}
           onClose={() => setView(null)}
           occurrence={props.occurrence}
-          parts={props.parts}
           dtcModules={props.dtcModules}
           partners={props.partners}
           summaryStep={props.summaryStep}

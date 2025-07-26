@@ -10,7 +10,6 @@ interface IFormDialogProps {
     setOccurrence: (occurrence: Occurrence) => void;
     showDialog: boolean;
     onClose: () => void;
-    parts: { partNumber: string }[];
     partners: { id: string, name: string }[];
     dtcModules: { module: string }[];
     create: (occurrence: Occurrence) => Promise<{ wasCreated: boolean, error?: string }>;
@@ -28,7 +27,6 @@ const NewOccurrenceFormDialog = (props: IFormDialogProps) => {
 
     const formProps = {
         occurrence: occurrence,
-        parts: props.parts,
         partners: props.partners,
         dtcModules: props.dtcModules,
         setOccurrence: (updatedOccurrence: Partial<Occurrence>) => setOccurrence(prev => ({ ...prev, ...updatedOccurrence } as Occurrence)),

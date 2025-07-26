@@ -13,6 +13,8 @@ import DispatchCard from "./dispatch/dispatchCard";
 import ServiceBayScheduleCard from "./serviceBaySchedule/serviceBaySchedule";
 import { ServiceBaySchedule } from "../../../../../models/serviceBay";
 import { useEffect } from "react";
+import useParts from "../../../../../hooks/useParts";
+import { MaintenancePart } from "../../../../../models/checkup";
 
 const ServiceChildForm = (props: IChildForm) => {
   const [newDispatches, setNewDispatches] = useState<OccurrenceDispatch[]>([]);
@@ -40,6 +42,8 @@ const ServiceChildForm = (props: IChildForm) => {
       props.setOccurrenceValue("vehicleCriticalPayload", false);
     }
   }, []);
+
+  const { parts } = useParts(props.occurrence?.vehicleModel || "", props.occurrence?.vehicleOdometer || 0);
 
   // TODO: Verificar se é necessário
   // const [manualLocation, setManualLocation] = useState(
@@ -1085,11 +1089,12 @@ const ServiceChildForm = (props: IChildForm) => {
                       id="partNumber"
                       options={[
                         { id: "undefined", label: "Selecione a peça" },
-                        ...(props.parts?.map((part: any) => ({
-                          id: part.partNumber,
-                          label: part.partNumber,
+                        ...(parts?.map((part: MaintenancePart) => ({
+                          id: part.code,
+                          label: part.description,
                         })) ?? []),
                       ]}
+                      useFilter
                       value={[part.partNumber ?? "undefined"]}
                       onChange={(e) => {
                         if (e?.id !== "undefined") {

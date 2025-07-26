@@ -10,7 +10,6 @@ import ScrollTopWrapper from "../../../components/ScrollTopWrapper";
 
 interface ICardViewProps {
   occurrenceList: Occurrence[];
-  parts: { partNumber: string }[];
   dtcModules: { module: string }[];
   partners?: { id: string, name: string }[];
   isValidStep: (requiredFields: string[], occurrence: Occurrence) => boolean;
@@ -37,7 +36,6 @@ interface ICardViewProps {
 const CardView = (props: ICardViewProps) => {
   const {
     occurrenceList,
-    parts,
     dtcModules,
     partners,
     isValidStep,
@@ -185,7 +183,6 @@ const CardView = (props: ICardViewProps) => {
                           occurrence={occurrence}
                           summaryStep={summaryStep}
                           step={step}
-                          parts={parts}
                           dtcModules={dtcModules}
                           partners={partners}
                           isValidStep={isValidStep}
