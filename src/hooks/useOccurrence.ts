@@ -12,7 +12,6 @@ import { useSelector } from "react-redux";
 import { getUserProfile } from "../configuration/login/loginSlice";
 import { fetchComplementaryAssetsDetails } from "../api/fetchAssets";
 import { fetchUser } from "../api/fetchUser";
-import { MaintenancePart } from "../models/checkup";
 
 function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSHIP', finalizedFilter?: boolean, assetIds?: string[], chassisList?: string[]) {
     const { allAssets } = useAssets();
@@ -27,6 +26,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
     const [chassisListFilter, setChassisListFilter] = useState<string[]>([]);
     const [startDateFilter, setStartDateFilter] = useState<{ start?: string, end?: string } | null>(null);
     const [updateDateFilter, setUpdateDateFilter] = useState<{ start?: string, end?: string } | null>(null);
+    const [finishedFilter, setFinishedFilter] = useState<boolean>(false);
 
     const [loading, setLoading] = useState<boolean>(false);
 
@@ -140,6 +140,18 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
     }, [typeFilter]);
 
     useEffect(() => {
+        if (finishedFilter === true || finishedFilter === false) {
+            getOccurrenceList({
+                localPage: 0,
+                localChassisListFilter: getChassisListFilter(chassisFilter)
+            });
+            getChartAnalytics({ localChassisListFilter: getChassisListFilter(chassisFilter) });
+            getAverageTimeAnalytics({ localChassisListFilter: getChassisListFilter(chassisFilter) });
+            getBigNumberAnalytics({ localChassisListFilter: getChassisListFilter(chassisFilter) });
+        }
+    }, [finishedFilter]);
+
+    useEffect(() => {
         if (
             startDateFilter && (
                 startDateFilter?.start && startDateFilter?.end ||
@@ -190,7 +202,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
             endDateFilter: startDateFilter?.end,
             updateDateFilter: updateDateFilter?.start,
             updateDateFilterEnd: updateDateFilter?.end,
-        }, userRole, localPage ?? page, limit, finalizedFilter);
+        }, userRole, localPage ?? page, limit, finalizedFilter || finishedFilter);
 
         setOccurrenceList([...(localPage === 0 || page === 0 ? [] : occurrenceList), ...data]);
         setHasMoreData(!(data.length < limit));
@@ -216,7 +228,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
                 endDateFilter: startDateFilter?.end,
                 updateDateFilter: updateDateFilter?.start,
                 updateDateFilterEnd: updateDateFilter?.end,
-            }, userRole, page, limit, finalizedFilter);
+            }, userRole, page, limit, finalizedFilter || finishedFilter);
 
             return data;
         }
@@ -451,7 +463,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
             endDateFilter: startDateFilter?.end,
             updateDateFilter: updateDateFilter?.start,
             updateDateFilterEnd: updateDateFilter?.end,
-        }, userRole, finalizedFilter);
+        }, userRole, finalizedFilter || finishedFilter);
         setChartQuantityAnalytics(prev => prev = response);
     }
 
@@ -463,7 +475,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
             endDateFilter: startDateFilter?.end,
             updateDateFilter: updateDateFilter?.start,
             updateDateFilterEnd: updateDateFilter?.end,
-        }, userRole, finalizedFilter);
+        }, userRole, finalizedFilter || finishedFilter);
         setAverageTimeAnalytics(prev => prev = response);
     }
 
@@ -475,7 +487,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
             endDateFilter: startDateFilter?.end,
             updateDateFilter: updateDateFilter?.start,
             updateDateFilterEnd: updateDateFilter?.end,
-        }, userRole, finalizedFilter);
+        }, userRole, finalizedFilter || finishedFilter);
         setBigNumberAnalytics(prev => prev = response);
     }
 
@@ -502,6 +514,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
         setTypeFilter,
         setStartDateFilter,
         setUpdateDateFilter,
+        setFinishedFilter,
         occurrenceList,
         dtcModules,
         loading,

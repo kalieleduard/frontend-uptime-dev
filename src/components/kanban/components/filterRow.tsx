@@ -9,6 +9,7 @@ interface IFilterRowProps {
     setStartDateFilter: ({ startDate, endDate }: { startDate?: string | undefined, endDate?: string | undefined }) => void;
     setUpdateDateFilter: ({ startDate, endDate }: { startDate?: string | undefined, endDate?: string | undefined }) => void;
     setTypeFilter: (type: string) => void;
+    setFinishedFilter: (finished: boolean) => void;
 }
 
 const FilterRow = (props: IFilterRowProps) => {
@@ -18,6 +19,7 @@ const FilterRow = (props: IFilterRowProps) => {
     const [endDate, setEndDate] = useState<string | undefined>(undefined);
     const [updateStartDate, setUpdateStartDate] = useState<string | undefined>(undefined);
     const [updateEndDate, setUpdateEndDate] = useState<string | undefined>(undefined);
+    const [finished, setFinished] = useState<boolean>(false);
 
     return (
         <div className={`flex items-center w-full ${isMobile() ? "flex-wrap mt-4" : ""}`}>
@@ -76,6 +78,19 @@ const FilterRow = (props: IFilterRowProps) => {
                         value={["undefined"]}
                         onChange={(e) => {
                             props.setTypeFilter(e?.id ?? "undefined");
+                        }}
+                    />
+                </div>
+
+                <div className="form-group w-full">
+                    <label htmlFor="finished" className="truncate">Status</label>
+                    <Select
+                        id="finished"
+                        options={[{ id: "false", label: "Em aberto" }, { id: "true", label: "Concluídos" }]}
+                        value={[finished ? "true" : "false"]}
+                        onChange={(e) => {
+                            setFinished(e?.id === "true");
+                            props.setFinishedFilter(e?.id === "true");
                         }}
                     />
                 </div>

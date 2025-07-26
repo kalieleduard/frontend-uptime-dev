@@ -23,7 +23,6 @@ const LeftSidebar = (props: SidebarProps) => {
   const showAssetTreeFromRoutes = [
     "/dealership/monitoring",
     "/dealership/maintenance-monitoring",
-    "/dealership/history",
   ];
   const location = useLocation();
   const currentRoute = location.pathname;

@@ -106,6 +106,7 @@ const KanbanPage = (props: IKanbanPageProps) => {
     occurrenceStepAvailable,
     addDispatch,
     cancelDispatch,
+    setFinishedFilter,
   } = useOccurrence(props.persona, props.finalized, props.assetIds, props.chassisList);
 
   const { partners } = usePartner();
@@ -143,6 +144,7 @@ const KanbanPage = (props: IKanbanPageProps) => {
             setUpdateDateFilter({ start: startDate, end: endDate })
           }
           setTypeFilter={setTypeFilter}
+          setFinishedFilter={setFinishedFilter}
         />
 
         <TypeButtonGroup viewType={viewType} setViewType={setViewType} />

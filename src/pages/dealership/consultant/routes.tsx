@@ -4,7 +4,6 @@ import MaintenanceControl from "./maintenanceControl";
 import Monitoring from "./monitoring";
 import DealershipAppointmentsRoutes from "./appointments/routes";
 import MaintenanceMonitoring from "./maintenanceMonitoring";
-import History from "./history";
 import ServiceBayControl from "./serviceBayControl";
 
 const DealershipRoutes = (props: any) => (
@@ -16,7 +15,6 @@ const DealershipRoutes = (props: any) => (
     <Route path="/monitoring" element={<Monitoring {...props} />} />
     <Route path="/maintenance-control" element={<MaintenanceControl {...props} />} />
     <Route path="/maintenance-monitoring" index element={<MaintenanceMonitoring {...props} />} />
-    <Route path="/history" index element={<History {...props} />} />
     <Route
       path="/appointments/*"
       index

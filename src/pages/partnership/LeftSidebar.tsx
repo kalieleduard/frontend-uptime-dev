@@ -1,10 +1,8 @@
 import { ReactNode, useState } from "react";
 import ChatMessages from "../../components/chatMessages";
-import Calendar from "../../components/calendar";
 import { Sidebar } from "@rio-cloud/rio-uikit";
 import AssetTreeSidebar from "../../components/assetsTree";
 import { useLocation } from "react-router-dom";
-import Indicators from "../../components/indicators";
 
 export type SidebarDemoKey = "showSidebarLeft";
 
