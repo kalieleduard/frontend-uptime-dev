@@ -40,7 +40,7 @@ const ServiceBayControl = (props: any) => {
   const [scheduleSidebar, setScheduleSidebar] = useState(true);
   const [scheduleViewType, setScheduleViewType] = useState<ScheduleViewType>("week");
   const [showScheduleModal, setShowScheduleModal] = useState(false);
-  const [schedule, setSchedule] = useState<ServiceBaySchedule | null>(null);
+  const [schedule, setSchedule] = useState<ServiceBaySchedule | undefined>(undefined);
   
   return (
     <>
@@ -110,7 +110,7 @@ const ServiceBayControl = (props: any) => {
             isOpen={showScheduleModal}
             onClose={() => {
               setShowScheduleModal(false);
-              setSchedule(null);
+              setSchedule(undefined);
             }}
             onSave={scheduleServiceBay}
             onDelete={unscheduleServiceBay}

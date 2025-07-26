@@ -91,24 +91,12 @@ const ServiceBayScheduleCard = (props: IServiceBayScheduleCardProps) => {
                 serviceBays={serviceBays}
                 occurrence={props.occurrence ?? undefined}
                 setServiceBaySchedule={(data?: IServiceBayScheduleForm) => {
-                    console.log(data);
-                    const hasDash = typeof data?.startDate === "string" && data?.startDate?.includes("/");
-                    let startDate: Date | null = null;
-                    const startDateSplited = data?.startDate && data?.startTime && typeof data?.startDate === "string" ? data?.startDate.split(hasDash ? "/" : "-") : null;
-                    if (startDateSplited) {
-                        startDate = new Date(
-                            parseInt(startDateSplited[0]),
-                            parseInt(startDateSplited[2]) - 1,
-                            parseInt(startDateSplited[1])
-                        );
-                    } else if (data?.startDate && (moment.isMoment(data?.startDate) || (data?.startDate as any)?._isAMomentObject)) {
-                        // Se for moment, transforma em Date
-                        startDate = moment(data?.startDate).toDate();
-                    }
-                    
+                    const startTime = data?.startTime;
+                    const endTime = data?.endTime;
+
                     props.setServiceBaySchedule(data ? {
-                        startDate: startDate ? new Date(startDate?.setHours(data?.startTime ? parseInt(data?.startTime.split(":")[0]) : 0, data?.startTime ? parseInt(data?.startTime.split(":")[1]) : 0, 0, 0)) : undefined,
-                        endDate: data.endDate ? new Date(new Date(data.endDate).setHours(data.endTime ? parseInt(data.endTime.split(":")[0]) : 0, data.endTime ? parseInt(data.endTime.split(":")[1]) : 0, 0, 0)) : undefined,
+                        startDate: startTime,
+                        endDate: endTime,
                         serviceBay: data.serviceBay ? serviceBays.find(serviceBay => serviceBay.id === data.serviceBay) : undefined,
                         occurrence: data.occurrence ? props.occurrence : undefined,
                     } : undefined);

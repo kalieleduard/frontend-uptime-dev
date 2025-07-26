@@ -7,20 +7,20 @@ import DatePicker from "@rio-cloud/rio-uikit/DatePicker";
 import TimePicker from "@rio-cloud/rio-uikit/TimePicker";
 
 import { fetchSchedulingByChassisList } from "../../../../../../../api/fetchScheduling";
+import { checkServiceBayAvailability } from "../../../../../../../utils/serviceBayAvailabilityUtils";
 
 import { Occurrence } from "../../../../../../../models/occurrence";
 import { ServiceBay, ServiceBaySchedule } from "../../../../../../../models/serviceBay";
 
 import ErrorDialog from "../../../../../../dialogs/ErrorDialog";
 import ConfirmDialog from "../../../../../../dialogs/ConfirmDialog";
-import moment from "moment";
 
 export interface IServiceBayScheduleForm {
   serviceBay?: string;
-  startDate?: string;
-  startTime?: string;
-  endDate?: string;
-  endTime?: string;
+  startDate?: Date;
+  startTime?: Date;
+  endDate?: Date;
+  endTime?: Date;
   occurrence?: string;
 }
 
@@ -54,56 +54,54 @@ export const ServiceBayScheduleDialog = ({
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState<IServiceBayScheduleForm>({});
 
-  const getNextDate = () => {
+  // Para evitar erro de renderização do TimePicker
+  const [endTimePickerValue, setEndTimePickerValue] = useState<string>("");
+
+  const getNextHour = () => {
     const now = new Date();
     now.setMinutes(0);
     now.setHours(now.getHours() + 1);
     return now;
   }
 
-  useEffect(() => {
-    setIsView(!!occurrence?.serviceBaySchedule);
-    if (occurrence?.serviceBaySchedule) {
-      setForm({
-        serviceBay: occurrence?.serviceBaySchedule?.serviceBay?.id,
-        startDate: occurrence?.serviceBaySchedule?.startDate ?
-          (typeof occurrence?.serviceBaySchedule?.startDate === "string" ? occurrence?.serviceBaySchedule?.startDate : moment(occurrence?.serviceBaySchedule?.startDate).format("YYYY-MM-DD")) :
-          getNextDate().toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }),
-        startTime: occurrence?.serviceBaySchedule?.startDate?.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) || getNextDate().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
-        endDate: occurrence?.serviceBaySchedule?.endDate?.toISOString(),
-        endTime: occurrence?.serviceBaySchedule?.endDate?.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
-        occurrence: occurrence?.id,
-      });
-    } else {
-      setForm({
-        serviceBay: undefined,
-        startDate: getNextDate().toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }),
-        startTime: getNextDate().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
-        endDate: undefined,
-        endTime: undefined,
-        occurrence: occurrence?.id,
-      });
-    }
+  const getScheduleDate = async (): Promise<Date | undefined> => {
+    if (!occurrence?.vehicleChassis || !occurrence?.scheduleNumber) return undefined;
+    const schedulings = await fetchSchedulingByChassisList([occurrence?.vehicleChassis!]);
+    const scheduling = schedulings.find((scheduling) => scheduling?.scheduleNumber === occurrence?.scheduleNumber);
+    return scheduling?.date;
+  }
 
-    // set initial start date to now + 1 hour
-    const fetchSchedulingDateInfo = async () => {
-      const schedulings = await fetchSchedulingByChassisList([occurrence?.vehicleChassis!]);
-      const scheduling = schedulings.find((scheduling) => scheduling?.scheduleNumber === occurrence?.scheduleNumber);
-      if (scheduling) {
-        setForm((prev) => ({
-          ...prev,
-          startDate: scheduling?.date?.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" }),
-          startTime: scheduling?.date?.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }),
-        }));
+  useEffect(() => {
+    const fillForm = async () => {
+      if (occurrence?.serviceBaySchedule) {
+        setForm({
+          serviceBay: occurrence?.serviceBaySchedule.serviceBay?.id,
+          startDate: occurrence?.serviceBaySchedule.startDate,
+          startTime: occurrence?.serviceBaySchedule.startDate,
+          endDate: occurrence?.serviceBaySchedule.endDate,
+          endTime: occurrence?.serviceBaySchedule.endDate,
+          occurrence: occurrence?.id,
+        });
+      } else {
+        const scheduleDate = await getScheduleDate();
+        setForm({
+          serviceBay: undefined,
+          startDate: scheduleDate || getNextHour(),
+          startTime: scheduleDate || getNextHour(),
+          endDate: undefined,
+          endTime: undefined,
+          occurrence: occurrence?.id,
+        });
       }
     }
 
-    if (occurrence?.vehicleChassis && occurrence?.scheduleNumber) fetchSchedulingDateInfo();
+    fillForm();
+    setIsView(!!occurrence?.serviceBaySchedule);
   }, [isOpen]);
 
-  const handleChange = (key: string, value: string) => {
+  const handleChange = (key: string, value: string | Date | undefined) => {
     setForm((prev) => ({ ...prev, [key]: value }));
-    checkServiceBayAvailability({ ...form, [key]: value });
+    checkServiceBayAvailabilityFromForm({ ...form, [key]: value });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -116,12 +114,11 @@ export const ServiceBayScheduleDialog = ({
       return;
     }
 
-    const startDateSplited = form.startDate && typeof form.startDate === "string" ? form.startDate.split("/") : moment(form.startDate).format("DD-MM-YYYY").split("-");
     try {
       setServiceBaySchedule({
         serviceBay: form.serviceBay,
         occurrence: form.occurrence,
-        startDate: startDateSplited ? `${startDateSplited[2]}-${startDateSplited[0]}-${startDateSplited[1]}` : '',
+        startDate: form.startDate,
         startTime: form.startTime,
         endDate: form.endDate,
         endTime: form.endTime,
@@ -134,19 +131,41 @@ export const ServiceBayScheduleDialog = ({
     }
   };
 
-  const checkServiceBayAvailability = (formToCheck: IServiceBayScheduleForm) => {
-    const dateSplited = formToCheck.startDate && typeof formToCheck.startDate === "string" ? formToCheck.startDate.split("/") : null;
-    const startDateInMilliseconds = dateSplited ? new Date(`${parseInt(dateSplited[2]) + 1}-${dateSplited[1]}-${dateSplited[0]}`).setHours((formToCheck.startTime as any)?.split(":")[0], (formToCheck.startTime as any)?.split(":")[1], 0, 0) : 
-      formToCheck.startDate && (moment.isMoment(formToCheck.startDate) || (formToCheck.startDate as any)?._isAMomentObject) ? moment(formToCheck.startDate).toDate().setHours((formToCheck.startTime as any)?.split(":")[0], (formToCheck.startTime as any)?.split(":")[1], 0, 0) : null;
-    const endDateInMilliseconds = formToCheck.endDate ? new Date(formToCheck.endDate).setHours((formToCheck.endTime as any)?.split(":")[0], (formToCheck.endTime as any)?.split(":")[1], 0, 0) : null;
-    const foundSchedule = scheduleServiceBays.find(schedule => {
-      if (!startDateInMilliseconds || !endDateInMilliseconds || !schedule.startDate || !schedule.endDate) return false;
-      return schedule.serviceBay?.id === formToCheck.serviceBay &&
-        ((startDateInMilliseconds >= schedule.startDate?.getTime() && startDateInMilliseconds <= schedule.endDate?.getTime()) ||
-          (endDateInMilliseconds >= schedule.startDate?.getTime() && endDateInMilliseconds <= schedule.endDate?.getTime()))
-    });
-    setIsServiceBayAvailable(!foundSchedule);
-  }
+  /**
+   * Verifica disponibilidade baseada no formulário (mantém compatibilidade)
+   */
+  const checkServiceBayAvailabilityFromForm = (formToCheck: IServiceBayScheduleForm) => {
+    if (!formToCheck.serviceBay || !formToCheck.startDate || !formToCheck.startTime || !formToCheck.endDate || !formToCheck.endTime) {
+      setIsServiceBayAvailable(false);
+      return;
+    }
+
+    // Converte as datas do formulário para Date objects
+    let startDate: Date;
+    let endDate: Date;
+
+    try {
+      // Processa a data de início
+      startDate = formToCheck.startDate;
+
+      // Processa a data de fim
+      endDate = formToCheck.endDate;
+
+      // Adiciona os horários às datas
+      const [startHour, startMinute] = (formToCheck.startTime?.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) || "").split(":").map(Number);
+      const [endHour, endMinute] = (formToCheck.endTime?.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) || "").split(":").map(Number);
+
+      startDate.setHours(startHour, startMinute, 0, 0);
+      endDate.setHours(endHour, endMinute, 0, 0);
+
+      // Verifica disponibilidade
+      const isAvailable = checkServiceBayAvailability(scheduleServiceBays, formToCheck.serviceBay, startDate, endDate);
+      setIsServiceBayAvailable(isAvailable);
+    } catch (error) {
+      console.error("Erro ao processar datas:", error);
+      setIsServiceBayAvailable(false);
+    }
+  };
 
   return (
     <>
@@ -187,18 +206,25 @@ export const ServiceBayScheduleDialog = ({
                 <label className="block text-size-16 mb-1 font-semibold">
                   Box *
                 </label>
-                <Select
-                  className="form-group-lg icon-right"
-                  options={serviceBays.map((serviceBay) => ({
-                    id: serviceBay.id!,
-                    label: serviceBay.name,
-                  }))}
-                  value={form.serviceBay ? [form.serviceBay] : undefined}
-                  onChange={(item) =>
-                    handleChange("serviceBay", item?.id || "")
-                  }
-                  disabled={isView}
-                />
+                {isView ? (
+                  <div className="text-[14px] text-[#98A2B3] mt-2">
+                    {occurrence?.serviceBaySchedule?.serviceBay?.name || ""}
+                  </div>
+                ) : (
+                  <Select
+                    className="form-group-lg icon-right"
+                    options={serviceBays.map((serviceBay) => ({
+                      id: serviceBay.id!,
+                      label: serviceBay.name,
+                      value: serviceBay.id,
+                    }))}
+                    value={form.serviceBay ? [form.serviceBay] : undefined}
+                    onChange={(item) =>
+                      handleChange("serviceBay", item?.id || "")
+                    }
+                    disabled={isView}
+                  />
+                )}
               </div>
 
               <div className="grid grid-cols-2 gap-6 mt-[15px]">
@@ -218,9 +244,7 @@ export const ServiceBayScheduleDialog = ({
                     <DatePicker
                       className="form-group-lg icon-right"
                       value={form.startDate || ""}
-                      onChange={(val) =>
-                        handleChange("startDate", val as string)
-                      }
+                      onChange={(val) => handleChange("startDate", typeof val === "string" ? new Date(val) : val.toDate())}
                       inputProps={{ placeholder: "Escolha a data" }}
                       dateFormat="DD/MM/YYYY"
                       timeFormat={false}
@@ -243,10 +267,11 @@ export const ServiceBayScheduleDialog = ({
                     <TimePicker
                       inputProps={{ className: "timePicker" }}
                       className="form-group-lg icon-right"
-                      value={form.startTime || ""}
-                      onChange={(val) =>
-                        handleChange("startTime", val as string)
-                      }
+                      value={form.startTime?.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) || ""}
+                      onChange={(val) => {
+                        const [hours, minutes] = val.split(":");
+                        handleChange("startTime", new Date((form.startDate ?? new Date()).setHours(parseInt(hours), parseInt(minutes), 0, 0)));
+                      }}
                       showIcon
                     />
                   )}
@@ -270,9 +295,7 @@ export const ServiceBayScheduleDialog = ({
                     <DatePicker
                       className="form-group-lg icon-right"
                       value={form.endDate || ""}
-                      onChange={(val) =>
-                        handleChange("endDate", val as string)
-                      }
+                      onChange={(val) => handleChange("endDate", typeof val === "string" ? new Date(val) : val.toDate())}
                       inputProps={{ placeholder: "Escolha a data" }}
                       dateFormat="DD/MM/YYYY"
                       timeFormat={false}
@@ -295,15 +318,19 @@ export const ServiceBayScheduleDialog = ({
                     <TimePicker
                       inputProps={{ className: "timePicker" }}
                       className="form-group-lg icon-right"
-                      value={form.endTime || ""}
-                      onChange={(val) => handleChange("endTime", val as string)}
+                      value={endTimePickerValue}
+                      onChange={(val) => {
+                        const [hours, minutes] = val.split(":");
+                        handleChange("endTime", new Date((form.endDate ?? new Date()).setHours(parseInt(hours), parseInt(minutes), 0, 0)));
+                        setEndTimePickerValue(val);
+                      }}
                       showIcon
                     />
                   )}
                 </div>
               </div>
 
-              {form.serviceBay &&
+              {!isView && form.serviceBay &&
                 (!isServiceBayAvailable ? (
                   <div className="flex justify-end mt-3">
                     <div className="text-[14px] text-[#DC2626] bg-[#FEF2F2] border border-[#FCA5A5] px-3 py-1 inline-block rounded-full mt-3">
