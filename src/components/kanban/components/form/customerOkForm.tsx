@@ -31,6 +31,7 @@ const CustomerOkForm = (props: IForm) => {
         requiredFields={[]}
         setOccurrenceStepValue={props.setOccurrenceStepValue}
         hasError={hasError}
+        scheduling={props.scheduling}
       />
 
       <DealershipChildForm

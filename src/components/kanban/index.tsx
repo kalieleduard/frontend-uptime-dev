@@ -10,6 +10,7 @@ import TypeButtonGroup from "./components/typeButtonGroup";
 import CardView from "./components/cardView";
 import EmptyData from "./components/emptyData";
 import { OccurrenceDispatch, OccurrenceStep } from "../../models/occurrence";
+import { Scheduling } from "../../models/schedule";
 import { Occurrence } from "../../models/occurrence";
 import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../../enums/occurrenceStep";
 import TableKanbanView from "./components/tableView";
@@ -43,6 +44,7 @@ export interface IForm {
   hiddenSaveButton?: boolean;
   changeStep?: (occurrence: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum) => Promise<Occurrence | null>;
   getNotFilledRequiredFields: (requiredFields: string[], occurrence: Occurrence) => string[];
+  scheduling?: Scheduling | null;
 }
 
 export interface IChildForm {
@@ -66,6 +68,7 @@ export interface IChildForm {
   cancelDispatch?: (occurrence: Occurrence, dispatch: OccurrenceDispatch, reason: string, description: string) => Promise<{wasCanceled: boolean, error?: string, dispatch?: OccurrenceDispatch}>;
   persona?: 'MANAGER' | 'TOWER' | 'CONSULTANT' | 'PARTNERSHIP';
   setServiceBayScheduleWasUpdated?: (wasUpdated: boolean) => void;
+  scheduling?: Scheduling | null;
 }
 
 export interface IKanbanPageProps {
