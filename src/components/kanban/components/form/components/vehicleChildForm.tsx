@@ -191,6 +191,7 @@ const VehicleChildForm = (props: IChildForm) => {
               }}
               overlay
               overlayClassName="!w-[44%]"
+              defaultValue={assetModels.find((model) => model.modelId === props.occurrence?.vehicleModel)}
             />
           </div>
         )}
