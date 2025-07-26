@@ -94,3 +94,10 @@ export interface AssetMetrics {
   hourmeter?: number;
   lastHourmeterUpdate?: Date;
 }
+
+export interface AssetModel {
+  modelCode: string;
+  segment?: string;
+  description: string;
+  modelId: string;
+}

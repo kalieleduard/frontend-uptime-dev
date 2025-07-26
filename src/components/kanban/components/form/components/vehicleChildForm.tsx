@@ -7,12 +7,16 @@ import { Moment } from "moment";
 
 import SearchAutocomplete from "../../../../../components/form/searchAutocomplete";
 
-import useAssets from "../../../../../hooks/useAssets";
-import { Asset } from "../../../../../models/asset";
+import { Asset, AssetModel } from "../../../../../models/asset";
+
 import { fetchAssetMetrics } from "../../../../../api/fetchAssets";
 import { checkChassisAvailability } from "../../../../../api/occurrence";
+
 import ErrorDialog from "../../../../dialogs/ErrorDialog";
 import LoadingDialog from "../../../../dialogs/LoadingDialog";
+
+import useAssets from "../../../../../hooks/useAssets";
+import useAssetModels from "../../../../../hooks/useAssetModels";
 
 const VehicleChildForm = (props: IChildForm) => {
   const { getFilteredAssets } = useAssets();
@@ -26,6 +30,8 @@ const VehicleChildForm = (props: IChildForm) => {
     title: string;
     body: string;
   } | null>(null);
+  
+  const { assetModels } = useAssetModels();
 
   return (
     <div className="w-full my-6 p-6 pb-0 border rounded">
@@ -164,21 +170,27 @@ const VehicleChildForm = (props: IChildForm) => {
               Modelo do veículo
               {props.requiredFields.includes("vehicleModel") ? " *" : ""}
             </label>
-            <input
+            <SearchAutocomplete
               id="vehicleModel"
-              type="text"
-              className="form-control"
               placeholder="Modelo do veículo"
-              disabled={
-                props.disabledAllFields ||
-                props.disabledFields.includes("vehicleModel")
+              fetchOptions={async (searchTerm) => assetModels
+                .filter((model) => model.modelId && model.description && model.description.toLowerCase().includes(searchTerm?.toLowerCase()))
               }
-              value={props.occurrence?.vehicleModel}
-              onChange={(e) =>
+              optionLabel={{
+                modelCode: "Código",
+                description: "Modelo",
+              }}
+              optionRenderer={(model: AssetModel) => (
+                <div>
+                  <strong>Código:</strong> {model.modelCode} - <strong>Modelo:</strong> {model.description}
+                </div>
+              )}
+              onSelectedOption={(model: AssetModel) => {
                 props.occurrence &&
-                props.setOccurrenceValue("vehicleModel", e.target.value)
-              }
-              maxLength={100}
+                props.setOccurrenceValue("vehicleModel", model.modelId);
+              }}
+              overlay
+              overlayClassName="!w-[44%]"
             />
           </div>
         )}

@@ -5,7 +5,6 @@ import { Occurrence } from "../../../models/occurrence";
 import { OccurrenceStepLabelEnum, OccurrenceStepEnum } from "../../../enums/occurrenceStep";
 
 export interface INewOccurrenceButtonProps {
-    parts: {partNumber: string}[];
     dtcModules: {module: string}[];
     create: (occurrence: Occurrence) => Promise<{wasCreated: boolean, error?: string}>;
     isValidStep: (requiredFields: string[], occurrence: Occurrence) => boolean;
@@ -56,7 +55,6 @@ const NewOccurrenceButton = (props: INewOccurrenceButtonProps) => {
                 setOccurrence={setOccurrence}
                 showDialog={showDialog}
                 onClose={() => setShowDialog(false)}
-                parts={props.parts}
                 partners={props.partners}
                 dtcModules={props.dtcModules}
                 create={props.create}

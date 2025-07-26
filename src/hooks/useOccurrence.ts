@@ -4,7 +4,6 @@ import { AverageTimeOccurrenceAnalytics, BigNumberOccurrence, Occurrence, Occurr
 import { fetchAverageTimeOccurrenceAnalytics, fetchBigNumberOccurrenceAnalytics, fetchOccurenceList, fetchOccurrenceStepAvailable, fetchQuantityOccurrenceChartAnalytics } from "../api/fetchOccurence";
 import { getOccurrenceStepKeyOfValue, OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../enums/occurrenceStep";
 import { cancelOccurrenceDispatch, changeOccurrenceStep, createOccurrence, createOccurrenceDispatch, finishOccurrence, getOccurrenceReview, reviewOccurrenceStep, updateOccurrence } from "../api/occurrence";
-import { fetchParts } from "../api/fetchParts";
 import { fetchDtcModules } from "../api/fetchDtcModules";
 import { getAssetIdByChassis, getChassisListFromAssetIds } from "../utils/assetUtils";
 import useAssets from "./useAssets";
@@ -13,6 +12,7 @@ import { useSelector } from "react-redux";
 import { getUserProfile } from "../configuration/login/loginSlice";
 import { fetchComplementaryAssetsDetails } from "../api/fetchAssets";
 import { fetchUser } from "../api/fetchUser";
+import { MaintenancePart } from "../models/checkup";
 
 function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSHIP', finalizedFilter?: boolean, assetIds?: string[], chassisList?: string[]) {
     const { allAssets } = useAssets();
@@ -36,7 +36,6 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
 
     const [occurrenceList, setOccurrenceList] = useState<Occurrence[]>([]);
 
-    const [parts, setParts] = useState<{ partNumber: string }[]>([]);
     const [dtcModules, setDtcModules] = useState<{ module: string }[]>([]);
 
     const [occurrenceStepAvailable, setOccurrenceStepAvailable] = useState<string[]>([]);
@@ -57,9 +56,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
         // } 
 
         const fetchPartsAndDtcModules = async () => {
-            const parts = await fetchParts();
             const dtcModules = await fetchDtcModules();
-            setParts(parts);
             setDtcModules(dtcModules);
         }
 
@@ -506,7 +503,6 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
         setStartDateFilter,
         setUpdateDateFilter,
         occurrenceList,
-        parts,
         dtcModules,
         loading,
         isValidStep,

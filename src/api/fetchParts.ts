@@ -1,14 +1,20 @@
+import { MaintenancePart } from "../models/checkup";
 import ApiService from "../services/api";
 
-export const fetchParts = async (): Promise<{partNumber: string}[]> => {
+export const fetchParts = async (modelId: string, odometer: number): Promise<MaintenancePart[]> => {
     const apiService = new ApiService();
-    try {
-        const response = await apiService.get<any>(`/parts`);
-        if (response.status === 200) {
-            return response.data.map((el: any) => ({partNumber: el.PART_NUMBER}));
-        } else return [];
-    } catch (error) {
-        console.error(error);
-        return [];
+
+  try {
+    const kmStart = odometer - 1000 < 0 ? 0 : odometer - 1000;
+    const kmEnd = odometer + 1000;
+    const response = await apiService.get<MaintenancePart[]>(`/maintenance/parts`, { params: { modelUuid: modelId, kmStart, kmEnd } });
+    if (response.status === 200) {
+      return response.data;
+    } else {
+      return [];
     }
+  } catch (error: any) {
+    console.error(error);
+    return [];
+  }
 }

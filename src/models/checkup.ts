@@ -26,3 +26,9 @@ export interface CheckupPart {
   description: string;
   qtd: number;
 }
+
+export interface MaintenancePart {
+  code: string;
+  description: string;
+  model: string;
+}
