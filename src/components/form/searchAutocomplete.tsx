@@ -11,6 +11,7 @@ interface ISearchAutocompleteProps {
   overlayClassName?: string;
   disabled?: boolean;
   optionRenderer?: (option: any) => React.ReactNode;
+  defaultValue?: any;
 }
 
 const SearchAutocomplete = (props: ISearchAutocompleteProps) => {
@@ -18,6 +19,12 @@ const SearchAutocomplete = (props: ISearchAutocompleteProps) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [options, setOptions] = useState<any[]>([]);
   const [optionSelected, setOptionSelected] = useState<any | null>(null);
+
+  useEffect(() => {
+    if (props.defaultValue) {
+      setOptionSelected(props.defaultValue);
+    }
+  }, [props.defaultValue]);
 
   useEffect(() => {
     const fetchData = async () => {
