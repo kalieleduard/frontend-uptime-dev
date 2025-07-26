@@ -43,7 +43,10 @@ const ServiceChildForm = (props: IChildForm) => {
     }
   }, []);
 
-  const { parts } = useParts(props.occurrence?.vehicleModel || "", props.occurrence?.vehicleOdometer || 0);
+  const { parts } = useParts(
+    props.occurrence?.vehicleModel || "",
+    props.occurrence?.vehicleOdometer || 0
+  );
 
   // TODO: Verificar se é necessário
   // const [manualLocation, setManualLocation] = useState(
@@ -1438,7 +1441,9 @@ const ServiceChildForm = (props: IChildForm) => {
             isMobile() ? "flex-wrap" : ""
           }`}
         >
-          {props.hiddenFields.includes("vehicleStopped") ? null : (
+          {props.hiddenFields.includes("vehicleStopped") ||
+          (props.persona === "MANAGER" &&
+            props.occurrence?.occurrenceType === "P") ? null : (
             <div
               className={`form-group form-group-lg w-full ${
                 props.hasError &&
@@ -1489,7 +1494,9 @@ const ServiceChildForm = (props: IChildForm) => {
             </div>
           )}
 
-          {props.hiddenFields.includes("occurrenceType") ? null : (
+          {props.hiddenFields.includes("occurrenceType") ||
+          (props.persona === "MANAGER" &&
+            props.occurrence?.occurrenceType === "P") ? null : (
             <div
               className={`form-group form-group-lg w-full ${
                 props.hasError &&
@@ -1581,7 +1588,9 @@ const ServiceChildForm = (props: IChildForm) => {
             </div>
           )}
 
-          {props.hiddenFields.includes("timeOpenProtocol") ? null : (
+          {props.hiddenFields.includes("timeOpenProtocol") ||
+          (props.persona === "MANAGER" &&
+            props.occurrence?.occurrenceType === "P") ? null : (
             <div
               className={`form-group form-group-lg w-full ${
                 props.hasError &&
@@ -1628,7 +1637,9 @@ const ServiceChildForm = (props: IChildForm) => {
             </div>
           )}
 
-          {props.hiddenFields.includes("country") ? null : (
+          {props.hiddenFields.includes("country") ||
+          (props.persona === "MANAGER" &&
+            props.occurrence?.occurrenceType === "P") ? null : (
             <div
               className={`form-group form-group-lg w-full ${
                 props.hasError &&
@@ -1733,7 +1744,9 @@ const ServiceChildForm = (props: IChildForm) => {
             isMobile() ? "flex-wrap" : ""
           }`}
         >
-          {props.hiddenFields.includes("hasLink") ? null : (
+          {props.hiddenFields.includes("hasLink") ||
+          (props.persona === "MANAGER" &&
+            props.occurrence?.occurrenceType === "P") ? null : (
             <div
               className={`form-group form-group-lg w-full ${
                 props.hasError &&
@@ -1781,7 +1794,9 @@ const ServiceChildForm = (props: IChildForm) => {
             </div>
           )}
 
-          {props.hiddenFields.includes("mainOccurrence") ? null : (
+          {props.hiddenFields.includes("mainOccurrence") ||
+          (props.persona === "MANAGER" &&
+            props.occurrence?.occurrenceType === "P") ? null : (
             <div
               className={`form-group form-group-lg w-full ${
                 props.hasError &&
@@ -1832,7 +1847,9 @@ const ServiceChildForm = (props: IChildForm) => {
             </div>
           )}
 
-          {props.hiddenFields.includes("source") ? null : (
+          {props.hiddenFields.includes("source") ||
+          (props.persona === "MANAGER" &&
+            props.occurrence?.occurrenceType === "P") ? null : (
             <div
               className={`form-group form-group-lg w-full ${
                 props.hasError &&
@@ -1868,7 +1885,9 @@ const ServiceChildForm = (props: IChildForm) => {
             isMobile() ? "flex-wrap" : ""
           }`}
         >
-          {props.hiddenFields.includes("vehiclePayloadType") ? null : (
+          {props.hiddenFields.includes("vehiclePayloadType") ||
+          (props.persona === "MANAGER" &&
+            props.occurrence?.occurrenceType === "P") ? null : (
             <div
               className={`form-group form-group-lg w-full ${
                 props.hasError &&
@@ -1901,7 +1920,9 @@ const ServiceChildForm = (props: IChildForm) => {
             </div>
           )}
 
-          {props.hiddenFields.includes("vehicleMaximumPayload") ? null : (
+          {props.hiddenFields.includes("vehicleMaximumPayload") ||
+          (props.persona === "MANAGER" &&
+            props.occurrence?.occurrenceType === "P") ? null : (
             <div
               className={`form-group form-group-lg w-full ${
                 props.hasError &&
@@ -1950,7 +1971,9 @@ const ServiceChildForm = (props: IChildForm) => {
             </div>
           )}
 
-          {props.hiddenFields.includes("vehicleCriticalPayload") ? null : (
+          {props.hiddenFields.includes("vehicleCriticalPayload") ||
+          (props.persona === "MANAGER" &&
+            props.occurrence?.occurrenceType === "P") ? null : (
             <div
               className={`form-group form-group-lg w-full ${
                 props.hasError &&
