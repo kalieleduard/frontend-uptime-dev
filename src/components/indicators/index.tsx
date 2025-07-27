@@ -423,7 +423,7 @@ const Indicators = ({ persona, setChassisList }: IIIndicatorProps) => {
                               color: string;
                             }[]
                           }
-                          yAxisWidth={80}
+                          yAxisWidth={120}
                           marginRight={100}
                           onBarClick={(element) =>
                             filterCharts("state", element.label)
@@ -685,7 +685,7 @@ const Indicators = ({ persona, setChassisList }: IIIndicatorProps) => {
                           color: string;
                         }[]
                       }
-                      yAxisWidth={80}
+                      yAxisWidth={120}
                       marginRight={100}
                       onBarClick={(element) =>
                         filterCharts("state", element.label)
