@@ -1442,8 +1442,8 @@ const ServiceChildForm = (props: IChildForm) => {
           }`}
         >
           {props.hiddenFields.includes("vehicleStopped") ||
-          (props.persona === "MANAGER" &&
-            props.occurrence?.occurrenceType === "P") ? null : (
+          props.persona === "MANAGER" ||
+          props.occurrence?.occurrenceType === "P" ? null : (
             <div
               className={`form-group form-group-lg w-full ${
                 props.hasError &&
@@ -1495,8 +1495,8 @@ const ServiceChildForm = (props: IChildForm) => {
           )}
 
           {props.hiddenFields.includes("occurrenceType") ||
-          (props.persona === "MANAGER" &&
-            props.occurrence?.occurrenceType === "P") ? null : (
+          props.persona === "MANAGER" ||
+          props.occurrence?.occurrenceType === "P" ? null : (
             <div
               className={`form-group form-group-lg w-full ${
                 props.hasError &&
@@ -1589,8 +1589,8 @@ const ServiceChildForm = (props: IChildForm) => {
           )}
 
           {props.hiddenFields.includes("timeOpenProtocol") ||
-          (props.persona === "MANAGER" &&
-            props.occurrence?.occurrenceType === "P") ? null : (
+          props.persona === "MANAGER" ||
+          props.occurrence?.occurrenceType === "P" ? null : (
             <div
               className={`form-group form-group-lg w-full ${
                 props.hasError &&
@@ -1638,8 +1638,8 @@ const ServiceChildForm = (props: IChildForm) => {
           )}
 
           {props.hiddenFields.includes("country") ||
-          (props.persona === "MANAGER" &&
-            props.occurrence?.occurrenceType === "P") ? null : (
+          props.persona === "MANAGER" ||
+          props.occurrence?.occurrenceType === "P" ? null : (
             <div
               className={`form-group form-group-lg w-full ${
                 props.hasError &&
@@ -1745,8 +1745,8 @@ const ServiceChildForm = (props: IChildForm) => {
           }`}
         >
           {props.hiddenFields.includes("hasLink") ||
-          (props.persona === "MANAGER" &&
-            props.occurrence?.occurrenceType === "P") ? null : (
+          props.persona === "MANAGER" ||
+          props.occurrence?.occurrenceType === "P" ? null : (
             <div
               className={`form-group form-group-lg w-full ${
                 props.hasError &&
@@ -1795,8 +1795,8 @@ const ServiceChildForm = (props: IChildForm) => {
           )}
 
           {props.hiddenFields.includes("mainOccurrence") ||
-          (props.persona === "MANAGER" &&
-            props.occurrence?.occurrenceType === "P") ? null : (
+          props.persona === "MANAGER" ||
+          props.occurrence?.occurrenceType === "P" ? null : (
             <div
               className={`form-group form-group-lg w-full ${
                 props.hasError &&
@@ -1848,8 +1848,8 @@ const ServiceChildForm = (props: IChildForm) => {
           )}
 
           {props.hiddenFields.includes("source") ||
-          (props.persona === "MANAGER" &&
-            props.occurrence?.occurrenceType === "P") ? null : (
+          props.persona === "MANAGER" ||
+          props.occurrence?.occurrenceType === "P" ? null : (
             <div
               className={`form-group form-group-lg w-full ${
                 props.hasError &&
@@ -1886,8 +1886,8 @@ const ServiceChildForm = (props: IChildForm) => {
           }`}
         >
           {props.hiddenFields.includes("vehiclePayloadType") ||
-          (props.persona === "MANAGER" &&
-            props.occurrence?.occurrenceType === "P") ? null : (
+          props.persona === "MANAGER" ||
+          props.occurrence?.occurrenceType === "P" ? null : (
             <div
               className={`form-group form-group-lg w-full ${
                 props.hasError &&
@@ -1921,8 +1921,8 @@ const ServiceChildForm = (props: IChildForm) => {
           )}
 
           {props.hiddenFields.includes("vehicleMaximumPayload") ||
-          (props.persona === "MANAGER" &&
-            props.occurrence?.occurrenceType === "P") ? null : (
+          props.persona === "MANAGER" ||
+          props.occurrence?.occurrenceType === "P" ? null : (
             <div
               className={`form-group form-group-lg w-full ${
                 props.hasError &&
@@ -1972,8 +1972,8 @@ const ServiceChildForm = (props: IChildForm) => {
           )}
 
           {props.hiddenFields.includes("vehicleCriticalPayload") ||
-          (props.persona === "MANAGER" &&
-            props.occurrence?.occurrenceType === "P") ? null : (
+          props.persona === "MANAGER" ||
+          props.occurrence?.occurrenceType === "P" ? null : (
             <div
               className={`form-group form-group-lg w-full ${
                 props.hasError &&
