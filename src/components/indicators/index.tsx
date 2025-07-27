@@ -39,6 +39,8 @@ const Indicators = ({ persona, setChassisList }: IIIndicatorProps) => {
 
     filterCharts,
     filteredChassisList,
+
+    getInProgressTotals,
   } = useIndicators(persona, setChassisList);
 
   return (
@@ -148,24 +150,13 @@ const Indicators = ({ persona, setChassisList }: IIIndicatorProps) => {
                           ) : (
                             <SimpleTooltip
                               placement="top"
-                              content={formatMilisecondsInDaysHoursMinutes(
-                                (inProgressTotals?.inProgressAverageTime ?? 0) *
-                                  60 *
-                                  1000
-                              )}
+                              content={formatMilisecondsInDaysHoursMinutes(getInProgressTotals().averageTime * 60 * 1000)}
                             >
                               <div
                                 className="text-color-info text-[25px] m-[0] p-[5px] whitespace-nowrap overflow-hidden"
                                 style={{ fontSize: "clamp(12px, 2.5vw, 25px)" }}
                               >
-                                {loading
-                                  ? "-"
-                                  : formatMilisecondsInDaysHoursMinutes(
-                                      (inProgressTotals?.inProgressAverageTime ??
-                                        0) *
-                                        60 *
-                                        1000
-                                    )}
+                                {loading ? "-" : formatMilisecondsInDaysHoursMinutes(getInProgressTotals().averageTime * 60 * 1000)}
                               </div>
                             </SimpleTooltip>
                           )}
@@ -495,7 +486,7 @@ const Indicators = ({ persona, setChassisList }: IIIndicatorProps) => {
                         className="text-color-info text-[30px] m-[0] p-[5px] whitespace-nowrap overflow-hidden"
                         style={{ fontSize: "clamp(12px, 3vw, 30px)" }}
                       >
-                        {loading ? "-" : inProgressTotals?.inProgressQtd}
+                        {loading ? "-" : getInProgressTotals().totals}
                       </p>
                       <p className="text-[15px] text-color-darker m-[0]">
                         Total em reparo

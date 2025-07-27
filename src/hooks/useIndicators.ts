@@ -24,7 +24,7 @@ function useIndicators(persona: 'TOWER' | 'MANAGER' | 'CONSULTANT' | 'PARTNERSHI
 
     const [inProgress, setInProgress] = useState<string | undefined>(undefined);
     const [inProgressIndicators, setInProgressIndicators] = useState<{ name: string, qtd: number, averageTime: number, chassisList: [] }[]>([]);
-    const [inProgressTotals, setInProgressTotals] = useState<IInProgressIndicators>({finishedQtd: 0, finishedAverageTime: 0, inProgressQtd: 0, inProgressAverageTime: 0, chassisList: []});
+    const [inProgressTotals, setInProgressTotals] = useState<IInProgressIndicators>({ finishedQtd: 0, finishedAverageTime: 0, inProgressQtd: 0, inProgressAverageTime: 0, chassisList: [] });
 
     const [customer, setCustomer] = useState<string | undefined>(undefined);
     const [customerIndicators, setCustomerIndicators] = useState<{ name: string, qtd: number, averageTime: number, chassisList: [] }[]>([]);
@@ -50,7 +50,7 @@ function useIndicators(persona: 'TOWER' | 'MANAGER' | 'CONSULTANT' | 'PARTNERSHI
             setLoading(true);
 
             let stepType = undefined;
-            if(inProgress) {
+            if (inProgress) {
                 const stepKey = Object.keys(OccurrenceStepLabelEnum).find(key => OccurrenceStepLabelEnum[key as keyof typeof OccurrenceStepLabelEnum] === inProgress);
                 stepType = stepKey ? OccurrenceStepEnum[stepKey as keyof typeof OccurrenceStepLabelEnum] : undefined;
             }
@@ -77,7 +77,7 @@ function useIndicators(persona: 'TOWER' | 'MANAGER' | 'CONSULTANT' | 'PARTNERSHI
 
             setAllChassisList(inProgressTotals.chassisList);
             setFilteredChassisList(inProgressTotals.chassisList);
-            
+
             setLoading(false);
         }
 
@@ -145,17 +145,40 @@ function useIndicators(persona: 'TOWER' | 'MANAGER' | 'CONSULTANT' | 'PARTNERSHI
         setChassisList(localFilteredChassisList);
     }
 
+    const getInProgressTotals = (): { totals: number, averageTime: number } => {
+        // Utilizando cityIndicators (indicadores de chamados por cidade) para obter os dados de chamados em andamento
+        const inProgressItems = cityIndicators
+            .map((el) => {
+                const chassisSet = new Set(filteredChassisList);
+                const filteredCount = el.chassisList.filter((chassis) => chassisSet.has(chassis))?.length;
+                return {
+                    name: el.name,
+                    averageTime: el.averageTime > 0 ? el.averageTime / (filteredCount || 1) : 0,
+                    qtd: filteredCount,
+                }
+            })
+            .filter(Boolean);
+
+        const averageTime = inProgressItems.reduce((acc, el) => acc + el.averageTime, 0) / (inProgressItems.length || 1);
+        const totals = inProgressItems.reduce((acc, el) => acc + el.qtd, 0);
+
+        return {
+            totals,
+            averageTime,
+        }
+    }
+
     return {
         loading,
         showIndicators,
         setShowIndicators,
-        
+
         inProgressIndicators,
         inProgressTotals,
-        
+
         selectedMetric,
         setSelectedMetric,
-        
+
         inProgress,
         customer,
         model,
@@ -172,6 +195,8 @@ function useIndicators(persona: 'TOWER' | 'MANAGER' | 'CONSULTANT' | 'PARTNERSHI
 
         filterCharts,
         filteredChassisList,
+
+        getInProgressTotals,
     }
 }
 
