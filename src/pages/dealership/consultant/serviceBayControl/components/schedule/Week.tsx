@@ -81,14 +81,21 @@ const Week = ({
       if (
         !schedule.startDate ||
         !schedule.endDate ||
-        schedule.startDate?.getMonth() !== date.getMonth() ||
-        schedule.startDate?.getFullYear() !== date.getFullYear()
+        (schedule.startDate?.getMonth() !== date.getMonth() && schedule.endDate?.getMonth() !== date.getMonth()) ||
+        (schedule.startDate?.getFullYear() !== date.getFullYear() && schedule.endDate?.getFullYear() !== date.getFullYear())
       )
         return false;
-      return (
-        schedule.startDate.getDate() < date.getDate() &&
-        schedule.endDate.getDate() > date.getDate()
-      );
+
+      // 00h00 do date
+      const startOfDay = new Date(date);
+      startOfDay.setHours(0, 0, 0, 0);
+      
+      // 23h59 do date
+      const endOfDay = new Date(date);
+      endOfDay.setHours(23, 59, 59, 999);
+      
+      // Verifica se o schedule começa antes das 00h do date e termina depois de 23h59 do date
+      return schedule.startDate < startOfDay && schedule.endDate > endOfDay;
     });
   };
 
@@ -101,14 +108,26 @@ const Week = ({
       if (
         !schedule.startDate ||
         !schedule.endDate ||
-        schedule.startDate?.getMonth() !== date.getMonth() ||
-        schedule.startDate?.getFullYear() !== date.getFullYear()
+        (schedule.startDate?.getMonth() !== date.getMonth() && schedule.endDate?.getMonth() !== date.getMonth()) ||
+        (schedule.startDate?.getFullYear() !== date.getFullYear() && schedule.endDate?.getFullYear() !== date.getFullYear())
       )
         return false;
-      return (
-        schedule.startDate.getDate() < date.getDate() &&
-        schedule.endDate.getDate() === date.getDate()
-      );
+
+      // 00h00 do date
+      const startOfDay = new Date(date);
+      startOfDay.setHours(0, 0, 0, 0);
+      
+      // 23h59 do date
+      const endOfDay = new Date(date);
+      endOfDay.setHours(23, 59, 59, 999);
+
+      // Desconsidera se o endDate for menor que o startOfDay ou se o startDate for maior que o endOfDay
+      if (schedule.endDate < startOfDay || schedule.startDate > endOfDay) {
+        return false;
+      }
+      
+      // Verifica se o schedule começa antes das 00h do date e termina antes de 23h59 do date
+      return schedule.startDate < startOfDay && schedule.endDate < endOfDay;
     });
   };
 
