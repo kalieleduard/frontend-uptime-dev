@@ -1094,7 +1094,7 @@ const ServiceChildForm = (props: IChildForm) => {
                         { id: "undefined", label: "Selecione a peça" },
                         ...(parts?.map((part: MaintenancePart) => ({
                           id: part.code,
-                          label: part.description,
+                          label: `${part.code} - ${part.description}`,
                         })) ?? []),
                       ]}
                       useFilter

@@ -30,6 +30,7 @@ const NewOccurrenceForm = (props: IForm) => {
         disabledAllFields={props.disabledAllFields}
         setOccurrenceStepValue={props.setOccurrenceStepValue}
         hasError={hasError}
+        scheduling={props.scheduling}
       />
 
       <DriverChildForm

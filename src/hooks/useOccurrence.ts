@@ -45,16 +45,6 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
     const userProfile = useSelector(getUserProfile);
 
     useEffect(() => {
-        // const queryParams = new URLSearchParams(window.location.search);
-        // const chassisParam = queryParams.get('chassi') ?? undefined;
-
-        // if (chassisParam) {
-        //     getOccurrenceList({ localChassisListFilter: [chassisParam] });
-        //     getChartAnalytics({localChassisFilter: chassisParam, localChassisListFilter: [chassisParam]});
-        //     getAverageTimeAnalytics({localChassisFilter: chassisParam, localChassisListFilter: [chassisParam]});
-        //     getBigNumberAnalytics({localChassisFilter: chassisParam, localChassisListFilter: [chassisParam]});
-        // } 
-
         const fetchPartsAndDtcModules = async () => {
             const dtcModules = await fetchDtcModules();
             setDtcModules(dtcModules);

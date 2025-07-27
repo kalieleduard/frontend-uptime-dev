@@ -119,9 +119,7 @@ const SearchAutocomplete = (props: ISearchAutocompleteProps) => {
                       : Object.entries(props.optionLabel)
                           .map(
                             ([key, value]) =>
-                              `${value}: ${
-                                optionEl[key as keyof typeof optionEl]
-                              }`
+                              `${value}: ${optionEl[key as keyof typeof optionEl] ?? "-"}`
                           )
                           .join(" - ")}
                   </div>

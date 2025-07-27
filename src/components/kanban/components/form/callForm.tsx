@@ -41,6 +41,7 @@ const CallForm = (props: IForm) => {
         disabledAllFields={disabledAllFields}
         setOccurrenceStepValue={props.setOccurrenceStepValue}
         hasError={hasError}
+        scheduling={props.scheduling}
       />
 
       <DriverChildForm

@@ -40,8 +40,6 @@ const SchedulingCard = ({ task, handleScheduling }: ISchedulingCardProps) => {
     );
   };
 
-  console.log("SchedulingCard task:", task);
-
   return (
     <div className="padding-x-3 height-100pct">
       <div

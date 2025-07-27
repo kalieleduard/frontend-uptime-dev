@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 
+import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 import { ButtonDropdown } from "@rio-cloud/rio-uikit";
-import { Occurrence } from "../../../models/occurrence";
+
 import { capitalize } from "../../../utils/stringUtils";
-import { fetchOccurrence } from "../../../api/fetchOccurence";
+
+import { Occurrence } from "../../../models/occurrence";
+import { Scheduling } from "../../../models/schedule";
 
 import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../../../enums/occurrenceStep";
 
@@ -21,7 +24,9 @@ import PartsInTransitForm from "../components/form/partsInTransitForm";
 import AwaitingRepairForm from "../components/form/awaitingRepairForm";
 import RepairForm from "../components/form/repairForm";
 import ReleaseForm from "../components/form/releaseForm";
-import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
+
+import { fetchOccurrence } from "../../../api/fetchOccurence";
+import { fetchSchedulingByChassisList } from "../../../api/fetchScheduling";
 
 import "../styles.scss";
 
@@ -44,11 +49,17 @@ interface ISummaryDialogProps {
 const SummaryDialog = (props: ISummaryDialogProps) => {
     const [step, setStep] = useState<OccurrenceStepLabelEnum | undefined>(OccurrenceStepLabelEnum.CALL);
     const [occurrence, setOccurrence] = useState<Occurrence | null>(null);
+    const [scheduling, setScheduling] = useState<Scheduling | undefined>(undefined);
 
     useEffect(() => {
         const fetchStep = async () => {
             const occurrence = await fetchOccurrence(props.occurrence?.id ?? '', props.persona, props.finalized);
             setOccurrence(occurrence ? { ...occurrence } : {} as Occurrence);
+
+            if(occurrence?.scheduleNumber) {
+                const scheduling = (await fetchSchedulingByChassisList([occurrence.vehicleChassis])).find(e => e.scheduleNumber === occurrence.scheduleNumber);
+                setScheduling(scheduling);
+            }
         }
         if (props.showDialog) fetchStep();
     }, [props.showDialog]);
@@ -69,7 +80,8 @@ const SummaryDialog = (props: ISummaryDialogProps) => {
         partners: props.partners,
         hiddenSaveButton: true,
         changeStep: props.changeStep,
-        getNotFilledRequiredFields: props.getNotFilledRequiredFields
+        getNotFilledRequiredFields: props.getNotFilledRequiredFields,
+        scheduling: scheduling,
     }
 
     const form = () => {

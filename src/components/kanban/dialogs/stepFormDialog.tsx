@@ -24,7 +24,10 @@ import ChangeStepForm from "../components/form/changeStepForm";
 import ConfirmDialog from "../../../components/dialogs/ConfirmDialog";
 import AssessmentForm from "../components/form/assessmentForm";
 
+import { Scheduling } from "../../../models/schedule";
+
 import { fetchOccurrence } from "../../../api/fetchOccurence";
+import { fetchSchedulingByChassisList } from "../../../api/fetchScheduling";
 
 import "../styles.scss";
 
@@ -64,6 +67,7 @@ interface IFormDialogProps {
 const StepFormDialog = (props: IFormDialogProps) => {
   const [occurrenceInit, setOccurrenceInit] = useState<Occurrence | null>(null);
   const [occurrence, setOccurrence] = useState<Occurrence | null>(null);
+  const [scheduling, setScheduling] = useState<Scheduling | undefined>(undefined);
   const [loading, setLoading] = useState<boolean>(false);
 
   useEffect(() => {
@@ -76,6 +80,11 @@ const StepFormDialog = (props: IFormDialogProps) => {
       
       setOccurrence(occurrence ? { ...occurrence, accountName: props.occurrence?.accountName } : ({} as Occurrence));
       setOccurrenceInit(occurrence ? { ...occurrence, accountName: props.occurrence?.accountName } : ({} as Occurrence));
+      
+      if(occurrence?.scheduleNumber) {
+        const scheduling = (await fetchSchedulingByChassisList([occurrence.vehicleChassis])).find(e => e.scheduleNumber === occurrence.scheduleNumber);
+        setScheduling(scheduling);
+      }
     };
     if (props.showDialog) fetchStep();
   }, [props.step, props.showDialog]);
@@ -137,6 +146,7 @@ const StepFormDialog = (props: IFormDialogProps) => {
     cancelDispatch: props.cancelDispatch,
     getNotFilledRequiredFields: props.getNotFilledRequiredFields,
     changeStep: props.changeStep,
+    scheduling: scheduling,
   };
 
   const form = () => {
