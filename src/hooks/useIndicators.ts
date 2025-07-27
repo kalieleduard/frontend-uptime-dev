@@ -12,7 +12,6 @@ import {
 } from "../api/fetchIndicators";
 import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../enums/occurrenceStep";
 import useAssets from "./useAssets";
-import { getAssetIdsByChassisList } from "../utils/assetUtils";
 
 function useIndicators(persona: 'TOWER' | 'MANAGER' | 'CONSULTANT' | 'PARTNERSHIP', setChassisList: (chassisList: string[]) => void) {
     const [showIndicators, setShowIndicators] = useState(false);

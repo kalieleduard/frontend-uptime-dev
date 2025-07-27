@@ -251,7 +251,8 @@ const Indicators = ({ persona, setChassisList }: IIIndicatorProps) => {
                                     }
                                   : undefined;
                               })
-                              .filter(Boolean) as {
+                              .filter(Boolean)
+                              .sort((a, b) => (b?.value ?? 0) - (a?.value ?? 0)) as {
                               label: string;
                               value: number;
                               color: string;
@@ -291,7 +292,8 @@ const Indicators = ({ persona, setChassisList }: IIIndicatorProps) => {
                                     }
                                   : undefined;
                               })
-                              .filter(Boolean) as {
+                              .filter(Boolean)
+                              .sort((a, b) => (b?.value ?? 0) - (a?.value ?? 0)) as {
                               label: string;
                               value: number;
                               color: string;
@@ -338,7 +340,8 @@ const Indicators = ({ persona, setChassisList }: IIIndicatorProps) => {
                                     }
                                   : undefined;
                               })
-                              .filter(Boolean) as {
+                              .filter(Boolean)
+                              .sort((a, b) => (b?.value ?? 0) - (a?.value ?? 0)) as {
                               label: string;
                               value: number;
                               color: string;
@@ -381,7 +384,8 @@ const Indicators = ({ persona, setChassisList }: IIIndicatorProps) => {
                                     }
                                   : undefined;
                               })
-                              .filter(Boolean) as {
+                              .filter(Boolean)
+                              .sort((a, b) => (b?.value ?? 0) - (a?.value ?? 0)) as {
                               label: string;
                               value: number;
                               color: string;
@@ -421,7 +425,8 @@ const Indicators = ({ persona, setChassisList }: IIIndicatorProps) => {
                                     }
                                   : undefined;
                               })
-                              .filter(Boolean) as {
+                              .filter(Boolean)
+                              .sort((a, b) => (b?.value ?? 0) - (a?.value ?? 0)) as {
                               label: string;
                               value: number;
                               color: string;
@@ -532,7 +537,8 @@ const Indicators = ({ persona, setChassisList }: IIIndicatorProps) => {
                                 }
                               : undefined;
                           })
-                          .filter(Boolean) as {
+                          .filter(Boolean)
+                          .sort((a, b) => (b?.value ?? 0) - (a?.value ?? 0)) as {
                           label: string;
                           value: number;
                           color: string;
@@ -566,7 +572,8 @@ const Indicators = ({ persona, setChassisList }: IIIndicatorProps) => {
                                 }
                               : undefined;
                           })
-                          .filter(Boolean) as {
+                          .filter(Boolean)
+                          .sort((a, b) => (b?.value ?? 0) - (a?.value ?? 0)) as {
                           label: string;
                           value: number;
                           color: string;
@@ -607,7 +614,8 @@ const Indicators = ({ persona, setChassisList }: IIIndicatorProps) => {
                                 }
                               : undefined;
                           })
-                          .filter(Boolean) as {
+                          .filter(Boolean)
+                          .sort((a, b) => (b?.value ?? 0) - (a?.value ?? 0)) as {
                           label: string;
                           value: number;
                           color: string;
@@ -644,7 +652,8 @@ const Indicators = ({ persona, setChassisList }: IIIndicatorProps) => {
                                 }
                               : undefined;
                           })
-                          .filter(Boolean) as {
+                          .filter(Boolean)
+                          .sort((a, b) => (b?.value ?? 0) - (a?.value ?? 0)) as {
                           label: string;
                           value: number;
                           color: string;
@@ -678,7 +687,8 @@ const Indicators = ({ persona, setChassisList }: IIIndicatorProps) => {
                                 }
                               : undefined;
                           })
-                          .filter(Boolean) as {
+                          .filter(Boolean)
+                          .sort((a, b) => (b?.value ?? 0) - (a?.value ?? 0)) as {
                           label: string;
                           value: number;
                           color: string;
