@@ -58,6 +58,8 @@ export const fetchCheckupsByChassisList = async (chassisList: string[], assets: 
                         ...checkup,
                         isFinished: true,
                         checkup: {
+                            name: checkup.title,
+                            checkupType: checkup.title,
                             range: {
                                 start: checkup.checkup?.range?.start || (checkup.schedule?.odometer ? Math.floor(checkup.schedule?.odometer / interval) * interval : null),
                                 end: checkup.checkup?.range?.start + interval,
@@ -67,6 +69,10 @@ export const fetchCheckupsByChassisList = async (chassisList: string[], assets: 
                     next: data.nextCheckups?.map((checkup: any) => AssetSchedulingDto({
                         ...checkup,
                         isFinished: false,
+                        checkup: {
+                            name: checkup.title,
+                            checkupType: checkup.title,
+                        }
                     })) ?? [],
                 }
             });

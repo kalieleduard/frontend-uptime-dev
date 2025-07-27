@@ -45,14 +45,13 @@ export const AssetSchedulingDto = (data: any): Scheduling => {
     id: data.id ?? data.schedule?.id,
     scheduleNumber: data.scheduleNumber,
     checkup: CheckupDto({
-      // checkupType: data.checkup?.checkupType,
       odometer: data.checkup?.range?.start ?? data.schedule?.odometer ?? null,
       hourMeter: data.schedule?.hourMeter,
       type: SchedulingType.PREVENTIVA,
       range: data?.checkup?.range ?? { 
         start: data.schedule?.odometer, end: null 
       },
-      checkupType: data.maintenance?.checkupType,
+      checkupType: data.checkup?.checkupType ?? data.maintenance?.checkupType,
     }),
     hourmeter: data.schedule?.hourMeter,
     odometer: data.schedule?.odometer || data.checkup?.range?.start,
