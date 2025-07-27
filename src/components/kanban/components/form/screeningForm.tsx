@@ -16,6 +16,10 @@ const ScreeningForm = (props: IForm) => {
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
   const [hasError, setHasError] = useState(false);
 
+  const requiredServiceFields = props.occurrence?.scheduleNumber
+    ? requiredFieldsByStep.SCREENING_PREVENTIVE_CHECKUP
+    : requiredFieldsByStep.SCREENING;
+
   return (
     <div>
       <div className="text-size-h4 font-bold">Triagem</div>
@@ -94,7 +98,7 @@ const ScreeningForm = (props: IForm) => {
           "modules",
           "serviceBaySchedule",
         ]}
-        requiredFields={requiredFieldsByStep.SCREENING}
+        requiredFields={requiredServiceFields}
         disabledAllFields={props.disabledAllFields}
         step={props.step}
         setOccurrenceStepValue={props.setOccurrenceStepValue}
@@ -115,7 +119,7 @@ const ScreeningForm = (props: IForm) => {
             type="button"
             onClick={async () => {
               if (!props.occurrence) return;
-              setHasError(!props.isValidStep(requiredFieldsByStep.SCREENING));
+              setHasError(!props.isValidStep(requiredServiceFields));
               const success = await props.save(props.occurrence);
               if (success) {
                 setShowSuccessDialog(true);
@@ -148,7 +152,7 @@ const ScreeningForm = (props: IForm) => {
               <div>É necessário preencher todos os campos obrigatórios para avançar/retroceder de etapa.</div>
               <div>Campos obrigatórios não preenchidos:</div>
               <ul className="list-disc list-inside">
-                {props.getNotFilledRequiredFields(requiredFieldsByStep.SCREENING, props.occurrence ?? {} as Occurrence)
+                {props.getNotFilledRequiredFields(requiredServiceFields, props.occurrence ?? {} as Occurrence)
                   .map((field: string) => <li key={field}>{fieldsLabels[field as keyof typeof fieldsLabels]}</li>)}
               </ul>
             </>

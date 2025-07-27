@@ -16,6 +16,10 @@ const RemovalForm = (props: IForm) => {
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
   const [hasError, setHasError] = useState(false);
 
+  const requiredServiceFields = props.occurrence?.scheduleNumber
+    ? requiredFieldsByStep.REMOVAL_PREVENTIVE_CHECKUP
+    : requiredFieldsByStep.REMOVAL;
+
   return (
     <div>
       <div className="text-size-h4 font-bold">Remoção</div>
@@ -98,7 +102,7 @@ const RemovalForm = (props: IForm) => {
           "serviceBaySchedule",
         ]}
         disabledAllFields={props.disabledAllFields}
-        requiredFields={requiredFieldsByStep.REMOVAL}
+        requiredFields={requiredServiceFields}
         step={props.step}
         setOccurrenceStepValue={props.setOccurrenceStepValue}
         partners={props.partners}
@@ -119,7 +123,7 @@ const RemovalForm = (props: IForm) => {
               type="button"
               onClick={async () => {
                 if (!props.occurrence) return;
-                setHasError(!props.isValidStep(requiredFieldsByStep.REMOVAL));
+                setHasError(!props.isValidStep(requiredServiceFields));
                 const success = await props.save(props.occurrence);
                 if (success) {
                   setShowSuccessDialog(true);
@@ -158,7 +162,7 @@ const RemovalForm = (props: IForm) => {
                 <ul className="list-disc list-inside">
                   {props
                     .getNotFilledRequiredFields(
-                      requiredFieldsByStep.REMOVAL,
+                      requiredServiceFields,
                       props.occurrence ?? ({} as Occurrence)
                     )
                     .map((field: string) => (

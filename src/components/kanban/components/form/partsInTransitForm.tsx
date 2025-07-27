@@ -15,6 +15,10 @@ const PartsInTransitForm = (props: IForm) => {
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
   const [hasError, setHasError] = useState(false);
 
+  const requiredServiceFields = props.occurrence?.scheduleNumber
+    ? requiredFieldsByStep.PARTS_IN_TRANSIT_PREVENTIVE_CHECKUP
+    : requiredFieldsByStep.PARTS_IN_TRANSIT;
+
   return (
     <div>
       <div className="text-size-h4 font-bold">Peças em Transito</div>
@@ -90,7 +94,7 @@ const PartsInTransitForm = (props: IForm) => {
           "serviceBaySchedule",
         ]}
         disabledAllFields={props.disabledAllFields}
-        requiredFields={requiredFieldsByStep.PARTS_IN_TRANSIT}
+        requiredFields={requiredServiceFields}
         step={props.step}
         setOccurrenceStepValue={props.setOccurrenceStepValue}
         partners={props.partners}
@@ -112,7 +116,7 @@ const PartsInTransitForm = (props: IForm) => {
               onClick={async () => {
                 if (!props.occurrence) return;
                 setHasError(
-                  !props.isValidStep(requiredFieldsByStep.PARTS_IN_TRANSIT)
+                  !props.isValidStep(requiredServiceFields)
                 );
                 const success = await props.save(props.occurrence);
                 if (success) {
@@ -153,7 +157,7 @@ const PartsInTransitForm = (props: IForm) => {
                 <ul className="list-disc list-inside">
                   {props
                     .getNotFilledRequiredFields(
-                      requiredFieldsByStep.PARTS_IN_TRANSIT,
+                      requiredServiceFields,
                       props.occurrence ?? ({} as Occurrence)
                     )
                     .map((field: string) => (

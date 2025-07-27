@@ -16,6 +16,10 @@ const SecondDiagnosisForm = (props: IForm) => {
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
   const [hasError, setHasError] = useState(false);
 
+  const requiredServiceFields = props.occurrence?.scheduleNumber
+    ? requiredFieldsByStep.SECOND_DIAGNOSIS_PREVENTIVE_CHECKUP
+    : requiredFieldsByStep.SECOND_DIAGNOSIS;
+
   return (
     <div>
       <div className="text-size-h4 font-bold">2ª Diagnose</div>
@@ -95,7 +99,7 @@ const SecondDiagnosisForm = (props: IForm) => {
           "serviceBaySchedule",
         ]}
         disabledAllFields={props.disabledAllFields}
-        requiredFields={requiredFieldsByStep.SECOND_DIAGNOSIS}
+        requiredFields={requiredServiceFields}
         step={props.step}
         setOccurrenceStepValue={props.setOccurrenceStepValue}
         partners={props.partners}
@@ -117,7 +121,7 @@ const SecondDiagnosisForm = (props: IForm) => {
               onClick={async () => {
                 if (!props.occurrence) return;
                 setHasError(
-                  !props.isValidStep(requiredFieldsByStep.SECOND_DIAGNOSIS)
+                  !props.isValidStep(requiredServiceFields)
                 );
                 const success = await props.save(props.occurrence);
                 if (success) {
@@ -157,7 +161,7 @@ const SecondDiagnosisForm = (props: IForm) => {
                 <ul className="list-disc list-inside">
                   {props
                     .getNotFilledRequiredFields(
-                      requiredFieldsByStep.SECOND_DIAGNOSIS,
+                      requiredServiceFields,
                       props.occurrence ?? ({} as Occurrence)
                     )
                     .map((field: string) => (

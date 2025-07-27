@@ -15,6 +15,10 @@ const CustomerOkForm = (props: IForm) => {
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
   const [hasError, setHasError] = useState(false);
 
+  const requiredServiceFields = props.occurrence?.scheduleNumber
+    ? requiredFieldsByStep.CUSTOMER_OK_PREVENTIVE_CHECKUP
+    : requiredFieldsByStep.CUSTOMER_OK;
+
   return (
     <div>
       <div className="text-size-h4 font-bold">Ok do Cliente</div>
@@ -92,7 +96,7 @@ const CustomerOkForm = (props: IForm) => {
           "serviceBaySchedule",
         ]}
         disabledAllFields={props.disabledAllFields}
-        requiredFields={requiredFieldsByStep.CUSTOMER_OK}
+        requiredFields={requiredServiceFields}
         step={props.step}
         setOccurrenceStepValue={props.setOccurrenceStepValue}
         partners={props.partners}
@@ -114,7 +118,7 @@ const CustomerOkForm = (props: IForm) => {
               onClick={async () => {
                 if (!props.occurrence) return;
                 setHasError(
-                  !props.isValidStep(requiredFieldsByStep.CUSTOMER_OK)
+                  !props.isValidStep(requiredServiceFields)
                 );
                 const success = await props.save(props.occurrence);
                 if (success) {
@@ -154,7 +158,7 @@ const CustomerOkForm = (props: IForm) => {
                 <ul className="list-disc list-inside">
                   {props
                     .getNotFilledRequiredFields(
-                      requiredFieldsByStep.CUSTOMER_OK,
+                      requiredServiceFields,
                       props.occurrence ?? ({} as Occurrence)
                     )
                     .map((field: string) => (

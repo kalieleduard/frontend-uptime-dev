@@ -14,6 +14,10 @@ const ReleaseForm = (props: IForm) => {
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
   const [hasError, setHasError] = useState(false);
 
+  const requiredServiceFields = props.occurrence?.scheduleNumber
+    ? requiredFieldsByStep.RELEASE_PREVENTIVE_CHECKUP
+    : requiredFieldsByStep.RELEASE;
+
   return (
     <div>
       <div className="text-size-h4 font-bold">Liberação</div>
@@ -88,7 +92,7 @@ const ReleaseForm = (props: IForm) => {
           "serviceBaySchedule",
         ]}
         disabledAllFields={props.disabledAllFields}
-        requiredFields={requiredFieldsByStep.RELEASE}
+        requiredFields={requiredServiceFields}
         step={props.step}
         setOccurrenceStepValue={props.setOccurrenceStepValue}
         partners={props.partners}
@@ -109,7 +113,7 @@ const ReleaseForm = (props: IForm) => {
               type="button"
               onClick={async () => {
                 if (!props.occurrence) return;
-                setHasError(!props.isValidStep(requiredFieldsByStep.RELEASE));
+                setHasError(!props.isValidStep(requiredServiceFields));
                 const success = await props.save(props.occurrence);
                 if (success) {
                   setShowSuccessDialog(true);
@@ -148,7 +152,7 @@ const ReleaseForm = (props: IForm) => {
                 <ul className="list-disc list-inside">
                   {props
                     .getNotFilledRequiredFields(
-                      requiredFieldsByStep.RELEASE,
+                      requiredServiceFields,
                       props.occurrence ?? ({} as Occurrence)
                     )
                     .map((field: string) => (

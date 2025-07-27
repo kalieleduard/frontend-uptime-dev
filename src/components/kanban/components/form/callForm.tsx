@@ -25,6 +25,10 @@ const CallForm = (props: IForm) => {
 
   const [serviceBayScheduleWasUpdated, setServiceBayScheduleWasUpdated] = useState(false);
 
+  const requiredServiceFields = props.occurrence?.scheduleNumber
+    ? requiredFieldsByStep.CALL_PREVENTIVE_CHECKUP
+    : requiredFieldsByStep.CALL;
+
   return (
     <div>
       <div className="text-size-h4 font-bold">Chamado</div>
@@ -92,7 +96,7 @@ const CallForm = (props: IForm) => {
           "solutionProposed",
         ]}
         disabledFields={["createdBy", "dtStart", "dtEnd"]}
-        requiredFields={requiredFieldsByStep.CALL}
+        requiredFields={requiredServiceFields}
         step={props.step}
         disabledAllFields={disabledAllFields}
         setOccurrenceStepValue={props.setOccurrenceStepValue}
@@ -115,7 +119,7 @@ const CallForm = (props: IForm) => {
             type="button"
             onClick={async () => {
               if (!props.occurrence) return;
-              setHasError(!props.isValidStep(requiredFieldsByStep.CALL));
+              setHasError(!props.isValidStep(requiredServiceFields));
               const success = await props.save(props.occurrence);
               if (success) {
                 if (serviceBayScheduleWasUpdated && props.occurrence.serviceBaySchedule) {
@@ -213,7 +217,7 @@ const CallForm = (props: IForm) => {
                 <ul className="list-disc list-inside">
                   {props
                     .getNotFilledRequiredFields(
-                      requiredFieldsByStep.CALL,
+                      requiredServiceFields,
                       props.occurrence ?? ({} as Occurrence)
                     )
                     .map((field: string) => (

@@ -15,6 +15,10 @@ const AwaitingRepairForm = (props: IForm) => {
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
   const [hasError, setHasError] = useState(false);
 
+  const requiredServiceFields = props.occurrence?.scheduleNumber
+    ? requiredFieldsByStep.AWAITING_REPAIR_PREVENTIVE_CHECKUP
+    : requiredFieldsByStep.AWAITING_REPAIR;
+
   return (
     <div>
       <div className="text-size-h4 font-bold">Aguardando Reparo</div>
@@ -91,7 +95,7 @@ const AwaitingRepairForm = (props: IForm) => {
           "serviceBaySchedule",
         ]}
         disabledAllFields={props.disabledAllFields}
-        requiredFields={requiredFieldsByStep.AWAITING_REPAIR}
+        requiredFields={requiredServiceFields}
         step={props.step}
         setOccurrenceStepValue={props.setOccurrenceStepValue}
         partners={props.partners}
@@ -113,7 +117,7 @@ const AwaitingRepairForm = (props: IForm) => {
               onClick={async () => {
                 if (!props.occurrence) return;
                 setHasError(
-                  !props.isValidStep(requiredFieldsByStep.AWAITING_REPAIR)
+                  !props.isValidStep(requiredServiceFields)
                 );
                 const success = await props.save(props.occurrence);
                 if (success) {
@@ -153,7 +157,7 @@ const AwaitingRepairForm = (props: IForm) => {
                 <ul className="list-disc list-inside">
                   {props
                     .getNotFilledRequiredFields(
-                      requiredFieldsByStep.AWAITING_REPAIR,
+                      requiredServiceFields,
                       props.occurrence ?? ({} as Occurrence)
                     )
                     .map((field: string) => (
