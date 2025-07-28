@@ -1,11 +1,17 @@
 export const requiredFieldsByStep = {
-  VEHICLE: ["vehicleLicensePlate", "vehicleId", "vehicleModel"],
+  VEHICLE: [
+    "vehicleOdometer",
+    "vehicleLicensePlate",
+    "vehicleId",
+    "vehicleModel",
+  ],
 
   DRIVER: ["driverName"],
 
   DEALERSHIP: [],
 
   CALL: [
+    "vehicleOdometer",
     "vehicleLicensePlate",
     "driverName",
     "dealershipDn",
@@ -21,6 +27,7 @@ export const requiredFieldsByStep = {
     "vehicleCriticalPayload",
   ],
   CALL_PREVENTIVE_CHECKUP: [
+    "vehicleOdometer",
     "vehicleLicensePlate",
     "driverName",
     "dealershipDn",

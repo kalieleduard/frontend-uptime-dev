@@ -5,8 +5,8 @@ export const fetchParts = async (modelId: string, odometer: number): Promise<Mai
     const apiService = new ApiService();
 
   try {
-    const kmStart = odometer - 1000 < 0 ? 0 : odometer - 1000;
-    const kmEnd = odometer + 1000;
+    const kmStart = odometer - 3000 < 0 ? 0 : odometer - 3000;
+    const kmEnd = odometer + 3000;
     const response = await apiService.get<MaintenancePart[]>(`/maintenance/parts`, { params: { modelUuid: modelId, kmStart, kmEnd } });
     if (response.status === 200) {
       return response.data;
