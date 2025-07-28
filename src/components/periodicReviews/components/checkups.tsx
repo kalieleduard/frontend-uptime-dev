@@ -125,11 +125,7 @@ const Checkups = ({ asset, blockchainData, loading }: ICheckupsProps) => {
               ...(asset?.schedulings?.previous ?? []),
               ...(asset?.schedulings?.next ?? []),
             ]
-              ?.sort((a, b) =>
-                order === "up"
-                  ? (b.odometer ?? 0) - (a.odometer ?? 0)
-                  : (a.odometer ?? 0) - (b.odometer ?? 0)
-              )
+              ?.sort(() => order === "down" ? 0 : -1)
               .map((scheduleCheckup: Scheduling) => <Card scheduling={scheduleCheckup} isOilChange={false} isSigned={!!blockchainData(scheduleCheckup.id)?.id} finished={scheduleCheckup.isFinished} />)}
           </div>
 
