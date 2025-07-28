@@ -121,11 +121,11 @@ const AppointmentForm = ({
 
                     {(form?.assetsAndDrivers?.asset?.plans?.length ?? 0) >
                       0 && (
-                      <div className="flex gap-6 margin-bottom-20">
-                        <span className="px-2 py-1 green-tag">RIO</span>
-                        <span className="px-2 py-1 green-tag">Em Garantia</span>
-                      </div>
-                    )}
+                        <div className="flex gap-6 margin-bottom-20">
+                          <span className="px-2 py-1 green-tag">RIO</span>
+                          <span className="px-2 py-1 green-tag">Em Garantia</span>
+                        </div>
+                      )}
                   </div>
                 </div>
               )}
@@ -191,9 +191,9 @@ const AppointmentForm = ({
                           checkup,
                           asset: form?.assetsAndDrivers?.asset
                             ? {
-                                ...form?.assetsAndDrivers?.asset,
-                                group: e?.id ?? "",
-                              }
+                              ...form?.assetsAndDrivers?.asset,
+                              group: e?.id ?? "",
+                            }
                             : undefined,
                         },
                       });
@@ -221,10 +221,10 @@ const AppointmentForm = ({
                             ...form?.assetsAndDrivers,
                             asset: form?.assetsAndDrivers?.asset
                               ? {
-                                  ...form?.assetsAndDrivers?.asset,
-                                  odometer: Number(e.target.value),
-                                  group: form?.assetsAndDrivers?.asset?.group,
-                                }
+                                ...form?.assetsAndDrivers?.asset,
+                                odometer: Number(e.target.value),
+                                group: form?.assetsAndDrivers?.asset?.group,
+                              }
                               : undefined,
                           },
                         });
@@ -254,10 +254,10 @@ const AppointmentForm = ({
                           ...form?.assetsAndDrivers,
                           asset: form?.assetsAndDrivers?.asset
                             ? {
-                                ...form?.assetsAndDrivers?.asset,
-                                hourmeter: Number(e.target.value),
-                                group: form?.assetsAndDrivers?.asset?.group,
-                              }
+                              ...form?.assetsAndDrivers?.asset,
+                              hourmeter: Number(e.target.value),
+                              group: form?.assetsAndDrivers?.asset?.group,
+                            }
                             : undefined,
                         },
                       });
@@ -288,9 +288,9 @@ const AppointmentForm = ({
                             ...form?.assetsAndDrivers,
                             driver: form?.assetsAndDrivers?.driver
                               ? {
-                                  ...form?.assetsAndDrivers?.driver,
-                                  license: e.target.value,
-                                }
+                                ...form?.assetsAndDrivers?.driver,
+                                license: e.target.value,
+                              }
                               : undefined,
                           },
                         })
@@ -353,8 +353,8 @@ const AppointmentForm = ({
                                 option.id
                               )
                                 ? schedulingTypes?.filter(
-                                    (type) => type !== option.id
-                                  )
+                                  (type) => type !== option.id
+                                )
                                 : [...(schedulingTypes ?? []), option.id];
 
                               setForm({
@@ -379,7 +379,7 @@ const AppointmentForm = ({
               ) : null}
 
               {form?.assetsAndDrivers?.asset?.chassis !== "-" &&
-              form?.schedulingTypes?.length ? (
+                form?.schedulingTypes?.length ? (
                 <div
                   style={{
                     backgroundColor: "#ECFDF3",
@@ -485,57 +485,57 @@ const AppointmentForm = ({
                   </button>
                 </div>
                 <div className="flex justify-between text-center p-2 calendar-row__days">
-                  {(weekDays ?? []).map((weekDay: any) => (
-                    <button
-                      key={`${weekDay.weekDay}_${weekDay.day}`}
-                      className={`
-                                                flex flex-col items-center gap-5 p-2 w-12 h-16 rounded-lg text-sm transition-all 
-                                                ${
-                                                  choosedDate?.getDay() ===
-                                                    weekDay.date.getDay() &&
-                                                  choosedDate?.getMonth() ===
-                                                    weekDay.date.getMonth() &&
-                                                  choosedDate?.getFullYear() ===
-                                                    weekDay.date.getFullYear()
-                                                    ? "active-date text-white"
-                                                    : "hover:bg-gray-200"
-                                                }
-                                            `}
-                      onClick={() => [
-                        setChoosedDate(weekDay.date),
-                        getConsultantAvailability(weekDay.date),
-                      ]}
-                      disabled={
-                        (() => {
-                          const prevDay = new Date(weekDay.date);
-                          prevDay.setDate(prevDay.getDate() + 1);
-                          prevDay.setHours(0, 0, 0, 0);
-                          return prevDay < new Date();
-                        })()
-                      }
-                    >
-                      <span className="text-size-12 text-gray-600 text-lowercase">
-                        {weekDay.weekDay}
-                      </span>
-                      <span
+                  {(weekDays ?? []).map((weekDay: any) => {
+                    const isDisabled = (() => {
+                      const prevDay = new Date(weekDay.date);
+                      prevDay.setDate(prevDay.getDate() + 1);
+                      prevDay.setHours(0, 0, 0, 0);
+                      return prevDay < new Date();
+                    })();
+
+                    const isSelected = (() => {
+                      return choosedDate?.getDay() ===
+                        weekDay.date.getDay() &&
+                        choosedDate?.getMonth() ===
+                        weekDay.date.getMonth() &&
+                        choosedDate?.getFullYear() ===
+                        weekDay.date.getFullYear();
+                    })();
+
+                    return (
+                      <button
+                        key={`${weekDay.weekDay}_${weekDay.day}`}
                         className={`
-                                                    font-medium flex items-center justify-center text-size-14 day-card
-                                                    ${
-                                                      (() => {
-                                                        const prevDay = new Date(weekDay.date);
-                                                        prevDay.setDate(prevDay.getDate() + 1);
-                                                        prevDay.setHours(0, 0, 0, 0);
-                                                        return prevDay < new Date();
-                                                      })()
-                                                        ? "bg-lighter"
-                                                        : "bg-white"
-                                                    }
-                                                `}
+                          flex flex-col items-center gap-5 p-2 w-12 h-16 rounded-lg text-sm transition-all 
+                          ${isDisabled ? "disabled" : isSelected ? "active-date text-white" : "hover:bg-gray-200"}
+                        `}
+                        onClick={() => [
+                          setChoosedDate(weekDay.date),
+                          getConsultantAvailability(weekDay.date),
+                        ]}
+                        disabled={
+                          (() => {
+                            const prevDay = new Date(weekDay.date);
+                            prevDay.setDate(prevDay.getDate() + 1);
+                            prevDay.setHours(0, 0, 0, 0);
+                            return prevDay < new Date();
+                          })()
+                        }
                       >
-                        {weekDay.day}
-                      </span>
-                    </button>
-                  ))}
+                        <span className="text-size-12 text-gray-600 text-lowercase">
+                          {weekDay.weekDay}
+                        </span>
+                        <span
+                          className={`
+                            font-medium flex items-center justify-center text-size-14 day-card
+                            ${isDisabled ? "bg-lighter" : "bg-white"}
+                          `}
+                        >
+                          {weekDay.day}
+                        </span>
+                      </button>
+                    )
+                  })}
                 </div>
               </div>
 
@@ -589,9 +589,8 @@ const AppointmentForm = ({
                           return (
                             <div
                               key={`${hour}-${minute}`}
-                              className={`hour-row flex gap-6 ${
-                                isSelected ? "active" : ""
-                              }`}
+                              className={`hour-row flex gap-6 ${isSelected ? "active" : ""
+                                }`}
                               onClick={() => {
                                 if (!isUnavailable)
                                   selectDate(new Date(slotDate));
@@ -603,15 +602,14 @@ const AppointmentForm = ({
                                   .padStart(2, "0")}`}
                               </span>
                               <span
-                                className={`hour-select ${
-                                  isUnavailable ? "bg-lighter" : ""
-                                }`}
+                                className={`hour-select ${isUnavailable ? "bg-lighter" : ""
+                                  }`}
                               >
                                 {isUnavailable
                                   ? "Horário indisponível"
                                   : isSelected
-                                  ? "Selecionado"
-                                  : "Selecionar"}
+                                    ? "Selecionado"
+                                    : "Selecionar"}
                               </span>
                             </div>
                           );

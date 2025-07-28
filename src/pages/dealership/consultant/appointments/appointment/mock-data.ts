@@ -4,7 +4,8 @@ export const dealershipMockData = [
         name: 'Dibracam',
         address: 'Avenida Corifeu de Azevedo Marques, 345, Butanta, São Paulo - SP',
         consultants: [
-            'b79d16f6-9213-43f2-971e-59de52b15956'// Josué
+            'b79d16f6-9213-43f2-971e-59de52b15956',// Josué
+            '38193adf-ab52-441d-a240-c2275f500d30',// Tiano
         ]
     },
     {
@@ -20,7 +21,7 @@ export const dealershipMockData = [
         name: 'Concessionaria VWCO',
         address: 'Av. Dr. Luis Rocha Miranda 341, Jabaquara, São Paulo - SP',
         consultants: [
-            '38193adf-ab52-441d-a240-c2275f500d30'// Tiano
+            // '38193adf-ab52-441d-a240-c2275f500d30',// Tiano
         ]
     }
 ];
