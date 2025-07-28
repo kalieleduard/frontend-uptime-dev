@@ -8,8 +8,9 @@ import { Moment } from "moment";
 import SearchAutocomplete from "../../../../../components/form/searchAutocomplete";
 
 import { Asset, AssetModel } from "../../../../../models/asset";
+import { Occurrence } from "../../../../../models/occurrence";
 
-import { fetchAssetMetrics } from "../../../../../api/fetchAssets";
+import { fetchAssetMetrics, fetchComplementaryAssetsDetails } from "../../../../../api/fetchAssets";
 import { checkChassisAvailability } from "../../../../../api/occurrence";
 
 import ErrorDialog from "../../../../dialogs/ErrorDialog";
@@ -91,28 +92,32 @@ const VehicleChildForm = (props: IChildForm) => {
                 return isChassisAvailable;
               }}
               onSelectedOption={async (asset: Asset) => {
-                props.setOccurrence &&
-                  props.setOccurrence({
-                    vehicleChassis: asset.chassis,
-                    vehicleModel: asset.model,
-                    vehicleName: asset.name,
-                    vehicleYear: asset.year,
-                  });
+                let occurrenceData: Partial<Occurrence> = {
+                  vehicleChassis: asset.chassis,
+                  vehicleModel: asset.model,
+                  vehicleName: asset.name,
+                  vehicleYear: asset.year,
+                }
+                props.setOccurrence && props.setOccurrence(occurrenceData);
 
                 const assetMetrics = await fetchAssetMetrics([asset.id]);
                 if (assetMetrics.length > 0) {
-                  props.setOccurrence &&
-                    props.setOccurrence({
-                      vehicleChassis: asset.chassis,
-                      vehicleModel: asset.model,
-                      vehicleName: asset.name,
-                      vehicleYear: asset.year,
+                  occurrenceData = {
+                    ...occurrenceData,
                       vehicleOdometer: assetMetrics[0].odometer,
                       vehicleHourmeter: assetMetrics[0].hourmeter,
                       vehicleId: asset.id,
                       vehicleType: asset.type,
-                    });
+                  }
                 }
+
+                const complementaryAssetsDetails = await fetchComplementaryAssetsDetails([asset.id]);
+                occurrenceData = {
+                  ...occurrenceData,
+                  customer: complementaryAssetsDetails[0].accountName ?? '-',
+                  accountName: complementaryAssetsDetails[0].accountName ?? '-',
+                }
+                props.setOccurrence && props.setOccurrence(occurrenceData);
               }}
             />
           </div>
