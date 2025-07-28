@@ -90,6 +90,7 @@ const NewOccurrenceForm = (props: IForm) => {
         partners={props.partners}
         hasError={hasError}
         persona={props.persona}
+        scheduling={props.scheduling}
       />
 
       {(props.persona !== 'MANAGER' && !props.finalized) && !props.hiddenSaveButton && <div className="flex justify-end">

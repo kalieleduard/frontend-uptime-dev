@@ -371,7 +371,11 @@ const ServiceChildForm = (props: IChildForm) => {
               <input
                 id="createdBy"
                 className="form-control"
-                value={props.occurrence?.createdBy}
+                value={
+                  props.scheduling
+                    ? props.scheduling.scheduledBy
+                    : props.occurrence?.createdBy
+                }
                 disabled={
                   props.disabledAllFields ||
                   props.disabledFields.includes("createdBy")

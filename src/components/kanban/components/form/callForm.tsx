@@ -106,6 +106,7 @@ const CallForm = (props: IForm) => {
         persona={props.persona}
         setServiceBayScheduleWasUpdated={setServiceBayScheduleWasUpdated}
         hasError={hasError}
+        scheduling={props.scheduling}
       />
 
       <hr className="my-6" />

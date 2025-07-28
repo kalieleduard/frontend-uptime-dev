@@ -98,6 +98,7 @@ const ThirdDiagnosisForm = (props: IForm) => {
         partners={props.partners}
         hasError={hasError}
         persona={props.persona}
+        scheduling={props.scheduling}
       />
 
       <hr className="my-6" />

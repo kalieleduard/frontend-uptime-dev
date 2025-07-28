@@ -107,6 +107,7 @@ const ScreeningForm = (props: IForm) => {
         cancelDispatch={props.cancelDispatch}
         persona={props.persona}
         hasError={hasError}
+        scheduling={props.scheduling}
       />
 
       <hr className="my-6" />
