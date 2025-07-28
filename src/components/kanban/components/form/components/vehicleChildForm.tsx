@@ -12,6 +12,7 @@ import { Occurrence } from "../../../../../models/occurrence";
 
 import { fetchAssetMetrics, fetchComplementaryAssetsDetails } from "../../../../../api/fetchAssets";
 import { checkChassisAvailability } from "../../../../../api/occurrence";
+import { fetchOccurenceList } from "../../../../../api/fetchOccurence";
 
 import ErrorDialog from "../../../../dialogs/ErrorDialog";
 import LoadingDialog from "../../../../dialogs/LoadingDialog";
@@ -76,6 +77,8 @@ const VehicleChildForm = (props: IChildForm) => {
                   title: "Verificando disponibilidade",
                   body: "Aguarde um momento enquanto verificamos se o chassi informado está disponível para uso.",
                 });
+
+                // Check if the chassis is available for use in dynamics
                 const isChassisAvailable = await checkChassisAvailability(
                   asset.chassis
                 );
@@ -88,6 +91,21 @@ const VehicleChildForm = (props: IChildForm) => {
                   setShowLoadingDialog(false);
                   return false;
                 }
+
+                // Check if the chassis has a occurrence in progress
+                const isOccurrenceInProgress = await fetchOccurenceList(
+                  { chassisListFilter: [asset.chassis] }, props.persona ?? 'TOWER', 0, 1, false
+                );
+                if (isOccurrenceInProgress.length > 0) {
+                  setShowErrorDialog(true);
+                  setErrorMessage({
+                    title: "Chassi já em uso",
+                    body: "Já existe um chamado em andamento para este chassi.",
+                  });
+                  setShowLoadingDialog(false);
+                  return false;
+                }
+
                 setShowLoadingDialog(false);
                 return isChassisAvailable;
               }}
@@ -512,11 +530,7 @@ const VehicleChildForm = (props: IChildForm) => {
               type="text"
               className="form-control"
               placeholder="Nome do cliente"
-              disabled={
-                props.disabledAllFields ||
-                props.disabledFields.includes("customer") ||
-                !!props.occurrence?.accountName
-              }
+              disabled={true}
               value={
                 props.occurrence?.customer || props.occurrence?.accountName
               }
