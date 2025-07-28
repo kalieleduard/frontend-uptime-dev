@@ -147,22 +147,25 @@ const ServiceChildForm = (props: IChildForm) => {
         )}*/}
 
         {/* Campo de endereço do motorista (address search ou manual) */}
-        {!props.hiddenFields.includes("driverCheckInDriver") && (
-          <div
-            className={`form-group form-group-lg w-full ${
-              props.hasError &&
-              props.requiredFields.includes("driverCheckInDriver") &&
-              !props.occurrence?.driverCheckInDriver &&
-              !props.occurrence?.manualDriverLocation
-                ? "has-error"
-                : ""
-            }`}
-          >
-            <label htmlFor="driverCheckInDriver" className="truncate">
-              Localização do motorista
-              {props.requiredFields.includes("driverCheckInDriver") ? " *" : ""}
-            </label>
-            {/*!!props.occurrence?.manualDriverLocation ? (
+        {!props.hiddenFields.includes("driverCheckInDriver") &&
+          props.occurrence?.occurrenceType !== "P" && (
+            <div
+              className={`form-group form-group-lg w-full ${
+                props.hasError &&
+                props.requiredFields.includes("driverCheckInDriver") &&
+                !props.occurrence?.driverCheckInDriver &&
+                !props.occurrence?.manualDriverLocation
+                  ? "has-error"
+                  : ""
+              }`}
+            >
+              <label htmlFor="driverCheckInDriver" className="truncate">
+                Localização do motorista
+                {props.requiredFields.includes("driverCheckInDriver")
+                  ? " *"
+                  : ""}
+              </label>
+              {/*!!props.occurrence?.manualDriverLocation ? (
               <input
                 type="text"
                 id="manualDriverLocation"
@@ -187,21 +190,25 @@ const ServiceChildForm = (props: IChildForm) => {
                 }
               />
               )}*/}
-            <AddressSearch
-              value={props.occurrence?.driverCheckInDriver}
-              onAddressSelect={(address) =>
-                props.setOccurrenceValue("driverCheckInDriver", address ?? null)
-              }
-              disabled={
-                props.disabledAllFields ||
-                props.disabledFields.includes("driverCheckInDriver")
-              }
-            />
-          </div>
-        )}
+              <AddressSearch
+                value={props.occurrence?.driverCheckInDriver}
+                onAddressSelect={(address) =>
+                  props.setOccurrenceValue(
+                    "driverCheckInDriver",
+                    address ?? null
+                  )
+                }
+                disabled={
+                  props.disabledAllFields ||
+                  props.disabledFields.includes("driverCheckInDriver")
+                }
+              />
+            </div>
+          )}
 
         <div className="flex justify-between w-full gap-6 flex-wrap">
-          {props.hiddenFields.includes("mechanicLocation") ? null : (
+          {props.hiddenFields.includes("mechanicLocation") ||
+          props.occurrence?.occurrenceType === "P" ? null : (
             <div
               className={`form-group form-group-lg w-full ${
                 props.hasError &&
@@ -235,7 +242,8 @@ const ServiceChildForm = (props: IChildForm) => {
             isMobile() ? "flex-wrap" : ""
           }`}
         >
-          {props.hiddenFields.includes("towTruckLocation") ? null : (
+          {props.hiddenFields.includes("towTruckLocation") ||
+          props.occurrence?.occurrenceType === "P" ? null : (
             <div
               className={`form-group form-group-lg w-full ${
                 props.hasError &&
@@ -2092,9 +2100,9 @@ const ServiceChildForm = (props: IChildForm) => {
 
             {props.disabledAllFields ||
             !["TOWER"].includes(props.persona ?? "") ||
-            ["A", "V"].includes(
+            ["A", "V", "P"].includes(
               props.occurrence?.occurrenceType ?? ""
-            ) ? null : ( // Bloqueia acionamento para Socorro Mecânico e Veículo na Concessionária
+            ) ? null : (
               <DispatchForm
                 occurrence={props.occurrence}
                 addDispatch={props.addDispatch}

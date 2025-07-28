@@ -120,9 +120,7 @@ const SecondDiagnosisForm = (props: IForm) => {
               type="button"
               onClick={async () => {
                 if (!props.occurrence) return;
-                setHasError(
-                  !props.isValidStep(requiredServiceFields)
-                );
+                setHasError(!props.isValidStep(requiredServiceFields));
                 const success = await props.save(props.occurrence);
                 if (success) {
                   setShowSuccessDialog(true);
@@ -179,10 +177,14 @@ const SecondDiagnosisForm = (props: IForm) => {
             className="btn btn-primary"
             disabled={hasError || !props.changeStep || !props.occurrence}
             onClick={() => {
+              const nextStep = props.occurrence?.scheduleNumber
+                ? OccurrenceStepEnum.THIRD_DIAGNOSIS
+                : OccurrenceStepEnum.REMOVAL;
+
               props.changeStep!(
                 props.occurrence!,
                 OccurrenceStepEnum.SECOND_DIAGNOSIS,
-                OccurrenceStepEnum.REMOVAL
+                nextStep
               );
               setShowSuccessDialog(false);
               props.onClose();
