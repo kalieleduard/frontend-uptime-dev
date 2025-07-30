@@ -72,7 +72,9 @@ const FilterRow = (props: IFilterRowProps) => {
                             { id: "undefined", label: "Todas" },
                             { id: "PREVENTIVE", label: "Preventiva" },
                             { id: "ASSISTANCE", label: "Socorro mecânico" },
+                            { id: "CHAMEVOLKS_ASSISTANCE", label: "Chame|Volks Socorro mecânico" },
                             { id: "WINCH", label: "Guincho" },
+                            { id: "CHAMEVOLKS_WINCH", label: "Chame|Volks Guincho" },
                             { id: "IN_DEALERSHIP", label: "Na concessionária" },
                         ]}
                         value={["undefined"]}
