@@ -24,8 +24,15 @@ export const fetchOccurenceList = async (
         const createdAtFilter = filters.startDateFilter && filters.endDateFilter ? `&createdStartAt=${filters.startDateFilter}&createdEndAt=${filters.endDateFilter}` : '';
         const updatedAtFilter = filters.updateDateFilter && filters.updateDateFilterEnd ? `&updatedStartAt=${filters.updateDateFilter}&updatedEndAt=${filters.updateDateFilterEnd}` : '';
 
+        // CHAMEVOLKS type filter
+        let [accountId, typeFilter] = ['', filters.typeFilter];
+        if (typeFilter && typeFilter.includes('CHAMEVOLKS')) {
+            typeFilter = typeFilter.split('_')[1];
+            accountId = import.meta.env.VITE_CONTROL_TOWER_ID;
+        }
+
         const response = await apiService.post<any>(
-            `/occurrence/list/${userRole}${finalizedFilter ? '/finished' : ''}?page=${page}&size=${limit}${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${filters.typeFilter ? `&occurrenceType=${filters.typeFilter}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}`,
+            `/occurrence/list/${userRole}${finalizedFilter ? '/finished' : ''}?page=${page}&size=${limit}${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${typeFilter ? `&occurrenceType=${typeFilter}` : ''}${accountId ? `&createdByUuid=${accountId}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}`,
             { chassisList: filters.chassisListFilter }
         );
         if (response.status === 200) {
