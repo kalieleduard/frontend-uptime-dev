@@ -1532,6 +1532,7 @@ const ServiceChildForm = (props: IChildForm) => {
                 options={[
                   { id: "undefined", label: "Selecione o tipo de ocorrência" },
                   { id: "P", label: "Preventiva" },
+                  { id: "C", label: "Corretiva" },
                   { id: "A", label: "Socorro" },
                   { id: "W", label: "Guincho" },
                   { id: "D", label: "Veículo na Concessionária" },
