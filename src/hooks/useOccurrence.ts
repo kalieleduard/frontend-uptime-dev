@@ -27,6 +27,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
     const [startDateFilter, setStartDateFilter] = useState<{ start?: string, end?: string } | null>(null);
     const [updateDateFilter, setUpdateDateFilter] = useState<{ start?: string, end?: string } | null>(null);
     const [finishedFilter, setFinishedFilter] = useState<boolean>(false);
+    const [dealershipFilter, setDealershipFilter] = useState<string>("");
 
     const [loading, setLoading] = useState<boolean>(false);
 
@@ -142,6 +143,18 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
     }, [finishedFilter]);
 
     useEffect(() => {
+        if (dealershipFilter || dealershipFilter === '') {
+            getOccurrenceList({
+                localPage: 0,
+                localChassisListFilter: getChassisListFilter(chassisFilter)
+            });
+            getChartAnalytics({ localChassisListFilter: getChassisListFilter(chassisFilter) });
+            getAverageTimeAnalytics({ localChassisListFilter: getChassisListFilter(chassisFilter) });
+            getBigNumberAnalytics({ localChassisListFilter: getChassisListFilter(chassisFilter) });
+        }
+    }, [dealershipFilter]);
+
+    useEffect(() => {
         if (
             startDateFilter && (
                 startDateFilter?.start && startDateFilter?.end ||
@@ -192,6 +205,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
             endDateFilter: startDateFilter?.end,
             updateDateFilter: updateDateFilter?.start,
             updateDateFilterEnd: updateDateFilter?.end,
+            dealershipFilter: dealershipFilter,
         }, userRole, localPage ?? page, limit, finalizedFilter || finishedFilter);
 
         setOccurrenceList([...(localPage === 0 || page === 0 ? [] : occurrenceList), ...data]);
@@ -505,6 +519,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
         setStartDateFilter,
         setUpdateDateFilter,
         setFinishedFilter,
+        setDealershipFilter,
         occurrenceList,
         dtcModules,
         loading,

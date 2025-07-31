@@ -7,7 +7,7 @@ import { getUserProfile } from "../configuration/login/loginSlice";
 import { fetchMaintenance } from "../api/fetchMaintenance";
 import { fetchUptimeAssets } from "../api/fetchAssets";
 import { fetchCheckupByMetricAndModel } from "../api/fetchCheckup";
-import { fetchDealershipsByGeolocation, fetchDealershipsByName, fetchDealershipsByStateAndCity, fetchFavoritesDealerships } from "../api/fetchDealerships";
+import { fetchDealershipsByGeolocation, fetchDealerships, fetchDealershipsByStateAndCity, fetchFavoritesDealerships } from "../api/fetchDealerships";
 import { fetchConsultants } from "../api/fetchConsultants";
 import { fetchScheduling, fetchSchedulings } from "../api/fetchScheduling";
 import { fetchDrivers } from "../api/fetchDrivers";
@@ -400,7 +400,7 @@ export function useSchedulingFormDealership(dealership?: Dealership, asset?: Ass
 
     useEffect(() => {
         const fetchData = async () => {
-            const dealerships = await fetchDealershipsByName(searchDealershipTerm);
+            const dealerships = await fetchDealerships(searchDealershipTerm);
             setDealerships(dealerships);
         }
 

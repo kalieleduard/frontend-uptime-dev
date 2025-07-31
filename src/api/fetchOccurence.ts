@@ -12,7 +12,8 @@ export const fetchOccurenceList = async (
         startDateFilter?: string | null,
         endDateFilter?: string | null,
         updateDateFilter?: string | null,
-        updateDateFilterEnd?: string | null
+        updateDateFilterEnd?: string | null,
+        dealershipFilter?: string | null,
     },
     userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSHIP',
     page: number,
@@ -32,7 +33,7 @@ export const fetchOccurenceList = async (
         }
 
         const response = await apiService.post<any>(
-            `/occurrence/list/${userRole}${finalizedFilter ? '/finished' : ''}?page=${page}&size=${limit}${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${typeFilter ? `&occurrenceType=${typeFilter}` : ''}${accountId ? `&createdByUuid=${accountId}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}`,
+            `/occurrence/list/${userRole}${finalizedFilter ? '/finished' : ''}?page=${page}&size=${limit}${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${typeFilter ? `&occurrenceType=${typeFilter}` : ''}${accountId ? `&createdByUuid=${accountId}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}${filters.dealershipFilter ? `&dealershipDn=${filters.dealershipFilter}` : ''}`,
             { chassisList: filters.chassisListFilter }
         );
         if (response.status === 200) {

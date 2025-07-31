@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 
 interface ISearchAutocompleteProps {
   id: string;
@@ -12,6 +12,8 @@ interface ISearchAutocompleteProps {
   disabled?: boolean;
   optionRenderer?: (option: any) => React.ReactNode;
   defaultValue?: any;
+  debounceMs?: number;
+  onClear?: () => void;
 }
 
 const SearchAutocomplete = (props: ISearchAutocompleteProps) => {
@@ -19,6 +21,7 @@ const SearchAutocomplete = (props: ISearchAutocompleteProps) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [options, setOptions] = useState<any[]>([]);
   const [optionSelected, setOptionSelected] = useState<any | null>(null);
+  const debounceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     if (props.defaultValue) {
@@ -27,14 +30,34 @@ const SearchAutocomplete = (props: ISearchAutocompleteProps) => {
   }, [props.defaultValue]);
 
   useEffect(() => {
-    const fetchData = async () => {
+    if (debounceTimeoutRef.current) {
+      clearTimeout(debounceTimeoutRef.current);
+    }
+
+    if (!searchTerm?.trim()) {
+      setOptions([]);
+      return;
+    }
+
+    debounceTimeoutRef.current = setTimeout(async () => {
       setLoading(true);
-      const response = await props.fetchOptions(searchTerm);
-      setOptions(response);
-      setLoading(false);
+      try {
+        const response = await props.fetchOptions(searchTerm);
+        setOptions(response);
+      } catch (error) {
+        console.error('Erro ao buscar opções:', error);
+        setOptions([]);
+      } finally {
+        setLoading(false);
+      }
+    }, props.debounceMs || 500);
+
+    return () => {
+      if (debounceTimeoutRef.current) {
+        clearTimeout(debounceTimeoutRef.current);
+      }
     };
-    fetchData();
-  }, [searchTerm]);
+  }, [searchTerm, props.fetchOptions, props.debounceMs]);
 
   const loadingElement = () => {
     return (
@@ -75,6 +98,7 @@ const SearchAutocomplete = (props: ISearchAutocompleteProps) => {
             nextInput?.focus();
             setOptionSelected(null);
             setSearchTerm(e.target.value[e.target.value.length - 1]);
+            if(e.target.value === '') props.onClear?.();
           }}
           disabled={props.disabled}
         />
@@ -86,7 +110,10 @@ const SearchAutocomplete = (props: ISearchAutocompleteProps) => {
             className="form-control"
             placeholder={props.placeholder}
             value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            onChange={(e) => {
+              setSearchTerm(e.target.value);
+              if(e.target.value === '') props.onClear?.();
+            }}
             disabled={props.disabled}
           />
           {searchTerm && (
