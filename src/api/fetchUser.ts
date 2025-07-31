@@ -61,6 +61,6 @@ export const fetchRoutingUserProfileId = async (): Promise<string | undefined> =
         } else return undefined;
     } catch (error) {
         console.error(error);
-        return '86e8a1cd-6b61-4be0-9eee-fbab22bcb9b3';
+        return undefined;
     }
 }

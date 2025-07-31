@@ -4,11 +4,15 @@ import { Occurrence, OccurrenceDispatch, OccurrenceReview } from "../models/occu
 import { createOccurrenceJson, occurrenceToJson } from "../components/kanban/components/form/utils/occurrence-to-json";
 
 import ApiService from "../services/api";
+import { fetchRoutingUserProfileId } from "./fetchUser";
 
 export const createOccurrence = async (occurrence: Occurrence): Promise<{ data?: Occurrence; error?: string }> => {
     const apiService = new ApiService();
     try {
-        const response = await apiService.post(`/occurrence`, createOccurrenceJson(occurrence));
+        // Get the user profile ID from the routing API
+        const createdByUserProfileId = await fetchRoutingUserProfileId();
+
+        const response = await apiService.post(`/occurrence`, createOccurrenceJson({...occurrence, createdByUserProfileId}));
         if (response.status >= 200 && response.status < 300) {
             return { data: OccurrenceDto(response.data) };
         } else return { error: 'Erro ao criar ocorrência' };

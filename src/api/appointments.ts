@@ -1,7 +1,7 @@
 import { AppointmentCreatedByEnum } from "../enums/appointmentCreatedBy";
 import { IAppointmentForm } from "../hooks/useSchedulingForm";
 import ApiService from "../services/api";
-import { fetchUser } from "./fetchUser";
+import { fetchRoutingUserProfileId, fetchUser } from "./fetchUser";
 
 export const makeAnAppointment = async (appointmentData: IAppointmentForm, userProfile: any, createdBy: AppointmentCreatedByEnum): Promise<void> => {
     const apiService = new ApiService();
@@ -12,6 +12,7 @@ export const makeAnAppointment = async (appointmentData: IAppointmentForm, userP
     let user;
     const userId = userProfile?.sub?.split(":")[1];
     if (userId) user = await fetchUser(userId);
+    let profileId = await fetchRoutingUserProfileId();
 
     try {
         await apiService.post<any>(
@@ -22,9 +23,12 @@ export const makeAnAppointment = async (appointmentData: IAppointmentForm, userP
                 "checkup": {
                     "value": appointmentData.assetsAndDrivers?.checkup?.odometer,
                     "maintenanceGroupId": appointmentData.assetsAndDrivers?.asset?.group,
+                    "type": appointmentData.assetsAndDrivers?.schedulingTypes?.includes('preventive') ? 'PREVENTIVE' : 'CORRECTIVE',
+                    "hasCampaigns": appointmentData.assetsAndDrivers?.schedulingTypes?.includes('workshopActions') ? true : false,
                 },
                 "createdBy": createdBy,
                 "scheduledBy": user?.name,
+                "createdByUserProfileId": profileId,
                 "schedule": {
                     "booking": "string",
                     "scheduledDate": scheduleDate,
