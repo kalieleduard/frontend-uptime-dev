@@ -58,11 +58,11 @@ export const fetchDealershipsByDN = async (dn: string): Promise<Dealership | nul
     }
 }
 
-export const fetchDealershipsByName = async (name: string): Promise<Dealership[]> => {
+export const fetchDealerships = async (name?: string, dn?: string): Promise<Dealership[]> => {
     const apiService = new ApiService();
     
     try {
-        const response = await apiService.get<any>(`/dealerships?name=${name}&city=&state=`);
+        const response = await apiService.get<any>(`/dealerships?name=${name}&dn=${dn}&city=&state=`);
         if (response.status === 200) {
             return response.data.map(dealershipDto);
         } else return [];

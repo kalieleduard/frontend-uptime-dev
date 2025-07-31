@@ -110,6 +110,7 @@ const KanbanPage = (props: IKanbanPageProps) => {
     addDispatch,
     cancelDispatch,
     setFinishedFilter,
+    setDealershipFilter,
   } = useOccurrence(props.persona, props.finalized, props.assetIds, props.chassisList);
 
   const { partners } = usePartner();
@@ -148,6 +149,7 @@ const KanbanPage = (props: IKanbanPageProps) => {
           }
           setTypeFilter={setTypeFilter}
           setFinishedFilter={setFinishedFilter}
+          setDealershipFilter={setDealershipFilter}
         />
 
         <TypeButtonGroup viewType={viewType} setViewType={setViewType} />

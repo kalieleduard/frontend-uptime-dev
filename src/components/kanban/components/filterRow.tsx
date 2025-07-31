@@ -2,6 +2,9 @@ import { useState } from "react";
 import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 import Select from "@rio-cloud/rio-uikit/Select";
 import DatePicker from "@rio-cloud/rio-uikit/DatePicker";
+import SearchAutocomplete from "../../form/searchAutocomplete";
+import { Dealership } from "../../../models/dealership";
+import { fetchDealerships } from "../../../api/fetchDealerships";
 
 interface IFilterRowProps {
     searchByChassis: (searchTerm: string) => void;
@@ -10,6 +13,7 @@ interface IFilterRowProps {
     setUpdateDateFilter: ({ startDate, endDate }: { startDate?: string | undefined, endDate?: string | undefined }) => void;
     setTypeFilter: (type: string) => void;
     setFinishedFilter: (finished: boolean) => void;
+    setDealershipFilter: (dealership: string) => void;
 }
 
 const FilterRow = (props: IFilterRowProps) => {
@@ -72,7 +76,9 @@ const FilterRow = (props: IFilterRowProps) => {
                             { id: "undefined", label: "Todas" },
                             { id: "PREVENTIVE", label: "Preventiva" },
                             { id: "ASSISTANCE", label: "Socorro mecânico" },
+                            { id: "CHAMEVOLKS_ASSISTANCE", label: "Chame|Volks Socorro mecânico" },
                             { id: "WINCH", label: "Guincho" },
+                            { id: "CHAMEVOLKS_WINCH", label: "Chame|Volks Guincho" },
                             { id: "IN_DEALERSHIP", label: "Na concessionária" },
                         ]}
                         value={["undefined"]}
@@ -92,6 +98,24 @@ const FilterRow = (props: IFilterRowProps) => {
                             setFinished(e?.id === "true");
                             props.setFinishedFilter(e?.id === "true");
                         }}
+                    />
+                </div>
+
+                <div className="form-group w-full" id="dealership-filter">
+                    <label htmlFor="finished" className="truncate">Concessionária</label>
+                    <SearchAutocomplete
+                        id="dealershipId"
+                        placeholder="Buscar concessionária pelo nome ou DN..."
+                        fetchOptions={async (searchTerm: string) => await fetchDealerships(searchTerm, searchTerm)}
+                        optionLabel={{
+                          id: "DN",
+                          name: "Nome",
+                        }}
+                        onSelectedOption={(dealership: Dealership) => props.setDealershipFilter(dealership.id)}
+                        overlay
+                        overlayClassName="!w-[20%]"
+                        debounceMs={500}
+                        onClear={() => props.setDealershipFilter('')}
                     />
                 </div>
             </div>
