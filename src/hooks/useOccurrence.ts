@@ -12,6 +12,7 @@ import { useSelector } from "react-redux";
 import { getUserProfile } from "../configuration/login/loginSlice";
 import { fetchComplementaryAssetsDetails } from "../api/fetchAssets";
 import { fetchUser } from "../api/fetchUser";
+import useChatMessages from "./useChatMessages";
 
 function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSHIP', finalizedFilter?: boolean, assetIds?: string[], chassisList?: string[]) {
     const { allAssets } = useAssets();
@@ -43,7 +44,9 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
 
     const [uniqueAssetIds, setUniqueAssetIds] = useState<string[]>([]);
 
-    const userProfile = useSelector(getUserProfile);
+    const userProfile = useSelector(getUserProfile);    
+
+    const { sendMessageToChannel } = useChatMessages();
 
     useEffect(() => {
         const fetchPartsAndDtcModules = async () => {
@@ -321,6 +324,19 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
 
             await reloadOccurrenceList();
             setLoading(false);
+
+            if(occurrence.createdByUserProfileId) {
+                try {
+                    sendMessageToChannel(
+                        `occurrence-${occurrence.id}`,
+                        `O chamado do veículo ${occurrence.vehicleName ?? ''} com chassi ${occurrence.vehicleChassis ?? ''} foi atualizado para ${OccurrenceStepLabelEnum[toStepEnum] ?? to}`,
+                        [occurrence.createdByUserProfileId]
+                    );
+                } catch (error) {
+                    console.error("Erro ao enviar mensagem:", error);
+                }
+            }
+            
             return newOccurrence as Occurrence;
         } catch (error: any) {
             console.error("Erro ao atualizar:", error);

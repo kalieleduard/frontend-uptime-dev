@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { API_REGIONS, Client } from '@amityco/ts-sdk';
-import { IChannel, listUserChannels, updateUserName } from "../services/amityService";
-import { fetchRoutingUserProfileId, fetchUser, fetchUserId } from "../api/fetchUser";
+import { createTextMessage, IChannel, listUserChannels } from "../services/amityService";
+import { fetchRoutingUserProfileId, fetchUserId } from "../api/fetchUser";
 import { useSelector } from "react-redux";
 import { getUserProfile } from "../configuration/login/loginSlice";
 
@@ -102,6 +102,13 @@ function useChatMessages() {
 
   const toggleSidebar = () => setShowSidebar(!showSidebar);
 
+  const sendMessageToChannel = (channelId: string, message: string, userIds?: string[]) => {
+    const channel = amityChannels.find((channel) => channel.id === channelId);
+    if (channel) {
+      createTextMessage(message, channelId, userIds);
+    }
+  }
+
   return {
     loadingChats,
     amityChannels,
@@ -114,7 +121,8 @@ function useChatMessages() {
     handleNewChat,
     handleOpenScheduling,
     handleOpenChameVolks,
-    toggleSidebar
+    toggleSidebar,
+    sendMessageToChannel
   };
 }
 

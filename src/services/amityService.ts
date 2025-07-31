@@ -112,13 +112,14 @@ export const getMembers = (setMembers: (members: IMember[]) => void): void => {
     );
 }
 
-export const createTextMessage = async (newMessage: string, channelId: string) => {
+export const createTextMessage = async (newMessage: string, channelId: string, userIds?: string[]) => {
     const textMessage = {
         subChannelId: channelId,
         dataType: MessageContentType.TEXT,
         data: {
             text: newMessage,
         },
+        userIds: userIds?.length ? userIds : undefined,
     };
 
     const { data: message } = await MessageRepository.createMessage(textMessage);
