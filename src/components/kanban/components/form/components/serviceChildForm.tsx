@@ -1004,37 +1004,41 @@ const ServiceChildForm = (props: IChildForm) => {
           )}
         </div>
 
-        <div
-          className={`flex justify-between w-full gap-6 ${
-            isMobile() ? "flex-wrap" : ""
-          }`}
-        >
-          {!props.occurrence?.id ||
-          props.hiddenFields.includes("visualInspection") ? null : (
-            <div
-              className={`form-group form-group-lg w-full ${
-                props.hasError &&
-                props.requiredFields.includes("visualInspection") &&
-                !props.occurrence?.visualInspection
-                  ? "has-error"
-                  : ""
-              }`}
-            >
-              <label htmlFor="visualInspection" className="truncate">
-                Inspeção visual
-                {props.requiredFields.includes("visualInspection") ? " *" : ""}
-              </label>
-              <Upload
-                id="visualInspection"
-                path={`kanban/${props.occurrence?.id}`}
-                disabled={
-                  props.disabledAllFields ||
-                  props.disabledFields.includes("visualInspection")
-                }
-              />
-            </div>
-          )}
-        </div>
+        {props.persona !== "MANAGER" ? (
+          <div
+            className={`flex justify-between w-full gap-6 ${
+              isMobile() ? "flex-wrap" : ""
+            }`}
+          >
+            {!props.occurrence?.id ||
+            props.hiddenFields.includes("visualInspection") ? null : (
+              <div
+                className={`form-group form-group-lg w-full ${
+                  props.hasError &&
+                  props.requiredFields.includes("visualInspection") &&
+                  !props.occurrence?.visualInspection
+                    ? "has-error"
+                    : ""
+                }`}
+              >
+                <label htmlFor="visualInspection" className="truncate">
+                  Inspeção visual
+                  {props.requiredFields.includes("visualInspection")
+                    ? " *"
+                    : ""}
+                </label>
+                <Upload
+                  id="visualInspection"
+                  path={`kanban/${props.occurrence?.id}`}
+                  disabled={
+                    props.disabledAllFields ||
+                    props.disabledFields.includes("visualInspection")
+                  }
+                />
+              </div>
+            )}
+          </div>
+        ) : null}
 
         <div
           className={`flex justify-between w-full gap-6 ${
