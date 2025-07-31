@@ -2,11 +2,10 @@ import { useEffect, useState } from "react";
 import { Occurrence, OccurrenceDispatch } from "../models/occurrence";
 import useDealership from "./useDealership";
 import { Dealership } from "../models/dealership";
-import { fetchDealershipsByGeolocation, fetchDealershipsByName, fetchDealershipsByStateAndCity } from "../api/fetchDealerships";
+import { fetchDealershipsByGeolocation, fetchDealerships, fetchDealershipsByStateAndCity } from "../api/fetchDealerships";
 import { debounce } from "lodash";
 import { getAddressByGeoLocation, getGeoLocationByAddress } from "../services/assetService";
 import { createRoute, getRoute, Route } from "../api/routing";
-import { fetchOccurrence } from "../api/fetchOccurence";
 import { useDrivers } from "./useDrivers";
 import { states } from "../utils/locationUtils";
 
@@ -281,7 +280,7 @@ export function useDispatchChooseDealership(props: { show: boolean, responsibleI
 
     useEffect(() => {
         const fetchData = async () => {
-            const dealerships = await fetchDealershipsByName(searchDealershipTerm);
+            const dealerships = await fetchDealerships(searchDealershipTerm);
             setDealerships(dealerships);
         }
 

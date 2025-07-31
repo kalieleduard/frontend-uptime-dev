@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Dealership } from "../models/dealership";
-import { fetchDealershipsByDN, fetchDealershipsByName } from "../api/fetchDealerships";
+import { fetchDealershipsByDN, fetchDealerships } from "../api/fetchDealerships";
 
 function useDealership() {
     const [dealerships, setDealerships] = useState<Dealership[]>([]);
@@ -13,7 +13,7 @@ function useDealership() {
     }
 
     const getDealershipsByName = async (name: string): Promise<Dealership[]> => {
-        const dealerships = await fetchDealershipsByName(name);
+        const dealerships = await fetchDealerships(name);
         setDealerships(dealerships);
         return dealerships;
     }
