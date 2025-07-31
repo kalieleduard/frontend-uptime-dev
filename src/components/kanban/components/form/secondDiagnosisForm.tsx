@@ -7,7 +7,10 @@ import DealershipChildForm from "./components/dealershipChildForm";
 import ServiceChildForm from "./components/serviceChildForm";
 import ErrorDialog from "../../../../components/dialogs/ErrorDialog";
 import SuccessDialog from "../../../../components/dialogs/SuccessDialog";
-import { OccurrenceStepEnum } from "../../../../enums/occurrenceStep";
+import {
+  OccurrenceStepEnum,
+  OccurrenceStepLabelEnum,
+} from "../../../../enums/occurrenceStep";
 import { fieldsLabels } from "./utils/fields-labels";
 import { Occurrence } from "../../../../models/occurrence";
 
@@ -150,6 +153,9 @@ const SecondDiagnosisForm = (props: IForm) => {
         body={
           <div className="space-y-4">
             <div>O segundo diagnóstico foi salvo com sucesso.</div>
+            <div>
+              Deseja avançar para a etapa {OccurrenceStepLabelEnum.REMOVAL}?{" "}
+            </div>
             {hasError && (
               <>
                 <div>

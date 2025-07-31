@@ -9,7 +9,10 @@ import ErrorDialog from "../../../../components/dialogs/ErrorDialog";
 import SuccessDialog from "../../../../components/dialogs/SuccessDialog";
 import { fieldsLabels } from "./utils/fields-labels";
 import { Occurrence } from "../../../../models/occurrence";
-import { OccurrenceStepEnum } from "../../../../enums/occurrenceStep";
+import {
+  OccurrenceStepEnum,
+  OccurrenceStepLabelEnum,
+} from "../../../../enums/occurrenceStep";
 
 const ScreeningForm = (props: IForm) => {
   const [showErrorDialog, setShowErrorDialog] = useState(false);
@@ -152,6 +155,10 @@ const ScreeningForm = (props: IForm) => {
         body={
           <div className="space-y-4">
             <div>A triagem foi salva com sucesso.</div>
+            <div>
+              Deseja avançar para a etapa {OccurrenceStepLabelEnum.DISPLACEMENT}
+              ?{" "}
+            </div>
             {hasError && (
               <>
                 <div>

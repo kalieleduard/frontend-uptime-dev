@@ -6,7 +6,10 @@ import { requiredFieldsByStep } from "./utils/required-fields-by-step";
 import ErrorDialog from "../../../../components/dialogs/ErrorDialog";
 import ServiceChildForm from "./components/serviceChildForm";
 import SuccessDialog from "../../../../components/dialogs/SuccessDialog";
-import { OccurrenceStepEnum } from "../../../../enums/occurrenceStep";
+import {
+  OccurrenceStepEnum,
+  OccurrenceStepLabelEnum,
+} from "../../../../enums/occurrenceStep";
 import { Occurrence } from "../../../../models/occurrence";
 
 import { createServiceBaySchedule } from "../../../../api/serviceBay";
@@ -23,7 +26,8 @@ const CallForm = (props: IForm) => {
   const disabledAllFields = props.disabledAllFields ?? false;
   const [hasError, setHasError] = useState(false);
 
-  const [serviceBayScheduleWasUpdated, setServiceBayScheduleWasUpdated] = useState(false);
+  const [serviceBayScheduleWasUpdated, setServiceBayScheduleWasUpdated] =
+    useState(false);
 
   const requiredServiceFields = props.occurrence?.scheduleNumber
     ? requiredFieldsByStep.CALL_PREVENTIVE_CHECKUP
@@ -123,7 +127,10 @@ const CallForm = (props: IForm) => {
               setHasError(!props.isValidStep(requiredServiceFields));
               const success = await props.save(props.occurrence);
               if (success) {
-                if (serviceBayScheduleWasUpdated && props.occurrence.serviceBaySchedule) {
+                if (
+                  serviceBayScheduleWasUpdated &&
+                  props.occurrence.serviceBaySchedule
+                ) {
                   // TODO: se der erro, desfazer o update da occurrence
                   await createServiceBaySchedule({
                     ...props.occurrence.serviceBaySchedule,
@@ -208,6 +215,9 @@ const CallForm = (props: IForm) => {
         body={
           <div className="space-y-4">
             <div>O chamado foi salvo com sucesso.</div>
+            <div>
+              Deseja avançar para a etapa {OccurrenceStepLabelEnum.SCREENING}?{" "}
+            </div>
             {hasError && (
               <>
                 <div>

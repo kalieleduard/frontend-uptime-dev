@@ -1,18 +1,27 @@
 import { useEffect, useState } from "react";
-import { OccurrenceDispatch, OccurrenceReview, OccurrenceStep } from "../../../models/occurrence";
+import {
+  OccurrenceDispatch,
+  OccurrenceReview,
+  OccurrenceStep,
+} from "../../../models/occurrence";
 import { Occurrence } from "../../../models/occurrence";
-import { getOccurrenceStepKeyOfValue, OccurrenceStepEnum } from "../../../enums/occurrenceStep";
+import {
+  getOccurrenceStepKeyOfValue,
+  getOccurrenceStepLabelByStepValue,
+  OccurrenceStepEnum,
+} from "../../../enums/occurrenceStep";
 import { formatMilisecondsInDaysHoursMinutes } from "../../../utils/dateUtils";
 import StepFormDialog from "../dialogs/stepFormDialog";
 import { fetchOccurrence } from "../../../api/fetchOccurence";
 import { requiredFieldsByStep } from "./form/utils/required-fields-by-step";
 import ErrorDialog from "../../../components/dialogs/ErrorDialog";
 import { fieldsLabels } from "./form/utils/fields-labels";
+import { Dialog } from "@rio-cloud/rio-uikit";
 
 interface IGenericCardProps {
   occurrence: Occurrence;
   dtcModules: { module: string }[];
-  partners?: { id: string, name: string }[];
+  partners?: { id: string; name: string }[];
   summaryStep?: OccurrenceStep | null;
   step: OccurrenceStepEnum;
   isValidStep: (requiredFields: string[], occurrence: Occurrence) => boolean;
@@ -32,11 +41,32 @@ interface IGenericCardProps {
   persona: "MANAGER" | "TOWER" | "CONSULTANT" | "PARTNERSHIP";
   finalized?: boolean;
   review: OccurrenceReview[];
-  reviewStep: (occurrenceId: string, step: OccurrenceStepEnum, rate: number, comment?: string) => Promise<void>;
+  reviewStep: (
+    occurrenceId: string,
+    step: OccurrenceStepEnum,
+    rate: number,
+    comment?: string
+  ) => Promise<void>;
   getReview: (occurrenceId: string) => Promise<void>;
   occurrenceStepAvailable: string[];
-  addDispatch?: (occurrence: Occurrence, dispatch: OccurrenceDispatch) => Promise<{wasCreated: boolean, error?: string, dispatch?: OccurrenceDispatch}>;
-  cancelDispatch?: (occurrence: Occurrence, dispatch: OccurrenceDispatch, reason: string, description: string) => Promise<{wasCanceled: boolean, error?: string, dispatch?: OccurrenceDispatch}>;
+  addDispatch?: (
+    occurrence: Occurrence,
+    dispatch: OccurrenceDispatch
+  ) => Promise<{
+    wasCreated: boolean;
+    error?: string;
+    dispatch?: OccurrenceDispatch;
+  }>;
+  cancelDispatch?: (
+    occurrence: Occurrence,
+    dispatch: OccurrenceDispatch,
+    reason: string,
+    description: string
+  ) => Promise<{
+    wasCanceled: boolean;
+    error?: string;
+    dispatch?: OccurrenceDispatch;
+  }>;
 }
 
 const statusStyles = {
@@ -75,6 +105,10 @@ export const GenericCard = (props: IGenericCardProps) => {
     null
   );
   const [isLoading, setIsLoading] = useState(false);
+  const [showConfirmDialog, setShowConfirmDialog] = useState(false);
+  const [onConfirmAction, setOnConfirmAction] = useState<(() => void) | null>(
+    null
+  );
 
   const [errorDialog, setErrorDialog] = useState({
     show: false,
@@ -120,6 +154,137 @@ export const GenericCard = (props: IGenericCardProps) => {
       : isInProgress
       ? "Em progresso"
       : "Concluído";
+  };
+
+  const handleStepChange = async () => {
+    setIsLoading(true);
+
+    const lastStepIndex = props.occurrenceStepAvailable.length - 1;
+    const fromStep = props.occurrence.steps?.find((s) => !s.dtEnd)?.step;
+    const fromStepEnum = Object.keys(OccurrenceStepEnum).find(
+      (key) => OccurrenceStepEnum[key] === fromStep
+    ) as OccurrenceStepEnum;
+
+    if (
+      isInProgress &&
+      props.step !== OccurrenceStepEnum.RELEASE &&
+      OccurrenceStepEnum[
+        props.occurrenceStepAvailable[
+          lastStepIndex
+        ] as keyof typeof OccurrenceStepEnum
+      ] !== props.step
+    ) {
+      setView("changeStep");
+      setIsLoading(false);
+      return;
+    }
+
+    const currentStep = getOccurrenceStepKeyOfValue(props.step);
+    if (
+      props.occurrenceStepAvailable[lastStepIndex] === currentStep &&
+      props.step !== OccurrenceStepEnum.RELEASE &&
+      fromStepEnum === currentStep
+    ) {
+      const nextStepIndex =
+        Object.values(OccurrenceStepEnum).indexOf(props.step) + 1;
+      const nextStep = Object.values(OccurrenceStepEnum)[nextStepIndex];
+      await props.changeStep(props.occurrence, props.step, nextStep);
+      setIsLoading(false);
+      return;
+    }
+
+    if (!fromStepEnum && props.step === OccurrenceStepEnum.CALL) {
+      props.changeStep(props.occurrence, props.step, props.step);
+      setIsLoading(false);
+      return;
+    }
+
+    if (!fromStepEnum) {
+      setErrorDialog({
+        show: true,
+        title: "Erro ao iniciar etapa",
+        body: (
+          <div>
+            <div className="mb-2">
+              Para iniciar essa etapa, é necessário que a etapa de chamado tenha
+              sido iniciada.
+            </div>
+            <div className="mb-2">Campos obrigatórios não preenchidos:</div>
+            <ul className="list-disc list-inside">
+              {props
+                .getNotFilledRequiredFields(
+                  requiredFieldsByStep[
+                    fromStepEnum as keyof typeof requiredFieldsByStep
+                  ],
+                  props.occurrence
+                )
+                .map((field) => (
+                  <li key={field}>
+                    {fieldsLabels[field as keyof typeof fieldsLabels]}
+                  </li>
+                ))}
+            </ul>
+          </div>
+        ),
+      });
+      setIsLoading(false);
+      return;
+    }
+
+    const fromOccurrence = await fetchOccurrence(
+      props.occurrence.id,
+      props.persona,
+      props.finalized
+    );
+    if (!fromOccurrence) {
+      setIsLoading(false);
+      return;
+    }
+
+    if (
+      !props.isValidStep(
+        requiredFieldsByStep[fromStepEnum as keyof typeof requiredFieldsByStep],
+        fromOccurrence
+      )
+    ) {
+      setErrorDialog({
+        show: true,
+        title: "Erro ao iniciar etapa",
+        body: (
+          <div>
+            <div className="mb-2">
+              É necessário preencher todos os campos obrigatórios da etapa em
+              progresso antes de avançar.
+            </div>
+            <div className="mb-2">Campos obrigatórios não preenchidos:</div>
+            <ul className="list-disc list-inside">
+              {props
+                .getNotFilledRequiredFields(
+                  requiredFieldsByStep[
+                    fromStepEnum as keyof typeof requiredFieldsByStep
+                  ],
+                  fromOccurrence
+                )
+                .map((field) => (
+                  <li key={field}>
+                    {fieldsLabels[field as keyof typeof fieldsLabels]}
+                  </li>
+                ))}
+            </ul>
+          </div>
+        ),
+      });
+      setIsLoading(false);
+      return;
+    }
+
+    if (isInProgress && props.step === OccurrenceStepEnum.RELEASE) {
+      await props.finishOccurrence(props.occurrence);
+    } else {
+      await props.changeStep(props.occurrence, fromStepEnum, props.step);
+    }
+
+    setIsLoading(false);
   };
 
   return (
@@ -215,144 +380,14 @@ export const GenericCard = (props: IGenericCardProps) => {
               !props.finalized &&
               setIsHovered(false)
             }
-            onClick={async (e) => {
+            onClick={(e) => {
               if (isLoading || props.persona === "MANAGER" || props.finalized)
                 return;
 
               e.stopPropagation();
 
-              setIsLoading(true);
-
-              const lastStepIndex = props.occurrenceStepAvailable.length - 1;
-              const fromStep = props.occurrence.steps?.find((s) => !s.dtEnd)?.step;
-              const fromStepEnum = Object.keys(OccurrenceStepEnum).find((key) => OccurrenceStepEnum[key] === fromStep) as OccurrenceStepEnum;
-
-              // Verifica se a etapa atual não é a última e exibe o modal de mudança de etapa
-              if (
-                isInProgress && props.step !== OccurrenceStepEnum.RELEASE &&
-                OccurrenceStepEnum[props.occurrenceStepAvailable[lastStepIndex] as keyof typeof OccurrenceStepEnum] !== props.step
-              ) {
-                setView("changeStep");
-                setIsLoading(false);
-                return;
-              }
-
-              // Verifica se a etapa atual é a última (excluindo a RELEASE) e inicia a próxima etapa
-              const currentStep = getOccurrenceStepKeyOfValue(props.step);
-              if(
-                props.occurrenceStepAvailable[lastStepIndex] === currentStep && 
-                props.step !== OccurrenceStepEnum.RELEASE &&
-                fromStepEnum === currentStep
-              ) {
-                const nextStepIndex = Object.values(OccurrenceStepEnum).indexOf(props.step) + 1;
-                const nextStep = Object.values(OccurrenceStepEnum)[nextStepIndex];
-                await props.changeStep(props.occurrence, props.step, nextStep);
-                setIsLoading(false);
-                return;
-              }
-
-              // Verifica se o chamado não foi iniciado e inicia a etapa de chamado
-              if (!fromStepEnum && props.step === OccurrenceStepEnum.CALL) {
-                props.changeStep(props.occurrence, props.step, props.step);
-                setIsLoading(false);
-                return;
-              }
-
-              if (!fromStepEnum) {
-                setErrorDialog({
-                  show: true,
-                  title: "Erro ao iniciar etapa",
-                  body: (
-                    <div>
-                      <div className="mb-2">
-                        Para iniciar essa etapa, é necessário que a etapa de
-                        chamado tenha sido iniciada.
-                      </div>
-                      <div className="mb-2">
-                        Campos obrigatórios não preenchidos:
-                      </div>
-                      <ul className="list-disc list-inside">
-                        {props
-                          .getNotFilledRequiredFields(
-                            requiredFieldsByStep[
-                              fromStepEnum as keyof typeof requiredFieldsByStep
-                            ],
-                            props.occurrence
-                          )
-                          .map((field) => (
-                            <li key={field}>
-                              {fieldsLabels[field as keyof typeof fieldsLabels]}
-                            </li>
-                          ))}
-                      </ul>
-                    </div>
-                  ),
-                });
-                setIsLoading(false);
-                return;
-              }
-              
-              const fromOccurrence = await fetchOccurrence(
-                props.occurrence.id,
-                props.persona,
-                props.finalized
-              );
-              if (!fromOccurrence) {
-                setIsLoading(false);
-                return;
-              }
-              
-              if (
-                !props.isValidStep(
-                  requiredFieldsByStep[
-                    fromStepEnum as keyof typeof requiredFieldsByStep
-                  ],
-                  fromOccurrence
-                )
-              ) {
-                setErrorDialog({
-                  show: true,
-                  title: "Erro ao iniciar etapa",
-                  body: (
-                    <div>
-                      <div className="mb-2">
-                        É necessário preencher todos os campos obrigatórios da
-                        etapa em progresso antes de avançar.
-                      </div>
-                      <div className="mb-2">
-                        Campos obrigatórios não preenchidos:
-                      </div>
-                      <ul className="list-disc list-inside">
-                        {props
-                          .getNotFilledRequiredFields(
-                            requiredFieldsByStep[
-                              fromStepEnum as keyof typeof requiredFieldsByStep
-                            ],
-                            fromOccurrence
-                          )
-                          .map((field) => (
-                            <li key={field}>
-                              {fieldsLabels[field as keyof typeof fieldsLabels]}
-                            </li>
-                          ))}
-                      </ul>
-                    </div>
-                  ),
-                });
-                setIsLoading(false);
-                return;
-              }
-
-              if (isInProgress && props.step === OccurrenceStepEnum.RELEASE) {
-                await props.finishOccurrence(props.occurrence);
-              } else {
-                await props.changeStep(
-                  props.occurrence,
-                  fromStepEnum,
-                  props.step
-                );
-              }
-              setIsLoading(false);
+              setOnConfirmAction(() => () => handleStepChange());
+              setShowConfirmDialog(true);
             }}
           >
             {getStatusText()}
@@ -383,7 +418,7 @@ export const GenericCard = (props: IGenericCardProps) => {
           persona={props.persona}
           finalized={props.finalized}
           review={props.review}
-          reviewStep={props.reviewStep} 
+          reviewStep={props.reviewStep}
           occurrenceStepAvailable={props.occurrenceStepAvailable}
           addDispatch={props.addDispatch}
           cancelDispatch={props.cancelDispatch}
@@ -395,6 +430,38 @@ export const GenericCard = (props: IGenericCardProps) => {
         title={errorDialog.title}
         body={errorDialog.body}
         onClose={() => setErrorDialog({ show: false, title: "", body: <></> })}
+      />
+
+      <Dialog
+        show={showConfirmDialog}
+        title="Confirmação"
+        body={
+          <div>
+            Deseja realmente iniciar a etapa{" "}
+            <strong>{getOccurrenceStepLabelByStepValue(props.step)}</strong>?
+          </div>
+        }
+        footer={
+          <div className="display-flex justify-content-end gap-2">
+            <button
+              className="btn btn-sm btn-outline"
+              onClick={() => setShowConfirmDialog(false)}
+            >
+              Cancelar
+            </button>
+            <button
+              className="btn btn-sm btn-primary"
+              onClick={() => {
+                setShowConfirmDialog(false);
+                onConfirmAction?.();
+              }}
+            >
+              Confirmar
+            </button>
+          </div>
+        }
+        bsSize={Dialog.SIZE_XS}
+        onClose={() => setShowConfirmDialog(false)}
       />
     </>
   );
@@ -412,10 +479,7 @@ export const SkeletonGenericCard = (props: { index: number }) => {
   };
 
   return (
-    <div
-      className="p-[10px] !h-[185px]"
-      style={{ backgroundColor: "#C7D1D9" }}
-    >
+    <div className="p-[10px] !h-[185px]" style={{ backgroundColor: "#C7D1D9" }}>
       <div
         key={props.index}
         className={`width-300 border ${styles.border} rounded-lg p-4 ${styles.cardBg} text-size-14 text-gray-800`}

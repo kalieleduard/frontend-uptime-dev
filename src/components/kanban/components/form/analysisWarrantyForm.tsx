@@ -6,7 +6,10 @@ import DealershipChildForm from "./components/dealershipChildForm";
 import ServiceChildForm from "./components/serviceChildForm";
 import ErrorDialog from "../../../../components/dialogs/ErrorDialog";
 import SuccessDialog from "../../../../components/dialogs/SuccessDialog";
-import { OccurrenceStepEnum } from "../../../../enums/occurrenceStep";
+import {
+  OccurrenceStepEnum,
+  OccurrenceStepLabelEnum,
+} from "../../../../enums/occurrenceStep";
 import { fieldsLabels } from "./utils/fields-labels";
 import { Occurrence } from "../../../../models/occurrence";
 
@@ -117,9 +120,7 @@ const AnalysisWarrantyForm = (props: IForm) => {
               type="button"
               onClick={async () => {
                 if (!props.occurrence) return;
-                setHasError(
-                  !props.isValidStep(requiredServiceFields)
-                );
+                setHasError(!props.isValidStep(requiredServiceFields));
                 const success = await props.save(props.occurrence);
                 if (success) {
                   setShowSuccessDialog(true);
@@ -148,6 +149,9 @@ const AnalysisWarrantyForm = (props: IForm) => {
         body={
           <div className="space-y-4">
             <div>A etapa de análise e garantia foi salva com sucesso.</div>
+            <div>
+              Deseja avançar para a etapa {OccurrenceStepLabelEnum.CUSTOMER_OK}?{" "}
+            </div>
             {hasError && (
               <>
                 <div>

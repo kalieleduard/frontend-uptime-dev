@@ -8,7 +8,10 @@ import ErrorDialog from "../../../../components/dialogs/ErrorDialog";
 import SuccessDialog from "../../../../components/dialogs/SuccessDialog";
 import { fieldsLabels } from "./utils/fields-labels";
 import { Occurrence } from "../../../../models/occurrence";
-import { OccurrenceStepEnum } from "../../../../enums/occurrenceStep";
+import {
+  OccurrenceStepEnum,
+  OccurrenceStepLabelEnum,
+} from "../../../../enums/occurrenceStep";
 
 const PartsForm = (props: IForm) => {
   const [showErrorDialog, setShowErrorDialog] = useState(false);
@@ -151,6 +154,10 @@ const PartsForm = (props: IForm) => {
         body={
           <div className="space-y-4">
             <div>As peças foram salvas com sucesso.</div>
+            <div>
+              Deseja avançar para a etapa{" "}
+              {OccurrenceStepLabelEnum.PARTS_IN_TRANSIT}?{" "}
+            </div>
             {hasError && (
               <>
                 <div>

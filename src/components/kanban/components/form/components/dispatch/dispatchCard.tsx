@@ -29,19 +29,30 @@ interface DispatchCardProps {
 }
 
 const DispatchCard = (props: DispatchCardProps) => {
-
-  const { 
+  const {
     optionsOccurrenceType,
     optionsPayer,
-    dealership, statusColor, newStatus, setNewStatus, showCancelDialog, setShowCancelDialog, 
-    route, showCancelReasonDialog, setShowCancelReasonDialog, setNewRefusal, newRefusal, 
-    drivers, newDriverName, setNewDriverName,
+    dealership,
+    statusColor,
+    newStatus,
+    setNewStatus,
+    showCancelDialog,
+    setShowCancelDialog,
+    route,
+    showCancelReasonDialog,
+    setShowCancelReasonDialog,
+    setNewRefusal,
+    newRefusal,
+    drivers,
+    newDriverName,
+    setNewDriverName,
   } = useDispatch(props);
 
   const [errorDialog, setErrorDialog] = useState<string | null>(null);
-  
-  const [showCreateTripDialog, setShowCreateTripDialog] = useState<boolean>(false);
-  
+
+  const [showCreateTripDialog, setShowCreateTripDialog] =
+    useState<boolean>(false);
+
   return (
     <>
       <div className="p-6 mt-[10px] border rounded">
@@ -66,7 +77,10 @@ const DispatchCard = (props: DispatchCardProps) => {
                 </div>
                 <div className="flex flex-col w-[200px]">
                   <span className="text-color-dark font-semibold text-size-14">
-                    {optionsOccurrenceType.find(option => option.id === props.occurrenceDispatch.occurrenceType)?.label ?? "Socorro mecânico"}
+                    {optionsOccurrenceType.find(
+                      (option) =>
+                        option.id === props.occurrenceDispatch.occurrenceType
+                    )?.label ?? "Socorro mecânico"}
                   </span>
                   <span className="text-color-dark text-size-14">
                     {(
@@ -85,14 +99,18 @@ const DispatchCard = (props: DispatchCardProps) => {
                 </span>
                 <span className="text-color-dark text-size-14">-</span>
               </div>
-              <div className="flex flex-col">
-                <span className="text-color-dark font-semibold text-size-14">
-                  Fonte pagadora
-                </span>
-                <span className="text-color-dark text-size-14">
-                  {optionsPayer.find(option => option.id === props.occurrenceDispatch.payer)?.label ?? ''}
-                </span>
-              </div>
+              {props.persona !== "MANAGER" && (
+                <div className="flex flex-col">
+                  <span className="text-color-dark font-semibold text-size-14">
+                    Fonte pagadora
+                  </span>
+                  <span className="text-color-dark text-size-14">
+                    {optionsPayer.find(
+                      (option) => option.id === props.occurrenceDispatch.payer
+                    )?.label ?? ""}
+                  </span>
+                </div>
+              )}
             </div>
             <div className="flex items-center justify-end gap-6">
               <div className="flex items-center justify-center px-[10px] gap-2 h-[48px] bg-[#F9FDFD] border-2 border-[#CEF0F3] rounded">
@@ -213,7 +231,7 @@ const DispatchCard = (props: DispatchCardProps) => {
               <span className="text-size-14 font-semibold text-color-dark">
                 Mecânico
               </span>
-              <span className="text-size-14">{newDriverName ?? '-'}</span>
+              <span className="text-size-14">{newDriverName ?? "-"}</span>
             </div>
           </div>
 
@@ -240,13 +258,35 @@ const DispatchCard = (props: DispatchCardProps) => {
               {newStatus}
             </span>
 
-            {newStatus === "Disponível" && !['MANAGER'].includes(props.persona ?? '') /*&& !newDriverName */  && <button
-              className={`btn btn-default btn-sm`}
-              // onClick={() => setShowCreateTripDialog(true)}
-              onClick={() => window.open(`${import.meta.env.VITE_ROUTING_URL}/#/routing/trips/custom?id=${props.occurrenceDispatch.route}&trip=true`, '_blank')}
-            >
-              Atribuir  {props.occurrenceDispatch.occurrenceType?.includes('Socorro') || props.occurrenceDispatch.occurrenceType?.includes('ASSISTANCE') ? 'mecânico' : 'guincho'}
-            </button>}
+            {newStatus === "Disponível" &&
+              !["MANAGER"].includes(
+                props.persona ?? ""
+              ) /*&& !newDriverName */ && (
+                <button
+                  className={`btn btn-default btn-sm`}
+                  // onClick={() => setShowCreateTripDialog(true)}
+                  onClick={() =>
+                    window.open(
+                      `${
+                        import.meta.env.VITE_ROUTING_URL
+                      }/#/routing/trips/custom?id=${
+                        props.occurrenceDispatch.route
+                      }&trip=true`,
+                      "_blank"
+                    )
+                  }
+                >
+                  Atribuir{" "}
+                  {props.occurrenceDispatch.occurrenceType?.includes(
+                    "Socorro"
+                  ) ||
+                  props.occurrenceDispatch.occurrenceType?.includes(
+                    "ASSISTANCE"
+                  )
+                    ? "mecânico"
+                    : "guincho"}
+                </button>
+              )}
 
             {/*newStatus === "Disponível" && newDriverName && <button
               className={`btn btn-default btn-sm`}
@@ -272,7 +312,7 @@ const DispatchCard = (props: DispatchCardProps) => {
       <RefusalReasonDialog
         show={showCancelReasonDialog}
         onClose={() => setShowCancelReasonDialog(false)}
-        newRefusal={newRefusal ?? { reason: '', description: '' }}
+        newRefusal={newRefusal ?? { reason: "", description: "" }}
       />
 
       <ErrorDialog
@@ -287,7 +327,7 @@ const DispatchCard = (props: DispatchCardProps) => {
         onClose={() => setShowCreateTripDialog(false)}
         occurrence={props.occurrence}
         occurrenceDispatch={props.occurrenceDispatch}
-        routeId={props.occurrenceDispatch.route ?? ''}
+        routeId={props.occurrenceDispatch.route ?? ""}
         onTripCreated={(driverName: string) => {
           setNewStatus("Disponível");
           setNewDriverName(driverName);

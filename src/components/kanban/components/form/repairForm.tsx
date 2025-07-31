@@ -8,7 +8,10 @@ import ErrorDialog from "../../../../components/dialogs/ErrorDialog";
 import SuccessDialog from "../../../../components/dialogs/SuccessDialog";
 import { fieldsLabels } from "./utils/fields-labels";
 import { Occurrence } from "../../../../models/occurrence";
-import { OccurrenceStepEnum } from "../../../../enums/occurrenceStep";
+import {
+  OccurrenceStepEnum,
+  OccurrenceStepLabelEnum,
+} from "../../../../enums/occurrenceStep";
 
 const RepairForm = (props: IForm) => {
   const [showErrorDialog, setShowErrorDialog] = useState(false);
@@ -146,6 +149,9 @@ const RepairForm = (props: IForm) => {
         body={
           <div className="space-y-4">
             <div>O reparo foi salvo com sucesso.</div>
+            <div>
+              Deseja avançar para a etapa {OccurrenceStepLabelEnum.RELEASE}?{" "}
+            </div>
             {hasError && (
               <>
                 <div>

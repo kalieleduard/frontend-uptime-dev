@@ -8,7 +8,10 @@ import SuccessDialog from "../../../../components/dialogs/SuccessDialog";
 import { IForm } from "../../";
 import { Occurrence } from "../../../../models/occurrence";
 import { fieldsLabels } from "./utils/fields-labels";
-import { OccurrenceStepEnum } from "../../../../enums/occurrenceStep";
+import {
+  OccurrenceStepEnum,
+  OccurrenceStepLabelEnum,
+} from "../../../../enums/occurrenceStep";
 
 const FourthDiagnosisForm = (props: IForm) => {
   const [showErrorDialog, setShowErrorDialog] = useState(false);
@@ -112,9 +115,7 @@ const FourthDiagnosisForm = (props: IForm) => {
               type="button"
               onClick={async () => {
                 if (!props.occurrence) return;
-                setHasError(
-                  !props.isValidStep(requiredServiceFields)
-                );
+                setHasError(!props.isValidStep(requiredServiceFields));
                 const success = await props.save(props.occurrence);
                 if (success) {
                   setShowSuccessDialog(true);
@@ -143,6 +144,10 @@ const FourthDiagnosisForm = (props: IForm) => {
         body={
           <div className="space-y-4">
             <div>A 4ª Diagnose foi salvo com sucesso.</div>
+            <div>
+              Deseja avançar para a etapa{" "}
+              {OccurrenceStepLabelEnum.ANALYSIS_WARRANTY}?{" "}
+            </div>
             {hasError && (
               <>
                 <div>
