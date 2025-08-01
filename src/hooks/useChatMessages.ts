@@ -127,23 +127,25 @@ function useChatMessages() {
               const processedChannels = channels
                 .filter((channel: any) => channel.type === 'community' && channel.metadata?.users?.length)
                 .map((channel: any) => {
-                  const members = (channel.metadata?.users?.map((userId: string) => {
-                    const volkinho = usersData[userId]?.displayName === UPTIME_BOT_ID ? {
-                      userId: userId,
-                      displayName: 'Volkinho',
-                      profileImage: '/assets/images/volkinho.svg',
-                    } : undefined;
+                  const members = (channel.metadata?.users
+                    ?.map((userId: string) => {
+                      const volkinho = usersData[userId]?.displayName === UPTIME_BOT_ID ? {
+                        userId: userId,
+                        displayName: 'Volkinho',
+                        profileImage: '/assets/images/volkinho.svg',
+                      } : undefined;
 
-                    return volkinho || {
-                      userId: userId,
-                      displayName: usersData[userId]?.displayName === UPTIME_BOT_ID ? 'Volkinho' : (usersData[userId]?.displayName || undefined),
-                      profileImage: usersData[userId]?.profileImage || undefined,
-                    }
-                  }) || []).filter((member: any) =>
-                    member.displayName &&
-                    member.userId !== profileId &&
-                    (member.userId !== member.displayName || member.userId === UPTIME_BOT_ID)
-                  );
+                      return volkinho || {
+                        userId: userId,
+                        displayName: usersData[userId]?.displayName === UPTIME_BOT_ID ? 'Volkinho' : (usersData[userId]?.displayName || undefined),
+                        profileImage: usersData[userId]?.profileImage || undefined,
+                      }
+                    }) || [])
+                    .filter((member: any) =>
+                      member.displayName &&
+                      member.userId !== profileId &&
+                      (member.userId !== member.displayName || member.userId === UPTIME_BOT_ID)
+                    );
 
                   return {
                     id: channel._id,
