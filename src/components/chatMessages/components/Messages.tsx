@@ -97,7 +97,7 @@ const Messages = ({ loadingChats, handleNewChat, handleOpenScheduling, handleOpe
                                 {channel.hasUnreadMessage && <span className="card-info__alert" />}
                             </div>
                             <div className="flex flex-column w-4/6 card-info__name">
-                                <div className="text-color-black text-size-18 text-medium">
+                                <div className="text-color-black text-size-18 text-medium line-clamp-2">
                                     {channel.displayName.split('__')[0]}
                                 </div>
                                 <div className="text-color-gray font-size-12 truncate">

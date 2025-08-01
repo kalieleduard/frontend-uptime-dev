@@ -1,4 +1,6 @@
-import { ChannelRepository, MessageContentType, MessageRepository, UserRepository } from "@amityco/ts-sdk";
+import { ChannelRepository, MessageContentType, MessageRepository, UserRepository, Client, API_REGIONS } from "@amityco/ts-sdk";
+
+export const UPTIME_BOT_ID = 'uptime-bot-001';
 
 export interface IChannel {
     id: string;
@@ -53,46 +55,6 @@ export const createChannel = async (members: IMember[], ownerId: string): Promis
     };
 }
 
-export const listUserChannels = (
-    userId: string,
-    setChannels: (channels: IChannel[]) => void,
-    finishFetch: () => void,
-): void => {
-    let channels: IChannel[] = [];
-
-    ChannelRepository.getChannels(
-        { membership: 'member', limit: 100 },
-        (channelRes) => {
-            if (channelRes.error || !channelRes.data.length) return finishFetch();
-            for (const channel of channelRes.data.filter((channel: any) => channel.type === 'community' && channel.metadata.users?.length)) {
-                ChannelRepository.Membership.getMembers(
-                    { channelId: channel._id },
-                    (memberRes) => {
-                        if (memberRes.error || !memberRes.data.length) return finishFetch();
-                        channels.push({
-                            id: channel._id,
-                            lastActivity: new Date(channel.lastActivity!),
-                            displayName: memberRes.data
-                                .filter((member: any) => member.userId !== userId)
-                                .map((member: any) => member.user.metadata.givenName + ' ' + member.user.metadata.familyName)
-                                .join(', '),
-                            hasUnreadMessage: channel.subChannelsUnreadCount > 0,
-                            members: memberRes.data.map((member: any) => ({
-                                userId: member.userId,
-                                displayName: member.user.metadata.givenName + ' ' + member.user.metadata.familyName,
-                                profileImage: member.user.metadata.imageProfile?.fileUrl,
-                            })),
-                            profileImage: memberRes.data?.find((member: any) => member.userId !== userId)?.user?.metadata?.imageProfile?.fileUrl,
-                        });
-                        setChannels(channels);
-                        finishFetch();
-                    }
-                );
-            }
-        }
-    );
-}
-
 export const getMembers = (setMembers: (members: IMember[]) => void): void => {
     let members: IMember[] = [];
 
@@ -112,14 +74,13 @@ export const getMembers = (setMembers: (members: IMember[]) => void): void => {
     );
 }
 
-export const createTextMessage = async (newMessage: string, channelId: string, userIds?: string[]) => {
+export const createTextMessage = async (newMessage: string, channelId: string) => {
     const textMessage = {
         subChannelId: channelId,
         dataType: MessageContentType.TEXT,
         data: {
             text: newMessage,
-        },
-        userIds: userIds?.length ? userIds : undefined,
+        }
     };
 
     const { data: message } = await MessageRepository.createMessage(textMessage);
@@ -156,3 +117,119 @@ export const updateUserName = async (userId: string, givenName?: string, familyN
     console.error('Erro ao atualizar metadata:', error);
   }
 };
+
+export const sendMessageToUser = async (
+    message: string, 
+    targetUserId: string, 
+    senderUserId: string = UPTIME_BOT_ID
+): Promise<{ success: boolean; channelId?: string; error?: string }> => {
+    try {
+        let activeClient;
+        try {
+            activeClient = Client.getActiveClient();
+        } catch (error) {
+            Client.createClient(import.meta.env.VITE_AMITY_API_KEY, API_REGIONS.US);
+            activeClient = Client.getActiveClient();
+        }
+
+        const sessionHandler: Amity.SessionHandler = {
+            sessionWillRenewAccessToken(renewal: Amity.AccessTokenRenewal) {
+                renewal.renew();
+            },
+        };
+
+        await Client.login(
+            { userId: senderUserId, displayName: senderUserId },
+            sessionHandler,
+        );
+
+        let channelId: string | undefined;
+
+        try {
+            const channelsResponse = await ChannelRepository.getChannels(
+                { membership: 'member', limit: 100 },
+                (channelsData) => {
+                    const existingChannel = channelsData.data?.find((channel: any) => 
+                        channel.type === 'conversation' && 
+                        channel.metadata?.users?.includes(targetUserId) &&
+                        channel.metadata?.users?.includes(senderUserId) &&
+                        channel.metadata?.users?.length === 2
+                    );
+
+                    if (existingChannel) {
+                        channelId = existingChannel._id;
+                    }
+                }
+            );
+
+            if (!channelId) {
+                const channelResponse = await ChannelRepository.createChannel(
+                    {
+                        displayName: `Chat with ${targetUserId}`,
+                        type: 'community',
+                        userIds: [senderUserId, targetUserId],
+                        metadata: {
+                            deletedUsers: [],
+                            group: false,
+                            users: [senderUserId, targetUserId],
+                        },
+                        tags: ["private"],
+                    }
+                );
+
+                channelId = channelResponse.data._id;
+            }
+        } catch (channelError) {
+            console.error('Error handling channel:', channelError);
+            const channelResponse = await ChannelRepository.createChannel(
+                {
+                    displayName: `Chat with ${targetUserId}`,
+                    type: 'community',
+                    userIds: [senderUserId, targetUserId],
+                    metadata: {
+                        deletedUsers: [],
+                        group: false,
+                        users: [senderUserId, targetUserId],
+                    },
+                    tags: ["private"],
+                }
+            );
+
+            channelId = channelResponse.data._id;
+        }
+
+        if (!channelId) {
+            throw new Error('Failed to create or find channel');
+        }
+
+        const textMessage = {
+            subChannelId: channelId,
+            dataType: MessageContentType.TEXT,
+            data: {
+                text: message,
+            },
+        };
+
+        const messageResponse = await MessageRepository.createMessage(textMessage);
+
+        return {
+            success: true,
+            channelId: channelId,
+        };
+
+    } catch (error) {
+        console.error('Error sending message to user:', error);
+        return {
+            success: false,
+            error: error instanceof Error ? error.message : 'Unknown error occurred',
+        };
+    }
+};
+
+export const sendBotMessage = async (
+    message: string, 
+    targetUserId: string
+): Promise<{ success: boolean; channelId?: string; error?: string }> => {
+    return sendMessageToUser(message, targetUserId, UPTIME_BOT_ID);
+};
+

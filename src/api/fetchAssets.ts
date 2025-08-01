@@ -126,6 +126,8 @@ export const fetchAssetMetrics = async (assetIds: string[]): Promise<AssetMetric
 
 export const fetchComplementaryAssetsDetails = async (assetIds: string[]): Promise<{id: string, accountName: string, licensePlate: string, accountAssetId: string}[]> => {
     const apiService = new ApiService();
+
+    if(assetIds.length === 0) return [];
     
     try {
         const response = await apiService.post<any>(

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { API_REGIONS, Client } from '@amityco/ts-sdk';
-import { createTextMessage, IChannel, listUserChannels } from "../services/amityService";
+import { API_REGIONS, ChannelRepository, Client, UserRepository } from '@amityco/ts-sdk';
+import { createTextMessage, IChannel, UPTIME_BOT_ID } from "../services/amityService";
 import { fetchRoutingUserProfileId, fetchUserId } from "../api/fetchUser";
 import { useSelector } from "react-redux";
 import { getUserProfile } from "../configuration/login/loginSlice";
@@ -22,7 +22,45 @@ function useChatMessages() {
     },
   };
 
+  const fetchUsersData = async (userIds: string[]): Promise<{ [key: string]: any }> => {
+    const uniqueUserIds = [...new Set(userIds)];
+
+    const usersData: { [key: string]: any } = {};
+
+    try {
+      return new Promise<{ [key: string]: any }>((resolve) => {
+        UserRepository.getUsers(
+          { limit: 100 },
+          (usersResponse) => {
+            if (usersResponse.data) {
+              const filteredUsers = usersResponse.data.filter((user: any) =>
+                uniqueUserIds.includes(user.userId)
+              );
+
+              filteredUsers.forEach((user: any) => {
+                usersData[user.userId] = {
+                  userId: user.userId,
+                  displayName: user.metadata?.givenName && user.metadata?.familyName
+                    ? `${user.metadata.givenName} ${user.metadata.familyName}`
+                    : user.displayName || 'Unknown User',
+                  profileImage: user.metadata?.imageProfile?.fileUrl || undefined,
+                };
+              });
+            }
+
+            resolve(usersData);
+          }
+        );
+      });
+    } catch (error) {
+      console.error('Error fetching users data:', error);
+      return {};
+    }
+  };
+
   useEffect(() => {
+    let unsubscriber: (() => void) | null = null;
+
     const init = async () => {
       try {
         Client.getActiveClient()
@@ -59,22 +97,71 @@ function useChatMessages() {
           sessionStorage.setItem('amity_access_token', token);
         }
 
-        // const userData =
-        //   profileId === 'ec6e5df5-b523-4428-bacd-48d04b90a234' || !userId ?
-        //     { name: 'John Doe', firstName: 'John', lastName: 'Doe', email: 'john.doe@test.com' } : // Mock user
-        //     await fetchUser(userId);
+        const activeClient = Client.getActiveClient();
+        if (!activeClient) {
+          console.error('No active Amity client found');
+          setLoadingChats(false);
+          return;
+        }
+
+        unsubscriber = ChannelRepository.getChannels(
+          { membership: 'member', limit: 100 },
+          async ({ data: channels, onNextPage, hasNextPage, loading, error }) => {
+            if (error) {
+              console.error('Error fetching channels:', error);
+              setLoadingChats(false);
+            }
+            if (loading) {
+              setLoadingChats(true);
+            }
+            if (channels) {
+              const allUserIds: string[] = [];
+              channels.forEach((channel: any) => {
+                if (channel.metadata?.users && Array.isArray(channel.metadata.users)) {
+                  allUserIds.push(...channel.metadata.users);
+                }
+              });
+
+              const usersData = await fetchUsersData(allUserIds);
+
+              const processedChannels = channels
+                .filter((channel: any) => channel.type === 'community' && channel.metadata?.users?.length)
+                .map((channel: any) => {
+                  const members = (channel.metadata?.users?.map((userId: string) => {
+                    const volkinho = usersData[userId]?.displayName === UPTIME_BOT_ID ? {
+                      userId: userId,
+                      displayName: 'Volkinho',
+                      profileImage: '/assets/images/volkinho.svg',
+                    } : undefined;
+
+                    return volkinho || {
+                      userId: userId,
+                      displayName: usersData[userId]?.displayName === UPTIME_BOT_ID ? 'Volkinho' : (usersData[userId]?.displayName || undefined),
+                      profileImage: usersData[userId]?.profileImage || undefined,
+                    }
+                  }) || []).filter((member: any) =>
+                    member.displayName &&
+                    member.userId !== profileId &&
+                    (member.userId !== member.displayName || member.userId === UPTIME_BOT_ID)
+                  );
+
+                  return {
+                    id: channel._id,
+                    lastActivity: new Date(channel.lastActivity || new Date()),
+                    displayName: members.filter((member: any) => member.displayName).map((member: any) => member.displayName).join(', '),
+                    hasUnreadMessage: channel.subChannelsUnreadCount > 0,
+                    members: members,
+                    profileImage: members.length === 1 ? members[0].profileImage : undefined,
+                  }
+                }).filter((channel: any) => channel.displayName);
+
+              setAmityChannels(processedChannels);
+              setLoadingChats(false);
+            }
+          },
+        );
 
         // await updateUserName(profileId, userData?.firstName, userData?.lastName, userData?.accountId);
-
-        listUserChannels(
-          profileId,
-          (channels) => setAmityChannels(
-            channels
-              .filter((channel) => channel.displayName)
-              .filter((channel, index, self) => index === self.findIndex((c) => c.id === channel.id))
-          ),
-          () => setLoadingChats(false),
-        );
       } catch (error) {
         console.error(error);
         setLoadingChats(false);
@@ -82,7 +169,14 @@ function useChatMessages() {
     }
 
     init();
-  }, []);
+
+    // Cleanup function para desinscrever quando o componente for desmontado
+    return () => {
+      if (unsubscriber) {
+        unsubscriber();
+      }
+    };
+  }, [userProfile]);
 
   const handleOpenMessages = (channel: IChannel) => {
     setChannel(channel);
@@ -102,13 +196,6 @@ function useChatMessages() {
 
   const toggleSidebar = () => setShowSidebar(!showSidebar);
 
-  const sendMessageToChannel = (channelId: string, message: string, userIds?: string[]) => {
-    const channel = amityChannels.find((channel) => channel.id === channelId);
-    if (channel) {
-      createTextMessage(message, channelId, userIds);
-    }
-  }
-
   return {
     loadingChats,
     amityChannels,
@@ -121,8 +208,7 @@ function useChatMessages() {
     handleNewChat,
     handleOpenScheduling,
     handleOpenChameVolks,
-    toggleSidebar,
-    sendMessageToChannel
+    toggleSidebar
   };
 }
 
