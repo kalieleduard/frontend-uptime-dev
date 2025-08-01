@@ -150,7 +150,7 @@ export const sendMessageToUser = async (
                 { membership: 'member', limit: 100 },
                 (channelsData) => {
                     const existingChannel = channelsData.data?.find((channel: any) => 
-                        channel.type === 'conversation' && 
+                        channel.type === 'community' && 
                         channel.metadata?.users?.includes(targetUserId) &&
                         channel.metadata?.users?.includes(senderUserId) &&
                         channel.metadata?.users?.length === 2
