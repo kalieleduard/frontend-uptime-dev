@@ -79,6 +79,8 @@ export const fetchQuantityOccurrenceChartAnalytics = async (
         endDateFilter?: string | null,
         updateDateFilter?: string | null,
         updateDateFilterEnd?: string | null,
+        typeFilter?: string | null,
+        dealershipFilter?: string | null,
     },
     userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSHIP',
     finalizedFilter?: boolean,
@@ -88,8 +90,15 @@ export const fetchQuantityOccurrenceChartAnalytics = async (
         const createdAtFilter = filters.startDateFilter && filters.endDateFilter ? `&createdStartAt=${filters.startDateFilter}&createdEndAt=${filters.endDateFilter}` : '';
         const updatedAtFilter = filters.updateDateFilter && filters.updateDateFilterEnd ? `&updatedStartAt=${filters.updateDateFilter}&updatedEndAt=${filters.updateDateFilterEnd}` : '';
 
+        // CHAMEVOLKS type filter
+        let [accountId, typeFilter] = ['', filters.typeFilter];
+        if (typeFilter && typeFilter.includes('CHAMEVOLKS')) {
+            typeFilter = typeFilter.split('_')[1];
+            accountId = import.meta.env.VITE_CONTROL_TOWER_ID;
+        }
+
         const response = await apiService.post(
-            `/occurrence/analytics/${userRole}/quantity${finalizedFilter ? `/finished` : ''}?${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}`,
+            `/occurrence/analytics/${userRole}/quantity${finalizedFilter ? `/finished` : ''}?${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${typeFilter ? `&occurrenceType=${typeFilter}` : ''}${accountId ? `&createdByUuid=${accountId}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}${filters.dealershipFilter ? `&dealershipDn=${filters.dealershipFilter}` : ''}`,
             { chassisList: filters.chassisListFilter }
         );
         if (response.status === 200) {
@@ -116,6 +125,8 @@ export const fetchAverageTimeOccurrenceAnalytics = async (
         endDateFilter?: string | null,
         updateDateFilter?: string | null,
         updateDateFilterEnd?: string | null,
+        typeFilter?: string | null,
+        dealershipFilter?: string | null,
     },
     userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSHIP',
     finalizedFilter?: boolean,
@@ -125,8 +136,15 @@ export const fetchAverageTimeOccurrenceAnalytics = async (
         const createdAtFilter = filters.startDateFilter && filters.endDateFilter ? `&createdStartAt=${filters.startDateFilter}&createdEndAt=${filters.endDateFilter}` : '';
         const updatedAtFilter = filters.updateDateFilter && filters.updateDateFilterEnd ? `&updatedStartAt=${filters.updateDateFilter}&updatedEndAt=${filters.updateDateFilterEnd}` : '';
 
+        // CHAMEVOLKS type filter
+        let [accountId, typeFilter] = ['', filters.typeFilter];
+        if (typeFilter && typeFilter.includes('CHAMEVOLKS')) {
+            typeFilter = typeFilter.split('_')[1];
+            accountId = import.meta.env.VITE_CONTROL_TOWER_ID;
+        }
+
         const response = await apiService.post(
-            `/occurrence/analytics/${userRole}/average-by-step${finalizedFilter ? `/finished` : ''}?${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}`,
+            `/occurrence/analytics/${userRole}/average-by-step${finalizedFilter ? `/finished` : ''}?${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${typeFilter ? `&occurrenceType=${typeFilter}` : ''}${accountId ? `&createdByUuid=${accountId}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}${filters.dealershipFilter ? `&dealershipDn=${filters.dealershipFilter}` : ''}`,
             { chassisList: filters.chassisListFilter }
         );
         if (response.status === 200) {
@@ -147,6 +165,8 @@ export const fetchBigNumberOccurrenceAnalytics = async (
         endDateFilter?: string | null,
         updateDateFilter?: string | null,
         updateDateFilterEnd?: string | null,
+        typeFilter?: string | null,
+        dealershipFilter?: string | null,
     },
     userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSHIP',
     finalizedFilter?: boolean,
@@ -156,8 +176,15 @@ export const fetchBigNumberOccurrenceAnalytics = async (
         const createdAtFilter = filters.startDateFilter && filters.endDateFilter ? `&createdStartAt=${filters.startDateFilter}&createdEndAt=${filters.endDateFilter}` : '';
         const updatedAtFilter = filters.updateDateFilter && filters.updateDateFilterEnd ? `&updatedStartAt=${filters.updateDateFilter}&updatedEndAt=${filters.updateDateFilterEnd}` : '';
 
+        // CHAMEVOLKS type filter
+        let [accountId, typeFilter] = ['', filters.typeFilter];
+        if (typeFilter && typeFilter.includes('CHAMEVOLKS')) {
+            typeFilter = typeFilter.split('_')[1];
+            accountId = import.meta.env.VITE_CONTROL_TOWER_ID;
+        }
+
         const response = await apiService.post(
-            `/occurrence/analytics/${userRole}/big-numbers${finalizedFilter ? `/finished` : ''}?${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}`,
+            `/occurrence/analytics/${userRole}/big-numbers${finalizedFilter ? `/finished` : ''}?${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${typeFilter ? `&occurrenceType=${typeFilter}` : ''}${accountId ? `&createdByUuid=${accountId}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}${filters.dealershipFilter ? `&dealershipDn=${filters.dealershipFilter}` : ''}`,
             { chassisList: filters.chassisListFilter }
         );
         if (response.status === 200) {

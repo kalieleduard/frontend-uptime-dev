@@ -211,7 +211,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
 
         setOccurrenceList([...(localPage === 0 || page === 0 ? [] : occurrenceList), ...data]);
         setHasMoreData(!(data.length < limit));
-        setPage(localPage ? localPage + 1 : page + 1);
+        setPage(localPage || localPage === 0 ? localPage + 1 : page + 1);
         setLoading(false);
         setLoadingMoreData(false);
 
@@ -480,6 +480,8 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
             endDateFilter: startDateFilter?.end,
             updateDateFilter: updateDateFilter?.start,
             updateDateFilterEnd: updateDateFilter?.end,
+            typeFilter: typeFilter === "undefined" ? undefined : typeFilter,
+            dealershipFilter: dealershipFilter,
         }, userRole, finalizedFilter || finishedFilter);
         setChartQuantityAnalytics(prev => prev = response);
     }
@@ -492,6 +494,8 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
             endDateFilter: startDateFilter?.end,
             updateDateFilter: updateDateFilter?.start,
             updateDateFilterEnd: updateDateFilter?.end,
+            typeFilter: typeFilter === "undefined" ? undefined : typeFilter,
+            dealershipFilter: dealershipFilter,
         }, userRole, finalizedFilter || finishedFilter);
         setAverageTimeAnalytics(prev => prev = response);
     }
@@ -504,6 +508,8 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
             endDateFilter: startDateFilter?.end,
             updateDateFilter: updateDateFilter?.start,
             updateDateFilterEnd: updateDateFilter?.end,
+            typeFilter: typeFilter === "undefined" ? undefined : typeFilter,
+            dealershipFilter: dealershipFilter,
         }, userRole, finalizedFilter || finishedFilter);
         setBigNumberAnalytics(prev => prev = response);
     }
