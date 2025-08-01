@@ -121,6 +121,8 @@ export interface Occurrence {
 
   accountName?: string; // Nome da conta
   isFinished?: boolean; // Se a ocorrência foi finalizada
+
+  createdByUserProfileId?: string; // ID do perfil único do usuário que criou a ocorrência
 }
 
 export interface QuantityOccurrenceAnalytics {

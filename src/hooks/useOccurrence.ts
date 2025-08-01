@@ -12,6 +12,7 @@ import { useSelector } from "react-redux";
 import { getUserProfile } from "../configuration/login/loginSlice";
 import { fetchComplementaryAssetsDetails } from "../api/fetchAssets";
 import { fetchUser } from "../api/fetchUser";
+import { sendBotMessage } from "../services/amityService";
 
 function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSHIP', finalizedFilter?: boolean, assetIds?: string[], chassisList?: string[]) {
     const { allAssets } = useAssets();
@@ -321,6 +322,18 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
 
             await reloadOccurrenceList();
             setLoading(false);
+
+            if(occurrence.createdByUserProfileId) {
+                try {
+                    sendBotMessage(
+                        `O chamado do veículo ${occurrence.vehicleName ?? ''} com chassi ${occurrence.vehicleChassis ?? ''} está na etapa: ${OccurrenceStepLabelEnum[toStepEnum] ?? to}`,
+                        occurrence.createdByUserProfileId
+                    );
+                } catch (error) {
+                    console.error("Erro ao enviar mensagem:", error);
+                }
+            }
+            
             return newOccurrence as Occurrence;
         } catch (error: any) {
             console.error("Erro ao atualizar:", error);

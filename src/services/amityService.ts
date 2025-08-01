@@ -1,4 +1,6 @@
-import { ChannelRepository, MessageContentType, MessageRepository, UserRepository } from "@amityco/ts-sdk";
+import { ChannelRepository, MessageContentType, MessageRepository, UserRepository, Client, API_REGIONS } from "@amityco/ts-sdk";
+
+export const UPTIME_BOT_ID = 'uptime-bot';
 
 export interface IChannel {
     id: string;
@@ -53,46 +55,6 @@ export const createChannel = async (members: IMember[], ownerId: string): Promis
     };
 }
 
-export const listUserChannels = (
-    userId: string,
-    setChannels: (channels: IChannel[]) => void,
-    finishFetch: () => void,
-): void => {
-    let channels: IChannel[] = [];
-
-    ChannelRepository.getChannels(
-        { membership: 'member', limit: 100 },
-        (channelRes) => {
-            if (channelRes.error || !channelRes.data.length) return finishFetch();
-            for (const channel of channelRes.data.filter((channel: any) => channel.type === 'community' && channel.metadata.users?.length)) {
-                ChannelRepository.Membership.getMembers(
-                    { channelId: channel._id },
-                    (memberRes) => {
-                        if (memberRes.error || !memberRes.data.length) return finishFetch();
-                        channels.push({
-                            id: channel._id,
-                            lastActivity: new Date(channel.lastActivity!),
-                            displayName: memberRes.data
-                                .filter((member: any) => member.userId !== userId)
-                                .map((member: any) => member.user.metadata.givenName + ' ' + member.user.metadata.familyName)
-                                .join(', '),
-                            hasUnreadMessage: channel.subChannelsUnreadCount > 0,
-                            members: memberRes.data.map((member: any) => ({
-                                userId: member.userId,
-                                displayName: member.user.metadata.givenName + ' ' + member.user.metadata.familyName,
-                                profileImage: member.user.metadata.imageProfile?.fileUrl,
-                            })),
-                            profileImage: memberRes.data?.find((member: any) => member.userId !== userId)?.user?.metadata?.imageProfile?.fileUrl,
-                        });
-                        setChannels(channels);
-                        finishFetch();
-                    }
-                );
-            }
-        }
-    );
-}
-
 export const getMembers = (setMembers: (members: IMember[]) => void): void => {
     let members: IMember[] = [];
 
@@ -118,7 +80,7 @@ export const createTextMessage = async (newMessage: string, channelId: string) =
         dataType: MessageContentType.TEXT,
         data: {
             text: newMessage,
-        },
+        }
     };
 
     const { data: message } = await MessageRepository.createMessage(textMessage);
@@ -131,27 +93,113 @@ export const markAllMessageAsRead = async (channelId: string) => {
 }
 
 export const updateUserName = async (userId: string, givenName?: string, familyName?: string, accountId?: string) => {
-  try {
-    UserRepository.getUser(userId, async response => {
-        const user = response.data;
-        const metadata = user?.metadata || {};
-        if(metadata.givenName === givenName && metadata.familyName === familyName && metadata.rioId === accountId) return;
-        if(!givenName || !familyName || !accountId || userId === 'ec6e5df5-b523-4428-bacd-48d04b90a234') return;
-        await UserRepository.updateUser(
-            userId, 
-            {  
-                metadata: { 
-                    ...metadata, 
-                    givenName, 
-                    familyName, 
-                    rioId: accountId, 
-                    accountId, 
-                    displayName: '',
-                } 
+    try {
+        UserRepository.getUser(userId, async response => {
+            const user = response.data;
+            const metadata = user?.metadata || {};
+            if (metadata.givenName === givenName && metadata.familyName === familyName && metadata.rioId === accountId) return;
+            if (!givenName || !familyName || !accountId || userId === 'ec6e5df5-b523-4428-bacd-48d04b90a234') return;
+            await UserRepository.updateUser(
+                userId,
+                {
+                    metadata: {
+                        ...metadata,
+                        givenName,
+                        familyName,
+                        rioId: accountId,
+                        accountId,
+                        displayName: '',
+                    }
+                }
+            );
+        });
+    } catch (error) {
+        console.error('Erro ao atualizar metadata:', error);
+    }
+};
+
+export const sendMessageToUser = async (
+    message: string,
+    targetUserId: string,
+    senderUserId: string = UPTIME_BOT_ID
+) => {
+    let unsubscriber: (() => void) | null = null;
+
+    try {
+        let activeClient;
+        try {
+            activeClient = Client.getActiveClient();
+        } catch (error) {
+            Client.createClient(import.meta.env.VITE_AMITY_API_KEY, API_REGIONS.US);
+            activeClient = Client.getActiveClient();
+        }
+
+        const sessionHandler: Amity.SessionHandler = {
+            sessionWillRenewAccessToken(renewal: Amity.AccessTokenRenewal) {
+                renewal.renew();
+            },
+        };
+
+        await Client.login(
+            { userId: senderUserId, displayName: senderUserId },
+            sessionHandler,
+        );
+
+        let textMessage = {
+            subChannelId: '',
+            dataType: MessageContentType.TEXT,
+            data: {
+                text: message,
+            },
+        };
+
+        unsubscriber = ChannelRepository.getChannels(
+            { membership: 'member', limit: 100 },
+            async (channelsData) => {
+                if(channelsData.loading) return;
+
+                const existingChannel = channelsData.data?.find((channel: any) =>
+                    channel.type === 'community' &&
+                    channel.metadata?.users?.includes(targetUserId) &&
+                    channel.metadata?.users?.includes(senderUserId) &&
+                    channel.metadata?.users?.length === 2
+                );
+                const channelId = existingChannel?._id;
+                if (channelId) {
+                    textMessage.subChannelId = channelId;
+                    console.log('Enviando mensagem para canal existente', channelsData.data, textMessage);
+                    MessageRepository.createMessage(textMessage);
+                } else {
+                    const channelResponse = await ChannelRepository.createChannel(
+                        {
+                            displayName: `Chat with ${targetUserId}`,
+                            type: 'community',
+                            userIds: [senderUserId, targetUserId],
+                            metadata: {
+                                deletedUsers: [],
+                                group: false,
+                                users: [senderUserId, targetUserId],
+                            },
+                            tags: ["private"],
+                        }
+                    );
+                    textMessage.subChannelId = channelResponse.data._id;
+                    MessageRepository.createMessage(textMessage);
+                }
             }
         );
-    });
-  } catch (error) {
-    console.error('Erro ao atualizar metadata:', error);
-  }
+
+        return unsubscriber();
+
+    } catch (error) {
+        console.error('Error sending message to user:', error);
+    }
 };
+
+export const sendBotMessage = async (
+    message: string,
+    targetUserId: string
+) => {
+    return sendMessageToUser(message, targetUserId, UPTIME_BOT_ID);
+};
+

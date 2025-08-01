@@ -81,6 +81,7 @@ export const occurrenceToJson = (occurrence: Occurrence): any => {
     },
     "partnerId": occurrence.partnerId,
     "createdBy": occurrence.createdBy,
+    "createdByUserProfileId": occurrence.createdByUserProfileId,
   }
 };
 
@@ -144,5 +145,6 @@ export const createOccurrenceJson = (occurrence: Occurrence): any => {
       "serviceBayId": occurrence.serviceBaySchedule.serviceBay?.id,
       "dn": occurrence.dealershipDn
     } : null,
+    "createdByUserProfileId": occurrence.createdByUserProfileId,
   }
 };
