@@ -326,7 +326,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
             if(occurrence.createdByUserProfileId) {
                 try {
                     sendBotMessage(
-                        `O chamado do veículo ${occurrence.vehicleName ?? ''} com chassi ${occurrence.vehicleChassis ?? ''} foi atualizado para ${OccurrenceStepLabelEnum[toStepEnum] ?? to}`,
+                        `O chamado do veículo ${occurrence.vehicleName ?? ''} com chassi ${occurrence.vehicleChassis ?? ''} está na etapa: ${OccurrenceStepLabelEnum[toStepEnum] ?? to}`,
                         occurrence.createdByUserProfileId
                     );
                 } catch (error) {
