@@ -1145,11 +1145,11 @@ const ServiceChildForm = (props: IChildForm) => {
 
         {props.hiddenFields.includes("partOrderNumber") ? null : (
           <div>
-            {props.occurrence?.partOrders?.map((partOrder: any, index: number) => (
+            {(props.occurrence?.partOrders ?? []).map((partOrder: any, index: number) => (
               <div className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""}`}>
                 {props.hiddenFields.includes("partOrderNumber") ? null : (
                   <div
-                    className={`form-group form-group-lg w-1/3 ${props.hasError &&
+                    className={`form-group form-group-lg w-full ${props.hasError &&
                       !partOrder.number
                       ? "has-error"
                       : ""
@@ -1182,7 +1182,7 @@ const ServiceChildForm = (props: IChildForm) => {
                 {props.hiddenFields.includes("partOrderStatusOrder") ? null :
                   (
                     <div
-                      className={`form-group form-group-lg w-1/3 ${props.hasError &&
+                      className={`form-group form-group-lg w-full ${props.hasError &&
                         !partOrder.status
                         ? "has-error"
                         : ""
@@ -1215,7 +1215,7 @@ const ServiceChildForm = (props: IChildForm) => {
 
                 {props.hiddenFields.includes("partOrderDtOrder") ? null : (
                   <div
-                    className={`form-group form-group-lg w-1/3 ${props.hasError &&
+                    className={`form-group form-group-lg w-full ${props.hasError &&
                       !partOrder.date
                       ? "has-error"
                       : ""
@@ -1251,6 +1251,27 @@ const ServiceChildForm = (props: IChildForm) => {
                         }}
                       />
                     )}
+
+                  </div>
+                )}
+
+                {props.disabledAllFields ||
+                  props.disabledFields.includes("partOrders") ? null : (
+                  <div className="form-group form-group-lg">
+                    <button
+                      className="text-color-info bg-transparent border-none cursor-pointer text-size-18 w-full h-full"
+                      onClick={() =>
+                        props.occurrence &&
+                        props.setOccurrenceValue(
+                          "partOrders",
+                          (props.occurrence?.partOrders ?? []).filter(
+                            (p) => p.number !== partOrder.number
+                          )
+                        )
+                      }
+                    >
+                      <span className="rioglyph rioglyph-trash text-color-info" />
+                    </button>
                   </div>
                 )}
               </div>
