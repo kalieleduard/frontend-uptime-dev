@@ -13,8 +13,8 @@ import DispatchCard from "./dispatch/dispatchCard";
 import ServiceBayScheduleCard from "./serviceBaySchedule/serviceBaySchedule";
 import { ServiceBaySchedule } from "../../../../../models/serviceBay";
 import { useEffect } from "react";
-import useParts from "../../../../../hooks/useParts";
-import { MaintenancePart } from "../../../../../models/checkup";
+import SearchAutocomplete from "../../../../form/searchAutocomplete";
+import { fetchParts } from "../../../../../api/fetchParts";
 
 const ServiceChildForm = (props: IChildForm) => {
   const [newDispatches, setNewDispatches] = useState<OccurrenceDispatch[]>([]);
@@ -42,11 +42,6 @@ const ServiceChildForm = (props: IChildForm) => {
       props.setOccurrenceValue("vehicleCriticalPayload", false);
     }
   }, []);
-
-  const { parts } = useParts(
-    props.occurrence?.vehicleModel || "",
-    props.occurrence?.vehicleOdometer || 0
-  );
 
   // TODO: Verificar se é necessário
   // const [manualLocation, setManualLocation] = useState(
@@ -1116,7 +1111,7 @@ const ServiceChildForm = (props: IChildForm) => {
                           : ""}
                       </label>
                     ) : null}
-                    <Select
+                    {/* <Select
                       id="partNumber"
                       options={[
                         { id: "undefined", label: "Selecione a peça" },
@@ -1163,6 +1158,51 @@ const ServiceChildForm = (props: IChildForm) => {
                         props.disabledFields.includes("partOrderParts")
                       }
                       placeholder="Peça"
+                    /> */}
+                    <SearchAutocomplete
+                      id="partNumber"
+                      defaultValue={part.partNumber ?? undefined}
+                      placeholder="Peça"
+                      fetchOptions={fetchParts}
+                      optionLabel={{
+                        code: "Código",
+                        description: "Descrição",
+                      }}
+                      onSelectedOption={(e: any) => {
+                        if (e?.id !== "undefined") {
+                          const newParts = [
+                            ...(props.occurrence?.partOrderParts ?? []),
+                          ];
+                          newParts[index] = {
+                            ...part,
+                            partNumber: e?.id,
+                            id: part.id,
+                          };
+                          props.occurrence &&
+                            props.setOccurrenceValue(
+                              "partOrderParts",
+                              newParts
+                            );
+                        } else {
+                          const newParts = [
+                            ...(props.occurrence?.partOrderParts ?? []),
+                          ];
+                          newParts[index] = {
+                            ...part,
+                            partNumber: undefined,
+                            id: part.id,
+                          };
+                          props.occurrence &&
+                            props.setOccurrenceValue(
+                              "partOrderParts",
+                              newParts
+                            );
+                        }
+                      }}
+                      disabled={
+                        props.disabledAllFields ||
+                        props.disabledFields.includes("partOrderParts")
+                      }
                     />
                   </div>
 
