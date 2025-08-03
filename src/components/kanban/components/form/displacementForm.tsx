@@ -158,10 +158,12 @@ const DisplacementForm = (props: IForm) => {
         body={
           <div className="space-y-4">
             <div>O deslocamento foi salvo com sucesso.</div>
-            <div>
-              Deseja avançar para a etapa{" "}
-              {OccurrenceStepLabelEnum.SECOND_DIAGNOSIS}?{" "}
-            </div>
+            {!hasError && (
+              <div>
+                Deseja avançar para a etapa{" "}
+                {OccurrenceStepLabelEnum.SECOND_DIAGNOSIS}?{" "}
+              </div>
+            )}
             {hasError && (
               <>
                 <div>

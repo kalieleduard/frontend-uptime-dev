@@ -149,9 +149,11 @@ const AwaitingRepairForm = (props: IForm) => {
         body={
           <div className="space-y-4">
             <div>A etapa de aguardando reparo foi salva com sucesso.</div>
-            <div>
-              Deseja avançar para a etapa {OccurrenceStepLabelEnum.REPAIR}?{" "}
-            </div>
+            {!hasError && (
+              <div>
+                Deseja avançar para a etapa {OccurrenceStepLabelEnum.REPAIR}?{" "}
+              </div>
+            )}
             {hasError && (
               <>
                 <div>

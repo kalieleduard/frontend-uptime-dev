@@ -215,9 +215,11 @@ const CallForm = (props: IForm) => {
         body={
           <div className="space-y-4">
             <div>O chamado foi salvo com sucesso.</div>
-            <div>
-              Deseja avançar para a etapa {OccurrenceStepLabelEnum.SCREENING}?{" "}
-            </div>
+            {!hasError && (
+              <div>
+                Deseja avançar para a etapa {OccurrenceStepLabelEnum.SCREENING}?{" "}
+              </div>
+            )}
             {hasError && (
               <>
                 <div>

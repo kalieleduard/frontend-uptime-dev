@@ -156,10 +156,12 @@ const RemovalForm = (props: IForm) => {
         body={
           <div className="space-y-4">
             <div>A remoção foi salva com sucesso.</div>
-            <div>
-              Deseja avançar para a etapa{" "}
-              {OccurrenceStepLabelEnum.THIRD_DIAGNOSIS}?{" "}
-            </div>
+            {!hasError && (
+              <div>
+                Deseja avançar para a etapa{" "}
+                {OccurrenceStepLabelEnum.THIRD_DIAGNOSIS}?{" "}
+              </div>
+            )}
             {hasError && (
               <>
                 <div>

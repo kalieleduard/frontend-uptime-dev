@@ -15,9 +15,31 @@ import { ServiceBaySchedule } from "../../../../../models/serviceBay";
 import { useEffect } from "react";
 import useParts from "../../../../../hooks/useParts";
 import { MaintenancePart } from "../../../../../models/checkup";
+import { FailureType, FailureMode } from "../../../../../enums/failureTypes";
+import { failureTypeToModeMap } from "../../../../../enums/failureTypeToModeMap";
 
 const ServiceChildForm = (props: IChildForm) => {
   const [newDispatches, setNewDispatches] = useState<OccurrenceDispatch[]>([]);
+  const [failures, setFailures] = useState<
+    { id: string; failureType?: FailureType; failureMode?: FailureMode }[]
+  >([
+    {
+      id: new Date().getTime().toString(),
+      failureType: undefined,
+      failureMode: undefined,
+    },
+  ]);
+
+  const handleAddFailure = () => {
+    setFailures([
+      ...failures,
+      {
+        id: new Date().getTime().toString(),
+        failureType: undefined,
+        failureMode: undefined,
+      },
+    ]);
+  };
 
   useEffect(() => {
     if (
@@ -271,6 +293,71 @@ const ServiceChildForm = (props: IChildForm) => {
             </div>
           )}
         </div>
+
+        {failures.map((failure, index) => (
+          <div
+            key={failure.id}
+            className={`flex justify-between w-full gap-6 ${
+              isMobile() ? "flex-wrap" : ""
+            }`}
+          >
+            <div className="form-group form-group-lg w-full">
+              <label htmlFor={`failureType-${failure.id}`} className="truncate">
+                Tipo de Falha
+              </label>
+              <Select
+                id={`failureType-${failure.id}`}
+                value={[failure.failureType ?? "undefined"]}
+                options={[
+                  { id: "undefined", label: "Selecione o tipo de falha" },
+                  ...Object.values(FailureType).map((type) => ({
+                    id: type,
+                    label: type.replaceAll("_", " "),
+                  })),
+                ]}
+                useFilter
+                onChange={(e) => {
+                  const failureType = e?.id as FailureType | undefined;
+                  const failureMode = failureType
+                    ? failureTypeToModeMap[failureType]?.[0]
+                    : undefined;
+
+                  const updatedFailures = failures.map((f) =>
+                    f.id === failure.id
+                      ? {
+                          ...f,
+                          failureType,
+                          failureMode,
+                        }
+                      : f
+                  );
+                  setFailures(updatedFailures);
+                }}
+                disabled={props.disabledAllFields}
+              />
+            </div>
+
+            <div className="form-group form-group-lg w-full">
+              <label htmlFor={`failureMode-${failure.id}`} className="truncate">
+                Modo de Falha
+              </label>
+              <input
+                id={`failureMode-${failure.id}`}
+                className="form-control"
+                value={failure.failureMode ?? ""}
+                disabled
+              />
+            </div>
+          </div>
+        ))}
+
+        <span
+          className="cursor-pointer flex items-center mt-[-5px] mb-[20px]"
+          onClick={handleAddFailure}
+        >
+          <span className="text-color-primary rioglyph rioglyph-plus-sign"></span>
+          <span className="text-color-primary text-[600]">Incluir Falha</span>
+        </span>
 
         <div
           className={`flex justify-between w-full gap-6 ${

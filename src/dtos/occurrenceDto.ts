@@ -1,10 +1,21 @@
-import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../enums/occurrenceStep";
-import { Occurrence, OccurrenceDispatch, OccurrenceStep } from "../models/occurrence";
+import {
+  OccurrenceStepEnum,
+  OccurrenceStepLabelEnum,
+} from "../enums/occurrenceStep";
+import {
+  Occurrence,
+  OccurrenceDispatch,
+  OccurrenceStep,
+} from "../models/occurrence";
 import { ServiceBayScheduleDto } from "./serviceBayDto";
 
 export const OccurrenceStepDto = (data: any): OccurrenceStep => ({
   id: data.uuid,
-  name: OccurrenceStepLabelEnum[Object.keys(OccurrenceStepEnum).find(key => OccurrenceStepEnum[key] === data.stepId) as keyof typeof OccurrenceStepLabelEnum],
+  name: OccurrenceStepLabelEnum[
+    Object.keys(OccurrenceStepEnum).find(
+      (key) => OccurrenceStepEnum[key] === data.stepId
+    ) as keyof typeof OccurrenceStepLabelEnum
+  ],
   step: data.stepId as OccurrenceStepEnum,
   report: data.report,
   observation: data.observation,
@@ -15,18 +26,22 @@ export const OccurrenceStepDto = (data: any): OccurrenceStep => ({
 });
 
 export const SummaryOccurrenceStepDto = (data: any): OccurrenceStep => ({
-  id: data.uuid ?? '',
+  id: data.uuid ?? "",
   name: data.stepDescription,
   step: data.stepName as OccurrenceStepEnum,
-  dtStart: data.startDate ? new Date(data.startDate + 'Z') : undefined,
-  dtEnd: data.endDate ? new Date(data.endDate + 'Z') : undefined,
+  dtStart: data.startDate ? new Date(data.startDate + "Z") : undefined,
+  dtEnd: data.endDate ? new Date(data.endDate + "Z") : undefined,
   estimatedTime: data.estimatedTime,
   latest: data.latest ?? 0,
 });
 
 export const OccurrenceDto = (data: any): Occurrence => {
-
-  const toBoolean = (value: string) => value === "true" || value === "-" ? true : value === "false" ? false : undefined;
+  const toBoolean = (value: string) =>
+    value === "true" || value === "-"
+      ? true
+      : value === "false"
+      ? false
+      : undefined;
 
   return {
     id: data.uuid,
@@ -56,11 +71,17 @@ export const OccurrenceDto = (data: any): Occurrence => {
     observation: data.observation,
     status: data.status,
     isFinished: data.isFinished,
-    
+
     // Campos de pedido de peça
-    partOrderDtOrder: data.partOrder?.dtOrder ? new Date(data.partOrder.dtOrder) : undefined,
-    partOrderDtEstimate: data.partOrder?.dtEstimate ? new Date(data.partOrder.dtEstimate) : undefined,
-    partOrderDtDeliveryEstimate: data.partOrder?.dtDeliveryEstimate ? new Date(data.partOrder.dtDeliveryEstimate) : undefined,
+    partOrderDtOrder: data.partOrder?.dtOrder
+      ? new Date(data.partOrder.dtOrder)
+      : undefined,
+    partOrderDtEstimate: data.partOrder?.dtEstimate
+      ? new Date(data.partOrder.dtEstimate)
+      : undefined,
+    partOrderDtDeliveryEstimate: data.partOrder?.dtDeliveryEstimate
+      ? new Date(data.partOrder.dtDeliveryEstimate)
+      : undefined,
     partOrderStatus: data.partOrder?.status,
     partOrderNumber: data.partOrder?.orderNumber,
     partOrderStatusOrder: data.partOrder?.statusOrder,
@@ -120,9 +141,14 @@ export const OccurrenceDto = (data: any): Occurrence => {
 
     dispatches: (data.dispatches ?? []).map(OccurrenceDispatchDto),
 
-    serviceBaySchedule: data.serviceBaySchedule?.active ? ServiceBayScheduleDto(data.serviceBaySchedule) : undefined,
+    serviceBaySchedule: data.serviceBaySchedule?.active
+      ? ServiceBayScheduleDto(data.serviceBaySchedule)
+      : undefined,
 
     createdByUserProfileId: data.createdByUserProfileId,
+
+    failureMode: data.failureMode,
+    failureType: data.failureType,
   };
 };
 
@@ -138,7 +164,9 @@ export const SummaryOccurrenceDto = (data: any): Occurrence => ({
   criticality: data.criticality,
   scheduleId: data.scheduleUuid,
   steps: Object.values(data.steps ?? {}).map(SummaryOccurrenceStepDto),
-  serviceBaySchedule: data.serviceBaySchedule?.active ? ServiceBayScheduleDto(data.serviceBaySchedule) : undefined,
+  serviceBaySchedule: data.serviceBaySchedule?.active
+    ? ServiceBayScheduleDto(data.serviceBaySchedule)
+    : undefined,
   isFinished: data.endDate ? true : false,
   createdByUserProfileId: data.createdByUserProfileId,
 });

@@ -153,9 +153,11 @@ const SecondDiagnosisForm = (props: IForm) => {
         body={
           <div className="space-y-4">
             <div>O segundo diagnóstico foi salvo com sucesso.</div>
-            <div>
-              Deseja avançar para a etapa {OccurrenceStepLabelEnum.REMOVAL}?{" "}
-            </div>
+            {!hasError && (
+              <div>
+                Deseja avançar para a etapa {OccurrenceStepLabelEnum.REMOVAL}?{" "}
+              </div>
+            )}
             {hasError && (
               <>
                 <div>
