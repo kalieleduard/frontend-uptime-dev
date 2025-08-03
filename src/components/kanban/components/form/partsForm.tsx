@@ -154,10 +154,12 @@ const PartsForm = (props: IForm) => {
         body={
           <div className="space-y-4">
             <div>As peças foram salvas com sucesso.</div>
-            <div>
-              Deseja avançar para a etapa{" "}
-              {OccurrenceStepLabelEnum.PARTS_IN_TRANSIT}?{" "}
-            </div>
+            {!hasError && (
+              <div>
+                Deseja avançar para a etapa{" "}
+                {OccurrenceStepLabelEnum.PARTS_IN_TRANSIT}?{" "}
+              </div>
+            )}
             {hasError && (
               <>
                 <div>

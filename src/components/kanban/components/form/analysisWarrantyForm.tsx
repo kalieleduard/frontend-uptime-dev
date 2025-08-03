@@ -149,9 +149,12 @@ const AnalysisWarrantyForm = (props: IForm) => {
         body={
           <div className="space-y-4">
             <div>A etapa de análise e garantia foi salva com sucesso.</div>
-            <div>
-              Deseja avançar para a etapa {OccurrenceStepLabelEnum.CUSTOMER_OK}?{" "}
-            </div>
+            {!hasError && (
+              <div>
+                Deseja avançar para a etapa{" "}
+                {OccurrenceStepLabelEnum.CUSTOMER_OK}?{" "}
+              </div>
+            )}
             {hasError && (
               <>
                 <div>

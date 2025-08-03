@@ -25,6 +25,7 @@ export const requiredFieldsByStep = {
     "vehiclePayloadType",
     "vehicleMaximumPayload",
     "vehicleCriticalPayload",
+    "failureType",
   ],
   CALL_PREVENTIVE_CHECKUP: [
     "vehicleOdometer",
@@ -34,7 +35,7 @@ export const requiredFieldsByStep = {
     "criticality",
   ],
 
-  SCREENING: ["vehicleStopped"],
+  SCREENING: ["vehicleStopped", "failureType"],
   SCREENING_PREVENTIVE_CHECKUP: [],
 
   DISPLACEMENT: [
@@ -42,6 +43,7 @@ export const requiredFieldsByStep = {
     "driverCheckInDriver",
     "mechanicLocation",
     "towTruckLocation",
+    "failureType",
   ],
   DISPLACEMENT_PREVENTIVE_CHECKUP: ["vehicleStopped"],
 
@@ -52,6 +54,7 @@ export const requiredFieldsByStep = {
     "driverCheckInDriver",
     "mechanicLocation",
     "towTruckLocation",
+    "failureType",
   ],
   SECOND_DIAGNOSIS_PREVENTIVE_CHECKUP: [],
 
@@ -62,23 +65,25 @@ export const requiredFieldsByStep = {
     "driverCheckInDriver",
     "mechanicLocation",
     "towTruckLocation",
+    "failureType",
   ],
   REMOVAL_PREVENTIVE_CHECKUP: [
     "driverCheckInDriver",
     "mechanicLocation",
     "towTruckLocation",
+    "failureType",
   ],
 
-  THIRD_DIAGNOSIS: ["vehicleStopped"],
+  THIRD_DIAGNOSIS: ["vehicleStopped", "failureType"],
   THIRD_DIAGNOSIS_PREVENTIVE_CHECKUP: [],
 
-  FOURTH_DIAGNOSIS: ["vehicleStopped", "tasNumber", "tasStatus"],
+  FOURTH_DIAGNOSIS: ["vehicleStopped", "tasNumber", "tasStatus", "failureType"],
   FOURTH_DIAGNOSIS_PREVENTIVE_CHECKUP: [],
 
-  ANALYSIS_WARRANTY: ["vehicleStopped"],
+  ANALYSIS_WARRANTY: ["vehicleStopped", "failureType"],
   ANALYSIS_WARRANTY_PREVENTIVE_CHECKUP: [],
 
-  CUSTOMER_OK: ["vehicleStopped"],
+  CUSTOMER_OK: ["vehicleStopped", "failureType"],
   CUSTOMER_OK_PREVENTIVE_CHECKUP: [],
 
   PARTS: [
@@ -87,6 +92,7 @@ export const requiredFieldsByStep = {
     "partOrderDtOrder",
     "partOrderDtEstimate",
     "partOrderDtDeliveryEstimate",
+    "failureType",
   ],
   PARTS_PREVENTIVE_CHECKUP: [
     "partOrderNumber",
@@ -95,15 +101,15 @@ export const requiredFieldsByStep = {
     "partOrderDtDeliveryEstimate",
   ],
 
-  PARTS_IN_TRANSIT: ["vehicleStopped"],
+  PARTS_IN_TRANSIT: ["vehicleStopped", "failureType"],
   PARTS_IN_TRANSIT_PREVENTIVE_CHECKUP: [],
 
-  AWAITING_REPAIR: ["vehicleStopped"],
+  AWAITING_REPAIR: ["vehicleStopped", "failureType"],
   AWAITING_REPAIR_PREVENTIVE_CHECKUP: [],
 
-  REPAIR: ["vehicleStopped"],
+  REPAIR: ["vehicleStopped", "failureType"],
   REPAIR_PREVENTIVE_CHECKUP: [],
 
-  RELEASE: ["vehicleStopped", "solutionProposed"],
+  RELEASE: ["vehicleStopped", "solutionProposed", "failureType"],
   RELEASE_PREVENTIVE_CHECKUP: ["solutionProposed"],
 };

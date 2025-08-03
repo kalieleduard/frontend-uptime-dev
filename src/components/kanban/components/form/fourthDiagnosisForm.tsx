@@ -144,10 +144,12 @@ const FourthDiagnosisForm = (props: IForm) => {
         body={
           <div className="space-y-4">
             <div>A 4ª Diagnose foi salvo com sucesso.</div>
-            <div>
-              Deseja avançar para a etapa{" "}
-              {OccurrenceStepLabelEnum.ANALYSIS_WARRANTY}?{" "}
-            </div>
+            {!hasError && (
+              <div>
+                Deseja avançar para a etapa{" "}
+                {OccurrenceStepLabelEnum.ANALYSIS_WARRANTY}?{" "}
+              </div>
+            )}
             {hasError && (
               <>
                 <div>

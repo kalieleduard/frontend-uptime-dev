@@ -1,4 +1,7 @@
-import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../enums/occurrenceStep";
+import {
+  OccurrenceStepEnum,
+  OccurrenceStepLabelEnum,
+} from "../enums/occurrenceStep";
 import { ServiceBaySchedule } from "./serviceBay";
 
 export interface OccurrenceStep {
@@ -112,8 +115,8 @@ export interface Occurrence {
 
   // Mechanical Assistance
   dispatches?: OccurrenceDispatch[];
-  boxMechanic?: string;  // Consultor mecânico para o box
-  boxDate?: Date | string;  // Data/Hora do agendamento do box
+  boxMechanic?: string; // Consultor mecânico para o box
+  boxDate?: Date | string; // Data/Hora do agendamento do box
   repairBox?: string;
   createdAt?: Date;
   updatedAt?: Date;
@@ -126,14 +129,16 @@ export interface Occurrence {
   isFinished?: boolean; // Se a ocorrência foi finalizada
 
   createdByUserProfileId?: string; // ID do perfil único do usuário que criou a ocorrência
+  failureType?: string;
+  failureMode?: string;
 }
 
 export interface QuantityOccurrenceAnalytics {
   monthly: {
-    [key: string]: { yearMonth: string, quantity: number }[];
+    [key: string]: { yearMonth: string; quantity: number }[];
   };
   daily: {
-    [key: string]: { day: string, quantity: number }[];
+    [key: string]: { day: string; quantity: number }[];
   };
 }
 
@@ -172,4 +177,3 @@ export interface OccurrenceDispatch {
   descriptionRefusal?: string;
   driver?: string;
 }
-

@@ -155,10 +155,12 @@ const ScreeningForm = (props: IForm) => {
         body={
           <div className="space-y-4">
             <div>A triagem foi salva com sucesso.</div>
-            <div>
-              Deseja avançar para a etapa {OccurrenceStepLabelEnum.DISPLACEMENT}
-              ?{" "}
-            </div>
+            {!hasError && (
+              <div>
+                Deseja avançar para a etapa{" "}
+                {OccurrenceStepLabelEnum.DISPLACEMENT}?{" "}
+              </div>
+            )}
             {hasError && (
               <>
                 <div>
