@@ -338,6 +338,8 @@ const ServiceChildForm = (props: IChildForm) => {
                         }
                       : f
                   );
+                  props.occurrence &&
+                    props.setOccurrenceValue("failures", updatedFailures);
                   setFailures(updatedFailures);
                 }}
                 disabled={props.disabledAllFields}
@@ -1198,57 +1200,9 @@ const ServiceChildForm = (props: IChildForm) => {
                           : ""}
                       </label>
                     ) : null}
-                    {/* <Select
-                      id="partNumber"
-                      options={[
-                        { id: "undefined", label: "Selecione a peça" },
-                        ...(parts?.map((part: MaintenancePart) => ({
-                          id: part.code,
-                          label: `${part.code} - ${part.description}`,
-                        })) ?? []),
-                      ]}
-                      useFilter
-                      value={[part.partNumber ?? "undefined"]}
-                      onChange={(e) => {
-                        if (e?.id !== "undefined") {
-                          const newParts = [
-                            ...(props.occurrence?.partOrderParts ?? []),
-                          ];
-                          newParts[index] = {
-                            ...part,
-                            partNumber: e?.id,
-                            id: part.id,
-                          };
-                          props.occurrence &&
-                            props.setOccurrenceValue(
-                              "partOrderParts",
-                              newParts
-                            );
-                        } else {
-                          const newParts = [
-                            ...(props.occurrence?.partOrderParts ?? []),
-                          ];
-                          newParts[index] = {
-                            ...part,
-                            partNumber: undefined,
-                            id: part.id,
-                          };
-                          props.occurrence &&
-                            props.setOccurrenceValue(
-                              "partOrderParts",
-                              newParts
-                            );
-                        }
-                      }}
-                      disabled={
-                        props.disabledAllFields ||
-                        props.disabledFields.includes("partOrderParts")
-                      }
-                      placeholder="Peça"
-                    /> */}
                     <SearchAutocomplete
                       id="partNumber"
-                      defaultValue={part.partNumber ?? undefined}
+                      defaultValue={part.partNumber ? { code: part.partNumber, description: part.description } : undefined}
                       placeholder="Peça"
                       fetchOptions={fetchParts}
                       optionLabel={{
@@ -1256,14 +1210,16 @@ const ServiceChildForm = (props: IChildForm) => {
                         description: "Descrição",
                       }}
                       onSelectedOption={(e: any) => {
-                        if (e?.id !== "undefined") {
+                        if (e?.code !== "undefined") {
                           const newParts = [
                             ...(props.occurrence?.partOrderParts ?? []),
                           ];
                           newParts[index] = {
                             ...part,
-                            partNumber: e?.id,
-                            id: part.id,
+                            partNumber: e?.code,
+                            id: e?.code,
+                            code: e?.code,
+                            description: e?.description,
                           };
                           props.occurrence &&
                             props.setOccurrenceValue(
@@ -1277,7 +1233,9 @@ const ServiceChildForm = (props: IChildForm) => {
                           newParts[index] = {
                             ...part,
                             partNumber: undefined,
-                            id: part.id,
+                            id: e?.code,
+                            code: e?.code,
+                            description: e?.description,
                           };
                           props.occurrence &&
                             props.setOccurrenceValue(

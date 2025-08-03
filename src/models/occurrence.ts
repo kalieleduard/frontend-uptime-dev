@@ -129,8 +129,7 @@ export interface Occurrence {
   isFinished?: boolean; // Se a ocorrência foi finalizada
 
   createdByUserProfileId?: string; // ID do perfil único do usuário que criou a ocorrência
-  failureType?: string;
-  failureMode?: string;
+  failures?: OccurrenceFailure[];
 }
 
 export interface QuantityOccurrenceAnalytics {
@@ -176,4 +175,9 @@ export interface OccurrenceDispatch {
   reasonRefusal?: string;
   descriptionRefusal?: string;
   driver?: string;
+}
+
+export interface OccurrenceFailure {
+  failureType?: string;
+  failureMode?: string;
 }

@@ -84,11 +84,9 @@ const SearchAutocomplete = (props: ISearchAutocompleteProps) => {
           placeholder={props.placeholder}
           value={Object.entries(props.optionLabel)
             .map(
-              ([key, value]) =>
-                `${value}: ${
-                  optionSelected[key as keyof typeof optionSelected] ?? "Sem informação"
-                }`
+              ([key, value]) => optionSelected[key as keyof typeof optionSelected] ? `${value}: ${optionSelected[key as keyof typeof optionSelected]}` : null
             )
+            .filter(Boolean)
             .join(" - ")}
           onChange={(e) => {
             e.target.blur();
@@ -145,9 +143,9 @@ const SearchAutocomplete = (props: ISearchAutocompleteProps) => {
                       ? props.optionRenderer(optionEl)
                       : Object.entries(props.optionLabel)
                           .map(
-                            ([key, value]) =>
-                              `${value}: ${optionEl[key as keyof typeof optionEl] ?? "Sem informação"}`
+                            ([key, value]) => optionEl[key as keyof typeof optionEl] ? `${value}: ${optionEl[key as keyof typeof optionEl]}` : null
                           )
+                          .filter(Boolean)
                           .join(" - ")}
                   </div>
                 ))}
