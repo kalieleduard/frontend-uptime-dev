@@ -134,7 +134,25 @@ export const OccurrenceDto = (data: any): Occurrence => {
 
     // Peças do pedido
     partOrderParts: data.partOrder?.occurrenceParts?.map((part: any) => ({
-      partNumber: part.partNumber,
+      partNumber: (() => {
+        if (typeof part.partNumber === "string") {
+          try {
+            // Try to parse as JSON, if possible
+            const parsed = JSON.parse(part.partNumber);
+            // If parsed is an object and has code/description, return parsed
+            if (parsed && typeof parsed === "object" && ("code" in parsed || "description" in parsed)) {
+              return parsed;
+            }
+            // If not, return as string
+            return part.partNumber;
+          } catch (e) {
+            // Not a JSON string, return as is
+            return part.partNumber;
+          }
+        }
+        // If already an object, return as is
+        return part.partNumber;
+      })(),
       quantity: part.quantity,
     })),
 

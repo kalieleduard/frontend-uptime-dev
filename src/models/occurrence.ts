@@ -28,7 +28,7 @@ export interface OccurrenceModule {
 
 export interface OccurrencePartOrderPart {
   id?: string;
-  partNumber: string; // Peças - LISTA DE PART-NUMBER E QUANTIDADE - (ABERTO, OBRIGATÓRIO)
+  partNumber: string | { code: string; description: string }; // Peças - LISTA DE PART-NUMBER E QUANTIDADE - (ABERTO, OBRIGATÓRIO)
   quantity: string; // Quantidade (ABERTO, OBRIGATÓRIO)
 }
 

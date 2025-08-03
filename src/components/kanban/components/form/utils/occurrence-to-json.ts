@@ -87,7 +87,7 @@ export const occurrenceToJson = (occurrence: Occurrence): any => {
       statusOrder: occurrence.partOrderStatusOrder,
       occurrenceParts: occurrence.partOrderParts?.map(
         (part: OccurrencePartOrderPart) => ({
-          partNumber: part.partNumber,
+          partNumber: JSON.stringify(part.partNumber),
           quantity: part.quantity,
         })
       ),

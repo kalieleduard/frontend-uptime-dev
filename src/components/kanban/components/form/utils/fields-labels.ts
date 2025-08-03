@@ -28,6 +28,7 @@ export const fieldsLabels = {
   dealershipPhone: "Telefone da Concessionária",
   dealershipDemarcatedArea: "Área Demarcada da Concessionária",
 
+  partOrderParts: "Peças",
   partOrderDtOrder: "Data do Pedido de Peças",
   partOrderDtEstimate: "Data da Previsão de Entrega",
   partOrderDtDeliveryEstimate: "Data de Entrega da Peça",

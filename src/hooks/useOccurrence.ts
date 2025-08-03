@@ -344,6 +344,13 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
 
     const isValidStep = (requiredFields: string[], occurrence: Occurrence): boolean => {
         if (!occurrence) return false;
+
+        // Validate parts order list
+        if (occurrence.partOrderParts && occurrence.partOrderParts.length > 0) {
+            const missingParts = occurrence.partOrderParts.filter(part => part.partNumber === undefined || part.partNumber === null || part.partNumber === "");
+            if (missingParts.length > 0) return false;
+        }
+
         return requiredFields.every(field => {
             const value = occurrence[field as keyof Occurrence];
             return value !== undefined && value !== null && value !== "";
@@ -351,10 +358,20 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
     }
 
     const getNotFilledRequiredFields = (requiredFields: string[], occurrence: Occurrence): string[] => {
-        return requiredFields.filter(field => {
+        let missingFields: string[] = [];
+
+        // Validate parts order list
+        if (occurrence.partOrderParts && occurrence.partOrderParts.length > 0) {
+            const missingParts = occurrence.partOrderParts.filter(part => part.partNumber === undefined || part.partNumber === null || part.partNumber === "");
+            if (missingParts.length > 0) missingFields.push("partOrderParts");
+        }
+
+        missingFields.push(...requiredFields.filter(field => {
             const value = occurrence[field as keyof Occurrence];
             return value === undefined || value === null || value === "";
-        });
+        }));
+
+        return missingFields;
     }
 
     const addDispatch = async (occurrence: Occurrence, dispatch: OccurrenceDispatch): Promise<{ wasCreated: boolean, error?: string, dispatch?: OccurrenceDispatch }> => {
