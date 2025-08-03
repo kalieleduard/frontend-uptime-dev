@@ -26,6 +26,12 @@ export interface OccurrenceModule {
   fmi: string; // Módulo/SPN/FMI (Tabela) - Digitável ou importar do RIO
 }
 
+export interface OccurrencePartOrder {
+  number: string;
+  status?: string;
+  date?: Date;
+}
+
 export interface OccurrencePartOrderPart {
   id?: string;
   partNumber: string | { code: string; description: string }; // Peças - LISTA DE PART-NUMBER E QUANTIDADE - (ABERTO, OBRIGATÓRIO)
@@ -78,6 +84,9 @@ export interface Occurrence {
   partOrderStatus?: string; // Status Peças (Aberto - OBRIGATÓRIO)
   partOrderNumber?: string; // Número do pedido (ABERTO, OBRIGATÓRIO)
   partOrderStatusOrder?: string; // Status Pedido (ABERTO, OBRIGATÓRIO)
+  
+  // Part order list information
+  partOrders?: OccurrencePartOrder[]; // Pedidos de peças
   partOrderParts?: OccurrencePartOrderPart[]; // Peças - LISTA DE PART-NUMBER E QUANTIDADE - (ABERTO, OBRIGATÓRIO)
 
   // Service Information

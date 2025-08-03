@@ -88,15 +88,11 @@ export const requiredFieldsByStep = {
 
   PARTS: [
     "vehicleStopped",
-    "partOrderNumber",
-    "partOrderDtOrder",
     "partOrderDtEstimate",
     "partOrderDtDeliveryEstimate",
     "failureType",
   ],
   PARTS_PREVENTIVE_CHECKUP: [
-    "partOrderNumber",
-    "partOrderDtOrder",
     "partOrderDtEstimate",
     "partOrderDtDeliveryEstimate",
   ],

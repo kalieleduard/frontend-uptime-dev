@@ -132,6 +132,13 @@ export const OccurrenceDto = (data: any): Occurrence => {
     // Etapas
     steps: data.occurrenceSteps?.map(OccurrenceStepDto),
 
+    // Pedidos de peças
+    partOrders: data.partOrders?.map((part: any) => ({
+      number: part.number,
+      status: part.status,
+      date: part.date ? new Date(part.date) : undefined,
+    })),
+
     // Peças do pedido
     partOrderParts: data.partOrder?.occurrenceParts?.map((part: any) => ({
       partNumber: (() => {

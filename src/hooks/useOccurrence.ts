@@ -366,6 +366,15 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
             if (missingParts.length > 0) missingFields.push("partOrderParts");
         }
 
+        // Validate part orders list
+        if (occurrence.partOrders && occurrence.partOrders.length > 0) {
+            const missingPartOrders = occurrence.partOrders.filter(partOrder => 
+                partOrder.number === undefined || partOrder.number === null || partOrder.number === "" ||
+                partOrder.date === undefined || partOrder.date === null
+            );
+            if (missingPartOrders.length > 0) missingFields.push("partOrders");
+        }
+
         missingFields.push(...requiredFields.filter(field => {
             const value = occurrence[field as keyof Occurrence];
             return value === undefined || value === null || value === "";

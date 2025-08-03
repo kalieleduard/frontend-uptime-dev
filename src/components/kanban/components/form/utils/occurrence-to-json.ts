@@ -2,6 +2,7 @@ import { OccurrenceStepEnum } from "../../../../../enums/occurrenceStep";
 import {
   Occurrence,
   OccurrenceModule,
+  OccurrencePartOrder,
   OccurrencePartOrderPart,
 } from "../../../../../models/occurrence";
 import { OccurrenceFailureDto } from "../../../../../dtos/occurrenceDto";
@@ -78,6 +79,11 @@ export const occurrenceToJson = (occurrence: Occurrence): any => {
         occurrence.steps?.find((step) => step.dtStart && !step.dtEnd)
           ?.estimatedTime ?? "00:00",
     },
+    partOrders: occurrence.partOrders?.map((part: OccurrencePartOrder) => ({
+      number: part.number,
+      status: part.status,
+      date: part.date?.toISOString(),
+    })),
     partsOrder: {
       dtOrder: occurrence.partOrderDtOrder,
       dtEstimate: occurrence.partOrderDtEstimate,
