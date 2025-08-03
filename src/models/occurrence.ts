@@ -11,6 +11,9 @@ export interface OccurrenceStep {
   dtEnd?: Date | null;
   estimatedTime?: string; // Tempo Estimado para conclusão da Etapa (ABERTO, OPCIONAL)
   latest: number; // Latest step
+  updatedBy?: string;
+  updatedAt?: Date;
+  updatedByUuid?: string;
 }
 
 export interface OccurrenceModule {
