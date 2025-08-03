@@ -4,6 +4,7 @@ import {
   OccurrenceModule,
   OccurrencePartOrderPart,
 } from "../../../../../models/occurrence";
+import { OccurrenceFailureDto } from "../../../../../dtos/occurrenceDto";
 
 export const occurrenceToJson = (occurrence: Occurrence): any => {
   return {
@@ -94,8 +95,7 @@ export const occurrenceToJson = (occurrence: Occurrence): any => {
     partnerId: occurrence.partnerId,
     createdBy: occurrence.createdBy,
     createdByUserProfileId: occurrence.createdByUserProfileId,
-    failureType: occurrence.failureType,
-    failureMode: occurrence.failureMode,
+    failures: occurrence.failures?.map(OccurrenceFailureDto),
   };
 };
 
@@ -168,7 +168,6 @@ export const createOccurrenceJson = (occurrence: Occurrence): any => {
         }
       : null,
     createdByUserProfileId: occurrence.createdByUserProfileId,
-    failureType: occurrence.failureType,
-    failureMode: occurrence.failureMode,
+    failures: occurrence.failures?.map(OccurrenceFailureDto),
   };
 };

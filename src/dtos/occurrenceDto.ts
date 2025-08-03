@@ -5,6 +5,7 @@ import {
 import {
   Occurrence,
   OccurrenceDispatch,
+  OccurrenceFailure,
   OccurrenceStep,
 } from "../models/occurrence";
 import { ServiceBayScheduleDto } from "./serviceBayDto";
@@ -150,8 +151,7 @@ export const OccurrenceDto = (data: any): Occurrence => {
 
     createdByUserProfileId: data.createdByUserProfileId,
 
-    failureMode: data.failureMode,
-    failureType: data.failureType,
+    failures: data.failures?.map(OccurrenceFailureDto),
   };
 };
 
@@ -186,4 +186,9 @@ export const OccurrenceDispatchDto = (data: any): OccurrenceDispatch => ({
   reasonRefusal: data.reasonRefusal,
   descriptionRefusal: data.descriptionRefusal,
   driver: data.driver,
+});
+
+export const OccurrenceFailureDto = (data: any): OccurrenceFailure => ({
+  failureType: data.failureType,
+  failureMode: data.failureMode,
 });

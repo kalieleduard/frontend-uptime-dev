@@ -13,8 +13,8 @@ import DispatchCard from "./dispatch/dispatchCard";
 import ServiceBayScheduleCard from "./serviceBaySchedule/serviceBaySchedule";
 import { ServiceBaySchedule } from "../../../../../models/serviceBay";
 import { useEffect } from "react";
-import useParts from "../../../../../hooks/useParts";
-import { MaintenancePart } from "../../../../../models/checkup";
+import SearchAutocomplete from "../../../../form/searchAutocomplete";
+import { fetchParts } from "../../../../../api/fetchParts";
 import { FailureType, FailureMode } from "../../../../../enums/failureTypes";
 import { failureTypeToModeMap } from "../../../../../enums/failureTypeToModeMap";
 
@@ -64,11 +64,6 @@ const ServiceChildForm = (props: IChildForm) => {
       props.setOccurrenceValue("vehicleCriticalPayload", false);
     }
   }, []);
-
-  const { parts } = useParts(
-    props.occurrence?.vehicleModel || "",
-    props.occurrence?.vehicleOdometer || 0
-  );
 
   // TODO: Verificar se é necessário
   // const [manualLocation, setManualLocation] = useState(
@@ -343,6 +338,8 @@ const ServiceChildForm = (props: IChildForm) => {
                         }
                       : f
                   );
+                  props.occurrence &&
+                    props.setOccurrenceValue("failures", updatedFailures);
                   setFailures(updatedFailures);
                 }}
                 disabled={props.disabledAllFields}
@@ -1203,26 +1200,26 @@ const ServiceChildForm = (props: IChildForm) => {
                           : ""}
                       </label>
                     ) : null}
-                    <Select
+                    <SearchAutocomplete
                       id="partNumber"
-                      options={[
-                        { id: "undefined", label: "Selecione a peça" },
-                        ...(parts?.map((part: MaintenancePart) => ({
-                          id: part.code,
-                          label: `${part.code} - ${part.description}`,
-                        })) ?? []),
-                      ]}
-                      useFilter
-                      value={[part.partNumber ?? "undefined"]}
-                      onChange={(e) => {
-                        if (e?.id !== "undefined") {
+                      defaultValue={part.partNumber ? { code: part.partNumber, description: part.description } : undefined}
+                      placeholder="Peça"
+                      fetchOptions={fetchParts}
+                      optionLabel={{
+                        code: "Código",
+                        description: "Descrição",
+                      }}
+                      onSelectedOption={(e: any) => {
+                        if (e?.code !== "undefined") {
                           const newParts = [
                             ...(props.occurrence?.partOrderParts ?? []),
                           ];
                           newParts[index] = {
                             ...part,
-                            partNumber: e?.id,
-                            id: part.id,
+                            partNumber: e?.code,
+                            id: e?.code,
+                            code: e?.code,
+                            description: e?.description,
                           };
                           props.occurrence &&
                             props.setOccurrenceValue(
@@ -1236,7 +1233,9 @@ const ServiceChildForm = (props: IChildForm) => {
                           newParts[index] = {
                             ...part,
                             partNumber: undefined,
-                            id: part.id,
+                            id: e?.code,
+                            code: e?.code,
+                            description: e?.description,
                           };
                           props.occurrence &&
                             props.setOccurrenceValue(
@@ -1249,7 +1248,6 @@ const ServiceChildForm = (props: IChildForm) => {
                         props.disabledAllFields ||
                         props.disabledFields.includes("partOrderParts")
                       }
-                      placeholder="Peça"
                     />
                   </div>
 
