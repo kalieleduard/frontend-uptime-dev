@@ -25,7 +25,6 @@ export const requiredFieldsByStep = {
     "vehiclePayloadType",
     "vehicleMaximumPayload",
     "vehicleCriticalPayload",
-    "failureType",
   ],
   CALL_PREVENTIVE_CHECKUP: [
     "vehicleOdometer",
@@ -35,7 +34,7 @@ export const requiredFieldsByStep = {
     "criticality",
   ],
 
-  SCREENING: ["vehicleStopped", "failureType"],
+  SCREENING: ["vehicleStopped",],
   SCREENING_PREVENTIVE_CHECKUP: [],
 
   DISPLACEMENT: [
@@ -43,7 +42,6 @@ export const requiredFieldsByStep = {
     "driverCheckInDriver",
     "mechanicLocation",
     "towTruckLocation",
-    "failureType",
   ],
   DISPLACEMENT_PREVENTIVE_CHECKUP: ["vehicleStopped"],
 
@@ -54,7 +52,6 @@ export const requiredFieldsByStep = {
     "driverCheckInDriver",
     "mechanicLocation",
     "towTruckLocation",
-    "failureType",
   ],
   SECOND_DIAGNOSIS_PREVENTIVE_CHECKUP: [],
 
@@ -65,47 +62,44 @@ export const requiredFieldsByStep = {
     "driverCheckInDriver",
     "mechanicLocation",
     "towTruckLocation",
-    "failureType",
   ],
   REMOVAL_PREVENTIVE_CHECKUP: [
     "driverCheckInDriver",
     "mechanicLocation",
     "towTruckLocation",
-    "failureType",
   ],
 
-  THIRD_DIAGNOSIS: ["vehicleStopped", "failureType"],
+  THIRD_DIAGNOSIS: ["vehicleStopped"],
   THIRD_DIAGNOSIS_PREVENTIVE_CHECKUP: [],
 
-  FOURTH_DIAGNOSIS: ["vehicleStopped", "tasNumber", "tasStatus", "failureType"],
+  FOURTH_DIAGNOSIS: ["vehicleStopped", "tasNumber", "tasStatus"],
   FOURTH_DIAGNOSIS_PREVENTIVE_CHECKUP: [],
 
-  ANALYSIS_WARRANTY: ["vehicleStopped", "failureType"],
+  ANALYSIS_WARRANTY: ["vehicleStopped"],
   ANALYSIS_WARRANTY_PREVENTIVE_CHECKUP: [],
 
-  CUSTOMER_OK: ["vehicleStopped", "failureType"],
+  CUSTOMER_OK: ["vehicleStopped"],
   CUSTOMER_OK_PREVENTIVE_CHECKUP: [],
 
   PARTS: [
     "vehicleStopped",
     "partOrderDtEstimate",
     "partOrderDtDeliveryEstimate",
-    "failureType",
   ],
   PARTS_PREVENTIVE_CHECKUP: [
     "partOrderDtEstimate",
     "partOrderDtDeliveryEstimate",
   ],
 
-  PARTS_IN_TRANSIT: ["vehicleStopped", "failureType"],
+  PARTS_IN_TRANSIT: ["vehicleStopped"],
   PARTS_IN_TRANSIT_PREVENTIVE_CHECKUP: [],
 
-  AWAITING_REPAIR: ["vehicleStopped", "failureType"],
+  AWAITING_REPAIR: ["vehicleStopped"],
   AWAITING_REPAIR_PREVENTIVE_CHECKUP: [],
 
-  REPAIR: ["vehicleStopped", "failureType"],
+  REPAIR: ["vehicleStopped"],
   REPAIR_PREVENTIVE_CHECKUP: [],
 
-  RELEASE: ["vehicleStopped", "solutionProposed", "failureType"],
+  RELEASE: ["vehicleStopped", "solutionProposed"],
   RELEASE_PREVENTIVE_CHECKUP: ["solutionProposed"],
 };
