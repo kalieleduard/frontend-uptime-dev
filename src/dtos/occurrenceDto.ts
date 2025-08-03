@@ -19,10 +19,13 @@ export const OccurrenceStepDto = (data: any): OccurrenceStep => ({
   step: data.stepId as OccurrenceStepEnum,
   report: data.report,
   observation: data.observation,
-  dtStart: data.dtStart ? new Date(data.dtStart) : undefined,
-  dtEnd: data.dtEnd ? new Date(data.dtEnd) : undefined,
+  dtStart: data.dtStart ? new Date(data.dtStart + 'Z') : undefined,
+  dtEnd: data.dtEnd ? new Date(data.dtEnd + 'Z') : undefined,
   estimatedTime: data.estimatedTime,
   latest: data.latest ?? 0,
+  updatedBy: data.updatedBy,
+  updatedAt: data.updatedAt ? new Date(data.updatedAt + 'Z') : undefined,
+  updatedByUuid: data.updatedByUuid,
 });
 
 export const SummaryOccurrenceStepDto = (data: any): OccurrenceStep => ({

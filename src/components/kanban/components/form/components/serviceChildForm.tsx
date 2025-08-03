@@ -78,6 +78,18 @@ const ServiceChildForm = (props: IChildForm) => {
   //   setManualLocation(!!props.occurrence?.manualDriverLocation);
   // }, [props.occurrence?.manualDriverLocation]);
 
+  const getUpdatedData = () => {
+    const currentStep = props.occurrence?.steps?.find(step => step.step === props.step?.step);
+    if (currentStep && currentStep.updatedBy && currentStep.updatedAt) {
+      return (
+        "Atualizado por " + currentStep.updatedBy + 
+        " em " + currentStep.updatedAt?.toLocaleDateString('pt-BR') + 
+        " as " + currentStep.updatedAt?.toLocaleTimeString('pt-BR')
+      );
+    }
+    return "";
+  }
+
   return (
     <>
       {props.hiddenFields.includes("serviceBaySchedule") ||
@@ -2212,6 +2224,10 @@ const ServiceChildForm = (props: IChildForm) => {
             )}
           </>
         )}
+
+        <div className="text-color-dark py-4 px-2 italic">
+          {getUpdatedData()}
+        </div>
       </div>
     </>
   );
