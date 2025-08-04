@@ -351,19 +351,22 @@ const ServiceChildForm = (props: IChildForm) => {
               </div>
             ))}
 
-            <span
-              className="cursor-pointer flex items-center mt-[-5px] mb-[20px]"
-              onClick={() => {
-                props.occurrence &&
-                  props.setOccurrenceValue("failures", [
-                    ...(props.occurrence?.failures ?? []),
-                    { failureType: undefined, failureMode: undefined },
-                  ]);
-              }}
-            >
-              <span className="text-color-primary rioglyph rioglyph-plus-sign"></span>
-              <span className="text-color-primary text-[600]">Incluir Falha</span>
-            </span>
+            {props.disabledAllFields ||
+              props.disabledFields.includes("failures") ? null : (
+              <span
+                className="cursor-pointer flex items-center mt-[-5px] mb-[20px]"
+                onClick={() => {
+                  props.occurrence &&
+                    props.setOccurrenceValue("failures", [
+                      ...(props.occurrence?.failures ?? []),
+                      { failureType: undefined, failureMode: undefined },
+                    ]);
+                }}
+              >
+                <span className="text-color-primary rioglyph rioglyph-plus-sign"></span>
+                <span className="text-color-primary text-[600]">Incluir Falha</span>
+              </span>
+            )}
           </div>
         )}
 
