@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 import Select from "@rio-cloud/rio-uikit/Select";
 import DatePicker from "@rio-cloud/rio-uikit/DatePicker";
@@ -26,6 +26,22 @@ const FilterRow = (props: IFilterRowProps) => {
     const [updateStartDate, setUpdateStartDate] = useState<string | undefined>(undefined);
     const [updateEndDate, setUpdateEndDate] = useState<string | undefined>(undefined);
     const [finished, setFinished] = useState<boolean>(false);
+    const [typeMaxWidth, setTypeMaxWidth] = useState<string>('100%');
+    const typeContainerRef = useRef<HTMLDivElement>(null);
+
+    // This is a hack to make the type filter width equal to the criticality filter width
+    useEffect(() => {
+        const updateMaxWidth = () => {
+            const criticalityElement = document.getElementById('criticality-filter');
+            if (criticalityElement && typeContainerRef.current) {
+                const criticalityWidth = criticalityElement.offsetWidth;
+                setTypeMaxWidth(`${criticalityWidth}px`);
+            }
+        };
+        updateMaxWidth();
+        window.addEventListener('resize', updateMaxWidth);
+        return () => window.removeEventListener('resize', updateMaxWidth);
+    }, []);
 
     return (
         <div className={`flex items-center w-full ${isMobile() ? "flex-wrap mt-4" : ""}`}>
@@ -51,7 +67,7 @@ const FilterRow = (props: IFilterRowProps) => {
                     </div>
                 </div>
 
-                <div className="form-group w-full">
+                <div className="form-group w-full" id="criticality-filter">
                     <label htmlFor="criticality" className="truncate">Criticidade</label>
                     <Select
                         id="criticality"
@@ -70,21 +86,25 @@ const FilterRow = (props: IFilterRowProps) => {
                         />
                 </div>
 
-                <div className="form-group w-full">
-                    <label htmlFor="type" className="truncate">Tipo</label>
-                    <Multiselect
-                        id="type"
-                        placeholder="Selecione os tipos"
-                        options={[
-                            { id: "PREVENTIVE", label: "Preventiva" },
-                            { id: "CORRECTIVE", label: "Corretiva" },
-                            { id: "ASSISTANCE", label: "Socorro mecânico" },
-                            { id: "WINCH", label: "Guincho" },
-                            { id: "IN_DEALERSHIP", label: "Na concessionária" },
-                        ]}
-                        value={props.typeFilter}
-                        onChange={(e) => props.setTypeFilter(e ? e.filter((item: any) => item !== 'undefined') : [])}
-                    />
+                <div className="form-group w-full" ref={typeContainerRef}>
+                    <div className="w-full">
+                        <label htmlFor="type" className="truncate">Tipo</label>
+                        <div className="w-full" style={{ width: '100%', maxWidth: typeMaxWidth }}>
+                            <Multiselect
+                                id="type"
+                                placeholder="Selecione os tipos"
+                                options={[
+                                    { id: "PREVENTIVE", label: "Preventiva" },
+                                    { id: "CORRECTIVE", label: "Corretiva" },
+                                    { id: "ASSISTANCE", label: "Socorro mecânico" },
+                                    { id: "WINCH", label: "Guincho" },
+                                    { id: "IN_DEALERSHIP", label: "Na concessionária" },
+                                ]}
+                                value={props.typeFilter}
+                                onChange={(e) => props.setTypeFilter(e ? e.filter((item: any) => item !== 'undefined') : [])}
+                            />
+                        </div>
+                    </div>
                 </div>
 
                 <div className="form-group w-full">
