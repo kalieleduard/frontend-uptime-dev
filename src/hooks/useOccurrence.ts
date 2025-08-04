@@ -22,7 +22,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
     const [viewType, setViewType] = useState<"card" | "list">("card");
 
     const [criticalityFilter, setCriticalityFilter] = useState<string>("");
-    const [typeFilter, setTypeFilter] = useState<string>("");
+    const [typeFilter, setTypeFilter] = useState<string[]>([]);
     const [chassisFilter, setChassisFilter] = useState<string>("");
     const [chassisListFilter, setChassisListFilter] = useState<string[]>([]);
     const [startDateFilter, setStartDateFilter] = useState<{ start?: string, end?: string } | null>(null);
@@ -195,7 +195,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
 
         const data = await fetchOccurenceList({
             criticalityFilter: criticalityFilter === "undefined" ? undefined : criticalityFilter,
-            typeFilter: typeFilter === "undefined" ? undefined : typeFilter,
+            typeFilter: typeFilter.length > 0 ? typeFilter : undefined,
             chassisListFilter: localChassisListFilter ??
                 (chassisFilter === '' && uniqueAssetIds ?
                     getChassisList(uniqueAssetIds) :
@@ -506,7 +506,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
             endDateFilter: startDateFilter?.end,
             updateDateFilter: updateDateFilter?.start,
             updateDateFilterEnd: updateDateFilter?.end,
-            typeFilter: typeFilter === "undefined" ? undefined : typeFilter,
+            typeFilter: typeFilter.length > 0 ? typeFilter : undefined,
             dealershipFilter: dealershipFilter,
         }, userRole, finalizedFilter || finishedFilter);
         setChartQuantityAnalytics(prev => prev = response);
@@ -520,7 +520,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
             endDateFilter: startDateFilter?.end,
             updateDateFilter: updateDateFilter?.start,
             updateDateFilterEnd: updateDateFilter?.end,
-            typeFilter: typeFilter === "undefined" ? undefined : typeFilter,
+            typeFilter: typeFilter.length > 0 ? typeFilter : undefined,
             dealershipFilter: dealershipFilter,
         }, userRole, finalizedFilter || finishedFilter);
         setAverageTimeAnalytics(prev => prev = response);
@@ -534,7 +534,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
             endDateFilter: startDateFilter?.end,
             updateDateFilter: updateDateFilter?.start,
             updateDateFilterEnd: updateDateFilter?.end,
-            typeFilter: typeFilter === "undefined" ? undefined : typeFilter,
+            typeFilter: typeFilter.length > 0 ? typeFilter : undefined,
             dealershipFilter: dealershipFilter,
         }, userRole, finalizedFilter || finishedFilter);
         setBigNumberAnalytics(prev => prev = response);
@@ -560,6 +560,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
         setViewType,
         searchByChassis,
         setCriticalityFilter,
+        typeFilter,
         setTypeFilter,
         setStartDateFilter,
         setUpdateDateFilter,

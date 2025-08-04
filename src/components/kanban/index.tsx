@@ -88,6 +88,7 @@ const KanbanPage = (props: IKanbanPageProps) => {
     setStartDateFilter,
     setUpdateDateFilter,
     setTypeFilter,
+    typeFilter,
     occurrenceList,
     dtcModules,
     isValidStep,
@@ -147,6 +148,7 @@ const KanbanPage = (props: IKanbanPageProps) => {
           setUpdateDateFilter={({ startDate, endDate }) =>
             setUpdateDateFilter({ start: startDate, end: endDate })
           }
+          typeFilter={typeFilter}
           setTypeFilter={setTypeFilter}
           setFinishedFilter={setFinishedFilter}
           setDealershipFilter={setDealershipFilter}

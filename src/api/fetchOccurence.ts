@@ -6,7 +6,7 @@ import { OccurrenceStepEnum } from "../enums/occurrenceStep";
 export const fetchOccurenceList = async (
     filters: {
         criticalityFilter?: string | null,
-        typeFilter?: string | null,
+        typeFilter?: string[] | null,
         chassisFilter?: string | null,
         chassisListFilter?: string[] | null,
         startDateFilter?: string | null,
@@ -25,15 +25,10 @@ export const fetchOccurenceList = async (
         const createdAtFilter = filters.startDateFilter && filters.endDateFilter ? `&createdStartAt=${filters.startDateFilter}&createdEndAt=${filters.endDateFilter}` : '';
         const updatedAtFilter = filters.updateDateFilter && filters.updateDateFilterEnd ? `&updatedStartAt=${filters.updateDateFilter}&updatedEndAt=${filters.updateDateFilterEnd}` : '';
 
-        // CHAMEVOLKS type filter
-        let [accountId, typeFilter] = ['', filters.typeFilter];
-        if (typeFilter && typeFilter.includes('CHAMEVOLKS')) {
-            typeFilter = typeFilter.split('_')[1];
-            accountId = import.meta.env.VITE_CONTROL_TOWER_ID;
-        }
+        const typeFilter = filters.typeFilter && filters.typeFilter?.length > 0 ? `&occurrenceType=${filters.typeFilter.join('&occurrenceType=')}` : '';
 
         const response = await apiService.post<any>(
-            `/occurrence/list/${userRole}${finalizedFilter ? '/finished' : ''}?page=${page}&size=${limit}${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${typeFilter ? `&occurrenceType=${typeFilter}` : ''}${accountId ? `&createdByUuid=${accountId}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}${filters.dealershipFilter ? `&dealershipDn=${filters.dealershipFilter}` : ''}`,
+            `/occurrence/list/${userRole}${finalizedFilter ? '/finished' : ''}?page=${page}&size=${limit}${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${typeFilter}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}${filters.dealershipFilter ? `&dealershipDn=${filters.dealershipFilter}` : ''}`,
             { chassisList: filters.chassisListFilter }
         );
         if (response.status === 200) {
@@ -79,7 +74,7 @@ export const fetchQuantityOccurrenceChartAnalytics = async (
         endDateFilter?: string | null,
         updateDateFilter?: string | null,
         updateDateFilterEnd?: string | null,
-        typeFilter?: string | null,
+        typeFilter?: string[] | null,
         dealershipFilter?: string | null,
     },
     userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSHIP',
@@ -90,15 +85,10 @@ export const fetchQuantityOccurrenceChartAnalytics = async (
         const createdAtFilter = filters.startDateFilter && filters.endDateFilter ? `&createdStartAt=${filters.startDateFilter}&createdEndAt=${filters.endDateFilter}` : '';
         const updatedAtFilter = filters.updateDateFilter && filters.updateDateFilterEnd ? `&updatedStartAt=${filters.updateDateFilter}&updatedEndAt=${filters.updateDateFilterEnd}` : '';
 
-        // CHAMEVOLKS type filter
-        let [accountId, typeFilter] = ['', filters.typeFilter];
-        if (typeFilter && typeFilter.includes('CHAMEVOLKS')) {
-            typeFilter = typeFilter.split('_')[1];
-            accountId = import.meta.env.VITE_CONTROL_TOWER_ID;
-        }
+        const typeFilter = filters.typeFilter && filters.typeFilter?.length > 0 ? `&occurrenceType=${filters.typeFilter.join('&occurrenceType=')}` : '';
 
         const response = await apiService.post(
-            `/occurrence/analytics/${userRole}/quantity${finalizedFilter ? `/finished` : ''}?${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${typeFilter ? `&occurrenceType=${typeFilter}` : ''}${accountId ? `&createdByUuid=${accountId}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}${filters.dealershipFilter ? `&dealershipDn=${filters.dealershipFilter}` : ''}`,
+            `/occurrence/analytics/${userRole}/quantity${finalizedFilter ? `/finished` : ''}?${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${typeFilter}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}${filters.dealershipFilter ? `&dealershipDn=${filters.dealershipFilter}` : ''}`,
             { chassisList: filters.chassisListFilter }
         );
         if (response.status === 200) {
@@ -125,7 +115,7 @@ export const fetchAverageTimeOccurrenceAnalytics = async (
         endDateFilter?: string | null,
         updateDateFilter?: string | null,
         updateDateFilterEnd?: string | null,
-        typeFilter?: string | null,
+        typeFilter?: string[] | null,
         dealershipFilter?: string | null,
     },
     userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSHIP',
@@ -136,15 +126,10 @@ export const fetchAverageTimeOccurrenceAnalytics = async (
         const createdAtFilter = filters.startDateFilter && filters.endDateFilter ? `&createdStartAt=${filters.startDateFilter}&createdEndAt=${filters.endDateFilter}` : '';
         const updatedAtFilter = filters.updateDateFilter && filters.updateDateFilterEnd ? `&updatedStartAt=${filters.updateDateFilter}&updatedEndAt=${filters.updateDateFilterEnd}` : '';
 
-        // CHAMEVOLKS type filter
-        let [accountId, typeFilter] = ['', filters.typeFilter];
-        if (typeFilter && typeFilter.includes('CHAMEVOLKS')) {
-            typeFilter = typeFilter.split('_')[1];
-            accountId = import.meta.env.VITE_CONTROL_TOWER_ID;
-        }
+        const typeFilter = filters.typeFilter && filters.typeFilter?.length > 0 ? `&occurrenceType=${filters.typeFilter.join('&occurrenceType=')}` : '';
 
         const response = await apiService.post(
-            `/occurrence/analytics/${userRole}/average-by-step${finalizedFilter ? `/finished` : ''}?${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${typeFilter ? `&occurrenceType=${typeFilter}` : ''}${accountId ? `&createdByUuid=${accountId}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}${filters.dealershipFilter ? `&dealershipDn=${filters.dealershipFilter}` : ''}`,
+            `/occurrence/analytics/${userRole}/average-by-step${finalizedFilter ? `/finished` : ''}?${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${typeFilter}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}${filters.dealershipFilter ? `&dealershipDn=${filters.dealershipFilter}` : ''}`,
             { chassisList: filters.chassisListFilter }
         );
         if (response.status === 200) {
@@ -165,7 +150,7 @@ export const fetchBigNumberOccurrenceAnalytics = async (
         endDateFilter?: string | null,
         updateDateFilter?: string | null,
         updateDateFilterEnd?: string | null,
-        typeFilter?: string | null,
+        typeFilter?: string[] | null,
         dealershipFilter?: string | null,
     },
     userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSHIP',
@@ -176,15 +161,10 @@ export const fetchBigNumberOccurrenceAnalytics = async (
         const createdAtFilter = filters.startDateFilter && filters.endDateFilter ? `&createdStartAt=${filters.startDateFilter}&createdEndAt=${filters.endDateFilter}` : '';
         const updatedAtFilter = filters.updateDateFilter && filters.updateDateFilterEnd ? `&updatedStartAt=${filters.updateDateFilter}&updatedEndAt=${filters.updateDateFilterEnd}` : '';
 
-        // CHAMEVOLKS type filter
-        let [accountId, typeFilter] = ['', filters.typeFilter];
-        if (typeFilter && typeFilter.includes('CHAMEVOLKS')) {
-            typeFilter = typeFilter.split('_')[1];
-            accountId = import.meta.env.VITE_CONTROL_TOWER_ID;
-        }
+        const typeFilter = filters.typeFilter && filters.typeFilter?.length > 0 ? `&occurrenceType=${filters.typeFilter.join('&occurrenceType=')}` : '';
 
         const response = await apiService.post(
-            `/occurrence/analytics/${userRole}/big-numbers${finalizedFilter ? `/finished` : ''}?${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${typeFilter ? `&occurrenceType=${typeFilter}` : ''}${accountId ? `&createdByUuid=${accountId}` : ''}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}${filters.dealershipFilter ? `&dealershipDn=${filters.dealershipFilter}` : ''}`,
+            `/occurrence/analytics/${userRole}/big-numbers${finalizedFilter ? `/finished` : ''}?${filters.criticalityFilter ? `&criticality=${filters.criticalityFilter}` : ''}${typeFilter}${filters.chassisFilter ? `&chassis=${filters.chassisFilter}` : ''}${createdAtFilter}${updatedAtFilter}${filters.dealershipFilter ? `&dealershipDn=${filters.dealershipFilter}` : ''}`,
             { chassisList: filters.chassisListFilter }
         );
         if (response.status === 200) {

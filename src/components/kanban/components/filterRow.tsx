@@ -5,13 +5,15 @@ import DatePicker from "@rio-cloud/rio-uikit/DatePicker";
 import SearchAutocomplete from "../../form/searchAutocomplete";
 import { Dealership } from "../../../models/dealership";
 import { fetchDealerships } from "../../../api/fetchDealerships";
+import { Multiselect } from "@rio-cloud/rio-uikit";
 
 interface IFilterRowProps {
     searchByChassis: (searchTerm: string) => void;
     setCriticalityFilter: (criticality: string) => void;
     setStartDateFilter: ({ startDate, endDate }: { startDate?: string | undefined, endDate?: string | undefined }) => void;
     setUpdateDateFilter: ({ startDate, endDate }: { startDate?: string | undefined, endDate?: string | undefined }) => void;
-    setTypeFilter: (type: string) => void;
+    setTypeFilter: (type: string[]) => void;
+    typeFilter: string[];
     setFinishedFilter: (finished: boolean) => void;
     setDealershipFilter: (dealership: string) => void;
 }
@@ -70,20 +72,18 @@ const FilterRow = (props: IFilterRowProps) => {
 
                 <div className="form-group w-full">
                     <label htmlFor="type" className="truncate">Tipo</label>
-                    <Select
+                    <Multiselect
                         id="type"
+                        placeholder="Selecione os tipos"
                         options={[
-                            { id: "undefined", label: "Todas" },
                             { id: "PREVENTIVE", label: "Preventiva" },
                             { id: "CORRECTIVE", label: "Corretiva" },
                             { id: "ASSISTANCE", label: "Socorro mecânico" },
                             { id: "WINCH", label: "Guincho" },
                             { id: "IN_DEALERSHIP", label: "Na concessionária" },
                         ]}
-                        value={["undefined"]}
-                        onChange={(e) => {
-                            props.setTypeFilter(e?.id ?? "undefined");
-                        }}
+                        value={props.typeFilter}
+                        onChange={(e) => props.setTypeFilter(e ? e.filter((item: any) => item !== 'undefined') : [])}
                     />
                 </div>
 
