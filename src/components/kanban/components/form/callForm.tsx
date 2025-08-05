@@ -143,7 +143,7 @@ const CallForm = (props: IForm) => {
             }}
             disabled={loading || disabledAllFields}
           >
-            Salvar {props.finalized?.toString()}
+            Salvar
           </button>
         </div>
       )}
