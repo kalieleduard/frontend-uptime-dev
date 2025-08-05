@@ -54,22 +54,27 @@ const ServiceChildForm = (props: IChildForm) => {
   // }, [props.occurrence?.manualDriverLocation]);
 
   const getUpdatedData = () => {
-    const currentStep = props.occurrence?.steps?.find(step => step.step === props.step?.step);
+    const currentStep = props.occurrence?.steps?.find(
+      (step) => step.step === props.step?.step
+    );
     if (currentStep && currentStep.updatedBy && currentStep.updatedAt) {
       return (
-        "Atualizado por " + currentStep.updatedBy +
-        " em " + currentStep.updatedAt?.toLocaleDateString('pt-BR') +
-        " as " + currentStep.updatedAt?.toLocaleTimeString('pt-BR')
+        "Atualizado por " +
+        currentStep.updatedBy +
+        " em " +
+        currentStep.updatedAt?.toLocaleDateString("pt-BR") +
+        " as " +
+        currentStep.updatedAt?.toLocaleTimeString("pt-BR")
       );
     }
     return "";
-  }
+  };
 
   return (
     <>
       {props.hiddenFields.includes("serviceBaySchedule") ||
-        (!["CONSULTANT"].includes(props.persona ?? "") &&
-          !props.occurrence?.serviceBaySchedule) ? null : (
+      (!["CONSULTANT"].includes(props.persona ?? "") &&
+        !props.occurrence?.serviceBaySchedule) ? null : (
         <ServiceBayScheduleCard
           setServiceBaySchedule={(data?: ServiceBaySchedule | null) => {
             props.occurrence &&
@@ -88,18 +93,20 @@ const ServiceChildForm = (props: IChildForm) => {
       <div className="w-full my-6 p-6 pb-0 border rounded">
         {props.persona == "CONSULTANT" || props.persona == "TOWER" ? (
           <div
-            className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
-              }`}
+            className={`flex justify-between w-full gap-6 ${
+              isMobile() ? "flex-wrap" : ""
+            }`}
           >
             {props.hiddenFields.includes("observation") ? null : (
               <>
                 <div
-                  className={`form-group form-group-lg w-full ${props.hasError &&
+                  className={`form-group form-group-lg w-full ${
+                    props.hasError &&
                     props.requiredFields.includes("observation") &&
                     !props.step?.observation
-                    ? "has-error"
-                    : ""
-                    }`}
+                      ? "has-error"
+                      : ""
+                  }`}
                 >
                   <label htmlFor="observation" className="truncate">
                     Observações
@@ -157,13 +164,14 @@ const ServiceChildForm = (props: IChildForm) => {
         {!props.hiddenFields.includes("driverCheckInDriver") &&
           props.occurrence?.occurrenceType !== "P" && (
             <div
-              className={`form-group form-group-lg w-full ${props.hasError &&
+              className={`form-group form-group-lg w-full ${
+                props.hasError &&
                 props.requiredFields.includes("driverCheckInDriver") &&
                 !props.occurrence?.driverCheckInDriver &&
                 !props.occurrence?.manualDriverLocation
-                ? "has-error"
-                : ""
-                }`}
+                  ? "has-error"
+                  : ""
+              }`}
             >
               <label htmlFor="driverCheckInDriver" className="truncate">
                 Localização do motorista
@@ -214,14 +222,15 @@ const ServiceChildForm = (props: IChildForm) => {
 
         <div className="flex justify-between w-full gap-6 flex-wrap">
           {props.hiddenFields.includes("mechanicLocation") ||
-            props.occurrence?.occurrenceType === "P" ? null : (
+          props.occurrence?.occurrenceType === "P" ? null : (
             <div
-              className={`form-group form-group-lg w-full ${props.hasError &&
+              className={`form-group form-group-lg w-full ${
+                props.hasError &&
                 props.requiredFields.includes("mechanicLocation") &&
                 !props.occurrence?.mechanicLocation
-                ? "has-error"
-                : ""
-                }`}
+                  ? "has-error"
+                  : ""
+              }`}
             >
               <label htmlFor="mechanicLocation" className="truncate">
                 Localização do mecânico
@@ -243,18 +252,20 @@ const ServiceChildForm = (props: IChildForm) => {
         </div>
 
         <div
-          className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
-            }`}
+          className={`flex justify-between w-full gap-6 ${
+            isMobile() ? "flex-wrap" : ""
+          }`}
         >
           {props.hiddenFields.includes("towTruckLocation") ||
-            props.occurrence?.occurrenceType === "P" ? null : (
+          props.occurrence?.occurrenceType === "P" ? null : (
             <div
-              className={`form-group form-group-lg w-full ${props.hasError &&
+              className={`form-group form-group-lg w-full ${
+                props.hasError &&
                 props.requiredFields.includes("towTruckLocation") &&
                 !props.occurrence?.towTruckLocation
-                ? "has-error"
-                : ""
-                }`}
+                  ? "has-error"
+                  : ""
+              }`}
             >
               <label htmlFor="towTruckLocation" className="truncate">
                 Localização do guincho
@@ -280,13 +291,19 @@ const ServiceChildForm = (props: IChildForm) => {
             {props.occurrence?.failures?.map((failure, index) => (
               <div
                 key={index}
-                className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
-                  }`}
+                className={`flex justify-between w-full gap-6 ${
+                  isMobile() ? "flex-wrap" : ""
+                }`}
               >
                 <div className="form-group form-group-lg w-full">
-                  {index === 0 ? <label htmlFor={`failureType-${index}`} className="truncate">
-                    Tipo de Falha
-                  </label> : null}
+                  {index === 0 ? (
+                    <label
+                      htmlFor={`failureType-${index}`}
+                      className="truncate"
+                    >
+                      Tipo de Falha
+                    </label>
+                  ) : null}
                   <Select
                     id={`failureType-${index}`}
                     value={[failure.failureType ?? "undefined"]}
@@ -304,14 +321,15 @@ const ServiceChildForm = (props: IChildForm) => {
                         ? failureTypeToModeMap[failureType]?.[0]
                         : undefined;
 
-                      const updatedFailures = props.occurrence?.failures?.map((f) =>
-                        index === index
-                          ? {
-                            ...f,
-                            failureType,
-                            failureMode,
-                          }
-                          : f
+                      const updatedFailures = props.occurrence?.failures?.map(
+                        (f) =>
+                          index === index
+                            ? {
+                                ...f,
+                                failureType,
+                                failureMode,
+                              }
+                            : f
                       );
                       props.occurrence &&
                         props.setOccurrenceValue("failures", updatedFailures);
@@ -321,9 +339,14 @@ const ServiceChildForm = (props: IChildForm) => {
                 </div>
 
                 <div className="form-group form-group-lg w-full">
-                  {index === 0 ? <label htmlFor={`failureMode-${index}`} className="truncate">
-                    Modo de Falha
-                  </label> : null}
+                  {index === 0 ? (
+                    <label
+                      htmlFor={`failureMode-${index}`}
+                      className="truncate"
+                    >
+                      Modo de Falha
+                    </label>
+                  ) : null}
                   <input
                     id={`failureMode-${index}`}
                     className="form-control"
@@ -352,7 +375,7 @@ const ServiceChildForm = (props: IChildForm) => {
             ))}
 
             {props.disabledAllFields ||
-              props.disabledFields.includes("failures") ? null : (
+            props.disabledFields.includes("failures") ? null : (
               <span
                 className="cursor-pointer flex items-center mt-[-5px] mb-[20px]"
                 onClick={() => {
@@ -364,24 +387,28 @@ const ServiceChildForm = (props: IChildForm) => {
                 }}
               >
                 <span className="text-color-primary rioglyph rioglyph-plus-sign"></span>
-                <span className="text-color-primary text-[600]">Incluir Falha</span>
+                <span className="text-color-primary text-[600]">
+                  Incluir Falha
+                </span>
               </span>
             )}
           </div>
         )}
 
         <div
-          className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
-            }`}
+          className={`flex justify-between w-full gap-6 ${
+            isMobile() ? "flex-wrap" : ""
+          }`}
         >
           {props.hiddenFields.includes("criticality") ? null : (
             <div
-              className={`form-group form-group-lg w-full ${props.hasError &&
+              className={`form-group form-group-lg w-full ${
+                props.hasError &&
                 props.requiredFields.includes("criticality") &&
                 !props.occurrence?.criticality
-                ? "has-error"
-                : ""
-                }`}
+                  ? "has-error"
+                  : ""
+              }`}
             >
               <label htmlFor="criticality" className="truncate">
                 Criticidade de atendimento
@@ -452,12 +479,13 @@ const ServiceChildForm = (props: IChildForm) => {
 
           {props.hiddenFields.includes("createdBy") ? null : (
             <div
-              className={`form-group form-group-lg w-full ${props.hasError &&
+              className={`form-group form-group-lg w-full ${
+                props.hasError &&
                 props.requiredFields.includes("createdBy") &&
                 !props.occurrence?.createdBy
-                ? "has-error"
-                : ""
-                }`}
+                  ? "has-error"
+                  : ""
+              }`}
             >
               <label htmlFor="createdBy" className="truncate">
                 Criado por
@@ -486,17 +514,19 @@ const ServiceChildForm = (props: IChildForm) => {
         </div>
 
         <div
-          className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
-            }`}
+          className={`flex justify-between w-full gap-6 ${
+            isMobile() ? "flex-wrap" : ""
+          }`}
         >
           {props.hiddenFields.includes("dtStart") ? null : (
             <div
-              className={`form-group form-group-lg w-full ${props.hasError &&
+              className={`form-group form-group-lg w-full ${
+                props.hasError &&
                 props.requiredFields.includes("dtStart") &&
                 !props.step?.dtStart
-                ? "has-error"
-                : ""
-                }`}
+                  ? "has-error"
+                  : ""
+              }`}
             >
               <label htmlFor="dtStart" className="truncate">
                 Data/Hora de início da etapa
@@ -505,13 +535,16 @@ const ServiceChildForm = (props: IChildForm) => {
               <input
                 id="dtStart"
                 className="form-control"
-                value={props.step?.logs?.[0]?.startDate?.toLocaleString("pt-BR", {
-                  day: "2-digit",
-                  month: "2-digit",
-                  year: "numeric",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}
+                value={props.step?.logs?.[0]?.startDate?.toLocaleString(
+                  "pt-BR",
+                  {
+                    day: "2-digit",
+                    month: "2-digit",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  }
+                )}
                 disabled={true}
               />
             </div>
@@ -519,12 +552,13 @@ const ServiceChildForm = (props: IChildForm) => {
 
           {props.hiddenFields.includes("dtEnd") ? null : (
             <div
-              className={`form-group form-group-lg w-full ${props.hasError &&
+              className={`form-group form-group-lg w-full ${
+                props.hasError &&
                 props.requiredFields.includes("dtEnd") &&
                 !props.step?.dtEnd
-                ? "has-error"
-                : ""
-                }`}
+                  ? "has-error"
+                  : ""
+              }`}
             >
               <label htmlFor="dtEnd" className="truncate">
                 Data/Hora de término da etapa
@@ -547,17 +581,19 @@ const ServiceChildForm = (props: IChildForm) => {
         </div>
 
         <div
-          className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
-            }`}
+          className={`flex justify-between w-full gap-6 ${
+            isMobile() ? "flex-wrap" : ""
+          }`}
         >
           {props.hiddenFields.includes("osNumber") ? null : (
             <div
-              className={`form-group form-group-lg w-full ${props.hasError &&
+              className={`form-group form-group-lg w-full ${
+                props.hasError &&
                 props.requiredFields.includes("osNumber") &&
                 !props.occurrence?.osNumber
-                ? "has-error"
-                : ""
-                }`}
+                  ? "has-error"
+                  : ""
+              }`}
             >
               <label htmlFor="osNumber" className="truncate">
                 Número da OS
@@ -583,19 +619,20 @@ const ServiceChildForm = (props: IChildForm) => {
 
           {props.hiddenFields.includes("osDtOpenAt") ? null : (
             <div
-              className={`form-group form-group-lg w-full ${props.hasError &&
+              className={`form-group form-group-lg w-full ${
+                props.hasError &&
                 props.requiredFields.includes("osDtOpenAt") &&
                 !props.occurrence?.osDtOpenAt
-                ? "has-error"
-                : ""
-                }`}
+                  ? "has-error"
+                  : ""
+              }`}
             >
               <label htmlFor="osDtOpenAt" className="truncate">
                 Data/Hora de abertura da OS
                 {props.requiredFields.includes("osDtOpenAt") ? " *" : ""}
               </label>
               {props.disabledAllFields ||
-                props.disabledFields.includes("osDtOpenAt") ? (
+              props.disabledFields.includes("osDtOpenAt") ? (
                 <input
                   id="osDtOpenAt"
                   className="form-control"
@@ -634,12 +671,13 @@ const ServiceChildForm = (props: IChildForm) => {
             {props.occurrence?.modules?.map((module, index) => (
               <div key={index} className="flex justify-between w-full gap-6">
                 <div
-                  className={`form-group form-group-lg w-full ${props.hasError &&
+                  className={`form-group form-group-lg w-full ${
+                    props.hasError &&
                     props.requiredFields.includes("modules") &&
                     !module.name
-                    ? "has-error"
-                    : ""
-                    }`}
+                      ? "has-error"
+                      : ""
+                  }`}
                 >
                   {index === 0 ? <label htmlFor="module">Módulo</label> : null}
                   <input
@@ -680,12 +718,13 @@ const ServiceChildForm = (props: IChildForm) => {
                 </div>
 
                 <div
-                  className={`form-group form-group-lg w-full ${props.hasError &&
+                  className={`form-group form-group-lg w-full ${
+                    props.hasError &&
                     props.requiredFields.includes("modules") &&
                     !module.spn
-                    ? "has-error"
-                    : ""
-                    }`}
+                      ? "has-error"
+                      : ""
+                  }`}
                 >
                   {index === 0 ? <label htmlFor="spn">SPN</label> : null}
                   <input
@@ -712,12 +751,13 @@ const ServiceChildForm = (props: IChildForm) => {
                 </div>
 
                 <div
-                  className={`form-group form-group-lg w-full ${props.hasError &&
+                  className={`form-group form-group-lg w-full ${
+                    props.hasError &&
                     props.requiredFields.includes("modules") &&
                     !module.fmi
-                    ? "has-error"
-                    : ""
-                    }`}
+                      ? "has-error"
+                      : ""
+                  }`}
                 >
                   {index === 0 ? <label htmlFor="fmi">FMI</label> : null}
                   <input
@@ -744,7 +784,7 @@ const ServiceChildForm = (props: IChildForm) => {
                 </div>
 
                 {props.disabledAllFields ||
-                  props.disabledFields.includes("modules") ? null : (
+                props.disabledFields.includes("modules") ? null : (
                   <div className="form-group form-group-lg">
                     <button
                       className="text-color-info bg-transparent border-none cursor-pointer text-size-18 w-full h-full"
@@ -766,7 +806,7 @@ const ServiceChildForm = (props: IChildForm) => {
             ))}
 
             {props.disabledAllFields ||
-              props.disabledFields.includes("modules") ? null : (
+            props.disabledFields.includes("modules") ? null : (
               <div
                 className="padding-top-10 flex items-center gap-2 cursor-pointer pb-12 ml-2"
                 onClick={() =>
@@ -792,17 +832,19 @@ const ServiceChildForm = (props: IChildForm) => {
         )}
 
         <div
-          className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
-            }`}
+          className={`flex justify-between w-full gap-6 ${
+            isMobile() ? "flex-wrap" : ""
+          }`}
         >
           {props.hiddenFields.includes("literatureDiagnosis") ? null : (
             <div
-              className={`form-group form-group-lg w-full ${props.hasError &&
+              className={`form-group form-group-lg w-full ${
+                props.hasError &&
                 props.requiredFields.includes("literatureDiagnosis") &&
                 !props.occurrence?.literatureDiagnosis
-                ? "has-error"
-                : ""
-                }`}
+                  ? "has-error"
+                  : ""
+              }`}
             >
               <label htmlFor="literatureDiagnosis" className="truncate">
                 Leitura de diagnose
@@ -832,12 +874,13 @@ const ServiceChildForm = (props: IChildForm) => {
 
           {props.hiddenFields.includes("literatureTroubleshooting") ? null : (
             <div
-              className={`form-group form-group-lg w-full ${props.hasError &&
+              className={`form-group form-group-lg w-full ${
+                props.hasError &&
                 props.requiredFields.includes("literatureTroubleshooting") &&
                 !props.occurrence?.literatureTroubleshooting
-                ? "has-error"
-                : ""
-                }`}
+                  ? "has-error"
+                  : ""
+              }`}
             >
               <label htmlFor="literatureTroubleshooting" className="truncate">
                 Literatura para troubleshooting
@@ -867,24 +910,26 @@ const ServiceChildForm = (props: IChildForm) => {
         </div>
 
         <div
-          className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
-            }`}
+          className={`flex justify-between w-full gap-6 ${
+            isMobile() ? "flex-wrap" : ""
+          }`}
         >
           {props.hiddenFields.includes("estimatedTime") ? null : (
             <div
-              className={`form-group form-group-lg w-full ${props.hasError &&
+              className={`form-group form-group-lg w-full ${
+                props.hasError &&
                 props.requiredFields.includes("estimatedTime") &&
                 !props.step?.estimatedTime
-                ? "has-error"
-                : ""
-                }`}
+                  ? "has-error"
+                  : ""
+              }`}
             >
               <label htmlFor="estimatedTime">
                 Tempo Estimado para conclusão da Etapa
                 {props.requiredFields.includes("estimatedTime") ? " *" : ""}
               </label>
               {props.disabledAllFields ||
-                props.disabledFields.includes("estimatedTime") ? (
+              props.disabledFields.includes("estimatedTime") ? (
                 <input
                   id="estimatedTime"
                   className="form-control"
@@ -926,11 +971,12 @@ const ServiceChildForm = (props: IChildForm) => {
 
           {props.hiddenFields.includes("estimateTimeRepair") ? null : (
             <div
-              className={`form-group form-group-lg w-full ${props.hasError &&
+              className={`form-group form-group-lg w-full ${
+                props.hasError &&
                 props.requiredFields.includes("estimateTimeRepair")
-                ? "has-error"
-                : ""
-                }`}
+                  ? "has-error"
+                  : ""
+              }`}
             >
               <label htmlFor="estimateTimeRepair">Previsão de Liberação</label>
               <input
@@ -939,19 +985,19 @@ const ServiceChildForm = (props: IChildForm) => {
                 value={
                   props.step?.dtStart && props.step?.estimatedTime
                     ? new Date(
-                      props.step.dtStart.getTime() +
-                      (props.hiddenFields.includes("estimatedTime")
-                        ? 0
-                        : convertTimeStringToMilliseconds(
-                          props.step.estimatedTime
-                        ))
-                    ).toLocaleString("pt-BR", {
-                      day: "2-digit",
-                      month: "2-digit",
-                      year: "numeric",
-                      hour: "2-digit",
-                      minute: "2-digit",
-                    })
+                        props.step.dtStart.getTime() +
+                          (props.hiddenFields.includes("estimatedTime")
+                            ? 0
+                            : convertTimeStringToMilliseconds(
+                                props.step.estimatedTime
+                              ))
+                      ).toLocaleString("pt-BR", {
+                        day: "2-digit",
+                        month: "2-digit",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })
                     : "-"
                 }
                 disabled={true}
@@ -961,16 +1007,18 @@ const ServiceChildForm = (props: IChildForm) => {
         </div>
 
         <div
-          className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
-            }`}
+          className={`flex justify-between w-full gap-6 ${
+            isMobile() ? "flex-wrap" : ""
+          }`}
         >
           <div
-            className={`form-group form-group-lg w-full ${props.hasError &&
+            className={`form-group form-group-lg w-full ${
+              props.hasError &&
               props.requiredFields.includes("protocolNumber") &&
               !props.occurrence?.protocolNumber
-              ? "has-error"
-              : ""
-              }`}
+                ? "has-error"
+                : ""
+            }`}
           >
             <label htmlFor="protocolNumber" className="truncate">
               Número da ocorrência
@@ -984,12 +1032,13 @@ const ServiceChildForm = (props: IChildForm) => {
           </div>
 
           <div
-            className={`form-group form-group-lg w-full ${props.hasError &&
+            className={`form-group form-group-lg w-full ${
+              props.hasError &&
               props.requiredFields.includes("scheduleNumber") &&
               !props.occurrence?.scheduleNumber
-              ? "has-error"
-              : ""
-              }`}
+                ? "has-error"
+                : ""
+            }`}
           >
             <label htmlFor="scheduleNumber">Número do agendamento</label>
             <input
@@ -1002,17 +1051,19 @@ const ServiceChildForm = (props: IChildForm) => {
         </div>
 
         <div
-          className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
-            }`}
+          className={`flex justify-between w-full gap-6 ${
+            isMobile() ? "flex-wrap" : ""
+          }`}
         >
           {props.hiddenFields.includes("report") ? null : (
             <div
-              className={`form-group form-group-lg w-full ${props.hasError &&
+              className={`form-group form-group-lg w-full ${
+                props.hasError &&
                 props.requiredFields.includes("report") &&
                 !props.step?.report
-                ? "has-error"
-                : ""
-                }`}
+                  ? "has-error"
+                  : ""
+              }`}
             >
               <label htmlFor="report" className="truncate">
                 Relato{props.requiredFields.includes("report") ? " *" : ""}
@@ -1043,17 +1094,19 @@ const ServiceChildForm = (props: IChildForm) => {
         </div>
 
         <div
-          className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
-            }`}
+          className={`flex justify-between w-full gap-6 ${
+            isMobile() ? "flex-wrap" : ""
+          }`}
         >
           {props.hiddenFields.includes("checklist") ? null : (
             <div
-              className={`form-group form-group-lg w-full ${props.hasError &&
+              className={`form-group form-group-lg w-full ${
+                props.hasError &&
                 props.requiredFields.includes("checklist") &&
                 !props.occurrence?.checklist
-                ? "has-error"
-                : ""
-                }`}
+                  ? "has-error"
+                  : ""
+              }`}
             >
               <label htmlFor="checklist" className="truncate">
                 Checklist de Inspeção
@@ -1079,18 +1132,20 @@ const ServiceChildForm = (props: IChildForm) => {
 
         {props.persona !== "MANAGER" ? (
           <div
-            className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
-              }`}
+            className={`flex justify-between w-full gap-6 ${
+              isMobile() ? "flex-wrap" : ""
+            }`}
           >
             {!props.occurrence?.id ||
-              props.hiddenFields.includes("visualInspection") ? null : (
+            props.hiddenFields.includes("visualInspection") ? null : (
               <div
-                className={`form-group form-group-lg w-full ${props.hasError &&
+                className={`form-group form-group-lg w-full ${
+                  props.hasError &&
                   props.requiredFields.includes("visualInspection") &&
                   !props.occurrence?.visualInspection
-                  ? "has-error"
-                  : ""
-                  }`}
+                    ? "has-error"
+                    : ""
+                }`}
               >
                 <label htmlFor="visualInspection" className="truncate">
                   Inspeção visual
@@ -1112,17 +1167,19 @@ const ServiceChildForm = (props: IChildForm) => {
         ) : null}
 
         <div
-          className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
-            }`}
+          className={`flex justify-between w-full gap-6 ${
+            isMobile() ? "flex-wrap" : ""
+          }`}
         >
           {props.hiddenFields.includes("partOrderStatus") ? null : (
             <div
-              className={`form-group form-group-lg w-full ${props.hasError &&
+              className={`form-group form-group-lg w-full ${
+                props.hasError &&
                 props.requiredFields.includes("partOrderStatus") &&
                 !props.occurrence?.partOrderStatus
-                ? "has-error"
-                : ""
-                }`}
+                  ? "has-error"
+                  : ""
+              }`}
             >
               <label htmlFor="partOrderStatus" className="truncate">
                 Status Peças
@@ -1148,64 +1205,85 @@ const ServiceChildForm = (props: IChildForm) => {
 
         {props.hiddenFields.includes("partOrderNumber") ? null : (
           <div>
-            {(props.occurrence?.partOrders ?? []).map((partOrder: any, index: number) => (
-              <div className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""}`}>
-                {props.hiddenFields.includes("partOrderNumber") ? null : (
-                  <div
-                    className={`form-group form-group-lg w-full ${props.hasError &&
-                      !partOrder.number
-                      ? "has-error"
-                      : ""
-                      }`}
-                  >
-                    {index === 0 ? <label htmlFor="partOrderNumber" className="truncate">
-                      Número do pedido *
-                    </label> : null}
-                    <input
-                      id="partOrderNumber"
-                      className="form-control"
-                      placeholder="Número do pedido"
-                      value={partOrder.number}
-                      onChange={(e) => {
-                        const newPartOrders = [...(props.occurrence?.partOrders ?? [])];
-                        newPartOrders[index] = {
-                          ...partOrder,
-                          number: e.target.value,
-                        };
-                        props.occurrence && props.setOccurrenceValue("partOrders", newPartOrders);
-                      }}
-                      disabled={
-                        props.disabledAllFields ||
-                        props.disabledFields.includes("partOrderNumber")
-                      }
-                      maxLength={100}
-                    />
-                  </div>
-                )}
-                {props.hiddenFields.includes("partOrderStatusOrder") ? null :
-                  (
+            {(props.occurrence?.partOrders ?? []).map(
+              (partOrder: any, index: number) => (
+                <div
+                  className={`flex justify-between w-full gap-6 ${
+                    isMobile() ? "flex-wrap" : ""
+                  }`}
+                >
+                  {props.hiddenFields.includes("partOrderNumber") ? null : (
                     <div
-                      className={`form-group form-group-lg w-full ${props.hasError &&
-                        !partOrder.status
-                        ? "has-error"
-                        : ""
-                        }`}
+                      className={`form-group form-group-lg w-full ${
+                        props.hasError && !partOrder.number ? "has-error" : ""
+                      }`}
                     >
-                      {index === 0 ? <label htmlFor="partOrderStatusOrder" className="truncate">
-                        Status do pedido
-                      </label> : null}
+                      {index === 0 ? (
+                        <label htmlFor="partOrderNumber" className="truncate">
+                          Número do pedido *
+                        </label>
+                      ) : null}
+                      <input
+                        id="partOrderNumber"
+                        className="form-control"
+                        placeholder="Número do pedido"
+                        value={partOrder.number}
+                        onChange={(e) => {
+                          const newPartOrders = [
+                            ...(props.occurrence?.partOrders ?? []),
+                          ];
+                          newPartOrders[index] = {
+                            ...partOrder,
+                            number: e.target.value,
+                          };
+                          props.occurrence &&
+                            props.setOccurrenceValue(
+                              "partOrders",
+                              newPartOrders
+                            );
+                        }}
+                        disabled={
+                          props.disabledAllFields ||
+                          props.disabledFields.includes("partOrderNumber")
+                        }
+                        maxLength={100}
+                      />
+                    </div>
+                  )}
+                  {props.hiddenFields.includes(
+                    "partOrderStatusOrder"
+                  ) ? null : (
+                    <div
+                      className={`form-group form-group-lg w-full ${
+                        props.hasError && !partOrder.status ? "has-error" : ""
+                      }`}
+                    >
+                      {index === 0 ? (
+                        <label
+                          htmlFor="partOrderStatusOrder"
+                          className="truncate"
+                        >
+                          Status do pedido
+                        </label>
+                      ) : null}
                       <input
                         id="partOrderStatusOrder"
                         placeholder="Status do pedido"
                         className="form-control"
                         value={partOrder.status}
                         onChange={(e) => {
-                          const newPartOrders = [...(props.occurrence?.partOrders ?? [])];
+                          const newPartOrders = [
+                            ...(props.occurrence?.partOrders ?? []),
+                          ];
                           newPartOrders[index] = {
                             ...partOrder,
                             status: e.target.value,
                           };
-                          props.occurrence && props.setOccurrenceValue("partOrders", newPartOrders);
+                          props.occurrence &&
+                            props.setOccurrenceValue(
+                              "partOrders",
+                              newPartOrders
+                            );
                         }}
                         disabled={
                           props.disabledAllFields ||
@@ -1216,72 +1294,78 @@ const ServiceChildForm = (props: IChildForm) => {
                     </div>
                   )}
 
-                {props.hiddenFields.includes("partOrderDtOrder") ? null : (
-                  <div
-                    className={`form-group form-group-lg w-full ${props.hasError &&
-                      !partOrder.date
-                      ? "has-error"
-                      : ""
+                  {props.hiddenFields.includes("partOrderDtOrder") ? null : (
+                    <div
+                      className={`form-group form-group-lg w-full ${
+                        props.hasError && !partOrder.date ? "has-error" : ""
                       }`}
-                  >
-                    {index === 0 ? <label htmlFor="partOrderDtOrder" className="truncate">
-                      Data do pedido de peça *
-                    </label> : null}
-                    {props.disabledAllFields ||
-                      props.disabledFields.includes("partOrderDtOrder") ? (
-                      <input
-                        id="partOrderDtOrder"
-                        className="form-control"
-                        value={partOrder.date?.toLocaleDateString()}
-                        disabled={true}
-                        placeholder="Data do pedido de peça"
-                      />
-                    ) : (
-                      <DatePicker
-                        id="partOrderDtOrder"
-                        inputProps={{ placeholder: "Data do pedido de peça" }}
-                        className="pb-0 mb-0"
-                        dateFormat="DD-MM-YYYY"
-                        timeFormat={false}
-                        value={partOrder.date}
-                        onChange={(result: Moment | string) => {
-                          const newPartOrders = [...(props.occurrence?.partOrders ?? [])];
-                          newPartOrders[index] = {
-                            ...partOrder,
-                            date: new Date(result as string),
-                          };
-                          props.occurrence && props.setOccurrenceValue("partOrders", newPartOrders);
-                        }}
-                      />
-                    )}
-
-                  </div>
-                )}
-
-                {props.disabledAllFields ||
-                  props.disabledFields.includes("partOrders") ? null : (
-                  <div className="form-group form-group-lg">
-                    <button
-                      className="text-color-info bg-transparent border-none cursor-pointer text-size-18 w-full h-full"
-                      onClick={() =>
-                        props.occurrence &&
-                        props.setOccurrenceValue(
-                          "partOrders",
-                          (props.occurrence?.partOrders ?? []).filter(
-                            (p) => p.number !== partOrder.number
-                          )
-                        )
-                      }
                     >
-                      <span className="rioglyph rioglyph-trash text-color-info" />
-                    </button>
-                  </div>
-                )}
-              </div>
-            ))}
+                      {index === 0 ? (
+                        <label htmlFor="partOrderDtOrder" className="truncate">
+                          Data do pedido de peça *
+                        </label>
+                      ) : null}
+                      {props.disabledAllFields ||
+                      props.disabledFields.includes("partOrderDtOrder") ? (
+                        <input
+                          id="partOrderDtOrder"
+                          className="form-control"
+                          value={partOrder.date?.toLocaleDateString()}
+                          disabled={true}
+                          placeholder="Data do pedido de peça"
+                        />
+                      ) : (
+                        <DatePicker
+                          id="partOrderDtOrder"
+                          inputProps={{ placeholder: "Data do pedido de peça" }}
+                          className="pb-0 mb-0"
+                          dateFormat="DD-MM-YYYY"
+                          timeFormat={false}
+                          value={partOrder.date}
+                          onChange={(result: Moment | string) => {
+                            const newPartOrders = [
+                              ...(props.occurrence?.partOrders ?? []),
+                            ];
+                            newPartOrders[index] = {
+                              ...partOrder,
+                              date: new Date(result as string),
+                            };
+                            props.occurrence &&
+                              props.setOccurrenceValue(
+                                "partOrders",
+                                newPartOrders
+                              );
+                          }}
+                        />
+                      )}
+                    </div>
+                  )}
+
+                  {props.disabledAllFields ||
+                  props.disabledFields.includes("partOrders") ? null : (
+                    <div className="form-group form-group-lg">
+                      <button
+                        className="text-color-info bg-transparent border-none cursor-pointer text-size-18 w-full h-full"
+                        onClick={() =>
+                          props.occurrence &&
+                          props.setOccurrenceValue(
+                            "partOrders",
+                            (props.occurrence?.partOrders ?? []).filter(
+                              (p) => p.number !== partOrder.number
+                            )
+                          )
+                        }
+                      >
+                        <span className="rioglyph rioglyph-trash text-color-info" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )
+            )}
 
             {props.disabledAllFields ||
-              props.disabledFields.includes("partOrderNumber") ? null : (
+            props.disabledFields.includes("partOrderNumber") ? null : (
               <div
                 className="padding-top-10 flex items-center gap-2 cursor-pointer pb-12 ml-2"
                 onClick={() => {
@@ -1293,7 +1377,7 @@ const ServiceChildForm = (props: IChildForm) => {
                         status: "",
                         date: null,
                       },
-                    ])
+                    ]);
                 }}
               >
                 <span className="text-color-primary rioglyph rioglyph-plus-sign"></span>
@@ -1311,14 +1395,14 @@ const ServiceChildForm = (props: IChildForm) => {
               (part: any, index: number) => (
                 <div
                   key={index}
-                  className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""}`}
+                  className={`flex justify-between w-full gap-6 ${
+                    isMobile() ? "flex-wrap" : ""
+                  }`}
                 >
                   <div
-                    className={`form-group form-group-lg w-full ${props.hasError &&
-                      !part.partNumber
-                      ? "has-error"
-                      : ""
-                      }`}
+                    className={`form-group form-group-lg w-full ${
+                      props.hasError && !part.partNumber ? "has-error" : ""
+                    }`}
                   >
                     {index === 0 ? (
                       <label htmlFor="partNumber" className="truncate">
@@ -1347,10 +1431,7 @@ const ServiceChildForm = (props: IChildForm) => {
                           partNumber: e,
                         };
                         props.occurrence &&
-                          props.setOccurrenceValue(
-                            "partOrderParts",
-                            newParts
-                          );
+                          props.setOccurrenceValue("partOrderParts", newParts);
                       }}
                       disabled={
                         props.disabledAllFields ||
@@ -1360,11 +1441,9 @@ const ServiceChildForm = (props: IChildForm) => {
                   </div>
 
                   <div
-                    className={`form-group form-group-lg w-full ${props.hasError &&
-                      !part.quantity
-                      ? "has-error"
-                      : ""
-                      }`}
+                    className={`form-group form-group-lg w-full ${
+                      props.hasError && !part.quantity ? "has-error" : ""
+                    }`}
                   >
                     {index === 0 ? (
                       <label htmlFor="quantity" className="truncate">
@@ -1396,7 +1475,7 @@ const ServiceChildForm = (props: IChildForm) => {
                   </div>
 
                   {props.disabledAllFields ||
-                    props.disabledFields.includes("partOrderParts") ? null : (
+                  props.disabledFields.includes("partOrderParts") ? null : (
                     <div className="form-group form-group-lg">
                       <button
                         className="text-color-info bg-transparent border-none cursor-pointer text-size-18 w-full h-full"
@@ -1419,7 +1498,7 @@ const ServiceChildForm = (props: IChildForm) => {
             )}
 
             {props.disabledAllFields ||
-              props.disabledFields.includes("partOrderParts") ? null : (
+            props.disabledFields.includes("partOrderParts") ? null : (
               <div
                 className="padding-top-10 flex items-center gap-2 cursor-pointer pb-12 ml-2"
                 onClick={() =>
@@ -1443,17 +1522,19 @@ const ServiceChildForm = (props: IChildForm) => {
         )}
 
         <div
-          className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
-            }`}
+          className={`flex justify-between w-full gap-6 ${
+            isMobile() ? "flex-wrap" : ""
+          }`}
         >
           {props.hiddenFields.includes("partOrderDtEstimate") ? null : (
             <div
-              className={`form-group form-group-lg w-1/2 ${props.hasError &&
+              className={`form-group form-group-lg w-1/2 ${
+                props.hasError &&
                 props.requiredFields.includes("partOrderDtEstimate") &&
                 !props.occurrence?.partOrderDtEstimate
-                ? "has-error"
-                : ""
-                }`}
+                  ? "has-error"
+                  : ""
+              }`}
             >
               <label htmlFor="partOrderDtEstimate" className="truncate">
                 Data da previsão de entrega da peça
@@ -1462,7 +1543,7 @@ const ServiceChildForm = (props: IChildForm) => {
                   : ""}
               </label>
               {props.disabledAllFields ||
-                props.disabledFields.includes("partOrderDtEstimate") ? (
+              props.disabledFields.includes("partOrderDtEstimate") ? (
                 <input
                   id="partOrderDtEstimate"
                   className="form-control"
@@ -1493,12 +1574,13 @@ const ServiceChildForm = (props: IChildForm) => {
 
           {props.hiddenFields.includes("partOrderDtDeliveryEstimate") ? null : (
             <div
-              className={`form-group form-group-lg w-1/2 ${props.hasError &&
+              className={`form-group form-group-lg w-1/2 ${
+                props.hasError &&
                 props.requiredFields.includes("partOrderDtDeliveryEstimate") &&
                 !props.occurrence?.partOrderDtDeliveryEstimate
-                ? "has-error"
-                : ""
-                }`}
+                  ? "has-error"
+                  : ""
+              }`}
             >
               <label htmlFor="partOrderDtDeliveryEstimate" className="truncate">
                 Data de entrega da peça
@@ -1507,7 +1589,7 @@ const ServiceChildForm = (props: IChildForm) => {
                   : ""}
               </label>
               {props.disabledAllFields ||
-                props.disabledFields.includes("partOrderDtDeliveryEstimate") ? (
+              props.disabledFields.includes("partOrderDtDeliveryEstimate") ? (
                 <input
                   id="partOrderDtDeliveryEstimate"
                   className="form-control"
@@ -1536,19 +1618,21 @@ const ServiceChildForm = (props: IChildForm) => {
         </div>
 
         <div
-          className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
-            }`}
+          className={`flex justify-between w-full gap-6 ${
+            isMobile() ? "flex-wrap" : ""
+          }`}
         >
           {props.hiddenFields.includes("vehicleStopped") ||
-            props.persona === "MANAGER" ||
-            props.occurrence?.occurrenceType === "P" ? null : (
+          props.persona === "MANAGER" ||
+          props.occurrence?.occurrenceType === "P" ? null : (
             <div
-              className={`form-group form-group-lg w-full ${props.hasError &&
+              className={`form-group form-group-lg w-full ${
+                props.hasError &&
                 props.requiredFields.includes("vehicleStopped") &&
                 props.occurrence?.vehicleStopped === undefined
-                ? "has-error"
-                : ""
-                }`}
+                  ? "has-error"
+                  : ""
+              }`}
             >
               <label htmlFor="vehicleStopped" className="truncate">
                 Unidade parada
@@ -1568,8 +1652,8 @@ const ServiceChildForm = (props: IChildForm) => {
                   props.occurrence?.vehicleStopped === undefined
                     ? "undefined"
                     : props.occurrence?.vehicleStopped
-                      ? "true"
-                      : "false",
+                    ? "true"
+                    : "false",
                 ]}
                 onChange={(e) => {
                   if (e?.id === "true") {
@@ -1592,15 +1676,16 @@ const ServiceChildForm = (props: IChildForm) => {
           )}
 
           {props.hiddenFields.includes("occurrenceType") ||
-            props.persona === "MANAGER" ||
-            props.occurrence?.occurrenceType === "P" ? null : (
+          props.persona === "MANAGER" ||
+          props.occurrence?.occurrenceType === "P" ? null : (
             <div
-              className={`form-group form-group-lg w-full ${props.hasError &&
+              className={`form-group form-group-lg w-full ${
+                props.hasError &&
                 props.requiredFields.includes("occurrenceType") &&
                 !props.occurrence?.occurrenceType
-                ? "has-error"
-                : ""
-                }`}
+                  ? "has-error"
+                  : ""
+              }`}
             >
               <label htmlFor="occurrenceType" className="truncate">
                 Tipo de ocorrência
@@ -1651,12 +1736,13 @@ const ServiceChildForm = (props: IChildForm) => {
 
           {props.occurrence?.occurrenceType === "W" && (
             <div
-              className={`form-group form-group-lg w-full ${props.hasError &&
+              className={`form-group form-group-lg w-full ${
+                props.hasError &&
                 props.requiredFields.includes("partner") &&
                 !props.occurrence?.partnerId
-                ? "has-error"
-                : ""
-                }`}
+                  ? "has-error"
+                  : ""
+              }`}
             >
               <label htmlFor="partner" className="truncate">
                 Guincho{props.requiredFields.includes("partner") ? " *" : ""}
@@ -1685,22 +1771,23 @@ const ServiceChildForm = (props: IChildForm) => {
           )}
 
           {props.hiddenFields.includes("timeOpenProtocol") ||
-            props.persona === "MANAGER" ||
-            props.occurrence?.occurrenceType === "P" ? null : (
+          props.persona === "MANAGER" ||
+          props.occurrence?.occurrenceType === "P" ? null : (
             <div
-              className={`form-group form-group-lg w-full ${props.hasError &&
+              className={`form-group form-group-lg w-full ${
+                props.hasError &&
                 props.requiredFields.includes("timeOpenProtocol") &&
                 !props.occurrence?.timeOpenProtocol
-                ? "has-error"
-                : ""
-                }`}
+                  ? "has-error"
+                  : ""
+              }`}
             >
               <label htmlFor="timeOpenProtocol" className="truncate">
                 Tempo para abertura do protocolo
                 {props.requiredFields.includes("timeOpenProtocol") ? " *" : ""}
               </label>
               {props.disabledAllFields ||
-                props.disabledFields.includes("timeOpenProtocol") ? (
+              props.disabledFields.includes("timeOpenProtocol") ? (
                 <input
                   id="timeOpenProtocol"
                   className="form-control"
@@ -1733,15 +1820,16 @@ const ServiceChildForm = (props: IChildForm) => {
           )}
 
           {props.hiddenFields.includes("country") ||
-            props.persona === "MANAGER" ||
-            props.occurrence?.occurrenceType === "P" ? null : (
+          props.persona === "MANAGER" ||
+          props.occurrence?.occurrenceType === "P" ? null : (
             <div
-              className={`form-group form-group-lg w-full ${props.hasError &&
+              className={`form-group form-group-lg w-full ${
+                props.hasError &&
                 props.requiredFields.includes("country") &&
                 !props.occurrence?.country
-                ? "has-error"
-                : ""
-                }`}
+                  ? "has-error"
+                  : ""
+              }`}
             >
               <label htmlFor="country" className="truncate">
                 País solicitante
@@ -1766,17 +1854,19 @@ const ServiceChildForm = (props: IChildForm) => {
         </div>
 
         <div
-          className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
-            }`}
+          className={`flex justify-between w-full gap-6 ${
+            isMobile() ? "flex-wrap" : ""
+          }`}
         >
           {props.hiddenFields.includes("tasNumber") ? null : (
             <div
-              className={`form-group form-group-lg w-full ${props.hasError &&
+              className={`form-group form-group-lg w-full ${
+                props.hasError &&
                 props.requiredFields.includes("tasNumber") &&
                 !props.occurrence?.tasNumber
-                ? "has-error"
-                : ""
-                }`}
+                  ? "has-error"
+                  : ""
+              }`}
             >
               <label htmlFor="tasNumber" className="truncate">
                 Número TAS
@@ -1801,12 +1891,13 @@ const ServiceChildForm = (props: IChildForm) => {
 
           {props.hiddenFields.includes("tasStatus") ? null : (
             <div
-              className={`form-group form-group-lg w-full ${props.hasError &&
+              className={`form-group form-group-lg w-full ${
+                props.hasError &&
                 props.requiredFields.includes("tasStatus") &&
                 !props.occurrence?.tasStatus
-                ? "has-error"
-                : ""
-                }`}
+                  ? "has-error"
+                  : ""
+              }`}
             >
               <label htmlFor="tasStatus" className="truncate">
                 Status TAS
@@ -1831,19 +1922,21 @@ const ServiceChildForm = (props: IChildForm) => {
         </div>
 
         <div
-          className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
-            }`}
+          className={`flex justify-between w-full gap-6 ${
+            isMobile() ? "flex-wrap" : ""
+          }`}
         >
           {props.hiddenFields.includes("hasLink") ||
-            props.persona === "MANAGER" ||
-            props.occurrence?.occurrenceType === "P" ? null : (
+          props.persona === "MANAGER" ||
+          props.occurrence?.occurrenceType === "P" ? null : (
             <div
-              className={`form-group form-group-lg w-full ${props.hasError &&
+              className={`form-group form-group-lg w-full ${
+                props.hasError &&
                 props.requiredFields.includes("hasLink") &&
                 props.occurrence?.hasLink === undefined
-                ? "has-error"
-                : ""
-                }`}
+                  ? "has-error"
+                  : ""
+              }`}
             >
               <label htmlFor="hasLink" className="truncate">
                 Possui vínculo
@@ -1860,8 +1953,8 @@ const ServiceChildForm = (props: IChildForm) => {
                   props.occurrence?.hasLink === undefined
                     ? "undefined"
                     : props.occurrence?.hasLink
-                      ? "true"
-                      : "false",
+                    ? "true"
+                    : "false",
                 ]}
                 onChange={(e) => {
                   if (e?.id === "true") {
@@ -1884,15 +1977,16 @@ const ServiceChildForm = (props: IChildForm) => {
           )}
 
           {props.hiddenFields.includes("mainOccurrence") ||
-            props.persona === "MANAGER" ||
-            props.occurrence?.occurrenceType === "P" ? null : (
+          props.persona === "MANAGER" ||
+          props.occurrence?.occurrenceType === "P" ? null : (
             <div
-              className={`form-group form-group-lg w-full ${props.hasError &&
+              className={`form-group form-group-lg w-full ${
+                props.hasError &&
                 props.requiredFields.includes("mainOccurrence") &&
                 props.occurrence?.mainOccurrence === undefined
-                ? "has-error"
-                : ""
-                }`}
+                  ? "has-error"
+                  : ""
+              }`}
             >
               <label htmlFor="mainOccurrence" className="truncate">
                 Ocorrência principal
@@ -1912,8 +2006,8 @@ const ServiceChildForm = (props: IChildForm) => {
                   props.occurrence?.mainOccurrence === undefined
                     ? "undefined"
                     : props.occurrence?.mainOccurrence
-                      ? "true"
-                      : "false",
+                    ? "true"
+                    : "false",
                 ]}
                 onChange={(e) => {
                   if (e?.id === "true") {
@@ -1936,15 +2030,16 @@ const ServiceChildForm = (props: IChildForm) => {
           )}
 
           {props.hiddenFields.includes("source") ||
-            props.persona === "MANAGER" ||
-            props.occurrence?.occurrenceType === "P" ? null : (
+          props.persona === "MANAGER" ||
+          props.occurrence?.occurrenceType === "P" ? null : (
             <div
-              className={`form-group form-group-lg w-full ${props.hasError &&
+              className={`form-group form-group-lg w-full ${
+                props.hasError &&
                 props.requiredFields.includes("source") &&
                 !props.occurrence?.source
-                ? "has-error"
-                : ""
-                }`}
+                  ? "has-error"
+                  : ""
+              }`}
             >
               <label htmlFor="source" className="truncate">
                 Origem{props.requiredFields.includes("source") ? " *" : ""}
@@ -1968,19 +2063,21 @@ const ServiceChildForm = (props: IChildForm) => {
         </div>
 
         <div
-          className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
-            }`}
+          className={`flex justify-between w-full gap-6 ${
+            isMobile() ? "flex-wrap" : ""
+          }`}
         >
           {props.hiddenFields.includes("vehiclePayloadType") ||
-            props.persona === "MANAGER" ||
-            props.occurrence?.occurrenceType === "P" ? null : (
+          props.persona === "MANAGER" ||
+          props.occurrence?.occurrenceType === "P" ? null : (
             <div
-              className={`form-group form-group-lg w-full ${props.hasError &&
+              className={`form-group form-group-lg w-full ${
+                props.hasError &&
                 props.requiredFields.includes("vehiclePayloadType") &&
                 !props.occurrence?.vehiclePayloadType
-                ? "has-error"
-                : ""
-                }`}
+                  ? "has-error"
+                  : ""
+              }`}
             >
               <label htmlFor="vehiclePayloadType" className="truncate">
                 Carga
@@ -2006,15 +2103,16 @@ const ServiceChildForm = (props: IChildForm) => {
           )}
 
           {props.hiddenFields.includes("vehicleMaximumPayload") ||
-            props.persona === "MANAGER" ||
-            props.occurrence?.occurrenceType === "P" ? null : (
+          props.persona === "MANAGER" ||
+          props.occurrence?.occurrenceType === "P" ? null : (
             <div
-              className={`form-group form-group-lg w-full ${props.hasError &&
+              className={`form-group form-group-lg w-full ${
+                props.hasError &&
                 props.requiredFields.includes("vehicleMaximumPayload") &&
                 !props.occurrence?.vehicleMaximumPayload
-                ? "has-error"
-                : ""
-                }`}
+                  ? "has-error"
+                  : ""
+              }`}
             >
               <label htmlFor="vehicleMaximumPayload" className="truncate">
                 Peso da carga
@@ -2056,15 +2154,16 @@ const ServiceChildForm = (props: IChildForm) => {
           )}
 
           {props.hiddenFields.includes("vehicleCriticalPayload") ||
-            props.persona === "MANAGER" ||
-            props.occurrence?.occurrenceType === "P" ? null : (
+          props.persona === "MANAGER" ||
+          props.occurrence?.occurrenceType === "P" ? null : (
             <div
-              className={`form-group form-group-lg w-full ${props.hasError &&
+              className={`form-group form-group-lg w-full ${
+                props.hasError &&
                 props.requiredFields.includes("vehicleCriticalPayload") &&
                 props.occurrence?.vehicleCriticalPayload === undefined
-                ? "has-error"
-                : ""
-                }`}
+                  ? "has-error"
+                  : ""
+              }`}
             >
               <label htmlFor="vehicleCriticalPayload" className="truncate">
                 Carga crítica
@@ -2083,8 +2182,8 @@ const ServiceChildForm = (props: IChildForm) => {
                   props.occurrence?.vehicleCriticalPayload === undefined
                     ? "undefined"
                     : props.occurrence?.vehicleCriticalPayload
-                      ? "true"
-                      : "false",
+                    ? "true"
+                    : "false",
                 ]}
                 onChange={(e) => {
                   if (e?.id === "true") {
@@ -2111,17 +2210,19 @@ const ServiceChildForm = (props: IChildForm) => {
         </div>
 
         <div
-          className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
-            }`}
+          className={`flex justify-between w-full gap-6 ${
+            isMobile() ? "flex-wrap" : ""
+          }`}
         >
           {props.hiddenFields.includes("solutionProposed") ? null : (
             <div
-              className={`form-group form-group-lg w-full ${props.hasError &&
+              className={`form-group form-group-lg w-full ${
+                props.hasError &&
                 props.requiredFields.includes("solutionProposed") &&
                 !props.occurrence?.solutionProposed
-                ? "has-error"
-                : ""
-                }`}
+                  ? "has-error"
+                  : ""
+              }`}
             >
               <label htmlFor="solutionProposed" className="truncate">
                 Reparo/solução dada
@@ -2172,10 +2273,10 @@ const ServiceChildForm = (props: IChildForm) => {
             )}
 
             {props.disabledAllFields ||
-              !["TOWER"].includes(props.persona ?? "") ||
-              ["A", "V", "P"].includes(
-                props.occurrence?.occurrenceType ?? ""
-              ) ? null : (
+            !["TOWER"].includes(props.persona ?? "") ||
+            ["A", "V", "P"].includes(
+              props.occurrence?.occurrenceType ?? ""
+            ) ? null : (
               <DispatchForm
                 occurrence={props.occurrence}
                 addDispatch={props.addDispatch}

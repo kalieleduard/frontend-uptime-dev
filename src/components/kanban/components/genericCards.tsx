@@ -433,8 +433,27 @@ export const GenericCard = (props: IGenericCardProps) => {
         title="Confirmação"
         body={
           <div>
-            Deseja realmente iniciar a etapa{" "}
-            <strong>{getOccurrenceStepLabelByStepValue(props.step)}</strong>?
+            {isCompleted && (
+              <>
+                Deseja realmente <strong>reabrir</strong> a etapa{" "}
+                <strong>{getOccurrenceStepLabelByStepValue(props.step)}</strong>
+                ?
+              </>
+            )}
+            {isInProgress && !isCompleted && (
+              <>
+                Deseja realmente <strong>finalizar</strong> a etapa{" "}
+                <strong>{getOccurrenceStepLabelByStepValue(props.step)}</strong>
+                ?
+              </>
+            )}
+            {!props.summaryStep && (
+              <>
+                Deseja realmente <strong>iniciar</strong> a etapa{" "}
+                <strong>{getOccurrenceStepLabelByStepValue(props.step)}</strong>
+                ?
+              </>
+            )}
           </div>
         }
         footer={

@@ -34,7 +34,7 @@ export const requiredFieldsByStep = {
     "criticality",
   ],
 
-  SCREENING: ["vehicleStopped",],
+  SCREENING: ["vehicleStopped"],
   SCREENING_PREVENTIVE_CHECKUP: [],
 
   DISPLACEMENT: [
