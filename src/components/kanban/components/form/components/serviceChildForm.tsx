@@ -505,7 +505,7 @@ const ServiceChildForm = (props: IChildForm) => {
               <input
                 id="dtStart"
                 className="form-control"
-                value={props.step?.dtStart?.toLocaleString("pt-BR", {
+                value={props.step?.logs?.[0]?.startDate?.toLocaleString("pt-BR", {
                   day: "2-digit",
                   month: "2-digit",
                   year: "numeric",

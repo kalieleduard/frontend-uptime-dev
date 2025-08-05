@@ -92,7 +92,7 @@ const FilterRow = (props: IFilterRowProps) => {
                         <div className="w-full" style={{ width: '100%', maxWidth: typeMaxWidth }}>
                             <Multiselect
                                 id="type"
-                                placeholder="Selecione os tipos"
+                                // placeholder="Selecione os tipos"
                                 options={[
                                     { id: "PREVENTIVE", label: "Preventiva" },
                                     { id: "CORRECTIVE", label: "Corretiva" },

@@ -146,13 +146,15 @@ export const VehicleCard = (props: IVehicleCardProps) => {
                   <span>
                     {formatMilisecondsInDaysHoursMinutes(
                       (props.occurrence.steps ?? [])
-                        .map((step) =>
-                          step.dtStart && step.dtEnd
-                            ? new Date(step.dtEnd).getTime() -
-                              new Date(step.dtStart).getTime()
-                            : step.dtStart
+                        .map((step) => step.logs)
+                        .flat()
+                        .map((log) =>
+                          log?.startDate && log?.endDate
+                            ? new Date(log.endDate).getTime() -
+                              new Date(log.startDate).getTime()
+                            : log?.startDate
                             ? new Date().getTime() -
-                              new Date(step.dtStart).getTime()
+                              new Date(log.startDate).getTime()
                             : 0
                         )
                         .reduce((acc, curr) => acc + curr, 0)

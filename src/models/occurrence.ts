@@ -17,6 +17,16 @@ export interface OccurrenceStep {
   updatedBy?: string;
   updatedAt?: Date;
   updatedByUuid?: string;
+  logs?: OccurrenceStepLog[];
+}
+
+export interface OccurrenceStepLog {
+  startDate: Date;
+  endDate: Date;
+  checkInBy?: string;
+  checkInByUuid?: string;
+  checkOutBy?: string;
+  checkOutByUuid?: string;
 }
 
 export interface OccurrenceModule {

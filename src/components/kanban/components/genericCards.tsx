@@ -3,6 +3,7 @@ import {
   OccurrenceDispatch,
   OccurrenceReview,
   OccurrenceStep,
+  OccurrenceStepLog,
 } from "../../../models/occurrence";
 import { Occurrence } from "../../../models/occurrence";
 import {
@@ -121,12 +122,15 @@ export const GenericCard = (props: IGenericCardProps) => {
   const [completionTime, setCompletionTime] = useState(0);
   useEffect(() => {
     setCompletionTime(
-      props.summaryStep?.dtEnd && props.summaryStep?.dtStart
-        ? props.summaryStep?.dtEnd.getTime() -
-            props.summaryStep?.dtStart.getTime()
-        : props.summaryStep?.dtStart
-        ? new Date().getTime() - new Date(props.summaryStep?.dtStart).getTime()
-        : 0
+      (props.summaryStep?.logs ?? []).map((log: OccurrenceStepLog) =>
+        log?.startDate && log?.endDate
+          ? new Date(log.endDate).getTime() -
+            new Date(log.startDate).getTime()
+          : log?.startDate
+          ? new Date().getTime() -
+            new Date(log.startDate).getTime()
+          : 0
+      ).reduce((acc, curr) => acc + curr, 0)
     );
   }, [props.summaryStep]);
 
@@ -310,7 +314,7 @@ export const GenericCard = (props: IGenericCardProps) => {
             <div className="flex justify-between">
               <span>Início:</span>
               <span>
-                {props.summaryStep?.dtStart?.toLocaleString("pt-BR", {
+                {props.summaryStep?.logs?.[0]?.startDate?.toLocaleString("pt-BR", {
                   hour: "2-digit",
                   minute: "2-digit",
                   day: "2-digit",
