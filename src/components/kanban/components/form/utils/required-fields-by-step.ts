@@ -78,7 +78,7 @@ export const requiredFieldsByStep = {
   ANALYSIS_WARRANTY: ["vehicleStopped"],
   ANALYSIS_WARRANTY_PREVENTIVE_CHECKUP: [],
 
-  CUSTOMER_OK: ["vehicleStopped", "partOrders", "partOrderParts"],
+  CUSTOMER_OK: ["vehicleStopped"],
   CUSTOMER_OK_PREVENTIVE_CHECKUP: [],
 
   PARTS: [
