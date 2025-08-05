@@ -59,7 +59,7 @@ const FilterRow = (props: IFilterRowProps) => {
                             id="search"
                             onChange={(e) => {
                                 setChassis(e.target.value);
-                                if(e.target.value.length !== 17 && e.target.value.length !== 0) return;
+                                if (e.target.value.length !== 17 && e.target.value.length !== 0) return;
                                 props.searchByChassis(e.target.value);
                             }}
                             maxLength={17}
@@ -83,7 +83,7 @@ const FilterRow = (props: IFilterRowProps) => {
                         onChange={(e) => {
                             props.setCriticalityFilter(e?.id ?? "undefined");
                         }}
-                        />
+                    />
                 </div>
 
                 <div className="form-group w-full" ref={typeContainerRef}>
@@ -127,13 +127,14 @@ const FilterRow = (props: IFilterRowProps) => {
                         placeholder="Buscar concessionária pelo nome ou DN..."
                         fetchOptions={async (searchTerm: string) => await fetchDealerships(searchTerm, searchTerm)}
                         optionLabel={{
-                          id: "DN",
-                          name: "Nome",
+                            name: "Nome",
+                            city: "Cidade",
+                            state: "Estado",
+                            id: "DN",
                         }}
                         onSelectedOption={(dealership: Dealership) => props.setDealershipFilter(dealership.id)}
                         overlay
-                        overlayClassName="!w-[20%]"
-                        debounceMs={500}
+                        overlayClassName="!w-[25%]"
                         onClear={() => props.setDealershipFilter('')}
                     />
                 </div>
@@ -147,9 +148,9 @@ const FilterRow = (props: IFilterRowProps) => {
                     <DatePicker
                         id="openDateStart"
                         onChange={(e: any) => {
-                            if(typeof e === 'string' && e.length) return;
+                            if (typeof e === 'string' && e.length) return;
 
-                            if(typeof e === 'string') {
+                            if (typeof e === 'string') {
                                 setStartDate(undefined);
                                 props.setStartDateFilter({
                                     startDate: undefined,
@@ -176,9 +177,9 @@ const FilterRow = (props: IFilterRowProps) => {
                     <DatePicker
                         id="openDateEnd"
                         onChange={(e: any) => {
-                            if(typeof e === 'string' && e.length) return;
+                            if (typeof e === 'string' && e.length) return;
 
-                            if(typeof e === 'string') {
+                            if (typeof e === 'string') {
                                 setEndDate(undefined);
                                 props.setStartDateFilter({
                                     startDate,
@@ -209,9 +210,9 @@ const FilterRow = (props: IFilterRowProps) => {
                     <DatePicker
                         id="updateDateStart"
                         onChange={(e: any) => {
-                            if(typeof e === 'string' && e.length) return;
+                            if (typeof e === 'string' && e.length) return;
 
-                            if(typeof e === 'string') {
+                            if (typeof e === 'string') {
                                 setUpdateStartDate(undefined);
                                 props.setUpdateDateFilter({
                                     startDate: undefined,
@@ -238,9 +239,9 @@ const FilterRow = (props: IFilterRowProps) => {
                     <DatePicker
                         id="updateDateEnd"
                         onChange={(e: any) => {
-                            if(typeof e === 'string' && e.length) return;
+                            if (typeof e === 'string' && e.length) return;
 
-                            if(typeof e === 'string') {
+                            if (typeof e === 'string') {
                                 setUpdateEndDate(undefined);
                                 props.setUpdateDateFilter({
                                     startDate: updateStartDate,

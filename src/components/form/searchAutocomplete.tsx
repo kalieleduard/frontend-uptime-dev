@@ -12,7 +12,6 @@ interface ISearchAutocompleteProps {
   disabled?: boolean;
   optionRenderer?: (option: any) => React.ReactNode;
   defaultValue?: any;
-  debounceMs?: number;
   onClear?: () => void;
 }
 
@@ -21,7 +20,6 @@ const SearchAutocomplete = (props: ISearchAutocompleteProps) => {
   const [searchTerm, setSearchTerm] = useState("");
   const [options, setOptions] = useState<any[]>([]);
   const [optionSelected, setOptionSelected] = useState<any | null>(null);
-  const debounceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     if (props.defaultValue) {
@@ -30,16 +28,12 @@ const SearchAutocomplete = (props: ISearchAutocompleteProps) => {
   }, [props.defaultValue]);
 
   useEffect(() => {
-    if (debounceTimeoutRef.current) {
-      clearTimeout(debounceTimeoutRef.current);
-    }
-
     if (!searchTerm?.trim()) {
       setOptions([]);
       return;
     }
 
-    debounceTimeoutRef.current = setTimeout(async () => {
+    const fetchData = async () => {
       setLoading(true);
       try {
         const response = await props.fetchOptions(searchTerm);
@@ -50,14 +44,10 @@ const SearchAutocomplete = (props: ISearchAutocompleteProps) => {
       } finally {
         setLoading(false);
       }
-    }, props.debounceMs || 500);
-
-    return () => {
-      if (debounceTimeoutRef.current) {
-        clearTimeout(debounceTimeoutRef.current);
-      }
     };
-  }, [searchTerm, props.fetchOptions, props.debounceMs]);
+
+    fetchData();
+  }, [searchTerm, props.fetchOptions]);
 
   const loadingElement = () => {
     return (
