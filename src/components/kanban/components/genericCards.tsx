@@ -442,7 +442,7 @@ export const GenericCard = (props: IGenericCardProps) => {
             )}
             {isInProgress && !isCompleted && (
               <>
-                Deseja realmente <strong>finalizar</strong> a etapa{" "}
+                Deseja realmente <strong>avançar</strong> de etapa{" "}
                 <strong>{getOccurrenceStepLabelByStepValue(props.step)}</strong>
                 ?
               </>
