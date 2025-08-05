@@ -79,16 +79,21 @@ const ServiceChildForm = (props: IChildForm) => {
   // }, [props.occurrence?.manualDriverLocation]);
 
   const getUpdatedData = () => {
-    const currentStep = props.occurrence?.steps?.find(step => step.step === props.step?.step);
+    const currentStep = props.occurrence?.steps?.find(
+      (step) => step.step === props.step?.step
+    );
     if (currentStep && currentStep.updatedBy && currentStep.updatedAt) {
       return (
-        "Atualizado por " + currentStep.updatedBy + 
-        " em " + currentStep.updatedAt?.toLocaleDateString('pt-BR') + 
-        " as " + currentStep.updatedAt?.toLocaleTimeString('pt-BR')
+        "Atualizado por " +
+        currentStep.updatedBy +
+        " em " +
+        currentStep.updatedAt?.toLocaleDateString("pt-BR") +
+        " as " +
+        currentStep.updatedAt?.toLocaleTimeString("pt-BR")
       );
     }
     return "";
-  }
+  };
 
   return (
     <>
