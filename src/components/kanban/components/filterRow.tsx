@@ -134,10 +134,11 @@ const FilterRow = (props: IFilterRowProps) => {
                         overlay
                         overlayClassName="!w-[15%]"
                         onClear={() => props.setDealershipFilter('')}
+                        valueRenderer={(option: Dealership) => `${option.name}${option.city ? `, ${option.city}` : ''}${option.state ? `-${option.state}` : ''}, DN: ${option.id}`}
                         optionRenderer={(option: Dealership) => {
                             return (
                                 <div className="truncate">
-                                    {option.name}{option.city && `, ${option.city}`}{option.state && `- ${option.state}`}, DN: {option.id}
+                                    {option.name}{option.city && `, ${option.city}`}{option.state && `-${option.state}`}, DN: {option.id}
                                 </div>
                             )
                         }}

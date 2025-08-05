@@ -11,6 +11,7 @@ interface ISearchAutocompleteProps {
   overlayClassName?: string;
   disabled?: boolean;
   optionRenderer?: (option: any) => React.ReactNode;
+  valueRenderer?: (option: any) => string;
   defaultValue?: any;
   onClear?: () => void;
 }
@@ -72,12 +73,16 @@ const SearchAutocomplete = (props: ISearchAutocompleteProps) => {
           type="text"
           className="form-control"
           placeholder={props.placeholder}
-          value={Object.entries(props.optionLabel)
-            .map(
-              ([key, value]) => optionSelected[key as keyof typeof optionSelected] ? `${value}: ${optionSelected[key as keyof typeof optionSelected]}` : null
-            )
-            .filter(Boolean)
-            .join(" - ")}
+          value={
+            props.valueRenderer
+              ? props.valueRenderer(optionSelected)
+              :
+              Object.entries(props.optionLabel)
+                .map(
+                  ([key, value]) => optionSelected[key as keyof typeof optionSelected] ? `${value}: ${optionSelected[key as keyof typeof optionSelected]}` : null
+                )
+                .filter(Boolean)
+                .join(" - ")}
           onChange={(e) => {
             e.target.blur();
             const nextInput = e.target.form?.querySelector(
@@ -86,7 +91,7 @@ const SearchAutocomplete = (props: ISearchAutocompleteProps) => {
             nextInput?.focus();
             setOptionSelected(null);
             setSearchTerm(e.target.value[e.target.value.length - 1]);
-            if(e.target.value === '') props.onClear?.();
+            if (e.target.value === '') props.onClear?.();
           }}
           disabled={props.disabled}
         />
@@ -100,17 +105,16 @@ const SearchAutocomplete = (props: ISearchAutocompleteProps) => {
             value={searchTerm}
             onChange={(e) => {
               setSearchTerm(e.target.value);
-              if(e.target.value === '') props.onClear?.();
+              if (e.target.value === '') props.onClear?.();
             }}
             disabled={props.disabled}
           />
           {searchTerm && (
             <div
-              className={`bg-white rounded shadow p-2 mt-2 z-10 w-full max-h-80 overflow-y-auto ${
-                props.overlay
+              className={`bg-white rounded shadow p-2 mt-2 z-10 w-full max-h-80 overflow-y-auto ${props.overlay
                   ? `absolute top-100 ${props.overlayClassName}`
                   : ""
-              }`}
+                }`}
             >
               {loading && loadingElement()}
               {!loading &&
@@ -132,11 +136,11 @@ const SearchAutocomplete = (props: ISearchAutocompleteProps) => {
                     {props.optionRenderer
                       ? props.optionRenderer(optionEl)
                       : Object.entries(props.optionLabel)
-                          .map(
-                            ([key, value]) => optionEl[key as keyof typeof optionEl] ? `${value}: ${optionEl[key as keyof typeof optionEl]}` : null
-                          )
-                          .filter(Boolean)
-                          .join(" - ")}
+                        .map(
+                          ([key, value]) => optionEl[key as keyof typeof optionEl] ? `${value}: ${optionEl[key as keyof typeof optionEl]}` : null
+                        )
+                        .filter(Boolean)
+                        .join(" - ")}
                   </div>
                 ))}
 
