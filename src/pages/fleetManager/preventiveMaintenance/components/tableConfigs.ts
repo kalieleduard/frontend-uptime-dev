@@ -8,6 +8,11 @@ const scrollableColumnsMobileValues = ["agendamento", "chassi", "odometro", "hor
 
 const allColumns = [
     {
+        value: "acoes",
+        label: 'Campanhas de Campo',
+        details: { width: 150, defaultWidth: 150, maxWidth: 150 },
+    },
+    {
         value: "agendamento",
         label: 'Agendamento',
         details: { width: 60, defaultWidth: 60, maxWidth: 300 },

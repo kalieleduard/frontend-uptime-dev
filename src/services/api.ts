@@ -5,15 +5,14 @@ import { AccessToken } from "../configuration/tokenHandling/tokenSlice";
 class ApiService {
   private axiosInstance: AxiosInstance;
 
-  constructor() {
-    // const baseURL = 'http://localhost:8080'
-    const baseURL =
-      import.meta.env.VITE_API_URL ||
-      "https://api.latam-uptime-gateway.rio.cloud";
+  constructor(baseURL?: string, apiVersion?: string) {
+    const apiUrl = baseURL || import.meta.env.VITE_API_URL || "https://api.latam-uptime-gateway.rio.cloud";
+    const version = apiVersion || "v1";
+
     const token = accessToken.getAccessToken() as AccessToken;
 
     this.axiosInstance = axios.create({
-      baseURL: `${baseURL}/v1`,
+      baseURL: `${apiUrl}/${version}`,
       headers: {
         Authorization: "Bearer " + token,
         "Content-Type": "application/json",

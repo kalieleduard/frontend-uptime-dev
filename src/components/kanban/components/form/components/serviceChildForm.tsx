@@ -13,33 +13,13 @@ import DispatchCard from "./dispatch/dispatchCard";
 import ServiceBayScheduleCard from "./serviceBaySchedule/serviceBaySchedule";
 import { ServiceBaySchedule } from "../../../../../models/serviceBay";
 import { useEffect } from "react";
-import useParts from "../../../../../hooks/useParts";
-import { MaintenancePart } from "../../../../../models/checkup";
-import { FailureType, FailureMode } from "../../../../../enums/failureTypes";
+import SearchAutocomplete from "../../../../form/searchAutocomplete";
+import { fetchParts } from "../../../../../api/fetchParts";
+import { FailureType } from "../../../../../enums/failureTypes";
 import { failureTypeToModeMap } from "../../../../../enums/failureTypeToModeMap";
 
 const ServiceChildForm = (props: IChildForm) => {
   const [newDispatches, setNewDispatches] = useState<OccurrenceDispatch[]>([]);
-  const [failures, setFailures] = useState<
-    { id: string; failureType?: FailureType; failureMode?: FailureMode }[]
-  >([
-    {
-      id: new Date().getTime().toString(),
-      failureType: undefined,
-      failureMode: undefined,
-    },
-  ]);
-
-  const handleAddFailure = () => {
-    setFailures([
-      ...failures,
-      {
-        id: new Date().getTime().toString(),
-        failureType: undefined,
-        failureMode: undefined,
-      },
-    ]);
-  };
 
   useEffect(() => {
     if (
@@ -64,11 +44,6 @@ const ServiceChildForm = (props: IChildForm) => {
       props.setOccurrenceValue("vehicleCriticalPayload", false);
     }
   }, []);
-
-  const { parts } = useParts(
-    props.occurrence?.vehicleModel || "",
-    props.occurrence?.vehicleOdometer || 0
-  );
 
   // TODO: Verificar se é necessário
   // const [manualLocation, setManualLocation] = useState(
@@ -311,70 +286,114 @@ const ServiceChildForm = (props: IChildForm) => {
           )}
         </div>
 
-        {failures.map((failure, index) => (
-          <div
-            key={failure.id}
-            className={`flex justify-between w-full gap-6 ${
-              isMobile() ? "flex-wrap" : ""
-            }`}
-          >
-            <div className="form-group form-group-lg w-full">
-              <label htmlFor={`failureType-${failure.id}`} className="truncate">
-                Tipo de Falha
-              </label>
-              <Select
-                id={`failureType-${failure.id}`}
-                value={[failure.failureType ?? "undefined"]}
-                options={[
-                  { id: "undefined", label: "Selecione o tipo de falha" },
-                  ...Object.values(FailureType).map((type) => ({
-                    id: type,
-                    label: type.replaceAll("_", " "),
-                  })),
-                ]}
-                useFilter
-                onChange={(e) => {
-                  const failureType = e?.id as FailureType | undefined;
-                  const failureMode = failureType
-                    ? failureTypeToModeMap[failureType]?.[0]
-                    : undefined;
+        {props.hiddenFields.includes("failures") ? null : (
+          <div>
+            {props.occurrence?.failures?.map((failure, index) => (
+              <div
+                key={index}
+                className={`flex justify-between w-full gap-6 ${
+                  isMobile() ? "flex-wrap" : ""
+                }`}
+              >
+                <div className="form-group form-group-lg w-full">
+                  {index === 0 ? (
+                    <label
+                      htmlFor={`failureType-${index}`}
+                      className="truncate"
+                    >
+                      Tipo de Falha
+                    </label>
+                  ) : null}
+                  <Select
+                    id={`failureType-${index}`}
+                    value={[failure.failureType ?? "undefined"]}
+                    options={[
+                      { id: "undefined", label: "Selecione o tipo de falha" },
+                      ...Object.values(FailureType).map((type) => ({
+                        id: type,
+                        label: type.replaceAll("_", " "),
+                      })),
+                    ]}
+                    useFilter
+                    onChange={(e) => {
+                      const failureType = e?.id as FailureType | undefined;
+                      const failureMode = failureType
+                        ? failureTypeToModeMap[failureType]?.[0]
+                        : undefined;
 
-                  const updatedFailures = failures.map((f) =>
-                    f.id === failure.id
-                      ? {
-                          ...f,
-                          failureType,
-                          failureMode,
-                        }
-                      : f
-                  );
-                  setFailures(updatedFailures);
+                      const updatedFailures = props.occurrence?.failures?.map(
+                        (f) =>
+                          index === index
+                            ? {
+                                ...f,
+                                failureType,
+                                failureMode,
+                              }
+                            : f
+                      );
+                      props.occurrence &&
+                        props.setOccurrenceValue("failures", updatedFailures);
+                    }}
+                    disabled={props.disabledAllFields}
+                  />
+                </div>
+
+                <div className="form-group form-group-lg w-full">
+                  {index === 0 ? (
+                    <label
+                      htmlFor={`failureMode-${index}`}
+                      className="truncate"
+                    >
+                      Modo de Falha
+                    </label>
+                  ) : null}
+                  <input
+                    id={`failureMode-${index}`}
+                    className="form-control"
+                    value={failure.failureMode ?? ""}
+                    disabled
+                  />
+                </div>
+
+                <div className="form-group form-group-lg">
+                  <button
+                    className="text-color-info bg-transparent border-none cursor-pointer text-size-18 w-full h-full"
+                    onClick={() =>
+                      props.occurrence &&
+                      props.setOccurrenceValue(
+                        "failures",
+                        (props.occurrence?.failures ?? []).filter(
+                          (f) => f.failureType !== failure.failureType
+                        )
+                      )
+                    }
+                  >
+                    <span className="rioglyph rioglyph-trash text-color-info" />
+                  </button>
+                </div>
+              </div>
+            ))}
+
+            {props.disabledAllFields ||
+            props.disabledFields.includes("failures") ? null : (
+              <span
+                className="cursor-pointer flex items-center mt-[-5px] mb-[20px]"
+                onClick={() => {
+                  props.occurrence &&
+                    props.setOccurrenceValue("failures", [
+                      ...(props.occurrence?.failures ?? []),
+                      { failureType: undefined, failureMode: undefined },
+                    ]);
                 }}
-                disabled={props.disabledAllFields}
-              />
-            </div>
-
-            <div className="form-group form-group-lg w-full">
-              <label htmlFor={`failureMode-${failure.id}`} className="truncate">
-                Modo de Falha
-              </label>
-              <input
-                id={`failureMode-${failure.id}`}
-                className="form-control"
-                value={failure.failureMode ?? ""}
-                disabled
-              />
-            </div>
+              >
+                <span className="text-color-primary rioglyph rioglyph-plus-sign"></span>
+                <span className="text-color-primary text-[600]">
+                  Incluir Falha
+                </span>
+              </span>
+            )}
           </div>
-        ))}
-
-        <span
-          className="cursor-pointer flex items-center mt-[-5px] mb-[20px]"
-          onClick={handleAddFailure}
-        >
-          <span className="text-color-primary rioglyph rioglyph-plus-sign"></span>
-          <span className="text-color-primary text-[600]">Incluir Falha</span>
-        </span>
+        )}
 
         <div
           className={`flex justify-between w-full gap-6 ${
@@ -516,13 +535,16 @@ const ServiceChildForm = (props: IChildForm) => {
               <input
                 id="dtStart"
                 className="form-control"
-                value={props.step?.dtStart?.toLocaleString("pt-BR", {
-                  day: "2-digit",
-                  month: "2-digit",
-                  year: "numeric",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}
+                value={props.step?.logs?.[0]?.startDate?.toLocaleString(
+                  "pt-BR",
+                  {
+                    day: "2-digit",
+                    month: "2-digit",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  }
+                )}
                 disabled={true}
               />
             </div>
@@ -1181,6 +1203,192 @@ const ServiceChildForm = (props: IChildForm) => {
           )}
         </div>
 
+        {props.hiddenFields.includes("partOrderNumber") ? null : (
+          <div>
+            {(props.occurrence?.partOrders ?? []).map(
+              (partOrder: any, index: number) => (
+                <div
+                  className={`flex justify-between w-full gap-6 ${
+                    isMobile() ? "flex-wrap" : ""
+                  }`}
+                >
+                  {props.hiddenFields.includes("partOrderNumber") ? null : (
+                    <div
+                      className={`form-group form-group-lg w-full ${
+                        props.hasError && !partOrder.number ? "has-error" : ""
+                      }`}
+                    >
+                      {index === 0 ? (
+                        <label htmlFor="partOrderNumber" className="truncate">
+                          Número do pedido *
+                        </label>
+                      ) : null}
+                      <input
+                        id="partOrderNumber"
+                        className="form-control"
+                        placeholder="Número do pedido"
+                        value={partOrder.number}
+                        onChange={(e) => {
+                          const newPartOrders = [
+                            ...(props.occurrence?.partOrders ?? []),
+                          ];
+                          newPartOrders[index] = {
+                            ...partOrder,
+                            number: e.target.value,
+                          };
+                          props.occurrence &&
+                            props.setOccurrenceValue(
+                              "partOrders",
+                              newPartOrders
+                            );
+                        }}
+                        disabled={
+                          props.disabledAllFields ||
+                          props.disabledFields.includes("partOrderNumber")
+                        }
+                        maxLength={100}
+                      />
+                    </div>
+                  )}
+                  {props.hiddenFields.includes(
+                    "partOrderStatusOrder"
+                  ) ? null : (
+                    <div
+                      className={`form-group form-group-lg w-full ${
+                        props.hasError && !partOrder.status ? "has-error" : ""
+                      }`}
+                    >
+                      {index === 0 ? (
+                        <label
+                          htmlFor="partOrderStatusOrder"
+                          className="truncate"
+                        >
+                          Status do pedido
+                        </label>
+                      ) : null}
+                      <input
+                        id="partOrderStatusOrder"
+                        placeholder="Status do pedido"
+                        className="form-control"
+                        value={partOrder.status}
+                        onChange={(e) => {
+                          const newPartOrders = [
+                            ...(props.occurrence?.partOrders ?? []),
+                          ];
+                          newPartOrders[index] = {
+                            ...partOrder,
+                            status: e.target.value,
+                          };
+                          props.occurrence &&
+                            props.setOccurrenceValue(
+                              "partOrders",
+                              newPartOrders
+                            );
+                        }}
+                        disabled={
+                          props.disabledAllFields ||
+                          props.disabledFields.includes("partOrderStatusOrder")
+                        }
+                        maxLength={100}
+                      />
+                    </div>
+                  )}
+
+                  {props.hiddenFields.includes("partOrderDtOrder") ? null : (
+                    <div
+                      className={`form-group form-group-lg w-full ${
+                        props.hasError && !partOrder.date ? "has-error" : ""
+                      }`}
+                    >
+                      {index === 0 ? (
+                        <label htmlFor="partOrderDtOrder" className="truncate">
+                          Data do pedido de peça *
+                        </label>
+                      ) : null}
+                      {props.disabledAllFields ||
+                      props.disabledFields.includes("partOrderDtOrder") ? (
+                        <input
+                          id="partOrderDtOrder"
+                          className="form-control"
+                          value={partOrder.date?.toLocaleDateString()}
+                          disabled={true}
+                          placeholder="Data do pedido de peça"
+                        />
+                      ) : (
+                        <DatePicker
+                          id="partOrderDtOrder"
+                          inputProps={{ placeholder: "Data do pedido de peça" }}
+                          className="pb-0 mb-0"
+                          dateFormat="DD-MM-YYYY"
+                          timeFormat={false}
+                          value={partOrder.date}
+                          onChange={(result: Moment | string) => {
+                            const newPartOrders = [
+                              ...(props.occurrence?.partOrders ?? []),
+                            ];
+                            newPartOrders[index] = {
+                              ...partOrder,
+                              date: new Date(result as string),
+                            };
+                            props.occurrence &&
+                              props.setOccurrenceValue(
+                                "partOrders",
+                                newPartOrders
+                              );
+                          }}
+                        />
+                      )}
+                    </div>
+                  )}
+
+                  {props.disabledAllFields ||
+                  props.disabledFields.includes("partOrders") ? null : (
+                    <div className="form-group form-group-lg">
+                      <button
+                        className="text-color-info bg-transparent border-none cursor-pointer text-size-18 w-full h-full"
+                        onClick={() =>
+                          props.occurrence &&
+                          props.setOccurrenceValue(
+                            "partOrders",
+                            (props.occurrence?.partOrders ?? []).filter(
+                              (p) => p.number !== partOrder.number
+                            )
+                          )
+                        }
+                      >
+                        <span className="rioglyph rioglyph-trash text-color-info" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )
+            )}
+
+            {props.disabledAllFields ||
+            props.disabledFields.includes("partOrderNumber") ? null : (
+              <div
+                className="padding-top-10 flex items-center gap-2 cursor-pointer pb-12 ml-2"
+                onClick={() => {
+                  props.occurrence &&
+                    props.setOccurrenceValue("partOrders", [
+                      ...(props.occurrence?.partOrders ?? []),
+                      {
+                        number: "",
+                        status: "",
+                        date: null,
+                      },
+                    ]);
+                }}
+              >
+                <span className="rioglyph rioglyph-plus text-color-primary border rounded-circle border-width-2 border-color-primary mr-2"></span>
+                <span className="text-color-primary font-bold">
+                  Adicionar Pedido de Peça
+                </span>
+              </div>
+            )}
+          </div>
+        )}
+
         {props.hiddenFields.includes("partOrderParts") ? null : (
           <div>
             {(props.occurrence?.partOrderParts ?? []).map(
@@ -1193,11 +1401,7 @@ const ServiceChildForm = (props: IChildForm) => {
                 >
                   <div
                     className={`form-group form-group-lg w-full ${
-                      props.hasError &&
-                      props.requiredFields.includes("partNumber") &&
-                      !part.partNumber
-                        ? "has-error"
-                        : ""
+                      props.hasError && !part.partNumber ? "has-error" : ""
                     }`}
                   >
                     {index === 0 ? (
@@ -1208,63 +1412,37 @@ const ServiceChildForm = (props: IChildForm) => {
                           : ""}
                       </label>
                     ) : null}
-                    <Select
+                    <SearchAutocomplete
                       id="partNumber"
-                      options={[
-                        { id: "undefined", label: "Selecione a peça" },
-                        ...(parts?.map((part: MaintenancePart) => ({
-                          id: part.code,
-                          label: `${part.code} - ${part.description}`,
-                        })) ?? []),
-                      ]}
-                      useFilter
-                      value={[part.partNumber ?? "undefined"]}
-                      onChange={(e) => {
-                        if (e?.id !== "undefined") {
-                          const newParts = [
-                            ...(props.occurrence?.partOrderParts ?? []),
-                          ];
-                          newParts[index] = {
-                            ...part,
-                            partNumber: e?.id,
-                            id: part.id,
-                          };
-                          props.occurrence &&
-                            props.setOccurrenceValue(
-                              "partOrderParts",
-                              newParts
-                            );
-                        } else {
-                          const newParts = [
-                            ...(props.occurrence?.partOrderParts ?? []),
-                          ];
-                          newParts[index] = {
-                            ...part,
-                            partNumber: undefined,
-                            id: part.id,
-                          };
-                          props.occurrence &&
-                            props.setOccurrenceValue(
-                              "partOrderParts",
-                              newParts
-                            );
-                        }
+                      defaultValue={part.partNumber}
+                      placeholder="Peça"
+                      fetchOptions={fetchParts}
+                      optionLabel={{
+                        code: "Código",
+                        description: "Descrição",
+                      }}
+                      onSelectedOption={(e: any) => {
+                        const newParts = [
+                          ...(props.occurrence?.partOrderParts ?? []),
+                        ];
+                        newParts[index] = {
+                          ...part,
+                          id: e?.code,
+                          partNumber: e,
+                        };
+                        props.occurrence &&
+                          props.setOccurrenceValue("partOrderParts", newParts);
                       }}
                       disabled={
                         props.disabledAllFields ||
                         props.disabledFields.includes("partOrderParts")
                       }
-                      placeholder="Peça"
                     />
                   </div>
 
                   <div
                     className={`form-group form-group-lg w-full ${
-                      props.hasError &&
-                      props.requiredFields.includes("quantity") &&
-                      !part.quantity
-                        ? "has-error"
-                        : ""
+                      props.hasError && !part.quantity ? "has-error" : ""
                     }`}
                   >
                     {index === 0 ? (
@@ -1283,7 +1461,6 @@ const ServiceChildForm = (props: IChildForm) => {
                         newParts[index] = {
                           ...part,
                           quantity: e.target.value,
-                          id: part.id,
                         };
                         props.occurrence &&
                           props.setOccurrenceValue("partOrderParts", newParts);
@@ -1307,7 +1484,7 @@ const ServiceChildForm = (props: IChildForm) => {
                           props.setOccurrenceValue(
                             "partOrderParts",
                             (props.occurrence?.partOrderParts ?? []).filter(
-                              (p) => p.id !== part.id
+                              (p) => p.partNumber !== part.partNumber
                             )
                           )
                         }
@@ -1329,7 +1506,6 @@ const ServiceChildForm = (props: IChildForm) => {
                   props.setOccurrenceValue("partOrderParts", [
                     ...(props.occurrence?.partOrderParts ?? []),
                     {
-                      id: new Date().getTime().toString(),
                       partNumber: "",
                       quantity: "",
                     },
@@ -1344,121 +1520,6 @@ const ServiceChildForm = (props: IChildForm) => {
             )}
           </div>
         )}
-
-        <div
-          className={`flex justify-between w-full gap-6 ${
-            isMobile() ? "flex-wrap" : ""
-          }`}
-        >
-          {props.hiddenFields.includes("partOrderNumber") ? null : (
-            <div
-              className={`form-group form-group-lg w-1/3 ${
-                props.hasError &&
-                props.requiredFields.includes("partOrderNumber") &&
-                !props.occurrence?.partOrderNumber
-                  ? "has-error"
-                  : ""
-              }`}
-            >
-              <label htmlFor="partOrderNumber" className="truncate">
-                Número do pedido
-                {props.requiredFields.includes("partOrderNumber") ? " *" : ""}
-              </label>
-              <input
-                id="partOrderNumber"
-                className="form-control"
-                value={props.occurrence?.partOrderNumber}
-                onChange={(e) =>
-                  props.occurrence &&
-                  props.setOccurrenceValue("partOrderNumber", e.target.value)
-                }
-                disabled={
-                  props.disabledAllFields ||
-                  props.disabledFields.includes("partOrderNumber")
-                }
-                maxLength={100}
-              />
-            </div>
-          )}
-
-          {props.hiddenFields.includes("partOrderStatusOrder") ? null : (
-            <div
-              className={`form-group form-group-lg w-1/3 ${
-                props.hasError &&
-                props.requiredFields.includes("partOrderStatusOrder") &&
-                !props.occurrence?.partOrderStatusOrder
-                  ? "has-error"
-                  : ""
-              }`}
-            >
-              <label htmlFor="partOrderStatusOrder" className="truncate">
-                Status do pedido
-                {props.requiredFields.includes("partOrderStatusOrder")
-                  ? " *"
-                  : ""}
-              </label>
-              <input
-                id="partOrderStatusOrder"
-                className="form-control"
-                value={props.occurrence?.partOrderStatusOrder}
-                onChange={(e) =>
-                  props.occurrence &&
-                  props.setOccurrenceValue(
-                    "partOrderStatusOrder",
-                    e.target.value
-                  )
-                }
-                disabled={
-                  props.disabledAllFields ||
-                  props.disabledFields.includes("partOrderStatusOrder")
-                }
-                maxLength={100}
-              />
-            </div>
-          )}
-
-          {props.hiddenFields.includes("partOrderDtOrder") ? null : (
-            <div
-              className={`form-group form-group-lg w-1/3 ${
-                props.hasError &&
-                props.requiredFields.includes("partOrderDtOrder") &&
-                !props.occurrence?.partOrderDtOrder
-                  ? "has-error"
-                  : ""
-              }`}
-            >
-              <label htmlFor="partOrderDtOrder" className="truncate">
-                Data do pedido de peça
-                {props.requiredFields.includes("partOrderDtOrder") ? " *" : ""}
-              </label>
-              {props.disabledAllFields ||
-              props.disabledFields.includes("partOrderDtOrder") ? (
-                <input
-                  id="partOrderDtOrder"
-                  className="form-control"
-                  value={props.occurrence?.partOrderDtOrder?.toLocaleDateString()}
-                  disabled={true}
-                />
-              ) : (
-                <DatePicker
-                  id="partOrderDtOrder"
-                  inputProps={{ placeholder: "Data do pedido de peça" }}
-                  className="pb-0 mb-0"
-                  dateFormat="DD-MM-YYYY"
-                  timeFormat={false}
-                  value={props.occurrence?.partOrderDtOrder}
-                  onChange={(result: Moment | string) =>
-                    props.occurrence &&
-                    props.setOccurrenceValue(
-                      "partOrderDtOrder",
-                      new Date(result as string)
-                    )
-                  }
-                />
-              )}
-            </div>
-          )}
-        </div>
 
         <div
           className={`flex justify-between w-full gap-6 ${

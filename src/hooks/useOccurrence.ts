@@ -22,7 +22,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
     const [viewType, setViewType] = useState<"card" | "list">("card");
 
     const [criticalityFilter, setCriticalityFilter] = useState<string>("");
-    const [typeFilter, setTypeFilter] = useState<string>("");
+    const [typeFilter, setTypeFilter] = useState<string[]>([]);
     const [chassisFilter, setChassisFilter] = useState<string>("");
     const [chassisListFilter, setChassisListFilter] = useState<string[]>([]);
     const [startDateFilter, setStartDateFilter] = useState<{ start?: string, end?: string } | null>(null);
@@ -195,7 +195,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
 
         const data = await fetchOccurenceList({
             criticalityFilter: criticalityFilter === "undefined" ? undefined : criticalityFilter,
-            typeFilter: typeFilter === "undefined" ? undefined : typeFilter,
+            typeFilter: typeFilter.length > 0 ? typeFilter : undefined,
             chassisListFilter: localChassisListFilter ??
                 (chassisFilter === '' && uniqueAssetIds ?
                     getChassisList(uniqueAssetIds) :
@@ -344,6 +344,13 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
 
     const isValidStep = (requiredFields: string[], occurrence: Occurrence): boolean => {
         if (!occurrence) return false;
+
+        // Validate parts order list
+        if (occurrence.partOrderParts && occurrence.partOrderParts.length > 0) {
+            const missingParts = occurrence.partOrderParts.filter(part => part.partNumber === undefined || part.partNumber === null || part.partNumber === "");
+            if (missingParts.length > 0) return false;
+        }
+
         return requiredFields.every(field => {
             const value = occurrence[field as keyof Occurrence];
             return value !== undefined && value !== null && value !== "";
@@ -351,10 +358,29 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
     }
 
     const getNotFilledRequiredFields = (requiredFields: string[], occurrence: Occurrence): string[] => {
-        return requiredFields.filter(field => {
+        let missingFields: string[] = [];
+
+        // Validate parts order list
+        if (occurrence.partOrderParts && occurrence.partOrderParts.length > 0) {
+            const missingParts = occurrence.partOrderParts.filter(part => part.partNumber === undefined || part.partNumber === null || part.partNumber === "");
+            if (missingParts.length > 0) missingFields.push("partOrderParts");
+        }
+
+        // Validate part orders list
+        if (occurrence.partOrders && occurrence.partOrders.length > 0) {
+            const missingPartOrders = occurrence.partOrders.filter(partOrder => 
+                partOrder.number === undefined || partOrder.number === null || partOrder.number === "" ||
+                partOrder.date === undefined || partOrder.date === null
+            );
+            if (missingPartOrders.length > 0) missingFields.push("partOrders");
+        }
+
+        missingFields.push(...requiredFields.filter(field => {
             const value = occurrence[field as keyof Occurrence];
             return value === undefined || value === null || value === "";
-        });
+        }));
+
+        return missingFields;
     }
 
     const addDispatch = async (occurrence: Occurrence, dispatch: OccurrenceDispatch): Promise<{ wasCreated: boolean, error?: string, dispatch?: OccurrenceDispatch }> => {
@@ -480,7 +506,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
             endDateFilter: startDateFilter?.end,
             updateDateFilter: updateDateFilter?.start,
             updateDateFilterEnd: updateDateFilter?.end,
-            typeFilter: typeFilter === "undefined" ? undefined : typeFilter,
+            typeFilter: typeFilter.length > 0 ? typeFilter : undefined,
             dealershipFilter: dealershipFilter,
         }, userRole, finalizedFilter || finishedFilter);
         setChartQuantityAnalytics(prev => prev = response);
@@ -494,7 +520,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
             endDateFilter: startDateFilter?.end,
             updateDateFilter: updateDateFilter?.start,
             updateDateFilterEnd: updateDateFilter?.end,
-            typeFilter: typeFilter === "undefined" ? undefined : typeFilter,
+            typeFilter: typeFilter.length > 0 ? typeFilter : undefined,
             dealershipFilter: dealershipFilter,
         }, userRole, finalizedFilter || finishedFilter);
         setAverageTimeAnalytics(prev => prev = response);
@@ -508,7 +534,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
             endDateFilter: startDateFilter?.end,
             updateDateFilter: updateDateFilter?.start,
             updateDateFilterEnd: updateDateFilter?.end,
-            typeFilter: typeFilter === "undefined" ? undefined : typeFilter,
+            typeFilter: typeFilter.length > 0 ? typeFilter : undefined,
             dealershipFilter: dealershipFilter,
         }, userRole, finalizedFilter || finishedFilter);
         setBigNumberAnalytics(prev => prev = response);
@@ -534,6 +560,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
         setViewType,
         searchByChassis,
         setCriticalityFilter,
+        typeFilter,
         setTypeFilter,
         setStartDateFilter,
         setUpdateDateFilter,

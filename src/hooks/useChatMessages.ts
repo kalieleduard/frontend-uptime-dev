@@ -28,30 +28,20 @@ function useChatMessages() {
     const usersData: { [key: string]: any } = {};
 
     try {
-      return new Promise<{ [key: string]: any }>((resolve) => {
-        UserRepository.getUsers(
-          { limit: 100 },
-          (usersResponse) => {
-            if (usersResponse.data) {
-              const filteredUsers = usersResponse.data.filter((user: any) =>
-                uniqueUserIds.includes(user.userId)
-              );
+      if (uniqueUserIds.length > 0) {
+        const usersResponse = await UserRepository.getUserByIds(uniqueUserIds.filter(Boolean));
+        for (const user of usersResponse.data) {
+          usersData[user.userId] = {
+            userId: user.userId,
+            displayName: user.metadata?.givenName && user.metadata?.familyName
+              ? `${user.metadata.givenName} ${user.metadata.familyName}`
+              : user.displayName || 'Unknown User',
+            profileImage: user.metadata?.imageProfile?.fileUrl || undefined,
+          };
+        }
+      }
 
-              filteredUsers.forEach((user: any) => {
-                usersData[user.userId] = {
-                  userId: user.userId,
-                  displayName: user.metadata?.givenName && user.metadata?.familyName
-                    ? `${user.metadata.givenName} ${user.metadata.familyName}`
-                    : user.displayName || 'Unknown User',
-                  profileImage: user.metadata?.imageProfile?.fileUrl || undefined,
-                };
-              });
-            }
-
-            resolve(usersData);
-          }
-        );
-      });
+      return usersData;
     } catch (error) {
       console.error('Error fetching users data:', error);
       return {};
@@ -125,7 +115,7 @@ function useChatMessages() {
               const usersData = await fetchUsersData(allUserIds);
 
               const processedChannels = channels
-                .filter((channel: any) => channel.type === 'community' && channel.metadata?.users?.length)
+                .filter((channel: any) => channel.type === 'community' && channel.metadata?.users?.length && !channel.metadata.group)
                 .map((channel: any) => {
                   const members = (channel.metadata?.users
                     ?.map((userId: string) => {
@@ -151,11 +141,29 @@ function useChatMessages() {
                     id: channel._id,
                     lastActivity: new Date(channel.lastActivity || new Date()),
                     displayName: members.filter((member: any) => member.displayName).map((member: any) => member.displayName).join(', '),
+                    userId: members.length === 1 ? members[0].userId : undefined,
                     hasUnreadMessage: channel.subChannelsUnreadCount > 0,
                     members: members,
                     profileImage: members.length === 1 ? members[0].profileImage : undefined,
                   }
-                }).filter((channel: any) => channel.displayName);
+                })
+                  .filter((channel: any) => channel.displayName && channel.userId)
+                  // Remove duplicated channels based on userId, keeping the most recent one
+                  .reduce((acc: any[], current: any) => {
+                    const existingIndex = acc.findIndex((item: any) => item.userId === current.userId);
+                    
+                    if (existingIndex === -1) {
+                      acc.push(current);
+                    } else {
+                      const existing = acc[existingIndex];
+                      if (current.lastActivity > existing.lastActivity) {
+                        acc[existingIndex] = current;
+                      }
+                    }
+                    
+                    return acc;
+                  }, [])
+                  ;
 
               setAmityChannels(processedChannels);
               setLoadingChats(false);

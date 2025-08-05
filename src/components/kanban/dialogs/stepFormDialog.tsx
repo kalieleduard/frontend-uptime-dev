@@ -23,11 +23,14 @@ import ReleaseForm from "../components/form/releaseForm";
 import ChangeStepForm from "../components/form/changeStepForm";
 import ConfirmDialog from "../../../components/dialogs/ConfirmDialog";
 import AssessmentForm from "../components/form/assessmentForm";
+import { useSelector } from "react-redux";
+import { getUserProfile } from "../../../configuration/login/loginSlice";
 
 import { Scheduling } from "../../../models/schedule";
 
 import { fetchOccurrence } from "../../../api/fetchOccurence";
 import { fetchSchedulingByChassisList } from "../../../api/fetchScheduling";
+import { fetchUser, IUserProfile } from "../../../api/fetchUser";
 
 import "../styles.scss";
 
@@ -60,8 +63,8 @@ interface IFormDialogProps {
   review: OccurrenceReview[];
   reviewStep: (occurrenceId: string, step: OccurrenceStepEnum, rate: number, comment?: string) => Promise<void>;
   occurrenceStepAvailable: string[];
-  addDispatch?: (occurrence: Occurrence, dispatch: OccurrenceDispatch) => Promise<{wasCreated: boolean, error?: string, dispatch?: OccurrenceDispatch}>;
-  cancelDispatch?: (occurrence: Occurrence, dispatch: OccurrenceDispatch, reason: string, description: string) => Promise<{wasCanceled: boolean, error?: string, dispatch?: OccurrenceDispatch}>;
+  addDispatch?: (occurrence: Occurrence, dispatch: OccurrenceDispatch) => Promise<{ wasCreated: boolean, error?: string, dispatch?: OccurrenceDispatch }>;
+  cancelDispatch?: (occurrence: Occurrence, dispatch: OccurrenceDispatch, reason: string, description: string) => Promise<{ wasCanceled: boolean, error?: string, dispatch?: OccurrenceDispatch }>;
 }
 
 const StepFormDialog = (props: IFormDialogProps) => {
@@ -69,6 +72,8 @@ const StepFormDialog = (props: IFormDialogProps) => {
   const [occurrence, setOccurrence] = useState<Occurrence | null>(null);
   const [scheduling, setScheduling] = useState<Scheduling | undefined>(undefined);
   const [loading, setLoading] = useState<boolean>(false);
+  const userProfile = useSelector(getUserProfile);
+  const [user, setUser] = useState<IUserProfile | undefined>(undefined);
 
   useEffect(() => {
     const fetchStep = async () => {
@@ -77,14 +82,17 @@ const StepFormDialog = (props: IFormDialogProps) => {
         props.persona,
         props.finalized
       );
-      
+
       setOccurrence(occurrence ? { ...occurrence, accountName: props.occurrence?.accountName } : ({} as Occurrence));
       setOccurrenceInit(occurrence ? { ...occurrence, accountName: props.occurrence?.accountName } : ({} as Occurrence));
-      
-      if(occurrence?.scheduleNumber) {
+
+      if (occurrence?.scheduleNumber) {
         const scheduling = (await fetchSchedulingByChassisList([occurrence.vehicleChassis])).find(e => e.scheduleNumber === occurrence.scheduleNumber);
         setScheduling(scheduling);
       }
+
+      const userId = userProfile?.sub?.split(":")[1];
+      if (userId) setUser(await fetchUser(userId));
     };
     if (props.showDialog) fetchStep();
   }, [props.step, props.showDialog]);
@@ -134,7 +142,22 @@ const StepFormDialog = (props: IFormDialogProps) => {
     save: async (occurrence: Occurrence) => {
       setLoading(true);
       const result = await props.save(occurrence);
-      if (result) setOccurrenceInit(occurrence);
+      if (result) {
+        setOccurrenceInit(occurrence);
+        setOccurrence({
+          ...occurrence,
+          steps: occurrence.steps?.map(step => {
+            if (step.step === props.step) {
+              return {
+                ...step,
+                updatedAt: new Date(),
+                updatedBy: user?.firstName + " " + user?.lastName,
+              }
+            }
+            return step;
+          }),
+        });
+      };
       setLoading(false);
       return result;
     },
@@ -331,33 +354,30 @@ const StepFormDialog = (props: IFormDialogProps) => {
                 !props.finalized && (
                   <div className="p-2 mb-4">
                     <span
-                      className={`rioglyph rioglyph-compare text-size-h1 cursor-pointer ${
-                        props.view === "changeStep"
+                      className={`rioglyph rioglyph-compare text-size-h1 cursor-pointer ${props.view === "changeStep"
                           ? "text-color-primary"
                           : "text-color-gray"
-                      }`}
+                        }`}
                       onClick={() => props.setView("changeStep")}
                     />
                   </div>
                 )}
               <div className="p-2 mb-4">
                 <span
-                  className={`rioglyph rioglyph-clipboard text-size-h1 cursor-pointer ${
-                    props.view === "form"
+                  className={`rioglyph rioglyph-clipboard text-size-h1 cursor-pointer ${props.view === "form"
                       ? "text-color-primary"
                       : "text-color-gray"
-                  }`}
+                    }`}
                   onClick={() => props.setView("form")}
                 />
               </div>
 
               {props.persona === "MANAGER" && (props.occurrence?.steps?.find(step => step.step === props.step)?.dtEnd) && <div className="p-2 mb-4">
                 <span
-                  className={`rioglyph rioglyph-comment text-size-h1 cursor-pointer ${
-                    props.view === "comments"
+                  className={`rioglyph rioglyph-comment text-size-h1 cursor-pointer ${props.view === "comments"
                       ? "text-color-primary"
                       : "text-color-gray"
-                  }`}
+                    }`}
                   onClick={() => props.setView("comments")}
                 />
               </div>}
@@ -369,7 +389,7 @@ const StepFormDialog = (props: IFormDialogProps) => {
                 ) : props.view === "changeStep" ? (
                   changeStep()
                 ) : props.view === "comments" ? (
-                  <AssessmentForm 
+                  <AssessmentForm
                     occurrenceId={occurrence.id}
                     defaultStep={props.step}
                     review={props.review}

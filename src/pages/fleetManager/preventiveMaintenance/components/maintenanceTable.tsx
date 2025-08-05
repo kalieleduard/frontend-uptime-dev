@@ -18,6 +18,7 @@ import {
 
 import { EditOrdometerHourmeterDialog } from "../dialogs/editOrdometerHourmeterDialog";
 import { ManualDialog } from "../dialogs/manualDialog";
+import { CampaignsDialog } from "../dialogs/campaignsDialog";
 
 import {
   assetHasMetrics,
@@ -300,6 +301,10 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                       {renderChassisData(column.value, asset)}
                       {renderOdometerData(column.value, asset)}
                       {renderHourmeterData(column.value, asset)}
+
+                      {column.value === "acoes" ? (
+                        <CampaignsDialog asset={asset} />
+                      ) : null}
 
                       {column.value === "revisoes" && (
                         asset.schedulings?.previous ? (

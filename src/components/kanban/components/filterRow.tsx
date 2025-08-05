@@ -1,17 +1,19 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 import Select from "@rio-cloud/rio-uikit/Select";
 import DatePicker from "@rio-cloud/rio-uikit/DatePicker";
 import SearchAutocomplete from "../../form/searchAutocomplete";
 import { Dealership } from "../../../models/dealership";
 import { fetchDealerships } from "../../../api/fetchDealerships";
+import { Multiselect } from "@rio-cloud/rio-uikit";
 
 interface IFilterRowProps {
     searchByChassis: (searchTerm: string) => void;
     setCriticalityFilter: (criticality: string) => void;
     setStartDateFilter: ({ startDate, endDate }: { startDate?: string | undefined, endDate?: string | undefined }) => void;
     setUpdateDateFilter: ({ startDate, endDate }: { startDate?: string | undefined, endDate?: string | undefined }) => void;
-    setTypeFilter: (type: string) => void;
+    setTypeFilter: (type: string[]) => void;
+    typeFilter: string[];
     setFinishedFilter: (finished: boolean) => void;
     setDealershipFilter: (dealership: string) => void;
 }
@@ -24,6 +26,22 @@ const FilterRow = (props: IFilterRowProps) => {
     const [updateStartDate, setUpdateStartDate] = useState<string | undefined>(undefined);
     const [updateEndDate, setUpdateEndDate] = useState<string | undefined>(undefined);
     const [finished, setFinished] = useState<boolean>(false);
+    const [typeMaxWidth, setTypeMaxWidth] = useState<string>('100%');
+    const typeContainerRef = useRef<HTMLDivElement>(null);
+
+    // This is a hack to make the type filter width equal to the criticality filter width
+    useEffect(() => {
+        const updateMaxWidth = () => {
+            const criticalityElement = document.getElementById('criticality-filter');
+            if (criticalityElement && typeContainerRef.current) {
+                const criticalityWidth = criticalityElement.offsetWidth;
+                setTypeMaxWidth(`${criticalityWidth}px`);
+            }
+        };
+        updateMaxWidth();
+        window.addEventListener('resize', updateMaxWidth);
+        return () => window.removeEventListener('resize', updateMaxWidth);
+    }, []);
 
     return (
         <div className={`flex items-center w-full ${isMobile() ? "flex-wrap mt-4" : ""}`}>
@@ -41,7 +59,7 @@ const FilterRow = (props: IFilterRowProps) => {
                             id="search"
                             onChange={(e) => {
                                 setChassis(e.target.value);
-                                if(e.target.value.length !== 17 && e.target.value.length !== 0) return;
+                                if (e.target.value.length !== 17 && e.target.value.length !== 0) return;
                                 props.searchByChassis(e.target.value);
                             }}
                             maxLength={17}
@@ -49,7 +67,7 @@ const FilterRow = (props: IFilterRowProps) => {
                     </div>
                 </div>
 
-                <div className="form-group w-full">
+                <div className="form-group w-full" id="criticality-filter">
                     <label htmlFor="criticality" className="truncate">Criticidade</label>
                     <Select
                         id="criticality"
@@ -65,28 +83,28 @@ const FilterRow = (props: IFilterRowProps) => {
                         onChange={(e) => {
                             props.setCriticalityFilter(e?.id ?? "undefined");
                         }}
-                        />
+                    />
                 </div>
 
-                <div className="form-group w-full">
-                    <label htmlFor="type" className="truncate">Tipo</label>
-                    <Select
-                        id="type"
-                        options={[
-                            { id: "undefined", label: "Todas" },
-                            { id: "PREVENTIVE", label: "Preventiva" },
-                            { id: "CORRECTIVE", label: "Corretiva" },
-                            { id: "ASSISTANCE", label: "Socorro mecânico" },
-                            { id: "CHAMEVOLKS_ASSISTANCE", label: "Chame|Volks Socorro mecânico" },
-                            { id: "WINCH", label: "Guincho" },
-                            { id: "CHAMEVOLKS_WINCH", label: "Chame|Volks Guincho" },
-                            { id: "IN_DEALERSHIP", label: "Na concessionária" },
-                        ]}
-                        value={["undefined"]}
-                        onChange={(e) => {
-                            props.setTypeFilter(e?.id ?? "undefined");
-                        }}
-                    />
+                <div className="form-group w-full" ref={typeContainerRef}>
+                    <div className="w-full">
+                        <label htmlFor="type" className="truncate">Tipo</label>
+                        <div className="w-full" style={{ width: '100%', maxWidth: typeMaxWidth }}>
+                            <Multiselect
+                                id="type"
+                                // placeholder="Selecione os tipos"
+                                options={[
+                                    { id: "PREVENTIVE", label: "Preventiva" },
+                                    { id: "CORRECTIVE", label: "Corretiva" },
+                                    { id: "ASSISTANCE", label: "Socorro mecânico" },
+                                    { id: "WINCH", label: "Guincho" },
+                                    { id: "IN_DEALERSHIP", label: "Na concessionária" },
+                                ]}
+                                value={props.typeFilter}
+                                onChange={(e) => props.setTypeFilter(e ? e.filter((item: any) => item !== 'undefined') : [])}
+                            />
+                        </div>
+                    </div>
                 </div>
 
                 <div className="form-group w-full">
@@ -109,13 +127,14 @@ const FilterRow = (props: IFilterRowProps) => {
                         placeholder="Buscar concessionária pelo nome ou DN..."
                         fetchOptions={async (searchTerm: string) => await fetchDealerships(searchTerm, searchTerm)}
                         optionLabel={{
-                          id: "DN",
-                          name: "Nome",
+                            name: "Nome",
+                            city: "Cidade",
+                            state: "Estado",
+                            id: "DN",
                         }}
                         onSelectedOption={(dealership: Dealership) => props.setDealershipFilter(dealership.id)}
                         overlay
-                        overlayClassName="!w-[20%]"
-                        debounceMs={500}
+                        overlayClassName="!w-[25%]"
                         onClear={() => props.setDealershipFilter('')}
                     />
                 </div>
@@ -129,9 +148,9 @@ const FilterRow = (props: IFilterRowProps) => {
                     <DatePicker
                         id="openDateStart"
                         onChange={(e: any) => {
-                            if(typeof e === 'string' && e.length) return;
+                            if (typeof e === 'string' && e.length) return;
 
-                            if(typeof e === 'string') {
+                            if (typeof e === 'string') {
                                 setStartDate(undefined);
                                 props.setStartDateFilter({
                                     startDate: undefined,
@@ -158,9 +177,9 @@ const FilterRow = (props: IFilterRowProps) => {
                     <DatePicker
                         id="openDateEnd"
                         onChange={(e: any) => {
-                            if(typeof e === 'string' && e.length) return;
+                            if (typeof e === 'string' && e.length) return;
 
-                            if(typeof e === 'string') {
+                            if (typeof e === 'string') {
                                 setEndDate(undefined);
                                 props.setStartDateFilter({
                                     startDate,
@@ -191,9 +210,9 @@ const FilterRow = (props: IFilterRowProps) => {
                     <DatePicker
                         id="updateDateStart"
                         onChange={(e: any) => {
-                            if(typeof e === 'string' && e.length) return;
+                            if (typeof e === 'string' && e.length) return;
 
-                            if(typeof e === 'string') {
+                            if (typeof e === 'string') {
                                 setUpdateStartDate(undefined);
                                 props.setUpdateDateFilter({
                                     startDate: undefined,
@@ -220,9 +239,9 @@ const FilterRow = (props: IFilterRowProps) => {
                     <DatePicker
                         id="updateDateEnd"
                         onChange={(e: any) => {
-                            if(typeof e === 'string' && e.length) return;
+                            if (typeof e === 'string' && e.length) return;
 
-                            if(typeof e === 'string') {
+                            if (typeof e === 'string') {
                                 setUpdateEndDate(undefined);
                                 props.setUpdateDateFilter({
                                     startDate: updateStartDate,

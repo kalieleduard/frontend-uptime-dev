@@ -5,6 +5,7 @@ import {
 import {
   Occurrence,
   OccurrenceDispatch,
+  OccurrenceFailure,
   OccurrenceStep,
 } from "../models/occurrence";
 import { ServiceBayScheduleDto } from "./serviceBayDto";
@@ -129,11 +130,36 @@ export const OccurrenceDto = (data: any): Occurrence => {
     })),
 
     // Etapas
-    steps: data.occurrenceSteps?.map(OccurrenceStepDto),
+    steps: processOccurrenceSteps(data.occurrenceSteps),
+
+    // Pedidos de peças
+    partOrders: data.partOrders?.map((part: any) => ({
+      number: part.number,
+      status: part.status,
+      date: part.date ? new Date(part.date) : undefined,
+    })),
 
     // Peças do pedido
     partOrderParts: data.partOrder?.occurrenceParts?.map((part: any) => ({
-      partNumber: part.partNumber,
+      partNumber: (() => {
+        if (typeof part.partNumber === "string") {
+          try {
+            // Try to parse as JSON, if possible
+            const parsed = JSON.parse(part.partNumber);
+            // If parsed is an object and has code/description, return parsed
+            if (parsed && typeof parsed === "object" && ("code" in parsed || "description" in parsed)) {
+              return parsed;
+            }
+            // If not, return as string
+            return part.partNumber;
+          } catch (e) {
+            // Not a JSON string, return as is
+            return part.partNumber;
+          }
+        }
+        // If already an object, return as is
+        return part.partNumber;
+      })(),
       quantity: part.quantity,
     })),
 
@@ -150,29 +176,31 @@ export const OccurrenceDto = (data: any): Occurrence => {
 
     createdByUserProfileId: data.createdByUserProfileId,
 
-    failureMode: data.failureMode,
-    failureType: data.failureType,
+    failures: data.failures?.map(OccurrenceFailureDto),
   };
 };
 
-export const SummaryOccurrenceDto = (data: any): Occurrence => ({
-  id: data.uuid,
-  vehicleChassis: data.chassis,
-  vehicleId: data.assetId,
-  vehicleModel: data.model,
-  vehicleName: data.name,
-  vehicleLicensePlate: data.licensePlate,
-  vehicleOdometer: data.odometer,
-  vehicleHourmeter: data.hourMeter,
-  criticality: data.criticality,
-  scheduleId: data.scheduleUuid,
-  steps: Object.values(data.steps ?? {}).map(SummaryOccurrenceStepDto),
-  serviceBaySchedule: data.serviceBaySchedule?.active
-    ? ServiceBayScheduleDto(data.serviceBaySchedule)
-    : undefined,
-  isFinished: data.endDate ? true : false,
-  createdByUserProfileId: data.createdByUserProfileId,
-});
+export const SummaryOccurrenceDto = (data: any): Occurrence => {
+
+  return {
+    id: data.uuid,
+    vehicleChassis: data.chassis,
+    vehicleId: data.assetId,
+    vehicleModel: data.model,
+    vehicleName: data.name,
+    vehicleLicensePlate: data.licensePlate,
+    vehicleOdometer: data.odometer,
+    vehicleHourmeter: data.hourMeter,
+    criticality: data.criticality,
+    scheduleId: data.scheduleUuid,
+    steps: processOccurrenceSteps(data.steps, true),
+    serviceBaySchedule: data.serviceBaySchedule?.active
+      ? ServiceBayScheduleDto(data.serviceBaySchedule)
+      : undefined,
+    isFinished: data.endDate ? true : false,
+    createdByUserProfileId: data.createdByUserProfileId,
+  };
+};
 
 export const OccurrenceDispatchDto = (data: any): OccurrenceDispatch => ({
   id: data.uuid,
@@ -187,3 +215,60 @@ export const OccurrenceDispatchDto = (data: any): OccurrenceDispatch => ({
   descriptionRefusal: data.descriptionRefusal,
   driver: data.driver,
 });
+
+export const OccurrenceFailureDto = (data: any): OccurrenceFailure => ({
+  failureType: data.failureType,
+  failureMode: data.failureMode,
+});
+
+export const processOccurrenceSteps = (data: any, isSummary: boolean = false): OccurrenceStep[] => {
+  if (!data) return [];
+
+  // Agrupa os steps por step e mantém apenas o mais recente
+  const groupedSteps = (data ?? []).reduce((acc: any, step: any) => {
+    const stepKey = isSummary ? step.stepName : step.stepId;
+    if (!acc[stepKey]) {
+      acc[stepKey] = [];
+    }
+    acc[stepKey].push(step);
+    return acc;
+  }, {});
+
+  // Para cada grupo, ordena por dtStart e mantém apenas o mais recente
+  return Object.values(groupedSteps).map((stepGroup: any) => {
+    // Ordena por dtStart (mais recente primeiro)
+    const sortedSteps = stepGroup.sort((a: any, b: any) => {
+      const dateA = a.startDate ? new Date(a.startDate + 'Z') : new Date(0);
+      const dateB = b.startDate ? new Date(b.startDate + 'Z') : new Date(0);
+      return dateB.getTime() - dateA.getTime();
+    });
+    
+    const latestStep = sortedSteps[0];
+    const olderSteps = sortedSteps.slice(1);
+
+    // Cria logs para os steps mais antigos
+    const logs = olderSteps.map((step: any) => ({
+      startDate: step.startDate ? new Date(step.startDate + 'Z') : new Date(),
+      endDate: step.endDate ? new Date(step.endDate + 'Z') : new Date(),
+      checkInBy: null,
+      checkInByUuid: null,
+      checkOutBy: null,
+      checkOutByUuid: null,
+    }));
+    
+    return {
+      ...(isSummary ? SummaryOccurrenceStepDto(latestStep) : OccurrenceStepDto(latestStep)),
+      logs: [
+        ...logs,
+        {
+          startDate: latestStep.startDate || latestStep.dtStart ? new Date((latestStep.startDate || latestStep.dtStart) + 'Z') : new Date(),
+          endDate: latestStep.endDate || latestStep.dtEnd ? new Date((latestStep.endDate || latestStep.dtEnd) + 'Z') : new Date(),
+          checkInBy: null,
+          checkInByUuid: null,
+          checkOutBy: null,
+          checkOutByUuid: null,
+        }
+      ].sort((a: any, b: any) => a.startDate.getTime() - b.startDate.getTime()),
+    };
+  });
+};

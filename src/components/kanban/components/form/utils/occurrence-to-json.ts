@@ -2,8 +2,10 @@ import { OccurrenceStepEnum } from "../../../../../enums/occurrenceStep";
 import {
   Occurrence,
   OccurrenceModule,
+  OccurrencePartOrder,
   OccurrencePartOrderPart,
 } from "../../../../../models/occurrence";
+import { OccurrenceFailureDto } from "../../../../../dtos/occurrenceDto";
 
 export const occurrenceToJson = (occurrence: Occurrence): any => {
   return {
@@ -77,6 +79,11 @@ export const occurrenceToJson = (occurrence: Occurrence): any => {
         occurrence.steps?.find((step) => step.dtStart && !step.dtEnd)
           ?.estimatedTime ?? "00:00",
     },
+    partOrders: occurrence.partOrders?.map((part: OccurrencePartOrder) => ({
+      number: part.number,
+      status: part.status,
+      date: part.date?.toISOString(),
+    })),
     partsOrder: {
       dtOrder: occurrence.partOrderDtOrder,
       dtEstimate: occurrence.partOrderDtEstimate,
@@ -86,7 +93,7 @@ export const occurrenceToJson = (occurrence: Occurrence): any => {
       statusOrder: occurrence.partOrderStatusOrder,
       occurrenceParts: occurrence.partOrderParts?.map(
         (part: OccurrencePartOrderPart) => ({
-          partNumber: part.partNumber,
+          partNumber: JSON.stringify(part.partNumber),
           quantity: part.quantity,
         })
       ),
@@ -94,8 +101,7 @@ export const occurrenceToJson = (occurrence: Occurrence): any => {
     partnerId: occurrence.partnerId,
     createdBy: occurrence.createdBy,
     createdByUserProfileId: occurrence.createdByUserProfileId,
-    failureType: occurrence.failureType,
-    failureMode: occurrence.failureMode,
+    failures: occurrence.failures?.map(OccurrenceFailureDto),
   };
 };
 
@@ -168,7 +174,6 @@ export const createOccurrenceJson = (occurrence: Occurrence): any => {
         }
       : null,
     createdByUserProfileId: occurrence.createdByUserProfileId,
-    failureType: occurrence.failureType,
-    failureMode: occurrence.failureMode,
+    failures: occurrence.failures?.map(OccurrenceFailureDto),
   };
 };

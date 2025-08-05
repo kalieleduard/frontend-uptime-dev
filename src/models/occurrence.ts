@@ -17,6 +17,16 @@ export interface OccurrenceStep {
   updatedBy?: string;
   updatedAt?: Date;
   updatedByUuid?: string;
+  logs?: OccurrenceStepLog[];
+}
+
+export interface OccurrenceStepLog {
+  startDate: Date;
+  endDate: Date;
+  checkInBy?: string;
+  checkInByUuid?: string;
+  checkOutBy?: string;
+  checkOutByUuid?: string;
 }
 
 export interface OccurrenceModule {
@@ -26,9 +36,15 @@ export interface OccurrenceModule {
   fmi: string; // Módulo/SPN/FMI (Tabela) - Digitável ou importar do RIO
 }
 
+export interface OccurrencePartOrder {
+  number: string;
+  status?: string;
+  date?: Date;
+}
+
 export interface OccurrencePartOrderPart {
   id?: string;
-  partNumber: string; // Peças - LISTA DE PART-NUMBER E QUANTIDADE - (ABERTO, OBRIGATÓRIO)
+  partNumber: string | { code: string; description: string }; // Peças - LISTA DE PART-NUMBER E QUANTIDADE - (ABERTO, OBRIGATÓRIO)
   quantity: string; // Quantidade (ABERTO, OBRIGATÓRIO)
 }
 
@@ -78,6 +94,9 @@ export interface Occurrence {
   partOrderStatus?: string; // Status Peças (Aberto - OBRIGATÓRIO)
   partOrderNumber?: string; // Número do pedido (ABERTO, OBRIGATÓRIO)
   partOrderStatusOrder?: string; // Status Pedido (ABERTO, OBRIGATÓRIO)
+  
+  // Part order list information
+  partOrders?: OccurrencePartOrder[]; // Pedidos de peças
   partOrderParts?: OccurrencePartOrderPart[]; // Peças - LISTA DE PART-NUMBER E QUANTIDADE - (ABERTO, OBRIGATÓRIO)
 
   // Service Information
@@ -129,8 +148,7 @@ export interface Occurrence {
   isFinished?: boolean; // Se a ocorrência foi finalizada
 
   createdByUserProfileId?: string; // ID do perfil único do usuário que criou a ocorrência
-  failureType?: string;
-  failureMode?: string;
+  failures?: OccurrenceFailure[];
 }
 
 export interface QuantityOccurrenceAnalytics {
@@ -176,4 +194,9 @@ export interface OccurrenceDispatch {
   reasonRefusal?: string;
   descriptionRefusal?: string;
   driver?: string;
+}
+
+export interface OccurrenceFailure {
+  failureType?: string;
+  failureMode?: string;
 }
