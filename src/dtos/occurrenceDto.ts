@@ -74,7 +74,7 @@ export const OccurrenceDto = (data: any): Occurrence => {
     protocolNumber: data.protocolNumber,
     observation: data.observation,
     status: data.status,
-    isFinished: data.isFinished,
+    finished: data.finished,
 
     // Campos de pedido de peça
     partOrderDtOrder: data.partOrder?.dtOrder
@@ -197,7 +197,7 @@ export const SummaryOccurrenceDto = (data: any): Occurrence => {
     serviceBaySchedule: data.serviceBaySchedule?.active
       ? ServiceBayScheduleDto(data.serviceBaySchedule)
       : undefined,
-    isFinished: data.endDate ? true : false,
+    finished: data.endDate || data.finished ? true : false,
     createdByUserProfileId: data.createdByUserProfileId,
   };
 };

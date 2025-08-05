@@ -145,7 +145,7 @@ export interface Occurrence {
   partnerId?: string; // ID do parceiro (ABERTO, OPCIONAL)
 
   accountName?: string; // Nome da conta
-  isFinished?: boolean; // Se a ocorrência foi finalizada
+  finished?: boolean; // Se a ocorrência foi finalizada
 
   createdByUserProfileId?: string; // ID do perfil único do usuário que criou a ocorrência
   failures?: OccurrenceFailure[];

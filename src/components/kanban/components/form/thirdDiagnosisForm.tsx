@@ -74,7 +74,6 @@ const ThirdDiagnosisForm = (props: IForm) => {
           "vehicleCriticalPayload",
           "tasNumber",
           "tasStatus",
-          "partOrderParts",
           "partOrderDtEstimate",
           "partOrderDtDeliveryEstimate",
           "checklist",

@@ -101,6 +101,8 @@ const PartsForm = (props: IForm) => {
           "tasNumber",
           "tasStatus",
           "serviceBaySchedule",
+          "partOrderParts",
+          'partOrderNumber',
         ]}
         disabledAllFields={props.disabledAllFields}
         requiredFields={requiredServiceFields}

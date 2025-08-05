@@ -30,6 +30,7 @@ export const fieldsLabels = {
 
   partOrders: "Pedidos de Peças",
   partOrderParts: "Peças",
+  partOrder: "Pedido de Peças",
   partOrderDtOrder: "Data do Pedido de Peças",
   partOrderDtEstimate: "Data da Previsão de Entrega",
   partOrderDtDeliveryEstimate: "Data de Entrega da Peça",

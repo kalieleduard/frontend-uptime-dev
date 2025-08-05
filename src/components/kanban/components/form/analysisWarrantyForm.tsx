@@ -72,7 +72,6 @@ const AnalysisWarrantyForm = (props: IForm) => {
           "vehiclePayloadType",
           "vehicleMaximumPayload",
           "vehicleCriticalPayload",
-          "partOrderParts",
           "partOrderStatus",
           "partOrderDtEstimate",
           "partOrderDtDeliveryEstimate",

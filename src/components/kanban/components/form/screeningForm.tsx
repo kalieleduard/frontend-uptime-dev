@@ -78,7 +78,6 @@ const ScreeningForm = (props: IForm) => {
           "literatureTroubleshooting",
           "tasNumber",
           "tasStatus",
-          "partOrderParts",
           "partOrderDtEstimate",
           "partOrderDtDeliveryEstimate",
           "checklist",

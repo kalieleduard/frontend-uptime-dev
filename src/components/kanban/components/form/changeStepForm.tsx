@@ -156,7 +156,11 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
               return;
             }
 
-            if (!props.isValidStep(props.requiredFields)) {
+            // Add parts validation if to step is PARTS
+            const requiredFields = [...props.requiredFields];
+            if(nextStep === OccurrenceStepEnum.PARTS) requiredFields.push('partOrders', 'partOrderParts');
+
+            if (!props.isValidStep(requiredFields)) {
               setErrorDialog({
                 show: true,
                 title: "Erro ao alterar etapa",
@@ -172,7 +176,7 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
                     <ul className="list-disc list-inside">
                       {props
                         .getNotFilledRequiredFields(
-                          props.requiredFields,
+                          requiredFields,
                           props.occurrence
                         )
                         .map((field) => (
@@ -313,7 +317,11 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
                 return;
               }
 
-              if (!props.isValidStep(props.requiredFields)) {
+              // Add parts validation if to step is PARTS
+              const requiredFields = [...props.requiredFields];
+              if(nextStep === OccurrenceStepEnum.PARTS) requiredFields.push('partOrders', 'partOrderParts');
+
+              if (!props.isValidStep(requiredFields)) {
                 setErrorDialog({
                   show: true,
                   title: "Erro ao concluir etapa",
@@ -329,7 +337,7 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
                       <ul className="list-disc list-inside">
                         {props
                           .getNotFilledRequiredFields(
-                            props.requiredFields,
+                            requiredFields,
                             props.occurrence
                           )
                           .map((field) => (
@@ -397,7 +405,11 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
           if (props.step.step !== OccurrenceStepEnum.RELEASE && !nextStep)
             return;
 
-          if (!props.isValidStep(props.requiredFields)) {
+          // Add parts validation if to step is PARTS
+          const requiredFields = [...props.requiredFields];
+          if(nextStep === OccurrenceStepEnum.PARTS) requiredFields.push('partOrders', 'partOrderParts');
+
+          if (!props.isValidStep(requiredFields)) {
             setErrorDialog({
               show: true,
               title: "Erro ao alterar etapa",
@@ -413,7 +425,7 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
                   <ul className="list-disc list-inside">
                     {props
                       .getNotFilledRequiredFields(
-                        props.requiredFields,
+                        requiredFields,
                         props.occurrence
                       )
                       .map((field) => (

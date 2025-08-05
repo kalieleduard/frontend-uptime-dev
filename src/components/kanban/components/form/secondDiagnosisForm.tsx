@@ -80,7 +80,6 @@ const SecondDiagnosisForm = (props: IForm) => {
           "country",
           "tasNumber",
           "tasStatus",
-          "partOrderParts",
           "partOrderDtEstimate",
           "partOrderDtDeliveryEstimate",
           "checklist",

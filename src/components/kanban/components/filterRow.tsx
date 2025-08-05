@@ -127,15 +127,20 @@ const FilterRow = (props: IFilterRowProps) => {
                         placeholder="Buscar concessionária pelo nome ou DN..."
                         fetchOptions={async (searchTerm: string) => await fetchDealerships(searchTerm, searchTerm)}
                         optionLabel={{
-                            name: "Nome",
-                            city: "Cidade",
-                            state: "Estado",
                             id: "DN",
+                            name: "Nome"
                         }}
                         onSelectedOption={(dealership: Dealership) => props.setDealershipFilter(dealership.id)}
                         overlay
-                        overlayClassName="!w-[25%]"
+                        overlayClassName="!w-[15%]"
                         onClear={() => props.setDealershipFilter('')}
+                        optionRenderer={(option: Dealership) => {
+                            return (
+                                <div className="truncate">
+                                    {option.name}{option.city && `, ${option.city}`}{option.state && `- ${option.state}`}, DN: {option.id}
+                                </div>
+                            )
+                        }}
                     />
                 </div>
             </div>

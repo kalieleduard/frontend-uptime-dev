@@ -74,7 +74,6 @@ const CustomerOkForm = (props: IForm) => {
           "vehiclePayloadType",
           "vehicleMaximumPayload",
           "vehicleCriticalPayload",
-          "partOrderParts",
           "partOrderStatus",
           "partOrderDtEstimate",
           "partOrderDtDeliveryEstimate",

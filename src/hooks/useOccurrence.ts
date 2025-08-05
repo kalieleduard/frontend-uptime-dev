@@ -345,13 +345,28 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
     const isValidStep = (requiredFields: string[], occurrence: Occurrence): boolean => {
         if (!occurrence) return false;
 
+        // Validate part orders
+        if(occurrence.partOrders && occurrence.partOrders.length > 0) {
+            const missingPartOrders = occurrence.partOrders.filter(partOrder => 
+                partOrder.number === undefined || partOrder.number === null || partOrder.number === "" ||
+                partOrder.date === undefined || partOrder.date === null
+            );
+            if (missingPartOrders.length > 0) return false;
+        }
+        
         // Validate parts order list
         if (occurrence.partOrderParts && occurrence.partOrderParts.length > 0) {
             const missingParts = occurrence.partOrderParts.filter(part => part.partNumber === undefined || part.partNumber === null || part.partNumber === "");
             if (missingParts.length > 0) return false;
         }
-
+        
         return requiredFields.every(field => {
+            // Validate array attributes
+            if(field === 'failures') return occurrence.failures && occurrence.failures?.length > 0;
+            if(field === 'modules') return occurrence.modules && occurrence.modules?.length > 0;
+            if(field === 'partOrders') return occurrence.partOrders && occurrence.partOrders?.length > 0;
+            if(field === 'partOrderParts') return occurrence.partOrderParts && occurrence.partOrderParts?.length > 0;
+
             const value = occurrence[field as keyof Occurrence];
             return value !== undefined && value !== null && value !== "";
         });
@@ -359,12 +374,6 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
 
     const getNotFilledRequiredFields = (requiredFields: string[], occurrence: Occurrence): string[] => {
         let missingFields: string[] = [];
-
-        // Validate parts order list
-        if (occurrence.partOrderParts && occurrence.partOrderParts.length > 0) {
-            const missingParts = occurrence.partOrderParts.filter(part => part.partNumber === undefined || part.partNumber === null || part.partNumber === "");
-            if (missingParts.length > 0) missingFields.push("partOrderParts");
-        }
 
         // Validate part orders list
         if (occurrence.partOrders && occurrence.partOrders.length > 0) {
@@ -374,8 +383,20 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
             );
             if (missingPartOrders.length > 0) missingFields.push("partOrders");
         }
+        
+        // Validate parts order list
+        if (occurrence.partOrderParts && occurrence.partOrderParts.length > 0) {
+            const missingParts = occurrence.partOrderParts.filter(part => part.partNumber === undefined || part.partNumber === null || part.partNumber === "");
+            if (missingParts.length > 0) missingFields.push("partOrderParts");
+        }
 
         missingFields.push(...requiredFields.filter(field => {
+            // Validate array attributes
+            if(field === 'failures') return !(occurrence.failures && occurrence.failures?.length > 0);
+            if(field === 'modules') return !(occurrence.modules && occurrence.modules?.length > 0);
+            if(field === 'partOrders') return !(occurrence.partOrders && occurrence.partOrders?.length > 0);
+            if(field === 'partOrderParts') return !(occurrence.partOrderParts && occurrence.partOrderParts?.length > 0);
+
             const value = occurrence[field as keyof Occurrence];
             return value === undefined || value === null || value === "";
         }));

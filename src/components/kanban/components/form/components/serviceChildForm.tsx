@@ -782,7 +782,7 @@ const ServiceChildForm = (props: IChildForm) => {
                   ])
                 }
               >
-                <span className="rioglyph rioglyph-plus text-color-primary border rounded-circle border-width-2 border-color-primary mr-2"></span>
+                <span className="text-color-primary rioglyph rioglyph-plus-sign"></span>
                 <span className="text-color-primary font-bold">
                   Adicionar DTC
                 </span>
@@ -1296,7 +1296,7 @@ const ServiceChildForm = (props: IChildForm) => {
                     ])
                 }}
               >
-                <span className="rioglyph rioglyph-plus text-color-primary border rounded-circle border-width-2 border-color-primary mr-2"></span>
+                <span className="text-color-primary rioglyph rioglyph-plus-sign"></span>
                 <span className="text-color-primary font-bold">
                   Adicionar Pedido de Peça
                 </span>
@@ -1433,7 +1433,7 @@ const ServiceChildForm = (props: IChildForm) => {
                   ])
                 }
               >
-                <span className="rioglyph rioglyph-plus text-color-primary border rounded-circle border-width-2 border-color-primary mr-2"></span>
+                <span className="text-color-primary rioglyph rioglyph-plus-sign"></span>
                 <span className="text-color-primary font-bold">
                   Adicionar Peça
                 </span>

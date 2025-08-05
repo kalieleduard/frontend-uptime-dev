@@ -163,11 +163,18 @@ export const GenericCard = (props: IGenericCardProps) => {
   const handleStepChange = async () => {
     setIsLoading(true);
 
+    
     const lastStepIndex = props.occurrenceStepAvailable.length - 1;
     const fromStep = props.occurrence.steps?.find((s) => !s.dtEnd)?.step;
     const fromStepEnum = Object.keys(OccurrenceStepEnum).find(
       (key) => OccurrenceStepEnum[key] === fromStep
     ) as OccurrenceStepEnum;
+    
+    // Add parts validation if to step is PARTS
+    const requiredFields = [...requiredFieldsByStep[fromStepEnum as keyof typeof requiredFieldsByStep]];
+    if(props.step === OccurrenceStepEnum.PARTS) {
+      requiredFields.push('partOrders', 'partOrderParts');
+    }
 
     if (
       isInProgress &&
@@ -216,12 +223,7 @@ export const GenericCard = (props: IGenericCardProps) => {
             <div className="mb-2">Campos obrigatórios não preenchidos:</div>
             <ul className="list-disc list-inside">
               {props
-                .getNotFilledRequiredFields(
-                  requiredFieldsByStep[
-                    fromStepEnum as keyof typeof requiredFieldsByStep
-                  ],
-                  props.occurrence
-                )
+                .getNotFilledRequiredFields(requiredFields, props.occurrence)
                 .map((field) => (
                   <li key={field}>
                     {fieldsLabels[field as keyof typeof fieldsLabels]}
@@ -245,12 +247,7 @@ export const GenericCard = (props: IGenericCardProps) => {
       return;
     }
 
-    if (
-      !props.isValidStep(
-        requiredFieldsByStep[fromStepEnum as keyof typeof requiredFieldsByStep],
-        fromOccurrence
-      )
-    ) {
+    if (!props.isValidStep(requiredFields, fromOccurrence)) {
       setErrorDialog({
         show: true,
         title: "Erro ao iniciar etapa",
@@ -263,12 +260,7 @@ export const GenericCard = (props: IGenericCardProps) => {
             <div className="mb-2">Campos obrigatórios não preenchidos:</div>
             <ul className="list-disc list-inside">
               {props
-                .getNotFilledRequiredFields(
-                  requiredFieldsByStep[
-                    fromStepEnum as keyof typeof requiredFieldsByStep
-                  ],
-                  fromOccurrence
-                )
+                .getNotFilledRequiredFields(requiredFields, fromOccurrence)
                 .map((field) => (
                   <li key={field}>
                     {fieldsLabels[field as keyof typeof fieldsLabels]}

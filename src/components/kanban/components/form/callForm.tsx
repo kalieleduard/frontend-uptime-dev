@@ -90,8 +90,6 @@ const CallForm = (props: IForm) => {
           "literatureTroubleshooting",
           "tasNumber",
           "tasStatus",
-          "partOrderParts",
-          "partOrderNumber",
           "partOrderStatusOrder",
           "partOrderDtOrder",
           "partOrderDtEstimate",

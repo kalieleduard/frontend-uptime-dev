@@ -92,7 +92,7 @@ const CardView = (props: ICardViewProps) => {
                 save={() => save(occurrence)}
                 disabledAllFields={disabledAllFields}
                 persona={persona}
-                finalized={finalized}
+                finalized={finalized || occurrence.finished}
                 occurrenceStepAvailable={occurrenceStepAvailable}
                 partners={partners}
                 changeStep={changeStep}
@@ -162,7 +162,7 @@ const CardView = (props: ICardViewProps) => {
                           save={() => save(occurrence)}
                           disabledAllFields={disabledAllFields}
                           persona={persona}
-                          finalized={finalized}
+                          finalized={finalized || occurrence.finished}
                           occurrenceStepAvailable={occurrenceStepAvailable}
                           partners={partners}
                           changeStep={changeStep}
@@ -195,7 +195,7 @@ const CardView = (props: ICardViewProps) => {
                           finishOccurrence={finishOccurrence}
                           disabledAllFields={disabledAllFields}
                           persona={persona}
-                          finalized={finalized}
+                          finalized={finalized || occurrence.finished}
                           review={review}
                           reviewStep={reviewStep}
                           getReview={getReview}
