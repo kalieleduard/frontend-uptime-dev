@@ -67,7 +67,9 @@ const FilterRow = (props: IFilterRowProps) => {
     >
       <div
         className={`flex gap-6 items-end w-full ${
-          props.persona === "MANAGER" ? "pl-[0]" : "pl-[165px]"
+          props.persona === "MANAGER" || props.persona === "PARTNERSHIP"
+            ? "pl-[0]"
+            : "pl-[165px]"
         }`}
       >
         <div
