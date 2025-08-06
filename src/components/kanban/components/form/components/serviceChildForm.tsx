@@ -1040,7 +1040,9 @@ const ServiceChildForm = (props: IChildForm) => {
                 : ""
             }`}
           >
-            <label htmlFor="scheduleNumber">Número do agendamento</label>
+            <label htmlFor="scheduleNumber" className="truncate">
+              Número do agendamento
+            </label>
             <input
               id="scheduleNumber"
               className="form-control"

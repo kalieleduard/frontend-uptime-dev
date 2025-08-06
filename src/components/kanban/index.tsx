@@ -12,7 +12,10 @@ import EmptyData from "./components/emptyData";
 import { OccurrenceDispatch, OccurrenceStep } from "../../models/occurrence";
 import { Scheduling } from "../../models/schedule";
 import { Occurrence } from "../../models/occurrence";
-import { OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../../enums/occurrenceStep";
+import {
+  OccurrenceStepEnum,
+  OccurrenceStepLabelEnum,
+} from "../../enums/occurrenceStep";
 import TableKanbanView from "./components/tableView";
 
 import usePartner from "../../hooks/usePartner";
@@ -23,11 +26,13 @@ export interface IForm {
   occurrence: Occurrence | null;
   step?: OccurrenceStep | null;
   dtcModules?: { module: string }[];
-  partners?: { id: string, name: string }[];
+  partners?: { id: string; name: string }[];
   isValidStep: (requiredFields: string[]) => boolean;
   loading: boolean;
   save: (occurrence: Occurrence) => Promise<boolean>;
-  create?: (occurrence: Occurrence) => Promise<{ wasCreated: boolean, error?: string }>;
+  create?: (
+    occurrence: Occurrence
+  ) => Promise<{ wasCreated: boolean; error?: string }>;
   onClose: () => void;
   disabledAllFields?: boolean;
   setOccurrence?: (updatedOccurrence: Partial<Occurrence>) => void;
@@ -37,19 +42,42 @@ export interface IForm {
     attr: string,
     value: any
   ) => void;
-  persona: 'MANAGER' | 'TOWER' | 'CONSULTANT' | 'PARTNERSHIP';
+  persona: "MANAGER" | "TOWER" | "CONSULTANT" | "PARTNERSHIP";
   finalized?: boolean;
-  addDispatch?: (occurrence: Occurrence, dispatch: OccurrenceDispatch) => Promise<{wasCreated: boolean, error?: string, dispatch?: OccurrenceDispatch}>;
-  cancelDispatch?: (occurrence: Occurrence, dispatch: OccurrenceDispatch, reason: string, description: string) => Promise<{wasCanceled: boolean, error?: string, dispatch?: OccurrenceDispatch}>;
+  addDispatch?: (
+    occurrence: Occurrence,
+    dispatch: OccurrenceDispatch
+  ) => Promise<{
+    wasCreated: boolean;
+    error?: string;
+    dispatch?: OccurrenceDispatch;
+  }>;
+  cancelDispatch?: (
+    occurrence: Occurrence,
+    dispatch: OccurrenceDispatch,
+    reason: string,
+    description: string
+  ) => Promise<{
+    wasCanceled: boolean;
+    error?: string;
+    dispatch?: OccurrenceDispatch;
+  }>;
   hiddenSaveButton?: boolean;
-  changeStep?: (occurrence: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum) => Promise<Occurrence | null>;
-  getNotFilledRequiredFields: (requiredFields: string[], occurrence: Occurrence) => string[];
+  changeStep?: (
+    occurrence: Occurrence,
+    from: OccurrenceStepEnum,
+    to: OccurrenceStepEnum
+  ) => Promise<Occurrence | null>;
+  getNotFilledRequiredFields: (
+    requiredFields: string[],
+    occurrence: Occurrence
+  ) => string[];
   scheduling?: Scheduling | null;
 }
 
 export interface IChildForm {
   dtcModules?: { module: string }[];
-  partners?: { id: string, name: string }[];
+  partners?: { id: string; name: string }[];
   hiddenFields: string[];
   disabledFields: string[];
   disabledAllFields?: boolean;
@@ -64,22 +92,37 @@ export interface IChildForm {
     value: any
   ) => void;
   hasError?: boolean;
-  addDispatch?: (occurrence: Occurrence, dispatch: OccurrenceDispatch) => Promise<{wasCreated: boolean, error?: string, dispatch?: OccurrenceDispatch}>;
-  cancelDispatch?: (occurrence: Occurrence, dispatch: OccurrenceDispatch, reason: string, description: string) => Promise<{wasCanceled: boolean, error?: string, dispatch?: OccurrenceDispatch}>;
-  persona?: 'MANAGER' | 'TOWER' | 'CONSULTANT' | 'PARTNERSHIP';
+  addDispatch?: (
+    occurrence: Occurrence,
+    dispatch: OccurrenceDispatch
+  ) => Promise<{
+    wasCreated: boolean;
+    error?: string;
+    dispatch?: OccurrenceDispatch;
+  }>;
+  cancelDispatch?: (
+    occurrence: Occurrence,
+    dispatch: OccurrenceDispatch,
+    reason: string,
+    description: string
+  ) => Promise<{
+    wasCanceled: boolean;
+    error?: string;
+    dispatch?: OccurrenceDispatch;
+  }>;
+  persona?: "MANAGER" | "TOWER" | "CONSULTANT" | "PARTNERSHIP";
   setServiceBayScheduleWasUpdated?: (wasUpdated: boolean) => void;
   scheduling?: Scheduling | null;
 }
 
 export interface IKanbanPageProps {
-  persona: 'MANAGER' | 'TOWER' | 'CONSULTANT' | 'PARTNERSHIP';
+  persona: "MANAGER" | "TOWER" | "CONSULTANT" | "PARTNERSHIP";
   finalized?: boolean;
   assetIds?: string[];
   chassisList?: string[];
 }
 
 const KanbanPage = (props: IKanbanPageProps) => {
-
   const {
     viewType,
     setViewType,
@@ -112,7 +155,12 @@ const KanbanPage = (props: IKanbanPageProps) => {
     cancelDispatch,
     setFinishedFilter,
     setDealershipFilter,
-  } = useOccurrence(props.persona, props.finalized, props.assetIds, props.chassisList);
+  } = useOccurrence(
+    props.persona,
+    props.finalized,
+    props.assetIds,
+    props.chassisList
+  );
 
   const { partners } = usePartner();
 
@@ -126,18 +174,26 @@ const KanbanPage = (props: IKanbanPageProps) => {
         occurrenceStepAvailable={occurrenceStepAvailable}
       />
       <div
-        className={`flex items-center gap-4 mt-4 ${isMobile() ? "flex-wrap" : ""}`}
+        className={`flex items-center justify-between gap-4 mt-4 relative ${
+          isMobile() ? "flex-wrap" : ""
+        }`}
       >
-        {(props.persona !== 'MANAGER' && props.persona !== 'PARTNERSHIP' && !props.finalized) && <NewOccurrenceButton
-          dtcModules={dtcModules}
-          partners={partners}
-          create={create}
-          isValidStep={(
-            requiredFields: string[],
-            newOccurrence: Occurrence
-          ) => isValidStep(requiredFields, newOccurrence)}
-          persona={props.persona}
-        />}
+        <div className="absolute top-[30px]">
+          {props.persona !== "MANAGER" &&
+            props.persona !== "PARTNERSHIP" &&
+            !props.finalized && (
+              <NewOccurrenceButton
+                dtcModules={dtcModules}
+                partners={partners}
+                create={create}
+                isValidStep={(
+                  requiredFields: string[],
+                  newOccurrence: Occurrence
+                ) => isValidStep(requiredFields, newOccurrence)}
+                persona={props.persona}
+              />
+            )}
+        </div>
 
         <FilterRow
           searchByChassis={searchByChassis}
@@ -154,7 +210,9 @@ const KanbanPage = (props: IKanbanPageProps) => {
           setDealershipFilter={setDealershipFilter}
         />
 
-        <TypeButtonGroup viewType={viewType} setViewType={setViewType} />
+        <div className="absolute right-[0] top-[100px]">
+          <TypeButtonGroup viewType={viewType} setViewType={setViewType} />
+        </div>
       </div>
 
       {!loading && occurrenceList.length === 0 ? (
@@ -172,7 +230,7 @@ const KanbanPage = (props: IKanbanPageProps) => {
               changeStep={changeStep}
               getNotFilledRequiredFields={getNotFilledRequiredFields}
               finishOccurrence={finish}
-              disabledAllFields={props.persona === 'MANAGER' || props.finalized}
+              disabledAllFields={props.persona === "MANAGER" || props.finalized}
               persona={props.persona}
               finalized={props.finalized}
               review={review}
@@ -184,7 +242,13 @@ const KanbanPage = (props: IKanbanPageProps) => {
             />
           )}
 
-          {viewType === "list" && <TableKanbanView occurrenceList={occurrenceList} loading={loading} occurrenceStepAvailable={occurrenceStepAvailable} />}
+          {viewType === "list" && (
+            <TableKanbanView
+              occurrenceList={occurrenceList}
+              loading={loading}
+              occurrenceStepAvailable={occurrenceStepAvailable}
+            />
+          )}
 
           {hasMoreData && !loading && !loadingMoreData ? (
             <div className="flex justify-center padding-top-20">
@@ -207,9 +271,7 @@ const KanbanPage = (props: IKanbanPageProps) => {
                 <div />
                 <div />
               </div>
-              <div className="spinnerText ml-4">
-                Carregando mais dados...
-              </div>
+              <div className="spinnerText ml-4">Carregando mais dados...</div>
             </div>
           )}
         </>
