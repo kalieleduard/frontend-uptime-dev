@@ -28,6 +28,7 @@ interface IFilterRowProps {
   typeFilter: string[];
   setFinishedFilter: (finished: boolean) => void;
   setDealershipFilter: (dealership: string) => void;
+  persona: string;
 }
 
 const FilterRow = (props: IFilterRowProps) => {
@@ -64,7 +65,11 @@ const FilterRow = (props: IFilterRowProps) => {
         isMobile() ? "flex-wrap mt-4" : ""
       }`}
     >
-      <div className={`flex gap-6 items-end w-full pl-[165px]`}>
+      <div
+        className={`flex gap-6 items-end w-full ${
+          props.persona === "MANAGER" ? "pl-[0]" : "pl-[165px]"
+        }`}
+      >
         <div
           className={`form-group min-w-[245px] ${
             chassis?.length && chassis?.length !== 17

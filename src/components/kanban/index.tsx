@@ -208,9 +208,10 @@ const KanbanPage = (props: IKanbanPageProps) => {
           setTypeFilter={setTypeFilter}
           setFinishedFilter={setFinishedFilter}
           setDealershipFilter={setDealershipFilter}
+          persona={props.persona}
         />
 
-        <div className="absolute right-[0] top-[100px]">
+        <div className="absolute right-[0] top-[107px]">
           <TypeButtonGroup viewType={viewType} setViewType={setViewType} />
         </div>
       </div>
