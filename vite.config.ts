@@ -1,14 +1,29 @@
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { visualizer } from 'rollup-plugin-visualizer';
-import { version } from './package.json';
+import { execSync } from 'child_process';
+
+function getGitVersion(): string {
+    try {
+        const latestTag = execSync('git describe --tags --abbrev=0', { encoding: 'utf8' }).trim();
+        return latestTag.replace(/^v/, '');
+    } catch (error) {
+        try {
+            const commitHash = execSync('git rev-parse --short HEAD', { encoding: 'utf8' }).trim();
+            return `dev-${commitHash}`;
+        } catch (fallbackError) {
+            console.warn('Não foi possível obter a versão do Git, usando versão padrão');
+            return '1.0.0';
+        }
+    }
+}
 
 // https://vitejs.dev/config/
 export default defineConfig({
     plugins: [react(), visualizer({ filename: 'results/stats.html' })],
 
     define: {
-        APP_VERSION: JSON.stringify(version),
+        APP_VERSION: JSON.stringify(getGitVersion()),
     },
 
     build: {
