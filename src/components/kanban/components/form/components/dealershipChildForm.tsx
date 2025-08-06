@@ -4,10 +4,10 @@ import { IChildForm } from "../../../";
 import SearchAutocomplete from "../../../../../components/form/searchAutocomplete";
 import useDealership from "../../../../../hooks/useDealership";
 import { Dealership } from "../../../../../models/dealership";
+import { fetchDealerships } from "../../../../../api/fetchDealerships";
 
 const DealershipChildForm = (props: IChildForm) => {
-  const { getDealershipsByName, getDealershipByDN, dealership } =
-    useDealership();
+  const { getDealershipByDN, dealership } = useDealership();
 
   useEffect(() => {
     if (props.occurrence?.dealershipDn) {
@@ -43,9 +43,7 @@ const DealershipChildForm = (props: IChildForm) => {
               <SearchAutocomplete
                 id="dealershipId"
                 placeholder="Buscar concessionária pelo nome..."
-                fetchOptions={async (searchTerm: string) =>
-                  await getDealershipsByName(searchTerm)
-                }
+                fetchOptions={async (searchTerm: string) => await fetchDealerships(searchTerm, searchTerm)}
                 optionLabel={{
                   name: "Nome",
                   address: "Endereço",
