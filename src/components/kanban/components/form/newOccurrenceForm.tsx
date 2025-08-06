@@ -73,7 +73,6 @@ const NewOccurrenceForm = (props: IForm) => {
           'literatureTroubleshooting',
           'tasNumber',
           'tasStatus',
-          'partOrderParts',
           'partOrderDtEstimate',
           'partOrderDtDeliveryEstimate',
           'checklist',
