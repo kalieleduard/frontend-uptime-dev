@@ -7,7 +7,6 @@ import { debounce } from "lodash";
 import { getAddressByGeoLocation, getGeoLocationByAddress } from "../services/assetService";
 import { createRoute, getRoute, Route } from "../api/routing";
 import { useDrivers } from "./useDrivers";
-import { states } from "../utils/locationUtils";
 
 export const reasonsRefusalOptions = [
     { id: "NO_RESOURCE", label: "Não possui recursos" },
@@ -221,23 +220,13 @@ export function useDispatchChooseDealership(props: { show: boolean, responsibleI
         setAddressForm({ address: "", neighborhood: "", city: "", state: "" });
     }, [props.show]);
 
-    const searchDealerships = async (city?: string, state?: string) => {
-        if(city && state) {
-            setLoading(true);
-            const stateToUser = state ? states.find(s => s.name === state)?.state : null;
-            const dealerships = await fetchDealershipsByStateAndCity(stateToUser ?? '', city);
-            setLoading(false);
-            setDealerships(dealerships);
-            setSearchDealership(true);
-        } else if (addressForm.state && addressForm.city) {
-            setLoading(true);
-            const dealerships = addressGeoLocation.lat && addressGeoLocation.lng ?
-                await fetchDealershipsByGeolocation(addressGeoLocation.lat, addressGeoLocation.lng) :
-                await fetchDealershipsByStateAndCity(addressForm.state.split("_")[1], addressForm.city);
-            setLoading(false);
-            setDealerships(dealerships);
-            setSearchDealership(true);
-        }
+    const searchDealerships = async (geoLocation: { lat: number, lng: number }) => {
+        setLoading(true);
+        setAddressGeoLocation(geoLocation);
+        const dealerships = await fetchDealershipsByGeolocation(geoLocation.lat, geoLocation.lng);
+        setLoading(false);
+        setDealerships(dealerships);
+        setSearchDealership(true);
     }
 
     useEffect(() => {
