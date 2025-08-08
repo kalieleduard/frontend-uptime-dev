@@ -3,7 +3,7 @@ import StatsWidget from "@rio-cloud/rio-uikit/StatsWidget";
 import StatsWidgetNumber from "@rio-cloud/rio-uikit/StatsWidgetNumber";
 import StatsWidgetSpacer from "@rio-cloud/rio-uikit/StatsWidgetSpacer";
 
-import { fetchMaintenanceStats } from "../../api/fetchBigNumbers";
+import { fetchMaintenanceStats, fetchMaintenanceDelayed } from "../../api/fetchBigNumbers";
 import { IAssetSummary } from "../../api/fetchMaintenance";
 
 import { Asset } from "../../models/asset";
@@ -51,22 +51,29 @@ const MaintenanceBigNumbers = (
 ) => {
     const [dataLoaded, setDataLoaded] = useState<boolean>(false);
     const [loading, setLoading] = useState<boolean>(true);
+    const [loadingDelayed, setLoadingDelayed] = useState<boolean>(true);
 
     const [assetIdsWithoutFilter, setAssetIdsWithoutFilter] = useState<string[]>([]);
 
     useEffect(() => {
         const fetchData = async () => {
             setLoading(true);
-            const { availableToSchedule, delayed, scheduled, inProgress } = await fetchMaintenanceStats(persona, allAssets);
+            const maintenanceStats = fetchMaintenanceStats(persona, allAssets);
+            const delayedMaintenanceAssetIds = fetchMaintenanceDelayed(allAssets.map(el => ({ id: el.id, identification: el.chassis })));
 
-            setToScheduleAssetIds(getAssetIdsByChassisList(allAssets, availableToSchedule));
-            setUnderMaintenanceAssetIds(getAssetIdsByChassisList(allAssets, inProgress));
-            setDelayedMaintenanceAssetIds(getAssetIdsByChassisList(allAssets, delayed));
-            setScheduledAssetIds(getAssetIdsByChassisList(allAssets, scheduled));
+            maintenanceStats.then(({ availableToSchedule, scheduled, inProgress }) => {
+                setToScheduleAssetIds(getAssetIdsByChassisList(allAssets, availableToSchedule));
+                setUnderMaintenanceAssetIds(getAssetIdsByChassisList(allAssets, inProgress));
+                setScheduledAssetIds(getAssetIdsByChassisList(allAssets, scheduled));
+                setLoading(false);
+                setDataLoaded(true);
+            });
 
-            setLoading(false);
+            delayedMaintenanceAssetIds.then((delayed) => {
+                setDelayedMaintenanceAssetIds(getAssetIdsByChassisList(allAssets, delayed));
+                setLoadingDelayed(false);
+            });
 
-            setDataLoaded(true);
         }
 
         if (assetIds.length && !dataLoaded) fetchData();
@@ -113,12 +120,12 @@ const MaintenanceBigNumbers = (
                 />
                 <StatsWidgetSpacer />
                 <StatsWidgetNumber
-                    className={`${loading || bigTableLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== 'delayedMaintenance' ? `` : 'cursor-pointer'}`}
-                    value={loading || bigTableLoading ?
+                    className={`${loadingDelayed || bigTableLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== 'delayedMaintenance' ? `` : 'cursor-pointer'}`}
+                    value={loadingDelayed || bigTableLoading ?
                         <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
                         <span className={(filter !== '' && filter !== 'delayedMaintenance') || disabled ? `text-color-lighter` : 'text-color-danger'}>{getBigNumberValue(delayedMaintenanceAssetIds)}</span>
                     }
-                    label={loading || bigTableLoading ?
+                    label={loadingDelayed || bigTableLoading ?
                         <div className="width-70 h-8 bg-gray-300 rounded"></div> :
                         <span className={(filter !== '' && filter !== 'delayedMaintenance') || disabled ? `text-color-lighter` : ''}>Atrasadas</span>
                     }

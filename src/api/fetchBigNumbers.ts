@@ -6,7 +6,6 @@ import { useRioPlansCache, useVolksTotalCache } from "../hooks/useAssets";
 
 export const fetchMaintenanceStats = async (persona: 'MANAGER' | 'TOWER' | 'CONSULTANT' | 'PARTNERSHIP', allAssets: Asset[]): Promise<{
     availableToSchedule: string[];
-    delayed: string[];
     scheduled: string[];
     inProgress: string[];
 }> => {
@@ -16,24 +15,32 @@ export const fetchMaintenanceStats = async (persona: 'MANAGER' | 'TOWER' | 'CONS
         const response = await apiService.get<any>(`/occurrence/${persona}/stats`);
         if(response.status !== 200) throw new Error("Error fetching maintenance stats");
 
-        const delayed = response.data.chassisListOccurrencesDelayed ?? [];
         const scheduled = response.data.chassisListOccurrencesNotStarted ?? [];
         const inProgress = response.data.chassisListOccurrencesInProgress ?? [];
 
         return {
-            availableToSchedule: allAssets.filter(el => !scheduled.includes(el.chassis) && !delayed.includes(el.chassis) && !inProgress.includes(el.chassis)).map(el => el.chassis),
-            delayed,
-            scheduled: scheduled.filter((el: string) => !delayed.includes(el)),
+            availableToSchedule: allAssets.filter(el => !scheduled.includes(el.chassis) && !inProgress.includes(el.chassis)).map(el => el.chassis),
+            scheduled: scheduled,
             inProgress,
         };
     } catch (error) {
         console.error(error);
         return {
             availableToSchedule: [],
-            delayed: [],
             scheduled: [],
             inProgress: [],
         };
+    }
+}
+
+export const fetchMaintenanceDelayed = async (assets: {id: string, identification: string}[]): Promise<string[]> => {
+    const apiService = new ApiService();
+    try {
+        const response = await apiService.post<any>(`/big-numbers/vehicle/past-due-maintenance`, { assets });
+        return response.data.chassisList ?? [];
+    } catch (error) {
+        console.error(error);
+        return [];
     }
 }
 
