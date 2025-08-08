@@ -126,31 +126,33 @@ const RioPlanBigNumbers = (
                     }}
                 />
             </StatsWidget.Body>
-            {/* <StatsWidget.Body>
+            <StatsWidget.Body>
                 {
-                    Object.keys(byRioPlan).map((key, index) => (
-                        <>
-                            <StatsWidgetNumber
-                                className={`${byRioPlanLoading || bigTableLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== `rioPlan_${key}` ? `` : 'cursor-pointer'} margin-top-10`}
-                                value={byRioPlanLoading || bigTableLoading ?
-                                    <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
-                                    <span className={(filter !== '' && filter !== `rioPlan_${key}`) || disabled ? `text-color-lighter` : ''}>{getBigNumberValue(byRioPlan[key])}</span>
-                                }
-                                label={byRioPlanLoading || bigTableLoading ?
-                                    <div className="width-70 h-8 bg-gray-300 rounded"></div> :
-                                    <span className={(filter !== '' && filter !== `rioPlan_${key}`) || disabled ? `text-color-lighter` : ''}>{key}</span>
-                                }
-                                onClick={() => {
-                                    if ((filter !== `rioPlan_${key}` && filter !== '') || disabled) return;
-                                    if (filter !== `rioPlan_${key}`) [setAssetIdsWithoutFilter(assets.map(asset => asset.id)), setFilter(`rioPlan_${key}`), setAssetIds(getAssetIds(byRioPlan[key]))];
-                                    else[setFilter(''), setAssetIds(assetIdsWithoutFilter)];
-                                }}
-                            />
-                            {index !== (Object.keys(byRioPlan).length - 1) && <StatsWidgetSpacer />}
-                        </>
-                    ))
+                    Object.keys(byRioPlan)
+                        .filter(key => getBigNumberValue(byRioPlan[key]))
+                        .map((key, index) => (
+                            <>
+                                <StatsWidgetNumber
+                                    className={`${byRioPlanLoading || bigTableLoading ? `animate-pulse` : ``} ${filter !== '' && filter !== `rioPlan_${key}` ? `` : 'cursor-pointer'} margin-top-10`}
+                                    value={byRioPlanLoading || bigTableLoading ?
+                                        <div className="width-30 height-40 bg-gray-300 rounded mb-8"></div> :
+                                        <span className={(filter !== '' && filter !== `rioPlan_${key}`) || disabled ? `text-color-lighter` : ''}>{getBigNumberValue(byRioPlan[key])}</span>
+                                    }
+                                    label={byRioPlanLoading || bigTableLoading ?
+                                        <div className="width-70 h-8 bg-gray-300 rounded"></div> :
+                                        <span className={(filter !== '' && filter !== `rioPlan_${key}`) || disabled ? `text-color-lighter` : ''}>{key}</span>
+                                    }
+                                    onClick={() => {
+                                        if ((filter !== `rioPlan_${key}` && filter !== '') || disabled) return;
+                                        if (filter !== `rioPlan_${key}`) [setAssetIdsWithoutFilter(assets.map(asset => asset.id)), setFilter(`rioPlan_${key}`), setAssetIds(getAssetIds(byRioPlan[key]))];
+                                        else[setFilter(''), setAssetIds(assetIdsWithoutFilter)];
+                                    }}
+                                />
+                                {index !== (Object.keys(byRioPlan).length - 1) && <StatsWidgetSpacer />}
+                            </>
+                        ))
                 }
-            </StatsWidget.Body> */}
+            </StatsWidget.Body>
         </StatsWidget>
     )
 }

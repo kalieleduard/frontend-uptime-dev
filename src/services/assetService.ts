@@ -105,15 +105,16 @@ export const assetHasOneMetric = (
 
 export const getAssetRioPlan = (assetId: string): string | null => {
   try {
+    const plans = [];
     const cache = useRioPlansCache.getState().cache;
     for (const [cacheKey, cachedData] of Object.entries(cache)) {
       if (!useRioPlansCache.getState().isCacheValid(cacheKey)) continue;
       const plansData = cachedData.data;
       for (const [planName, assetIds] of Object.entries(plansData)) {
-        if (assetIds.includes(assetId)) return planName;
+        if (assetIds.includes(assetId)) plans.push(planName);
       }
     }
-    return null;
+    return plans.join(', ');
   } catch (error) {
     return null;
   }
