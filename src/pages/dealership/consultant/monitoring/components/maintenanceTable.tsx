@@ -16,6 +16,7 @@ import { EditOrdometerHourmeterDialog } from "../dialogs/editOrdometerHourmeterD
 import {
   assetHasMetrics,
   assetHasOneMetric,
+  getAssetRioPlan,
   getUptimeAsset,
 } from "../../../../../services/assetService";
 
@@ -416,19 +417,9 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                           className="rio text-center"
                           style={{ whiteSpace: "nowrap" }}
                         >
-                          {(
-                            props.assetsPlans.find(
-                              (el) => el.assetId === asset.id
-                            )?.plan ?? []
-                          ).length > 0 ? (
+                          {getAssetRioPlan(asset.id) ? (
                             <span className="text-color-gray">
-                              {(
-                                props.assetsPlans.find(
-                                  (el) => el.assetId === asset.id
-                                )?.plan ?? []
-                              )
-                                .map((plan) => plan.name)
-                                .join(", ")}
+                              {getAssetRioPlan(asset.id)}
                             </span>
                           ) : (
                             <button

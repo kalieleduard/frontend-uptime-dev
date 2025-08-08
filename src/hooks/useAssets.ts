@@ -53,4 +53,87 @@ const useAssets = create<{
   },
 }));
 
+const useRioPlansCache = create<{
+  cache: { [key: string]: { data: { [key: string]: string[] }; timestamp: number } };
+  getCachedData: (key: string) => { [key: string]: string[] } | null;
+  setCachedData: (key: string, data: { [key: string]: string[] }) => void;
+  isCacheValid: (key: string) => boolean;
+}>((set, get) => ({
+  cache: {},
+  
+  getCachedData: (key: string) => {
+    const cached = get().cache[key];
+    if (cached && get().isCacheValid(key)) {
+      console.log('Usando dados em cache para Rio Plans');
+      return cached.data;
+    }
+    return null;
+  },
+  
+  setCachedData: (key: string, data: { [key: string]: string[] }) => {
+    set((state) => ({
+      cache: {
+        ...state.cache,
+        [key]: {
+          data,
+          timestamp: Date.now()
+        }
+      }
+    }));
+    console.log('Dados salvos em cache para Rio Plans');
+  },
+  
+  isCacheValid: (key: string) => {
+    const cached = get().cache[key];
+    if (!cached) return false;
+    
+    const cacheAge = Date.now() - cached.timestamp;
+    const maxAge = 24 * 60 * 60 * 1000;
+    
+    return cacheAge < maxAge;
+  }
+}));
+
+const useVolksTotalCache = create<{
+  cache: { [key: string]: { data: [number, string[], string[]]; timestamp: number } };
+  getCachedData: (key: string) => [number, string[], string[]] | null;
+  setCachedData: (key: string, data: [number, string[], string[]]) => void;
+  isCacheValid: (key: string) => boolean;
+}>((set, get) => ({
+  cache: {},
+  
+  getCachedData: (key: string) => {
+    const cached = get().cache[key];
+    if (cached && get().isCacheValid(key)) {
+      console.log('Usando dados em cache para Volks Total');
+      return cached.data;
+    }
+    return null;
+  },
+  
+  setCachedData: (key: string, data: [number, string[], string[]]) => {
+    set((state) => ({
+      cache: {
+        ...state.cache,
+        [key]: {
+          data,
+          timestamp: Date.now()
+        }
+      }
+    }));
+    console.log('Dados salvos em cache para Volks Total');
+  },
+  
+  isCacheValid: (key: string) => {
+    const cached = get().cache[key];
+    if (!cached) return false;
+    
+    const cacheAge = Date.now() - cached.timestamp;
+    const maxAge = 24 * 60 * 60 * 1000;
+    
+    return cacheAge < maxAge;
+  }
+}));
+
 export default useAssets;
+export { useRioPlansCache, useVolksTotalCache };

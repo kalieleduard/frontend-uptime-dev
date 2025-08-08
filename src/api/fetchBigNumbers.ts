@@ -2,6 +2,7 @@ import ApiService from "../services/api";
 import { getAssetIdsByChassisListFromAssetSummary } from "../utils/assetUtils";
 import { IAssetSummary } from "./fetchMaintenance";
 import { Asset } from "../models/asset";
+import { useRioPlansCache, useVolksTotalCache } from "../hooks/useAssets";
 
 export const fetchMaintenanceStats = async (persona: 'MANAGER' | 'TOWER' | 'CONSULTANT' | 'PARTNERSHIP', allAssets: Asset[]): Promise<{
     availableToSchedule: string[];
@@ -40,6 +41,14 @@ export const fetchAssetsByRioPlans = async (assets: IAssetSummary[]): Promise<{ 
     const apiService = new ApiService();
     
     try {
+        const assetsHash = JSON.stringify(assets.map(asset => ({ id: asset.id, identification: asset.identification })).sort((a, b) => a.id.localeCompare(b.id)));
+        const cacheKey = `rio_plans_${btoa(assetsHash).slice(0, 50)}`;
+        
+        const cachedData = useRioPlansCache.getState().getCachedData(cacheKey);
+        if (cachedData) {
+            return cachedData;
+        }
+
         let assetIdsByPlans: { [key: string]: string[] } = {};
 
         const chunkSize = 25000;
@@ -58,6 +67,8 @@ export const fetchAssetsByRioPlans = async (assets: IAssetSummary[]): Promise<{ 
             }
         });
 
+        useRioPlansCache.getState().setCachedData(cacheKey, assetIdsByPlans);
+
         return assetIdsByPlans;
     } catch (error) {
         console.error(error);
@@ -69,6 +80,14 @@ export const fetchVolksTotalAssets = async (assets: IAssetSummary[]): Promise<[n
     const apiService = new ApiService();
     
     try {
+        const assetsHash = JSON.stringify(assets.map(asset => ({ id: asset.id, identification: asset.identification })).sort((a, b) => a.id.localeCompare(b.id)));
+        const cacheKey = `volks_total_${btoa(assetsHash).slice(0, 50)}`;
+        
+        const cachedData = useVolksTotalCache.getState().getCachedData(cacheKey);
+        if (cachedData) {
+            return cachedData;
+        }
+
         let total = 0;
         let volksTotalAssetIds: string[] = [];
         let withouVolksTotalAssetIds: string[] = [];
@@ -93,7 +112,11 @@ export const fetchVolksTotalAssets = async (assets: IAssetSummary[]): Promise<[n
         
         withouVolksTotalAssetIds = assets.filter(el => !volksTotalAssetIds.includes(el.id)).map(el => el.id);
 
-        return [total, volksTotalAssetIds, withouVolksTotalAssetIds];
+        const result: [number, string[], string[]] = [total, volksTotalAssetIds, withouVolksTotalAssetIds];
+
+        useVolksTotalCache.getState().setCachedData(cacheKey, result);
+
+        return result;
     } catch (error) {
         console.error(error);
         return [0, [], []];

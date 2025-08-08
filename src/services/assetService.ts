@@ -1,5 +1,6 @@
 import axios from "axios";
 import { Asset, AssetGeoLocation } from "../models/asset";
+import { useRioPlansCache } from "../hooks/useAssets";
 
 interface IDealershipAddress {
   address: string;
@@ -100,4 +101,20 @@ export const assetHasOneMetric = (
 
   const foundAsset = getUptimeAsset(asset, uptimeAssests);
   return !!(foundAsset?.odometer || foundAsset?.hourmeter);
+};
+
+export const getAssetRioPlan = (assetId: string): string | null => {
+  try {
+    const cache = useRioPlansCache.getState().cache;
+    for (const [cacheKey, cachedData] of Object.entries(cache)) {
+      if (!useRioPlansCache.getState().isCacheValid(cacheKey)) continue;
+      const plansData = cachedData.data;
+      for (const [planName, assetIds] of Object.entries(plansData)) {
+        if (assetIds.includes(assetId)) return planName;
+      }
+    }
+    return null;
+  } catch (error) {
+    return null;
+  }
 };

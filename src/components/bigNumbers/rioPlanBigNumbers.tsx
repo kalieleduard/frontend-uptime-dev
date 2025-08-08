@@ -126,7 +126,7 @@ const RioPlanBigNumbers = (
                     }}
                 />
             </StatsWidget.Body>
-            <StatsWidget.Body>
+            {/* <StatsWidget.Body>
                 {
                     Object.keys(byRioPlan).map((key, index) => (
                         <>
@@ -150,7 +150,7 @@ const RioPlanBigNumbers = (
                         </>
                     ))
                 }
-            </StatsWidget.Body>
+            </StatsWidget.Body> */}
         </StatsWidget>
     )
 }
