@@ -83,7 +83,7 @@ const Chat = ({ handleBackToList, channel, userId, usersData }: IChatProps) => {
                         {/* <span className="text-size-12 text-color-status-resting">
                             Consultora
                         </span> */}
-                        <span className="text-size-18 text-color-black font-medium">
+                        <span className="text-size-18 text-color-black font-medium line-clamp-2">
                             {channel?.displayName?.split('__')[0]}
                         </span>
                     </div>
