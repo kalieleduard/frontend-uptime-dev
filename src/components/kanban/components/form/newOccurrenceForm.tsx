@@ -84,6 +84,8 @@ const NewOccurrenceForm = (props: IForm) => {
         disabledAllFields={props.disabledAllFields}
         setOccurrenceStepValue={props.setOccurrenceStepValue}
         partners={props.partners}
+        addDispatch={props.addDispatch}
+        cancelDispatch={props.cancelDispatch}
         hasError={hasError}
         persona={props.persona}
         scheduling={props.scheduling}

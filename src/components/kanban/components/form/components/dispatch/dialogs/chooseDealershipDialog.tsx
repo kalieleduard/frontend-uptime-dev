@@ -164,7 +164,7 @@ const ChooseDealershipDialog = (props: ChooseDealershipDialogProps) => {
                   </div>
                 </div>
 
-                {showSearchDealership && (
+                {(showSearchDealership || addressForm.address) && (
                   <div className="new-concessionaria">
                     <div className="flex">
                       <div className="form-group w-full">
