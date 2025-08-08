@@ -120,7 +120,7 @@ function useChatMessages() {
                 .map((channel: any) => {
                   const members = (channel.metadata?.users
                     ?.map((userId: string) => {
-                      const volkinho = usersData[userId]?.displayName === UPTIME_BOT_ID ? {
+                      const volkinho = usersData[userId]?.userId === UPTIME_BOT_ID ? {
                         userId: userId,
                         displayName: 'Volkinho',
                         profileImage: '/assets/images/volkinho.svg',
