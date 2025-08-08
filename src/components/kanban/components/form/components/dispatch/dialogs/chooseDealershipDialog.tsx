@@ -310,14 +310,7 @@ const ChooseDealershipDialog = (props: ChooseDealershipDialogProps) => {
                   }}
                   className={`px-4 py-2 btn btn-primary ${saveLoading ? "btn-loading" : ""
                     }`}
-                  disabled={
-                    !addressForm.address ||
-                    !addressForm.neighborhood ||
-                    !addressForm.city ||
-                    !addressForm.state ||
-                    !dealershipSelected ||
-                    saveLoading
-                  }
+                  disabled={!dealershipSelected || saveLoading}
                 >
                   {saveLoading
                     ? "Enviando acionamento..."
