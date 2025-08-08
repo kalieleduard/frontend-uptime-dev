@@ -20,6 +20,7 @@ interface Address {
   state: string;
   country: string;
   countryCode: string;
+  geoLocation?: { lat: number, lng: number };
 }
 
 const AddressSearch: React.FC<AddressSearchProps> = ({
@@ -70,7 +71,7 @@ const AddressSearch: React.FC<AddressSearchProps> = ({
     setQuery(address.address.label);
     setSuggestions([]);
     onAddressSelect?.(address.address.label || address.address.postalCode);
-    getAddress?.(address.address);
+    getAddress?.({ ...address.address, geoLocation: address.position });
   };
 
   return <div className="relative w-full">

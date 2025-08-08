@@ -157,19 +157,18 @@ const ChooseDealershipDialog = (props: ChooseDealershipDialogProps) => {
                           state: address.state,
                         });
 
-                        searchDealerships();
+                        searchDealerships(address.geoLocation ?? { lat: 0, lng: 0 });
                       }}
                       disabled={!enableLocation}
                     />
                   </div>
                 </div>
 
-                {(showSearchDealership || addressForm.address) && (
-                  <div className="new-concessionaria">
-                    <div className="flex">
-                      <div className="form-group w-full">
-                        <label htmlFor="1">Selecionar concessionária</label>
-                        {/* <div
+                <div className="new-concessionaria mt-10">
+                  <div className="flex">
+                    <div className="form-group w-full">
+                      <label htmlFor="1">Selecionar concessionária</label>
+                      {/* <div
                           className="select-concessionaria cursor-pointer flex justify-between items-center gap-6 padding-left-10 padding-right-10"
                           onClick={() => searchDealerships()}
                         >
@@ -191,109 +190,109 @@ const ChooseDealershipDialog = (props: ChooseDealershipDialogProps) => {
                           )}
                         </div> */}
 
-                        <div className="search-concessionaria">
-                          <div className="form-group form-group-lg">
-                            <div className="input-group">
-                              <span className="input-group-addon">
-                                <span className="rioglyph rioglyph-search"></span>
-                              </span>
-                              <input
-                                id="input7"
-                                className="form-control"
-                                type="text"
-                                placeholder="Procurar concessionária"
-                                onChange={(e) =>
-                                  setSearchDealershipTerm(e.target.value)
-                                }
-                                value={searchDealershipTerm}
-                              />
-                            </div>
+                      <div className="search-concessionaria">
+                        <div className="form-group form-group-lg">
+                          <div className="input-group">
+                            <span className="input-group-addon">
+                              <span className="rioglyph rioglyph-search"></span>
+                            </span>
+                            <input
+                              id="input7"
+                              className="form-control"
+                              type="text"
+                              placeholder="Procurar concessionária"
+                              onChange={(e) =>
+                                setSearchDealershipTerm(e.target.value)
+                              }
+                              value={searchDealershipTerm}
+                            />
                           </div>
+                        </div>
 
-                          {dealerships.length === 0 && (
-                            <div className="flex justify-center padding-top-10">
-                              <span className="text-color-gray">
-                                Nenhuma concessionária encontrada
+                        {dealerships.length === 0 && (
+                          <div className="flex justify-center padding-top-10">
+                            <span className="text-color-gray">
+                              Nenhuma concessionária encontrada
+                            </span>
+                          </div>
+                        )}
+
+                        {dealerships
+                          .sort(
+                            (a, b) => (a.distance ?? 0) - (b.distance ?? 0)
+                          )
+                          .map((foundDealership: Dealership) => (
+                            <div
+                              className={`flex concessionaria-options w-full ${dealershipSelected?.dn ===
+                                foundDealership.id
+                                ? "selected"
+                                : ""
+                                }`}
+                            >
+                              <RadioButton
+                                name="radios"
+                                id="optionsRadios1"
+                                value="option1"
+                                checked={
+                                  foundDealership.id ===
+                                  dealershipSelected?.dn
+                                }
+                                onChange={() => {
+                                  setDealershipSelected({
+                                    dn: foundDealership.id,
+                                    address: `${foundDealership.address}, ${foundDealership.neighborhood}, ${foundDealership.city}, ${foundDealership.state}`,
+                                  });
+                                }}
+                              />
+                              <span className="text-size-14 w-[90%] text-ellipsis whitespace-nowrap overflow-hidden">
+                                <strong className="text-size-14">
+                                  {foundDealership.name}
+                                </strong>
+                                <span className="card-km text-size-14 font-semibold">
+                                  {Math.round(
+                                    foundDealership.distance ?? 0
+                                  )}{" "}
+                                  Km
+                                </span>
+                                <OverlayTrigger
+                                  placement="top"
+                                  overlay={
+                                    <Tooltip
+                                      id="address-tooltip"
+                                      allowOnTouch
+                                    >
+                                      <div className="flex flex-col padding-10">
+                                        <p>
+                                          {[
+                                            foundDealership.address,
+                                            foundDealership.neighborhood,
+                                            foundDealership.city,
+                                            foundDealership.state,
+                                          ]
+                                            .filter(Boolean)
+                                            .join(", ")}
+                                        </p>
+                                      </div>
+                                    </Tooltip>
+                                  }
+                                >
+                                  <span className="text-size-14 truncate">
+                                    {[
+                                      foundDealership.city,
+                                      foundDealership.state,
+                                    ]
+                                      .filter(Boolean)
+                                      .join(", ")}
+                                  </span>
+                                </OverlayTrigger>
                               </span>
                             </div>
-                          )}
-
-                          {dealerships
-                            .sort(
-                              (a, b) => (a.distance ?? 0) - (b.distance ?? 0)
-                            )
-                            .map((foundDealership: Dealership) => (
-                              <div
-                                className={`flex concessionaria-options w-full ${dealershipSelected?.dn ===
-                                  foundDealership.id
-                                  ? "selected"
-                                  : ""
-                                  }`}
-                              >
-                                <RadioButton
-                                  name="radios"
-                                  id="optionsRadios1"
-                                  value="option1"
-                                  checked={
-                                    foundDealership.id ===
-                                    dealershipSelected?.dn
-                                  }
-                                  onChange={() => {
-                                    setDealershipSelected({
-                                      dn: foundDealership.id,
-                                      address: `${foundDealership.address}, ${foundDealership.neighborhood}, ${foundDealership.city}, ${foundDealership.state}`,
-                                    });
-                                  }}
-                                />
-                                <span className="text-size-14 w-[90%] text-ellipsis whitespace-nowrap overflow-hidden">
-                                  <strong className="text-size-14">
-                                    {foundDealership.name}
-                                  </strong>
-                                  <span className="card-km text-size-14 font-semibold">
-                                    {Math.round(
-                                      foundDealership.distance ?? 0
-                                    )}{" "}
-                                    Km
-                                  </span>
-                                  <OverlayTrigger
-                                    placement="top"
-                                    overlay={
-                                      <Tooltip
-                                        id="address-tooltip"
-                                        allowOnTouch
-                                      >
-                                        <div className="flex flex-col padding-10">
-                                          <p>
-                                            {[
-                                              foundDealership.address,
-                                              foundDealership.neighborhood,
-                                              foundDealership.city,
-                                              foundDealership.state,
-                                            ]
-                                              .filter(Boolean)
-                                              .join(", ")}
-                                          </p>
-                                        </div>
-                                      </Tooltip>
-                                    }
-                                  >
-                                    <span className="text-size-14 truncate">
-                                      {[
-                                        foundDealership.city,
-                                        foundDealership.state,
-                                      ]
-                                        .filter(Boolean)
-                                        .join(", ")}
-                                    </span>
-                                  </OverlayTrigger>
-                                </span>
-                              </div>
-                            ))}
-                        </div>
+                          ))}
                       </div>
                     </div>
                   </div>
-                )}
+                </div>
+
               </div>
 
               <div className="flex justify-end">
@@ -311,14 +310,7 @@ const ChooseDealershipDialog = (props: ChooseDealershipDialogProps) => {
                   }}
                   className={`px-4 py-2 btn btn-primary ${saveLoading ? "btn-loading" : ""
                     }`}
-                  disabled={
-                    !addressForm.address ||
-                    !addressForm.neighborhood ||
-                    !addressForm.city ||
-                    !addressForm.state ||
-                    !dealershipSelected ||
-                    saveLoading
-                  }
+                  disabled={!dealershipSelected || saveLoading}
                 >
                   {saveLoading
                     ? "Enviando acionamento..."
