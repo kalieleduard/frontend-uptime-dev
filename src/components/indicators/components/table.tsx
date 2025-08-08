@@ -54,6 +54,40 @@ const GroupTable = (props: IGroupTable) => {
     }
   };
 
+  const getSortedData = () => {
+    if (!sortByColumn || !props.data) return props.data;
+
+    const sortedData = [...props.data].sort((a, b) => {
+      let aValue, bValue;
+
+      if (sortByColumn === 'group') {
+        aValue = a.group?.toLowerCase() || '';
+        bValue = b.group?.toLowerCase() || '';
+        
+        if (sortDirection === SortDirection.ASCENDING) {
+          return aValue.localeCompare(bValue);
+        } else {
+          return bValue.localeCompare(aValue);
+        }
+      }
+
+      if (sortByColumn === 'qtd') {
+        aValue = a.total || 0;
+        bValue = b.total || 0;
+        
+        if (sortDirection === SortDirection.ASCENDING) {
+          return aValue - bValue;
+        } else {
+          return bValue - aValue;
+        }
+      }
+
+      return 0;
+    });
+
+    return sortedData;
+  };
+
   const tableHeadClassNames = classNames("user-select-none", "sort-column");
   const columns = columnOrder.filter((col) => !hiddenColumns.includes(col));
   const rows = omit(hiddenColumns, props.data);
@@ -102,7 +136,7 @@ const GroupTable = (props: IGroupTable) => {
               </td>
             </tr>
           ) : (
-            props.data
+            getSortedData()
             .filter((row) => row.items.length > 0 && row.group !== 'Total')
             .map((row, index) => (
               <>
