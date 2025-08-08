@@ -322,8 +322,8 @@ const ServiceChildForm = (props: IChildForm) => {
                         : undefined;
 
                       const updatedFailures = props.occurrence?.failures?.map(
-                        (f) =>
-                          index === index
+                        (f, i) =>
+                          i === index
                             ? {
                                 ...f,
                                 failureType,
