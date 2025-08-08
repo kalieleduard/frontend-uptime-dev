@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 import { Select, DatePicker, TimePicker } from "@rio-cloud/rio-uikit";
 import { IChildForm } from "../../../";
@@ -20,6 +20,27 @@ import { failureTypeToModeMap } from "../../../../../enums/failureTypeToModeMap"
 
 const ServiceChildForm = (props: IChildForm) => {
   const [newDispatches, setNewDispatches] = useState<OccurrenceDispatch[]>([]);
+
+  console.log(props.occurrence?.occurrenceSteps);
+
+  const addZ = (s?: string | null) =>
+    s ? (s.endsWith("Z") ? s : s + "Z") : "";
+
+  const rawSteps = props.occurrence?.occurrenceSteps ?? [];
+
+  const rawCurrentStep = useMemo(() => {
+    const idAtual = props.step?.step;
+    if (!idAtual) return undefined;
+
+    const doMesmoTipo = rawSteps.filter((s) => s.stepId === idAtual);
+    if (!doMesmoTipo.length) return undefined;
+
+    return doMesmoTipo.slice().sort((a, b) => {
+      const da = a.dtStart ? new Date(addZ(a.dtStart)).getTime() : 0;
+      const db = b.dtStart ? new Date(addZ(b.dtStart)).getTime() : 0;
+      return db - da;
+    })[0];
+  }, [rawSteps, props.step?.step]);
 
   useEffect(() => {
     if (
@@ -567,13 +588,28 @@ const ServiceChildForm = (props: IChildForm) => {
               <input
                 id="dtEnd"
                 className="form-control"
-                value={props.step?.dtEnd?.toLocaleString("pt-BR", {
-                  day: "2-digit",
-                  month: "2-digit",
-                  year: "numeric",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}
+                value={
+                  rawCurrentStep?.dtEnd
+                    ? new Date(addZ(rawCurrentStep.dtEnd)).toLocaleString(
+                        "pt-BR",
+                        {
+                          day: "2-digit",
+                          month: "2-digit",
+                          year: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        }
+                      )
+                    : props.step?.dtEnd
+                    ? props.step.dtEnd.toLocaleString("pt-BR", {
+                        day: "2-digit",
+                        month: "2-digit",
+                        year: "numeric",
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })
+                    : "-"
+                }
                 disabled={true}
               />
             </div>

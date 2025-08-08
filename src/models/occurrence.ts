@@ -2,6 +2,7 @@ import {
   OccurrenceStepEnum,
   OccurrenceStepLabelEnum,
 } from "../enums/occurrenceStep";
+import { OccurrenceStepApi } from "./indicators";
 import { ServiceBaySchedule } from "./serviceBay";
 
 export interface OccurrenceStep {
@@ -94,7 +95,7 @@ export interface Occurrence {
   partOrderStatus?: string; // Status Peças (Aberto - OBRIGATÓRIO)
   partOrderNumber?: string; // Número do pedido (ABERTO, OBRIGATÓRIO)
   partOrderStatusOrder?: string; // Status Pedido (ABERTO, OBRIGATÓRIO)
-  
+
   // Part order list information
   partOrders?: OccurrencePartOrder[]; // Pedidos de peças
   partOrderParts?: OccurrencePartOrderPart[]; // Peças - LISTA DE PART-NUMBER E QUANTIDADE - (ABERTO, OBRIGATÓRIO)
@@ -131,6 +132,8 @@ export interface Occurrence {
 
   // Steps
   steps?: OccurrenceStep[];
+
+  occurrenceSteps?: OccurrenceStepApi[];
 
   // Mechanical Assistance
   dispatches?: OccurrenceDispatch[];
