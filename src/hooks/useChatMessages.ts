@@ -63,10 +63,10 @@ function useChatMessages() {
 
       const userId = await fetchUserId(userProfile);
 
-      let profileId = '5b8fa950-6b5a-430f-8a6e-3b6faee30365' //await fetchRoutingUserProfileId();
-      // if (!profileId) {
-      //   profileId = userId;
-      // }
+      let profileId = await fetchRoutingUserProfileId();
+      if (!profileId) {
+        profileId = userId;
+      }
 
       if (!profileId) {
         console.error('Failed to fetch user profile ID');
