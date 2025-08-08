@@ -9,6 +9,7 @@ export interface IChannel {
     hasUnreadMessage: boolean;
     members: IMember[];
     profileImage?: string;
+    group?: boolean;
 }
 
 export interface IMember {

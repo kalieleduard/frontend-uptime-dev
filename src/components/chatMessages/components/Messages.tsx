@@ -93,7 +93,10 @@ const Messages = ({ loadingChats, handleNewChat, handleOpenScheduling, handleOpe
                             className="flex items-center justify-between card-info"
                         >
                             <div>
-                                <img src={channel.profileImage ?? `/assets/images/profile.png`} alt="" className="size-16 rounded-full object-cover" />
+                                {channel.group ?
+                                    <span className="rioglyph rioglyph rioglyph-user-group text-color-primary text-size-h3 bg-highlight-lighter rounded-circle padding-10"></span>
+                                :
+                                    <img src={channel.profileImage ?? `/assets/images/profile.png`} alt="" className="size-16 rounded-full object-cover" />}
                                 {channel.hasUnreadMessage && <span className="card-info__alert" />}
                             </div>
                             <div className="flex flex-column w-4/6 card-info__name">

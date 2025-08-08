@@ -15,6 +15,7 @@ function useChatMessages() {
   const [currentView, setCurrentView] = useState<ChatView>("list");
   const [userId, setUserId] = useState<string | undefined>();
   const userProfile = useSelector(getUserProfile);
+  const [usersData, setUsersData] = useState<{ [key: string]: any }>({});
 
   const sessionHandler: Amity.SessionHandler = {
     sessionWillRenewAccessToken(renewal: Amity.AccessTokenRenewal) {
@@ -33,9 +34,9 @@ function useChatMessages() {
         for (const user of usersResponse.data) {
           usersData[user.userId] = {
             userId: user.userId,
-            displayName: user.metadata?.givenName && user.metadata?.familyName
+            displayName: user.metadata?.displayName || (user.metadata?.givenName && user.metadata?.familyName
               ? `${user.metadata.givenName} ${user.metadata.familyName}`
-              : user.displayName || 'Unknown User',
+              : null),
             profileImage: user.metadata?.imageProfile?.fileUrl || undefined,
           };
         }
@@ -62,10 +63,10 @@ function useChatMessages() {
 
       const userId = await fetchUserId(userProfile);
 
-      let profileId = await fetchRoutingUserProfileId();
-      if (!profileId) {
-        profileId = userId;
-      }
+      let profileId = '5b8fa950-6b5a-430f-8a6e-3b6faee30365' //await fetchRoutingUserProfileId();
+      // if (!profileId) {
+      //   profileId = userId;
+      // }
 
       if (!profileId) {
         console.error('Failed to fetch user profile ID');
@@ -113,9 +114,9 @@ function useChatMessages() {
               });
 
               const usersData = await fetchUsersData(allUserIds);
-
+              setUsersData(usersData);
               const processedChannels = channels
-                .filter((channel: any) => channel.type === 'community' && channel.metadata?.users?.length && !channel.metadata.group)
+                .filter((channel: any) => channel.type === 'community' && channel.metadata?.users?.length)
                 .map((channel: any) => {
                   const members = (channel.metadata?.users
                     ?.map((userId: string) => {
@@ -140,30 +141,40 @@ function useChatMessages() {
                   return {
                     id: channel._id,
                     lastActivity: new Date(channel.lastActivity || new Date()),
-                    displayName: members.filter((member: any) => member.displayName).map((member: any) => member.displayName).join(', '),
+                    displayName: (channel.metadata?.group && channel.metadata?.chatName) || members.filter((member: any) => member.displayName).map((member: any) => member.displayName).join(', '),
                     userId: members.length === 1 ? members[0].userId : undefined,
                     hasUnreadMessage: channel.subChannelsUnreadCount > 0,
                     members: members,
                     profileImage: members.length === 1 ? members[0].profileImage : undefined,
+                    group: channel.metadata?.group,
                   }
                 })
-                  .filter((channel: any) => channel.displayName && channel.userId)
-                  // Remove duplicated channels based on userId, keeping the most recent one
-                  .reduce((acc: any[], current: any) => {
-                    const existingIndex = acc.findIndex((item: any) => item.userId === current.userId);
-                    
-                    if (existingIndex === -1) {
-                      acc.push(current);
-                    } else {
-                      const existing = acc[existingIndex];
-                      if (current.lastActivity > existing.lastActivity) {
-                        acc[existingIndex] = current;
-                      }
-                    }
-                    
+                .filter((channel: any) => channel.displayName)
+                // Remove duplicated channels based on userId, keeping the most recent one
+                // Apenas para canais individuais (não grupos)
+                .reduce((acc: any[], current: any) => {
+                  // Se for um grupo, sempre adiciona (não deduplica)
+                  if (current.group) {
+                    acc.push(current);
                     return acc;
-                  }, [])
-                  ;
+                  }
+
+                  // Para canais individuais, verifica duplicatas por userId
+                  const existingIndex = acc.findIndex((item: any) =>
+                    !item.group && item.userId === current.userId
+                  );
+
+                  if (existingIndex === -1) {
+                    acc.push(current);
+                  } else {
+                    const existing = acc[existingIndex];
+                    if (current.lastActivity > existing.lastActivity) {
+                      acc[existingIndex] = current;
+                    }
+                  }
+
+                  return acc;
+                }, []);
 
               setAmityChannels(processedChannels);
               setLoadingChats(false);
@@ -213,6 +224,7 @@ function useChatMessages() {
     showSidebar,
     currentView,
     userId,
+    usersData,
     handleOpenMessages,
     handleBackToList,
     handleNewChat,

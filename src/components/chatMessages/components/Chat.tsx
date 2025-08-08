@@ -6,6 +6,7 @@ interface IChatProps {
     handleBackToList: () => void;
     channel?: IChannel | null;
     userId: string;
+    usersData: { [key: string]: any };
 }
 
 interface IMessage {
@@ -15,7 +16,7 @@ interface IMessage {
     createdAt: Date;
 }
 
-const Chat = ({ handleBackToList, channel, userId }: IChatProps) => {
+const Chat = ({ handleBackToList, channel, userId, usersData }: IChatProps) => {
     const [newMessage, setNewMessage] = useState('');
     const [chatMessages, setChatMessages] = useState<IMessage[]>([]);
     
@@ -70,11 +71,14 @@ const Chat = ({ handleBackToList, channel, userId }: IChatProps) => {
                 </div> */}
 
                 <div className="chat-details flex items-center gap-6 px-4 py-3">
-                    <img
+                    {channel?.group ?
+                        <span className="rioglyph rioglyph rioglyph-user-group text-color-primary text-size-h3 bg-highlight-lighter rounded-circle padding-10"></span>
+                    :
+                        <img
                         src={channel?.profileImage ?? "/assets/images/profile.png"}
                         alt="Foto de Usuário"
                         className="size-16 rounded-full object-cover"
-                    />
+                    />}
                     <div className="flex flex-col w-4/6">
                         {/* <span className="text-size-12 text-color-status-resting">
                             Consultora
@@ -96,11 +100,11 @@ const Chat = ({ handleBackToList, channel, userId }: IChatProps) => {
                                     <p
                                         key={message.id}
                                         className={`message ${message.sender === userId ? 'sent' : 'received'} mb-4`}
-                                        >
+                                    >
                                         <span className={`block message-text text-white px-3 py-2 max-w-max ${message.sender === userId ? 'ml-auto' : ''}`}>
                                             {message.text}
                                             <span className="block text-xs mt-1">
-                                                {message.createdAt.toLocaleTimeString('pt-Br', {hour: '2-digit', minute: '2-digit'})}
+                                                {usersData[message.sender]?.displayName} às {message.createdAt.toLocaleTimeString('pt-Br', {hour: '2-digit', minute: '2-digit'})}
                                             </span>
                                         </span>
                                     </p>

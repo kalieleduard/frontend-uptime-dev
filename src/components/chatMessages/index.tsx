@@ -20,7 +20,8 @@ const ChatMessages = () => {
     handleNewChat,
     handleOpenScheduling,
     handleOpenChameVolks,
-    toggleSidebar
+    toggleSidebar,
+    usersData
   } = useChatMessages();
 
   if (!userId) return null;
@@ -55,6 +56,7 @@ const ChatMessages = () => {
               userId={userId} 
               channel={channel} 
               handleBackToList={handleBackToList} 
+              usersData={usersData}
             />}
 
           {currentView === "newChat" && 
