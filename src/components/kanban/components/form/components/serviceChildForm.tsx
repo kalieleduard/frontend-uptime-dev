@@ -2276,7 +2276,7 @@ const ServiceChildForm = (props: IChildForm) => {
 
             {props.disabledAllFields ||
             !["TOWER"].includes(props.persona ?? "") ||
-            ["A", "V", "P"].includes(
+            ["V", "P"].includes(
               props.occurrence?.occurrenceType ?? ""
             ) ? null : (
               <DispatchForm
