@@ -269,7 +269,7 @@ const DispatchCard = (props: DispatchCardProps) => {
                     window.open(
                       `${
                         import.meta.env.VITE_ROUTING_URL
-                      }/#/routing/trips/custom?id=${
+                      }/#/routing/trips/schedule?id=${
                         props.occurrenceDispatch.route
                       }&trip=true`,
                       "_blank"
