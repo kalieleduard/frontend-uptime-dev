@@ -43,18 +43,16 @@ const MonitoringContent = (props: any) => {
 
     return (
         <>
-            {loading ?
-                <BigNumbers assetIds={[]} setAssetIds={() => { }} assets={[]} bigTableLoading={loading} allAssets={allAssets} persona={props.persona} /> :
-                <BigNumbers
-                    assetIds={assetIds}
-                    setAssetIds={(assetIds: string[] | undefined) => loadAssetsPaged(assetIds, undefined, allAssets)}
-                    assets={allSummaryAssets}
-                    disabled={disableBigNumber}
-                    bigTableLoading={loading}
-                    allAssets={allAssets}
-                    persona={props.persona}
-                    setAvailableToScheduleAssetIds={setAvailableToScheduleAssetIds}
-                />}
+            <BigNumbers
+                assetIds={assetIds}
+                setAssetIds={(assetIds: string[] | undefined) => loadAssetsPaged(assetIds, undefined, allAssets)}
+                assets={allSummaryAssets}
+                disabled={disableBigNumber}
+                bigTableLoading={loading}
+                allAssets={allAssets}
+                persona={props.persona}
+                setAvailableToScheduleAssetIds={setAvailableToScheduleAssetIds}
+            />
             <div style={{ marginTop: 30 }}>
                 {
                     loading ?
