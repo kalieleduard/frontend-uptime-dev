@@ -366,6 +366,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
             if(field === 'modules') return occurrence.modules && occurrence.modules?.length > 0;
             if(field === 'partOrders') return occurrence.partOrders && occurrence.partOrders?.length > 0;
             if(field === 'partOrderParts') return occurrence.partOrderParts && occurrence.partOrderParts?.length > 0;
+            if(field === 'partOrderDeliveryDates') return occurrence.partOrderDeliveryDates && occurrence.partOrderDeliveryDates?.length > 0;
 
             const value = occurrence[field as keyof Occurrence];
             return value !== undefined && value !== null && value !== "";
@@ -396,6 +397,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
             if(field === 'modules') return !(occurrence.modules && occurrence.modules?.length > 0);
             if(field === 'partOrders') return !(occurrence.partOrders && occurrence.partOrders?.length > 0);
             if(field === 'partOrderParts') return !(occurrence.partOrderParts && occurrence.partOrderParts?.length > 0);
+            if(field === 'partOrderDeliveryDates') return !(occurrence.partOrderDeliveryDates && occurrence.partOrderDeliveryDates?.length > 0);
 
             const value = occurrence[field as keyof Occurrence];
             return value === undefined || value === null || value === "";

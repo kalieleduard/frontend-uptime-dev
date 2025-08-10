@@ -38,6 +38,7 @@ export interface OccurrenceModule {
 }
 
 export interface OccurrencePartOrder {
+  id?: string;
   number: string;
   status?: string;
   date?: Date;
@@ -47,6 +48,12 @@ export interface OccurrencePartOrderPart {
   id?: string;
   partNumber: string | { code: string; description: string }; // Peças - LISTA DE PART-NUMBER E QUANTIDADE - (ABERTO, OBRIGATÓRIO)
   quantity: string; // Quantidade (ABERTO, OBRIGATÓRIO)
+}
+
+export interface OccurrencePartOrderDeliveryDate {
+  id?: string;
+  expected?: Date; // Data da Previsão da Peça (ABERTO, OBRIGATÓRIO)
+  delivered?: Date; // Data de entrega da peça (ABERTO, OBRIGATÓRIO)
 }
 
 export interface Occurrence {
@@ -89,16 +96,15 @@ export interface Occurrence {
   dealershipDemarcatedArea?: string; // Área demarcada (AUTOMÁTICO)
 
   // Part order information
-  partOrderDtOrder?: Date; // Data do Pedido da Peça (ABERTO, OBRIGATÓRIO)
-  partOrderDtEstimate?: Date; // Data da Previsão da Peça (ABERTO, OBRIGATÓRIO)
-  partOrderDtDeliveryEstimate?: Date; // Data de entrega da peça (ABERTO, OBRIGATÓRIO)
   partOrderStatus?: string; // Status Peças (Aberto - OBRIGATÓRIO)
+  
   partOrderNumber?: string; // Número do pedido (ABERTO, OBRIGATÓRIO)
   partOrderStatusOrder?: string; // Status Pedido (ABERTO, OBRIGATÓRIO)
 
   // Part order list information
   partOrders?: OccurrencePartOrder[]; // Pedidos de peças
   partOrderParts?: OccurrencePartOrderPart[]; // Peças - LISTA DE PART-NUMBER E QUANTIDADE - (ABERTO, OBRIGATÓRIO)
+  partOrderDeliveryDates?: OccurrencePartOrderDeliveryDate[]; // Data de entrega da peça (ABERTO, OBRIGATÓRIO)
 
   // Service Information
   criticality: number; // Criticidade de atendimento (SELEÇÃO DE LISTA, OBRIGATÓRIO)

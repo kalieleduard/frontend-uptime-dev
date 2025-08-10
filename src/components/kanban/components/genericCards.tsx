@@ -170,10 +170,12 @@ export const GenericCard = (props: IGenericCardProps) => {
       (key) => OccurrenceStepEnum[key] === fromStep
     ) as OccurrenceStepEnum;
     
-    // Add parts validation if to step is PARTS
+    // Add parts validation if to step is PARTS or PARTS_IN_TRANSIT
     const requiredFields = [...requiredFieldsByStep[fromStepEnum as keyof typeof requiredFieldsByStep]];
     if(props.step === OccurrenceStepEnum.PARTS) {
-      requiredFields.push('partOrders', 'partOrderParts');
+      requiredFields.push('partOrders', 'partOrderParts', 'partOrderDeliveryDates');
+    } else if(props.step === OccurrenceStepEnum.PARTS_IN_TRANSIT) {
+      requiredFields.push('partOrderDeliveryDates');
     }
 
     if (

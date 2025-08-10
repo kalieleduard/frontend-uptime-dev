@@ -83,8 +83,6 @@ const RemovalForm = (props: IForm) => {
           "literatureTroubleshooting",
           "tasNumber",
           "tasStatus",
-          "partOrderDtEstimate",
-          "partOrderDtDeliveryEstimate",
           "checklist",
           "solutionProposed",
         ]}

@@ -92,7 +92,6 @@ const RepairForm = (props: IForm) => {
           "partOrderParts",
           "partOrderNumber",
           "partOrderStatusOrder",
-          "partOrderDtOrder",
           "partOrderDtEstimate",
           "partOrderDtDeliveryEstimate",
           "serviceBaySchedule",

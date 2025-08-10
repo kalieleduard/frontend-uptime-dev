@@ -156,9 +156,10 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
               return;
             }
 
-            // Add parts validation if to step is PARTS
+            // Add parts validation if to step is PARTS or PARTS_IN_TRANSIT
             const requiredFields = [...props.requiredFields];
             if(nextStep === OccurrenceStepEnum.PARTS) requiredFields.push('partOrders', 'partOrderParts');
+            if(nextStep === OccurrenceStepEnum.PARTS_IN_TRANSIT) requiredFields.push('partOrderDeliveryDates');
 
             if (!props.isValidStep(requiredFields)) {
               setErrorDialog({
@@ -317,9 +318,10 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
                 return;
               }
 
-              // Add parts validation if to step is PARTS
+              // Add parts validation if to step is PARTS or PARTS_IN_TRANSIT
               const requiredFields = [...props.requiredFields];
               if(nextStep === OccurrenceStepEnum.PARTS) requiredFields.push('partOrders', 'partOrderParts');
+              if(nextStep === OccurrenceStepEnum.PARTS_IN_TRANSIT) requiredFields.push('partOrderDeliveryDates');
 
               if (!props.isValidStep(requiredFields)) {
                 setErrorDialog({
@@ -405,9 +407,10 @@ const ChangeStepForm = (props: IChangeStepFormProps) => {
           if (props.step.step !== OccurrenceStepEnum.RELEASE && !nextStep)
             return;
 
-          // Add parts validation if to step is PARTS
+          // Add parts validation if to step is PARTS or PARTS_IN_TRANSIT
           const requiredFields = [...props.requiredFields];
           if(nextStep === OccurrenceStepEnum.PARTS) requiredFields.push('partOrders', 'partOrderParts');
+          if(nextStep === OccurrenceStepEnum.PARTS_IN_TRANSIT) requiredFields.push('partOrderDeliveryDates');
 
           if (!props.isValidStep(requiredFields)) {
             setErrorDialog({

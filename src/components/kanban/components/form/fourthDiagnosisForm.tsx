@@ -72,8 +72,6 @@ const FourthDiagnosisForm = (props: IForm) => {
           "vehiclePayloadType",
           "vehicleMaximumPayload",
           "vehicleCriticalPayload",
-          "partOrderDtEstimate",
-          "partOrderDtDeliveryEstimate",
           "checklist",
           "solutionProposed",
         ]}

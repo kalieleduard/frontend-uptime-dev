@@ -37,6 +37,7 @@ export const fieldsLabels = {
   partOrderStatus: "Status Peças",
   partOrderNumber: "Número do Pedido de Peças",
   partOrderStatusOrder: "Status do Pedido de Peças",
+  partOrderDeliveryDates: "Datas de Entrega do Pedido de Peças",
 
   criticality: "Criticidade",
   osNumber: "Número da OS",

@@ -92,7 +92,6 @@ const AwaitingRepairForm = (props: IForm) => {
           "partOrderParts",
           "partOrderNumber",
           "partOrderStatusOrder",
-          "partOrderDtOrder",
           "partOrderDtEstimate",
           "partOrderDtDeliveryEstimate",
           "serviceBaySchedule",

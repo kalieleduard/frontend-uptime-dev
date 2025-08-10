@@ -4,6 +4,7 @@ import {
   OccurrenceModule,
   OccurrencePartOrder,
   OccurrencePartOrderPart,
+  OccurrencePartOrderDeliveryDate,
 } from "../../../../../models/occurrence";
 import { OccurrenceFailureDto } from "../../../../../dtos/occurrenceDto";
 
@@ -84,11 +85,11 @@ export const occurrenceToJson = (occurrence: Occurrence): any => {
       status: part.status,
       date: part.date?.toISOString(),
     })),
+    partOrderDeliveryDates: occurrence.partOrderDeliveryDates?.map((part: OccurrencePartOrderDeliveryDate) => ({
+      expected: part.expected?.toISOString() ?? "",
+      delivered: part.delivered?.toISOString() ?? "",
+    })),
     partsOrder: {
-      dtOrder: occurrence.partOrderDtOrder,
-      dtEstimate: occurrence.partOrderDtEstimate,
-      dtDeliveryEstimate: occurrence.partOrderDtDeliveryEstimate,
-      status: occurrence.partOrderStatus,
       orderNumber: occurrence.partOrderNumber,
       statusOrder: occurrence.partOrderStatusOrder,
       occurrenceParts: occurrence.partOrderParts?.map(

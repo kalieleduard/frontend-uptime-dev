@@ -127,7 +127,7 @@ const PartsForm = (props: IForm) => {
               type="button"
               onClick={async () => {
                 if (!props.occurrence) return;
-                setHasError(!props.isValidStep(requiredServiceFields));
+                setHasError(!props.isValidStep([...requiredServiceFields, 'partOrderDeliveryDates']));
                 const success = await props.save(props.occurrence);
                 if (success) {
                   setShowSuccessDialog(true);
@@ -172,7 +172,7 @@ const PartsForm = (props: IForm) => {
                 <ul className="list-disc list-inside">
                   {props
                     .getNotFilledRequiredFields(
-                      requiredServiceFields,
+                      [...requiredServiceFields, 'partOrderDeliveryDates'],
                       props.occurrence ?? ({} as Occurrence)
                     )
                     .map((field: string) => (

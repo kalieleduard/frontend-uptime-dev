@@ -78,16 +78,8 @@ export const OccurrenceDto = (data: any): Occurrence => {
     finished: data.finished,
 
     // Campos de pedido de peça
-    partOrderDtOrder: data.partOrder?.dtOrder
-      ? new Date(data.partOrder.dtOrder)
-      : undefined,
-    partOrderDtEstimate: data.partOrder?.dtEstimate
-      ? new Date(data.partOrder.dtEstimate)
-      : undefined,
-    partOrderDtDeliveryEstimate: data.partOrder?.dtDeliveryEstimate
-      ? new Date(data.partOrder.dtDeliveryEstimate)
-      : undefined,
     partOrderStatus: data.partOrder?.status,
+
     partOrderNumber: data.partOrder?.orderNumber,
     partOrderStatusOrder: data.partOrder?.statusOrder,
 
@@ -143,7 +135,7 @@ export const OccurrenceDto = (data: any): Occurrence => {
       date: part.date ? new Date(part.date) : undefined,
     })),
 
-    // Peças do pedido
+    // Peças
     partOrderParts: data.partOrder?.occurrenceParts?.map((part: any) => ({
       partNumber: (() => {
         if (typeof part.partNumber === "string") {
@@ -169,6 +161,12 @@ export const OccurrenceDto = (data: any): Occurrence => {
         return part.partNumber;
       })(),
       quantity: part.quantity,
+    })),
+
+    // Datas previstas e entregas da peça
+    partOrderDeliveryDates: data.partOrderDeliveryDates?.map((part: any) => ({
+      expected: part.expected ? new Date(part.expected) : undefined,
+      delivered: part.delivered ? new Date(part.delivered) : undefined,
     })),
 
     partnerId: data.partnerId,

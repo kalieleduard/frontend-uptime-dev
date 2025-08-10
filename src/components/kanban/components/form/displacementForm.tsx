@@ -83,8 +83,6 @@ const DisplacementForm = (props: IForm) => {
           "literatureTroubleshooting",
           "tasNumber",
           "tasStatus",
-          "partOrderDtEstimate",
-          "partOrderDtDeliveryEstimate",
           "checklist",
           "solutionProposed",
         ]}
