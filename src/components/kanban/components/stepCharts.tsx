@@ -35,11 +35,41 @@ export const StepCharts = (props: {
   );
   const [timePeriod, setTimePeriod] = useState<"daily" | "monthly">("daily");
 
+  // Função para ajustar dados com altura mínima para barras
+  const adjustDataWithMinHeight = (data: any[], minHeightPercentage: number = 5) => {
+    if (!data || data.length === 0) return data;
+    
+    const maxValue = Math.max(...data.map(item => item.time));
+    const minValue = Math.min(...data.map(item => item.time));
+    
+    if (maxValue === minValue || (maxValue - minValue) / maxValue < 0.01) {
+      if (maxValue <= 1) {
+        return data.map((item, index) => ({
+          ...item,
+          time: 8 + (index * 1),
+          originalTime: item.time
+        }));
+      }
+      
+      return data.map((item, index) => ({
+        ...item,
+        time: maxValue * (0.3 + (index * 0.1)),
+        originalTime: item.time
+      }));
+    }
+    
+    const minHeight = Math.max((maxValue * minHeightPercentage) / 100, 10);
+    
+    return data.map(item => ({
+      ...item,
+      time: Math.max(item.time, minHeight),
+      originalTime: item.time
+    }));
+  };
+
   const CustomLabel = ({ x, y, width, index }: any) => {
-    const label = formatMilisecondsInDaysHoursMinutes(
-      (props.averageTimeAnalytics[activeTab][index]?.averageInMinutes ?? 0) *
-        60000
-    );
+    const originalTime = props.averageTimeAnalytics[activeTab][index]?.averageInMinutes ?? 0;
+    const label = formatMilisecondsInDaysHoursMinutes(originalTime * 60000);
     return (
       <text
         x={x + width / 2}
@@ -326,16 +356,18 @@ export const StepCharts = (props: {
                 >
                   <BarChart
                     data={
-                      props.averageTimeAnalytics[activeTab]?.map(
-                        (item: {
-                          name: string;
-                          average: string;
-                          averageInMinutes: number;
-                        }) => ({
-                          label: item.name,
-                          time: item.averageInMinutes,
-                        })
-                      ) ?? []
+                      adjustDataWithMinHeight(
+                        props.averageTimeAnalytics[activeTab]?.map(
+                          (item: {
+                            name: string;
+                            average: string;
+                            averageInMinutes: number;
+                          }) => ({
+                            label: item.name,
+                            time: item.averageInMinutes,
+                          })
+                        ) ?? []
+                      )
                     }
                     dataKey="label"
                     xAxisOptions={{
