@@ -8,6 +8,7 @@ import ErrorDialog from "../../../../../components/dialogs/ErrorDialog";
 import { AppointmentCreatedByEnum } from "../../../../../enums/appointmentCreatedBy";
 
 import { IAppointmentForm, useSchedulingFormSummary } from "../../../../../hooks/useSchedulingForm";
+import { getAssetRioPlan } from "../../../../../services/assetService";
 
 interface IAppointmentSummaryProps {
   appointmentForm?: IAppointmentForm;
@@ -127,7 +128,7 @@ const AppointmentSummary = ({
                   (appointmentForm?.assetsAndDrivers?.schedulingTypes ?? []).includes('workshopActions') &&
                   <li className="flex justify-between">
                     <div className="text-color-black">Campanhas de campo</div>
-                    <div className="text-color-black font-bold">Grátis</div>
+                    <div className="text-color-black font-bold">{appointmentForm?.assetsAndDrivers?.asset?.id ? getAssetRioPlan(appointmentForm?.assetsAndDrivers?.asset?.id) : 'Grátis'}</div>
                   </li>
                 }
 
@@ -135,7 +136,7 @@ const AppointmentSummary = ({
                   <div className="text-color-black">
                     {appointmentForm?.assetsAndDrivers?.checkup?.description}
                   </div>
-                  <div className="text-color-black font-bold">Grátis</div>
+                  <div className="text-color-black font-bold">{appointmentForm?.assetsAndDrivers?.asset?.id ? getAssetRioPlan(appointmentForm?.assetsAndDrivers?.asset?.id) : 'Grátis'}</div>
                 </li>
 
                 {/* <li className="flex justify-between">

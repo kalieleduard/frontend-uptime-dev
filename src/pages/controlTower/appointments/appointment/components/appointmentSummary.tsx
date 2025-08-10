@@ -4,6 +4,7 @@ import SuccessDialog from "../dialogs/successDialog";
 import ErrorDialog from "../../../../../components/dialogs/ErrorDialog";
 import { AppointmentCreatedByEnum } from "../../../../../enums/appointmentCreatedBy";
 import { IAppointmentForm, useSchedulingFormSummary } from "../../../../../hooks/useSchedulingForm";
+import { getAssetRioPlan } from "../../../../../services/assetService";
 
 interface IAppointmentSummaryProps {
   appointmentForm?: IAppointmentForm;
@@ -119,7 +120,7 @@ const AppointmentSummary = (props: IAppointmentSummaryProps) => {
                   (props.appointmentForm?.assetsAndDrivers?.schedulingTypes ?? []).includes('workshopActions') &&
                   <li className="flex justify-between">
                     <div className="text-color-black">Campanhas de campo</div>
-                    <div className="text-color-black font-bold">Grátis</div>
+                    <div className="text-color-black font-bold">{props.appointmentForm?.assetsAndDrivers?.asset?.id ? getAssetRioPlan(props.appointmentForm?.assetsAndDrivers?.asset?.id) : 'Grátis'}</div>
                   </li>
                 }
 
@@ -127,7 +128,7 @@ const AppointmentSummary = (props: IAppointmentSummaryProps) => {
                   <div className="text-color-black">
                     {props.appointmentForm?.assetsAndDrivers?.checkup?.description}
                   </div>
-                  <div className="text-color-black font-bold">Grátis</div>
+                  <div className="text-color-black font-bold">{props.appointmentForm?.assetsAndDrivers?.asset?.id ? getAssetRioPlan(props.appointmentForm?.assetsAndDrivers?.asset?.id) : 'Grátis'}</div>
                 </li>
 
                 <li className="flex justify-between">

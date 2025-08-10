@@ -3,6 +3,7 @@ import SimpleDialog from "@rio-cloud/rio-uikit/SimpleDialog";
 import { Scheduling } from "../../../../../../../models/schedule";
 
 import "../styles.css";
+import { getAssetRioPlan } from "../../../../../../../services/assetService";
 
 interface ISchedulingDetailDialogProps {
   show: boolean;
@@ -106,7 +107,7 @@ const UnviwedSchedulingsDialog = ({
                       (item?.campaigns ?? []).length ?
                         <li className="flex justify-between">
                           <div className="text-color-black">Campanhas de campo</div>
-                          <div className="text-bold">Grátis</div>
+                          <div className="text-bold">{item?.asset?.id ? getAssetRioPlan(item?.asset?.id) : 'Grátis'}</div>
                         </li> : null
                     }
 
@@ -114,7 +115,7 @@ const UnviwedSchedulingsDialog = ({
                       <div className="text-color-black">
                         {item?.checkup?.description}
                       </div>
-                      <div className="text-bold">Grátis</div>
+                      <div className="text-bold">{item?.asset?.id ? getAssetRioPlan(item?.asset?.id) : 'Grátis'}</div>
                     </li>
 
                     <li className="flex justify-between">

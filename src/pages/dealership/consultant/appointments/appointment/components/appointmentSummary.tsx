@@ -9,6 +9,7 @@ import SuccessDialog from "../dialogs/successDialog";
 
 import { IAppointmentForm } from "../../../../../../hooks/useSchedulingForm";
 import { useConsultantSchedulingFormSummary } from "../../../../../../hooks/useConsultantSchedulingForm";
+import { getAssetRioPlan } from "../../../../../../services/assetService";
 
 interface IAppointmentSummaryProps {
   goBackToForm: () => void;
@@ -89,7 +90,7 @@ const AppointmentSummary = ({
                       <div className="text-color-black">
                         Campanhas de campo
                       </div>
-                      <div className="text-color-black font-bold">Grátis</div>
+                      <div className="text-color-black font-bold">{appointment?.assetsAndDrivers?.asset?.id ? getAssetRioPlan(appointment?.assetsAndDrivers?.asset?.id) : 'Grátis'}</div>
                     </li>
                   )}
 
@@ -97,11 +98,11 @@ const AppointmentSummary = ({
                     <div className="text-color-black">
                       {appointment?.assetsAndDrivers?.checkup?.description}
                     </div>
-                    <div className="text-color-darkest font-bold">Grátis</div>
+                    <div className="text-color-darkest font-bold">{appointment?.assetsAndDrivers?.asset?.id ? getAssetRioPlan(appointment?.assetsAndDrivers?.asset?.id) : 'Grátis'}</div>
                   </li>
                   <li className="flex justify-between border border-bottom-none border-left-none border-right-none padding-top-10 margin-top-10">
                     <div className="text-color-black">Total</div>
-                    <div className="text-color-black font-bold">Grátis</div>
+                    <div className="text-color-black font-bold">{appointment?.assetsAndDrivers?.asset?.id ? getAssetRioPlan(appointment?.assetsAndDrivers?.asset?.id) : 'Grátis'}</div>
                   </li>
 
                   <li className="flex justify-between">

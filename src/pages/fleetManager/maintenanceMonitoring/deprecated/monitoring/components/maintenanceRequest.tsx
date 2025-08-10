@@ -1,5 +1,6 @@
 import { Scheduling } from "../../../../../../models/schedule";
 import { Ticket } from "../../../../../../models/ticket";
+import { getAssetRioPlan } from "../../../../../../services/assetService";
 // import { Divider } from "@rio-cloud/rio-uikit";
 // import Map from '@rio-cloud/rio-uikit/Map';
 // import DtcAlertsTable from "./dtcAlertsTable";
@@ -97,18 +98,18 @@ const MaintenanceRequest = ({
                 <ul className="flex flex-column gap-5 m-0">
                   <li className="flex justify-between">
                     <div className="text-color-black">Campanha de campo</div>
-                    <div className="text-color-black font-bold">Grátis</div>
+                    <div className="text-color-black font-bold">{scheduling?.asset?.id ? getAssetRioPlan(scheduling?.asset?.id) : 'Grátis'}</div>
                   </li>
 
                   <li className="flex justify-between">
                     <div className="text-color-black">
                       {scheduling?.checkup?.description}
                     </div>
-                    <div className="text-color-darkest font-bold">Grátis</div>
+                    <div className="text-color-darkest font-bold">{scheduling?.asset?.id ? getAssetRioPlan(scheduling?.asset?.id) : 'Grátis'}</div>
                   </li>
                   <li className="flex justify-between border border-bottom-none border-left-none border-right-none padding-top-10 margin-top-10">
                     <div className="text-color-black">Total</div>
-                    <div className="text-color-black font-bold">Grátis</div>
+                    <div className="text-color-black font-bold">{scheduling?.asset?.id ? getAssetRioPlan(scheduling?.asset?.id) : 'Grátis'}</div>
                   </li>
 
                   <li className="flex justify-between">

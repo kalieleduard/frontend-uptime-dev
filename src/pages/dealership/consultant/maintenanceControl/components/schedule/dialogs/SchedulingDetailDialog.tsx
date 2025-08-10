@@ -13,6 +13,7 @@ import ErrorDialog from "../../../../../../../components/dialogs/ErrorDialog";
 import SuccessDialog from "../../../../../../../components/dialogs/SuccessDialog";
 
 import "../styles.css";
+import { getAssetRioPlan } from "../../../../../../../services/assetService";
 
 interface ISchedulingDetailDialogProps {
   show: boolean;
@@ -145,14 +146,14 @@ const SchedulingDetailDialog = ({
             <ul className="flex flex-column gap-15 m-0">
               <li className="flex justify-between">
                 <div className="text-color-black">Campanhas de campo</div>
-                <div className="text-bold">Grátis</div>
+                <div className="text-bold">{scheduling?.asset?.id ? getAssetRioPlan(scheduling?.asset?.id) : 'Grátis'}</div>
               </li>
 
               <li className="flex justify-between">
                 <div className="text-color-black">
                   {scheduling?.checkup?.description}
                 </div>
-                <div className="text-bold">Grátis</div>
+                <div className="text-bold">{scheduling?.asset?.id ? getAssetRioPlan(scheduling?.asset?.id) : 'Grátis'}</div>
               </li>
 
               {/* <li className="flex justify-between">

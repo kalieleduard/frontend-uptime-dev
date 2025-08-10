@@ -4,6 +4,7 @@ import useAssets from "../../../../../hooks/useAssets";
 import useScheduling from "../../../../../hooks/useScheduling";
 import { Loading } from "../../../../../utils/loading";
 import { Asset } from "../../../../../models/asset";
+import { getAssetRioPlan } from "../../../../../services/assetService";
 
 
 const Details = (props: any) => {
@@ -115,14 +116,14 @@ const Details = (props: any) => {
                                     <ul className="flex flex-column gap-5 m-0">
                                         <li className="flex justify-between">
                                             <div className="text-color-black">Campanhas de campo</div>
-                                            <div className="text-color-black font-bold">Grátis</div>
+                                            <div className="text-color-black font-bold">{scheduling?.asset?.id ? getAssetRioPlan(scheduling?.asset?.id) : 'Grátis'}</div>
                                         </li>
 
                                         <li className="flex justify-between">
                                             <div className="text-color-black">
                                                 {scheduling?.checkup?.description}
                                             </div>
-                                            <div className="text-color-black font-bold">Grátis</div>
+                                            <div className="text-color-black font-bold">{scheduling?.asset?.id ? getAssetRioPlan(scheduling?.asset?.id) : 'Grátis'}</div>
                                         </li>
 
                                         <li className="flex justify-between">
