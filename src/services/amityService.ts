@@ -168,7 +168,6 @@ export const sendMessageToUser = async (
                 const channelId = existingChannel?._id;
                 if (channelId) {
                     textMessage.subChannelId = channelId;
-                    console.log('Enviando mensagem para canal existente', channelsData.data, textMessage);
                     MessageRepository.createMessage(textMessage);
                 } else {
                     const channelResponse = await ChannelRepository.createChannel(

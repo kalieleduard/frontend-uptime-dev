@@ -181,10 +181,11 @@ export const GenericCard = (props: IGenericCardProps) => {
     }
 
     const isPreventive = fromOccurrence.occurrenceType === "P";
+
     const currentStepEnum = fromStepEnum || props.step;
-    const stepKey = isPreventive
-      ? `${currentStepEnum}_PREVENTIVE_CHECKUP`
-      : currentStepEnum;
+    const stepKeyFromEnum = getOccurrenceStepKeyOfValue(currentStepEnum) || currentStepEnum;
+    const stepKey = `${stepKeyFromEnum}${isPreventive ? "_PREVENTIVE_CHECKUP" : ""}`;
+    
     const requiredFields = [
       ...(requiredFieldsByStep[stepKey as keyof typeof requiredFieldsByStep]),
     ];
