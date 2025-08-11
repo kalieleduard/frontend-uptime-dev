@@ -18,14 +18,14 @@ const Card = ({ setShowDialog, scheduling, chooseScheduling }: ICard) => {
             <div className="display-flex gap-10">
                 <div className="w-full">
                     <div className="alert-header flex justify-between">
-                        <strong className="text-size-16">Revisão {scheduling.checkup?.description}</strong>
-                        <strong className="text-size-16">
+                        <strong>Revisão {scheduling.checkup?.description}</strong>
+                        <strong>
                             {new Date(scheduling.date).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
                         </strong>
                     </div>
                     <div className="margin-y-5 flex flex-column">
-                        <span>{scheduling.asset?.name}</span>
-                        <span>Chassi: {scheduling.asset?.chassis}</span>
+                        <div>{scheduling.asset?.name}</div>
+                        <div>Chassi: {scheduling.asset?.chassis}</div>
                     </div>
                 </div>
             </div>

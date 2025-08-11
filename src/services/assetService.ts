@@ -1,6 +1,8 @@
 import axios from "axios";
-import { Asset, AssetGeoLocation } from "../models/asset";
+import { Asset, AssetGeoLocation, AssetPlan } from "../models/asset";
 import { useRioPlansCache } from "../hooks/useAssets";
+import { fetchAssetsPlans } from "../api/fetchAssets";
+import { useEffect, useState } from "react";
 
 interface IDealershipAddress {
   address: string;
@@ -103,19 +105,36 @@ export const assetHasOneMetric = (
   return !!(foundAsset?.odometer || foundAsset?.hourmeter);
 };
 
-export const getAssetRioPlan = (assetId: string): string | null => {
-  try {
-    const plans = [];
-    const cache = useRioPlansCache.getState().cache;
-    for (const [cacheKey, cachedData] of Object.entries(cache)) {
-      if (!useRioPlansCache.getState().isCacheValid(cacheKey)) continue;
-      const plansData = cachedData.data;
-      for (const [planName, assetIds] of Object.entries(plansData)) {
-        if (assetIds.includes(assetId)) plans.push(planName);
+export const getAssetRioPlan = (assetId: string) => {
+
+  const [plans, setPlans] = useState<string>('Carregando...');
+  const [dataFetched, setDataFetched] = useState(false);
+
+  useEffect(() => {
+    const fetchPlans = async () => {
+      const plans = [];
+      const cache = useRioPlansCache.getState().cache;
+
+      if (Object.keys(cache).length === 0) {
+        const plans = await fetchAssetsPlans([assetId]);
+        setPlans(plans?.map(plan => plan.plan.map(plan => plan.name).filter(Boolean).join(', ')).filter(Boolean).join(', ') ?? '');
+      } else {
+        for (const [cacheKey, cachedData] of Object.entries(cache)) {
+          if (!useRioPlansCache.getState().isCacheValid(cacheKey)) continue;
+          const plansData = cachedData.data;
+          for (const [planName, assetIds] of Object.entries(plansData)) {
+            if (assetIds.includes(assetId)) plans.push(planName);
+          }
+        }
+        setPlans(plans.join(', '));
       }
-    }
-    return plans.join(', ');
-  } catch (error) {
-    return null;
-  }
+
+      setDataFetched(true);
+    };
+
+    fetchPlans();
+
+  }, [assetId]);
+
+  return { plans };
 };

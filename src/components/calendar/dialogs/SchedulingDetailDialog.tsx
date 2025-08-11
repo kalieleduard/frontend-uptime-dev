@@ -17,6 +17,8 @@ const SchedulingDetailDialog = ({
   onClose,
   scheduling,
 }: ISchedulingDetailDialogProps) => {
+  const { plans } = getAssetRioPlan(scheduling?.asset?.id ?? '');
+
   const dialogContent = (
     <div className="padding-25">
       <div className="text-size-20 text-bold padding-bottom-25 text-color-gray">
@@ -103,14 +105,14 @@ const SchedulingDetailDialog = ({
             <ul className="flex flex-column gap-15 m-0">
               <li className="flex justify-between">
                 <div className="text-color-black">Campanhas de campo</div>
-                <div className="text-bold">{scheduling?.asset?.id ? getAssetRioPlan(scheduling?.asset?.id) : 'Grátis'}</div>
+                <div className="text-bold">{scheduling?.asset?.id ? plans : 'Grátis'}</div>
               </li>
 
               <li className="flex justify-between">
                 <div className="text-color-black">
                   {scheduling?.checkup?.description}
                 </div>
-                <div className="text-bold">{scheduling?.asset?.id ? getAssetRioPlan(scheduling?.asset?.id) : 'Grátis'}</div>
+                <div className="text-bold">{scheduling?.asset?.id ? plans : 'Grátis'}</div>
               </li>
 
               {/* <li className="flex justify-between">

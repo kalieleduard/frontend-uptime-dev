@@ -13,21 +13,24 @@ function useCalendar() {
   const [loading, setLoading] = useState(true);
   const [monthSchedule, setMonthSchedule] = useState<Scheduling[]>([]);
 
+  const [month, setMonth] = useState<number | undefined>();
+
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
       try {
         const role = await fetchUserRole();
         const month = currentDate.getMonth() + 1;
+        setMonth(month);
         const year = currentDate.getFullYear();
         let schedules: Scheduling[] = [];
 
-        if (role === UserRoleEnum.CONSULTANT || role === UserRoleEnum.TOWER) {
+        if (role === UserRoleEnum.CONSULTANT) {
           schedules = await fetchConsultantSchedulingsByMonthAndYear(
             month,
             year
           );
-        } else if (role === UserRoleEnum.MANAGER) {
+        } else {
           schedules = await fetchSchedulingsByMonthAndYear(month, year);
         }
 
@@ -39,7 +42,7 @@ function useCalendar() {
       }
     };
 
-    fetchData();
+    if(month !== currentDate.getMonth() + 1) fetchData();
   }, [currentDate]);
 
   const daysOfWeek = ["S", "T", "Q", "Q", "S", "S", "D"];
@@ -52,13 +55,11 @@ function useCalendar() {
       1
     );
     setCurrentDate(newDate);
-    setLoading(true);
     const schedules = await fetchSchedulingsByMonthAndYear(
       newDate.getMonth() + 1,
       newDate.getFullYear()
     );
     setMonthSchedule(schedules);
-    setLoading(false);
   };
 
   const renderDays = () => {
@@ -88,8 +89,7 @@ function useCalendar() {
       days.push(
         <div
           key={date}
-          className={`text-size-14 font-weight-normal calendar-day ${isToday ? "today" : ""
-            } ${hasScheduling ? "bg-scheduling" : ""}`}
+          className={`text-size-14 font-weight-normal calendar-day ${isToday ? "today" : ""} ${hasScheduling && !loading ? "bg-scheduling" : ""}`}
           onClick={() => {
             setCurrentDate(new Date(year, month, date));
           }}

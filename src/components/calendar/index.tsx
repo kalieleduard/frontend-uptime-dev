@@ -1,14 +1,10 @@
-import { useEffect, useState } from "react";
 import "./styles.scss";
 import { Loading } from "../../utils/loading";
-import { Scheduling } from "../../models/schedule";
-import { fetchSchedulingsByMonthAndYear } from "../../api/fetchScheduling";
 import Card from "./card";
 import SchedulingDetailDialog from "./dialogs/SchedulingDetailDialog";
-import { fetchConsultantSchedulingsByMonthAndYear } from "../../api/fetchScheduling";
-import { fetchUserRole } from "../../api/fetchUser";
-import { UserRoleEnum } from "../../enums/role";
 import useCalendar from "../../hooks/useCalendar";
+import { useState, useEffect } from "react";
+import { Select, Button } from "@rio-cloud/rio-uikit";
 
 const Calendar = () => {
   const {
@@ -52,10 +48,11 @@ const Calendar = () => {
 
           <div className="calendar-container">
             <div className="calendar-header">
-              <span className="text-color-status-available text-normal text-size-16">
+              <span  className="text-color-status-available text-normal text-size-16 hover:opacity-80">
                 {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
               </span>
-              <div className="calendar-header__nav">
+              
+              {!loading && <div className="calendar-header__nav">
                 <button
                   className="rioglyph rioglyph-chevron-left text-size-14"
                   onClick={() => changeMonth(-1)}
@@ -64,7 +61,7 @@ const Calendar = () => {
                   className="rioglyph rioglyph-chevron-right text-size-14"
                   onClick={() => changeMonth(1)}
                 />
-              </div>
+              </div>}
             </div>
             <div className="calendar-days-of-week">
               {daysOfWeek.map((day, index) => (
@@ -86,7 +83,7 @@ const Calendar = () => {
 
             <div className="schedule-cards">
               {loading && <Loading label="Carregando agendamentos..." />}
-              {monthSchedule
+              {!loading && monthSchedule
                 .filter(
                   (scheduling) =>
                     scheduling.date.getDate() === currentDate.getDate()

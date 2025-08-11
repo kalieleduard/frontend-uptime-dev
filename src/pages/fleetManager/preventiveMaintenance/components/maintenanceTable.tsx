@@ -23,6 +23,7 @@ import { CampaignsDialog } from "../dialogs/campaignsDialog";
 import {
   assetHasMetrics,
   assetHasOneMetric,
+  getAssetRioPlan,
   getUptimeAsset,
 } from "../../../../services/assetService";
 
@@ -190,6 +191,28 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
       </div>
     );
   };
+
+  const renderRioPlan = (asset: Asset) => {
+    const { plans } = getAssetRioPlan(asset.id);
+    return (
+      plans ? (
+        <span className="text-color-gray">
+          {plans}
+        </span>
+      ) : (
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={() => window.open("https://latam-marketplace.rio.cloud/customerCenter/services", "_blank")}
+        >
+          <span
+            className="rioglyph rioglyph-shopping-cart"
+            aria-hidden="true"
+          ></span>
+        </button>
+      )
+    )
+  }
 
   return (
     <div id="TableCommonDemo">
@@ -364,39 +387,7 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                         </div>
                       )}
 
-                      {column.value === "rio" && (
-                        <div
-                          className="rio text-center"
-                          style={{ whiteSpace: "nowrap" }}
-                        >
-                          {(
-                            props.assetsPlans.find(
-                              (el) => el.assetId === asset.id
-                            )?.plan ?? []
-                          ).length > 0 ? (
-                            <span className="text-color-gray">
-                              {(
-                                props.assetsPlans.find(
-                                  (el) => el.assetId === asset.id
-                                )?.plan ?? []
-                              )
-                                .map((plan) => plan.name)
-                                .join(", ")}
-                            </span>
-                          ) : (
-                            <button
-                              type="button"
-                              className="btn btn-primary"
-                              onClick={() => window.open("https://latam-marketplace.rio.cloud/customerCenter/services", "_blank")}
-                            >
-                              <span
-                                className="rioglyph rioglyph-shopping-cart"
-                                aria-hidden="true"
-                              ></span>
-                            </button>
-                          )}
-                        </div>
-                      )}
+                      {column.value === "rio" && renderRioPlan(asset)}
 
                       {column.value === "statusGarantia" && (
                         <div className="status-garantia display-grid place-items-center">

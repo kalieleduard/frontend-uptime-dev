@@ -63,10 +63,7 @@ const useRioPlansCache = create<{
   
   getCachedData: (key: string) => {
     const cached = get().cache[key];
-    if (cached && get().isCacheValid(key)) {
-      console.log('Usando dados em cache para Rio Plans');
-      return cached.data;
-    }
+    if (cached && get().isCacheValid(key)) return cached.data;
     return null;
   },
   
@@ -80,7 +77,6 @@ const useRioPlansCache = create<{
         }
       }
     }));
-    console.log('Dados salvos em cache para Rio Plans');
   },
   
   isCacheValid: (key: string) => {
@@ -104,10 +100,7 @@ const useVolksTotalCache = create<{
   
   getCachedData: (key: string) => {
     const cached = get().cache[key];
-    if (cached && get().isCacheValid(key)) {
-      console.log('Usando dados em cache para Volks Total');
-      return cached.data;
-    }
+    if (cached && get().isCacheValid(key)) return cached.data;
     return null;
   },
   
@@ -121,7 +114,6 @@ const useVolksTotalCache = create<{
         }
       }
     }));
-    console.log('Dados salvos em cache para Volks Total');
   },
   
   isCacheValid: (key: string) => {
