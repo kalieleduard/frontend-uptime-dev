@@ -169,9 +169,27 @@ export const GenericCard = (props: IGenericCardProps) => {
     const fromStepEnum = Object.keys(OccurrenceStepEnum).find(
       (key) => OccurrenceStepEnum[key] === fromStep
     ) as OccurrenceStepEnum;
-    
+
+      const fromOccurrence = await fetchOccurrence(
+      props.occurrence.id,
+      props.persona,
+      props.finalized
+    );
+    if (!fromOccurrence) {
+      setIsLoading(false);
+      return;
+    }
+
+    const isPreventive = fromOccurrence.occurrenceType === "P";
+    const currentStepEnum = fromStepEnum || props.step;
+    const stepKey = isPreventive
+      ? `${currentStepEnum}_PREVENTIVE_CHECKUP`
+      : currentStepEnum;
+    const requiredFields = [
+      ...(requiredFieldsByStep[stepKey as keyof typeof requiredFieldsByStep]),
+    ];
+
     // Add parts validation if to step is PARTS or PARTS_IN_TRANSIT
-    const requiredFields = [...requiredFieldsByStep[fromStepEnum as keyof typeof requiredFieldsByStep]];
     if(props.step === OccurrenceStepEnum.PARTS) {
       requiredFields.push('partOrders', 'partOrderParts', 'partOrderDeliveryDates');
     } else if(props.step === OccurrenceStepEnum.PARTS_IN_TRANSIT) {
@@ -239,16 +257,7 @@ export const GenericCard = (props: IGenericCardProps) => {
       return;
     }
 
-    const fromOccurrence = await fetchOccurrence(
-      props.occurrence.id,
-      props.persona,
-      props.finalized
-    );
-    if (!fromOccurrence) {
-      setIsLoading(false);
-      return;
-    }
-
+  
     if (!props.isValidStep(requiredFields, fromOccurrence)) {
       setErrorDialog({
         show: true,
