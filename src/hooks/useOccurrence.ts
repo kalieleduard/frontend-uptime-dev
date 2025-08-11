@@ -218,7 +218,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
         addAccountName([...(localPage === 0 || page === 0 ? [] : occurrenceList), ...data]);
     }
 
-    const reloadOccurrenceList = async (occurrenceIdToRemove?: string, occurrenceIdToAdd?: string) => {
+    const reloadOccurrenceList = async (occurrenceIdToRemove?: string, occurrenceIdToAdd?: string, occurrenceUpdated?: Occurrence) => {
         setLoading(true);
         const fetchData = async (page: number) => {
             const data = await fetchOccurenceList({
@@ -244,7 +244,14 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
             updatedOccurrenceList.push(...data);
         }
 
+        // Check if the updated occurrence is in the occurrenceList
+        const isOccurrenceUpdatedInList = occurrenceList.find(occurrenceEl => occurrenceEl.id === occurrenceUpdated?.id);
+        if ((!isOccurrenceUpdatedInList || isOccurrenceUpdatedInList?.steps?.length === 0) && occurrenceUpdated) {
+            updatedOccurrenceList.push(occurrenceUpdated);
+        }
+
         let newOccurrenceList = [...occurrenceList];
+        console.log('newOccurrenceList', newOccurrenceList);
 
         const occurrenceToAdd = occurrenceIdToAdd ? updatedOccurrenceList.find(occurrenceEl => occurrenceEl.id === occurrenceIdToAdd) : null;
         if (occurrenceToAdd) {
@@ -320,7 +327,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
 
             newOccurrence.steps = Object.values(uniqueSteps ?? {});
 
-            await reloadOccurrenceList();
+            await reloadOccurrenceList(undefined, undefined, newOccurrence as Occurrence);
             setLoading(false);
 
             if(occurrence.createdByUserProfileId) {

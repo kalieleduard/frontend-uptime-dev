@@ -37,6 +37,8 @@ const SchedulingDetailDialog = ({
   const [successMessage, setSuccessMessage] = useState<{ title: string, body: string } | null>(null);
 
   const [newBox, setNewBox] = useState<ServiceBaySchedule | undefined>(undefined);
+  
+  const { plans } = getAssetRioPlan(scheduling?.asset?.id ?? '');
 
   useEffect(() => {
     const fetchData = async () => {
@@ -146,14 +148,14 @@ const SchedulingDetailDialog = ({
             <ul className="flex flex-column gap-15 m-0">
               <li className="flex justify-between">
                 <div className="text-color-black">Campanhas de campo</div>
-                <div className="text-bold">{scheduling?.asset?.id ? getAssetRioPlan(scheduling?.asset?.id) : 'Grátis'}</div>
+                <div className="text-bold">{scheduling?.asset?.id ? plans : 'Grátis'}</div>
               </li>
 
               <li className="flex justify-between">
                 <div className="text-color-black">
                   {scheduling?.checkup?.description}
                 </div>
-                <div className="text-bold">{scheduling?.asset?.id ? getAssetRioPlan(scheduling?.asset?.id) : 'Grátis'}</div>
+                <div className="text-bold">{scheduling?.asset?.id ? plans : 'Grátis'}</div>
               </li>
 
               {/* <li className="flex justify-between">

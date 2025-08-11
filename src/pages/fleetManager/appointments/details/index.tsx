@@ -20,6 +20,8 @@ const Details = (props: any) => {
         }
     }, [scheduling]);     
 
+    const { plans } = getAssetRioPlan(scheduling?.asset?.id ?? '');
+
     return (
         <>
             {loading ?
@@ -115,14 +117,14 @@ const Details = (props: any) => {
                                     <ul className="flex flex-column gap-5 m-0">
                                         <li className="flex justify-between">
                                             <div className="text-color-black">Campanhas de campo</div>
-                                            <div className="text-color-black font-bold">{scheduling?.asset?.id ? getAssetRioPlan(scheduling?.asset?.id) : 'Grátis'}</div>
+                                            <div className="text-color-black font-bold">{scheduling?.asset?.id ? plans : 'Grátis'}</div>
                                         </li>
 
                                         <li className="flex justify-between">
                                             <div className="text-color-black">
                                                 {scheduling?.checkup?.description}
                                             </div>
-                                            <div className="text-color-black font-bold">{scheduling?.asset?.id ? getAssetRioPlan(scheduling?.asset?.id) : 'Grátis'}</div>
+                                            <div className="text-color-black font-bold">{scheduling?.asset?.id ? plans : 'Grátis'}</div>
                                         </li>
 
                                         <li className="flex justify-between">

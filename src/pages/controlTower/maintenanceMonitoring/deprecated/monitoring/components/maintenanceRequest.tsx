@@ -20,6 +20,9 @@ const MaintenanceRequest = ({
   scheduling,
   ticket,
 }: IMaintenanceRequestProps) => {
+
+  const { plans } = getAssetRioPlan(scheduling?.asset?.id ?? '');
+
   return (
     <div>
       <div className="resume-section">
@@ -98,18 +101,18 @@ const MaintenanceRequest = ({
                 <ul className="flex flex-column gap-5 m-0">
                   <li className="flex justify-between">
                     <div className="text-color-black">Campanha de campo</div>
-                    <div className="text-color-black font-bold">{scheduling?.asset?.id ? getAssetRioPlan(scheduling?.asset?.id) : 'Grátis'}</div>
+                    <div className="text-color-black font-bold">{scheduling?.asset?.id ? plans : 'Grátis'}</div>
                   </li>
 
                   <li className="flex justify-between">
                     <div className="text-color-black">
                       {scheduling?.checkup?.description}
                     </div>
-                    <div className="text-color-darkest font-bold">{scheduling?.asset?.id ? getAssetRioPlan(scheduling?.asset?.id) : 'Grátis'}</div>
+                    <div className="text-color-darkest font-bold">{scheduling?.asset?.id ? plans : 'Grátis'}</div>
                   </li>
                   <li className="flex justify-between border border-bottom-none border-left-none border-right-none padding-top-10 margin-top-10">
                     <div className="text-color-black">Total</div>
-                    <div className="text-color-black font-bold">{scheduling?.asset?.id ? getAssetRioPlan(scheduling?.asset?.id) : 'Grátis'}</div>
+                    <div className="text-color-black font-bold">{scheduling?.asset?.id ? plans : 'Grátis'}</div>
                   </li>
 
                   <li className="flex justify-between">
