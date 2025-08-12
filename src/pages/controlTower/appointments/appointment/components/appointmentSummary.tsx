@@ -21,6 +21,8 @@ const AppointmentSummary = (props: IAppointmentSummaryProps) => {
     errorDialog, setErrorDialog,
   } = useSchedulingFormSummary();
 
+  const { plans } = getAssetRioPlan(props.appointmentForm?.assetsAndDrivers?.asset?.id ?? '');
+
   return (
     <div className="scheduling-page resume-section p-10">
       <h2 className="text-size-h2 text-center text-color-black font-semibold padding-top-20 padding-bottom-20">
@@ -120,7 +122,7 @@ const AppointmentSummary = (props: IAppointmentSummaryProps) => {
                   (props.appointmentForm?.assetsAndDrivers?.schedulingTypes ?? []).includes('workshopActions') &&
                   <li className="flex justify-between">
                     <div className="text-color-black">Campanhas de campo</div>
-                    <div className="text-color-black font-bold">{props.appointmentForm?.assetsAndDrivers?.asset?.id ? getAssetRioPlan(props.appointmentForm?.assetsAndDrivers?.asset?.id) : 'Grátis'}</div>
+                    <div className="text-color-black font-bold">{props.appointmentForm?.assetsAndDrivers?.asset?.id ? plans : 'Grátis'}</div>
                   </li>
                 }
 
@@ -128,7 +130,7 @@ const AppointmentSummary = (props: IAppointmentSummaryProps) => {
                   <div className="text-color-black">
                     {props.appointmentForm?.assetsAndDrivers?.checkup?.description}
                   </div>
-                  <div className="text-color-black font-bold">{props.appointmentForm?.assetsAndDrivers?.asset?.id ? getAssetRioPlan(props.appointmentForm?.assetsAndDrivers?.asset?.id) : 'Grátis'}</div>
+                  <div className="text-color-black font-bold">{props.appointmentForm?.assetsAndDrivers?.asset?.id ? plans : 'Grátis'}</div>
                 </li>
 
                 <li className="flex justify-between">

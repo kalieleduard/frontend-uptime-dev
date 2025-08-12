@@ -30,6 +30,8 @@ const AppointmentSummary = ({
     errorDialog, setErrorDialog,
   } = useConsultantSchedulingFormSummary();
 
+  const { plans } = getAssetRioPlan(appointment?.assetsAndDrivers?.asset?.id ?? '');
+
   return (
     <>
       <div className="scheduling-page resume-section p-10">
@@ -90,7 +92,7 @@ const AppointmentSummary = ({
                       <div className="text-color-black">
                         Campanhas de campo
                       </div>
-                      <div className="text-color-black font-bold">{appointment?.assetsAndDrivers?.asset?.id ? getAssetRioPlan(appointment?.assetsAndDrivers?.asset?.id) : 'Grátis'}</div>
+                      <div className="text-color-black font-bold">{appointment?.assetsAndDrivers?.asset?.id ? plans : 'Grátis'}</div>
                     </li>
                   )}
 
@@ -98,11 +100,11 @@ const AppointmentSummary = ({
                     <div className="text-color-black">
                       {appointment?.assetsAndDrivers?.checkup?.description}
                     </div>
-                    <div className="text-color-darkest font-bold">{appointment?.assetsAndDrivers?.asset?.id ? getAssetRioPlan(appointment?.assetsAndDrivers?.asset?.id) : 'Grátis'}</div>
+                    <div className="text-color-darkest font-bold">{appointment?.assetsAndDrivers?.asset?.id ? plans : 'Grátis'}</div>
                   </li>
                   <li className="flex justify-between border border-bottom-none border-left-none border-right-none padding-top-10 margin-top-10">
                     <div className="text-color-black">Total</div>
-                    <div className="text-color-black font-bold">{appointment?.assetsAndDrivers?.asset?.id ? getAssetRioPlan(appointment?.assetsAndDrivers?.asset?.id) : 'Grátis'}</div>
+                    <div className="text-color-black font-bold">{appointment?.assetsAndDrivers?.asset?.id ? plans : 'Grátis'}</div>
                   </li>
 
                   <li className="flex justify-between">

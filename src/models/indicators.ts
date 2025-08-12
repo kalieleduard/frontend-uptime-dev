@@ -38,3 +38,12 @@ export interface OccurrenceStep {
     checkOutByUuid?: string | null;
   }>;
 }
+
+export interface OccurrencesInProgressIndicators {
+  totalOfInProgressOccurrence: number;
+  totalOfFinishedOccurrence: number;
+  totalBySteps: Array<{
+    step: OccurrenceStepEnum;
+    total: number;
+  }>;
+}

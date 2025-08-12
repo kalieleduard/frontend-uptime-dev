@@ -16,6 +16,8 @@ const UnviwedSchedulingsDialog = ({
   onClose,
   unviwedSchedulings,
 }: ISchedulingDetailDialogProps) => {
+  const { plans } = getAssetRioPlan(unviwedSchedulings[0]?.asset?.id ?? '');
+
   const dialogContent = (
     <>
       {unviwedSchedulings.length > 0 &&
@@ -107,7 +109,7 @@ const UnviwedSchedulingsDialog = ({
                       (item?.campaigns ?? []).length ?
                         <li className="flex justify-between">
                           <div className="text-color-black">Campanhas de campo</div>
-                          <div className="text-bold">{item?.asset?.id ? getAssetRioPlan(item?.asset?.id) : 'Grátis'}</div>
+                          <div className="text-bold">{item?.asset?.id ? plans : 'Grátis'}</div>
                         </li> : null
                     }
 
@@ -115,7 +117,7 @@ const UnviwedSchedulingsDialog = ({
                       <div className="text-color-black">
                         {item?.checkup?.description}
                       </div>
-                      <div className="text-bold">{item?.asset?.id ? getAssetRioPlan(item?.asset?.id) : 'Grátis'}</div>
+                      <div className="text-bold">{item?.asset?.id ? plans : 'Grátis'}</div>
                     </li>
 
                     <li className="flex justify-between">
