@@ -33,20 +33,8 @@ const PartsForm = (props: IForm) => {
         occurrence={props.occurrence}
         setOccurrenceValue={props.setOccurrenceValue}
         hiddenFields={["assetId"]}
-        disabledFields={[
-          "vehicleChassis",
-          "vehicleLicensePlate",
-          "vehicleType",
-          "vehicleName",
-          "vehicleYear",
-          "vehicleSaleDate",
-          "vehicleOdometer",
-          "vehicleHourmeter",
-          "customer",
-          "renter",
-          "emissionStandard",
-        ]}
-        disabledAllFields={props.disabledAllFields}
+        disabledFields={[]}
+        disabledAllFields={true}
         requiredFields={[]}
         setOccurrenceStepValue={props.setOccurrenceStepValue}
         hasError={hasError}
