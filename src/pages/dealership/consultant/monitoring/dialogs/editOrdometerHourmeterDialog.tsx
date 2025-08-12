@@ -76,7 +76,7 @@ export const EditOrdometerHourmeterDialog = (props: IEditOrdometerHourmeterDialo
                 body={
                     <div className="w-full mx-auto bg-white rounded-lg p-6">
                         <div className="form-group">
-                            <label htmlFor="value">{props.type === 'odometer' ? 'Odômetro' : 'Horímetro'}</label>
+                            <label htmlFor="value">aa{props.type === 'odometer' ? 'Odômetro' : 'Horímetro'}</label>
                             <input
                                 id="value"
                                 className="form-control"
@@ -84,10 +84,7 @@ export const EditOrdometerHourmeterDialog = (props: IEditOrdometerHourmeterDialo
                                 placeholder="Valor"
                                 onChange={(e) => {
                                     const value = e.target.value.replace(/\D/g, '');
-                                    const formattedValue = new Intl.NumberFormat('pt-BR').format(
-                                        parseInt(value || '0')
-                                    );
-                                    e.target.value = formattedValue;
+                                    e.target.value = value;
                                     setValue(parseInt(value || '0'));
                                 }}
                             />
