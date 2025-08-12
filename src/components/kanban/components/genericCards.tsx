@@ -318,7 +318,7 @@ export const GenericCard = (props: IGenericCardProps) => {
             <div className="flex justify-between">
               <span>Início:</span>
               <span>
-                {props.summaryStep?.logs?.[0]?.startDate?.toLocaleString("pt-BR", {
+                {(props.summaryStep?.logs?.[0]?.startDate ?? props.summaryStep?.dtStart)?.toLocaleString("pt-BR", {
                   hour: "2-digit",
                   minute: "2-digit",
                   day: "2-digit",

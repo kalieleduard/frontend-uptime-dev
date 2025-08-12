@@ -245,13 +245,18 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
         }
 
         // Check if the updated occurrence is in the occurrenceList
-        const isOccurrenceUpdatedInList = occurrenceList.find(occurrenceEl => occurrenceEl.id === occurrenceUpdated?.id);
-        if ((!isOccurrenceUpdatedInList || isOccurrenceUpdatedInList?.steps?.length === 0) && occurrenceUpdated) {
-            updatedOccurrenceList.push(occurrenceUpdated);
+        const occurrenceInList = occurrenceList.find(occurrenceEl => occurrenceEl.id === occurrenceUpdated?.id);
+        if (!occurrenceInList && occurrenceUpdated) {
+            occurrenceList.push(occurrenceUpdated);
+        } else if (occurrenceInList && occurrenceInList?.steps?.length === 0) {
+            const index = occurrenceList.findIndex(occurrenceEl => occurrenceEl.id === occurrenceUpdated?.id);
+            if (index !== -1) {
+                const callStep = {id: "", step: OccurrenceStepEnum.CALL, name: OccurrenceStepLabelEnum.CALL, latest: 1, dtStart: new Date(), dtEnd: null, estimatedTime: '0:00'};
+                occurrenceList[index].steps = [ ...(occurrenceList[index].steps ?? []), callStep ];
+            }
         }
 
         let newOccurrenceList = [...occurrenceList];
-        console.log('newOccurrenceList', newOccurrenceList);
 
         const occurrenceToAdd = occurrenceIdToAdd ? updatedOccurrenceList.find(occurrenceEl => occurrenceEl.id === occurrenceIdToAdd) : null;
         if (occurrenceToAdd) {
