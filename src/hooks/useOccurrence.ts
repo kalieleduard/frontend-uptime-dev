@@ -218,7 +218,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
         addAccountName([...(localPage === 0 || page === 0 ? [] : occurrenceList), ...data]);
     }
 
-    const reloadOccurrenceList = async (occurrenceIdToRemove?: string, occurrenceIdToAdd?: string, occurrenceUpdated?: Occurrence) => {
+    const reloadOccurrenceList = async (occurrenceIdToRemove?: string, occurrenceIdToAdd?: string) => {
         setLoading(true);
         const fetchData = async (page: number) => {
             const data = await fetchOccurenceList({
@@ -242,18 +242,6 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
         for (let i = 0; i < page; i++) {
             const data = await fetchData(i);
             updatedOccurrenceList.push(...data);
-        }
-
-        // Check if the updated occurrence is in the occurrenceList
-        const occurrenceInList = occurrenceList.find(occurrenceEl => occurrenceEl.id === occurrenceUpdated?.id);
-        if (!occurrenceInList && occurrenceUpdated) {
-            occurrenceList.push(occurrenceUpdated);
-        } else if (occurrenceInList && occurrenceInList?.steps?.length === 0) {
-            const index = occurrenceList.findIndex(occurrenceEl => occurrenceEl.id === occurrenceUpdated?.id);
-            if (index !== -1) {
-                const callStep = {id: "", step: OccurrenceStepEnum.CALL, name: OccurrenceStepLabelEnum.CALL, latest: 1, dtStart: new Date(), dtEnd: null, estimatedTime: '0:00'};
-                occurrenceList[index].steps = [ ...(occurrenceList[index].steps ?? []), callStep ];
-            }
         }
 
         let newOccurrenceList = [...occurrenceList];
@@ -297,42 +285,57 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
 
     const changeStep = async (occurrence: Occurrence, from: OccurrenceStepEnum, to: OccurrenceStepEnum): Promise<Occurrence | null> => {
         const toStepEnum = Object.keys(OccurrenceStepEnum).find(key => OccurrenceStepEnum[key as keyof typeof OccurrenceStepEnum] === to) as keyof typeof OccurrenceStepEnum;
+        const fromStepEnum = Object.keys(OccurrenceStepEnum).find(key => key === from) as keyof typeof OccurrenceStepEnum;
 
         setLoading(true);
         try {
             await changeOccurrenceStep(occurrence, to);
-            const latest = occurrence.steps?.filter(occurrenceStep => occurrenceStep.step === to).length;
+            
+            const newToStep: OccurrenceStep = {
+                id: '',
+                step: to,
+                name: OccurrenceStepLabelEnum[toStepEnum] ?? '',
+                dtStart: new Date(),
+                dtEnd: null,
+                latest: 1,
+                logs: [{
+                    startDate: new Date(),
+                    endDate: new Date(),
+                    checkInBy: undefined,
+                    checkInByUuid: undefined,
+                    checkOutBy: undefined,
+                    checkOutByUuid: undefined,
+                }]
+            };
+
+            const newFromStep: OccurrenceStep = {
+                id: '',
+                step: OccurrenceStepEnum[from as keyof typeof OccurrenceStepEnum],
+                name: OccurrenceStepLabelEnum[fromStepEnum] ?? '',
+                dtStart: occurrence.steps?.find(occurrenceStep => occurrenceStep.step === from)?.dtStart ?? new Date(),
+                dtEnd: new Date(),
+                latest: 0,
+                logs: occurrence.steps?.find(occurrenceStep => occurrenceStep.step === from)?.logs ?? [],
+            };
+
+            const updatedSteps = (occurrence.steps ?? []).map(occurrenceStep => {
+                if (occurrenceStep.step === OccurrenceStepEnum[from as keyof typeof OccurrenceStepEnum]) return newFromStep;
+                return occurrenceStep;
+            });
+
             const newOccurrence = {
                 ...occurrence,
                 steps: [
-                    ...(occurrence.steps ?? []), {
-                        id: to,
-                        step: to,
-                        name: OccurrenceStepLabelEnum[toStepEnum] ?? '',
-                        dtStart: new Date(),
-                        dtEnd: null,
-                        latest,
-                    }].map(occurrenceStep => {
-                        if (from === to) return occurrenceStep;
-                        if (occurrenceStep.step === from) {
-                            occurrenceStep.dtEnd = new Date();
-                        }
-                        return occurrenceStep;
-                    })
+                    ...updatedSteps,
+                    newToStep,
+                ]
             };
 
-            const uniqueSteps = newOccurrence.steps
-                ?.reduce((acc, curr) => {
-                    if (!curr.step) return acc;
-                    if (!acc[curr.step] || (acc[curr.step] as OccurrenceStep).latest < (curr as OccurrenceStep).latest) {
-                        acc[curr.step] = curr as OccurrenceStep;
-                    }
-                    return acc;
-                }, {} as Record<string, OccurrenceStep>);
+            setOccurrenceList([
+                ...occurrenceList
+                    .map(occurrenceEl => occurrenceEl.id === occurrence.id ? newOccurrence : occurrenceEl),
+            ]);
 
-            newOccurrence.steps = Object.values(uniqueSteps ?? {});
-
-            await reloadOccurrenceList(undefined, undefined, newOccurrence as Occurrence);
             setLoading(false);
 
             if(occurrence.createdByUserProfileId) {
