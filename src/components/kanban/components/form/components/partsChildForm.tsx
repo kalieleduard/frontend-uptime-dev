@@ -45,7 +45,7 @@ export const PartsChildForm = (props: IChildForm) => {
             </div>
 
             {props.hiddenFields.includes("partOrderNumber") ? null : (
-                <div className="border border-gray-300 rounded-md px-4 py-8 my-10">
+                <div className={`${(props.disabledAllFields || props.disabledFields.includes("partOrderNumber")) && (props.occurrence?.partOrders?.length ?? 0) === 0 ? "hidden" : "border border-gray-300 rounded-md px-4 py-8 my-10"}`}>
                     {(props.occurrence?.partOrders ?? []).map(
                         (partOrder: any, index: number) => (
                             <div
@@ -226,7 +226,7 @@ export const PartsChildForm = (props: IChildForm) => {
             )}
 
             {props.hiddenFields.includes("partOrderParts") ? null : (
-                <div className="border border-gray-300 rounded-md px-4 py-8 my-10">
+                <div className={`${(props.disabledAllFields || props.disabledFields.includes("partOrderParts")) && (props.occurrence?.partOrders?.length ?? 0) === 0 ? "hidden" : "border border-gray-300 rounded-md px-4 py-8 my-10"}`}>
                     {(props.occurrence?.partOrderParts ?? []).map(
                         (part: any, index: number) => (
                             <div
@@ -356,7 +356,7 @@ export const PartsChildForm = (props: IChildForm) => {
             )}
 
             {props.hiddenFields.includes("partOrderDtEstimate") ? null : (
-                <div className="border border-gray-300 rounded-md px-4 py-8 my-10">
+                <div className={`${(props.disabledAllFields || props.disabledFields.includes("partOrderDtEstimate")) && (props.occurrence?.partOrderDeliveryDates?.length ?? 0) === 0 ? "hidden" : "border border-gray-300 rounded-md px-4 py-8 my-10"}`}>
                     {props.occurrence?.partOrderDeliveryDates?.map((part: any, index: number) => (
                         <div
                             key={index}
