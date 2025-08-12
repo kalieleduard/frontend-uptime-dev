@@ -409,7 +409,7 @@ const AppointmentForm = ({
                             {(form?.assetsAndDrivers?.checkup?.parts ?? []).map(
                               (part) => (
                                 <div className="padding-left-10 padding-top-10">
-                                  {part.qtd}x - {part.description}
+                                  {window.location.pathname.includes('/dealership') ? `${part.code} - ` : ''}{part.qtd}x {part.description}
                                 </div>
                               )
                             )}
