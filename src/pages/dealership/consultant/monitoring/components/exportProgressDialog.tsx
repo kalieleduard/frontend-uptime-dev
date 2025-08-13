@@ -1,4 +1,3 @@
-import React from "react";
 import Button from "@rio-cloud/rio-uikit/Button";
 import Dialog from "@rio-cloud/rio-uikit/Dialog";
 

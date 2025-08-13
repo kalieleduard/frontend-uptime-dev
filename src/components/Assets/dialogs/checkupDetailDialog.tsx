@@ -1,6 +1,14 @@
 import Button from "@rio-cloud/rio-uikit/Button";
 import Dialog from "@rio-cloud/rio-uikit/Dialog";
-import { ExportStage } from "../types/export"; // ajuste para onde você definiu o type
+
+export type ExportStage =
+  | "maintenance"
+  | "complementary"
+  | "checkups"
+  | "rioplans"
+  | "writing"
+  | "done"
+  | "error";
 
 interface IExportProgressDialogProps {
   show: boolean;

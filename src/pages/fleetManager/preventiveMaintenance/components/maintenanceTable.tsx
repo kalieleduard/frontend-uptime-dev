@@ -23,7 +23,6 @@ import { CampaignsDialog } from "../dialogs/campaignsDialog";
 import {
   assetHasMetrics,
   assetHasOneMetric,
-  getAssetRioPlan,
   getUptimeAsset,
 } from "../../../../services/assetService";
 
@@ -193,12 +192,10 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
   };
 
   const renderRioPlan = (asset: Asset) => {
-    const { plans } = getAssetRioPlan(asset.id);
+    const plans = props.assetsPlans.find(plan => plan.assetId === asset.id)?.plan.map(plan => plan.name).filter(Boolean).join(', ');
     return (
       plans ? (
-        <span className="text-color-gray">
-          {plans}
-        </span>
+        <span className="text-color-gray line-clamp-2">{plans}</span>
       ) : (
         <button
           type="button"

@@ -2,7 +2,7 @@ import { useState } from "react";
 import OverlayTrigger from "@rio-cloud/rio-uikit/OverlayTrigger";
 import Tooltip from "@rio-cloud/rio-uikit/Tooltip";
 
-import CheckupDetailDialog from "../../dialogs/checkupDetailDialog";
+// import CheckupDetailDialog from "../../dialogs/checkupDetailDialog";
 import { Scheduling } from "../../../../models/schedule";
 
 interface ICheckupInfoProps {
@@ -50,11 +50,11 @@ const CheckupInfo = ({ scheduling }: ICheckupInfoProps) => {
                     <span className="cursor-pointer rioglyph rioglyph-exclamation text-size-12 text-color-white icon-revision"></span>
                 </OverlayTrigger>
 
-                <CheckupDetailDialog
+                {/* <CheckupDetailDialog
                     scheduling={scheduling}
                     showCheckupDetailDialog={checkupDetailDialog}
                     setShowCheckupDetailDialog={(e: boolean) => setCheckupDetailDialog(e)}
-                />
+                /> */}
             </div>
             : null
     );

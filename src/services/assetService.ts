@@ -1,5 +1,5 @@
 import axios from "axios";
-import { Asset, AssetGeoLocation, AssetPlan } from "../models/asset";
+import { Asset, AssetGeoLocation } from "../models/asset";
 import { useRioPlansCache } from "../hooks/useAssets";
 import { fetchAssetsPlans } from "../api/fetchAssets";
 import { useEffect, useState } from "react";
@@ -108,7 +108,6 @@ export const assetHasOneMetric = (
 export const getAssetRioPlan = (assetId: string) => {
 
   const [plans, setPlans] = useState<string>('Carregando...');
-  const [dataFetched, setDataFetched] = useState(false);
 
   useEffect(() => {
     const fetchPlans = async () => {
@@ -128,12 +127,9 @@ export const getAssetRioPlan = (assetId: string) => {
         }
         setPlans(plans.join(', '));
       }
-
-      setDataFetched(true);
     };
 
     fetchPlans();
-
   }, [assetId]);
 
   return { plans };

@@ -44,7 +44,7 @@ import { fetchComplementaryAssetsDetails } from "../../../../../api/fetchAssets"
 import { fetchCheckupsByChassisList } from "../../../../../api/fetchCheckup";
 import { fetchAssetsByRioPlans } from "../../../../../api/fetchBigNumbers";
 import { exportAssetsToExcel } from "../../../../../utils/exportAssetsToExcel";
-import ExportProgressDialog from "../components/ExportProgressDialog";
+import ExportProgressDialog from "./exportProgressDialog";
 import { calcProgress } from "../../../../../utils/exportProgress";
 import "../styles.scss";
 
@@ -325,9 +325,9 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
   };
 
   const renderRioPlan = (asset: Asset) => {
-    const { plans } = getAssetRioPlan(asset.id);
+    const plans = props.assetsPlans.find(plan => plan.assetId === asset.id)?.plan.map(plan => plan.name).filter(Boolean).join(', ');
     return plans ? (
-      <span className="text-color-gray">{plans}</span>
+      <span className="text-color-gray line-clamp-2">{plans}</span>
     ) : (
       <button
         type="button"
