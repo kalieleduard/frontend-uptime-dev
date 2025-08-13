@@ -45,7 +45,10 @@ export const PartsChildForm = (props: IChildForm) => {
             </div>
 
             {props.hiddenFields.includes("partOrderNumber") ? null : (
-                <div className={`${(props.disabledAllFields || props.disabledFields.includes("partOrderNumber")) && (props.occurrence?.partOrders?.length ?? 0) === 0 ? "hidden" : "border border-gray-300 rounded-md px-4 py-8 my-10"}`}>
+                <div className={`${(props.disabledAllFields || props.disabledFields.includes("partOrderNumber")) && (props.occurrence?.partOrders?.length ?? 0) === 0 ? "hidden" : "relative border border-gray-300 rounded-md px-4 py-8 my-10"}`}>
+                    <div className="absolute -top-3 left-4 bg-white px-2 text-sm text-gray-600 font-medium">
+                        Pedidos de Peças
+                    </div>
                     {(props.occurrence?.partOrders ?? []).map(
                         (partOrder: any, index: number) => (
                             <div
@@ -180,7 +183,10 @@ export const PartsChildForm = (props: IChildForm) => {
                                     props.disabledFields.includes("partOrders") ? null : (
                                     <div className="form-group form-group-lg">
                                         <div
-                                            className={`text-color-info cursor-pointer text-size-18 w-full h-full pt-[${index == 0 ? 40 : 8}px]`}
+                                            className='text-color-info cursor-pointer text-size-18 w-full h-full'
+                                            style={{
+                                                paddingTop: index == 0 ? 40 : 8,
+                                            }}
                                             onClick={() =>
                                                 props.occurrence &&
                                                 props.setOccurrenceValue(
@@ -226,7 +232,10 @@ export const PartsChildForm = (props: IChildForm) => {
             )}
 
             {props.hiddenFields.includes("partOrderParts") ? null : (
-                <div className={`${(props.disabledAllFields || props.disabledFields.includes("partOrderParts")) && (props.occurrence?.partOrders?.length ?? 0) === 0 ? "hidden" : "border border-gray-300 rounded-md px-4 py-8 my-10"}`}>
+                <div className={`${(props.disabledAllFields || props.disabledFields.includes("partOrderParts")) && (props.occurrence?.partOrders?.length ?? 0) === 0 ? "hidden" : "relative border border-gray-300 rounded-md px-4 py-8 my-10"}`}>
+                    <div className="absolute -top-3 left-4 bg-white px-2 text-sm text-gray-600 font-medium">
+                        Peças
+                    </div>
                     {(props.occurrence?.partOrderParts ?? []).map(
                         (part: any, index: number) => (
                             <div
@@ -311,7 +320,10 @@ export const PartsChildForm = (props: IChildForm) => {
                                     props.disabledFields.includes("partOrderParts") ? null : (
                                     <div className="form-group form-group-lg">
                                         <div
-                                            className={`text-color-info cursor-pointer text-size-18 w-full h-full pt-[${index == 0 ? 40 : 8}px]`}
+                                            className='text-color-info cursor-pointer text-size-18 w-full h-full'
+                                            style={{
+                                                paddingTop: index == 0 ? 40 : 8,
+                                            }}
                                             onClick={() =>
                                                 props.occurrence &&
                                                 props.setOccurrenceValue(
@@ -356,7 +368,10 @@ export const PartsChildForm = (props: IChildForm) => {
             )}
 
             {props.hiddenFields.includes("partOrderDtEstimate") ? null : (
-                <div className={`${(props.disabledAllFields || props.disabledFields.includes("partOrderDtEstimate")) && (props.occurrence?.partOrderDeliveryDates?.length ?? 0) === 0 ? "hidden" : "border border-gray-300 rounded-md px-4 py-8 my-10"}`}>
+                <div className={`${(props.disabledAllFields || props.disabledFields.includes("partOrderDtEstimate")) && (props.occurrence?.partOrderDeliveryDates?.length ?? 0) === 0 ? "hidden" : "relative border border-gray-300 rounded-md px-4 py-8 my-10"}`}>
+                    <div className="absolute -top-3 left-4 bg-white px-2 text-sm text-gray-600 font-medium">
+                        Datas de Entrega
+                    </div>
                     {props.occurrence?.partOrderDeliveryDates?.map((part: any, index: number) => (
                         <div
                             key={index}
@@ -451,7 +466,10 @@ export const PartsChildForm = (props: IChildForm) => {
                                 props.disabledFields.includes("partOrderDtEstimate") ? null : (
                                 <div className="form-group form-group-lg">
                                     <div
-                                        className={`text-color-info cursor-pointer text-size-18 w-full h-full pt-[${index == 0 ? 40 : 8}px]`}
+                                        className='text-color-info cursor-pointer text-size-18 w-full h-full'
+                                        style={{
+                                            paddingTop: index == 0 ? 40 : 8,
+                                        }}
                                         onClick={() =>
                                             props.occurrence &&
                                             props.setOccurrenceValue(

@@ -11,7 +11,6 @@ interface IFormDialogProps {
     showDialog: boolean;
     onClose: () => void;
     partners: { id: string, name: string }[];
-    dtcModules: { module: string }[];
     create: (occurrence: Occurrence) => Promise<{ wasCreated: boolean, error?: string }>;
     isValidStep: (requiredFields: string[], occurrence: Occurrence) => boolean;
     persona: 'MANAGER' | 'TOWER' | 'CONSULTANT' | 'PARTNERSHIP';
@@ -28,7 +27,6 @@ const NewOccurrenceFormDialog = (props: IFormDialogProps) => {
     const formProps = {
         occurrence: occurrence,
         partners: props.partners,
-        dtcModules: props.dtcModules,
         setOccurrence: (updatedOccurrence: Partial<Occurrence>) => setOccurrence(prev => ({ ...prev, ...updatedOccurrence } as Occurrence)),
         setOccurrenceValue: (attr: string, value: any) => setOccurrence(prev => ({ ...prev, [attr]: value } as Occurrence)),
         setOccurrenceStepValue: (step: OccurrenceStepLabelEnum, attr: string, value: any) => setOccurrence(prev => ({ ...prev, steps: prev?.steps?.map(stepEl => stepEl.name === step ? { ...stepEl, [attr]: value } : stepEl) ?? [] }) as Occurrence),

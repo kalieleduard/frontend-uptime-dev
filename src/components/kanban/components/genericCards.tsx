@@ -21,7 +21,6 @@ import { Dialog } from "@rio-cloud/rio-uikit";
 
 interface IGenericCardProps {
   occurrence: Occurrence;
-  dtcModules: { module: string }[];
   partners?: { id: string; name: string }[];
   summaryStep?: OccurrenceStep | null;
   step: OccurrenceStepEnum;
@@ -408,7 +407,6 @@ export const GenericCard = (props: IGenericCardProps) => {
           showDialog={!!view}
           onClose={() => setView(null)}
           occurrence={props.occurrence}
-          dtcModules={props.dtcModules}
           partners={props.partners}
           summaryStep={props.summaryStep}
           step={props.step}
