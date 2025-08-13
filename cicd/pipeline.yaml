@@ -38,20 +38,6 @@ Resources:
             - {StashRepositoryName: !FindInMap [Config, Service, Name]}
             PollForSourceChanges: false
           OutputArtifacts:
-      #     - Name: TriggerFile
-      # - Name: CheckoutRevision
-      #   Actions:
-      #   - Name: git-clone
-      #     ActionTypeId:
-      #       Category: Build
-      #       Owner: AWS
-      #       Version: 1
-      #       Provider: CodeBuild
-      #     Configuration:
-      #       ProjectName: bitbucket-git-clone
-      #     InputArtifacts:
-      #     - Name: TriggerFile
-      #     OutputArtifacts:
           - Name: complete-sources
           RunOrder: 1
       - Name: Build
@@ -87,22 +73,6 @@ Resources:
             TemplatePath: complete-sources::infrastructure/cf-template.yaml
             TemplateConfiguration: complete-sources::infrastructure/cf-template.config
           RunOrder: 3
-      # - Name: Lambda
-      #   Actions:
-      #   - Name: CleanS3Bucket
-      #     ActionTypeId:
-      #       Category: Invoke
-      #       Owner: AWS
-      #       Version: 1
-      #       Provider: Lambda
-      #     Configuration:
-      #       FunctionName: CleanS3Bucket
-      #       UserParameters: !FindInMap [Config, Bucket, Name]
-      #     InputArtifacts:
-      #     - Name: build-artifacts
-      #     OutputArtifacts:
-      #     - Name: build-artifacts-new
-      #     RunOrder: 4
       - Name: DeployToS3
         Actions:
         - Name: DeployToS3
@@ -288,6 +258,12 @@ Resources:
         Image: aws/codebuild/standard:7.0
         Type: LINUX_CONTAINER
         EnvironmentVariables:
+          - Name: SONAR_HOST_URL
+            Type: PARAMETER_STORE
+            Value: /config/sonarqube/host-url
+          - Name: SONAR_TOKEN
+            Type: PARAMETER_STORE
+            Value: /config/sonarqube/token
           - Name: AWS_ACCOUNT_ID
             Value: !Ref AWS::AccountId
       ServiceRole: !GetAtt CodeDeployRole.Arn

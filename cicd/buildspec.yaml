@@ -7,8 +7,16 @@ phases:
   install:
     runtime-versions:
       nodejs: 20
+    commands:
+      - export SONAR_SCANNER_VERSION=7.2.0.5079
+      - export SONAR_SCANNER_HOME=$HOME/.sonar/sonar-scanner-$SONAR_SCANNER_VERSION-linux-x64
+      - curl --create-dirs -sSLo $HOME/.sonar/sonar-scanner.zip https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-$SONAR_SCANNER_VERSION-linux-x64.zip
+      - unzip -o $HOME/.sonar/sonar-scanner.zip -d $HOME/.sonar/
+      - export PATH=$SONAR_SCANNER_HOME/bin:$PATH
+
   pre_build:
     commands:
+      - sonar-scanner -Dsonar.projectKey=UPT_frontend-uptime-dev_27cd7f3c-b1b7-4274-97cd-6cffdb8cfc11 -Dsonar.projectName="uptime/dev/frontend" -Dsonar.sources=. -Dsonar.host.url=$SONAR_HOST_URL || echo "SonarQube analysis failed, but continuing pipeline"
       - npm config delete proxy
       - npm config delete https-proxy
       - npm ci
