@@ -363,7 +363,7 @@ export const GenericCard = (props: IGenericCardProps) => {
           <button
             className={`
               !mt-8 w-full text-center py-1.5 rounded-full font-medium 
-              ${styles.bg} ${styles.text} ${styles.ring} 
+              ${!isLoading && styles.bg} ${!isLoading && styles.text} ${!isLoading && styles.ring} 
               ${
                 props.persona === "MANAGER" || props.finalized
                   ? ""

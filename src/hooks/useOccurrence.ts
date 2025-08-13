@@ -278,7 +278,6 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
         const toStepEnum = Object.keys(OccurrenceStepEnum).find(key => OccurrenceStepEnum[key as keyof typeof OccurrenceStepEnum] === to) as keyof typeof OccurrenceStepEnum;
         const fromStepEnum = Object.keys(OccurrenceStepEnum).find(key => key === from) as keyof typeof OccurrenceStepEnum;
 
-        setLoading(true);
         try {
             await changeOccurrenceStep(occurrence, to);
             
@@ -289,30 +288,33 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
                 dtStart: new Date(),
                 dtEnd: null,
                 latest: 1,
-                logs: [{
-                    startDate: new Date(),
-                    endDate: new Date(),
-                    checkInBy: undefined,
-                    checkInByUuid: undefined,
-                    checkOutBy: undefined,
-                    checkOutByUuid: undefined,
-                }]
+                logs: [
+                    {
+                        startDate: new Date(),
+                        endDate: new Date(),
+                        checkInBy: undefined,
+                        checkInByUuid: undefined,
+                        checkOutBy: undefined,
+                        checkOutByUuid: undefined,
+                    },
+                    ...(occurrence.steps?.find(occurrenceStep => occurrenceStep.step === to)?.logs ?? []),
+                ]
             };
 
             const newFromStep: OccurrenceStep = {
                 id: '',
                 step: OccurrenceStepEnum[from as keyof typeof OccurrenceStepEnum],
                 name: OccurrenceStepLabelEnum[fromStepEnum] ?? '',
-                dtStart: occurrence.steps?.find(occurrenceStep => occurrenceStep.step === from)?.dtStart ?? new Date(),
+                dtStart: occurrence.steps?.find(occurrenceStep => occurrenceStep.step === OccurrenceStepEnum[from as keyof typeof OccurrenceStepEnum])?.dtStart ?? new Date(),
                 dtEnd: new Date(),
                 latest: 0,
-                logs: occurrence.steps?.find(occurrenceStep => occurrenceStep.step === from)?.logs ?? [],
+                logs: occurrence.steps?.find(occurrenceStep => occurrenceStep.step === OccurrenceStepEnum[from as keyof typeof OccurrenceStepEnum])?.logs ?? [],
             };
 
             const updatedSteps = (occurrence.steps ?? []).map(occurrenceStep => {
                 if (occurrenceStep.step === OccurrenceStepEnum[from as keyof typeof OccurrenceStepEnum]) return newFromStep;
                 return occurrenceStep;
-            });
+            }).filter(occurrenceStep => occurrenceStep.step !== to);
 
             const newOccurrence = {
                 ...occurrence,
@@ -326,8 +328,6 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
                 ...occurrenceList
                     .map(occurrenceEl => occurrenceEl.id === occurrence.id ? newOccurrence : occurrenceEl),
             ]);
-
-            setLoading(false);
 
             if(occurrence.createdByUserProfileId) {
                 try {
