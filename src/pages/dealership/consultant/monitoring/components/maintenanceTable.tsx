@@ -8,7 +8,11 @@ import Inspections from "../../../../../components/inspections";
 import ToSchedule from "./toSchedule";
 import NextScheduling from "./nextScheduling";
 
-import { Asset, AssetConnectStatus, AssetPlanList } from "../../../../../models/asset";
+import {
+  Asset,
+  AssetConnectStatus,
+  AssetPlanList,
+} from "../../../../../models/asset";
 
 import { ManualDialog } from "../dialogs/manualDialog";
 import { EditOrdometerHourmeterDialog } from "../dialogs/editOrdometerHourmeterDialog";
@@ -32,6 +36,16 @@ import useAssetPeriodicReview from "../../../../../hooks/useAssetPeriodicReviews
 import useAssetManuals from "../../../../../hooks/useAssetManuals";
 import useTableScroll from "../../../../../hooks/useTableScroll";
 
+import {
+  fetchMaintenance,
+  IAssetSummary,
+} from "../../../../../api/fetchMaintenance";
+import { fetchComplementaryAssetsDetails } from "../../../../../api/fetchAssets";
+import { fetchCheckupsByChassisList } from "../../../../../api/fetchCheckup";
+import { fetchAssetsByRioPlans } from "../../../../../api/fetchBigNumbers";
+import { exportAssetsToExcel } from "../../../../../utils/exportAssetsToExcel";
+import ExportProgressDialog from "../components/ExportProgressDialog";
+import { calcProgress } from "../../../../../utils/exportProgress";
 import "../styles.scss";
 
 interface IMaintenanceTableProps {
@@ -40,11 +54,71 @@ interface IMaintenanceTableProps {
   assetsPlans: AssetPlanList[];
   assetsConnectionStatus: AssetConnectStatus[];
   availableToScheduleAssetIds: string[];
+  allSummaryAssets: IAssetSummary[];
 }
 
 const MaintenanceTable = (props: IMaintenanceTableProps) => {
   const navigate = useNavigate();
   const [, setStateUpdatedAt] = useState(new Date().getTime());
+  const [isExporting, setIsExporting] = useState(false);
+  const [progressOpen, setProgressOpen] = useState(false);
+  const [progressStage, setProgressStage] = useState<
+    | "maintenance"
+    | "complementary"
+    | "checkups"
+    | "rioplans"
+    | "writing"
+    | "done"
+    | "error"
+  >("maintenance");
+  const [progressPct, setProgressPct] = useState(0);
+  const [progressDetail, setProgressDetail] = useState<string | undefined>();
+  const [progressError, setProgressError] = useState<string | undefined>();
+
+  const exportToExcel = async () => {
+    setProgressOpen(true);
+    setProgressError(undefined);
+    setProgressStage("maintenance");
+    setProgressPct(0);
+
+    try {
+      await exportAssetsToExcel({
+        allSummaryAssets: props.allSummaryAssets,
+        assets: props.assets,
+        assetsPlans: props.assetsPlans,
+        assetsConnectionStatus: props.assetsConnectionStatus,
+        fetchMaintenance,
+        fetchComplementaryAssetsDetails,
+        fetchCheckupsByChassisList,
+        fetchAssetsByRioPlans, // << use a função que você mostrou
+        getAssetRioPlan, // fallback, se quiser
+        onChunk: (stage, index, total) => {
+          // converte o stage do util pro nosso tipo
+          const s = stage as any;
+          setProgressStage(s);
+          setProgressDetail(total ? `${index}/${total}` : undefined);
+          const pct = calcProgress(
+            s === "rioplans" ||
+              s === "writing" ||
+              s === "maintenance" ||
+              s === "complementary" ||
+              s === "checkups"
+              ? s
+              : "writing",
+            Math.min(index, total),
+            total || 1
+          );
+          setProgressPct(pct);
+        },
+      });
+      setProgressPct(100);
+      setProgressStage("done");
+      setProgressDetail(undefined);
+    } catch (err: any) {
+      setProgressStage("error");
+      setProgressError(err?.message || "Erro ao exportar");
+    }
+  };
 
   const {
     hasAlert,
@@ -78,139 +152,200 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
   const { scrolledClass, scrollableTableRef } = useTableScroll();
 
   const renderSchedulingData = (columnValue: string, asset: Asset) => {
-    return columnValue === "agendamento" && asset.schedulings?.previous && (
-      <ToSchedule
-        asset={asset}
-        hasMetrics={assetHasOneMetric(asset, props.uptimeAssets) && props.availableToScheduleAssetIds.includes(asset.id)}
-      />
+    return (
+      columnValue === "agendamento" &&
+      asset.schedulings?.previous && (
+        <ToSchedule
+          asset={asset}
+          hasMetrics={
+            assetHasOneMetric(asset, props.uptimeAssets) &&
+            props.availableToScheduleAssetIds.includes(asset.id)
+          }
+        />
+      )
     );
   };
 
   const renderChassisData = (columnValue: string, asset: Asset) => {
-    return columnValue === "chassi" && (
-      <div className="chassi-info truncate">
-        <button type="button" onClick={() => handleAssetManualsSidebar(asset.chassis)}>
-          <span className="chassi-info">{asset.chassis}</span>
-        </button>
-      </div>
+    return (
+      columnValue === "chassi" && (
+        <div className="chassi-info truncate">
+          <button
+            type="button"
+            onClick={() => handleAssetManualsSidebar(asset.chassis)}
+          >
+            <span className="chassi-info">{asset.chassis}</span>
+          </button>
+        </div>
+      )
     );
   };
 
   const renderOdometerData = (columnValue: string, asset: Asset) => {
-    return columnValue === "odometro" && (
-      <div className="text-center">
-        {asset.odometer ? (
-          <div>
-            <div className="truncate">{asset.odometer.toLocaleString("pt-BR") + " km"}</div>
-            <SimpleTooltip content={`Atualizado em ${asset?.lastOdometerUpdate?.toLocaleDateString("pt-BR")}`}>
-              <div className="text-size-11 margin-top-5 text-color-highlight line-clamp-2">
-                {asset?.lastOdometerUpdate ? `Atualizado em ${asset?.lastOdometerUpdate?.toLocaleDateString("pt-BR")}` : ""}
+    return (
+      columnValue === "odometro" && (
+        <div className="text-center">
+          {asset.odometer ? (
+            <div>
+              <div className="truncate">
+                {asset.odometer.toLocaleString("pt-BR") + " km"}
               </div>
-            </SimpleTooltip>
-          </div>
-        ) : getUptimeAsset(asset, props.uptimeAssets)?.odometer ? (
-          <div>
-            <div className="truncate">
-              {getUptimeAsset(asset, props.uptimeAssets)?.odometer?.toLocaleString("pt-BR") + " km"}
-              {asset.chassis && <span className="margin-left-10">
-                <EditOrdometerHourmeterDialog
-                  type="odometer"
-                  asset={asset}
-                  onClose={() =>
-                    setStateUpdatedAt(new Date().getTime())
-                  }
-                />
-              </span>}
-            </div>
-            {getUptimeAsset(asset, props.uptimeAssets)?.lastOdometerUpdate ? (
-              <SimpleTooltip content={`Atualizado em ${getUptimeAsset(asset, props.uptimeAssets)?.lastOdometerUpdate?.toLocaleDateString("pt-BR")}`}>
+              <SimpleTooltip
+                content={`Atualizado em ${asset?.lastOdometerUpdate?.toLocaleDateString(
+                  "pt-BR"
+                )}`}
+              >
                 <div className="text-size-11 margin-top-5 text-color-highlight line-clamp-2">
-                  Atualizado em {getUptimeAsset(asset, props.uptimeAssets)?.lastOdometerUpdate?.toLocaleDateString("pt-BR")}
+                  {asset?.lastOdometerUpdate
+                    ? `Atualizado em ${asset?.lastOdometerUpdate?.toLocaleDateString(
+                        "pt-BR"
+                      )}`
+                    : ""}
                 </div>
               </SimpleTooltip>
-            ) : null}
-          </div>
-        ) : (
-          asset.chassis && <EditOrdometerHourmeterDialog
-            type="odometer"
-            asset={asset}
-            onClose={() =>
-              setStateUpdatedAt(new Date().getTime())
-            }
-          />
-        )}
-      </div>
+            </div>
+          ) : getUptimeAsset(asset, props.uptimeAssets)?.odometer ? (
+            <div>
+              <div className="truncate">
+                {getUptimeAsset(
+                  asset,
+                  props.uptimeAssets
+                )?.odometer?.toLocaleString("pt-BR") + " km"}
+                {asset.chassis && (
+                  <span className="margin-left-10">
+                    <EditOrdometerHourmeterDialog
+                      type="odometer"
+                      asset={asset}
+                      onClose={() => setStateUpdatedAt(new Date().getTime())}
+                    />
+                  </span>
+                )}
+              </div>
+              {getUptimeAsset(asset, props.uptimeAssets)?.lastOdometerUpdate ? (
+                <SimpleTooltip
+                  content={`Atualizado em ${getUptimeAsset(
+                    asset,
+                    props.uptimeAssets
+                  )?.lastOdometerUpdate?.toLocaleDateString("pt-BR")}`}
+                >
+                  <div className="text-size-11 margin-top-5 text-color-highlight line-clamp-2">
+                    Atualizado em{" "}
+                    {getUptimeAsset(
+                      asset,
+                      props.uptimeAssets
+                    )?.lastOdometerUpdate?.toLocaleDateString("pt-BR")}
+                  </div>
+                </SimpleTooltip>
+              ) : null}
+            </div>
+          ) : (
+            asset.chassis && (
+              <EditOrdometerHourmeterDialog
+                type="odometer"
+                asset={asset}
+                onClose={() => setStateUpdatedAt(new Date().getTime())}
+              />
+            )
+          )}
+        </div>
+      )
     );
   };
 
   const renderHourmeterData = (columnValue: string, asset: Asset) => {
-    return columnValue === "horimetro" && (
-      <div className="text-center">
-        {asset.hourmeter ? (
-          <div>
-            <div className="truncate">{asset.hourmeter.toLocaleString("pt-BR") + " h"}</div>
-            <SimpleTooltip content={`Atualizado em ${asset?.lastHourmeterUpdate?.toLocaleDateString("pt-BR")}`}>
-              <div className="text-size-11 margin-top-5 text-color-highlight line-clamp-2">
-                {asset?.lastHourmeterUpdate ? `Atualizado em ${asset?.lastHourmeterUpdate?.toLocaleDateString("pt-BR")}` : ""}
+    return (
+      columnValue === "horimetro" && (
+        <div className="text-center">
+          {asset.hourmeter ? (
+            <div>
+              <div className="truncate">
+                {asset.hourmeter.toLocaleString("pt-BR") + " h"}
               </div>
-            </SimpleTooltip>
-          </div>
-        ) : getUptimeAsset(asset, props.uptimeAssets)?.hourmeter ? (
-          <div>
-            <div className="truncate">
-              {getUptimeAsset(asset, props.uptimeAssets)?.hourmeter?.toLocaleString("pt-BR") + " h"}
-              {asset.chassis && <span className="margin-left-10">
-                <EditOrdometerHourmeterDialog
-                  type="hourmeter"
-                  asset={asset}
-                  onClose={() =>
-                    setStateUpdatedAt(new Date().getTime())
-                  }
-                />
-              </span>}
-            </div>
-            {getUptimeAsset(asset, props.uptimeAssets)?.lastHourmeterUpdate ? (
-              <SimpleTooltip content={`Atualizado em ${getUptimeAsset(asset, props.uptimeAssets)?.lastHourmeterUpdate?.toLocaleDateString("pt-BR")}`}>
+              <SimpleTooltip
+                content={`Atualizado em ${asset?.lastHourmeterUpdate?.toLocaleDateString(
+                  "pt-BR"
+                )}`}
+              >
                 <div className="text-size-11 margin-top-5 text-color-highlight line-clamp-2">
-                  Atualizado em {getUptimeAsset(asset, props.uptimeAssets)?.lastHourmeterUpdate?.toLocaleDateString("pt-BR")}
+                  {asset?.lastHourmeterUpdate
+                    ? `Atualizado em ${asset?.lastHourmeterUpdate?.toLocaleDateString(
+                        "pt-BR"
+                      )}`
+                    : ""}
                 </div>
               </SimpleTooltip>
-            ) : null}
-          </div>
-        ) : (
-          asset.chassis && <EditOrdometerHourmeterDialog
-            type="hourmeter"
-            asset={asset}
-            onClose={() =>
-              setStateUpdatedAt(new Date().getTime())
-            }
-          />
-        )}
-      </div>
+            </div>
+          ) : getUptimeAsset(asset, props.uptimeAssets)?.hourmeter ? (
+            <div>
+              <div className="truncate">
+                {getUptimeAsset(
+                  asset,
+                  props.uptimeAssets
+                )?.hourmeter?.toLocaleString("pt-BR") + " h"}
+                {asset.chassis && (
+                  <span className="margin-left-10">
+                    <EditOrdometerHourmeterDialog
+                      type="hourmeter"
+                      asset={asset}
+                      onClose={() => setStateUpdatedAt(new Date().getTime())}
+                    />
+                  </span>
+                )}
+              </div>
+              {getUptimeAsset(asset, props.uptimeAssets)
+                ?.lastHourmeterUpdate ? (
+                <SimpleTooltip
+                  content={`Atualizado em ${getUptimeAsset(
+                    asset,
+                    props.uptimeAssets
+                  )?.lastHourmeterUpdate?.toLocaleDateString("pt-BR")}`}
+                >
+                  <div className="text-size-11 margin-top-5 text-color-highlight line-clamp-2">
+                    Atualizado em{" "}
+                    {getUptimeAsset(
+                      asset,
+                      props.uptimeAssets
+                    )?.lastHourmeterUpdate?.toLocaleDateString("pt-BR")}
+                  </div>
+                </SimpleTooltip>
+              ) : null}
+            </div>
+          ) : (
+            asset.chassis && (
+              <EditOrdometerHourmeterDialog
+                type="hourmeter"
+                asset={asset}
+                onClose={() => setStateUpdatedAt(new Date().getTime())}
+              />
+            )
+          )}
+        </div>
+      )
     );
   };
 
   const renderRioPlan = (asset: Asset) => {
     const { plans } = getAssetRioPlan(asset.id);
-    return (
-      plans ? (
-        <span className="text-color-gray">
-          {plans}
-        </span>
-      ) : (
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={() => window.open("https://latam-marketplace.rio.cloud/customerCenter/services", "_blank")}
-        >
-          <span
-            className="rioglyph rioglyph-shopping-cart"
-            aria-hidden="true"
-          ></span>
-        </button>
-      )
-    )
-  }
+    return plans ? (
+      <span className="text-color-gray">{plans}</span>
+    ) : (
+      <button
+        type="button"
+        className="btn btn-primary"
+        onClick={() =>
+          window.open(
+            "https://latam-marketplace.rio.cloud/customerCenter/services",
+            "_blank"
+          )
+        }
+      >
+        <span
+          className="rioglyph rioglyph-shopping-cart"
+          aria-hidden="true"
+        ></span>
+      </button>
+    );
+  };
 
   return (
     <div id="TableCommonDemo">
@@ -218,19 +353,31 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
         <div className="table-toolbar-container">
           <div className="table-toolbar-group-right">
             <div className="table-toolbar-column table-toolbar-column-spacer">
-              <button
-                type="button"
-                className="btn bg-highlight-darker padding-7"
-                onClick={() => navigate(`/dealership/appointments/appointment`)}
-              >
-                <span className="text-capitalize padding-right-5">
-                  Criar agendamento
-                </span>
-                <span
-                  className="rioglyph rioglyph-plus-sign"
-                  aria-hidden="true"
-                />
-              </button>
+              <div className="flex gap-10">
+                <button
+                  type="button"
+                  className="btn bg-highlight-darker padding-7"
+                  onClick={() =>
+                    navigate(`/dealership/appointments/appointment`)
+                  }
+                >
+                  <span className="text-capitalize padding-right-5">
+                    Criar agendamento
+                  </span>
+                  <span
+                    className="rioglyph rioglyph-plus-sign"
+                    aria-hidden="true"
+                  />
+                </button>
+
+                <button
+                  className="btn bg-highlight-darker flex items-center justify-center"
+                  onClick={exportToExcel}
+                  disabled={!props.assets?.length}
+                >
+                  <span className="rioglyph rioglyph-download !text-[20px] !m-[0]"></span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -251,7 +398,7 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                     column.value,
                     column.label,
                     "veiculo",
-                    () => { }
+                    () => {}
                   )
                 )}
               </tr>
@@ -290,29 +437,35 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                       {renderOdometerData(column.value, asset)}
                       {renderHourmeterData(column.value, asset)}
 
-                      {column.value === "licensePlate" && (
-                        asset.licensePlate ? (
-                          <SimpleTooltip content={asset.licensePlate} placement="top">
+                      {column.value === "licensePlate" &&
+                        (asset.licensePlate ? (
+                          <SimpleTooltip
+                            content={asset.licensePlate}
+                            placement="top"
+                          >
                             <div className="truncate">{asset.licensePlate}</div>
                           </SimpleTooltip>
                         ) : (
                           <div className="animate-pulse">
                             <div className="w-3/4 h-4 bg-gray-300 rounded" />
                           </div>
-                        )
-                      )}
+                        ))}
 
-                      {column.value === "accountName" && (
-                        asset.accountName ? (
-                          <SimpleTooltip content={asset.accountName} placement="top">
-                            <div className="line-clamp-3">{asset.accountName}</div>
+                      {column.value === "accountName" &&
+                        (asset.accountName ? (
+                          <SimpleTooltip
+                            content={asset.accountName}
+                            placement="top"
+                          >
+                            <div className="line-clamp-3">
+                              {asset.accountName}
+                            </div>
                           </SimpleTooltip>
                         ) : (
                           <div className="animate-pulse">
                             <div className="w-3/4 h-4 bg-gray-300 rounded" />
                           </div>
-                        )
-                      )}
+                        ))}
                     </td>
                   ))}
                 </tr>
@@ -342,7 +495,7 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                     column.value,
                     column.label,
                     "veiculo",
-                    () => { }
+                    () => {}
                   )
                 )}
               </tr>
@@ -376,8 +529,8 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                         )
                       ) : null}
 
-                      {column.value === "revisoes" && (
-                        asset.schedulings?.previous ? (
+                      {column.value === "revisoes" &&
+                        (asset.schedulings?.previous ? (
                           <div className="revisoes-periodicas">
                             <button
                               type="button"
@@ -394,8 +547,7 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                           <div className="animate-pulse">
                             <div className="w-3/4 h-4 bg-gray-300 rounded" />
                           </div>
-                        )
-                      )}
+                        ))}
 
                       {column.value === "score" && (
                         <div className="text-center text-color-light">-</div>
@@ -416,12 +568,12 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                               )
                                 ? "rioglyph rioglyph-wifi text-color-status-available padding-right-5"
                                 : ["Offline", "Desconectado"].includes(
-                                  props.assetsConnectionStatus.find(
-                                    (el) => el.assetId === asset.id
-                                  )?.connection ?? ""
-                                )
-                                  ? "rioglyph rioglyph-wifi-off padding-right-5"
-                                  : undefined
+                                    props.assetsConnectionStatus.find(
+                                      (el) => el.assetId === asset.id
+                                    )?.connection ?? ""
+                                  )
+                                ? "rioglyph rioglyph-wifi-off padding-right-5"
+                                : undefined
                             }
                           ></span>
                           {["Online", "Conectado"].includes(
@@ -460,7 +612,12 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                             <button
                               type="button"
                               className="btn btn-primary"
-                              onClick={() => window.open("https://latam-marketplace.rio.cloud/customerCenter/services", "_blank")}
+                              onClick={() =>
+                                window.open(
+                                  "https://latam-marketplace.rio.cloud/customerCenter/services",
+                                  "_blank"
+                                )
+                              }
                             >
                               <span
                                 className="rioglyph rioglyph-shopping-cart"
@@ -473,16 +630,24 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
 
                       {column.value === "ultimaRevisao" && (
                         <div className="ultima-revisao">
-                          {asset.schedulings?.previous?.[asset.schedulings?.previous?.length - 1] && (
+                          {asset.schedulings?.previous?.[
+                            asset.schedulings?.previous?.length - 1
+                          ] && (
                             <div
                               className="display-flex flex-column"
                               key={assetIndex}
                             >
                               <span className="flex items-center justify-between">
-                                {asset.schedulings?.previous?.[asset.schedulings?.previous?.length - 1]?.checkup?.name}
+                                {
+                                  asset.schedulings?.previous?.[
+                                    asset.schedulings?.previous?.length - 1
+                                  ]?.checkup?.name
+                                }
                                 <span
                                   className={
-                                    asset.schedulings?.previous?.[asset.schedulings?.previous?.length - 1]?.date
+                                    asset.schedulings?.previous?.[
+                                      asset.schedulings?.previous?.length - 1
+                                    ]?.date
                                       ? "rioglyph-ok-circle text-color-status-available"
                                       : ""
                                   }
@@ -490,16 +655,20 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                               </span>
                               <span
                                 className={
-                                  asset.schedulings?.previous?.[asset.schedulings?.previous?.length - 1]?.date
+                                  asset.schedulings?.previous?.[
+                                    asset.schedulings?.previous?.length - 1
+                                  ]?.date
                                     ? "text-color-info"
                                     : "text-color-secondary"
                                 }
                               >
-                                {!asset.schedulings?.previous?.[asset.schedulings?.previous?.length - 1]?.date
+                                {!asset.schedulings?.previous?.[
+                                  asset.schedulings?.previous?.length - 1
+                                ]?.date
                                   ? ""
-                                  : `Realizada em ${asset.schedulings?.previous?.[asset.schedulings?.previous?.length - 1]?.date.toLocaleDateString(
-                                    "pt-BR"
-                                  )}`}
+                                  : `Realizada em ${asset.schedulings?.previous?.[
+                                      asset.schedulings?.previous?.length - 1
+                                    ]?.date.toLocaleDateString("pt-BR")}`}
                               </span>
                             </div>
                           )}
@@ -555,12 +724,24 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
           asset={assetPeriodicReviews}
           closeSidebar={handleClosePeriodicReviewSidebar}
           scheduleIds={[
-            ...(assetPeriodicReviews?.schedulings?.next?.map((review) => review.id) ?? []),
-            ...(assetPeriodicReviews?.schedulings?.previous?.map((review) => review.id) ?? []),
+            ...(assetPeriodicReviews?.schedulings?.next?.map(
+              (review) => review.id
+            ) ?? []),
+            ...(assetPeriodicReviews?.schedulings?.previous?.map(
+              (review) => review.id
+            ) ?? []),
           ]}
           userRole="CONSULTANT"
         />
       )}
+      <ExportProgressDialog
+        show={progressOpen}
+        stage={progressStage}
+        progress={progressPct}
+        detail={progressDetail}
+        errorMessage={progressError}
+        onClose={() => setProgressOpen(false)}
+      />
     </div>
   );
 };

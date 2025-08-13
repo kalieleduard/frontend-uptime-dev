@@ -1,82 +1,81 @@
 import Button from "@rio-cloud/rio-uikit/Button";
 import Dialog from "@rio-cloud/rio-uikit/Dialog";
+import { ExportStage } from "../types/export"; // ajuste para onde você definiu o type
 
-import { Scheduling } from "../../../models/schedule";
-
-interface ICheckupDetailDialogProps {
-    scheduling?: Scheduling;
-    showCheckupDetailDialog: boolean;
-    setShowCheckupDetailDialog: (show: boolean) => void;
+interface IExportProgressDialogProps {
+  show: boolean;
+  stage: ExportStage;
+  progress: number; // 0..100
+  detail?: string;
+  errorMessage?: string;
+  onClose: () => void;
 }
 
-const CheckupDetailDialog = ({ scheduling, showCheckupDetailDialog, setShowCheckupDetailDialog }: ICheckupDetailDialogProps) => {
-    if (!scheduling) return null;
+const STAGE_LABEL: Record<ExportStage, string> = {
+  maintenance: "Carregando manutenção",
+  complementary: "Carregando complementos",
+  checkups: "Carregando revisões",
+  rioplans: "Carregando planos RIO",
+  writing: "Gerando arquivo",
+  done: "Concluído",
+  error: "Erro ao exportar",
+};
 
-    return (
-        <Dialog
-            show={showCheckupDetailDialog}
-            title="Detalhes da revisão"
-            subtitle="Confira abaixo as informações sobre sua revisão:"
-            footer={
-                <Button
-                    onClick={() => setShowCheckupDetailDialog(false)}
-                    className="btn btn-primary"
-                    bsSize="lg"
-                >
-                    Fechar
-                </Button>
-            }
-            body={
-                <div className="w-full mx-auto bg-white rounded-lg p-6">
-                    <h1 className="text-size-20 font-bold mb-4">Plano de Revisão</h1>
+const ExportProgressDialog = ({
+  show,
+  stage,
+  progress,
+  detail,
+  errorMessage,
+  onClose,
+}: IExportProgressDialogProps) => {
+  return (
+    <Dialog
+      show={show}
+      title="Exportando planilha"
+      subtitle="Aguarde enquanto preparamos o arquivo para download."
+      footer={
+        <Button onClick={onClose} className="btn btn-primary" bsSize="lg">
+          {stage === "done" ? "Fechar" : "Ocultar"}
+        </Button>
+      }
+      body={
+        <div className="w-full mx-auto bg-white rounded-lg p-6">
+          {/* Texto da etapa atual */}
+          <div className="text-size-14 text-color-secondary mb-3">
+            {STAGE_LABEL[stage]}
+            {detail ? ` — ${detail}` : ""}
+          </div>
 
-                    <section className="margin-bottom-20">
-                        <h2 className="text-size-16 font-semibold mb-2">
-                            {scheduling?.checkup?.name}
-                        </h2>
-                        <ul className="space-y-5 text-size-14 text-color-black m-0 padding-left-10">
-                            {scheduling?.checkup?.services.map(
-                                (item, index) => (
-                                    <div key={index} className="padding-bottom-10">
-                                        <p className="text-bold">{item.name}</p>
-                                        {item.items.map((subItem, subIndex) => (
-                                            <p key={subIndex} className="padding-left-20">
-                                                {subItem}
-                                            </p>
-                                        ))}
-                                    </div>
-                                )
-                            )}
-                        </ul>
-                    </section>
+          {/* Barra de progresso */}
+          <div className="h-[10px] w-full rounded bg-gray-200 overflow-hidden mb-2">
+            <div
+              className="h-full bg-green-500 transition-all duration-200"
+              style={{ width: `${Math.max(0, Math.min(100, progress))}%` }}
+            />
+          </div>
 
-                    {/*
-                    TODO: implementar revisão de lubrificação
-                    asset.nextOilChangeCheckups && (asset.nextOilChangeCheckups.length > 0) &&
-                        <section className="margin-bottom-20">
-                            <h2 className="text-size-16 font-semibold mb-2">
-                                Revisão de Lubrificação
-                            </h2>
-                            <ul className="list-disc list-inside space-y-1">
-                                {
-                                    asset.nextOilChangeCheckups?.[0]?.checkup.services
-                                        .map((service, index) => (
-                                            <li key={index}>{service.name}</li>
-                                        ))
-                                }
-                            </ul>
-                        </section>
-                    */}
-                </div>
-            }
-            onCloseValidation={() => {
-                setShowCheckupDetailDialog(false)
-                return true;
-            }}
-            className="dialog-agendamento"
-            showCloseButton
-        />
-    );
-}
+          {/* Percentual */}
+          <div className="text-right text-size-12 text-color-secondary mb-2">
+            {Math.round(progress)}%
+          </div>
 
-export default CheckupDetailDialog;
+          {/* Mensagem de erro */}
+          {stage === "error" && (
+            <div className="text-color-danger text-size-14">
+              {errorMessage || "Algo deu errado ao gerar a planilha."}
+            </div>
+          )}
+        </div>
+      }
+      onCloseValidation={() => {
+        onClose();
+        return true;
+      }}
+      className="dialog-agendamento"
+      showCloseButton
+    />
+  );
+};
+
+export default ExportProgressDialog;
