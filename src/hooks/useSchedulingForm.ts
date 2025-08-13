@@ -109,10 +109,12 @@ export function useSchedulingFormAsset(setForm: (form: IAssetAndDriverForm) => v
     const filteredAssets = (assets: Asset[]): Asset[] => assets
         .filter((asset) => {
             const isChassisValid = asset.chassis !== '-';
-            const isNameValid = asset.name
-                .toLowerCase()
-                .includes(searchAssetTerm.toLowerCase());
-            return isChassisValid && isNameValid;
+            const searchTerm = searchAssetTerm.toLowerCase();
+            const isNameValid = asset.name?.toLowerCase().includes(searchTerm);
+            const isChassisMatch = asset.chassis?.toLowerCase().includes(searchTerm);
+            const isPlateMatch = asset.licensePlate && asset.licensePlate.toLowerCase().includes(searchTerm);
+            
+            return isChassisValid && (isNameValid || isChassisMatch || isPlateMatch);
         }).slice(0, 20)
 
     useEffect(() => {

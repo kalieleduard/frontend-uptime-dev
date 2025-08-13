@@ -120,9 +120,12 @@ export const useMechanicalAssistanceFormAssetsAndDrivers = (
   const filterAssets = (e: any) => {
     if (!e) setFilteredAssets([]);
     else {
+      const searchTerm = e.target.value.toLowerCase();
       const filteredAssets = props.assets
         .filter((asset) =>
-          asset.name.toLowerCase().includes(e.target.value.toLowerCase())
+          asset.name?.toLowerCase().includes(searchTerm) ||
+          (asset.chassis && asset.chassis.toLowerCase().includes(searchTerm)) ||
+          (asset.licensePlate && asset.licensePlate.toLowerCase().includes(searchTerm))
         )
         .slice(0, 20);
       setFilteredAssets(filteredAssets);
