@@ -38,7 +38,6 @@ interface IFormDialogProps {
   showDialog: boolean;
   onClose: () => void;
   occurrence: Occurrence | null;
-  dtcModules: { module: string }[];
   partners?: { id: string, name: string }[];
   summaryStep?: OccurrenceStep | null;
   step: OccurrenceStepEnum;
@@ -114,7 +113,6 @@ const StepFormDialog = (props: IFormDialogProps) => {
 
   const formProps = {
     occurrence: occurrence,
-    dtcModules: props.dtcModules,
     partners: props.partners,
     setOccurrence: (updatedOccurrence: Partial<Occurrence>) => {
       setOccurrence({ ...occurrence, ...updatedOccurrence } as Occurrence);

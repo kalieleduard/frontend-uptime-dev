@@ -4,7 +4,6 @@ import { AverageTimeOccurrenceAnalytics, BigNumberOccurrence, Occurrence, Occurr
 import { fetchAverageTimeOccurrenceAnalytics, fetchBigNumberOccurrenceAnalytics, fetchOccurenceList, fetchOccurrenceStepAvailable, fetchQuantityOccurrenceChartAnalytics } from "../api/fetchOccurence";
 import { getOccurrenceStepKeyOfValue, OccurrenceStepEnum, OccurrenceStepLabelEnum } from "../enums/occurrenceStep";
 import { cancelOccurrenceDispatch, changeOccurrenceStep, createOccurrence, createOccurrenceDispatch, finishOccurrence, getOccurrenceReview, reviewOccurrenceStep, updateOccurrence } from "../api/occurrence";
-import { fetchDtcModules } from "../api/fetchDtcModules";
 import { getAssetIdByChassis, getChassisListFromAssetIds } from "../utils/assetUtils";
 import useAssets from "./useAssets";
 import { signRevision } from "../api/signedRevision";
@@ -38,8 +37,6 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
 
     const [occurrenceList, setOccurrenceList] = useState<Occurrence[]>([]);
 
-    const [dtcModules, setDtcModules] = useState<{ module: string }[]>([]);
-
     const [occurrenceStepAvailable, setOccurrenceStepAvailable] = useState<string[]>([]);
 
     const [uniqueAssetIds, setUniqueAssetIds] = useState<string[]>([]);
@@ -47,12 +44,6 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
     const userProfile = useSelector(getUserProfile);
 
     useEffect(() => {
-        const fetchPartsAndDtcModules = async () => {
-            const dtcModules = await fetchDtcModules();
-            setDtcModules(dtcModules);
-        }
-
-        fetchPartsAndDtcModules();
 
         const fetchStepsAvailable = async () => {
             const steps = await fetchOccurrenceStepAvailable();
@@ -605,7 +596,6 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
         setFinishedFilter,
         setDealershipFilter,
         occurrenceList,
-        dtcModules,
         loading,
         isValidStep,
         getNotFilledRequiredFields,

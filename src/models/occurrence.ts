@@ -35,6 +35,7 @@ export interface OccurrenceModule {
   name: string; // Módulo/SPN/FMI (Tabela) - Digitável ou importar do RIO
   spn: string; // Módulo/SPN/FMI (Tabela) - Digitável ou importar do RIO
   fmi: string; // Módulo/SPN/FMI (Tabela) - Digitável ou importar do RIO
+  disabled?: boolean;
 }
 
 export interface OccurrencePartOrder {

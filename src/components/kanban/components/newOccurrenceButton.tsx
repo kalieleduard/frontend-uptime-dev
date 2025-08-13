@@ -8,7 +8,6 @@ import {
 } from "../../../enums/occurrenceStep";
 
 export interface INewOccurrenceButtonProps {
-  dtcModules: { module: string }[];
   create: (
     occurrence: Occurrence
   ) => Promise<{ wasCreated: boolean; error?: string }>;
@@ -58,7 +57,6 @@ const NewOccurrenceButton = (props: INewOccurrenceButtonProps) => {
         showDialog={showDialog}
         onClose={() => setShowDialog(false)}
         partners={props.partners}
-        dtcModules={props.dtcModules}
         create={props.create}
         isValidStep={props.isValidStep}
         persona={props.persona}

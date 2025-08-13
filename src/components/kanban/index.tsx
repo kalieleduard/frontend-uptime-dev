@@ -25,7 +25,6 @@ import "./styles.scss";
 export interface IForm {
   occurrence: Occurrence | null;
   step?: OccurrenceStep | null;
-  dtcModules?: { module: string }[];
   partners?: { id: string; name: string }[];
   isValidStep: (requiredFields: string[]) => boolean;
   loading: boolean;
@@ -76,7 +75,6 @@ export interface IForm {
 }
 
 export interface IChildForm {
-  dtcModules?: { module: string }[];
   partners?: { id: string; name: string }[];
   hiddenFields: string[];
   disabledFields: string[];
@@ -133,7 +131,6 @@ const KanbanPage = (props: IKanbanPageProps) => {
     setTypeFilter,
     typeFilter,
     occurrenceList,
-    dtcModules,
     isValidStep,
     loading,
     create,
@@ -183,7 +180,6 @@ const KanbanPage = (props: IKanbanPageProps) => {
             props.persona !== "PARTNERSHIP" &&
             !props.finalized && (
               <NewOccurrenceButton
-                dtcModules={dtcModules}
                 partners={partners}
                 create={create}
                 isValidStep={(
@@ -223,7 +219,6 @@ const KanbanPage = (props: IKanbanPageProps) => {
           {viewType === "card" && (
             <CardView
               occurrenceList={occurrenceList}
-              dtcModules={dtcModules}
               partners={partners}
               isValidStep={isValidStep}
               loading={loading}

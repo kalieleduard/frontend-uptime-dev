@@ -16,6 +16,9 @@ import { useEffect } from "react";
 import { FailureType } from "../../../../../enums/failureTypes";
 import { failureTypeToModeMap } from "../../../../../enums/failureTypeToModeMap";
 import { PartsChildForm } from "./partsChildForm";
+import { fetchDtcModules } from "../../../../../api/fetchDtcModules";
+import { getAssetIdByChassis } from "../../../../../utils/assetUtils";
+import useAssets from "../../../../../hooks/useAssets";
 
 const ServiceChildForm = (props: IChildForm) => {
   const [newDispatches, setNewDispatches] = useState<OccurrenceDispatch[]>([]);
@@ -79,6 +82,30 @@ const ServiceChildForm = (props: IChildForm) => {
     }
     return "";
   };
+
+  // Get DTC modules
+  const [dtcModules, setDtcModules] = useState<{ module: string, spn: string, fmi: string }[]>([]);
+  const { allAssets } = useAssets();
+  useEffect(() => {
+    const fetchData = async () => {
+      console.log(props.occurrence?.vehicleChassis)
+      const dtcModules = await fetchDtcModules(props.occurrence?.vehicleChassis ? [getAssetIdByChassis(allAssets, props.occurrence?.vehicleChassis) ?? ""] : []);
+      setDtcModules(dtcModules);
+    }
+    fetchData();
+  }, [props.occurrence?.vehicleChassis]);
+  const getModules = (): any[] => {
+    return [
+      ...(dtcModules?.map((module) => ({
+        id: module.module ?? '',
+        name: module.module,
+        spn: module.spn,
+        fmi: module.fmi,
+        disabled: true,
+      })) ?? []),
+      ...(props.occurrence?.modules ?? []),
+    ]
+  }
 
   return (
     <>
@@ -241,7 +268,10 @@ const ServiceChildForm = (props: IChildForm) => {
         </div>
 
         {props.hiddenFields.includes("failures") ? null : (
-          <div>
+          <div className={`${(props.disabledAllFields || props.disabledFields.includes("failures")) && (props.occurrence?.failures?.length ?? 0) === 0 ? "hidden" : "relative border border-gray-300 rounded-md px-4 py-8 my-10"}`}>
+            <div className="absolute -top-3 left-4 bg-white px-2 text-sm text-gray-600 font-medium">
+              Falhas
+            </div>
             {props.occurrence?.failures?.map((failure, index) => (
               <div
                 key={index}
@@ -310,7 +340,10 @@ const ServiceChildForm = (props: IChildForm) => {
 
                 <div className="form-group form-group-lg">
                   <div
-                    className={`text-color-info cursor-pointer text-size-18 w-full h-full pt-[${index == 0 ? 40 : 8}px]`}
+                    className='text-color-info cursor-pointer text-size-18 w-full h-full'
+                    style={{
+                      paddingTop: index == 0 ? 40 : 8,
+                    }}
                     onClick={() =>
                       props.occurrence &&
                       props.setOccurrenceValue(
@@ -330,7 +363,7 @@ const ServiceChildForm = (props: IChildForm) => {
             {props.disabledAllFields ||
               props.disabledFields.includes("failures") ? null : (
               <span
-                className="cursor-pointer flex items-center mt-[-5px] mb-[20px]"
+                className="cursor-pointer flex items-center mt-[-5px]"
                 onClick={() => {
                   props.occurrence &&
                     props.setOccurrenceValue("failures", [
@@ -340,7 +373,7 @@ const ServiceChildForm = (props: IChildForm) => {
                 }}
               >
                 <span className="text-color-primary rioglyph rioglyph-plus-sign"></span>
-                <span className="text-color-primary text-[600]">
+                <span className="text-color-primary font-bold">
                   Incluir Falha
                 </span>
               </span>
@@ -626,8 +659,11 @@ const ServiceChildForm = (props: IChildForm) => {
         </div>
 
         {props.hiddenFields.includes("modules") ? null : (
-          <div>
-            {props.occurrence?.modules?.map((module, index) => (
+          <div className={`${(props.disabledAllFields || props.disabledFields.includes("modules")) && (getModules().length ?? 0) === 0 ? "hidden" : "relative border border-gray-300 rounded-md px-4 py-8 my-10"}`}>
+            <div className="absolute -top-3 left-4 bg-white px-2 text-sm text-gray-600 font-medium">
+              Módulos
+            </div>
+            {getModules().map((module, index) => (
               <div key={index} className="flex justify-between w-full gap-6">
                 <div
                   className={`form-group form-group-lg w-full ${props.hasError &&
@@ -655,24 +691,11 @@ const ServiceChildForm = (props: IChildForm) => {
                         props.setOccurrenceValue("modules", newDtcModules);
                     }}
                     disabled={
+                      module.disabled ||
                       props.disabledAllFields ||
                       props.disabledFields.includes("modules")
                     }
                   />
-                  {/* <Select
-                    id="module"
-                    options={[
-                      { id: "undefined", label: "Selecione o módulo" },
-                      ...(props.dtcModules?.map((module: any) => ({ id: module.module, label: module.module })) ?? [])
-                    ]}
-                    value={[module.name]}
-                    onChange={(e) => {
-                      const newDtcModules = [...(props.occurrence?.modules ?? [])];
-                      newDtcModules[index] = { ...module, name: e?.id, id: module.id };
-                      props.occurrence && props.setOccurrenceValue('modules', newDtcModules);
-                    }}
-                    disabled={props.disabledAllFields || props.disabledFields.includes('modules')}
-                  /> */}
                 </div>
 
                 <div
@@ -701,6 +724,7 @@ const ServiceChildForm = (props: IChildForm) => {
                         props.setOccurrenceValue("modules", newDtcModules);
                     }}
                     disabled={
+                      module.disabled ||
                       props.disabledAllFields ||
                       props.disabledFields.includes("modules")
                     }
@@ -733,6 +757,7 @@ const ServiceChildForm = (props: IChildForm) => {
                         props.setOccurrenceValue("modules", newDtcModules);
                     }}
                     disabled={
+                      module.disabled ||
                       props.disabledAllFields ||
                       props.disabledFields.includes("modules")
                     }
@@ -743,7 +768,10 @@ const ServiceChildForm = (props: IChildForm) => {
                   props.disabledFields.includes("modules") ? null : (
                   <div className="form-group form-group-lg">
                     <div
-                      className={`text-color-info cursor-pointer text-size-18 w-full h-full pt-[${index == 0 ? 40 : 8}px]`}
+                      className='text-color-info cursor-pointer text-size-18 w-full h-full'
+                      style={{
+                        paddingTop: index == 0 ? 40 : 8,
+                      }}
                       onClick={() =>
                         props.occurrence &&
                         props.setOccurrenceValue(
@@ -764,7 +792,7 @@ const ServiceChildForm = (props: IChildForm) => {
             {props.disabledAllFields ||
               props.disabledFields.includes("modules") ? null : (
               <div
-                className="padding-top-10 flex items-center gap-2 cursor-pointer pb-12 ml-2"
+                className="padding-top-10 flex items-center gap-2 cursor-pointer ml-2"
                 onClick={() =>
                   props.occurrence &&
                   props.setOccurrenceValue("modules", [
