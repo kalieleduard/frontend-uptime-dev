@@ -62,7 +62,7 @@ const AssetsAndDriversForm = (props: IAssetsAndDriversProps) => {
                 <input
                   type="text"
                   className="form-control"
-                  placeholder="Buscar veículo pelo nome..."
+                  placeholder="Buscar veículo pelo nome, chassi ou placa"
                   value={searchAssetTerm}
                   onChange={(e) => setSearchAssetTerm(e.target.value)}
                 />
