@@ -26,6 +26,7 @@ import ControlTowerRoutes from "./pages/controlTower/routes";
 import DealershipRoutes from "./pages/dealership/consultant/routes";
 import FleetManagerRoutes from "./pages/fleetManager/routes";
 import PartnershipRoutes from "./pages/partnership/routes";
+import BackofficeRoutes from "./pages/backoffice/routes";
 
 // Import sidebars
 import ControlTowerLeftSidebar from "./pages/controlTower/LeftSidebar";
@@ -74,6 +75,9 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
         } else if (location.pathname.startsWith('/partnership')) {
           await checkRole(UserRoleEnum.PARTNERSHIP);
           setUserRole(UserRoleEnum.PARTNERSHIP);
+        } else if (location.pathname.startsWith('/backoffice')) {
+          await checkRole(UserRoleEnum.TOWER);
+          setUserRole(UserRoleEnum.TOWER);
         } else {
           await checkRole();
         }
@@ -171,6 +175,12 @@ const AppLayout = ({ children }: { children: ReactNode }) => {
           {children}
         </PartnershipLeftSidebar>
       );
+    } else if (location.pathname.startsWith('/backoffice')) {
+      return (
+        <div>
+          {children}
+        </div>
+      );
     }
     return null;
   };
@@ -236,6 +246,8 @@ const RoutesWithProps = (props: any) => {
       <Route path="/dealership/*" index element={<DealershipRoutes {...props} persona="CONSULTANT" />} />
       <Route path="/control-tower/*" index element={<ControlTowerRoutes {...props} persona="TOWER" />} />
       <Route path="/partnership/*" index element={<PartnershipRoutes {...props} persona="PARTNERSHIP" />} />
+
+      <Route path="/backoffice/*" index element={<BackofficeRoutes {...props} />} />
     </Routes>
   );
 };

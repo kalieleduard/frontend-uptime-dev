@@ -343,7 +343,6 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
             return newOccurrence as Occurrence;
         } catch (error: any) {
             console.error("Erro ao atualizar:", error);
-            setLoading(false);
             return null;
         }
     }
