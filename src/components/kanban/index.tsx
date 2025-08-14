@@ -19,7 +19,8 @@ import {
 import TableKanbanView from "./components/tableView";
 
 import usePartner from "../../hooks/usePartner";
-
+import { useOccurrenceExport } from "../../hooks/useOccurrenceExport";
+import ExportProgressKanbanDialog from "../../components/exportProgressKanbanDialog";
 import "./styles.scss";
 
 export interface IForm {
@@ -152,6 +153,7 @@ const KanbanPage = (props: IKanbanPageProps) => {
     cancelDispatch,
     setFinishedFilter,
     setDealershipFilter,
+    fetchOccurrencePage,
   } = useOccurrence(
     props.persona,
     props.finalized,
@@ -160,6 +162,30 @@ const KanbanPage = (props: IKanbanPageProps) => {
   );
 
   const { partners } = usePartner();
+
+  const {
+    open: exportOpen,
+    stage: exportStage,
+    progress: exportProgress,
+    detail: exportDetail,
+    errorMessage: exportError,
+    close: closeExport,
+    runAll: runExportAll,
+  } = useOccurrenceExport();
+
+  const handleExportAll = async () => {
+    await runExportAll({
+      pager: {
+        fetchPage: (page, size) => fetchOccurrencePage({ page, size }),
+      },
+      occurrenceStepAvailable,
+      filename: `kanban_${new Date().toISOString().slice(0, 10)}.xlsx`,
+      estimatePages: 10,
+      maxPages: 300,
+      pageSize: 20,
+      getKey: (o) => o.id ?? `${o.vehicleChassis ?? ""}-${o.createdAt ?? ""}`,
+    });
+  };
 
   return (
     <>
@@ -207,8 +233,14 @@ const KanbanPage = (props: IKanbanPageProps) => {
           persona={props.persona}
         />
 
-        <div className="absolute right-[0] top-[107px]">
+        <div className="absolute flex gap-5 right-[0] top-[107px]">
           <TypeButtonGroup viewType={viewType} setViewType={setViewType} />
+          <button
+            className="btn btn-default mt-[6px]"
+            onClick={handleExportAll}
+          >
+            <span className="rioglyph rioglyph-download !m-[0]"></span>
+          </button>
         </div>
       </div>
 
