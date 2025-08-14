@@ -576,6 +576,7 @@ function useOccurrence(
       return newOccurrence as Occurrence;
     } catch (error: any) {
       console.error("Erro ao atualizar:", error);
+      setLoading(false);
       return null;
     }
   };

@@ -34,7 +34,7 @@ export default function ExportProgressKanbanDialog({
       subtitle={detail ? `${stageLabel[stage]} — ${detail}` : stageLabel[stage]}
       footer={
         <Button onClick={onClose} className="btn btn-primary" bsSize="lg">
-          {stage === "done" ? "Fechar" : "Ocultar"}
+          Fechar
         </Button>
       }
       body={
