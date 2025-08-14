@@ -44,7 +44,7 @@ const ExportProgressDialog = ({
       subtitle="Aguarde enquanto preparamos o arquivo para download."
       footer={
         <Button onClick={onClose} className="btn btn-primary" bsSize="lg">
-          {stage === "done" ? "Fechar" : "Ocultar"}
+          Fechar
         </Button>
       }
       body={
