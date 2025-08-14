@@ -46,7 +46,7 @@ export const PartsChildForm = (props: IChildForm) => {
 
             {props.hiddenFields.includes("partOrderNumber") ? null : (
                 <div className={`${(props.disabledAllFields || props.disabledFields.includes("partOrderNumber")) && (props.occurrence?.partOrders?.length ?? 0) === 0 ? "hidden" : "relative border border-gray-300 rounded-md px-4 py-8 my-10"}`}>
-                    <div className="absolute -top-3 left-4 bg-white px-2 text-sm text-gray-600 font-medium">
+                    <div className="absolute -top-3 left-4 bg-white px-2 text-gray-600 font-medium">
                         Pedidos de Peças
                     </div>
                     {(props.occurrence?.partOrders ?? []).map(
@@ -233,7 +233,7 @@ export const PartsChildForm = (props: IChildForm) => {
 
             {props.hiddenFields.includes("partOrderParts") ? null : (
                 <div className={`${(props.disabledAllFields || props.disabledFields.includes("partOrderParts")) && (props.occurrence?.partOrders?.length ?? 0) === 0 ? "hidden" : "relative border border-gray-300 rounded-md px-4 py-8 my-10"}`}>
-                    <div className="absolute -top-3 left-4 bg-white px-2 text-sm text-gray-600 font-medium">
+                    <div className="absolute -top-3 left-4 bg-white px-2 text-gray-600 font-medium">
                         Peças
                     </div>
                     {(props.occurrence?.partOrderParts ?? []).map(
@@ -369,7 +369,7 @@ export const PartsChildForm = (props: IChildForm) => {
 
             {props.hiddenFields.includes("partOrderDtEstimate") ? null : (
                 <div className={`${(props.disabledAllFields || props.disabledFields.includes("partOrderDtEstimate")) && (props.occurrence?.partOrderDeliveryDates?.length ?? 0) === 0 ? "hidden" : "relative border border-gray-300 rounded-md px-4 py-8 my-10"}`}>
-                    <div className="absolute -top-3 left-4 bg-white px-2 text-sm text-gray-600 font-medium">
+                    <div className="absolute -top-3 left-4 bg-white px-2 text-gray-600 font-medium">
                         Datas de Entrega
                     </div>
                     {props.occurrence?.partOrderDeliveryDates?.map((part: any, index: number) => (
