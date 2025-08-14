@@ -303,7 +303,7 @@ export const GenericCard = (props: IGenericCardProps) => {
         <div
           key={props.occurrence.id}
           className={`width-300 border ${
-            props.summaryStep ? "cursor-pointer" : ""
+            props.summaryStep && !props.occurrence.finished ? "cursor-pointer" : ""
           } ${styles.border} rounded-lg p-4 ${
             styles.cardBg
           } text-size-14 text-gray-800`}
@@ -387,6 +387,7 @@ export const GenericCard = (props: IGenericCardProps) => {
               !props.finalized &&
               setIsHovered(false)
             }
+            disabled={props.occurrence.finished}
             onClick={(e) => {
               if (isLoading || props.persona === "MANAGER" || props.finalized)
                 return;

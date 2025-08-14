@@ -96,17 +96,19 @@ const ServiceChildForm = (props: IChildForm) => {
   }, [props.occurrence?.vehicleChassis]);
   const getModules = (): any[] => {
     return [
-      ...(dtcModules?.map((module) => ({
-        id: module.module ?? '',
-        name: module.module,
-        spn: module.spn,
-        fmi: module.fmi,
-        disabled: true,
-      })) ?? []),
+      ...(getDefaultModules() ?? []),
       ...(props.occurrence?.modules ?? []),
     ]
   }
-
+  const getDefaultModules = () => {
+    return dtcModules.map((module) => ({
+      id: module.module ?? '',
+      name: module.module,
+      spn: module.spn,
+      fmi: module.fmi,
+      disabled: true,
+    }))
+  }
   return (
     <>
       {props.hiddenFields.includes("serviceBaySchedule") ||
@@ -269,7 +271,7 @@ const ServiceChildForm = (props: IChildForm) => {
 
         {props.hiddenFields.includes("failures") ? null : (
           <div className={`${(props.disabledAllFields || props.disabledFields.includes("failures")) && (props.occurrence?.failures?.length ?? 0) === 0 ? "hidden" : "relative border border-gray-300 rounded-md px-4 py-8 my-10"}`}>
-            <div className="absolute -top-3 left-4 bg-white px-2 text-sm text-gray-600 font-medium">
+            <div className="absolute -top-3 left-4 bg-white px-2 text-gray-600 font-medium">
               Falhas
             </div>
             {props.occurrence?.failures?.map((failure, index) => (
@@ -363,7 +365,7 @@ const ServiceChildForm = (props: IChildForm) => {
             {props.disabledAllFields ||
               props.disabledFields.includes("failures") ? null : (
               <span
-                className="cursor-pointer flex items-center mt-[-5px]"
+                className="cursor-pointer flex items-center mt-[5px]"
                 onClick={() => {
                   props.occurrence &&
                     props.setOccurrenceValue("failures", [
@@ -660,7 +662,7 @@ const ServiceChildForm = (props: IChildForm) => {
 
         {props.hiddenFields.includes("modules") ? null : (
           <div className={`${(props.disabledAllFields || props.disabledFields.includes("modules")) && (getModules().length ?? 0) === 0 ? "hidden" : "relative border border-gray-300 rounded-md px-4 py-8 my-10"}`}>
-            <div className="absolute -top-3 left-4 bg-white px-2 text-sm text-gray-600 font-medium">
+            <div className="absolute -top-3 left-4 bg-white px-2 text-gray-600 font-medium">
               Módulos
             </div>
             {getModules().map((module, index) => (
@@ -682,7 +684,7 @@ const ServiceChildForm = (props: IChildForm) => {
                       const newDtcModules = [
                         ...(props.occurrence?.modules ?? []),
                       ];
-                      newDtcModules[index] = {
+                      newDtcModules[index - (getDefaultModules()?.length ?? 0)] = {
                         ...module,
                         name: e.target.value,
                         id: module.id,
@@ -715,7 +717,7 @@ const ServiceChildForm = (props: IChildForm) => {
                       const newDtcModules = [
                         ...(props.occurrence?.modules ?? []),
                       ];
-                      newDtcModules[index] = {
+                      newDtcModules[index - (getDefaultModules()?.length ?? 0)] = {
                         ...module,
                         spn: e.target.value,
                         id: module.id,
@@ -748,7 +750,7 @@ const ServiceChildForm = (props: IChildForm) => {
                       const newDtcModules = [
                         ...(props.occurrence?.modules ?? []),
                       ];
-                      newDtcModules[index] = {
+                      newDtcModules[index - (getDefaultModules()?.length ?? 0)] = {
                         ...module,
                         fmi: e.target.value,
                         id: module.id,
@@ -765,7 +767,8 @@ const ServiceChildForm = (props: IChildForm) => {
                 </div>
 
                 {props.disabledAllFields ||
-                  props.disabledFields.includes("modules") ? null : (
+                  props.disabledFields.includes("modules") ||
+                  module.disabled ? null : (
                   <div className="form-group form-group-lg">
                     <div
                       className='text-color-info cursor-pointer text-size-18 w-full h-full'

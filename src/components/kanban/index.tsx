@@ -21,7 +21,6 @@ import TableKanbanView from "./components/tableView";
 import usePartner from "../../hooks/usePartner";
 import { useOccurrenceExport } from "../../hooks/useOccurrenceExport";
 import ExportProgressKanbanDialog from "../../components/exportProgressKanbanDialog";
-
 import "./styles.scss";
 
 export interface IForm {

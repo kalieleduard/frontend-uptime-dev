@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Asset } from "../models/asset";
 import { fetchMaintenance, IAssetSummary } from "../api/fetchMaintenance";
-import { fetchComplementaryAssetsDetails } from "../api/fetchAssets";
+import { fetchComplementaryAssetsDetails, fetchMailaAssets } from "../api/fetchAssets";
 import { fetchCheckupsByChassisList } from "../api/fetchCheckup";
 
 function useMaintenance(ids?: string[]) {
@@ -74,12 +74,35 @@ function useMaintenance(ids?: string[]) {
 
     const addLicensePlateAndAccountName = async (data: Asset[]) => {
         const assetIds = data.map(asset => asset.id);
-        const complementaryAssetsDetails = await fetchComplementaryAssetsDetails(assetIds);
+        const [
+            complementaryAssetsDetails,
+            mailaAssets
+        ] = await Promise.all([
+            fetchComplementaryAssetsDetails(assetIds),
+            fetchMailaAssets(assetIds)
+        ]);
         setAssets(prev => prev.map((asset, index) => ({
             ...asset,
             accountName: complementaryAssetsDetails.find(el => el.id === asset.id)?.accountName || '-',
             licensePlate: asset.licensePlate ?? complementaryAssetsDetails.find(el => el.id === asset.id)?.licensePlate ?? '-',
-            accountAssetId: complementaryAssetsDetails.find(el => el.id === asset.id)?.accountAssetId ?? asset.id
+            accountAssetId: complementaryAssetsDetails.find(el => el.id === asset.id)?.accountAssetId ?? asset.id,
+            // Get maila engine hours if hourmeter not exists in asset
+            hourmeter: asset.hourmeter ?? (() => {
+                const engineHours = mailaAssets.find(el => el.vehicleId === asset.id)?.engineHours;
+                if (engineHours) {
+                    const [hh] = engineHours.split(':');
+                    return Number(hh);
+                }
+                return 0;
+            })(),
+            // Get maila engine hours last update if lastHourmeterUpdate not exists in asset
+            lastHourmeterUpdate: asset.lastHourmeterUpdate ?? (() => {
+                const lastUpdate = mailaAssets.find(el => el.vehicleId === asset.id)?.lastUpdate;
+                if (lastUpdate) {
+                    return new Date(lastUpdate);
+                }
+                return undefined;
+            })(),
         })));
     }
 
