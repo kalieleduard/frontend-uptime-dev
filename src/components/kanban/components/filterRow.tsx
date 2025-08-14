@@ -167,7 +167,7 @@ const FilterRow = (props: IFilterRowProps) => {
         </div>
       </div>
 
-      <div className="flex w-full">
+      <div className="flex w-full pr-[50px]">
         <div className="form-group min-w-[40%]" id="dealership-filter">
           <label htmlFor="finished" className="truncate mb-[0] pb-[0]">
             Concessionária

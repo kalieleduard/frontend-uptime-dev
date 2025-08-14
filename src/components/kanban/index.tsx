@@ -236,7 +236,7 @@ const KanbanPage = (props: IKanbanPageProps) => {
           persona={props.persona}
         />
 
-        <div className="absolute flex gap-5 right-[0] top-[107px]">
+        <div className="absolute flex gap-5 right-[0] top-[105px]">
           <TypeButtonGroup viewType={viewType} setViewType={setViewType} />
           <button
             className="btn btn-default mt-[6px]"
