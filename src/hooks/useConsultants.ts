@@ -5,6 +5,7 @@ import { fetchConsultants, createConsultant, updateConsultant, deleteConsultant 
 export const useConsultants = () => {
   const [consultants, setConsultants] = useState<Consultant[]>([]);
   const [loading, setLoading] = useState(true);
+  const [deleteLoading, setDeleteLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const [showForm, setShowForm] = useState(false);
@@ -62,7 +63,7 @@ export const useConsultants = () => {
 
   const removeConsultant = async (id: string): Promise<boolean> => {
     setError(null);
-    
+    setDeleteLoading(true);
     try {
       const success = await deleteConsultant(id);
       if (success) {
@@ -74,6 +75,8 @@ export const useConsultants = () => {
       setError('Erro ao excluir consultor');
       console.error('Error deleting consultant:', err);
       return false;
+    } finally {
+      setDeleteLoading(false);
     }
   };
 
@@ -112,6 +115,7 @@ export const useConsultants = () => {
   return {
     consultants,
     loading,
+    deleteLoading,
     error,
     loadConsultants,
     addConsultant,

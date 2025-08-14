@@ -30,7 +30,7 @@ export const createConsultant = async (data: ConsultantFormData): Promise<Consul
   
   try {
     const response = await apiService.post<any>('/users/consultants', {...data, id: crypto.randomUUID()});
-    if (response.status !== 201) throw new Error("Error creating consultant");
+    if (response.status !== 200) throw new Error("Error creating consultant");
     
     return {
       id: response.data.id,
@@ -78,7 +78,7 @@ export const deleteConsultant = async (id: string): Promise<boolean> => {
   
   try {
     const response = await apiService.delete(`/users/consultants/${id}`);
-    return response.status === 204;
+    return response.status === 200;
   } catch (error) {
     console.error('Error deleting consultant:', error);
     return false;

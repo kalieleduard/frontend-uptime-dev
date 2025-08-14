@@ -6,6 +6,7 @@ const ConsultantListContent = () => {
   const { 
     consultants, 
     loading, 
+    deleteLoading,
     error,
     showForm,
     editingConsultant,
@@ -107,7 +108,6 @@ const ConsultantListContent = () => {
                       <Button
                         bsStyle={Button.DANGER}
                         onClick={() => handleDelete(consultant)}
-                        disabled={true}
                       >
                         Excluir
                       </Button>
@@ -156,13 +156,13 @@ const ConsultantListContent = () => {
         bsSize={Dialog.SIZE_SM}
       >
         <div className="p-6">
-          <p className="text-gray-700 mb-4">
+          <p className="text-size-h4 text-gray-700 mb-4">
             Tem certeza que deseja excluir o consultor{' '}
             <strong>
               {consultantToDelete?.firstName} {consultantToDelete?.lastName}
             </strong>?
           </p>
-          <p className="text-sm text-gray-600 mb-6">
+          <p className="text-gray-600 mb-6">
             Esta ação não pode ser desfeita.
           </p>
           <div className="flex justify-end space-x-3">
@@ -175,8 +175,10 @@ const ConsultantListContent = () => {
             <Button
               bsStyle={Button.DANGER}
               onClick={confirmDelete}
+              disabled={deleteLoading}
+              iconName={deleteLoading ? "rioglyph-spinner" : undefined}
             >
-              Excluir
+              {deleteLoading ? "Excluindo..." : "Excluir"}
             </Button>
           </div>
         </div>
