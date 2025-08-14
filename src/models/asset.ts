@@ -101,3 +101,10 @@ export interface AssetModel {
   description: string;
   modelId: string;
 }
+
+export interface MailaAsset {
+  vehicleId: string;
+  chassis: string;
+  engineHours: string;
+  lastUpdate: string;
+}

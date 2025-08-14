@@ -35,6 +35,7 @@ import useAssetCampaign from "../../../../../hooks/useAssetCampaign";
 import useAssetPeriodicReview from "../../../../../hooks/useAssetPeriodicReviews";
 import useAssetManuals from "../../../../../hooks/useAssetManuals";
 import useTableScroll from "../../../../../hooks/useTableScroll";
+import { useRioPlansCache } from "../../../../../hooks/useAssets";
 
 import {
   fetchMaintenance,
@@ -325,26 +326,43 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
   };
 
   const renderRioPlan = (asset: Asset) => {
-    const plans = props.assetsPlans.find(plan => plan.assetId === asset.id)?.plan.map(plan => plan.name).filter(Boolean).join(', ');
-    return plans ? (
-      <span className="text-color-gray line-clamp-2">{plans}</span>
-    ) : (
-      <button
-        type="button"
-        className="btn btn-primary"
-        onClick={() =>
-          window.open(
-            "https://latam-marketplace.rio.cloud/customerCenter/services",
-            "_blank"
-          )
+    let plans;
+
+    const cache = useRioPlansCache.getState().cache;
+    if (Object.keys(cache).length !== 0) {
+      const plansList = [];
+      for (const [cacheKey, cachedData] of Object.entries(cache)) {
+        if (!useRioPlansCache.getState().isCacheValid(cacheKey)) continue;
+        const plansData = cachedData.data;
+        for (const [planName, assetIds] of Object.entries(plansData)) {
+          if (assetIds.includes(asset.id)) plansList.push(planName);
         }
-      >
-        <span
-          className="rioglyph rioglyph-shopping-cart"
-          aria-hidden="true"
-        ></span>
-      </button>
-    );
+      }
+      plans = plansList.join(', ');
+    }
+
+    return <div className="text-center">
+      {plans ? (
+        <span className="text-color-gray line-clamp-2">{plans}</span>
+      ) : (
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={() =>
+            window.open(
+              "https://latam-marketplace.rio.cloud/customerCenter/services",
+              "_blank"
+            )
+          }
+        >
+          <span
+            className="rioglyph rioglyph-shopping-cart"
+            aria-hidden="true"
+          ></span>
+        </button>
+      )}
+    </div>
+
   };
 
   return (
