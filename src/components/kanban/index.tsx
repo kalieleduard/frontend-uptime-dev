@@ -187,6 +187,9 @@ const KanbanPage = (props: IKanbanPageProps) => {
     });
   };
 
+  const stageForDialog =
+    (exportStage as unknown) === "paging" ? ("writing" as any) : exportStage;
+
   return (
     <>
       <StepCharts
@@ -302,6 +305,15 @@ const KanbanPage = (props: IKanbanPageProps) => {
               <div className="spinnerText ml-4">Carregando mais dados...</div>
             </div>
           )}
+
+          <ExportProgressKanbanDialog
+            show={exportOpen}
+            stage={stageForDialog as any}
+            progress={exportProgress}
+            detail={exportDetail}
+            onClose={closeExport}
+            errorMessage={exportError}
+          />
         </>
       )}
     </>

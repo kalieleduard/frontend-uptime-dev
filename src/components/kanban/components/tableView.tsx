@@ -18,6 +18,13 @@ const renderCellContent = (
   occurrence: Occurrence,
   loading: boolean
 ) => {
+  const nowForRender = Date.now();
+  const getDurationMs = (start?: Date | null, end?: Date | null) => {
+    if (!start) return 0;
+    const endMs = end ? end.getTime() : nowForRender;
+    return Math.max(0, endMs - start.getTime());
+  };
+
   if (loading) {
     return <div className="animate-pulse w-3/4 h-4 bg-gray-300 rounded" />;
   }
@@ -97,20 +104,17 @@ const renderCellContent = (
   }
 
   if (column === "fixedTempo") {
+    const totalMs =
+      occurrence.steps
+        ?.filter((step) => step.dtStart)
+        .reduce(
+          (acc, step) => acc + getDurationMs(step.dtStart, step.dtEnd),
+          0
+        ) ?? 0;
     return (
       <div className="flex items-center gap-4 text-[#2C3E50] leading-tight">
         <span className="rioglyph rioglyph-time-alt text-size-18" />
-        <span>
-          {formatMilisecondsInDaysHoursMinutes(
-            occurrence.steps
-              ?.filter((step) => step.dtEnd && step.dtStart)
-              .reduce(
-                (acc, step) =>
-                  acc + (step.dtEnd!.getTime() - step.dtStart!.getTime()),
-                0
-              ) ?? 0
-          )}
-        </span>
+        <span>{formatMilisecondsInDaysHoursMinutes(totalMs)}</span>
       </div>
     );
   }
@@ -125,9 +129,9 @@ const renderCellContent = (
 
   const [status, time] = [
     stepFound.dtEnd ? "Concluído" : "Em progresso",
-    stepFound.dtEnd && stepFound.dtStart
+    stepFound.dtStart
       ? formatMilisecondsInDaysHoursMinutes(
-          stepFound.dtEnd.getTime() - stepFound.dtStart.getTime()
+          getDurationMs(stepFound.dtStart, stepFound.dtEnd)
         )
       : "",
   ];
@@ -173,11 +177,10 @@ interface TableKanbanViewProps {
 
 const TableKanbanView = (props: TableKanbanViewProps) => {
   const { scrolledClass, scrollableTableRef } = useTableScroll();
-  const [fixedColumnsState, ] = useState<ColumnConfig[]>(
+  const [fixedColumnsState] = useState<ColumnConfig[]>(
     defaultFixedColumns.map((col) => ({ ...col, visible: true }))
   );
   const visibleFixedColumns = fixedColumnsState.filter((c) => c.visible);
-
   return (
     <div id="TableCommonDemo">
       {/* Botão temporário para abrir o modal de configuração de colunas da tabela fixa */}
@@ -270,7 +273,9 @@ const TableKanbanView = (props: TableKanbanViewProps) => {
                 {props.occurrenceStepAvailable.map((column) =>
                   renderTableHead(
                     getOccurrenceStepKeyOfValue(column),
-                    OccurrenceStepLabelEnum[column as keyof typeof OccurrenceStepLabelEnum],
+                    OccurrenceStepLabelEnum[
+                      column as keyof typeof OccurrenceStepLabelEnum
+                    ],
                     "veiculo",
                     () => {}
                   )
@@ -283,16 +288,14 @@ const TableKanbanView = (props: TableKanbanViewProps) => {
                 : props.occurrenceList
               ).map((occurrence, occurrenceIndex) => (
                 <tr key={occurrenceIndex}>
-                  {props.occurrenceStepAvailable.map(
-                    (column, colIndex) => (
-                      <td
-                        key={`${column}-${occurrenceIndex}-${colIndex}`}
-                        data-field={getOccurrenceStepLabelByStepValue(column)}
-                      >
-                        {renderCellContent(column, occurrence, props.loading)}
-                      </td>
-                    )
-                  )}
+                  {props.occurrenceStepAvailable.map((column, colIndex) => (
+                    <td
+                      key={`${column}-${occurrenceIndex}-${colIndex}`}
+                      data-field={getOccurrenceStepLabelByStepValue(column)}
+                    >
+                      {renderCellContent(column, occurrence, props.loading)}
+                    </td>
+                  ))}
                 </tr>
               ))}
             </tbody>
