@@ -96,17 +96,19 @@ const ServiceChildForm = (props: IChildForm) => {
   }, [props.occurrence?.vehicleChassis]);
   const getModules = (): any[] => {
     return [
-      ...(dtcModules?.map((module) => ({
-        id: module.module ?? '',
-        name: module.module,
-        spn: module.spn,
-        fmi: module.fmi,
-        disabled: true,
-      })) ?? []),
+      ...(getDefaultModules() ?? []),
       ...(props.occurrence?.modules ?? []),
     ]
   }
-
+  const getDefaultModules = () => {
+    return dtcModules.map((module) => ({
+      id: module.module ?? '',
+      name: module.module,
+      spn: module.spn,
+      fmi: module.fmi,
+      disabled: true,
+    }))
+  }
   return (
     <>
       {props.hiddenFields.includes("serviceBaySchedule") ||
@@ -682,7 +684,7 @@ const ServiceChildForm = (props: IChildForm) => {
                       const newDtcModules = [
                         ...(props.occurrence?.modules ?? []),
                       ];
-                      newDtcModules[index] = {
+                      newDtcModules[index - (getDefaultModules()?.length ?? 0)] = {
                         ...module,
                         name: e.target.value,
                         id: module.id,
@@ -715,7 +717,7 @@ const ServiceChildForm = (props: IChildForm) => {
                       const newDtcModules = [
                         ...(props.occurrence?.modules ?? []),
                       ];
-                      newDtcModules[index] = {
+                      newDtcModules[index - (getDefaultModules()?.length ?? 0)] = {
                         ...module,
                         spn: e.target.value,
                         id: module.id,
@@ -748,7 +750,7 @@ const ServiceChildForm = (props: IChildForm) => {
                       const newDtcModules = [
                         ...(props.occurrence?.modules ?? []),
                       ];
-                      newDtcModules[index] = {
+                      newDtcModules[index - (getDefaultModules()?.length ?? 0)] = {
                         ...module,
                         fmi: e.target.value,
                         id: module.id,
