@@ -45,8 +45,8 @@ export const OccurrenceDto = (data: any): Occurrence => {
     value === "true" || value === "-"
       ? true
       : value === "false"
-      ? false
-      : undefined;
+        ? false
+        : undefined;
 
   return {
     id: data.uuid,
@@ -186,15 +186,17 @@ export const OccurrenceDto = (data: any): Occurrence => {
   };
 };
 
-const removeDuplicatedStepsWithoutEnd = (steps: any[]) => {
+const removeDuplicatedStepsWithoutEnd = (steps: any[], isFinished?: boolean) => {
   const stepsWithoutEnd = steps.filter((step: any) => !step.endDate && !step.dtEnd);
 
-  return steps.map((step: any) => {
-    const withoutEndIndex = stepsWithoutEnd.findIndex((stepWithoutEnd: any) => stepWithoutEnd.stepName === step.stepName && stepWithoutEnd.dtStart === step.dtStart)
-    if (withoutEndIndex === -1) return step;
-    else if (withoutEndIndex === 0) return step;
-    return null;
-  }).filter(Boolean)
+  return steps
+    .filter((step: any) => isFinished ? step.endDate : true)
+    .map((step: any) => {
+      const withoutEndIndex = stepsWithoutEnd.findIndex((stepWithoutEnd: any) => stepWithoutEnd.stepName === step.stepName && stepWithoutEnd.dtStart === step.dtStart)
+      if (withoutEndIndex === -1) return step;
+      else if (withoutEndIndex === 0) return step;
+      return null;
+    }).filter(Boolean)
 }
 
 export const SummaryOccurrenceDto = (data: any): Occurrence => {
@@ -210,7 +212,7 @@ export const SummaryOccurrenceDto = (data: any): Occurrence => {
     vehicleHourmeter: data.hourMeter,
     criticality: data.criticality,
     scheduleId: data.scheduleUuid,
-    steps: processOccurrenceSteps(removeDuplicatedStepsWithoutEnd(data.steps), true),
+    steps: processOccurrenceSteps(removeDuplicatedStepsWithoutEnd(data.steps, data.finished || !!data.endDate), true),
     serviceBaySchedule: data.serviceBaySchedule?.active
       ? ServiceBayScheduleDto(data.serviceBaySchedule)
       : undefined,
