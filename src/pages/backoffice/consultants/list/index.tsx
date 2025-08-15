@@ -1,6 +1,7 @@
 import { Button, Dialog, Spinner } from '@rio-cloud/rio-uikit';
 import { useConsultants } from '../../../../hooks/useConsultants';
 import ConsultantForm from '../form/ConsultantForm';
+import { RestrictArea } from '../../../../components/restrictArea';
 
 const ConsultantListContent = () => {
   const { 
@@ -21,14 +22,19 @@ const ConsultantListContent = () => {
     setShowDeleteDialog,
     editConsultant,
     addConsultant,
+    userHasAccess,
   } = useConsultants();
 
-  if (loading) {
+  if (loading || userHasAccess === null ) {
     return (
       <div className="flex justify-center items-center h-64">
         <Spinner />
       </div>
     );
+  }
+
+  if (!userHasAccess) {
+    return <RestrictArea showBackButton={false} />;
   }
 
   if (error) {

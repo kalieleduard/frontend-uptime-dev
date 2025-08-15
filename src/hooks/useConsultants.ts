@@ -1,8 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Consultant, ConsultantFormData } from '../models/consultant';
 import { fetchConsultants, createConsultant, updateConsultant, deleteConsultant } from '../api/consultant';
+import { useSelector } from 'react-redux';
+import { getUserProfile } from '../configuration/login/loginSlice';
+import { fetchUserId } from '../api/fetchUser';
 
 export const useConsultants = () => {
+  const userProfile = useSelector(getUserProfile);
+
   const [consultants, setConsultants] = useState<Consultant[]>([]);
   const [loading, setLoading] = useState(true);
   const [deleteLoading, setDeleteLoading] = useState(false);
@@ -13,10 +18,27 @@ export const useConsultants = () => {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [consultantToDelete, setConsultantToDelete] = useState<Consultant | null>(null);
 
+  const [userHasAccess, setUserHasAccess] = useState<boolean | null>(null);
+
   const loadConsultants = async () => {
     setLoading(true);
     setError(null);
     try {
+      const userId = await fetchUserId(userProfile);
+      if (!userId) {
+        setUserHasAccess(false);
+        return;
+      }
+
+      const authorizedUserIds = import.meta.env.VITE_BACKOFFICE_AUTHORIZED_USER_IDS?.split(',').map((id: string) => id.trim()) || [];
+      const isAuthorized = authorizedUserIds.includes(userId);
+      if (!isAuthorized) {
+        setUserHasAccess(false);
+        return;
+      }
+
+      setUserHasAccess(true);
+
       const data = await fetchConsultants({ page: 0, limit: 100 });
       setConsultants([...data]);
     } catch (err) {
@@ -132,5 +154,6 @@ export const useConsultants = () => {
     handleFormSuccess,
     setShowForm,
     setShowDeleteDialog,
+    userHasAccess,
   };
 };
