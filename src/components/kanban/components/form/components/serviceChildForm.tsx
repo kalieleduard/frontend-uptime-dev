@@ -16,9 +16,7 @@ import { useEffect } from "react";
 import { FailureType } from "../../../../../enums/failureTypes";
 import { failureTypeToModeMap } from "../../../../../enums/failureTypeToModeMap";
 import { PartsChildForm } from "./partsChildForm";
-import { fetchDtcModules } from "../../../../../api/fetchDtcModules";
-import { getAssetIdByChassis } from "../../../../../utils/assetUtils";
-import useAssets from "../../../../../hooks/useAssets";
+import { DtcAlertsHistoryDialog } from "../../../dialogs/dtcAlertsHistoryDialog";
 
 const ServiceChildForm = (props: IChildForm) => {
   const [newDispatches, setNewDispatches] = useState<OccurrenceDispatch[]>([]);
@@ -83,32 +81,6 @@ const ServiceChildForm = (props: IChildForm) => {
     return "";
   };
 
-  // Get DTC modules
-  const [dtcModules, setDtcModules] = useState<{ module: string, spn: string, fmi: string }[]>([]);
-  const { allAssets } = useAssets();
-  useEffect(() => {
-    const fetchData = async () => {
-      console.log(props.occurrence?.vehicleChassis)
-      const dtcModules = await fetchDtcModules(props.occurrence?.vehicleChassis ? [getAssetIdByChassis(allAssets, props.occurrence?.vehicleChassis) ?? ""] : []);
-      setDtcModules(dtcModules);
-    }
-    fetchData();
-  }, [props.occurrence?.vehicleChassis]);
-  const getModules = (): any[] => {
-    return [
-      ...(getDefaultModules() ?? []),
-      ...(props.occurrence?.modules ?? []),
-    ]
-  }
-  const getDefaultModules = () => {
-    return dtcModules.map((module) => ({
-      id: module.module ?? '',
-      name: module.module,
-      spn: module.spn,
-      fmi: module.fmi,
-      disabled: true,
-    }))
-  }
   return (
     <>
       {props.hiddenFields.includes("serviceBaySchedule") ||
@@ -661,11 +633,12 @@ const ServiceChildForm = (props: IChildForm) => {
         </div>
 
         {props.hiddenFields.includes("modules") ? null : (
-          <div className={`${(props.disabledAllFields || props.disabledFields.includes("modules")) && (getModules().length ?? 0) === 0 ? "hidden" : "relative border border-gray-300 rounded-md px-4 py-8 my-10"}`}>
+          <div className={`${(props.disabledAllFields || props.disabledFields.includes("modules")) && ((props.occurrence?.modules ?? []).length ?? 0) === 0 ? "hidden" : "relative border border-gray-300 rounded-md px-4 py-8 my-10"}`}>
             <div className="absolute -top-3 left-4 bg-white px-2 text-gray-600 font-medium">
               Módulos
             </div>
-            {getModules().map((module, index) => (
+            <DtcAlertsHistoryDialog chassis={props.occurrence?.vehicleChassis ?? ''} />
+            {(props.occurrence?.modules ?? []).map((module, index) => (
               <div key={index} className="flex justify-between w-full gap-6">
                 <div
                   className={`form-group form-group-lg w-full ${props.hasError &&
@@ -684,7 +657,7 @@ const ServiceChildForm = (props: IChildForm) => {
                       const newDtcModules = [
                         ...(props.occurrence?.modules ?? []),
                       ];
-                      newDtcModules[index - (getDefaultModules()?.length ?? 0)] = {
+                      newDtcModules[index] = {
                         ...module,
                         name: e.target.value,
                         id: module.id,
@@ -717,7 +690,7 @@ const ServiceChildForm = (props: IChildForm) => {
                       const newDtcModules = [
                         ...(props.occurrence?.modules ?? []),
                       ];
-                      newDtcModules[index - (getDefaultModules()?.length ?? 0)] = {
+                      newDtcModules[index] = {
                         ...module,
                         spn: e.target.value,
                         id: module.id,
@@ -750,7 +723,7 @@ const ServiceChildForm = (props: IChildForm) => {
                       const newDtcModules = [
                         ...(props.occurrence?.modules ?? []),
                       ];
-                      newDtcModules[index - (getDefaultModules()?.length ?? 0)] = {
+                      newDtcModules[index] = {
                         ...module,
                         fmi: e.target.value,
                         id: module.id,
