@@ -88,7 +88,7 @@ export default function ExportProgressDialog({
 
         <div className="px-5 py-3 border-t border-gray-200 flex justify-end gap-2">
           <button className="btn btn-default" onClick={onClose}>
-            {stage === "done" ? "Fechar" : "Ocultar"}
+            Fechar
           </button>
         </div>
       </div>

@@ -1,5 +1,5 @@
 import { AssetSummaryDto, UptimeAssetDto } from "../dtos/assetDto";
-import { Asset, AssetConnectStatus, AssetGeoLocation, AssetMetrics, AssetModel, AssetPlanList, SummaryAsset } from "../models/asset";
+import { Asset, AssetConnectStatus, AssetGeoLocation, AssetMetrics, AssetModel, AssetPlanList, MailaAsset, SummaryAsset } from "../models/asset";
 import ApiService from "../services/api";
 
 export const fetchSummaryAssets = async (): Promise<SummaryAsset[]> => {
@@ -156,6 +156,29 @@ export const fetchAssetModels = async (): Promise<AssetModel[]> => {
         if (response.status === 200) {
             return response.data;
         } else return [];
+    } catch (error) {
+        console.error(error);
+        return [];
+    }
+}
+
+export const fetchMailaAssets = async (assetIds: string[]): Promise<MailaAsset[]> => {
+    const apiService = new ApiService(import.meta.env.VITE_ALERTS_URL, 'rio-maintenance');
+    try {
+        const response = await apiService.post<{data: MailaAsset[]}>(
+            `/vehicleStatus`,
+            {
+                "assetIds": assetIds,
+                "tagIds": [],
+                "startAt": new Date(new Date().setDate(new Date().getDate() - 1)).toISOString(),
+                "endAt": new Date().toISOString(),
+                "pageSize": 1000,
+                "page": 0,
+                "filterType": "NONE"
+            }
+        );
+        
+        return response.data?.data ?? [];
     } catch (error) {
         console.error(error);
         return [];

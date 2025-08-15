@@ -31,12 +31,13 @@ import useAssetAlert from "../../../../hooks/useAssetAlert";
 import useAssetCampaign from "../../../../hooks/useAssetCampaign";
 import useAssetManuals from "../../../../hooks/useAssetManuals";
 import useAssetPeriodicReview from "../../../../hooks/useAssetPeriodicReviews";
+import { useRioPlansCache } from "../../../../hooks/useAssets";
+
 import {
   renderTableCaption,
   renderTableHead,
 } from "../../../../utils/tableUtils";
 
-import "../styles.scss";
 import {
   fetchMaintenance,
   IAssetSummary,
@@ -47,6 +48,8 @@ import { fetchAssetsByRioPlans } from "../../../../api/fetchBigNumbers";
 import { exportAssetsToExcel } from "../../../../utils/exportAssetsToExcel";
 import { calcProgress } from "../../../../utils/exportProgress";
 import ExportProgressDialog from "../../../../components/exportProgressDialog";
+
+import "../styles.scss";
 
 interface IMaintenanceTableProps {
   assets: Asset[];
@@ -198,8 +201,8 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                 <div className="text-size-11 margin-top-5 text-color-highlight !line-clamp-2">
                   {asset?.lastOdometerUpdate
                     ? `Atualizado em ${asset?.lastOdometerUpdate?.toLocaleDateString(
-                        "pt-BR"
-                      )}`
+                      "pt-BR"
+                    )}`
                     : ""}
                 </div>
               </SimpleTooltip>
@@ -269,8 +272,8 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                 <div className="text-size-11 margin-top-5 text-color-highlight !line-clamp-2">
                   {asset?.lastHourmeterUpdate
                     ? `Atualizado em ${asset?.lastHourmeterUpdate?.toLocaleDateString(
-                        "pt-BR"
-                      )}`
+                      "pt-BR"
+                    )}`
                     : ""}
                 </div>
               </SimpleTooltip>
@@ -325,26 +328,43 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
   };
 
   const renderRioPlan = (asset: Asset) => {
-    const plans = props.assetsPlans.find(plan => plan.assetId === asset.id)?.plan.map(plan => plan.name).filter(Boolean).join(', ');
-    return plans ? (
-      <span className="text-color-gray line-clamp-2">{plans}</span>
-    ) : (
-      <button
-        type="button"
-        className="btn btn-primary"
-        onClick={() =>
-          window.open(
-            "https://latam-marketplace.rio.cloud/customerCenter/services",
-            "_blank"
-          )
+    let plans;
+
+    const cache = useRioPlansCache.getState().cache;
+    if (Object.keys(cache).length !== 0) {
+      const plansList = [];
+      for (const [cacheKey, cachedData] of Object.entries(cache)) {
+        if (!useRioPlansCache.getState().isCacheValid(cacheKey)) continue;
+        const plansData = cachedData.data;
+        for (const [planName, assetIds] of Object.entries(plansData)) {
+          if (assetIds.includes(asset.id)) plansList.push(planName);
         }
-      >
-        <span
-          className="rioglyph rioglyph-shopping-cart"
-          aria-hidden="true"
-        ></span>
-      </button>
-    );
+      }
+      plans = plansList.join(', ');
+    }
+
+    return <div className="text-center">
+      {plans ? (
+        <span className="text-color-gray line-clamp-2">{plans}</span>
+      ) : (
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={() =>
+            window.open(
+              "https://latam-marketplace.rio.cloud/customerCenter/services",
+              "_blank"
+            )
+          }
+        >
+          <span
+            className="rioglyph rioglyph-shopping-cart"
+            aria-hidden="true"
+          ></span>
+        </button>
+      )}
+    </div>
+
   };
 
   return (
@@ -398,7 +418,7 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                     column.value,
                     column.label,
                     "veiculo",
-                    () => {}
+                    () => { }
                   )
                 )}
               </tr>
@@ -495,7 +515,7 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                     column.value,
                     column.label,
                     "veiculo",
-                    () => {}
+                    () => { }
                   )
                 )}
               </tr>
@@ -568,12 +588,12 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                               )
                                 ? "rioglyph rioglyph-wifi text-color-status-available padding-right-5"
                                 : ["Offline", "Desconectado"].includes(
-                                    props.assetsConnectionStatus.find(
-                                      (el) => el.assetId === asset.id
-                                    )?.connection ?? ""
-                                  )
-                                ? "rioglyph rioglyph-wifi-off padding-right-5"
-                                : undefined
+                                  props.assetsConnectionStatus.find(
+                                    (el) => el.assetId === asset.id
+                                  )?.connection ?? ""
+                                )
+                                  ? "rioglyph rioglyph-wifi-off padding-right-5"
+                                  : undefined
                             }
                           ></span>
                           {["Online", "Conectado"].includes(
@@ -633,45 +653,44 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
                           {asset.schedulings?.previous?.[
                             asset.schedulings?.previous?.length - 1
                           ] && (
-                            <div
-                              className="display-flex flex-column"
-                              key={assetIndex}
-                            >
-                              <span className="flex items-center justify-between">
-                                {
-                                  asset.schedulings?.previous?.[
-                                    asset.schedulings?.previous?.length - 1
-                                  ]?.checkup?.name
-                                }
-                                <span
-                                  className={
+                              <div
+                                className="display-flex flex-column"
+                                key={assetIndex}
+                              >
+                                <span className="flex items-center justify-between">
+                                  {
                                     asset.schedulings?.previous?.[
                                       asset.schedulings?.previous?.length - 1
-                                    ]?.date
-                                      ? "rioglyph-ok-circle text-color-status-available"
-                                      : ""
+                                    ]?.checkup?.name
                                   }
-                                ></span>
-                              </span>
-                              <span
-                                className={`truncate ${
-                                  asset.schedulings?.previous?.[
+                                  <span
+                                    className={
+                                      asset.schedulings?.previous?.[
+                                        asset.schedulings?.previous?.length - 1
+                                      ]?.date
+                                        ? "rioglyph-ok-circle text-color-status-available"
+                                        : ""
+                                    }
+                                  ></span>
+                                </span>
+                                <span
+                                  className={`truncate ${asset.schedulings?.previous?.[
                                     asset.schedulings?.previous?.length - 1
                                   ]?.date
                                     ? "text-color-info"
                                     : "text-color-secondary"
-                                }`}
-                              >
-                                {!asset.schedulings?.previous?.[
-                                  asset.schedulings?.previous?.length - 1
-                                ]?.date
-                                  ? ""
-                                  : `Realizada em ${asset.schedulings?.previous?.[
+                                    }`}
+                                >
+                                  {!asset.schedulings?.previous?.[
+                                    asset.schedulings?.previous?.length - 1
+                                  ]?.date
+                                    ? ""
+                                    : `Realizada em ${asset.schedulings?.previous?.[
                                       asset.schedulings?.previous?.length - 1
                                     ]?.date.toLocaleDateString("pt-BR")}`}
-                              </span>
-                            </div>
-                          )}
+                                </span>
+                              </div>
+                            )}
                         </div>
                       )}
 

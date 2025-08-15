@@ -180,6 +180,49 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
 
     const searchByChassis = useMemo(() => debounce(async (searchTerm: string) => setChassisFilter(prev => prev = searchTerm), 500), []);
 
+    // ---------- Helpers p/ exportação (não afetam a UI) ----------
+    const buildFilters = (override?: { chassisListFilter?: string[] }) => ({
+        criticalityFilter:
+            criticalityFilter === "undefined" ? undefined : criticalityFilter,
+        typeFilter: typeFilter.length > 0 ? typeFilter : undefined,
+        chassisListFilter:
+            override?.chassisListFilter ??
+            (chassisFilter === "" && uniqueAssetIds
+                ? getChassisList(uniqueAssetIds)
+                : chassisFilter
+                    ? [chassisFilter]
+                    : undefined),
+        startDateFilter: startDateFilter?.start,
+        endDateFilter: startDateFilter?.end,
+        updateDateFilter: updateDateFilter?.start,
+        updateDateFilterEnd: updateDateFilter?.end,
+        dealershipFilter: dealershipFilter,
+    });
+
+    /** Busca página “crua” para o exportador */
+    const fetchOccurrencePage = async ({
+        page,
+        size = limit,
+    }: {
+        page: number;
+        size?: number;
+    }): Promise<Occurrence[]> => {
+        const data = await fetchOccurenceList(
+            buildFilters(),
+            userRole,
+            page,
+            size,
+            finalizedFilter || finishedFilter
+        );
+        return data;
+    };
+
+    /** Reseta paginação da UI quando necessário (ex.: antes de novo carregamento total) */
+    const resetPaging = () => {
+        setPage(0);
+        setHasMoreData(true);
+    };
+
     const getOccurrenceList = async ({ localPage, localChassisListFilter }: { localPage?: number, localChassisListFilter?: string[] }) => {
         if (localPage === 0 || page === 0) setLoading(true);
         else setLoadingMoreData(true);
@@ -280,7 +323,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
 
         try {
             await changeOccurrenceStep(occurrence, to);
-            
+
             const newToStep: OccurrenceStep = {
                 id: '',
                 step: to,
@@ -329,7 +372,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
                     .map(occurrenceEl => occurrenceEl.id === occurrence.id ? newOccurrence : occurrenceEl),
             ]);
 
-            if(occurrence.createdByUserProfileId) {
+            if (occurrence.createdByUserProfileId) {
                 try {
                     sendBotMessage(
                         `O chamado do veículo ${occurrence.vehicleName ?? ''} com chassi ${occurrence.vehicleChassis ?? ''} está na etapa: ${OccurrenceStepLabelEnum[toStepEnum] ?? to}`,
@@ -339,7 +382,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
                     console.error("Erro ao enviar mensagem:", error);
                 }
             }
-            
+
             return newOccurrence as Occurrence;
         } catch (error: any) {
             console.error("Erro ao atualizar:", error);
@@ -351,27 +394,27 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
         if (!occurrence) return false;
 
         // Validate part orders
-        if(occurrence.partOrders && occurrence.partOrders.length > 0) {
-            const missingPartOrders = occurrence.partOrders.filter(partOrder => 
+        if (occurrence.partOrders && occurrence.partOrders.length > 0) {
+            const missingPartOrders = occurrence.partOrders.filter(partOrder =>
                 partOrder.number === undefined || partOrder.number === null || partOrder.number === "" ||
                 partOrder.date === undefined || partOrder.date === null
             );
             if (missingPartOrders.length > 0) return false;
         }
-        
+
         // Validate parts order list
         if (occurrence.partOrderParts && occurrence.partOrderParts.length > 0) {
             const missingParts = occurrence.partOrderParts.filter(part => part.partNumber === undefined || part.partNumber === null || part.partNumber === "");
             if (missingParts.length > 0) return false;
         }
-        
+
         return requiredFields.every(field => {
             // Validate array attributes
-            if(field === 'failures') return occurrence.failures && occurrence.failures?.length > 0;
-            if(field === 'modules') return occurrence.modules && occurrence.modules?.length > 0;
-            if(field === 'partOrders') return occurrence.partOrders && occurrence.partOrders?.length > 0;
-            if(field === 'partOrderParts') return occurrence.partOrderParts && occurrence.partOrderParts?.length > 0;
-            if(field === 'partOrderDeliveryDates') return occurrence.partOrderDeliveryDates && occurrence.partOrderDeliveryDates?.length > 0;
+            if (field === 'failures') return occurrence.failures && occurrence.failures?.length > 0;
+            if (field === 'modules') return occurrence.modules && occurrence.modules?.length > 0;
+            if (field === 'partOrders') return occurrence.partOrders && occurrence.partOrders?.length > 0;
+            if (field === 'partOrderParts') return occurrence.partOrderParts && occurrence.partOrderParts?.length > 0;
+            if (field === 'partOrderDeliveryDates') return occurrence.partOrderDeliveryDates && occurrence.partOrderDeliveryDates?.length > 0;
 
             const value = occurrence[field as keyof Occurrence];
             return value !== undefined && value !== null && value !== "";
@@ -383,13 +426,13 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
 
         // Validate part orders list
         if (occurrence.partOrders && occurrence.partOrders.length > 0) {
-            const missingPartOrders = occurrence.partOrders.filter(partOrder => 
+            const missingPartOrders = occurrence.partOrders.filter(partOrder =>
                 partOrder.number === undefined || partOrder.number === null || partOrder.number === "" ||
                 partOrder.date === undefined || partOrder.date === null
             );
             if (missingPartOrders.length > 0) missingFields.push("partOrders");
         }
-        
+
         // Validate parts order list
         if (occurrence.partOrderParts && occurrence.partOrderParts.length > 0) {
             const missingParts = occurrence.partOrderParts.filter(part => part.partNumber === undefined || part.partNumber === null || part.partNumber === "");
@@ -398,11 +441,11 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
 
         missingFields.push(...requiredFields.filter(field => {
             // Validate array attributes
-            if(field === 'failures') return !(occurrence.failures && occurrence.failures?.length > 0);
-            if(field === 'modules') return !(occurrence.modules && occurrence.modules?.length > 0);
-            if(field === 'partOrders') return !(occurrence.partOrders && occurrence.partOrders?.length > 0);
-            if(field === 'partOrderParts') return !(occurrence.partOrderParts && occurrence.partOrderParts?.length > 0);
-            if(field === 'partOrderDeliveryDates') return !(occurrence.partOrderDeliveryDates && occurrence.partOrderDeliveryDates?.length > 0);
+            if (field === 'failures') return !(occurrence.failures && occurrence.failures?.length > 0);
+            if (field === 'modules') return !(occurrence.modules && occurrence.modules?.length > 0);
+            if (field === 'partOrders') return !(occurrence.partOrders && occurrence.partOrders?.length > 0);
+            if (field === 'partOrderParts') return !(occurrence.partOrderParts && occurrence.partOrderParts?.length > 0);
+            if (field === 'partOrderDeliveryDates') return !(occurrence.partOrderDeliveryDates && occurrence.partOrderDeliveryDates?.length > 0);
 
             const value = occurrence[field as keyof Occurrence];
             return value === undefined || value === null || value === "";
@@ -502,7 +545,7 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
                 odometer: occurrence.vehicleOdometer ?? 0,
                 accountId: userProfile?.account ?? ''
             });
-            
+
             await reloadOccurrenceList(occurrence.id);
             return true;
         } catch (error: any) {
@@ -614,6 +657,8 @@ function useOccurrence(userRole: 'TOWER' | 'CONSULTANT' | 'MANAGER' | 'PARTNERSH
         getReview,
         reviewStep,
         occurrenceStepAvailable,
+        fetchOccurrencePage,
+        resetPaging,
     }
 }
 
