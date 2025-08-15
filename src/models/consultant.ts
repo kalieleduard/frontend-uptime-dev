@@ -11,6 +11,7 @@ export interface Consultant {
 }
 
 export interface ConsultantFormData {
+  id: string;
   firstName: string;
   lastName: string;
   accountId: string;

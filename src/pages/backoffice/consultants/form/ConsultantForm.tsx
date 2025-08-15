@@ -21,6 +21,7 @@ const ConsultantForm: React.FC<ConsultantFormProps> = ({
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const [formData, setFormData] = useState<ConsultantFormData>({
+    id: '',
     firstName: '',
     lastName: '',
     accountId: '',
@@ -32,6 +33,7 @@ const ConsultantForm: React.FC<ConsultantFormProps> = ({
   useEffect(() => {
     if (consultant) {
       setFormData({
+        id: consultant.id ?? '',
         firstName: consultant.firstName,
         lastName: consultant.lastName,
         accountId: consultant.accountId,
@@ -44,6 +46,10 @@ const ConsultantForm: React.FC<ConsultantFormProps> = ({
 
   const validateForm = (): boolean => {
     const newErrors: Record<string, string> = {};
+
+    if (!formData.id.trim()) {
+      newErrors.id = 'ID do consultor é obrigatório';
+    }
 
     if (!formData.firstName.trim()) {
       newErrors.firstName = 'Primeiro nome é obrigatório';
@@ -116,6 +122,21 @@ const ConsultantForm: React.FC<ConsultantFormProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className="text-size-h3">Dados do Consultor</div>
         <div>
+          <div>
+            <label htmlFor="id" className="block font-medium text-gray-700 mb-2">
+              ID do Consultor *
+            </label>
+            <ClearableInput
+              id="id"
+              value={formData.id}
+              onChange={(value) => handleInputChange('id', value)}
+              placeholder="Digite o ID do consultor"
+              disabled={!!consultant?.id}
+            />
+          </div>
+        </div>
+
+        <div>
           <label htmlFor="firstName" className="block font-medium text-gray-700 mb-2">
             Primeiro Nome *
           </label>
@@ -141,7 +162,7 @@ const ConsultantForm: React.FC<ConsultantFormProps> = ({
 
         <div>
           <label htmlFor="accountId" className="block font-medium text-gray-700 mb-2">
-            ID da Conta *
+            ID da Conta (Torre) *
           </label>
           <ClearableInput
             id="accountId"

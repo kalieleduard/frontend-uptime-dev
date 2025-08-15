@@ -49,16 +49,15 @@ const renderCellContent = (
     return (
       <div className="flex items-center gap-4">
         <span
-          className={`w-[9px] h-[9px] rounded-full ${
-            criticalityColorMap[
-              occurrence.criticality as keyof typeof criticalityColorMap
+          className={`w-[9px] h-[9px] rounded-full ${criticalityColorMap[
+            occurrence.criticality as keyof typeof criticalityColorMap
             ]
-          } inline-block`}
+            } inline-block`}
         />
         <span>
           {
             criticalityLabelMap[
-              occurrence.criticality as keyof typeof criticalityLabelMap
+            occurrence.criticality as keyof typeof criticalityLabelMap
             ]
           }
         </span>
@@ -131,8 +130,8 @@ const renderCellContent = (
     stepFound.dtEnd ? "Concluído" : "Em progresso",
     stepFound.dtStart
       ? formatMilisecondsInDaysHoursMinutes(
-          getDurationMs(stepFound.dtStart, stepFound.dtEnd)
-        )
+        getDurationMs(stepFound.dtStart, stepFound.dtEnd)
+      )
       : "",
   ];
 
@@ -149,8 +148,8 @@ const renderCellContent = (
     status === "Concluído"
       ? "bg-[#ECFDF3] text-[#067647] border border-[#ABEFC6]"
       : status === "Em progresso"
-      ? "bg-[#F0F9FF] text-[#026AA2] border border-[#B9E6FE]"
-      : "bg-gray-200 text-gray-600";
+        ? "bg-[#F0F9FF] text-[#026AA2] border border-[#B9E6FE]"
+        : "bg-gray-200 text-gray-600";
 
   return (
     <div className="flex gap-[5px]">
@@ -214,7 +213,7 @@ const TableKanbanView = (props: TableKanbanViewProps) => {
                     column.value,
                     column.label,
                     "veiculo",
-                    () => {}
+                    () => { }
                   )
                 )}
               </tr>
@@ -249,9 +248,8 @@ const TableKanbanView = (props: TableKanbanViewProps) => {
         </div>
 
         <div
-          className={`scrollabe-table ml-[770px] ${
-            scrolledClass ? "scrolled-ativo" : ""
-          }`}
+          className={`scrollabe-table ml-[770px] ${scrolledClass ? "scrolled-ativo" : ""
+            }`}
           ref={scrollableTableRef}
           data-scrolled={scrolledClass}
         >
@@ -277,7 +275,7 @@ const TableKanbanView = (props: TableKanbanViewProps) => {
                       column as keyof typeof OccurrenceStepLabelEnum
                     ],
                     "veiculo",
-                    () => {}
+                    () => { }
                   )
                 )}
               </tr>

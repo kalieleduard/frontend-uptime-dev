@@ -29,7 +29,7 @@ export const createConsultant = async (data: ConsultantFormData): Promise<Consul
   const apiService = new ApiService();
   
   try {
-    const response = await apiService.post<any>('/users/consultants', {...data, id: crypto.randomUUID()});
+    const response = await apiService.post<any>('/users/consultants', data);
     if (response.status !== 200) throw new Error("Error creating consultant");
     
     return {

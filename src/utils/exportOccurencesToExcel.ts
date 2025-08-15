@@ -5,7 +5,7 @@ import {
   OccurrenceStepLabelEnum,
   getOccurrenceStepLabelByStepValue,
 } from "../enums/occurrenceStep";
-import { formatMilisecondsInDaysHoursMinutes } from "../utils/dateUtils";
+import { formatMilisecondsInDaysHoursMinutes } from "./dateUtils";
 
 export type ExportOccStage = "writing";
 
