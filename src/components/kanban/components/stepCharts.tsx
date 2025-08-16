@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import BarChart from "@rio-cloud/rio-uikit/BarChart";
 import Bar from "@rio-cloud/rio-uikit/Bar";
 import LineChart from "@rio-cloud/rio-uikit/LineChart";
@@ -34,6 +34,20 @@ export const StepCharts = (props: {
     "average"
   );
   const [timePeriod, setTimePeriod] = useState<"daily" | "monthly">("daily");
+  const [viewportWidth, setViewportWidth] = useState<number>(
+    typeof window !== "undefined" ? window.innerWidth : 1200
+  );
+
+  useEffect(() => {
+    const onResize = () => setViewportWidth(window.innerWidth);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  const isResponsiveView = viewportWidth <= 1024;
+  const chartWidthMultiplier = isResponsiveView ? 80 : 100;
+  const defaultChartMinWidth = isResponsiveView ? 400 : 600;
+  const dynamicBarSize = isResponsiveView ? 48 : 60;
 
   // Função para ajustar dados com altura mínima para barras
   const adjustDataWithMinHeight = (data: any[], minHeightPercentage: number = 5) => {
@@ -76,7 +90,7 @@ export const StepCharts = (props: {
         y={y - 6}
         textAnchor="middle"
         fill="#a7afbb"
-        fontSize="16px"
+        fontSize={isResponsiveView ? "12px" : "16px"}
       >
         {label}
       </text>
@@ -212,9 +226,9 @@ export const StepCharts = (props: {
 
   return (
     <>
-      <div className="flex justify-between items-center gap-4 bg-[#E8EDF3] rounded">
-        <div className="flex overflow-hidden gap-6">
-          <div>
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-[#E8EDF3] rounded">
+        <div className="flex flex-col md:flex-row md:flex-wrap overflow-visible gap-6 w-full md:flex-1">
+          <div className="justify-content-center flex items-center flex-shrink-0">
             <button
               className={`btn rounded-tr-none rounded-br-none w-1/2 ${
                 selectedMetric === "average" ? "btn-primary" : "btn-default"
@@ -261,7 +275,7 @@ export const StepCharts = (props: {
         />
       </div>
 
-      <div className="bg-white shadow rounded text-sm">
+      <div className="bg-white shadow rounded text-sm p-4  ">
         {selectedMetric === "average" && (
           <>
             <span className="flex w-full justify-between text-size-16 font-semibold p-8">
@@ -279,67 +293,54 @@ export const StepCharts = (props: {
             </span>
 
             {showAverageTimeChart && (
-              <div className="flex items-center overflow-x-auto pb-2 mb-4">
-                {props.occurrenceStepAvailable.map((stepEnum) => (
-                  <div
-                    key={stepEnum}
-                    onClick={() =>
-                      setActiveTab(
-                        OccurrenceStepEnum[
-                          stepEnum as keyof typeof OccurrenceStepEnum
-                        ]
-                      )
-                    }
-                    className={`flex flex-col justify-center border-b-2 border-t-2 text-left transition bg-gray-100 h-[65px] px-4 flex-1 min-w-0 cursor-pointer ${
-                      activeTab ===
-                      OccurrenceStepEnum[
-                        stepEnum as keyof typeof OccurrenceStepEnum
-                      ]
+              <div className="flex items-center overflow-x-auto flex-nowrap pb-2 mb-4 -mx-4 px-4 snap-x snap-mandatory gap-3">
+                {props.occurrenceStepAvailable.map((stepEnum) => {
+                  const stepKey =
+                    OccurrenceStepEnum[
+                    stepEnum as keyof typeof OccurrenceStepEnum
+                    ];
+                  const isActive = activeTab === stepKey;
+                  return (
+                    <div
+                      key={stepEnum}
+                      onClick={() => setActiveTab(stepKey)}
+                      className={`flex flex-col justify-center border-b-2 border-t-2 text-left transition bg-gray-100 h-[65px] px-4 flex-none min-w-[150px] sm:flex-1 sm:min-w-0 cursor-pointer ${isActive
                         ? "bg-white text-color-primary font-semibold border-b-4 border-b-[#30B4C0]"
                         : "hover:bg-gray-100 text-color-gray"
-                    } ${
-                      stepEnum !==
-                      props.occurrenceStepAvailable[
-                        props.occurrenceStepAvailable.length - 1
-                      ]
-                        ? "border-r-[1px]"
-                        : ""
-                    }`}
-                  >
-                    <div className="text-size-12 line-clamp-2 h-[25px]">
-                      {
-                        OccurrenceStepLabelEnum[
+                        } ${stepEnum !==
+                          props.occurrenceStepAvailable[
+                          props.occurrenceStepAvailable.length - 1
+                          ]
+                          ? "border-r-[1px]"
+                          : ""
+                        } snap-start`}
+                    >
+                      <div className="text-size-12 line-clamp-2 h-[25px]">
+                        {
+                          OccurrenceStepLabelEnum[
                           stepEnum as keyof typeof OccurrenceStepLabelEnum
-                        ]
-                      }
-                    </div>
-                    <div className="font-semibold text-size-16 truncate mt-2">
-                      {props.averageTimeAnalytics[
-                        OccurrenceStepEnum[
-                          stepEnum as keyof typeof OccurrenceStepEnum
-                        ]
-                      ]?.length > 0
-                        ? contentWithTooltip(
+                          ]
+                        }
+                      </div>
+                      <div className="font-semibold text-size-16 truncate mt-2">
+                        {props.averageTimeAnalytics[stepKey]?.length > 0
+                          ? contentWithTooltip(
                             formatMilisecondsInDaysHoursMinutes(
-                              ((props.averageTimeAnalytics[
-                                OccurrenceStepEnum[
-                                  stepEnum as keyof typeof OccurrenceStepEnum
-                                ]
-                              ]?.reduce((acc, curr) => {
-                                return acc + (curr.averageInMinutes ?? 0);
-                              }, 0) ?? 0) /
-                                props.averageTimeAnalytics[
-                                  OccurrenceStepEnum[
-                                    stepEnum as keyof typeof OccurrenceStepEnum
-                                  ]
-                                ]?.length) *
+                              ((props.averageTimeAnalytics[stepKey]?.reduce(
+                                (acc, curr) => {
+                                  return acc + (curr.averageInMinutes ?? 0);
+                                },
+                                0
+                              ) ?? 0) /
+                                props.averageTimeAnalytics[stepKey]?.length) *
                                 60000
                             )
                           )
-                        : "0m"}
+                          : '0m'}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
 
@@ -349,26 +350,26 @@ export const StepCharts = (props: {
                   style={{
                     minWidth: "100%",
                     width: `${
-                      120 * (props.averageTimeAnalytics[activeTab]?.length || 0)
+                      chartWidthMultiplier *
+                      (props.averageTimeAnalytics[activeTab]?.length || 0)
                     }px`,
-                    height: "185px",
+                    height: isResponsiveView ? '150px' : '185px',
                   }}
+                  className="pb-2"
                 >
                   <BarChart
-                    data={
-                      adjustDataWithMinHeight(
-                        props.averageTimeAnalytics[activeTab]?.map(
-                          (item: {
-                            name: string;
-                            average: string;
-                            averageInMinutes: number;
-                          }) => ({
-                            label: item.name,
-                            time: item.averageInMinutes,
-                          })
-                        ) ?? []
-                      )
-                    }
+                    data={adjustDataWithMinHeight(
+                      props.averageTimeAnalytics[activeTab]?.map(
+                        (item: {
+                          name: string;
+                          average: string;
+                          averageInMinutes: number;
+                        }) => ({
+                          label: item.name,
+                          time: item.averageInMinutes,
+                        })
+                      ) ?? []
+                    )}
                     dataKey="label"
                     xAxisOptions={{
                       dataKey: "label",
@@ -384,8 +385,8 @@ export const StepCharts = (props: {
                     }}
                     width={Math.max(
                       (props.averageTimeAnalytics[activeTab]?.length || 0) *
-                        100,
-                      600
+                      chartWidthMultiplier,
+                      defaultChartMinWidth
                     )}
                     bars={[
                       <Bar
@@ -394,7 +395,7 @@ export const StepCharts = (props: {
                         dataKey={(e: any) => e.time}
                         radius={[3, 3, 0, 0]}
                         label={<CustomLabel />}
-                        barSize={80}
+                        barSize={dynamicBarSize}
                         color={isHistorico ? "gray" : "color-highlight"}
                       />,
                     ]}
@@ -425,7 +426,7 @@ export const StepCharts = (props: {
             </span>
 
             {showQuantityChart && (
-              <div className="flex items-center justify-between overflow-x-auto pb-2 mb-4">
+              <div className="flex items-center overflow-x-auto flex-nowrap pb-2 mb-4 -mx-4 px-4 snap-x snap-mandatory gap-3">
                 {props.occurrenceStepAvailable.map((stepEnum) => (
                   <div
                     key={stepEnum}
@@ -436,13 +437,13 @@ export const StepCharts = (props: {
                         ]
                       )
                     }
-                    className={`flex flex-col justify-center border-b-2 border-t-2 text-left transition bg-gray-100 h-[65px] px-4 flex-1 min-w-0 cursor-pointer ${
+                    className={`flex flex-col justify-center border-b-2 border-t-2 text-left transition bg-gray-100 h-[65px] px-4 flex-none min-w-[150px] sm:flex-1 sm:min-w-0 cursor-pointer ${
                       activeTab ===
                       OccurrenceStepEnum[
                         stepEnum as keyof typeof OccurrenceStepEnum
                       ]
-                        ? "bg-white text-color-primary font-bold border-b-4 border-b-[#30B4C0]"
-                        : "hover:bg-gray-100 text-color-gray"
+                      ? "bg-white text-color-primary font-bold border-b-4 border-b-[#30B4C0]"
+                      : "hover:bg-gray-100 text-color-gray"
                     } ${
                       stepEnum !==
                       props.occurrenceStepAvailable[
@@ -450,9 +451,9 @@ export const StepCharts = (props: {
                       ]
                         ? "border-r-[1px]"
                         : ""
-                    }`}
+                      } snap-start`}
                   >
-                    <div className="text-size-12  line-clamp-2 h-[25px]">
+                    <div className="text-size-12 line-clamp-2 h-[25px]">
                       {
                         OccurrenceStepLabelEnum[
                           stepEnum as keyof typeof OccurrenceStepLabelEnum
@@ -474,84 +475,101 @@ export const StepCharts = (props: {
             )}
 
             {showQuantityChart && (
-              <div className="height-200 overflow-x-auto max-w-full px-8 py-4">
-                <LineChart
-                  data={getDateRange(
-                    props.chartQuantityAnalytics[timePeriod][activeTab] ?? []
-                  )
-                    .map((date: string) => ({
-                      date,
-                      value:
-                        props.chartQuantityAnalytics[timePeriod][
-                          activeTab
-                        ]?.find(
-                          (item: {
-                            day?: string;
-                            yearMonth?: string;
-                            quantity: number;
-                          }) => item.day === date || item.yearMonth === date
-                        )?.quantity ?? 0,
-                    }))
-                    .map((item: { date: string; value: number }) => {
-                      if (timePeriod === "daily") {
-                        const [year, month, day] = item.date.split("-");
-                        item.date = `${day}-${month}-${year}`;
-                      } else if (timePeriod === "monthly") {
-                        const [year, month] = item.date.split("-");
-                        const monthNames = [
-                          "Jan",
-                          "Fev",
-                          "Mar",
-                          "Abr",
-                          "Mai",
-                          "Jun",
-                          "Jul",
-                          "Ago",
-                          "Set",
-                          "Out",
-                          "Nov",
-                          "Dez",
-                        ];
-                        item.date = `${
-                          monthNames[parseInt(month) - 1]
-                        }/${year}`;
-                      }
-                      return {
-                        date: item.date,
-                        qtd: item.value,
-                      };
-                    })}
-                  dataKey={(entry: LineData) => entry.date}
-                  xAxisOptions={{ padding: { left: 30, right: 30 } }}
-                  showGrid
-                  tooltip={false}
-                  margin={{ bottom: 15, top: 25 }}
-                  gridOptions={{
-                    vertical: false,
-                    horizontal: false,
-                    strokeDasharray: "0",
-                    stroke: "gray-lighter",
+              <div className="w-full px-4 sm:px-20 py-4 overflow-x-auto">
+                <div
+                  style={{
+                    width: isResponsiveView
+                      ? `${Math.max(
+                        (props.chartQuantityAnalytics[timePeriod][activeTab]
+                          ?.length || 0) * (isResponsiveView ? 160 : 130),
+                        500
+                      )}px`
+                      : '100%',
+                    height: 250,
                   }}
-                  style={{ color: "#a7afbb", fontSize: 14 }}
-                  lines={[
-                    <Line
-                      key="line"
-                      dataKey="qtd"
-                      type="linear"
-                      strokeWidth={2}
-                      isAnimationActive={false}
-                      label={{
-                        offset: 10,
-                        position: "top",
-                        fill: "#a7afbb",
-                        fontSize: 14,
-                        formatter: (value: number) =>
-                          value > 0 ? `${value}` : "",
-                      }}
-                      strokeColor={isHistorico ? "gray" : "color-highlight"}
-                    />,
-                  ]}
-                />
+                >
+                  <LineChart
+                    className="w-full h-full"
+                    data={getDateRange(
+                      props.chartQuantityAnalytics[timePeriod][activeTab] ?? []
+                    )
+                      .map((date: string) => ({
+                        date,
+                        value:
+                          props.chartQuantityAnalytics[timePeriod][
+                            activeTab
+                          ]?.find(
+                            (item: {
+                              day?: string;
+                              yearMonth?: string;
+                              quantity: number;
+                            }) => item.day === date || item.yearMonth === date
+                          )?.quantity ?? 0,
+                      }))
+                      .map((item: { date: string; value: number }) => {
+                        if (timePeriod === "daily") {
+                          const [year, month, day] = item.date.split('-');
+                          item.date = `${day}-${month}-${year}`;
+                        } else if (timePeriod === "monthly") {
+                          const [year, month] = item.date.split("-");
+                          const monthNames = [
+                            "Jan",
+                            "Fev",
+                            "Mar",
+                            "Abr",
+                            "Mai",
+                            "Jun",
+                            "Jul",
+                            "Ago",
+                            "Set",
+                            "Out",
+                            "Nov",
+                            "Dez",
+                          ];
+                          item.date = `${monthNames[parseInt(month) - 1]
+                            }/${year}`;
+                        }
+                        return { date: item.date, qtd: item.value };
+                      })}
+                    dataKey={(entry: LineData) => entry.date}
+                    xAxisOptions={{
+                      padding: { left: 30, right: 30 },
+                      tick: {
+                        angle: -25,
+                        textAnchor: isResponsiveView ? 'end' : 'middle',
+                        dy: isResponsiveView ? 0 : 3
+                      } as any
+                    }}
+                    showGrid
+                    tooltip={false}
+                    margin={{ bottom: isResponsiveView ? 35 : 15, top: 25 }}
+                    gridOptions={{
+                      vertical: false,
+                      horizontal: false,
+                      strokeDasharray: "0",
+                      stroke: "gray-lighter",
+                    }}
+                    style={{ color: "#a7afbb", fontSize: 14 }}
+                    lines={[
+                      <Line
+                        key="line"
+                        dataKey="qtd"
+                        type="linear"
+                        strokeWidth={2}
+                        isAnimationActive={false}
+                        label={{
+                          offset: 10,
+                          position: "top",
+                          fill: "#a7afbb",
+                          fontSize: 14,
+                          formatter: (value: number) =>
+                            value > 0 ? `${value}` : "",
+                        }}
+                        strokeColor={isHistorico ? "gray" : "color-highlight"}
+                      />,
+                    ]}
+                  />
+                </div>
               </div>
             )}
           </>

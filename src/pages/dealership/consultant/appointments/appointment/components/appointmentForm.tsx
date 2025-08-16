@@ -51,8 +51,8 @@ const AppointmentForm = ({
   return (
     <>
       <div className="schedule-consultant">
-        <div className="schedule-consultant overflow-auto bg-white flex">
-          <div className="w-2/3">
+        <div className="schedule-consultant overflow-auto bg-white flex flex-wrap">
+          <div className="w-full lg:w-2/3 md:w-full">
             <div className="schedule-consultant__header">
               <h2 className="text-color-black font-semibold">
                 Agendamento de revisão preventiva
@@ -130,8 +130,8 @@ const AppointmentForm = ({
                 </div>
               )}
 
-              <div className="flex justify-between w-full gap-6">
-                <div className="form-group form-group-lg w-1/3">
+              <div className="w-full grid grid-cols-12 gap-6">
+                <div className="col-span-12 md:col-span-6 lg:col-span-4 form-group form-group-lg">
                   <label htmlFor="placa">Placa do veículo</label>
                   <input
                     id="placa"
@@ -143,7 +143,7 @@ const AppointmentForm = ({
                   />
                 </div>
 
-                <div className="form-group form-group-lg w-1/3">
+                <div className="col-span-12 md:col-span-6 lg:col-span-4 form-group form-group-lg">
                   <label htmlFor="model">Modelo do veículo</label>
                   <input
                     id="model"
@@ -154,7 +154,7 @@ const AppointmentForm = ({
                   />
                 </div>
 
-                <div className="form-group form-group-lg w-1/3">
+                <div className="col-span-12 md:col-span-6 lg:col-span-4 form-group form-group-lg">
                   <label htmlFor="group">Grupo de manutenção*</label>
                   <Select
                     id="group"
@@ -201,14 +201,12 @@ const AppointmentForm = ({
                     disabled={disableAssetGroup}
                   />
                 </div>
-              </div>
 
-              <div className="flex justify-between w-full gap-6">
-                <div className="form-group form-group-lg w-1/3">
-                  <label htmlFor="placa">Odômetro</label>
+                <div className="col-span-12 md:col-span-6 lg:col-span-4 form-group form-group-lg">
+                  <label htmlFor="odometro">Odômetro</label>
                   <div className="input-group">
                     <input
-                      id="placa"
+                      id="odometro"
                       className="form-control"
                       type="text"
                       placeholder="Odômetro"
@@ -238,10 +236,10 @@ const AppointmentForm = ({
                   </div>
                 </div>
 
-                <div className="form-group form-group-lg w-1/3">
-                  <label htmlFor="placa">Horímetro</label>
+                <div className="col-span-12 md:col-span-6 lg:col-span-4 form-group form-group-lg">
+                  <label htmlFor="horimetro">Horímetro</label>
                   <input
-                    id="placa"
+                    id="horimetro"
                     className="form-control"
                     type="text"
                     placeholder="Horímetro"
@@ -270,7 +268,7 @@ const AppointmentForm = ({
                   />
                 </div>
 
-                <div className="form-group form-group-lg w-1/3">
+                <div className="col-span-12 md:col-span-6 lg:col-span-4 form-group form-group-lg">
                   <label htmlFor="cnh">CNH do motorista</label>
                   <div className="input-group">
                     <input
@@ -330,7 +328,7 @@ const AppointmentForm = ({
                       )
                         return null;
                       return (
-                        <div className="avalilable-revisions border rounded">
+                        <div className="avalilable-revisions border rounded mb-2 lg:mb-0">
                           <Checkbox
                             onChange={() => {
                               let schedulingTypes = form?.schedulingTypes;
@@ -463,13 +461,13 @@ const AppointmentForm = ({
               </div>
             </div>
           </div>
-          <div className="w-1/3 calendar-col">
-            <h3>Calendário</h3>
+          <div className="w-full lg:w-1/3 md:w-full calendar-col">
+            <h3 className="text-center">Calendário</h3>
 
             <div className="mb-4">
               <div className="calendar-row margin-top-10">
                 <div className="flex items-center justify-between mb-2 calendar-row__month">
-                  <button onClick={previousWeek}>
+                  <button onClick={previousWeek} className="calendar-nav-btn">
                     <span className="rioglyph rioglyph-chevron-left text-color-status-available"></span>
                   </button>
                   <span className="text-size-16 text-color-status-resting font-semibold capitalize">
@@ -480,11 +478,11 @@ const AppointmentForm = ({
                       })
                       .replace(" de ", "/")}
                   </span>
-                  <button onClick={nextWeek}>
+                  <button onClick={nextWeek} className="calendar-nav-btn">
                     <span className="rioglyph rioglyph-chevron-right text-color-status-available"></span>
                   </button>
                 </div>
-                <div className="flex justify-between text-center p-2 calendar-row__days">
+                <div className="flex justify-between text-center p-2 calendar-row__days overflow-x-auto">
                   {(weekDays ?? []).map((weekDay: any) => {
                     const isDisabled = (() => {
                       const prevDay = new Date(weekDay.date);
@@ -541,7 +539,7 @@ const AppointmentForm = ({
 
               {choosedDate && (
                 <div className="select-date-row">
-                  <h5>Selecione uma hora</h5>
+                  <h5 className="text-center">Selecione uma hora</h5>
                   <div className="hour-slots flex flex-col">
                     {(() => {
                       if (!choosedDate) return null;
@@ -589,7 +587,7 @@ const AppointmentForm = ({
                           return (
                             <div
                               key={`${hour}-${minute}`}
-                              className={`hour-row flex gap-6 ${isSelected ? "active" : ""
+                              className={`hour-row flex gap-3 lg:gap-6 md:gap-4 ${isSelected ? "active" : ""
                                 }`}
                               onClick={() => {
                                 if (!isUnavailable)
@@ -622,21 +620,21 @@ const AppointmentForm = ({
             </div>
           </div>
           <div className="fixed-footer">
-            <div className="page-info flex justify-end">
-              <span className="text-color-status-resting text-size-16 text-right">
+            <div className="page-info flex justify-center items-center mb-2">
+              <span className="text-color-status-resting text-size-16 text-center w-full">
                 Informações do veículo e serviços
               </span>
             </div>
-            <div className="flex justify-between navigation-buttons step-1">
+            <div className="navigation-buttons step-1 flex flex-row  gap-2 w-full justify-between px-2">
               <button
-                className="px-4 py-2 rounded-lg font-semibold button-color"
+                className="px-3 py-2 flex justify-items-start rounded-lg font-semibold button-color w-1/2"
                 onClick={() => setShowDialog(true)}
               >
-                <span className="rioglyph rioglyph-arrow-left text-size-16"></span>{" "}
+                <span className="rioglyph rioglyph-arrow-left text-size-16 mr-1"></span>
                 Voltar
               </button>
               <button
-                className="px-4 py-2 btn btn-primary"
+                className="px-3 py-2 btn btn-primary w-auto justify-items-start"
                 disabled={!formIsValid()}
                 onClick={goToSummary}
               >

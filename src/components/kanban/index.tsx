@@ -1,12 +1,9 @@
 import useOccurrence from "../../hooks/useOccurrence";
 
-import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 import { Button } from "@rio-cloud/rio-uikit";
 
 import { StepCharts } from "./components/stepCharts";
 import FilterRow from "./components/filterRow";
-import NewOccurrenceButton from "./components/newOccurrenceButton";
-import TypeButtonGroup from "./components/typeButtonGroup";
 import CardView from "./components/cardView";
 import EmptyData from "./components/emptyData";
 import { OccurrenceDispatch, OccurrenceStep } from "../../models/occurrence";
@@ -24,6 +21,7 @@ import { useOccurrenceExport } from "../../hooks/useOccurrenceExport";
 import ExportProgressKanbanDialog from "../../components/exportProgressKanbanDialog";
 
 import "./styles.scss";
+import useMediaQuery from "@mui/material/useMediaQuery";
 
 export interface IForm {
   occurrence: Occurrence | null;
@@ -164,6 +162,8 @@ const KanbanPage = (props: IKanbanPageProps) => {
   );
 
   const { partners } = usePartner();
+  const isMobile = useMediaQuery('(max-width: 768px)');
+
 
   const {
     open: exportOpen,
@@ -203,24 +203,9 @@ const KanbanPage = (props: IKanbanPageProps) => {
       />
       <div
         className={`flex items-center justify-between gap-4 mt-4 relative ${
-          isMobile() ? "flex-wrap" : ""
+          isMobile ? "flex-wrap" : ""
         }`}
       >
-        <div className="absolute top-[30px]">
-          {props.persona !== "MANAGER" &&
-            props.persona !== "PARTNERSHIP" &&
-            !props.finalized && (
-              <NewOccurrenceButton
-                partners={partners}
-                create={create}
-                isValidStep={(
-                  requiredFields: string[],
-                  newOccurrence: Occurrence
-                ) => isValidStep(requiredFields, newOccurrence)}
-                persona={props.persona}
-              />
-            )}
-        </div>
 
         <FilterRow
           searchByChassis={searchByChassis}
@@ -236,17 +221,13 @@ const KanbanPage = (props: IKanbanPageProps) => {
           setFinishedFilter={setFinishedFilter}
           setDealershipFilter={setDealershipFilter}
           persona={props.persona}
-        />
+          viewType={viewType}
+          setViewType={setViewType}
+          create={create}
+          partners={partners}
+          isValidStep={isValidStep}
 
-        <div className="absolute flex gap-5 right-[0] top-[105px]">
-          <TypeButtonGroup viewType={viewType} setViewType={setViewType} />
-          <button
-            className="btn btn-default mt-[6px]"
-            onClick={handleExportAll}
-          >
-            <span className="rioglyph rioglyph-download !m-[0]"></span>
-          </button>
-        </div>
+        />
       </div>
 
       {!loading && occurrenceList.length === 0 ? (

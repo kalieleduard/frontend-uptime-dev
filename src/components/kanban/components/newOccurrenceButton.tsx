@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 import NewOccurrenceFormDialog from "../dialogs/newOccurrenceFormDialog";
 import { Occurrence } from "../../../models/occurrence";
 import {
   OccurrenceStepLabelEnum,
   OccurrenceStepEnum,
 } from "../../../enums/occurrenceStep";
+import { useMediaQuery } from "@mui/material";
 
 export interface INewOccurrenceButtonProps {
   create: (
@@ -18,6 +18,7 @@ export interface INewOccurrenceButtonProps {
 
 const NewOccurrenceButton = (props: INewOccurrenceButtonProps) => {
   const [showDialog, setShowDialog] = useState(false);
+  const isResponsiveView = useMediaQuery("(max-width: 1024px)");
 
   const [occurrence, setOccurrence] = useState<Occurrence>({
     steps: [
@@ -34,10 +35,10 @@ const NewOccurrenceButton = (props: INewOccurrenceButtonProps) => {
   } as Occurrence);
 
   return (
-    <div className={`flex items-center ${isMobile() ? "w-full" : ""}`}>
+    <div className={`flex items-center ${isResponsiveView ? "w-full" : ""}`}>
       <button
         type="button"
-        className={`btn bg-primary ${isMobile() ? "w-full" : "mt-4"}`}
+        className={`btn bg-primary ${isResponsiveView ? "w-full" : "mt-4"}`}
         onClick={() => {
           setOccurrence({} as Occurrence);
           setShowDialog(true);
@@ -47,7 +48,7 @@ const NewOccurrenceButton = (props: INewOccurrenceButtonProps) => {
         <span className="padding-left-5">Criar chamado</span>
       </button>
 
-      {!isMobile() ? (
+      {!isResponsiveView ? (
         <div className="border border-left-only border-width-2 mx-5 h-6 text-center mt-4" />
       ) : null}
 

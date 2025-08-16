@@ -3,6 +3,7 @@ import "./styles.css";
 import { ScheduleViewType } from "../..";
 import SearchAutocomplete from "../../../../../../components/form/searchAutocomplete";
 import { ServiceBaySchedule } from "../../../../../../models/serviceBay";
+import { useMediaQuery } from "@mui/material";
 
 interface ICalendarTitleProps {
   currentDate: Date;
@@ -30,6 +31,8 @@ const Title = ({
   openScheduleModal
 }: ICalendarTitleProps) => {
 
+  const isResponsiveView = useMediaQuery("(max-width: 1024px)");
+
   const getFormatedFirstWeekDay = () => {
     if (firstWeekDay.getMonth() !== lastWeekDay.getMonth()) {
       return firstWeekDay
@@ -52,58 +55,84 @@ const Title = ({
 
   return (
     <div
-      className="height-80 width-100pct display-grid gap-20 grid-cols-2-1fr-auto"
+      className={`${isResponsiveView ? 'mobile-calendar-header' : 'height-80'} width-100pct ${isResponsiveView ? 'display-flex flex-direction-column' : 'display-grid gap-20 grid-cols-2-1fr-auto'}`}
       style={{ borderBottomWidth: 1 }}
     >
-      <div className="display-flex align-items-center">
+      <div className={`display-flex align-items-center ${isResponsiveView ? 'mobile-date-row padding-10' : ''}`}>
         <span
           className="rioglyph rioglyph-th-list padding-15 text-size-20 cursor-pointer"
           onClick={handleScheduleSidebar}
         />
-
-        {scheduleViewType === "month" && (
-          <span className="padding-15 text-medium text-capitalize week-calendar-title">
-            {currentDate.toLocaleDateString("pt-BR", { month: "long" })}{" "}
-            <span className="text-normal">{lastWeekDay.getFullYear()}</span>
-          </span>
-        )}
-
-        {scheduleViewType === "week" && (
-          <span className="padding-15 text-medium text-capitalize week-calendar-title">
-            {getFormatedFirstWeekDay()}
-            {renderFirstWeekFullYear()}-
-            {lastWeekDay
-              .toLocaleDateString("pt-BR", { day: "2-digit", month: "long" })
-              .replace(/ de /g, " ")}{" "}
-            <span className="text-normal">{lastWeekDay.getFullYear()}</span>
-          </span>
-        )}
-
-        {scheduleViewType === "day" && (
-          <span className="padding-15 text-medium text-capitalize week-calendar-title">
-            <span className="text-normal">
-              {currentDate.toLocaleDateString("pt-BR", { weekday: "long" })},{" "}
+        <div className="display-flex align-items-center" style={{ width: isResponsiveView ? '100%' : 'auto' }}>
+          {scheduleViewType === "month" && (
+            <span className={`text-medium text-capitalize week-calendar-title ${isResponsiveView ? 'mobile-title' : 'padding-15'}`}>
+              {currentDate.toLocaleDateString("pt-BR", { month: "long" })}{" "}
+              <span className="text-normal">{lastWeekDay.getFullYear()}</span>
             </span>
-            {currentDate
-              .toLocaleDateString("pt-BR", { day: "2-digit", month: "long" })
-              .replace(/ de /g, " ")}
-            <span className="text-normal"> {currentDate.getFullYear()}</span>
-          </span>
+          )}
+
+          {scheduleViewType === "week" && (
+            <span className={`text-medium text-capitalize week-calendar-title ${isResponsiveView ? 'mobile-title' : 'padding-15'}`}>
+              {getFormatedFirstWeekDay()}
+              {renderFirstWeekFullYear()}-
+              {lastWeekDay
+                .toLocaleDateString("pt-BR", { day: "2-digit", month: "long" })
+                .replace(/ de /g, " ")}{" "}
+              <span className="text-normal">{lastWeekDay.getFullYear()}</span>
+            </span>
+          )}
+
+          {scheduleViewType === "day" && (
+            <span className={`text-medium text-capitalize week-calendar-title ${isResponsiveView ? 'mobile-title' : 'padding-15'}`}>
+              <span className="text-normal">
+                {currentDate.toLocaleDateString("pt-BR", { weekday: "long" })},{" "}
+              </span>
+              {currentDate
+                .toLocaleDateString("pt-BR", { day: "2-digit", month: "long" })
+                .replace(/ de /g, " ")}
+              <span className="text-normal"> {currentDate.getFullYear()}</span>
+            </span>
+          )}
+        </div>
+        {!isResponsiveView && (
+          <div className="padding-10">
+            <Select
+              placeholder="Tipo de cronograma"
+              options={[
+                { id: "month", label: "Mês" },
+                { id: "week", label: "Semana" },
+                { id: "day", label: "Dia" },
+              ]}
+              onChange={(item) => setScheduleViewType(item!.id as ScheduleViewType)}
+              btnClassName="btn btn-primary btn-outline"
+              value={[scheduleViewType]}
+            />
+          </div>
         )}
-
-        <Select
-          placeholder="Tipo de cronograma"
-          options={[
-            { id: "month", label: "Mês" },
-            { id: "week", label: "Semana" },
-            { id: "day", label: "Dia" },
-          ]}
-          onChange={(item) => setScheduleViewType(item!.id as ScheduleViewType)}
-          btnClassName="btn btn-primary btn-outline"
-          value={[scheduleViewType]}
-        />
-
-        <div className="w-[300px] ml-4">
+        {isResponsiveView && (
+          <div className="display-flex align-items-center padding-10 gap-10">
+            <Select
+              placeholder='Tipo de cronograma'
+              options={[
+                { id: 'month', label: 'Mês' },
+                { id: 'week', label: 'Semana' },
+                { id: 'day', label: 'Dia' }
+              ]}
+              onChange={item => setScheduleViewType(item!.id as ScheduleViewType)}
+              btnClassName='btn btn-primary btn-outline mobile-select'
+              value={[scheduleViewType]}
+            />
+            <button
+              type="button"
+              className="btn bg-highlight-darker mobile-create-btn ml-4"
+              onClick={onCreateSchedule}
+            >
+              <span className="text-capitalize">Criar</span>
+              <span className="rioglyph rioglyph-plus-sign" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+        <div className={`${isResponsiveView ? 'w-full mt-2' : 'w-[300px] ml-4'}`}>
           <SearchAutocomplete
             id="5"
             placeholder="Busque por chassi"
@@ -124,7 +153,6 @@ const Title = ({
               if (e.schedule?.startDate) {
                 goToDate(e.schedule?.startDate);
               }
-              
               if (e.schedule) {
                 openScheduleModal(e.schedule);
               }
@@ -134,7 +162,7 @@ const Title = ({
           />
         </div>
       </div>
-
+      {!isResponsiveView && (
       <div className="display-flex align-items-center padding-20">
         <button
           type="button"
@@ -147,6 +175,7 @@ const Title = ({
           <span className="rioglyph rioglyph-plus-sign" aria-hidden="true" />
         </button>
       </div>
+      )}
     </div>
   );
 };

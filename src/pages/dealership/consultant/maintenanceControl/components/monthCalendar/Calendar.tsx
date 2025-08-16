@@ -9,12 +9,12 @@ const Calendar = ({ dayChoosed, chooseDay }: IMonthCalendarProps) => {
 		<div>
 			<div className='display-grid gap-20 grid-cols-6 text-capitalize-first-word text-size-16 padding-10 text-medium'>
 				<div 
-					className='display-flex align-items-center cursor-pointer'
+					className='display-flex justify-content-start align-items-center cursor-pointer'
 					onClick={() => chooseDay(new Date(dayChoosed.getFullYear(), dayChoosed.getMonth(), 0))}
 				>
 					<img src="/assets/images/arrow.svg" alt="Seta" style={{ transform: 'rotate(180deg)' }} />
 				</div>
-				<div className='grid-colspan-4 text-capitalize'>
+				<div className='grid-colspan-4 text-capitalize display-flex justify-content-center'>
 					{dayChoosed.toLocaleString('pt-BR', { month: 'long' })} - {dayChoosed.getFullYear()}
 				</div>
 				<div 
@@ -24,7 +24,7 @@ const Calendar = ({ dayChoosed, chooseDay }: IMonthCalendarProps) => {
 					<img src="/assets/images/arrow.svg" alt="Seta" />
 				</div>
 			</div>
-			<div className="padding-10">
+			<div className="padding-15">
 				<div className="display-grid gap-20 grid-cols-7 width-250">
 					{[...weekdays, ...days].map((day, index) => (
 						<div

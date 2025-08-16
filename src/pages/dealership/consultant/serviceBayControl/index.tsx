@@ -11,6 +11,7 @@ import { Loading } from "../../../../utils/loading";
 import ServiceBayList from "./components/serviceBayList";
 import useServiceBay from "../../../../hooks/useServiceBay";
 import { ServiceBay, ServiceBaySchedule } from "../../../../models/serviceBay";
+import { useMediaQuery } from "@mui/material";
 
 export type ScheduleViewType = "month" | "week" | "day";
 
@@ -41,6 +42,7 @@ const ServiceBayControl = (props: any) => {
   const [scheduleViewType, setScheduleViewType] = useState<ScheduleViewType>("week");
   const [showScheduleModal, setShowScheduleModal] = useState(false);
   const [schedule, setSchedule] = useState<ServiceBaySchedule | undefined>(undefined);
+  const isResponsiveView = useMediaQuery('(max-width: 1024px)');
   
   return (
     <>
@@ -52,8 +54,36 @@ const ServiceBayControl = (props: any) => {
             Agenda de controle de Box
           </div>
           <div className="panel panel-default panel-body shadow-default padding-0">
-            <div className="display-flex gap-10">
-              {scheduleSidebar && (
+              <div className={`${isResponsiveView ? 'display-flex flex-direction-column' : 'display-flex gap-10'}`}>
+                {isResponsiveView && scheduleSidebar && (
+                  <div className="mobile-calendar-container">
+                    <div className="mobile-calendar-centered">
+                      <MonthCalendar
+                        dayChoosed={currentDate}
+                        chooseDay={setCurrentDate}
+                      />
+                    </div>
+                    <NextSchedulings
+                      todaySchedule={todaySchedule}
+                      tomorrowSchedule={tomorrowSchedule}
+                    />
+                    <ServiceBayList
+                      serviceBays={serviceBays}
+                      serviceBayIdsSelected={serviceBayIdsSelected}
+                      selectServiceBay={(serviceBayId) => {
+                        setServiceBayIdsSelected((prev) => {
+                          if (prev.includes(serviceBayId)) {
+                            return prev.filter((id) => id !== serviceBayId);
+                          }
+                          return [...prev, serviceBayId];
+                        });
+                      }}
+                      onCreateServiceBay={async (name) => await save({ name } as ServiceBay)}
+                      onRemoveServiceBay={remove}
+                    />
+                  </div>
+                )}
+                {scheduleSidebar && !isResponsiveView && (
                 <div className="flex-basis-250">
                   <MonthCalendar
                     dayChoosed={currentDate}
@@ -80,7 +110,13 @@ const ServiceBayControl = (props: any) => {
                 </div>
               )}
 
-              <div style={{ borderLeftWidth: 1 }} className="w-full">
+                <div
+                  style={{
+                    borderLeftWidth: !isResponsiveView && scheduleSidebar ? 1 : 0,
+                    borderTopWidth: isResponsiveView && scheduleSidebar ? 1 : 0
+                  }}
+                  className="width-100pct"
+                >
                 <Schedule
                   serviceBays={
                     serviceBays.filter((serviceBay) => serviceBayIdsSelected.includes(serviceBay.id ?? ""))

@@ -1,5 +1,6 @@
 import { ServiceBay, ServiceBaySchedule } from "../../../../../../models/serviceBay";
 import SchedulingCard from "./SchedulingCard";
+import useMediaQuery from "@mui/material/useMediaQuery";
 
 interface IDayProps {
   serviceBays: ServiceBay[];
@@ -15,6 +16,8 @@ const Day = ({
   consultantMonthSchedule,
   openScheduleModal,
 }: IDayProps) => {
+  const isResponsiveView = useMediaQuery("(max-width: 1024px)");
+
   const getCard = (date: Date, hour: number) => {
     if (getServiceBaySchedule(date, hour)) {
       return (
@@ -129,16 +132,25 @@ const Day = ({
     <table className="width-100pct table-fixed">
       <thead>
         <tr>
-          <th className="width-10 height-20"></th>
-          <th style={{ width: 100 }} />
+          <th className={`height-20 ${isResponsiveView ? 'width-20' : 'width-10'}`}></th>
+          <th style={{ width: isResponsiveView ? 'calc(100% / 80px)' : 100 }} />
         </tr>
       </thead>
       <tbody>
         {Array.from({ length: 24 }).map((_, hour) => {
           return (
             <tr key={hour}>
-              <td className="display-flex justify-content-center align-items-center">{`${hour < 10 ? `0${hour}` : hour}:00`}</td>
-              <td style={{ height: 121, width: 100 }} className={`border`}>
+              <td className="display-flex justify-content-center align-items-center"
+                style={{
+                  width: isResponsiveView ? 80 : 'auto',
+                  minWidth: isResponsiveView ? 80 : 'auto',
+                  fontSize: isResponsiveView ? '12px' : '14px',
+                  padding: isResponsiveView ? '5px' : '8px'
+                }}>{`${hour < 10 ? `0${hour}` : hour}:00`}</td>
+              <td style={{
+                height: isResponsiveView ? 50 : 60,
+                width: isResponsiveView ? 'calc(100% - 80px)' : 100
+              }} className={`border`}>
                 {getCard(currentDate, hour)}
               </td>
             </tr>

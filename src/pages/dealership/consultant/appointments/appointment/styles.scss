@@ -1,7 +1,7 @@
 .schedule-consultant {
   .schedule-consultant {
     margin: -30px;
-    padding: 30px 30px 200px 30px;
+    padding: 30px 30px 120px 30px;
 
     &__header {
       h2 {
@@ -32,6 +32,18 @@
 
     .calendar-col {
       padding: 30px;
+
+      @media (min-width: 769px) and (max-width: 1024px) {
+        padding: 25px 15px;
+        margin-top: 15px;
+      }
+
+      @media (max-width: 768px) {
+        padding: 20px 0;
+        margin-top: 20px;
+        width: 100%;
+      }
+
       h3 {
         text-align: center;
         font-size: 16px;
@@ -41,10 +53,10 @@
 
       .calendar-row {
         background-color: #e5ebf0;
-        height: 145px;
+        min-height: 145px;
         display: flex;
         flex-direction: column;
-        padding-top: 25px;
+        padding: 25px 5px 10px 10px;
         border-bottom: 1px solid #d0d8de;
 
         &__month {
@@ -59,11 +71,11 @@
         &__days {
           width: 75%;
           margin: 10px auto;
+          min-height: 90px;
 
           @media (max-width: 1366px) {
             width: 92%;
           }
-
           .day-card {
             border-radius: 100%;
             width: 40px;
@@ -74,7 +86,7 @@
           .active-date {
             .day-card {
               background-color: #329da6 !important;
-              color: #fff !important;
+              color: #000 !important;
             }
           }
         }
@@ -83,25 +95,22 @@
   }
 
   .fixed-footer {
-    box-shadow: 0 -2px 8px #00000014;
-    background-color: #ffffff;
-    margin: 0 0 0 -30px;
     position: fixed;
     bottom: 0;
+    left: 50px;
     width: 98%;
-    z-index: 20;
+    z-index: 100;
+    margin: 0;
+    box-shadow: 0 -2px 8px #00000014;
+    background: #fff;
+    border-top: 1px solid #e4e7ec;
+    display: flex;
+    flex-direction: column;
+    padding: 5px 20px;
 
-    .page-info {
-      border: 1px solid #e4e7ec;
-      margin: 0 0 30px;
-      box-shadow: 0 -2px 8px #00000014;
-      padding: 15px 30px;
-    }
-
-    .step-1 {
-      padding-bottom: 30px;
-      padding-left: 30px;
-      padding-right: 30px;
+    @media (max-width: 1024px) {
+      left: 50px;
+      width: calc(100vw - 40px);
     }
   }
 
@@ -116,7 +125,20 @@
     .hour-slots {
       gap: 24px;
       max-height: 680px;
-      overflow: scroll;
+      overflow: auto;
+
+      @media (min-width: 769px) and (max-width: 1024px) {
+        max-height: 480px;
+        gap: 18px;
+        padding: 0 15px;
+      }
+
+      @media (max-width: 768px) {
+        max-height: 300px;
+        gap: 15px;
+        padding: 0 10px;
+      }
+
       .hour-row {
         .hour-slot {
           color: #333333;

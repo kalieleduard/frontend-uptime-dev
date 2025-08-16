@@ -5,6 +5,7 @@ import useScheduling from "../../../../../hooks/useScheduling";
 import { Loading } from "../../../../../utils/loading";
 import { Asset } from "../../../../../models/asset";
 import { getAssetRioPlan } from "../../../../../services/assetService";
+import useMediaQuery from "@mui/material/useMediaQuery";
 
 
 const Details = (props: any) => {
@@ -13,11 +14,11 @@ const Details = (props: any) => {
     const { loading, scheduling } = useScheduling(id);
     const { allAssets } = useAssets();
     const [asset, setAsset] = useState<Asset | undefined>(undefined);
-
+    const isMobile = useMediaQuery("(max-width:768px)");
     useEffect(() => {
-        if(scheduling) {
+        if (scheduling) {
             const asset = allAssets.find(asset => asset.id === scheduling.asset?.id);
-            if(asset) setAsset(asset);
+            if (asset) setAsset(asset);
         }
     }, [scheduling]);
 
@@ -36,51 +37,29 @@ const Details = (props: any) => {
                             {scheduling?.scheduleNumber}
                         </h5>
 
-                        <div className="row schedule-data">
-                            <div className="col-4">
-                                <label className="block text-sm text-size-20 text-color-black font-bold margin-bottom-10">
-                                    Motorista
-                                </label>
-                                <div className="mt-1 p-2 border schedule-data__info">
-                                    <div className="truncate">
-                                        {scheduling?.driver?.name}
+                        <div
+                            className={`row schedule-data flex ${isMobile ? "flex-col gap-3" : ""
+                                }`}
+                        >
+                            {[
+                                { label: "Motorista", value: scheduling?.driver?.name, width: "col-4" },
+                                { label: "CNH", value: scheduling?.driver?.license, width: "col-2" },
+                                { label: "Telefone", value: scheduling?.driver?.phone, width: "col-3" },
+                                { label: "E-mail", value: scheduling?.driver?.email, width: "col-3" },
+                            ].map((field, index) => (
+                                <div key={index} className={`${isMobile ? "w-full mb-6" : field.width}`}>
+                                    <label className="block text-sm text-size-20 text-color-black font-bold mb-2">
+                                        {field.label}
+                                    </label>
+                                    <div className="mt-1 p-2 border schedule-data__info">
+                                        <div className="truncate">{field.value}</div>
                                     </div>
                                 </div>
-                            </div>
-                            <div className="col-2">
-                                <label className="block text-sm text-size-20 text-color-black font-bold margin-bottom-10">
-                                    CNH
-                                </label>
-                                <div className="mt-1 p-2 border schedule-data__info">
-                                    <div className="truncate">
-                                        {scheduling?.driver?.license}
-                                    </div>
-                                </div>
-                            </div>
-                            <div className="col-3">
-                                <label className="block text-sm text-size-20 text-color-black font-bold margin-bottom-10">
-                                    Telefone
-                                </label>
-                                <div className="mt-1 p-2 border schedule-data__info">
-                                    <div className="truncate">
-                                        {scheduling?.driver?.phone}
-                                    </div>
-                                </div>
-                            </div>
-                            <div className="col-3">
-                                <label className="block text-sm text-size-20 text-color-black font-bold margin-bottom-10">
-                                    E-mail
-                                </label>
-                                <div className="mt-1 p-2 border schedule-data__info">
-                                    <div className="truncate">
-                                        {scheduling?.driver?.email}
-                                    </div>
-                                </div>
-                            </div>
+                            ))}
                         </div>
 
                         <div className="p-4 bg-lighter margin-top-20 vehicle-detais">
-                            <div className="flex items-start gap-4">
+                            <div className={`flex ${isMobile ? "flex-col gap-4" : "items-start gap-4"} `}>
                                 <img
                                     src="/assets/images/vehicle-thumb.png"
                                     alt="Vehicle"
@@ -203,46 +182,57 @@ const Details = (props: any) => {
                             </div>
                         </div>
 
-                        <div className="revision-itens flex justify-between gap-6">
-                            <div className="w-1/3">
-                                <h5 className="text-size-20 text-color-black font-bold margin-bottom-10">
-                                    Concessionária
-                                </h5>
-                                <div className="p-4 bg-white border card">
-                                    <p className="m-0 text-size-h5">{scheduling?.dealership?.name}</p>
-                                    <p className="m-0">{scheduling?.dealership?.address}</p>
+                        <div
+                            className={`revision-itens flex ${isMobile ? "flex-col gap-4" : "justify-between gap-6"
+                                } mt-4`}
+                        >
+                            {[
+                                {
+                                    title: "Concessionária",
+                                    content: (
+                                        <>
+                                            <p className="m-0 text-size-h5">
+                                                {scheduling?.dealership?.name}
+                                            </p>
+                                            <p className="m-0">{scheduling?.dealership?.address}</p>
+                                        </>
+                                    ),
+                                },
+                                {
+                                    title: "Data e horário",
+                                    content: (
+                                        <>
+                                            <p className="m-0 text-size-h5">
+                                                {scheduling?.date.toLocaleDateString("pt-BR", {
+                                                    year: "numeric",
+                                                    month: "long",
+                                                    day: "2-digit",
+                                                })}
+                                            </p>
+                                            <p className="m-0">
+                                                {scheduling?.date.toLocaleTimeString("pt-BR", {
+                                                    hour: "2-digit",
+                                                    minute: "2-digit",
+                                                })}
+                                            </p>
+                                        </>
+                                    ),
+                                },
+                                {
+                                    title: "Consultor",
+                                    content: <p className="m-0 text-size-h5">{scheduling?.consultant}</p>,
+                                },
+                            ].map((item, idx) => (
+                                <div
+                                    key={idx}
+                                    className={`${isMobile ? "w-full mb-10" : "w-1/3"}`}
+                                >
+                                    <h5 className="text-size-20 text-color-black font-bold mb-2">
+                                        {item.title}
+                                    </h5>
+                                    <div className="p-4 bg-white border card">{item.content}</div>
                                 </div>
-                            </div>
-
-                            <div className="w-1/3">
-                                <h5 className="text-size-20 text-color-black font-bold margin-bottom-10">
-                                    Data e horário:
-                                </h5>
-                                <div className="p-4 bg-white border card">
-                                    <p className="m-0 text-size-h5">
-                                        {scheduling?.date.toLocaleDateString("pt-BR", {
-                                            year: "numeric",
-                                            month: "long",
-                                            day: "2-digit",
-                                        })}
-                                    </p>
-                                    <p className="m-0">
-                                        {scheduling?.date.toLocaleTimeString("pt-BR", {
-                                            hour: "2-digit",
-                                            minute: "2-digit",
-                                        })}
-                                    </p>
-                                </div>
-                            </div>
-
-                            <div className="w-1/3">
-                                <h5 className="text-size-20 text-color-black font-bold margin-bottom-10">
-                                    Consultor:
-                                </h5>
-                                <div className="p-4 bg-white border card">
-                                    <p className="m-0 text-size-h5">{scheduling?.consultant}</p>
-                                </div>
-                            </div>
+                            ))}
                         </div>
 
                         <div className="warning-row">
@@ -253,7 +243,10 @@ const Details = (props: any) => {
                                 indeferida por violação e ou mau uso.
                             </p>
                         </div>
-                        <div className="flex justify-between navigation-buttons step-4">
+                        <div
+                            className={`flex mt-4 ${isMobile ? "flex-col gap-2" : "justify-center"
+                                } navigation-buttons step-4`}
+                        >
                             <button className="back-btn" onClick={() => window.history.back()}>
                                 Voltar
                             </button>
