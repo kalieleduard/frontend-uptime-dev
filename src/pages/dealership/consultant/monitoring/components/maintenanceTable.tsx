@@ -36,6 +36,7 @@ import useAssetPeriodicReview from "../../../../../hooks/useAssetPeriodicReviews
 import useAssetManuals from "../../../../../hooks/useAssetManuals";
 import useTableScroll from "../../../../../hooks/useTableScroll";
 import { useRioPlansCache } from "../../../../../hooks/useAssets";
+import { useMediaQuery } from "@mui/material";
 
 import {
   fetchMaintenance,
@@ -120,6 +121,7 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
       setProgressError(err?.message || "Erro ao exportar");
     }
   };
+  const isResponsive = useMediaQuery("(max-width: 1024px)");
 
   const {
     hasAlert,
@@ -364,6 +366,261 @@ const MaintenanceTable = (props: IMaintenanceTableProps) => {
     </div>
 
   };
+
+
+  if (isResponsive) {
+    return (
+      <div className="tables-row overflow-x-auto w-full">
+        <table className="table table-head-filled table-bordered min-w-full">
+          <thead>
+            <tr>
+              {fixedColumns.map((column) =>
+                renderTableHead(
+                  column.value,
+                  column.label,
+                  "veiculo",
+                  () => { }
+                )
+              )}
+              {scrollableColumns.map((column) =>
+                renderTableHead(
+                  column.value,
+                  column.label,
+                  "veiculo",
+                  () => { }
+                )
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            {props.assets.map((asset, assetIndex) => (
+              <tr key={assetIndex}>
+                {fixedColumns.map((column, colIndex) => (
+                  <td key={`${column.value}-${assetIndex}-${colIndex}`} data-field={column.label}>
+                    {renderSchedulingData(column.value, asset)}
+
+                    {column.value === "veiculo" && (
+                      <div className="warning-vehicle">
+                        <span className="vehicle-name" title={asset.name}>
+                          {asset.name ?? asset.model}
+                        </span>
+                        {hasAlert(asset.id) ? (
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-action text-size-h6"
+                            onClick={() => handleAlertSidebar(asset.id)}
+                          >
+                            <span
+                              className="rioglyph rioglyph-warning-sign"
+                              aria-hidden="true"
+                            ></span>
+                          </button>
+                        ) : null}
+                      </div>
+                    )}
+
+                    {renderChassisData(column.value, asset)}
+                    {renderOdometerData(column.value, asset)}
+                    {renderHourmeterData(column.value, asset)}
+
+                    {column.value === "licensePlate" && (
+                      asset.licensePlate ? (
+                        <SimpleTooltip content={asset.licensePlate} placement="top">
+                          <div className="truncate">{asset.licensePlate}</div>
+                        </SimpleTooltip>
+                      ) : (
+                        <div className="animate-pulse">
+                          <div className="w-3/4 h-4 bg-gray-300 rounded" />
+                        </div>
+                      )
+                    )}
+
+                    {column.value === "accountName" && (
+                      asset.accountName ? (
+                        <SimpleTooltip content={asset.accountName} placement="top">
+                          <div className="line-clamp-3">{asset.accountName}</div>
+                        </SimpleTooltip>
+                      ) : (
+                        <div className="animate-pulse">
+                          <div className="w-3/4 h-4 bg-gray-300 rounded" />
+                        </div>
+                      )
+                    )}
+                  </td>
+                ))}
+                {scrollableColumns.map((column, colIndex) => (
+                  <td key={`${column.value}-${assetIndex}-${colIndex}`} data-field={column.label}>
+                    {renderChassisData(column.value, asset)}
+                    {renderOdometerData(column.value, asset)}
+                    {renderHourmeterData(column.value, asset)}
+
+                    {column.value === "acoes" && (
+                      hasCampaign(asset) ? (
+                        <div className="acoes-oficina cursor-pointer" onClick={() => handleCampaignsSidebar(asset)}>
+                          <span className="rioglyph rioglyph-calendar-today" />
+                          {(asset?.campaigns?.number ?? 0) > 0 && (
+                            <span className="alert-info">
+                              {asset?.campaigns?.number}
+                            </span>
+                          )}
+                        </div>
+                      ) : (
+                        <div className="acoes-oficina cursor-pointer">
+                          <span className="rioglyph rioglyph-calendar-today" />
+                        </div>
+                      )
+                    )}
+                    {column.value === "revisoes" && (
+                      asset.schedulings?.previous ? (
+                        <div className="revisoes-periodicas">
+                          <button
+                            type="button"
+                            className="btn btn-primary btn-action text-size-22"
+                            onClick={() => handlePeriodicReviewSidebar(asset)}
+                          >
+                            <span
+                              className="rioglyph rioglyph-book"
+                              aria-hidden="true"
+                            ></span>
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="animate-pulse">
+                          <div className="w-3/4 h-4 bg-gray-300 rounded" />
+                        </div>
+                      )
+                    )}
+
+                    {column.value === "score" && (
+                      <div className="text-center text-color-light">-</div>
+                    )}
+
+                    {column.value === "grupoManutencao" && (
+                      <div className="text-center">{asset.groupName}</div>
+                    )}
+
+                    {column.value === "status" && (
+                      <div className="truncate">
+                        <span
+                          className={
+                            ["Online", "Conectado"].includes(
+                              props.assetsConnectionStatus.find(
+                                (el) => el.assetId === asset.id
+                              )?.connection ?? ""
+                            )
+                              ? "rioglyph rioglyph-wifi text-color-status-available padding-right-5"
+                              : ["Offline", "Desconectado"].includes(
+                                props.assetsConnectionStatus.find(
+                                  (el) => el.assetId === asset.id
+                                )?.connection ?? ""
+                              )
+                                ? "rioglyph rioglyph-wifi-off padding-right-5"
+                                : undefined
+                          }
+                        ></span>
+                        {["Online", "Conectado"].includes(
+                          props.assetsConnectionStatus.find(
+                            (el) => el.assetId === asset.id
+                          )?.connection ?? ""
+                        )
+                          ? "Conectado"
+                          : "Não conectado"}
+                      </div>
+                    )}
+
+                    {column.value === "rio" && renderRioPlan(asset)}
+
+                    {column.value === "statusGarantia" && (
+                      <div className="status-garantia display-grid place-items-center">
+                        <span
+                          className={
+                            asset.warrantyStatus === "Em Garantia"
+                              ? "text-color-garantia"
+                              : "text-color-expirada"
+                          }
+                        >
+                          {asset.warrantyStatus}
+                        </span>
+                      </div>
+                    )}
+
+                    {column.value === "volksTotal" && (
+                      <div className="volks-total text-center">
+                        {asset.volksTotalPlan !== "" ? (
+                          <span className="text-color-gray">
+                            {asset.volksTotalPlan}
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            className="btn btn-primary"
+                            onClick={() => window.open("https://latam-marketplace.rio.cloud/customerCenter/services", "_blank")}
+                          >
+                            <span
+                              className="rioglyph rioglyph-shopping-cart"
+                              aria-hidden="true"
+                            ></span>
+                          </button>
+                        )}
+                      </div>
+                    )}
+
+                    {column.value === "ultimaRevisao" && (
+                      <div className="ultima-revisao">
+                        {asset.schedulings?.previous?.[asset.schedulings?.previous?.length - 1] && (
+                          <div
+                            className="display-flex flex-column"
+                            key={assetIndex}
+                          >
+                            <span className="flex items-center justify-between">
+                              {asset.schedulings?.previous?.[asset.schedulings?.previous?.length - 1]?.checkup?.name}
+                              <span
+                                className={
+                                  asset.schedulings?.previous?.[asset.schedulings?.previous?.length - 1]?.date
+                                    ? "rioglyph-ok-circle text-color-status-available"
+                                    : ""
+                                }
+                              ></span>
+                            </span>
+                            <span
+                              className={
+                                asset.schedulings?.previous?.[asset.schedulings?.previous?.length - 1]?.date
+                                  ? "text-color-info"
+                                  : "text-color-secondary"
+                              }
+                            >
+                              {!asset.schedulings?.previous?.[asset.schedulings?.previous?.length - 1]?.date
+                                ? ""
+                                : `Realizada em ${asset.schedulings?.previous?.[asset.schedulings?.previous?.length - 1]?.date.toLocaleDateString(
+                                  "pt-BR"
+                                )}`}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {column.value === "proximaRevisao" && (
+                      <div className="proxima-revisao">
+                        <NextScheduling
+                          asset={asset}
+                          hasMetrics={assetHasMetrics(
+                            asset,
+                            props.uptimeAssets
+                          )}
+                        />
+                      </div>
+                    )}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    );
+  }
+
 
   return (
     <div id="TableCommonDemo">

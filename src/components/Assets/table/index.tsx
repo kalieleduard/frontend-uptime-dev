@@ -7,7 +7,7 @@ import { Asset, AssetConnectStatus, AssetPlanList } from "../../../models/asset"
 import { FixedTable } from "./fixedTable";
 import { ScrollableTable } from "./scrollableTable";
 import { SkeletonTable } from "./skeletonTable";
-import { EmptyTable } from "./emptyTable";
+import EmptyTable from "./emptyTable";
 
 import "../styles.scss";
 

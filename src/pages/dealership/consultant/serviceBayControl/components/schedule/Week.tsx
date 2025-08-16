@@ -5,6 +5,7 @@ import {
 import { ServiceBay, ServiceBaySchedule } from "../../../../../../models/serviceBay";
 
 import SchedulingCard from "./SchedulingCard";
+import useMediaQuery from "@mui/material/useMediaQuery";
 
 interface IWeekProps {
   serviceBays: ServiceBay[];
@@ -21,6 +22,8 @@ const Week = ({
   consultantMonthSchedule,
   openScheduleModal,
 }: IWeekProps) => {
+  const isResponsiveView = useMediaQuery("(max-width: 1024px)");
+
   const getCard = (date: Date, hour: number) => {
     if (getServiceBaySchedule(date, hour)) {
       return (
@@ -132,6 +135,8 @@ const Week = ({
   };
 
   return (
+    <div className={isResponsiveView ? "mobile-week-container" : ""}>
+
     <table className="width-100pct table-fixed">
       <thead>
         <tr>
@@ -142,10 +147,10 @@ const Week = ({
                 currentDate.getDate() === firstWeekDay.getDate() + index
                   ? "bg-highlight-lighter border"
                   : ""
-              }`}
+                } ${isResponsiveView ? "mobile-week-header" : ""}`}
               key={index}
             >
-              {day}
+              {isResponsiveView ? day.substring(0, 3) : day}
             </th>
           ))}
         </tr>
@@ -157,7 +162,11 @@ const Week = ({
             {Array.from({ length: 7 }).map((_, day) => {
               return (
                 <td
-                  style={{ height: 121, width: 100 }}
+                  style={{
+                    height: isResponsiveView ? 60 : 96,
+                    width: isResponsiveView ? 80 : 100,
+                    minWidth: isResponsiveView ? 80 : 100
+                  }}
                   className={`border ${
                     currentDate.getDate() === firstWeekDay.getDate() + day
                       ? "bg-highlight-decent"
@@ -173,6 +182,7 @@ const Week = ({
         ))}
       </tbody>
     </table>
+    </div>
   );
 };
 

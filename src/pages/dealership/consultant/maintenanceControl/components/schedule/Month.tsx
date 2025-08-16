@@ -1,5 +1,6 @@
 import { getCurrentMonthDays } from "../../../../../../utils/dateUtils";
 import { Scheduling } from "../../../../../../models/schedule";
+import useMediaQuery from '@mui/material/useMediaQuery';
 
 interface IMonthProps {
     currentDate: Date;
@@ -9,6 +10,7 @@ interface IMonthProps {
 }
 
 const Month = ({ currentDate, consultantMonthSchedule, setCurrentDate, setScheduleViewType }: IMonthProps) => {
+    const isMobile = useMediaQuery('(max-width: 768px)');
     const weekdays = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
     const days = getCurrentMonthDays(currentDate);
 
@@ -19,7 +21,9 @@ const Month = ({ currentDate, consultantMonthSchedule, setCurrentDate, setSchedu
                     {
                         
                         weekdays.map((weekday, index) => (
-                            <th className='height-20 text-size-12 text-medium' key={index}>{weekday}</th>
+                            <th className={`height-20 text-medium ${isMobile ? 'text-size-10' : 'text-size-12'}`} key={index}>
+                                {isMobile ? weekday.substring(0, 1) : weekday}
+                            </th>
                         ))
                     }
                 </tr>
@@ -41,9 +45,13 @@ const Month = ({ currentDate, consultantMonthSchedule, setCurrentDate, setSchedu
                                 }
                                 return (
                                     <td
-                                        style={{ height: 121, width: 100 }}
+                                        style={{ 
+                                            height: isMobile ? 60 : 121, 
+                                            width: isMobile ? 45 : 100 
+                                        }}
                                         className={`
-                                            text-center text-size-18 border 
+                                            text-center border 
+                                            ${isMobile ? 'text-size-14' : 'text-size-18'}
                                             ${hasScheduling ? 'bg-highlight-decent' : ''}
                                             ${day < 0 ? 'text-color-gray cursor-text bg-lightest' : 'cursor-pointer'}
                                         `}

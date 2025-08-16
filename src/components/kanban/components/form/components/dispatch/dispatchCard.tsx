@@ -10,6 +10,7 @@ import { makeOccurrenceDispatchAvailable } from "../../../../../../api/occurrenc
 import ErrorDialog from "../../../../../dialogs/ErrorDialog";
 import RefusalReasonDialog from "./dialogs/refusalReasonDialog";
 import CreateTripDialog from "./dialogs/createTripDialog";
+import useMediaQuery from "@mui/material/useMediaQuery";
 
 interface DispatchCardProps {
   status?: string;
@@ -52,13 +53,18 @@ const DispatchCard = (props: DispatchCardProps) => {
 
   const [showCreateTripDialog, setShowCreateTripDialog] =
     useState<boolean>(false);
+  const isResponsiveView = useMediaQuery("(max-width: 1024px)");
 
   return (
     <>
       <div className="p-6 mt-[10px] border rounded">
-        <div className="flex justify-between w-full gap-6 items-center pb-[5px]">
+        <div className="flex flex-col gap-4 pb-[5px] w-full">
           <div
-            className={`flex justify-between items-center gap-[25px] ${
+            className={`flex ${
+              isResponsiveView 
+                ? "flex-wrap gap-4"
+                : "justify-between items-center"
+            } gap-[25px] ${
               newStatus === "Disponível" ||
               newStatus === "Indisponível para atendimento"
                 ? "w-[100%]"
@@ -66,7 +72,13 @@ const DispatchCard = (props: DispatchCardProps) => {
             }`}
           >
             {" "}
-            <div className="flex">
+            <div
+              className={`flex ${
+                isResponsiveView 
+                  ? "flex-col gap-4"
+                  : "flex-row justify-start gap-6"
+              }`}
+            >
               <div className="flex gap-6 items-center">
                 <div className="flex items-center justify-center p-2 border rounded w-[40px] h-[40px]">
                   <img
@@ -75,7 +87,11 @@ const DispatchCard = (props: DispatchCardProps) => {
                     style={{ width: 18, height: 18 }}
                   />
                 </div>
-                <div className="flex flex-col w-[200px]">
+                <div
+                  className={`flex flex-col ${
+                    isResponsiveView  ? "w-full" : "w-[200px]"
+                  }`}
+                >
                   <span className="text-color-dark font-semibold text-size-14">
                     {optionsOccurrenceType.find(
                       (option) =>
@@ -93,14 +109,25 @@ const DispatchCard = (props: DispatchCardProps) => {
                   </span>
                 </div>
               </div>
-              <div className="flex flex-col w-[250px]">
+
+              <div
+                className={`flex flex-col ${
+                  isResponsiveView  ? "w-full" : "w-[250px]"
+                }`}
+              >
                 <span className="text-color-dark font-semibold text-size-14">
                   Protocolo de acionamento
                 </span>
                 <span className="text-color-dark text-size-14">-</span>
               </div>
+
+              {/* Fonte pagadora */}
               {props.persona !== "MANAGER" && (
-                <div className="flex flex-col">
+                <div
+                  className={`flex flex-col ${
+                    isResponsiveView  ? "w-full" : ""
+                  }`}
+                >
                   <span className="text-color-dark font-semibold text-size-14">
                     Fonte pagadora
                   </span>
@@ -112,7 +139,12 @@ const DispatchCard = (props: DispatchCardProps) => {
                 </div>
               )}
             </div>
-            <div className="flex items-center justify-end gap-6">
+
+            <div
+              className={`flex gap-6 ${
+                isResponsiveView  ? "flex-col mt-4 w-full" : "ml-auto"
+              }`}
+            >
               <div className="flex items-center justify-center px-[10px] gap-2 h-[48px] bg-[#F9FDFD] border-2 border-[#CEF0F3] rounded">
                 <span className="rioglyph rioglyph-workshop bg-[#FFFFFF] p-2 border rounded"></span>
                 <span className="font-semibold ml-2">{dealership?.name}</span>
@@ -128,175 +160,200 @@ const DispatchCard = (props: DispatchCardProps) => {
             </div>
           </div>
 
-          <div
-            className={`flex items-center justify-end ${
-              newStatus === "Disponível" ||
-              newStatus === "Indisponível para atendimento"
-                ? "hidden"
-                : "w-[2%]"
-            }`}
-          >
-            {" "}
+          <div className="flex items-center justify-end">
             {newStatus === "Aguardando concessionária" &&
               !["MANAGER"].includes(props.persona ?? "") && (
-                <OverlayTrigger
-                  trigger="click"
-                  key="left"
-                  placement="left"
-                  overlay={
-                    <Popover
-                      id={`popover-positioned-left`}
-                      className="w-[250px]"
+                <>
+                  <div
+                    className={
+                      isResponsiveView 
+                        ? "flex flex-col gap-2 mb-4"
+                        : "hidden"
+                    }
+                  >
+                    <button
+                      className="btn btn-primary btn-sm"
+                      onClick={async () => {
+                        if (props.occurrence && props.occurrenceDispatch.id) {
+                          const updated = await makeOccurrenceDispatchAvailable(
+                            props.occurrence.id,
+                            props.occurrenceDispatch.id
+                          );
+                          if (updated) setNewStatus("Disponível");
+                        } else {
+                          setErrorDialog(
+                            "Ocorreu um erro ao confirmar acionamento"
+                          );
+                        }
+                      }}
                     >
-                      <div
-                        className="popover-item flex items-center cursor-pointer w-[250px]"
-                        onClick={async () => {
-                          if (props.occurrence && props.occurrenceDispatch.id) {
-                            const dispatchUpdated =
-                              await makeOccurrenceDispatchAvailable(
-                                props.occurrence.id,
-                                props.occurrenceDispatch.id
-                              );
-                            if (dispatchUpdated) {
-                              setNewStatus("Disponível");
-                            }
-                          } else {
-                            setErrorDialog(
-                              "Ocorreu um erro ao confirmar acionamento"
-                            );
-                          }
-                        }}
-                      >
-                        <span className="flex items-center justify-center text-color-darkest text-size-h4 rioglyph rioglyph-ok-sign"></span>
-                        <span className="text-color-darkest text-size-14 font-semibold">
-                          Confirmar acionamento
-                        </span>
-                      </div>
+                      Confirmar acionamento
+                    </button>
+                    <button
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => setShowCancelDialog(true)}
+                    >
+                      Cancelar acionamento
+                    </button>
 
-                      <div
-                        className="popover-item flex items-center cursor-pointer w-[250px]"
-                        onClick={() => setShowCancelDialog(true)}
-                      >
-                        <span className="flex items-center justify-center text-color-darkest text-size-h4 rioglyph rioglyph-eye-option"></span>
-                        <span className="text-color-darkest text-size-14 font-semibold">
-                          Cancelar acionamento
+                    <div className="flex mt-2 gap-2">
+                      <div className="flex items-center justify-center px-[10px] gap-2 h-[48px] bg-[#F9FDFD] border-2 border-[#CEF0F3] rounded">
+                        <span className="rioglyph rioglyph-workshop bg-[#FFFFFF] p-2 border rounded"></span>
+                        <span className="font-semibold ml-2">
+                          {dealership?.name}
                         </span>
                       </div>
-                    </Popover>
-                  }
-                >
-                  <div>
-                    <span className="rioglyph rioglyph-option-vertical cursor-pointer"></span>
+                      <div className="flex items-center justify-center px-[10px] gap-2 h-[48px] bg-[#F9FDFD] border-2 border-[#CEF0F3] rounded">
+                        <span className="rioglyph rioglyph-pin bg-[#FFFFFF] p-2 border rounded"></span>
+                        <span className="font-semibold ml-2">
+                          {[dealership?.city, dealership?.state]
+                            .filter(Boolean)
+                            .join(", ")}
+                        </span>
+                      </div>
+                    </div>
                   </div>
-                </OverlayTrigger>
+
+                  <div style={{ display: isResponsiveView ? "none" : "block" }}>
+                    <OverlayTrigger
+                      trigger="click"
+                      key="left"
+                      placement="left"
+                      overlay={
+                        <Popover
+                          id="popover-positioned-left"
+                          className="w-[250px]"
+                        >
+                          <div
+                            className="popover-item flex items-center cursor-pointer w-[250px]"
+                            onClick={async () => {
+                              if (props.occurrence && props.occurrenceDispatch.id) {
+                                const updated =
+                                  await makeOccurrenceDispatchAvailable(
+                                    props.occurrence.id,
+                                    props.occurrenceDispatch.id
+                                  );
+                                if (updated) setNewStatus("Disponível");
+                              } else {
+                                setErrorDialog(
+                                  "Ocorreu um erro ao confirmar acionamento"
+                                );
+                              }
+                            }}
+                          >
+                            <span className="flex items-center justify-center text-color-darkest text-size-h4 rioglyph rioglyph-ok-sign"></span>
+                            <span className="text-color-darkest text-size-14 font-semibold">
+                              Confirmar acionamento
+                            </span>
+                          </div>
+                          <div
+                            className="popover-item flex items-center cursor-pointer w-[250px]"
+                            onClick={() => setShowCancelDialog(true)}
+                          >
+                            <span className="flex items-center justify-center text-color-darkest text-size-h4 rioglyph rioglyph-eye-option"></span>
+                            <span className="text-color-darkest text-size-14 font-semibold">
+                              Cancelar acionamento
+                            </span>
+                          </div>
+                        </Popover>
+                      }
+                    >
+                      <span className="rioglyph rioglyph-option-vertical cursor-pointer"></span>
+                    </OverlayTrigger>
+                  </div>
+                </>
               )}
           </div>
-        </div>
 
-        <hr className="border-gray-200 my-2" />
+          <hr className="border-gray-200 my-2" />
 
-        <div className="flex justify-between items-center mt-5">
-          <div className="flex items-center">
-            <span className="flex items-center justify-center border rounded-full bg-[#F3F4F7] w-[40px] h-[40px] mr-[15px]">
-              <span className="rioglyph rioglyph-truck text-[#667085] text-size-14"></span>
-            </span>
-
-            <div className="flex flex-col w-[200px]">
-              <div className="flex gap-[20px] mb-1">
-                <span className="text-size-14 text-color-dark">
-                  <span className="font-semibold">Modelo:</span>{" "}
-                  {props.occurrence?.vehicleModel || "-"}
+          <div className="flex flex-col gap-4 mt-5 w-full">
+            <div className={`flex ${isResponsiveView  ? "flex-col gap-4" : "flex-row items-center justify-between"} w-full`}>
+              <div className={`flex ${isResponsiveView  ? "flex-col gap-4" : "flex-row items-center gap-6"}`}>
+                <span className="flex items-center justify-center border rounded-full bg-[#F3F4F7] w-[40px] h-[40px]">
+                  <span className="rioglyph rioglyph-truck text-[#667085] text-size-14"></span>
                 </span>
-                <span className="text-size-14 text-color-dark">
-                  <span className="font-semibold">Placa:</span>{" "}
-                  {props.occurrence?.vehicleLicensePlate || "-"}
-                </span>
+
+                <div className={`flex flex-col ${isResponsiveView  ? "w-full" : "w-[200px]"}`}>
+                  <div className={`flex ${isResponsiveView  ? "flex-col" : "gap-[20px]"} mb-1`}>
+                    <span className="text-size-14 text-color-dark">
+                      <span className="font-semibold">Modelo:</span>{" "}
+                      {props.occurrence?.vehicleModel || "-"}
+                    </span>
+                    <span className="text-size-14 text-color-dark">
+                      <span className="font-semibold">Placa:</span>{" "}
+                      {props.occurrence?.vehicleLicensePlate || "-"}
+                    </span>
+                  </div>
+                  <span className="text-size-14 text-color-dark">
+                    <span className="font-semibold">Chassi:</span>{" "}
+                    {props.occurrence?.vehicleChassis || "-"}
+                  </span>
+                </div>
+
+                <div className={`flex flex-col ${isResponsiveView  ? "w-full" : "w-[250px]"}`}>
+                  <span className="text-size-14 font-semibold text-color-dark">
+                    Localização do veículo
+                  </span>
+                  <span className="text-size-14 text-color-dark whitespace-nowrap overflow-hidden text-ellipsis route-destination">
+                    {route?.destination || "-"}
+                  </span>
+                </div>
+
+                <div className={`flex flex-col ${isResponsiveView  ? "w-full" : ""}`}>
+                  <span className="text-size-14 font-semibold text-color-dark">
+                    Mecânico
+                  </span>
+                  <span className="text-size-14">{newDriverName ?? "-"}</span>
+                </div>
               </div>
-              <span className="text-size-14 text-color-dark">
-                <span className="font-semibold">Chassi:</span>{" "}
-                {props.occurrence?.vehicleChassis || "-"}
-              </span>
-            </div>
 
-            <div className="flex flex-col w-[250px]">
-              <span className="text-size-14 font-semibold text-color-dark">
-                Localização do veículo
-              </span>
-              <span className="text-size-14 text-color-dark whitespace-nowrap overflow-hidden text-ellipsis route-destination">
-                {route?.destination || "-"}
-              </span>
-            </div>
+              <div className={`flex ${isResponsiveView  ? "flex-col gap-4 w-full" : "flex-col items-end gap-2"}`}>
+                {newStatus === "Indisponível para atendimento" && (
+                  <div
+                    className="flex items-center gap-2 cursor-pointer"
+                    onClick={() => setShowCancelReasonDialog(true)}
+                  >
+                    <span className="rioglyph rioglyph-clipboard text-[18px] text-[#A7AFBB]"></span>
+                    <span className="text-[#2A3740] underline text-size-14">
+                      Visualizar parecer
+                    </span>
+                  </div>
+                )}
 
-            <div className="flex flex-col">
-              <span className="text-size-14 font-semibold text-color-dark">
-                Mecânico
-              </span>
-              <span className="text-size-14">{newDriverName ?? "-"}</span>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-end gap-6">
-            {newStatus === "Indisponível para atendimento" && (
-              <div
-                className="flex items-center gap-2 cursor-pointer"
-                onClick={() => setShowCancelReasonDialog(true)}
-              >
-                <span className="rioglyph rioglyph-clipboard text-[18px] text-[#A7AFBB]"></span>
-                <span className="text-[#2A3740] underline text-size-14">
-                  Visualizar parecer
-                </span>
-              </div>
-            )}
-
-            <span
-              className={`px-[10px] py-[4px] bg-[#F5F8FB] border rounded-full text-size-14`}
-              style={{
-                borderColor: statusColor(newStatus),
-                color: statusColor(newStatus),
-              }}
-            >
-              {newStatus}
-            </span>
-
-            {newStatus === "Disponível" &&
-              !["MANAGER"].includes(
-                props.persona ?? ""
-              ) /*&& !newDriverName */ && (
-                <button
-                  className={`btn btn-default btn-sm`}
-                  // onClick={() => setShowCreateTripDialog(true)}
-                  onClick={() =>
-                    window.open(
-                      `${
-                        import.meta.env.VITE_ROUTING_URL
-                      }/#/routing/trips/schedule?id=${
-                        props.occurrenceDispatch.route
-                      }&trip=true`,
-                      "_blank"
-                    )
-                  }
+                <span
+                  className={`px-[10px] py-[4px] bg-[#F5F8FB] border rounded-full text-size-14 ${isResponsiveView  ? "text-center": ""}`}
+                  style={{
+                    borderColor: statusColor(newStatus),
+                    color: statusColor(newStatus),
+                  }}
                 >
-                  Atribuir{" "}
-                  {props.occurrenceDispatch.occurrenceType?.includes(
-                    "Socorro"
-                  ) ||
-                  props.occurrenceDispatch.occurrenceType?.includes(
-                    "ASSISTANCE"
-                  )
-                    ? "mecânico"
-                    : "guincho"}
-                </button>
-              )}
+                  {newStatus}
+                </span>
 
-            {/*newStatus === "Disponível" && newDriverName && <button
-              className={`btn btn-default btn-sm`}
-              onClick={() => window.open(import.meta.env.VITE_ROUTING_URL, '_blank')}
-            >
-              Acompanhar viagens</button>*/}
+                {newStatus === "Disponível" &&
+                  !["MANAGER"].includes(props.persona ?? "") && (
+                    <button
+                      className={`btn btn-default btn-sm ${isResponsiveView  ? "w-full" : "w-auto"}`}
+                      onClick={() =>
+                        window.open(
+                          `${import.meta.env.VITE_ROUTING_URL}/#/routing/trips/schedule?id=${props.occurrenceDispatch.route}&trip=true`,
+                          "_blank"
+                        )
+                      }
+                    >
+                      Atribuir{" "}
+                      {props.occurrenceDispatch.occurrenceType?.includes("Socorro") ||
+                      props.occurrenceDispatch.occurrenceType?.includes("ASSISTANCE")
+                        ? "mecânico"
+                        : "guincho"}
+                    </button>
+                  )}
+              </div>
+            </div>
           </div>
+        </div>  
         </div>
-      </div>
-
       <CancelDispatchDialog
         open={showCancelDialog}
         onClose={() => setShowCancelDialog(false)}

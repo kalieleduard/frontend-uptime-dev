@@ -1,5 +1,6 @@
 import { Scheduling } from "../../../../../../models/schedule";
 import { useDealershipConsultantDaySchedule } from "../../../../../../hooks/useDealershipConsultantSchedule";
+import useMediaQuery from '@mui/material/useMediaQuery';
 
 interface IDayProps {
   firstWeekDay: Date;
@@ -14,6 +15,7 @@ const Day = ({
   consultantMonthSchedule,
   handleScheduling,
 }: IDayProps) => {
+  const isMobile = useMediaQuery('(max-width: 768px)');
   const { getScheduleTask } = useDealershipConsultantDaySchedule(
     firstWeekDay,
     consultantMonthSchedule,
@@ -30,8 +32,8 @@ const Day = ({
     <table className="width-100pct table-fixed">
       <thead>
         <tr>
-          <th className="width-10 height-20"></th>
-          <th style={{ width: 100 }} />
+          <th className={`height-20 ${isMobile ? 'width-20' : 'width-10'}`}></th>
+          <th style={{ width: isMobile ? 'calc(100% - 80px)' : 100 }} />
         </tr>
       </thead>
       <tbody>
@@ -42,12 +44,26 @@ const Day = ({
           );
           return (
             <tr key={`${hour}-${minute}`}>
-              <td className="display-flex justify-content-center align-items-center">
+              <td 
+                className="display-flex justify-content-center align-items-center"
+                style={{ 
+                  width: isMobile ? 80 : 'auto',
+                  minWidth: isMobile ? 80 : 'auto',
+                  fontSize: isMobile ? '12px' : '14px',
+                  padding: isMobile ? '5px' : '8px'
+                }}
+              >
                 {`${hour.toString().padStart(2, "0")}:${minute
                   .toString()
                   .padStart(2, "0")}`}
               </td>
-              <td style={{ height: 60, width: 100 }} className="border">
+              <td 
+                style={{ 
+                  height: isMobile ? 50 : 60, 
+                  width: isMobile ? 'calc(100% - 80px)' : 100 
+                }} 
+                className="border"
+              >
                 {availableDateTime
                   ? getScheduleTask(currentDate, hour, minute)
                   : null}

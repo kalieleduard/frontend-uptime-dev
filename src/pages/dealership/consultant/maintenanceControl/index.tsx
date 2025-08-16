@@ -6,6 +6,7 @@ import UnviwedSchedulingsDialog from "./components/schedule/dialogs/UnviwedSched
 
 import { getFirstDayOfWeek, getLastDayOfWeek } from "../../../../utils/dateUtils";
 import { Loading } from "../../../../utils/loading";
+import useMediaQuery from '@mui/material/useMediaQuery';
 
 import { useDealershipConsultantSchedule } from "../../../../hooks/useDealershipConsultantSchedule";
 
@@ -24,6 +25,8 @@ const MaintenanceControl = (props: any) => {
     closeUnviewdSchedulingsDialog
   } = useDealershipConsultantSchedule();
 
+  const isMobile = useMediaQuery('(max-width: 768px)');
+
   return (
     <>
       {loading ? (
@@ -41,8 +44,25 @@ const MaintenanceControl = (props: any) => {
             Agenda de controle das manutenções
           </div>
           <div className="panel panel-default panel-body shadow-default padding-0">
-            <div className="display-flex gap-10">
-              {scheduleSidebar && (
+            <div className={`${isMobile ? 'display-flex flex-direction-column' : 'display-flex gap-10'}`}>
+              {isMobile && scheduleSidebar && (
+                  <div className="mobile-calendar-container">
+                    <div className="mobile-calendar-centered">
+                      <MonthCalendar
+                        dayChoosed={currentDate}
+                        chooseDay={(date) => setCurrentDate(date)}
+                      />
+                    </div>
+                    <div>
+                      <NextSchedulings
+                        now={currentDate}
+                        consultantMonthSchedule={consultantMonthSchedule}
+                      />
+                    </div>
+                  </div>
+              )}
+
+              {scheduleSidebar && !isMobile && (
                 <div className="flex-basis-250">
                   <MonthCalendar
                     dayChoosed={currentDate}
@@ -55,7 +75,13 @@ const MaintenanceControl = (props: any) => {
                 </div>
               )}
 
-              <div style={{ borderLeftWidth: 1 }} className="width-100pct">
+              <div 
+                style={{ 
+                  borderLeftWidth: !isMobile && scheduleSidebar ? 1 : 0,
+                  borderTopWidth: isMobile && scheduleSidebar ? 1 : 0 
+                }} 
+                className="width-100pct"
+              >
                 <Schedule
                   firstWeekDay={getFirstDayOfWeek(currentDate)}
                   lastWeekDay={getLastDayOfWeek(currentDate)}

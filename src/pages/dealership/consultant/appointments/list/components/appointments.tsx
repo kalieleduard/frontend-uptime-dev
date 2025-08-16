@@ -1,5 +1,4 @@
 import { Button, ClearableInput, Select } from "@rio-cloud/rio-uikit";
-import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 import DatePicker from "@rio-cloud/rio-uikit/DatePicker";
 import moment from "moment";
 
@@ -9,6 +8,7 @@ import AppointmentCardSkeleton from "../../../../../../components/appointmentCar
 import useSchedulingList from "../../../../../../hooks/useSchedulingList";
 
 import "../styles.scss";
+import { useMediaQuery } from "@mui/material";
 
 const Appointments = (props: any) => {
   const {
@@ -25,10 +25,12 @@ const Appointments = (props: any) => {
     hasMoreData,
   } = useSchedulingList("dealership");
 
+  const isMobile = useMediaQuery("(max-width:768px)");
+
   return (
     <>
-      <div className={`flex gap-6 margin-top-15 search-filter ${isMobile() ? "flex-wrap" : ""}`}>
-        <div className={`form-group search-group ${isMobile() ? "!w-full !mb-0" : ""}`}>
+      <div className={`flex gap-6 margin-top-15 search-filter ${isMobile ? "flex-wrap" : ""}`}>
+        <div className={`form-group search-group ${isMobile ? "!w-full !mb-0" : ""}`}>
           <div className="input-group">
             <span className="input-group-addon">
               <span className="rioglyph rioglyph-search" aria-hidden="true" />
@@ -41,7 +43,7 @@ const Appointments = (props: any) => {
           </div>
         </div>
 
-        <div className={`form-group search-group relative ${isMobile() ? "!w-full !mb-0" : ""}`}>
+        <div className={`form-group search-group relative ${isMobile ? "!w-full !mb-0" : ""}`}>
           <DatePicker
             key={datePickerKey}
             id="date-picker"
@@ -63,7 +65,7 @@ const Appointments = (props: any) => {
           )}
         </div>
 
-        <div className={`form-group select-group ${isMobile() ? "!w-full !mb-0" : ""}`}>
+        <div className={`form-group select-group ${isMobile ? "!w-full !mb-0" : ""}`}>
           <Select
             id="sort-type"
             options={[

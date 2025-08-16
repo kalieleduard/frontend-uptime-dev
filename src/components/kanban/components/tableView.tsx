@@ -12,6 +12,7 @@ import { formatMilisecondsInDaysHoursMinutes } from "../../../utils/dateUtils";
 import useTableScroll from "../../../hooks/useTableScroll";
 import { ColumnConfig } from "../dialogs/tableSettingsDialog";
 import "../styles.scss";
+import { useMediaQuery } from "@mui/material";
 
 const renderCellContent = (
   column: string,
@@ -180,6 +181,60 @@ const TableKanbanView = (props: TableKanbanViewProps) => {
     defaultFixedColumns.map((col) => ({ ...col, visible: true }))
   );
   const visibleFixedColumns = fixedColumnsState.filter((c) => c.visible);
+
+
+  const isResponsive = useMediaQuery("(max-width:1024px)");
+
+  if (isResponsive) {
+    return (
+      <div className="tables-row overflow-x-auto w-full">
+        <table className="table table-head-filled table-bordered min-w-full">
+          <thead>
+            <tr>
+              {visibleFixedColumns.map((column) =>
+                renderTableHead(column.value, column.label, "veiculo", () => {})
+              )}
+              {props.occurrenceStepAvailable.map((column) =>
+                renderTableHead(
+                  getOccurrenceStepKeyOfValue(column),
+                  OccurrenceStepLabelEnum[
+                    column as keyof typeof OccurrenceStepLabelEnum
+                  ],
+                  "veiculo",
+                  () => {}
+                )
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            {(props.loading ? new Array(10).fill(0) : props.occurrenceList).map(
+              (occurrence, occurrenceIndex) => (
+                <tr key={occurrenceIndex}>
+                  {visibleFixedColumns.map((column, colIndex) => (
+                    <td
+                      key={`${column.value}-${occurrenceIndex}-${colIndex}`}
+                      data-field={column.label}
+                    >
+                      {renderCellContent(column.value, occurrence, props.loading)}
+                    </td>
+                  ))}
+                  {props.occurrenceStepAvailable.map((column, colIndex) => (
+                    <td
+                      key={`${column}-${occurrenceIndex}-${colIndex}`}
+                      data-field={getOccurrenceStepLabelByStepValue(column)}
+                    >
+                      {renderCellContent(column, occurrence, props.loading)}
+                    </td>
+                  ))}
+                </tr>
+              )
+            )}
+          </tbody>
+        </table>
+      </div>
+    );
+  }
+
   return (
     <div id="TableCommonDemo">
       {/* Botão temporário para abrir o modal de configuração de colunas da tabela fixa */}

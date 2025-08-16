@@ -1,8 +1,168 @@
+.mobile-align-center {
+  text-align: center !important;
+  width: 100%;
+  display: block;
+}
+.mobile-calendar-centered {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 10px;
+}
 .week-calendar-title {
   font-size: 30px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+
+.mobile-calendar-header {
+  min-height: 100px;
+}
+
+.mobile-title {
+  font-size: 18px !important;
+  padding: 5px 10px !important;
+}
+
+.mobile-select {
+  font-size: 14px !important;
+  padding: 8px 12px !important;
+  min-width: 120px;
+}
+
+.mobile-create-btn {
+  font-size: 14px !important;
+  padding: 8px 12px !important;
+  white-space: nowrap;
+}
+
+.mobile-week-container {
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+}
+
+.mobile-week-container table {
+  min-width: 600px;
+}
+
+.mobile-week-header {
+  font-size: 12px !important;
+  padding: 5px !important;
+}
+
+.mobile-calendar-container {
+  width: 100%;
+  background: #f8f9fa;
+  border-bottom: 1px solid #dee2e6;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+
+.flex-direction-column {
+  flex-direction: column;
+}
+
+.justify-content-space-between {
+  justify-content: space-between;
+}
+
+@media (max-width: 768px) {
+  .week-calendar-title {
+    font-size: 18px !important;
+  }
+
+  .mobile-week-container::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  .mobile-week-container::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+  }
+
+  .mobile-week-container::-webkit-scrollbar-thumb {
+    background: #888;
+    border-radius: 10px;
+  }
+
+  .mobile-week-container::-webkit-scrollbar-thumb:hover {
+    background: #555;
+  }
+
+  
+  .panel-body {
+    padding: 0 !important;
+  }
+
+  .gap-10 {
+    gap: 0 !important;
+  }
+
+  
+  .mobile-week-container {
+    scroll-snap-type: x mandatory;
+  }
+
+  .mobile-week-container td {
+    scroll-snap-align: start;
+  }
+
+  
+  .rioglyph-th-list {
+    padding: 10px 15px !important;
+    font-size: 24px !important;
+  }
+
+  
+  .text-size-10 {
+    font-size: 10px;
+  }
+
+  .text-size-14 {
+    font-size: 14px;
+  }
+
+  
+  .table-fixed {
+    table-layout: fixed;
+    width: 100%;
+  }
+
+  .table-fixed td:first-child {
+    width: 80px !important;
+    min-width: 80px !important;
+    max-width: 80px !important;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  .table-fixed td:last-child {
+    width: calc(100% - 80px) !important;
+  }
+
+  .mobile-date-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    gap: 8px;
+  }
+
+  .mobile-date-row .week-calendar-title {
+    flex: 1;
+    text-align: center !important;
+    margin: 0;
+    padding: 0;
+  }
 }
 
 .bg-card-secondary {

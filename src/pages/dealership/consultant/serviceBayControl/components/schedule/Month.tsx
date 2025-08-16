@@ -1,6 +1,7 @@
 import { getCurrentMonthDays } from "../../../../../../utils/dateUtils";
 import { ScheduleViewType } from "../..";
 import { ServiceBaySchedule } from "../../../../../../models/serviceBay";
+import useMediaQuery from "@mui/material/useMediaQuery";
 
 interface IMonthProps {
   currentDate: Date;
@@ -17,19 +18,24 @@ const Month = ({
 }: IMonthProps) => {
   const weekdays = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
   const days = getCurrentMonthDays(currentDate);
+  const isResponsiveView = useMediaQuery("(max-width: 1024px)");
 
   return (
-    <table className="width-100pct table-fixed">
-      <thead>
-        <tr>
+    <div className={isResponsiveView ? 'mobile-week-container' : ''}>
+      <table className="width-100pct table-fixed">
+        <thead>
+          <tr>
           {weekdays.map((weekday, index) => (
-            <th className="height-20 text-size-12 text-medium" key={index}>
-              {weekday}
+            <th
+              className={`height-20 text-medium ${isResponsiveView ? 'text-size-10 mobile-week-header' : 'text-size-12'}`}
+              key={index}
+            >
+              {isResponsiveView ? weekday.substring(0, 1) : weekday}
             </th>
           ))}
-        </tr>
-      </thead>
-      <tbody>
+          </tr>
+        </thead>
+        <tbody>
         {Array.from({ length: Math.ceil(days.length / 7) }).map(
           (_, weekIndex) => (
             <tr key={weekIndex}>
@@ -57,7 +63,7 @@ const Month = ({
                         !scheduling.endDate ||
                         scheduling.startDate.getMonth() !== date.getMonth() ||
                         scheduling.startDate.getFullYear() !==
-                          date.getFullYear()
+                        date.getFullYear()
                       )
                         return false;
                       return (
@@ -72,19 +78,21 @@ const Month = ({
 
                 return (
                   <td
-                    style={{ height: 121, width: 100 }}
+                    style={{
+                      height: isResponsiveView ? 60 : 121,
+                      width: isResponsiveView ? 45 : 100
+                    }}
                     className={`
-                                            text-center text-size-18 border 
-                                            ${
-                                              isCurrentDay
-                                                ? "bg-highlight-decent"
-                                                : ""
-                                            }
-                                            ${
-                                              day < 0
-                                                ? "text-color-gray cursor-text bg-lightest"
-                                                : "cursor-pointer"
-                                            }
+                                            text-center border
+                                            ${isResponsiveView ? 'text-size-14' : 'text-size-18'}
+                                            ${isCurrentDay
+                        ? "bg-highlight-decent"
+                        : ""
+                      }
+                                            ${day < 0
+                        ? "text-color-gray cursor-text bg-lightest"
+                        : "cursor-pointer"
+                      }
                                         `}
                     onClick={() =>
                       day > 0 && [
@@ -107,16 +115,16 @@ const Month = ({
                             ? `0${day * -1}`
                             : day * -1
                           : day < 10
-                          ? `0${day}`
-                          : day}
+                            ? `0${day}`
+                            : day}
                       </div>
                       <div className="w-full text-left relative h-[50%]">
                         <span className="absolute bottom-4 left-4 text-size-14 font-bold text-color-highlight truncate max-w-[80px]">
                           {schedulings.length === 0
                             ? ""
                             : schedulings.length === 1
-                            ? schedulings[0].occurrence?.vehicleName ?? schedulings[0].occurrence?.vehicleChassis
-                            : `+${schedulings.length} veículos`}
+                              ? schedulings[0].occurrence?.vehicleName ?? schedulings[0].occurrence?.vehicleChassis
+                              : `+${schedulings.length} veículos`}
                         </span>
                       </div>
                     </div>
@@ -126,8 +134,9 @@ const Month = ({
             </tr>
           )
         )}
-      </tbody>
-    </table>
+        </tbody>
+      </table>
+    </div>
   );
 };
 

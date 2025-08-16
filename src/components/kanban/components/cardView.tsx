@@ -1,4 +1,3 @@
-import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 import {
   OccurrenceStepEnum,
   OccurrenceStepLabelEnum,
@@ -7,6 +6,8 @@ import { Occurrence, OccurrenceDispatch, OccurrenceReview } from "../../../model
 import { GenericCard, SkeletonGenericCard } from "./genericCards";
 import { SkeletonVehicleCard, VehicleCard } from "./vehicleCards";
 import ScrollTopWrapper from "../../../components/ScrollTopWrapper";
+import useMediaQuery from "@mui/material/useMediaQuery";
+
 
 interface ICardViewProps {
   occurrenceList: Occurrence[];
@@ -53,10 +54,12 @@ const CardView = (props: ICardViewProps) => {
     cancelDispatch,
     } = props;
 
+  const isMobile =  useMediaQuery('(max-width: 768px)');
+
   return (
     <div className="bg-white p-[12px] pt-[6px] kanban-cards">
       <div className="flex">
-        {!isMobile() ? (
+        {!isMobile ? (
           <div className="gap-4 kanban-cards__vehicles">
             <div
               style={{
@@ -100,12 +103,12 @@ const CardView = (props: ICardViewProps) => {
           </div>
         ) : null}
 
-        <div className={`bg-white kanban-cards__generics ${isMobile() ? "!pl-0" : ""}`}>
-          <ScrollTopWrapper contentWidth={isMobile() ? `${occurrenceStepAvailable.length * 365}px` : `${occurrenceStepAvailable.length * 320}px`} maxHeight="100%">
+        <div className={`bg-white kanban-cards__generics ${isMobile ? "!pl-0" : ""}`}>
+          <ScrollTopWrapper contentWidth={isMobile ? `${occurrenceStepAvailable.length * 365}px` : `${occurrenceStepAvailable.length * 320}px`} maxHeight="100%">
             <div>
               <div className="flex bg-[#C7D1D9] pl-[8px] pr-[8px] pb-[0px] pt-[8px] mt-[6px]">
                 {["Veículo", ...occurrenceStepAvailable.map(step => OccurrenceStepLabelEnum[step as keyof typeof OccurrenceStepLabelEnum])]
-                  .filter((step) => (!isMobile() ? step !== "Veículo" : true))
+                  .filter((step) => (!isMobile ? step !== "Veículo" : true))
                   .map((step) => (
                     <div
                       className="width-300"
@@ -144,7 +147,7 @@ const CardView = (props: ICardViewProps) => {
                     className="flex"
                     style={{ borderBottom: "16px solid #FFFFFF" }}
                   >
-                    {isMobile() ? (
+                    {isMobile ? (
                       <div
                         className="kanban-cards__vehicles relative pt-0 pr-[20px] !h-[185px] !pb-[30px]"
                         style={{ backgroundColor: "#C7D1D9" }}

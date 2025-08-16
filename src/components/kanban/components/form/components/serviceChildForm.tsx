@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { isMobile } from "@rio-cloud/rio-uikit/utils/deviceUtils";
 import { Select, DatePicker, TimePicker } from "@rio-cloud/rio-uikit";
 import { IChildForm } from "../../../";
 import { Moment } from "moment";
@@ -17,6 +16,11 @@ import { FailureType } from "../../../../../enums/failureTypes";
 import { failureTypeToModeMap } from "../../../../../enums/failureTypeToModeMap";
 import { PartsChildForm } from "./partsChildForm";
 import { DtcAlertsHistoryDialog } from "../../../dialogs/dtcAlertsHistoryDialog";
+import { fetchDtcModules } from "../../../../../api/fetchDtcModules";
+import { getAssetIdByChassis } from "../../../../../utils/assetUtils";
+import useAssets from "../../../../../hooks/useAssets";
+import useMediaQuery from "@mui/material/useMediaQuery";
+
 
 const ServiceChildForm = (props: IChildForm) => {
   const [newDispatches, setNewDispatches] = useState<OccurrenceDispatch[]>([]);
@@ -25,6 +29,7 @@ const ServiceChildForm = (props: IChildForm) => {
     s ? (s.endsWith("Z") ? s : s + "Z") : "";
 
   const rawSteps = props.occurrence?.occurrenceSteps ?? [];
+  const isMobile = useMediaQuery('(max-width: 768px)');
 
   const rawCurrentStep = useMemo(() => {
     const idAtual = props.step?.step;
@@ -104,7 +109,7 @@ const ServiceChildForm = (props: IChildForm) => {
       <div className="w-full my-6 p-6 pb-0 border rounded">
         {props.persona == "CONSULTANT" || props.persona == "TOWER" ? (
           <div
-            className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+            className={`flex justify-between w-full gap-6 ${isMobile ? "flex-wrap" : ""
               }`}
           >
             {props.hiddenFields.includes("observation") ? null : (
@@ -209,7 +214,7 @@ const ServiceChildForm = (props: IChildForm) => {
         </div>
 
         <div
-          className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          className={`flex justify-between w-full gap-6 ${isMobile ? "flex-wrap" : ""
             }`}
         >
           {props.hiddenFields.includes("towTruckLocation") ||
@@ -249,7 +254,7 @@ const ServiceChildForm = (props: IChildForm) => {
             {props.occurrence?.failures?.map((failure, index) => (
               <div
                 key={index}
-                className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+                className={`flex justify-between w-full gap-6 ${isMobile ? "flex-wrap" : ""
                   }`}
               >
                 <div className="form-group form-group-lg w-full">
@@ -356,7 +361,7 @@ const ServiceChildForm = (props: IChildForm) => {
         )}
 
         <div
-          className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          className={`flex justify-between w-full gap-6 ${isMobile ? "flex-wrap" : ""
             }`}
         >
           {props.hiddenFields.includes("criticality") ? null : (
@@ -471,7 +476,7 @@ const ServiceChildForm = (props: IChildForm) => {
         </div>
 
         <div
-          className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          className={`flex justify-between w-full gap-6 ${isMobile ? "flex-wrap" : ""
             }`}
         >
           {props.hiddenFields.includes("dtStart") ? null : (
@@ -550,7 +555,7 @@ const ServiceChildForm = (props: IChildForm) => {
         </div>
 
         <div
-          className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          className={`flex justify-between w-full gap-6 ${isMobile ? "flex-wrap" : ""
             }`}
         >
           {props.hiddenFields.includes("osNumber") ? null : (
@@ -792,7 +797,7 @@ const ServiceChildForm = (props: IChildForm) => {
         )}
 
         <div
-          className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          className={`flex justify-between w-full gap-6 ${isMobile ? "flex-wrap" : ""
             }`}
         >
           {props.hiddenFields.includes("literatureDiagnosis") ? null : (
@@ -867,7 +872,7 @@ const ServiceChildForm = (props: IChildForm) => {
         </div>
 
         <div
-          className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          className={`flex justify-between w-full gap-6 ${isMobile ? "flex-wrap" : ""
             }`}
         >
           {props.hiddenFields.includes("estimatedTime") ? null : (
@@ -961,7 +966,7 @@ const ServiceChildForm = (props: IChildForm) => {
         </div>
 
         <div
-          className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          className={`flex justify-between w-full gap-6 ${isMobile ? "flex-wrap" : ""
             }`}
         >
           <div
@@ -1004,7 +1009,7 @@ const ServiceChildForm = (props: IChildForm) => {
         </div>
 
         <div
-          className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          className={`flex justify-between w-full gap-6 ${isMobile ? "flex-wrap" : ""
             }`}
         >
           {props.hiddenFields.includes("report") ? null : (
@@ -1045,7 +1050,7 @@ const ServiceChildForm = (props: IChildForm) => {
         </div>
 
         <div
-          className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          className={`flex justify-between w-full gap-6 ${isMobile ? "flex-wrap" : ""
             }`}
         >
           {props.hiddenFields.includes("checklist") ? null : (
@@ -1081,7 +1086,7 @@ const ServiceChildForm = (props: IChildForm) => {
 
         {props.persona !== "MANAGER" ? (
           <div
-            className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+            className={`flex justify-between w-full gap-6 ${isMobile ? "flex-wrap" : ""
               }`}
           >
             {!props.occurrence?.id ||
@@ -1116,7 +1121,7 @@ const ServiceChildForm = (props: IChildForm) => {
         <PartsChildForm {...props} />
 
         <div
-          className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          className={`flex justify-between w-full gap-6 ${isMobile ? "flex-wrap" : ""
             }`}
         >
           {props.hiddenFields.includes("vehicleStopped") ||
@@ -1346,7 +1351,7 @@ const ServiceChildForm = (props: IChildForm) => {
         </div>
 
         <div
-          className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          className={`flex justify-between w-full gap-6 ${isMobile ? "flex-wrap" : ""
             }`}
         >
           {props.hiddenFields.includes("tasNumber") ? null : (
@@ -1411,7 +1416,7 @@ const ServiceChildForm = (props: IChildForm) => {
         </div>
 
         <div
-          className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          className={`flex justify-between w-full gap-6 ${isMobile ? "flex-wrap" : ""
             }`}
         >
           {props.hiddenFields.includes("hasLink") ||
@@ -1548,7 +1553,7 @@ const ServiceChildForm = (props: IChildForm) => {
         </div>
 
         <div
-          className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          className={`flex justify-between w-full gap-6 ${isMobile ? "flex-wrap" : ""
             }`}
         >
           {props.hiddenFields.includes("vehiclePayloadType") ||
@@ -1691,7 +1696,7 @@ const ServiceChildForm = (props: IChildForm) => {
         </div>
 
         <div
-          className={`flex justify-between w-full gap-6 ${isMobile() ? "flex-wrap" : ""
+          className={`flex justify-between w-full gap-6 ${isMobile ? "flex-wrap" : ""
             }`}
         >
           {props.hiddenFields.includes("solutionProposed") ? null : (
