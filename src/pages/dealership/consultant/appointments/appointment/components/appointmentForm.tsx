@@ -72,12 +72,12 @@ const AppointmentForm = ({
                       Buscar veículo<span className="asterisk-color">*</span>
                     </label>
                     <Select
-                      placeholder="Buscar veículo pelo chassi..."
+                      placeholder="Buscar veículo pelo nome, chassi ou placa..."
                       options={assets
                         .filter((asset: Asset) => asset.chassis !== "-")
                         .map((asset: Asset) => ({
                           id: asset.id,
-                          label: asset.name,
+                          label: `${asset.name} - ${asset.chassis}${asset.licensePlate ? ` - ${asset.licensePlate}` : ''}`,
                           chassis: asset.chassis,
                         }))}
                       value={
