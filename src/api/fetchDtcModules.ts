@@ -54,7 +54,6 @@ export const fetchDtcAlertsHistory = async (
     assetIds: string[],
     startAt?: Date,
     endAt?: Date,
-    pageSize: number = 1000,
     page: number = 0,
     search: string = '',
     status: 'all' | 'attention' | 'critical' = 'all'
@@ -85,7 +84,7 @@ export const fetchDtcAlertsHistory = async (
                 "tagIds": [],
                 "startAt": startAt ? startAt.toISOString() : new Date(new Date().setDate(new Date().getDate() - 1)).toISOString(),
                 "endAt": endAt ? endAt.toISOString() : new Date().toISOString(),
-                "pageSize": pageSize,
+                "pageSize": 1000,
                 "page": page,
                 "search": search,
                 "zone": "UTC-3",
