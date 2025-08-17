@@ -14,7 +14,6 @@ export const DtcAlertsHistoryDialog = ({ chassis }: { chassis: string }) => {
 
     const [startAt, setStartAt] = useState<Date | null>(null);
     const [endAt, setEndAt] = useState<Date | null>(null);
-    const [pageSize, setPageSize] = useState(1000);
     const [page, setPage] = useState(0);
     const [total, setTotal] = useState(0);
     const [search, setSearch] = useState('');
@@ -62,10 +61,10 @@ export const DtcAlertsHistoryDialog = ({ chassis }: { chassis: string }) => {
         return className;
     };
 
-    const fetchData = async (assetId: string, page: number) => {
+    const fetchDtcAlertsData = async (assetId: string, page: number) => {
         setLoading(true);
         if (assetId) {
-            const dtcAlerts = await fetchDtcAlertsHistory([assetId], startAt ?? undefined, endAt ?? undefined, pageSize, page, search, status);
+            const dtcAlerts = await fetchDtcAlertsHistory([assetId], startAt ?? undefined, endAt ?? undefined, page, search, status);
             setDtcAlerts(page === 0 ? dtcAlerts.alerts : [...dtcAlerts.alerts, ...dtcAlerts.alerts]);
             setTotal(dtcAlerts.total);
             setPage(page);
@@ -74,25 +73,30 @@ export const DtcAlertsHistoryDialog = ({ chassis }: { chassis: string }) => {
     }
 
     useEffect(() => {
-        if (chassis && showDialog) {
-            setDtcAlerts([]);
-            const assetId = getAssetIdByChassis(allAssets, chassis);
-            if (assetId) {
-                setAssetId(assetId);
-                fetchData(assetId, 0);
+        const fetchData = async () => {
+            if (chassis) {
+                setDtcAlerts([]);
+                const assetId = getAssetIdByChassis(allAssets, chassis);
+
+                if (assetId) {
+                    setAssetId(assetId);
+                    fetchDtcAlertsData(assetId, 0);
+                }
             }
-        }
-    }, [chassis, showDialog]);
+        };
+
+        fetchData();
+    }, []);
 
     useEffect(() => {
         if (assetId) {
-            fetchData(assetId, 0);
+            fetchDtcAlertsData(assetId, 0);
         }
-    }, [startAt, endAt, pageSize, search, status]);
+    }, [startAt, endAt, search, status]);
 
     const loadMore = () => {
         if (assetId) {
-            fetchData(assetId, page + 1);
+            fetchDtcAlertsData(assetId, page + 1);
         }
     }
 
@@ -137,12 +141,12 @@ export const DtcAlertsHistoryDialog = ({ chassis }: { chassis: string }) => {
     };
 
     return <>
-        <div
+        {assetId && <div
             className="cursor-pointer text-color-primary text-size-12 text-medium py-4"
             onClick={() => setShowDialog(true)}
         >
             Histórico de Alertas DTC
-        </div>
+        </div>}
         <Dialog
             title="Histórico de Alertas DTC"
             showCloseButton

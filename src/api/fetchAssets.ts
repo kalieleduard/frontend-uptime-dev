@@ -162,6 +162,20 @@ export const fetchAssetModels = async (): Promise<AssetModel[]> => {
     }
 }
 
+export const fetchAssetByChassis = async (chassis: string): Promise<{customerAssetId: string, towerAssetId: string} | null> => {
+    const apiService = new ApiService();
+
+    try {
+        const response = await apiService.get<{customerAssetId: string, towerAssetId: string}>(`/assets/chassis/${chassis}`);
+        if (response.status === 200) {
+            return response.data;
+        } else return null;
+    } catch (error) {
+        console.error(error);
+        return null;
+    }
+}
+
 export const fetchMailaAssets = async (assetIds: string[]): Promise<MailaAsset[]> => {
     const apiService = new ApiService(import.meta.env.VITE_ALERTS_URL, 'rio-maintenance');
     try {
